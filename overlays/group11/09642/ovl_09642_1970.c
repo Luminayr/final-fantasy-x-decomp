@@ -1,14 +1,12 @@
 #include "scene.h"
 #include "animated_particle_slot.h"
 
+#include "ovl_resident.h"
 typedef __typeof__(((P8Vec *)0)->v) VecF;
 
 extern P8PppMgr D_01B08FE0;
 extern Scene9642 *D_01B09148;
 
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
-extern int func_002EFD78(void);
 extern void func_01B02578(int, int, int, void *);
 extern ShapeAnimation **func_01B04F88(void *, int);
 extern void func_01B05830(void *, void *, void *);

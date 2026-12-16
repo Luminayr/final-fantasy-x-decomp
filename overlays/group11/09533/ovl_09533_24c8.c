@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ffx/oef2.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x14];
     s32 w14;
@@ -63,11 +64,8 @@ extern u8 D_01B769F0[];
 extern int func_01B02BC0(void *, ...);
 extern int func_01B02BF0(void *, ...);
 extern void func_01B034E0(void *, void *, s32);
-extern void op_oef2_set2(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, s32);
 extern void func_002678E0(void *, void *);
 extern void func_00267A68(void *, void *, void *, s32);
-extern void *func_002EF0D0(void *, s32, s32);
 extern void *func_0013B150(s32);
 
 int func_01B024C8(s32 a0)

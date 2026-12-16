@@ -3,12 +3,11 @@
 #include "p9_camera.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 void func_01B01B68(int a0, void *a1, int a2);
 void func_01B02008(int a0, int a1, void *a2, void *a3);
 P9Camera *func_01B05B40(int a0);
-void func_002DCE08(void *dst, void *m, void *v);
 void func_01B03238(void *a0, void *a1);
-void func_002DCE38(void *dst, void *a, void *b);
 void func_002DD900(void *dst, void *m, void *v, int a3);
 
 void func_01B07938(ScreenProjection *a0)

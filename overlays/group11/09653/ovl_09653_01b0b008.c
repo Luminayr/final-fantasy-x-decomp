@@ -7,6 +7,7 @@
 #include "../../camera_commands.h"
 #include "../../particle_tracker.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state;      /* 0x18 */
@@ -37,11 +38,7 @@ extern u8 D_01B09DD0[];
 extern float D_01B1B6E8;
 
 extern s32 func_001B4E18(s32);
-extern int func_001B5810(s32, s32);
 extern u8 *func_001E4F58(s32, s32 *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCF48(void *, void *);
-extern void func_002DD0B0(void *, void *);
 
 extern void func_01B0A880(void *, void *);
 extern void func_01B0ACA8(void *, void *);

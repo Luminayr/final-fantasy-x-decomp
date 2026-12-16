@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct Ovl09212SubAF {
     u8 pad00[0x64];
     float f64;
@@ -29,14 +30,7 @@ typedef struct Ovl09212Work {
 extern Ovl09212Work *D_01B0A8E8;
 
 void func_01B05388(s32, void *, void *);
-void func_002DD128(void *);
-float func_002B3DB0(float);
-void func_002DD318(void *, void *, float);
-float func_002B3DF8(float);
-void func_002DCE08(void *, void *, void *);
 float func_01B06FA0(float, float, float, float);
-s32 func_002EFD78(void);
-void func_00118098(s32, s32);
 
 void func_01B032D0(void)
 {

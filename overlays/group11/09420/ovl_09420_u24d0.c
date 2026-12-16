@@ -1,5 +1,6 @@
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 typedef struct SpawnParticle {
     int active;         /* 0x00 */
     u8 pad04[0xC];
@@ -58,8 +59,6 @@ void *func_01B03FF8(void *, void *, void *, float);
 void func_01B040D0(void *, int, float, float);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
-void *func_002B49A0(void *, int, int);
-int func_002EFD78(void);
 
 SpawnParticle *func_01B024D0(void *a0, int a1, float *a2)
 {

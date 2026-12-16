@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct Ovl09209Work {
     u8 pad00[0x9D0];
     u8 q9D0[0x30];      /* 0x9D0 */
@@ -16,9 +17,6 @@ typedef struct Ovl09209E48 {
 
 extern Ovl09209E48 D_01B00E48;
 extern Ovl09209Work *D_01B0BD58;
-
-void func_002DD128(void *a0);
-void func_002DD318(void *a0, void *a1, float a2);
 
 void func_01B05750(int a0, int a1);
 void func_01B05968(int a0, int a1);

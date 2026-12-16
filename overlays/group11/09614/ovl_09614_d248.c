@@ -10,6 +10,7 @@
 #include "../../color_transition.h"
 #include "../../character_node_init.h"
 
+#include "ovl_resident.h"
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
@@ -56,8 +57,6 @@ typedef struct {
     s32 w6C;
 } Obj4B90;
 
-
-
 typedef struct {
     ComponentTransformNode *object;
     void *parent;
@@ -80,14 +79,9 @@ typedef struct {
 
 extern ResourceNode D_01B0AB50[6];
 extern void Ch_MotionSetHokan(struct Chr *, s32);
-extern void func_0014D3F0(s32, s32, s32);
-extern s32 func_001CE050(s32, s32);
 extern s32 MsEffectCheckMotion(s32);
 extern void op_et_bindeff(struct Chr *);
 extern s32 func_002D0570(s32);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DD0B0(void *, void *);
-extern void func_002DD0C0(void *, void *);
 
 extern void func_01B0F038(EffectInitMessage *);
 extern void func_01B0F0A0(void *);

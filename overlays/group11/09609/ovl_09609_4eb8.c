@@ -2,6 +2,7 @@
 #include "scene.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern s32 D_01B00DF0[];
 extern float D_01B00E08[];
 extern const P8MotCmd D_01B00FF8[];
@@ -11,8 +12,6 @@ extern u8 D_01B17DF0[];
 extern u8 D_01C03DD0[];
 
 extern s32 func_001C00A0(s32);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 extern void func_01B06A18(void);
 extern void func_01B06FA8(void *, void *, s32);
 extern s32 func_01B073A8(s32);

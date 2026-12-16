@@ -1,6 +1,7 @@
 #include "mdc_draw.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
     MMI_COPY_LQ_A3(dst, src);
@@ -11,14 +12,12 @@ extern MdcHdr *D_01B0DCAC;
 
 extern void *func_001038F8(void);
 extern void *func_01B06578(void);
-extern void func_002DD128(float (*m)[4]);
 extern float func_00110AF0(void *a0);
 extern float func_001107C0(void *a0);
 extern float func_001107C8(void *a0);
 extern float func_001107D0(void *a0);
 extern void func_01B0AD18(float (*m)[4], void *a1);
 extern void func_01B089F8(float (*m1)[4], float (*m2)[4]);
-extern void func_002DCE38(float (*dst)[4], float (*m1)[4], float (*m2)[4]);
 extern void func_01B08BD8(float (*m)[4]);
 extern void func_01B08BA8(float (*m)[4]);
 extern s32 func_0010D380(void *a0, s32 a1, s32 a2);

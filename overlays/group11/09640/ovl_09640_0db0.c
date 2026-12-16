@@ -5,6 +5,7 @@
 #include "p8_types.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 #define VEC_COPY(dst, src) do { MMI_COPY_LQ_A3((dst), (src)); MMI_COPY_SQ_A3((dst)); } while (0)
 
 typedef struct {
@@ -47,10 +48,6 @@ extern Work09640 *D_01B08940;
 extern u8 *D_01B08944;
 extern Oef2Hdr D_01B0E0A0;
 extern u8 D_01B89D80[];
-
-extern void MsEffectTerminate(int arg);
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
 
 extern void func_01B011F0(void);
 extern float func_01B016A0(int);

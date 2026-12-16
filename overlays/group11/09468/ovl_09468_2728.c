@@ -2,6 +2,7 @@
 #include "vu0.h"
 #include "ovl_09468_node.h"
 
+#include "ovl_resident.h"
 extern HeapMgr *D_006A3924;
 extern float D_006A3930[16];
 extern float D_006A3970[16];
@@ -14,11 +15,7 @@ extern int D_006A3BCC;
 extern int g_ovl_w_48;
 
 extern void func_002B2730(int);
-extern void func_002DD0B0(float *, float *);
-extern void func_002DD0C0(float *, float *);
-extern void func_002DD068(float *, float *, float);
 extern void func_002DD050(float *, float *, float *);
-extern void func_002DCE38(float *, float *, float *);
 extern void fn_ovl_2ce0(void *);
 
 void ovl_09468_2728(void *node, void *unused)

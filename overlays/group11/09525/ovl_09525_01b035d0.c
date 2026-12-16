@@ -1,9 +1,7 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef unsigned int u128 __attribute__((mode(TI)));
-
-extern void func_002DCEC8(float *dst, float *src);
-extern void func_002DCE80(float *dst, float *a, float *b);
 
 void ovl_09525_01b035d0(float (*dst)[4], float *dir)
 {

@@ -3,6 +3,7 @@
 #include "vu0.h"
 
 #include "ovl_vec.h"
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x4];
     s32 w04;
@@ -37,10 +38,7 @@ extern void func_01B02968(s32, void *);
 extern void func_01B02EE8(s32, void *, void *);
 extern void func_01B03150(int, P8Motion *, const P8MotCmd *);
 extern AnimatedParticleSlot *func_01B05D68(void);
-extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B053E0(ShapePlayer *, ShapeAnimation *);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 
 void ovl_09249_1068(void)
 {

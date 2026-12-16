@@ -3,6 +3,7 @@
 #include "ffx/chr_shade.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
     MMI_COPY_LQ_A3(dst, src);
@@ -48,8 +49,6 @@ void func_01B06710(void);
 float func_01B0A8A8(float f0, float f1, float f2, float f3);
 void func_01B07828(s32 a0, s32 a1, void *a2);
 void func_01B0D470(ColorTrack *a0, s32 a1);
-float func_002B3DB0(float f);
-float func_002B3DF8(float f);
 void func_01B0ABF8(void *a0, void *a1, void *a2);
 
 void func_01B04EE8(P8Task *task);

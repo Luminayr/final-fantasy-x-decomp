@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     void *a;
     void *b;
@@ -28,10 +29,7 @@ extern void func_01B01D60(void);
 extern void func_01B02B18(void *);
 extern void func_01B03C88(PairArg *);
 extern void func_01B0D1C8(void **);
-extern int func_002944B0(void *, u16, u16, int);
 extern void func_0029A878(void);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 
 int func_01B02B70(void)
 {

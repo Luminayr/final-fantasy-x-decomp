@@ -3,6 +3,7 @@
 #include "p8_task_vector.h"
 #include "p8_types.h"
 
+#include "ovl_resident.h"
 typedef struct Slot9397_D {
     u8 pad00[0xC4];
     float fC4;
@@ -69,8 +70,6 @@ extern void func_01B02D48(Slot9397_D *);
 extern void func_01B05FF0(void *, void *, int, int, int, void *, float);
 extern void func_01B08FF0(void *, int);
 extern void func_01B09160(ParticleShake *, int);
-extern float func_002B3DF8(float);
-extern int func_002EFD78(void);
 extern float func_01B06AD8(float, float, float, float);
 extern void func_01B03C20(int, void *);
 extern void func_01B04F20(int, void *);

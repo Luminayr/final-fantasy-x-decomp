@@ -1,4 +1,5 @@
 #include "beam_projectile.h"
+#include "ovl_resident.h"
 /* 09176 beam/projectile update task (604 B). */
 
 typedef float sceVu0FVECTOR[4] __attribute__((aligned(16)));
@@ -6,9 +7,6 @@ typedef float sceVu0FMATRIX[4][4] __attribute__((aligned(16)));
 
 extern u8 g_ovl_res[];
 
-extern float func_001ACED8(void);
-extern void func_002DD0B0(void *, void *);
-extern void func_002DD128(void *);
 extern void fn_ovl_0c30(BeamWork *);
 extern void fn_ovl_0f20(BeamWork *);
 extern void fn_ovl_3de0(P8Task *);

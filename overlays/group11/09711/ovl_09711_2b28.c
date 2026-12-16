@@ -1,6 +1,7 @@
 #include "scene_camera.h"
 
 #include "ovl_vec.h"
+#include "ovl_resident.h"
 extern int D_01B000E0;
 extern char D_01B0AE20[];
 extern char D_01B0AE60[];
@@ -33,16 +34,10 @@ void func_01B02528(int);
 SceneCamera *func_01B025B8(int);
 void func_002B41B0(const char *, ...);
 int func_002EF240(const char *, ...);
-void func_002DD128(void *);
-void func_002DD270(void *, void *, float);
-void func_002DD318(void *, void *, float);
-void func_002DCE08(void *, void *, void *);
 void func_01B019F8(float *, float *, float *);
 void func_01B026D0(SceneCamera *, int, Vec3 *, int, int);
 void func_01B029A8(SceneCamera *, float *, int, int);
 void func_01B02A28(SceneCamera *, float *, int, int);
-void func_002DD038(float *, float *, float *);
-double func_002E9290(double);
 double fptodp(float);
 void func_01B021C8(float *);
 void func_001A9EF0(int, int, float *, float *, float *);

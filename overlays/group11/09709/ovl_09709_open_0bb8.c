@@ -1,6 +1,7 @@
 /* Battle-effect overlay 09709: 0x01B00BB8..0x01B00D30 */
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern HeapCfg *D_01B00654;
 extern HeapMgr D_01B00658;
 extern int D_01B00A90;
@@ -9,8 +10,6 @@ extern char D_01B02508[];
 void func_01B01D08(int, int, float (*)[4]);
 void func_01B01E98(float (*)[4], float *);
 void func_01B01E08(float (*)[4], float);
-void func_002DD0B0(float *, float *);
-void func_002DCE38(void *, void *, void *);
 int func_01B02170(char *, ...);
 
 void func_01B00BB8(float (*out)[4], int chr, int bone, float y, float s)

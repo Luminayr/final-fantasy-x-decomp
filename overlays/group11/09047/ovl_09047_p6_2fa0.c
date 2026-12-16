@@ -3,6 +3,7 @@
 /* Shared P6 -O2 init helper (hash cf2484, 276B). */
 #include "p6_overlay.h"
 
+#include "ovl_resident.h"
 extern void *D_01B0004C;
 extern T6_PrOps D_01B00050;
 extern void *D_01B004D8;
@@ -19,10 +20,6 @@ extern void func_01B02A60(void);
 extern void func_01B02F38(void *);
 extern void func_01B03A40(void *);
 extern void func_01B0BBF8(void *);
-
-extern int func_002944B0(void *, u16, u16, int);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 
 int func_01B02FA0(void)
 {

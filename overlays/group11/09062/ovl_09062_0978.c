@@ -2,6 +2,7 @@
 #include "vu0.h"
 
 #include "ovl_vec.h"
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
     MMI_COPY_LQ_A3(dst, src);
@@ -26,11 +27,8 @@ extern void func_01B01F20(s32, s32, s32, void *);
 extern void func_01B01A80(s32, void *, s32);
 extern void func_01B050D0(void *, void *, void *);
 extern float func_01B05278(void *, void *);
-extern void func_002DD038(void *, void *, void *);
 extern void func_002DCFD8(void *, void *, float);
 extern P8PObj *func_01B043A0(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
-extern void func_002DD020(void *, void *, void *);
-extern float func_002B3DB0(float);
 extern float func_01B01DF0(s32);
 extern float func_01B01ED0(s32);
 extern void func_01B051D8(void *, void *, void *);

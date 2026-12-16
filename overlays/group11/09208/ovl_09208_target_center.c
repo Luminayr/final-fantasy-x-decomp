@@ -1,5 +1,6 @@
 #include "vector_ops.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 bytes[0x290];
 } Target;
@@ -32,9 +33,7 @@ typedef struct {
     const float *origin;
 } CenterCommand;
 
-extern void func_002DD0B0(float *, const float *);
 extern void func_01B13A60(PositionQuery *);
-extern void func_002DD038(float *, const float *, const float *);
 
 void func_01B100E8(CenterCommand *cmd)
 {

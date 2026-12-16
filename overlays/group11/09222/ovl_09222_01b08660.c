@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct Node8660 Node8660;
 struct Node8660 {
     u8 pad00[0x14];
@@ -25,10 +26,8 @@ typedef struct {
 } Msg8660;
 
 extern void func_01B08BD8(Msg8660 *);
-extern void func_002DD020(void *, void *, void *);
 extern void func_01B089B8(void *, void *, float);
 extern void func_01B08A60(void *, void *, void *);
-extern void func_002DD0B0(void *, void *);
 
 void func_01B08660(register Msg8660 *s0)
 {

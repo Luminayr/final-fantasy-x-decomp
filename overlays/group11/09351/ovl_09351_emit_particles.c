@@ -1,17 +1,12 @@
 #include "model_particle_scene.h"
 
+#include "ovl_resident.h"
 extern ParticleScene9351 *D_01B0E828;
 extern u8 D_01B0D6B8[];
 extern ParticleModel D_01B0D700;
 extern struct {
     int unused, count;
 } D_01B011F0;
-extern void func_002DD128(void *);
-extern void func_002DD270(void *, void *, float);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DD998(void *, void *, float);
-extern float func_002B3DB0(float);
 extern void func_01B08B18(void *, ParticleModel *, int, int, int, int, float);
 extern void func_01B04ED8(ParticleModel *);
 extern void func_01B0C4E0(ColorTrack *, int);

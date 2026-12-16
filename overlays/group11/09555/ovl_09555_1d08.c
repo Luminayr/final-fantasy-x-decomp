@@ -2,6 +2,7 @@
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
     MMI_COPY_LQ_A3(dst, src);
@@ -93,13 +94,9 @@ extern u8 D_01B0AA60[];
 extern Work9555 *D_01B0ABE8;
 extern u8 D_01B10320[];
 
-extern void func_00103208(s32);
 extern void func_00108910(s32, s32, float *);
 extern s32 func_00110648(void *, s32);
 extern void func_00173650(void *);
-extern float func_002B3DB0(float);
-extern void *func_002B49A0(void *, s32, s32);
-extern void func_002DD128(void *);
 
 extern s32 func_01B03AA8(s32);
 extern s32 func_01B03AE0(s32, s32);

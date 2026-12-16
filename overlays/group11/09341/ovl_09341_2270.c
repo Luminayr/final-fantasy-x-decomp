@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ffx/oef2.h"
 
+#include "ovl_resident.h"
 typedef struct {
     void *p00;
     int w04;
@@ -26,10 +27,8 @@ extern void *D_01B0DEEC;
 extern void func_01B01AB8(void);
 extern void func_01B0CE18(CallCE18 *);
 extern void func_01B041F0(Call41F0 *);
-extern void op_oef2_set2(void *);
 extern void _pppInitData(void *, void *);
 extern void pppInitEnv(void *, void *, void *, int);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern int op_oef2_sound_cue_multi(void *, unsigned short, unsigned short, int);
 extern void func_01B02208(void *);
 

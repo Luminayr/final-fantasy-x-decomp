@@ -1,5 +1,6 @@
 #include "../../camera_commands.h"
 
+#include "ovl_resident.h"
 typedef struct S10F88Obj {
     u8 pad00[0x20];
     float v20[4];
@@ -24,9 +25,6 @@ typedef struct S10FB8Arg {
     float *p08;
     s32 s0C;
 } S10FB8Arg;
-
-extern void func_002DD0B0(float *dst, float *src);
-extern void func_002DD038(float *dst, float *a1, float *a2);
 
 void func_01B10F88(CameraPosition *a0)
 {

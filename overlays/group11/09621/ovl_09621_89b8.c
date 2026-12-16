@@ -8,6 +8,7 @@
 #include "transform_node_init.h"
 #include "vector_ops.h"
 
+#include "ovl_resident.h"
 typedef float Vec[4] __attribute__((aligned(16)));
 
 typedef struct {
@@ -163,13 +164,10 @@ extern int D_01B007C0;
 extern u32 D_01B00D38;
 extern Vec D_01B00900, D_01B00D10;
 
-extern int func_001B5810(int, int);
 extern void func_001B72F0(int, void *);
 extern int func_001CE920(int);
 extern void func_00293F10(int);
-extern int func_002D02E8(struct Oef2Hdr *, unsigned short, unsigned short, int);
 extern int func_002D0570(int);
-extern void func_002DD0B0(void *, void *);
 extern void func_01B06C08(void *, void *, void *);
 extern void func_01B06F40(void *, void *);
 extern void func_01B07438(void *, void *, void *);

@@ -62,7 +62,7 @@ extern float D_01B00880[], D_01B01160[], D_01B01180[];
 extern FadeTarget D_01B00B60;
 extern void func_002B2C50(int), func_00118058(int);
 extern void func_002DD0B0(void *, void *), func_001E4C30(int, float);
-extern signed char MsEffectGetTargetFlag(unsigned char);
+extern s8 MsEffectGetTargetFlag(unsigned char);
 extern int MsGetChrBtlPos(int, float *);
 extern u8 *MsGetBattleList(int, int *);
 extern int MsSetChrTransparent(int id, float f, int b);

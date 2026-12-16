@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     void *task;
     u8 *work;
@@ -25,11 +26,8 @@ extern u8 D_01B01490[];
 extern u8 D_01B17B58[];
 extern void *D_01B17B84;
 
-extern void func_0014D3F0(int a, int b, int c);
 extern s32 func_001CE1A8(void *);
 extern void func_001CE2F0(void *, s32);
-extern void *func_002B49A0(void *, s32, s32);
-extern void func_002DD020(void *, void *, void *);
 extern void func_01B055F0(void *, void *);
 extern void func_01B08738(void *);
 extern void func_01B0C990(void *);

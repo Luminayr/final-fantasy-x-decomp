@@ -1,9 +1,7 @@
 #include "trail_scene.h"
 #include "vu0.h"
 
-extern s32 func_00116068(void);
-extern s32 func_001ACEA0(void);
-extern float func_002B3DB0(float);
+#include "ovl_resident.h"
 extern void func_01B02CD0(P8Task *);
 extern void func_01B03080(P8PObj *);
 extern void func_01B080C8(void *, void *, void *);

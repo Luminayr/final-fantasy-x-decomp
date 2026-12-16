@@ -1,13 +1,8 @@
 #include "triangle_scene.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern void *func_001038F8(void);
-extern float func_002B3DB0(float);
-extern int func_002EFD78(void);
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCE38(void *, void *, void *);
 extern void func_01B03EF8(int, void *);
 extern void func_01B039A8(int, void *, int);
 extern void func_01B06FF8(void *, void *, void *);

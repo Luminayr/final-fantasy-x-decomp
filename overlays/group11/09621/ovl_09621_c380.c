@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 struct Ovl09114Ctx1280;
 
 typedef struct {
@@ -71,8 +72,6 @@ typedef struct Ovl09114Ctx1280 {
 
 extern float D_004F4610[];
 
-extern void func_002DD038(float *dst, float *a, float *b);
-extern void func_002DD068(float *dst, float *src, float s);
 extern void func_01B118E0(void *dst, void *m1, void *m2);
 extern void func_001A7840(void *cam, s32 idx, float *v);
 extern void func_001A8128(void *cam, float v);

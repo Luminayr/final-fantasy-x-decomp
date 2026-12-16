@@ -3,10 +3,7 @@
 
 #include "../../triangle_particle_mesh.h"
 
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
-extern int func_002EFD78(void);
-
+#include "ovl_resident.h"
 void func_01B015A0(Mesh *mesh, Particle *p)
 {
     float xyz[4][4];

@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern float D_01B04680[4][4], D_01B046C0[4][4];
 typedef struct {
     int w00;
@@ -35,9 +36,6 @@ extern int D_01B00F0C;
 extern void *D_01B00854;
 extern void *D_01B00828;
 
-extern void *func_002B49A0(void *, int, int);
-extern void func_002DD128(void *);
-extern void *func_002EF0D0(void *dst, int value, int count);
 int func_002B7CE8(void *mdc, void *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
 
 void func_01B01700(float f20)

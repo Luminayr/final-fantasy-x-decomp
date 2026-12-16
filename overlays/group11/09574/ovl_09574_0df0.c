@@ -1,5 +1,6 @@
 #include "particle_step.h"
 #include "particle_runtime.h"
+#include "ovl_resident.h"
 typedef float sceVu0FMATRIX[4][4];
 typedef float sceVu0FVECTOR[4];
 
@@ -16,9 +17,6 @@ extern sceVu0FMATRIX D_006A3AB0;
 
 extern void *func_00107378(int, void *);
 extern void func_00108910(int, int, void *);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DD0B0(void *, void *);
-extern void func_002DD0C0(void *, void *);
 extern void func_01B017C0(void *, float);
 extern void func_01B02A78(void *, float);
 

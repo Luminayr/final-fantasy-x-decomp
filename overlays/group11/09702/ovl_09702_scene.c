@@ -4,6 +4,7 @@
 #include "timed_effect.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern int D_01B00620;
 extern int D_01B00624;
 extern int D_01B00628;
@@ -14,7 +15,6 @@ extern Oef2Hdr *D_01B00638;
 extern HeapCfg *D_01B0063C;
 extern HeapMgr D_01B00640;
 extern char D_01B014A8[];
-void func_002DCEC8(void *, void *);
 extern int D_01B006F0;
 extern TtRing D_01B006F8;
 extern TtEnt D_01B00608[];
@@ -31,17 +31,6 @@ extern u8 D_006A39B0[];
 extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
 extern int D_006A3BCC;
-
-void op_oef2_set2(void *tbl);
-int func_002D02E8(void *a, unsigned short b, unsigned short c, int d);
-void func_002DCE38(void *a, void *b, void *c);
-int func_0029B830(int a);
-void MsEffectReady(int id, int flag);
-int MsEffectMotionLevel(int id);
-void MsEffectTerminate(int id);
-void func_001AACA0(void *m);
-void func_001A9EE0(void *m);
-int func_0014AA50(int a);
 
 int func_01B01110(char *fmt, ...);
 void func_01B011C8(TtRing *r, TtEnt *tbl, int n);
@@ -179,7 +168,6 @@ void func_01B00C68(float *m)
     func_002DCEC8(m + 8, m + 8);
 }
 
-void func_001072F8(void *, int, void *);
 void func_01B00CA8(void *chr, int bone, float *m)
 {
     func_001072F8(chr, bone, m);

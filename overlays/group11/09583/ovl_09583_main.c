@@ -5,6 +5,7 @@
  */
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern u8 D_006A3930[];
 extern u8 D_006A3970[];
 extern u8 D_006A39B0[];
@@ -27,10 +28,7 @@ extern char D_01B01B70[];
 extern u8 D_01B30E00[];
 
 extern int func_01B017B8(char *, ...);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void func_002D05F0(int);
-extern void func_002DCE38(void *, void *, void *);
 
 int func_01B00FB0(void)
 {

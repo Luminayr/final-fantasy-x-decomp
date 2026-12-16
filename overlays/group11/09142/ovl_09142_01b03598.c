@@ -1,6 +1,7 @@
 /* Debug controller transform editor for 09142 (0x01B03598..0x01B03AC8) and 09395 (0x01B048A0..0x01B04DD0). */
 #include "common.h"
 
+#include "ovl_resident.h"
 extern u16 D_01B00F10;
 extern u16 D_01B00F12;
 extern u16 D_01B00F14;
@@ -15,8 +16,6 @@ extern u8 D_006A3970[];
 
 extern int TkGetControlerHist(int, int, int);
 extern int func_002EF240(const char *, ...);
-extern void func_002DCF48(void *, void *);
-extern void func_002DCE08(void *, void *, void *);
 
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 

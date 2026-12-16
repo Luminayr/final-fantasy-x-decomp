@@ -11,6 +11,7 @@
 #include "controller.h"
 #include "scene_animation_restart.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state;      /* 0x18 */
@@ -25,7 +26,6 @@ typedef struct {
     void *p0;
     ObjB4A0 *obj;
 } ArgB4A0;
-
 
 typedef BlurPositionNode Node30;
 
@@ -65,16 +65,10 @@ extern s32 D_01B09C38; /* State at D_01B09C20 + 0x18. */
 extern u8 D_01B1B400[];
 extern AnimationPrograms *D_01B1B42C;
 
-extern void func_0014D3F0(s32, s32, s32);
-extern s32 func_001AF358(void);
-extern int func_001B6790(int, float *);
 extern int MsSetChrPos(int, float *);
-extern int func_001C5E90(s32, s32, s32);
 extern void MsEffectEndMotion(s32, s32);
 extern int MsGetSummonerNum(int);
 extern void func_00282060(struct Pool *, u8, u8);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DD0B0(void *, void *);
 
 extern void func_01B0A910(void *, void *, void *, void *, void *, void *);
 

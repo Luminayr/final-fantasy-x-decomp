@@ -1,6 +1,7 @@
 #include "scene_camera.h"
 
 #include "ovl_vec.h"
+#include "ovl_resident.h"
 extern int D_01B000E0;
 extern char D_01B0B4E0[];
 extern char D_01B0B520[];
@@ -40,12 +41,6 @@ float func_01B01DF8(float *, float *);
 
 void func_002B41B0(const char *, ...);
 int func_002EF240(const char *, ...);
-void func_002DD128(float *);
-void func_002DD270(float *, float *, float);
-void func_002DD318(float *, float *, float);
-void func_002DCE08(float *, float *, float *);
-void func_002DD038(float *, float *, float *);
-double func_002E9290(double);
 double fptodp(float);
 void func_001A9EF0(int, int, float *, float *, float *);
 

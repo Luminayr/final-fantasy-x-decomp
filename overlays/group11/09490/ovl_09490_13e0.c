@@ -2,11 +2,10 @@
 #include "animated_particle_slot.h"
 #include "ffx/oef2.h"
 
+#include "ovl_resident.h"
 extern u32 D_00307F2C;
 extern Oef2Hdr D_01B10AB0;
 
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 extern void func_01B08760(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B0AD18(void);
 

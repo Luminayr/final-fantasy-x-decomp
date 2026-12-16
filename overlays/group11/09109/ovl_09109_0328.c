@@ -2,6 +2,7 @@
 
 #include "common.h"
 
+#include "ovl_resident.h"
 extern void *g_52d0;
 extern int g_52d4;
 extern u8 g_b410[];
@@ -10,9 +11,7 @@ extern void fn_0a58(void);
 extern void fn_2bc0(void);
 extern void fn_32a8(void);
 extern void fn_3660(void);
-extern void func_002B22F8(int, int);
 extern void fn_0528(void);
-extern void func_002B4980(void *);
 extern void fn_2490(void *, int, int);
 extern void fn_2d58(void *, int, int);
 

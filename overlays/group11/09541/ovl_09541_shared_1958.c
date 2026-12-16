@@ -4,6 +4,7 @@
 #include "common.h"
 #include "ffx/dma_channel.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u64;
 
 typedef struct DbgPkt {
@@ -46,9 +47,6 @@ extern DbgPkt *D_01B03460[2];
 
 extern void *func_002B3888(int);
 extern void func_002B39C0(int);
-extern int func_002DA610(int, int);
-extern void func_002DCE08(float *, void *, float *);
-extern void func_002DCE38(float *, void *, void *);
 extern void func_002DCFD8(void *dst, const void *src, float divisor);
 extern int func_002DD9B0(float *);
 

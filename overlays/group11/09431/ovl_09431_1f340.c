@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct RingNode RingNode;
 typedef struct {
     RingNode *node;
@@ -38,10 +39,6 @@ extern void (*D_01B19C80)(void *, void *);
 extern float D_01B00738;
 extern void func_01B28D48(Visit *);
 extern void func_01B1F680(SampleRequest *);
-extern void func_002DD0B0(void *, void *);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DD068(void *, void *, float);
 
 static __inline__ void update_ring_samples(Visit *ctx)
 {

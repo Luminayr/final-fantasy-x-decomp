@@ -4,6 +4,7 @@
 #include "p8_types.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern P8Motion g_68a8;
 extern P8PppMgr g_68e0;
 extern u8 *g_6924;
@@ -21,15 +22,9 @@ extern void func_01B01E98(void *);
 extern float func_01B01CA0(int);
 extern void func_01B01850(int, void *, int);
 extern void func_01B04EA0(void *, void *, void *);
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
 extern P8PObj *func_01B05F98(void);
-extern float func_002B3DB0(float);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DCE08(void *, void *, void *);
 extern void func_01B04170(P8PppMgr *, P8PObj *, int, float, int, int, P8PObjFn);
 extern void func_01B01E10(int, int, void *);
-extern void func_002DD1C8(void *, void *, float);
 
 void ovl_09429_1120(P8Task *task)
 {

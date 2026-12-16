@@ -1,9 +1,7 @@
 #include "trail_scene.h"
 #include "vu0.h"
 
-extern s32 func_00116068(void);
-extern void func_002DD128(P9Vec *);
-
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src) {
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);

@@ -2,6 +2,7 @@
 #include "trail_scene.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef union {
     u_long128 q;
     float f[4];
@@ -14,14 +15,7 @@ typedef struct {
 extern s32 D_01B10478;
 extern s32 D_01B1047C;
 
-extern s32 func_00116068(void);
 extern s32 func_0011ABB8(void);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DD0C0(void *, void *);
-extern void func_002DD128(void *);
-extern void func_002DD1C8(void *, void *, float);
-extern void func_002DD998(void *, void *, float);
 extern void func_01B06120(void *, void *);
 
 static inline void wrap_angle(float *a, float d) {

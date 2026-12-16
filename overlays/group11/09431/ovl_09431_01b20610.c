@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct Node20610 {
     void **vtbl;              /* 0x000 */
     struct Node20610 *prev;   /* 0x004 */
@@ -38,10 +39,6 @@ extern u8 g_sym_0880[];
 extern u8 g_sym_08b0[];
 extern u8 g_sym_08e0[];
 extern void *g_vtbl_9a20[];
-
-extern void func_002DD128(void *);
-extern void func_002DD0C0(void *, void *);
-extern void func_002DD0B0(void *, void *);
 
 static inline void link_node(Node20610 *n, Node20610 *parent)
 {

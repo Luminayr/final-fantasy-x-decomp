@@ -514,7 +514,7 @@ typedef struct {
     u32 packingMasks[2][4];
     void *volatile base;
     void *volatile cursor;
-    volatile u32 bufferIndex;
+    u32 bufferIndex;
 } MdcBreakContext;
 
 typedef struct {

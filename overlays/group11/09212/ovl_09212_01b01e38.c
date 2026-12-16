@@ -2,6 +2,7 @@
 #include "vu0.h"
 #include "ffx/types.h"
 
+#include "ovl_resident.h"
 static __inline__ TrailPoint4 *trailPosition(ModelTrail *trail, int index)
 {
     return (TrailPoint4 *)(index * sizeof(TrailPoint4) + (u32)trail + (u32)&((ModelTrail *)0)->pos);
@@ -10,12 +11,6 @@ static __inline__ TrailPoint4 *trailPosition(ModelTrail *trail, int index)
 extern ShapeDrawParams D_01B012F0;
 
 extern void func_01B05268(void *, void *);
-extern void func_002DD038(void *, void *, void *);
-extern void func_002DD998(void *, void *, float);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DD128(void *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCE38(void *, void *, void *);
 extern void *func_002CD590(void *, ShapeDrawParams *);
 
 void func_01B01E38(ModelTrail *tr, TrailPoint4 *basis, TrailPoint4 *curPos)

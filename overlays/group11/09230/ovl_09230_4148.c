@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct Node {
     void *vtbl;
     struct Node *prev;
@@ -60,10 +61,7 @@ typedef struct {
 
 extern u8 D_01B020E0[];
 struct Chr;
-extern void func_001072F8(struct Chr *chr, int i, void *dst);
 extern void func_00110C30(struct Chr *chr, s32 i, float v);
-extern void func_002DD068(void *, void *, float);
-extern void func_002DD0B0(void *, void *);
 
 static inline void init_node(Node *n, Node *p, void *vtbl)
 {

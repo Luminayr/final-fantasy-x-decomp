@@ -4,6 +4,7 @@
 #include "p9_camera.h"
 #include "p8_types.h"
 
+#include "ovl_resident.h"
 #define LQ_A3(src) __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory")
 #define LQ_A3_2(dst, src) __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory")
 #define SQ_A3(dst) __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory")
@@ -93,11 +94,7 @@ extern u8 D_01BEC260[];
 extern u8 D_01C510C0[];
 
 void *memcpy(void *, const void *, u32);
-void func_002B4980(void *);
-void *func_001B4E58(s32);
 void func_001CDDD8(s32);
-void func_002DD128(void *);
-void func_002DD318(void *, void *, float);
 
 void func_01B01D08(void);
 s32 func_01B03A10(s32);

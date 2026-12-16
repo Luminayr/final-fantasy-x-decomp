@@ -2,15 +2,11 @@
 #include "animated_particle_slot.h"
 
 #include "vector_ops.h"
+#include "ovl_resident.h"
 extern u8 D_01B0AA08;
 extern u8 D_01B0AA48;
 extern PartScene9348 *D_01B0AB88;
 
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
 extern P8PObj *func_01B062B0(void *, P8PObj *, int, int, int, P8PObjFn, float);
 extern ShapeAnimation **func_01B06840(void *, int);
 extern void func_01B07678(ShapePlayer *, ShapeAnimation *);

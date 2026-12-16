@@ -1,12 +1,10 @@
 #include "p8_particle_setup.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern void fn_ovl_1870(void);
 extern void fn_ovl_a868(void *msg);
 extern void fn_ovl_26b0(void *msg);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
-extern int func_002944B0(void *, u16, u16, int);
 extern int func_00294468(void *, int, int);
 extern void fn_ovl_1ce8(void *);
 

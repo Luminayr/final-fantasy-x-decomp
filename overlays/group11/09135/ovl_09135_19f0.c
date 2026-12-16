@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern void fn_ovl_14e0(void);
 extern void fn_ovl_c768(void *);
 extern void fn_ovl_2310(void *);
@@ -8,9 +9,6 @@ extern void fn_ovl_7068(void *);
 extern void fn_ovl_83a0(void *);
 extern void fn_ovl_7710(void *);
 extern void fn_ovl_9308(void *);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
-extern int func_002944B0(void *, u16, u16, int);
 extern int func_00294468(void *, int, int);
 extern void fn_ovl_1778(void *);
 

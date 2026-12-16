@@ -1,12 +1,11 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern void func_01B08D70(void *a0, float *a1, s32 a2);
 extern void func_01B09210(void *a0, s32 a1, void *a2, float *a3);
 extern u8 *func_01B0D958(s32 a0);
-extern void func_002DCE08(float *dst, void *mat, void *src);
 extern void func_01B0A440(float (*a0)[4], float (*a1)[4]);
-extern void func_002DCE38(float (*dst)[4], float (*a)[4], float (*b)[4]);
 extern void func_002DD900(s32 *dst, float (*mat)[4], float *src, s32 a3);
 
 void ovl_09478_01b10040(u8 *a0)

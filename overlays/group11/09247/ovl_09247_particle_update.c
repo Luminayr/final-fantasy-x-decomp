@@ -1,6 +1,7 @@
 #include "particle_node.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern HeapMgr *D_006A3924;
 extern float D_006A3930[16];
 extern float D_006A3970[16];
@@ -12,11 +13,7 @@ extern int D_006A3BC4;
 extern int D_006A3BCC;
 extern int D_01B00048;
 
-extern void func_002DD0B0(float *, float *);
-extern void func_002DD0C0(float *, float *);
-extern void func_002DD068(float *, float *, float);
 extern void func_002DD050(float *, float *, float *);
-extern void func_002DCE38(float *, float *, float *);
 extern void func_01B04618(void *);
 
 void func_01B04280(Update *ctx)

@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern T6_PrOps D_01B00040;
 extern u8 D_01B007A0[];
 extern u8 *D_01B00884;
@@ -23,8 +24,6 @@ extern u8 D_01B05E30[];
 extern u8 D_01B75560[];
 
 extern void func_01B027D8(char *, ...);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void func_01B03110(void *, void *, int);
 
 int func_01B01FD0(void *a0)

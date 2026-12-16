@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 extern s32 D_01B0A7C0;
 extern float D_01B003F0;
 extern float D_01B003F4;
@@ -13,14 +14,6 @@ extern float D_006A3970[4][4];
 extern float D_006A39B0[4][4];
 extern float D_006A3A70[4][4];
 extern float D_006A3AB0[4][4];
-
-extern void func_001AACA0(float (*)[4]);
-extern void func_001A9EE0(float (*)[4]);
-extern void func_002DCF48(float (*)[4], float (*)[4]);
-extern void func_002DD0C0(float (*)[4], float (*)[4]);
-extern void func_002DD128(float (*)[4]);
-extern void func_002DCE38(float (*)[4], float (*)[4], float (*)[4]);
-extern void func_002DCE08(float *, float (*)[4], float *);
 
 static __inline__ void set_offset(float *vec, const float *z_offset, u16 alpha, Slot80 *obj)
 {

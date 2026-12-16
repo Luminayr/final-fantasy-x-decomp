@@ -4,6 +4,7 @@
 #include "timed_effect.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern int D_01B00448;
 extern int D_01B0044C;
 extern void *D_01B00450;
@@ -21,12 +22,8 @@ extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
 extern int D_006A3BCC;
 
-void func_001AACA0(void *m);
-void func_001A9EE0(void *m);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
-int func_0014AA50(int a);
-void MsEffectTerminate(int id);
 
 int func_01B01190(char *fmt, ...);
 int func_01B011E8(char *fmt, ...);

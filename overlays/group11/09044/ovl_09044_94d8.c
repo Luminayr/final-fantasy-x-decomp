@@ -2,8 +2,8 @@
 #include "ffx/dma_channel.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u_long64;
-
 
 typedef struct F7Particle {
     u16 h00;
@@ -128,8 +128,6 @@ extern float D_004F4610[];
 extern u32 D_006F2E60[];
 
 void *func_002B3888(s32 size);
-int func_002DA610(s32 a0, s32 a1);
-float func_002B3DB0(float a0);
 float func_002B6190(float *a0, float f0, float f1, float f2, float f3);
 void func_002B21E8(void);
 void func_002B39C0(s32 size);

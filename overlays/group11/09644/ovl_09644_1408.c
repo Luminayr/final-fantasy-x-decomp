@@ -2,6 +2,7 @@
 #include "p9_camera.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0xC60];
     u_long128 vC60;
@@ -11,8 +12,6 @@ typedef struct {
 
 extern OvlWork *D_01B08A90;
 
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
 extern void func_01B06158(int);
 extern P9Camera *func_01B06488(int);
 

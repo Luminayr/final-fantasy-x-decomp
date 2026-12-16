@@ -1,6 +1,7 @@
 #include "paired_scene.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u32 w00;
     int w04;
@@ -24,10 +25,6 @@ extern int Ch_TextureSetImageBase(void *tex, int a1, int a2);
 extern int Ch_TextureSetClutBase(void *tex, int a1, int a2);
 extern void Ch_TextureLoadImage(void *tex, int a1);
 extern void func_0010D4D8(void *tex, int a1);
-extern void func_002DD128(float m[4][4]);
-extern void func_002DCE38(float dst[4][4], float m0[4][4], float m1[4][4]);
-extern void func_002DCE08(float *dst, float m[4][4], float *v);
-extern void func_002DD0C0(float dst[4][4], float src[4][4]);
 
 static inline void wrap_add(float *p, float d) {
     float v = *p + d;

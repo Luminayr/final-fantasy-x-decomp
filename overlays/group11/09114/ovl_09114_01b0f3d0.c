@@ -2,6 +2,7 @@
 #include "common.h"
 #include "ffx/op_timed.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x22];
     u8 b22;
@@ -36,17 +37,12 @@ extern void g_fn_b3b0(void);
 extern void func_002B2C50(int);
 extern void g_fn_1da90(void *);
 extern void g_fn_13180(void *);
-extern void func_002B4980(struct Oef2Hdr *);
 extern void func_002678E0(P8PppCfg *, void *);
 extern void func_00267A68(struct HeapMgr *, P8PppCfg *, void *, int);
-extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
-extern int func_002944B0(struct Oef2Hdr *, u16, u16, int);
 extern int func_00294468(void *, int, int);
 extern int func_001B57F0(int, int);
-extern int func_001B5810(int, int);
 extern void g_fn_f278(void *);
 extern void g_fn_d1f8(void *);
-extern void *func_001B4E58(int);
 extern void func_0010C790(int, int);
 
 int func_01B0F3D0(void)

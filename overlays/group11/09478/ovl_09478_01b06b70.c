@@ -2,6 +2,7 @@
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u64;
 
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
@@ -25,9 +26,7 @@ extern u8 D_01B167A0[];
 
 extern void func_01B06B60(float *out);
 extern AnimatedParticleSlot *func_01B0F728(void);
-extern void *func_002B49A0(void *a0, s32 a1, s32 a2);
 extern void func_01B0CFB8(ShapePlayer *, ShapeAnimation *);
-extern float func_002B3DB0(float f);
 extern void func_01B0B690(void *a0, void *a1, s32 a2, s32 a3, s32 t0, s32 t1, float f);
 extern void func_01B09210(s32 a0, s32 a1, s32 a2, void *a3);
 extern void func_01B0F2A0(void *a0, s32 a1);
@@ -38,18 +37,12 @@ extern s32 func_0010D380(void *a0, s32 a1, s32 a2);
 extern s32 func_0010D3A8(void *a0, s32 a1, s32 a2);
 extern void func_0010D4A0(void *a0, s32 a1);
 extern void func_0010D4D8(void *a0, s32 a1);
-extern int func_002DA610(s32 a0, s32 a1);
 extern void func_01B04F78(void);
-extern void func_002DD128(float (*)[4]);
 extern void func_01B0C5E8(float (*)[4], float *);
-extern void func_002DCE08(float *, float (*)[4], float *);
-extern void func_002DD0C0(float (*)[4], float (*)[4]);
 extern void func_01B0A620(void *);
 extern void func_01B05138(void *, void *, float (*)[4], float (*)[4], void *, s32);
 extern void func_01B05050(void);
 extern void func_01B04190(void);
-extern void func_002DD270(float (*)[4], float (*)[4], float);
-extern void func_002DD318(float (*)[4], float (*)[4], float);
 extern void func_01B04360(void *, void *, float (*)[4], float (*)[4], float (*)[4], float (*)[4], u64, s32, float);
 extern void func_01B04270(void);
 extern void func_01B0A560(s32, float (*)[4]);

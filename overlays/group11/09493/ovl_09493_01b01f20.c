@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct Ovl09493Cfg {
     s32 unk00;
     s32 count;
@@ -75,13 +76,6 @@ extern u8 D_01B0F3A0[];
 
 struct Chr;
 extern void func_00297CE8(struct Chr *key);
-extern float func_002B3DB0(float);
-extern void func_002DCE08(float *, float *, float *);
-extern void func_002DD0C0(float *, float *);
-extern void func_002DD128(float *);
-extern void func_002DD270(float *, float *, float);
-extern void func_002DD318(float *, float *, float);
-extern s32 func_002EFD78(void);
 
 extern float func_01B02A20(s32);
 extern float func_01B02A68(s32);

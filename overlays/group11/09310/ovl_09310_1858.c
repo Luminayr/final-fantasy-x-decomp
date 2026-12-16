@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     int w00;
     int count;
@@ -22,11 +23,6 @@ extern Elem90 D_01B06C70[];
 extern int D_01B0715C;
 extern int D_01B07160;
 
-extern void func_002DCE08(float *, float *, float *);
-extern void func_002DD128(float *);
-extern void func_002DD1C8(float *, float *, float);
-extern void func_002DD270(float *, float *, float);
-extern void func_002DD318(float *, float *, float);
 extern void func_01B03B68(int, void *, float *);
 
 static inline void wrap_angle(float *p, float d)

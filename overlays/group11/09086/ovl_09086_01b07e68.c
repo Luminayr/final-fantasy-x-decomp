@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct Ovl09086FlagObj {
     u8 pad00[0x1B];
     u8 b1B;
@@ -71,11 +72,7 @@ extern HeapCfg *D_01B173AC;
 extern u8 D_01C1E680[];
 extern u8 D_01D1E680[];
 
-int func_002944B0(struct Oef2Hdr *, u16, u16, int);
-void func_002B4980(struct Oef2Hdr *);
 struct Oef2Hdr;
-int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
-void func_002DD0B0(void *, void *);
 
 void func_01B05E08(void);
 void func_01B06A10(void *);

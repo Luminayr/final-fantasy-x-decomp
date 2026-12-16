@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct Ovl09194Vtbl {
     u8 pad00[0x1C];
     void (*fn1C)(void *);
@@ -65,12 +66,7 @@ void *memcpy(void *, const void *, u32);
 extern void (*D_01B04AF0[])(void *, void *);
 void func_01B12198(Ovl09194Arg *);
 void func_01B122B0(void *, void *, void *);
-void func_002DD068(void *, void *, float);
-void func_002DD0B0(void *, void *);
-void func_002DD0C0(void *, void *);
 void func_002DD050(void *, void *, void *);
-void func_002DCE38(void *, void *, void *);
-void func_002DCE08(void *, void *, void *);
 
 void func_01B11C40(register Ovl09194Arg *arg)
 {

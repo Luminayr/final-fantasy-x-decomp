@@ -1,14 +1,12 @@
 #include "trail_scene.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern s32 D_01B00B20[];
 extern float D_01B00B38[];
 extern void D_01B07978(P8PObj *);
 
-extern s32 func_00116068(void);
 extern s32 func_001C00A0(s32);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 extern void func_01B080C8(void *, void *, void *);
 extern void func_01B081D0(void *, void *, void *);
 

@@ -4,6 +4,7 @@
 #include "timed_effect.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern int D_01B0048C;
 extern int D_01B00490;
 extern int D_01B00494;
@@ -13,7 +14,6 @@ extern int D_01B004A0;
 extern Oef2Hdr *D_01B004A4;
 extern HeapCfg *D_01B004A8;
 extern HeapMgr D_01B004B0;
-void func_002DD0B0(void *, void *);
 extern void *D_01B005E0;
 extern char D_01B01410[];
 void *func_0013B150(int);
@@ -31,17 +31,6 @@ extern u8 D_006A39B0[];
 extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
 extern int D_006A3BCC;
-
-void op_oef2_set2(void *tbl);
-int func_002D02E8(void *a, unsigned short b, unsigned short c, int d);
-void func_002DCE38(void *a, void *b, void *c);
-int func_0029B830(int a);
-void MsEffectReady(int id, int flag);
-int MsEffectMotionLevel(int id);
-void MsEffectTerminate(int id);
-void func_001AACA0(void *m);
-void func_001A9EE0(void *m);
-int func_0014AA50(int a);
 
 int func_01B01020(char *fmt, ...);
 void func_01B01050(char *fmt, ...);

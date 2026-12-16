@@ -1,11 +1,10 @@
 #include "../frame_particle.h"
 #include "../particle_random.h"
 
+#include "ovl_resident.h"
 /* DEBT(FAKE): Keep soft-double calls explicit to extend 0.3f at runtime. */
-extern double func_002ED038(float);
 extern double func_002EBBB0(double, double);
 extern double func_002EBC70(double, double);
-extern float func_002EC440(double);
 
 extern FrameParticle *func_01B00B70(void);
 extern int D_01D01ED0;

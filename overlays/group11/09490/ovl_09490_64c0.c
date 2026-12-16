@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     s32 cmd;
     s32 arg;
@@ -17,11 +18,9 @@ typedef struct {
     s16 mode;
 } MotionCtrl;
 
-extern s32 Sg_GetCurExecFrames(void);
 extern int MsEffectCheckMotion(int arg);
 extern signed char Ch_GetWaitMotion(void *);
 extern void Ch_MotionSetNextHokan(void *, s32);
-extern int func_001CE050(int id, int b);
 extern void Ch_ResetMotion(void *);
 extern int Ch_SetSequence(void *, s32);
 extern void Ch_SetSysMotion(int chr_i, int grp, int idx);

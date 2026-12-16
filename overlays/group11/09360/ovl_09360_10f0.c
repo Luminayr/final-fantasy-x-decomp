@@ -2,6 +2,7 @@
 #include "p8_particle_setup.h"
 #include "animated_particle_slot.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x14];
     int w14;
@@ -21,8 +22,6 @@ extern void func_01B03FE8(void *);
 extern AnimatedParticleSlot *func_01B07E00(void);
 extern void func_01B019A8(int, float *, int);
 extern void func_01B05690(ShapePlayer *, ShapeAnimation *);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 extern void func_01B02B28(int, int, float, float, float);
 extern void func_01B02B88(int, int, float);
 extern void func_01B02670(int, int);

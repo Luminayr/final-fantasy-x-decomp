@@ -1,6 +1,7 @@
 #include "model_particle_scene.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
 
 typedef struct S33B8Count {
@@ -14,7 +15,6 @@ extern void D_01B02F58(P8Task *);
 
 extern void func_01B061F8(s32 a0, float *a1, s32 a2);
 extern float func_01B06648(s32 a0);
-extern float func_002B3DB0(float a0);
 extern float func_01B099F0(float *a0, float *a1);
 extern void func_01B09848(float *dst, float *a1, float *a2);
 extern float func_01B060D0(s32 a0);
@@ -23,14 +23,10 @@ extern void func_01B07318(s32 a0, s32 a1);
 extern P8Task *func_01B087B8(P8TaskFn);
 extern void func_01B08980(P8Task *);
 extern void func_01B079E8(s32 a0, void *a1, float *a2);
-extern void func_002DD128(float (*m)[4]);
 extern void func_01B09A70(float (*m)[4], float *v);
-extern void func_002DCE08(float *dst, float (*m)[4], float *src);
-extern void func_002DD020(float *dst, float *a1, float *a2);
 extern void func_00117E58(s32 a0);
 extern void func_01B06698(s32 a0, s32 a1, s32 a2, float *a3);
 extern void func_01B09950(float *a0, float *a1, float *a2);
-extern void func_002DD068(float *dst, float *src, float s);
 extern void func_01B0C650(BlurTrack *a0, s32 a1);
 
 void func_01B033B8(void)

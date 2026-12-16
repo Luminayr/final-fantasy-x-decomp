@@ -4,6 +4,7 @@
 
 #include "vu0.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
     MMI_COPY_LQ_A3(dst, src);
@@ -21,16 +22,8 @@ extern void *D_006A3BCC;
 extern void func_00267658(Slot80 *, s32, PppPdt *, s32);
 extern void func_01B02038(void *, s32, s32, s32);
 extern void func_01B017F8(void *, void *);
-extern void func_002DD128(void *);
-extern void func_002DD1C8(void *, void *, float);
-extern void func_002DD270(void *, void *, float);
-extern void func_002DD318(void *, void *, float);
 extern void func_002DD3C0(void *, void *, void *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DD998(void *, void *, float);
 extern void func_002DD948(void *, void *);
-extern void func_002DD0C0(void *, void *);
-extern void func_002DCE38(void *, void *, void *);
 extern s32 func_01B01B20(SoundSequence *);
 
 SceneParticle *ovl_09088_20b8(ParticleManager *mgr, SceneParticle *obj, s32 idx, s32 a3, s32 t0, s32 t1, float scale)

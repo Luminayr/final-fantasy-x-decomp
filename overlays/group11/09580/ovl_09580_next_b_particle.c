@@ -5,6 +5,7 @@
 #include "particle_runtime.h"
 #include "ffx/chr_shade.h"
 
+#include "ovl_resident.h"
 extern T6_PrOps D_01B00040[];
 extern TtEnt D_01B004F0[];
 extern u8 *D_01B005A4;
@@ -32,10 +33,6 @@ extern u8 D_006A39B0[];
 extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
 
-void op_oef2_set2(void *tbl);
-int func_002D02E8(void *a, unsigned short b, unsigned short c, int d);
-void func_002DCE38(void *a, void *b, void *c);
-int func_002EFD78(void);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 void func_0010C790(void *, int);

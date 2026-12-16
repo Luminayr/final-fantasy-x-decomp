@@ -7,6 +7,7 @@
 /* Group 11 effect 09614. State controller at 0x01B0B6F8. */
 #include "../../color_and_scalar_fade.h"
 
+#include "ovl_resident.h"
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
@@ -37,8 +38,6 @@ typedef struct {
 extern void func_001AF2E8(void *);
 extern int MsSetChrVisible(s32, s32);
 extern u8 *MsGetBattleList(s32, s32 *);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DD0B0(void *, void *);
 
 extern void func_01B10060(void *);
 extern void func_01B104A8(void *);

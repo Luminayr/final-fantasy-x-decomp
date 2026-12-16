@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef int qword __attribute__((mode(TI)));
 
 typedef struct {
@@ -8,10 +9,6 @@ typedef struct {
 } Vec4Q;
 
 extern Vec4Q D_01B029F0;
-
-extern void func_002DCE80(void *, void *, void *);
-extern void func_002DCEC8(void *, void *);
-extern void func_002DD038(void *, void *, void *);
 
 void func_01B01AC8(float m[4][4], void *eye, void *at)
 {

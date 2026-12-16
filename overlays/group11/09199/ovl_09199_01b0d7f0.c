@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 extern void *g_sym_004c;
 extern u8 g_sym_0050[];
 extern struct Oef2Hdr *g_sym_0848;
@@ -23,11 +24,8 @@ extern void g_fn_0cf0(void *);
 extern void g_fn_d790(void *);
 extern void g_fn_bfa0(void *);
 
-extern void func_002B4980(struct Oef2Hdr *);
 extern void func_002678E0(P8PppCfg *, void *);
 extern void func_00267A68(struct HeapMgr *, P8PppCfg *, void *, int);
-extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
-extern int func_002944B0(struct Oef2Hdr *, u16, u16, int);
 extern u32 func_00173708(void);
 extern void func_001736F0(u32);
 

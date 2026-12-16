@@ -2,6 +2,7 @@
 #include "../../animated_particle_slot.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef float Mtx44[4][4];
 
 extern AnimatedParticleSlot *D_01B0A190;
@@ -11,12 +12,6 @@ extern ShapeDrawParams D_01B002F0;
 
 s32 func_0011ABB8(void);
 void func_01B02600(Mtx44 m1, Mtx44 m2);
-void func_002DD128(Mtx44 m);
-void func_002DD998(float *dst, float *src, float s);
-void func_002DD1C8(Mtx44 dst, Mtx44 src, float ang);
-void func_002DCE08(float *dst, Mtx44 m, float *v);
-void func_002DD0C0(Mtx44 dst, Mtx44 src);
-void func_002DCE38(Mtx44 dst, Mtx44 m1, Mtx44 m2);
 void *func_002CD590(void *p, ShapeDrawParams *ctx);
 
 static inline void add_rot(float *r, float d)

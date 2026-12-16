@@ -1,8 +1,6 @@
 #include "ovl_vec_helpers.h"
+#include "ovl_resident.h"
 /* Scalar vector normalization in battle effect overlay 9530. */
-double func_002ED038(float f);
-double func_002E9290(double d);
-float func_002EC440(double d);
 
 float func_01B015E0(float *v)
 {

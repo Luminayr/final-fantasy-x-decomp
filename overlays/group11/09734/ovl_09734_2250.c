@@ -1,7 +1,6 @@
 #include "common.h"
 
-int func_00116068(void);
-int func_0029B830(int);
+#include "ovl_resident.h"
 void func_001CDC58(int, int);
 int func_001CDAF8(int);
 

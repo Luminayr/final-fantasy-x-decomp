@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern u8 D_01B6E300[];
 extern u8 D_01B01CD0[];
 extern T6_PrOps D_01B00040[];
@@ -17,10 +18,6 @@ extern HeapMgr D_01B006B0;
 extern int D_01B00764;
 extern void *D_01B00760;
 
-extern void func_002B4980(char *);
-extern int func_002D02E8(void *, u16, u16, int);
-extern int func_002944B0(void *, u16, u16, int);
-extern void *func_001B4E58(int);
 extern u8 *func_001E53D0(int, int *);
 extern void func_01B013D0(void *, void *, int);
 

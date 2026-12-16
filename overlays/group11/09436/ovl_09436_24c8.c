@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src) {
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
@@ -25,10 +26,7 @@ extern void func_01B08BF8(void *, s32);
 extern void func_01B08D68(ParticleShake *, s32);
 extern void func_01B03178(s32, void *);
 extern void func_01B03E98(s32, void *);
-extern s32 func_002EFD78(void);
 extern s32 func_01B03600(s32);
-extern void func_002DD0C0(void *, void *);
-extern float func_002B3DB0(float);
 extern float func_01B02F98(s32);
 extern float func_01B02F50(s32);
 extern u8 *func_01B051E8(void *);

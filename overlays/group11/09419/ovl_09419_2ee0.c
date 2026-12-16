@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 typedef struct {
     s16 s00;
     s16 s02;
@@ -36,9 +37,6 @@ extern int func_01B03408(char *, ...);
 extern void func_01B03438(char *);
 extern void func_01B03D28(void *, void *, int);
 extern void *func_0013B150(int);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
-extern void *func_002EF0D0(void *, int, int);
 
 int func_01B02EE0(int a0)
 {

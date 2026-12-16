@@ -2,6 +2,7 @@
 #include "common.h"
 #include "ffx/op_timed.h"
 
+#include "ovl_resident.h"
 typedef float sceVu0FMATRIX[4][4];
 typedef float sceVu0FVECTOR[4];
 
@@ -26,10 +27,6 @@ extern Ovl65C0 D_01B065C0;
 extern float D_01B06710;
 extern int D_01B06720;
 
-extern void func_002DD1C8(void *, void *, float);
-extern void func_002DD270(void *, void *, float);
-extern void func_002DD318(void *, void *, float);
-extern void func_002DD998(void *, void *, float);
 extern void func_01B032E8(int);
 extern void func_01B03438(int, void *);
 extern void func_01B039E0(int, void *);

@@ -1,12 +1,10 @@
 #include "p8_types.h"
 
+#include "ovl_resident.h"
 typedef float sceVu0FMATRIX[4][4];
 typedef float sceVu0FVECTOR[4];
 
-extern void func_001072F8(void *, int, void *);
 extern float func_00110AF0(void *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DD998(void *, void *, float);
 extern void *func_01B02578(int, int);
 
 void ovl_09493_1218(P8PObj *ctx)

@@ -4,6 +4,7 @@
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
     MMI_COPY_LQ_A3(dst, src);
@@ -27,18 +28,12 @@ extern const P8MotCmd D_01B00420[];
 extern void func_01B03FB8(void *, void *, void *, s32);
 extern void func_01B063C8(void *, s32);
 extern float func_01B01648(s32);
-extern void func_002DD128(void *);
 extern void func_01B01770(s32, void *, s32);
 extern void func_01B04EC8(void *, void *, void *);
 extern P8PObj *func_01B06418(void);
 extern P8PObj *func_01B04090(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
-extern float func_002B3DF8(float);
-extern float func_002B3DB0(float);
-extern void func_002DD318(void *, void *, float);
-extern void func_002DCE08(void *, void *, void *);
 extern void func_01B010D8(Flight *);
 extern int func_01B02B60(s8 *);
-extern s32 func_002EFD78(void);
 extern void func_01B03818(void *, void *, void *);
 extern void func_01B03158(int, P8Motion *, const P8MotCmd *);
 extern P8Task *func_01B03D30(P8TaskFn);

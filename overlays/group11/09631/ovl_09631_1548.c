@@ -5,6 +5,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 #define MMI_COPY_LQ_A3_V0(src, dst) __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory")
 #define MMI_COPY_SQ_A3_V1(dst) __asm__ volatile("sq $7, 0(%0)" : "=r"(dst) : "0"(dst) : "memory")
 
@@ -27,7 +28,6 @@ extern void *D_01B0A1E4;
 extern void *D_01B0A1E8;
 extern void *D_01B01244;
 
-void func_002B4980(void *a0);
 void func_01B06190(P8PppMgr *a0, void *a1, void *a2, int a3);
 void func_01B017B8(void);
 void func_01B01A70(void);
@@ -58,8 +58,6 @@ void func_01B04610(int a0, int a1);
 void func_01B019A8(void *a0, int a1);
 void func_01B07CA0(int a0);
 P9Camera *func_01B07FD0(int a0);
-void func_002DD128(void *a0);
-void func_002DD318(void *a0, void *a1, float a2);
 void func_01B049E0(int a0, int a1);
 void func_01B049B0(int a0, int a1);
 void func_01B04B28(int a0, int a1, float a2);

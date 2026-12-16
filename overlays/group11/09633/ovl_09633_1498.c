@@ -6,6 +6,7 @@
 #include "p8_types.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
     MMI_COPY_LQ_A3(dst, src);
@@ -89,9 +90,7 @@ extern Work9633 *D_01B0A270;
 extern u8 *D_01B0A274;
 extern u8 D_01B0F9E0[];
 
-extern void func_002B4980(void *);
 extern s32 func_01B03098(s32);
-extern void *func_001B4E58(s32);
 extern void func_01B05B30(void *, void *, void *, s32);
 extern void func_01B09198(P9Vm *, P9Word *);
 extern void func_01B05118(s32);
@@ -113,10 +112,7 @@ extern void func_01B04050(s32, s32);
 extern void func_01B03FB0(s32, s32);
 extern void func_01B07640(s32);
 extern P9Camera *func_01B07970(s32);
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
 extern s32 func_01B03130(s32);
-extern void func_00103208(s32);
 extern void func_01B04930(s32);
 extern void func_01B05138(s32);
 extern void func_01B07780(void);

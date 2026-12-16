@@ -2,18 +2,13 @@
 #include "vu0.h"
 #include "ffx/types.h"
 
+#include "ovl_resident.h"
 extern ShapeDrawParams D_01B00720;
 extern ScaledImpactParticle *D_01B06D68;
 extern s32 D_01B06D70;
 extern s32 D_01B06D74;
 
 void func_01B03408(float *, float *);
-void func_002DD128(float *);
-float func_002B3DF8(float);
-void func_002DD1C8(float *, float *, float);
-void func_002DCE08(float *, float *, float *);
-void func_002DD0C0(float *, float *);
-void func_002DCE38(float *, float *, float *);
 void *func_002CD590(void *, ShapeDrawParams *);
 
 void ovl_09461_01b014d8(P8Task *task) {

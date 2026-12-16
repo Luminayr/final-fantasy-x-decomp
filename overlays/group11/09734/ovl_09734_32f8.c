@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u64;
 
 typedef struct ClipVert {
@@ -17,8 +18,6 @@ extern void func_01B02FE8(void);
 extern void func_01B03028(void);
 extern void func_01B03048(u32 x0, u32 y0, u32 z0, u32 x1, u32 y1, u32 z1, u64 rgba);
 extern void func_01B032E0(s32 *dst, float *src);
-extern void func_002DCE08(float *, void *, float *);
-extern void func_002DCE38(float *, void *, void *);
 extern void func_002DCFD8(void *dst, const void *src, float divisor);
 extern int func_002DD9B0(float *);
 

@@ -1,6 +1,7 @@
 #include "color_track.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x80];
     float mat80[16];
@@ -47,14 +48,10 @@ extern int ovl_get_se(int);
 extern int func_00297C28(int, int, int, int, int, int, int);
 extern void ovl_1d58(int, int, int, void *);
 extern void ovl_1e78(int, int, void *);
-extern void func_002DD128(void *);
-extern void func_002DD1C8(void *, void *, float);
-extern void func_002DCE38(void *, void *, void *);
 extern void ovl_get_pos(int, void *, int);
 extern float ovl_get_scale(int);
 extern float ovl_get_dist(int);
 extern void ovl_cam_set(void *, void *, void *);
-extern float func_002B3DB0(float);
 extern void ovl_spawn(void *, void *, int, int, int, void *, float);
 extern int ovl_23b0(int, int);
 extern float ovl_50f0(void *, void *);
@@ -62,7 +59,6 @@ extern void ovl_fade(void *, int, int, float, float);
 extern float ovl_bezier(float, float, float, float, float, float);
 extern float ovl_bezier3(float, float, float, float);
 extern void ovl_set_pos(int, void *);
-extern int func_001AF358(void);
 extern void ovl_init_c50(void *, void *, void *);
 extern void ovl_71d8(void *, int);
 struct Chr;

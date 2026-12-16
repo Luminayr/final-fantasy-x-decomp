@@ -3,6 +3,7 @@
 
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x130];
     float pos2[4];
@@ -25,9 +26,6 @@ extern void fn_ovl_3b58(OvlTaskObj *);
 extern OvlTex *fn_ovl_43c8(void *, s32);
 extern void fn_ovl_4960(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *fn_ovl_5068(void);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
-extern s32 func_002EFD78(void);
 
 void ovl_09421_0f00(OvlTaskObj *task)
 {

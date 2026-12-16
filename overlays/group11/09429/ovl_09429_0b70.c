@@ -6,6 +6,7 @@
 #include "ffx/oef2.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
     MMI_COPY_LQ_A3(dst, src);
@@ -53,8 +54,6 @@ extern void fn_4098(void *, void *, void *, int);
 extern void fn_1728(int);
 extern void fn_4170(P8PppMgr *, P8PObj *, int, float, int, int, P8PObjFn);
 extern void fn_1850(int, void *, int);
-extern int func_002EFD78(void);
-extern float func_002B3DB0(float);
 extern int fn_1600(int);
 extern void fn_5f48(void *, int);
 extern P8Task *fn_6148(AttachedParticle *, int);

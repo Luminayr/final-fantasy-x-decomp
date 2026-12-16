@@ -1,6 +1,7 @@
 #include "oef_texture.h"
 #include "../../dual_texture_mesh.h"
 
+#include "ovl_resident.h"
 typedef float Vec4[4] __attribute__((aligned(16)));
 typedef Vec4 Mat4[4] __attribute__((aligned(16)));
 
@@ -33,12 +34,8 @@ extern MdcHdr *D_01B087B4;
 extern Oef2Hdr D_01B0DF20;
 
 void func_01B04A30(void);
-s32 func_002EFD78(void);
 void *func_01B02238(s32);
 void func_01B02940(s32, Mat4);
-void func_002DD128(Mat4);
-void func_002DD1C8(Mat4, Mat4, float);
-void func_002DD318(Mat4, Mat4, float);
 void func_01B00B78(void);
 void func_01B00C48(void);
 

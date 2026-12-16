@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern int D_01B00540;
 extern int D_01B00544;
 extern int D_01B007EC;
@@ -20,9 +21,6 @@ extern int D_006A3BCC;
 extern int func_01B03970(char *, ...);
 extern int func_01B03AD8(void *);
 extern int func_01B03C30(void *);
-extern int func_0014AA50(int);
-extern void func_001A9EE0(void *);
-extern void func_001AACA0(void *);
 extern void func_001CDDD8(int);
 
 int func_01B03378(void)

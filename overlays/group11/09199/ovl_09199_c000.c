@@ -11,6 +11,7 @@
 #include "../../scene_translation.h"
 #include "../../scene_controller_state.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state;      /* 0x18 */
@@ -77,10 +78,8 @@ extern u8 D_01B1C130[];
 extern void *D_01B1C15C;
 
 struct AtelRumbleBank;
-extern void func_0014D3F0(int, int, struct AtelRumbleBank *);
 extern s32 MsGetSummonerNum(s32);
 extern void func_00282060(struct Pool *, u8, u8);
-extern void func_002DD0B0(void *, void *);
 
 extern void func_01B0AFE8(void *, void *, void *, void *, void *, void *);
 extern void func_01B0DC20(ParticleTrackerInit *);

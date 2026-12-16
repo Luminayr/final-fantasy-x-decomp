@@ -5,6 +5,7 @@
 #include "camera_commands.h"
 #include "target_group.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state;      /* 0x18 */
@@ -21,7 +22,6 @@ typedef struct {
     void *p0;
     ObjB098 *obj;
 } ArgB098;
-
 
 typedef struct {
     u8 pad00[0x20];
@@ -70,14 +70,8 @@ extern u8 D_01B09BC8[];
 extern u8 D_01B09DC0[];
 extern float D_01B1C128;
 
-extern float func_001ACED8(void);
-extern s32 func_001AF358(void);
 extern s32 func_001B4E18(s32);
-extern int func_001B5810(s32, s32);
 extern u8 *func_001E4F58(s32, s32 *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCF48(void *, void *);
-extern void func_002DD0B0(void *, void *);
 
 extern void func_01B0A898(void *, void *);
 extern void func_01B0AD98(void *, void *);

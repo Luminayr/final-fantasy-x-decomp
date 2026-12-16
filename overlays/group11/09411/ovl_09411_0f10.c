@@ -3,6 +3,7 @@
 #include "vu0.h"
 #include "shape_particle.h"
 
+#include "ovl_resident.h"
 typedef unsigned int u128 __attribute__((mode(TI)));
 
 typedef struct {
@@ -12,10 +13,6 @@ typedef struct {
 } OvlPart7650;
 
 extern u8 g_ovl_res[];
-extern int func_002EFD78(void);
-extern void *func_002B49A0(void *, int, int);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 extern OvlPart7650 *fn_ovl_7650(void);
 extern void fn_ovl_52d0(OvlPart7650 *, void *);
 

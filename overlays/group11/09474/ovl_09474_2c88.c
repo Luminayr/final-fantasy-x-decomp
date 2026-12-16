@@ -1,5 +1,6 @@
 #include "mdc_draw.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0xAD0];
     float model[4][4];
@@ -18,8 +19,6 @@ extern void func_0010D4A0(void *, s32);
 extern void func_0010D4D8(void *, s32);
 extern void *func_001038F8(void);
 extern void func_01B04E80(void *, void *);
-extern void func_002DCE38(void *, void *, void *);
-extern int func_002DA610(s32, s32);
 
 void func_01B02C88(void) {
     OverlayDraw draw;

@@ -1,6 +1,7 @@
 #include "p9_camera.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *src, void *dst)
 {
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
@@ -18,11 +19,7 @@ extern u8 D_01B09558[];
 extern u8 D_01B09660[];
 extern OvlState *D_01B096A0;
 
-extern void func_00103208(void *);
-extern void func_00118098(int, int);
 extern int func_001B57F0(int, int);
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
 
 extern int func_01B027C0(int);
 extern void *func_01B02858(int);

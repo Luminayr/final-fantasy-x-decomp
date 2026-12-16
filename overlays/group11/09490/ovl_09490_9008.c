@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
@@ -24,11 +25,9 @@ typedef struct {
 
 extern void *D_01B10074;
 
-extern s32 func_00116068(void);
 extern void func_001A7840(void *, s32, void *);
 extern void func_001A8128(void *, float);
 extern void func_001A81E8(void *, float);
-extern void func_002DCE08(void *, void *, void *);
 extern void func_01B09670(void *, void *);
 extern void func_01B09BC8(void *, void *);
 extern void func_01B09D38(void *, void *);

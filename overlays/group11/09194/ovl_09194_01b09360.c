@@ -1,13 +1,12 @@
 #include "../../trail_effect.h"
 
+#include "ovl_resident.h"
 extern u32 D_00303550;
 extern void *D_01B00048;
 extern u8 D_01B00980[];
 extern u8 D_01B00A00[];
 extern TrailHeader D_01B17B90;
 extern void *func_002B7B20(TrailHeader *, TrailDraw *);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DD0B0(void *, void *);
 extern u32 func_002ECF38(float);
 extern void func_01B0B508(TrailQuery *);
 

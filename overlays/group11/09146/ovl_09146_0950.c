@@ -1,3 +1,4 @@
+#include "ovl_resident.h"
 /* Shared 09146-family overlay setup (144 B). */
 
 extern int g_ovl_arg;
@@ -8,8 +9,6 @@ extern void fn_ovl_0e90(void);
 extern void fn_ovl_2ff8(void);
 extern void fn_ovl_36e0(void);
 extern void fn_ovl_4160(void);
-extern void func_002B22F8(int, int);
-extern void func_002B4980(void *);
 extern void fn_ovl_28c8(void *, int, int);
 extern void fn_ovl_3190(void *, int, int);
 extern void fn_ovl_31a0(void *, int, int);

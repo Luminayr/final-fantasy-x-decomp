@@ -1,6 +1,7 @@
 /* PAL 0x01B02188, container 09222 (1,016 B). */
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef int int128 __attribute__((mode(TI)));
 
 typedef union {
@@ -35,11 +36,7 @@ extern u8 D_01B01F00[];
 extern u8 D_01B0F6D0[];
 extern void *D_01B0F6FC;
 
-extern void *func_001B4E58(s32);
 extern float func_00110180(void *);
-extern void *func_002B49A0(void *, s32, s32);
-extern void func_002DCE08(void *, void *, float *);
-extern void func_002DD0B0(void *, void *);
 
 extern void func_01B06D88(void *);
 extern void func_01B082E0(void *);

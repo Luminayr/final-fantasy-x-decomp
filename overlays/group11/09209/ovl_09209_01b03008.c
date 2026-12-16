@@ -2,6 +2,7 @@
 #include "p8_types.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
 
 typedef struct Sub6040 {
@@ -26,13 +27,11 @@ extern Global3008 *D_01B0BD58;
 extern u8 D_01B0BC30[];
 
 extern void func_01B07368(void);
-extern void func_002DD128(float (*)[4]);
 extern void func_01B02FF0(float *);
 extern void func_01B08C70(void *, float (*)[4], float *);
 extern AnimatedParticleSlot *func_01B0B288(void);
 extern ShapeAnimation **func_01B07BD8(void *, s32);
 extern void func_01B08A10(ShapePlayer *, ShapeAnimation *);
-extern float func_002B3DB0(float);
 extern void func_01B08BF0(void *, void *, float *);
 extern P8Task *func_01B072E8(P8TaskFn);
 extern void func_01B074B0(P8Task *);

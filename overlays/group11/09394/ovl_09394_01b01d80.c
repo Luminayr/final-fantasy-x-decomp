@@ -1,6 +1,7 @@
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad000[0xEB4];
     s32 timer;    /* 0xEB4 */
@@ -15,8 +16,6 @@ extern void func_01B02B18(s32, s32, s32, float *);
 extern AnimatedParticleSlot *func_01B08BF8(void);
 extern ShapeAnimation **func_01B05528(void *, s32);
 extern void func_01B06360(ShapePlayer *, ShapeAnimation *);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 
 void ovl_09394_01b01d80(void)
 {

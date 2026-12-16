@@ -2,17 +2,11 @@
 #include "common.h"
 
 #include "ovl_vec_helpers.h"
-void func_002DD0B0(void *, void *);
-void func_002DD128(void *);
-void func_002DCEC8(void *, void *);
-void func_002DCE80(void *, void *, void *);
-void func_002DD038(void *, void *, void *);
-int func_002EFD78(void);
+#include "ovl_resident.h"
 extern float D_01B02DC0[4];
 extern float D_01B02DD0[4];
 typedef union TtVec { float v[4]; double d[2]; } TtVec;
 
-void func_001072F8(void *, int, float *);
 void func_01B01648(float *m)
 {
     func_002DCEC8(m, m);

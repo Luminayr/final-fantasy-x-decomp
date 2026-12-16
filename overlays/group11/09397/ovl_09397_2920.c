@@ -2,6 +2,7 @@
 #include "p8_task_vector.h"
 #include "p8_types.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x10];
     float f10;
@@ -52,10 +53,8 @@ extern void func_01B099B8(void *, int, float *, int);
 extern void func_01B09988(void *, int, float *, int);
 extern P8Task *func_01B05C90(P8TaskFn);
 extern void func_01B05E58(P8Task *);
-extern int func_002EFD78(void);
 extern Spawn9397 *func_01B096C8(void);
 extern void func_01B05FF0(void *, void *, int, int, int, int, float);
-extern float func_002B3DB0(float);
 
 void func_01B02920(void)
 {

@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_vec.h"
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x20];
     Vec4 pos;
@@ -72,20 +73,14 @@ extern Vec4 g_vec_15b0;
 extern void func_01B07C80(void *msg);
 extern void func_001A81E8(s32 id, float val);
 extern void func_00110830(s32 a0, void *a1);
-extern void func_002DCEC8(Vec4 *dst, Vec4 *src);
 extern void func_01B0FC38(void *msg);
-extern void func_002DD0B0(Vec4 *dst, Vec4 *src);
-extern s32 func_001AF358(void);
-extern void func_002DD068(Vec4 *dst, Vec4 *src, float scale);
 extern void func_001A8128(s32 id, float val);
 extern void func_01B0F190(void *msg);
-extern float func_001ACED8(void);
 extern void func_001AAC18(float a, float b);
 extern void func_01B07E28(void *msg);
 extern void func_01B07740(void *msg);
 extern void func_01B16060(void *msg);
 extern int func_001B6FB8(int idx);
-extern void func_002DD020(Vec4 *dst, Vec4 *a, Vec4 *b);
 
 void ovl_09647_01b057a0(void **arg0) {
     union {

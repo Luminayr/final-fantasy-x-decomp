@@ -1,10 +1,9 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern void func_01B03508(void *, int, void *);
 extern void func_01B03608(void *, float);
 extern void func_01B03698(void *, void *);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DD0B0(void *, void *);
 
 void func_01B01628(void *out, void *a1, float f0, float f1)
 {

@@ -1,6 +1,7 @@
 #include "animated_particle_slot.h"
 #include "model_particle_scene.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src) {
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
@@ -11,13 +12,7 @@ extern u8 D_01B10960[];
 
 extern void func_01B046E0(float *);
 extern AnimatedParticleSlot *func_01B0A788(void);
-extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B07D80(ShapePlayer *, ShapeAnimation *);
-extern void func_002DD128(float (*)[4]);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
-extern void func_002DD318(float (*)[4], float (*)[4], float);
-extern void func_002DCE08(float *, float (*)[4], float *);
 
 void func_01B037E0(void) {
     float mat[4][4];

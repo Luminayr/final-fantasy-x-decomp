@@ -1,6 +1,7 @@
 #include "particle_step.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern float D_01B007B8;
 extern float D_01B007BC;
 extern HeapCfg *D_01B00800;
@@ -16,8 +17,6 @@ extern u8 D_006A3A70;
 extern u8 D_006A3AB0;
 
 extern void func_01B01628(void *, int, float, float);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DD0C0(void *, void *);
 
 int func_01B02518(Slot80 *p)
 {

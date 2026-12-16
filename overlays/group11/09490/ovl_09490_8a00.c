@@ -2,14 +2,8 @@
 #include "animated_trail.h"
 #include "vu0.h"
 
-extern s32 func_00116068(void);
+#include "ovl_resident.h"
 extern void func_01B06120(void *, void *);
-extern void func_002DD038(void *, void *, void *);
-extern void func_002DD998(void *, void *, float);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DD128(void *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCE38(void *, void *, void *);
 
 void func_01B08A00(AnimatedTrail *tr, P9Vec *basis, P9Vec *curPos) {
     P9Vec mat0[4];

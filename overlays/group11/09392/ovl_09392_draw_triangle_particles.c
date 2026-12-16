@@ -5,6 +5,7 @@
 #include "../../triangle_particle_mesh.h"
 #include "../../textured_mesh_matrix.h"
 #include "ovl_qword.h"
+#include "ovl_resident.h"
 typedef float Matrix[4][4];
 
 static inline int clip_status(void) {
@@ -51,11 +52,7 @@ static inline void add_angle(float *dst, float d) {
     }
     *dst = a;
 }
-extern int func_002DA610(int, int);
 extern void func_01B04988(Matrix, Matrix);
-extern void func_002DD128(Matrix);
-extern void func_002DD318(Matrix, Matrix, float);
-extern void func_002DD270(Matrix, Matrix, float);
 static inline void add_xyz(float *d, float *a, float *b) {
     __asm__ volatile("lqc2 $vf1, 0(%1)\n\tlqc2 $vf2, 0(%2)\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1, 0(%0)"
                      : : "r"(d), "r"(a), "r"(b) : "memory");

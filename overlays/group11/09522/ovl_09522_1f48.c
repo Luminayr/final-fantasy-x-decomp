@@ -1,6 +1,7 @@
 /* 09522 state machine 1 (808 B). */
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state;
@@ -25,9 +26,7 @@ typedef struct {
 
 extern int g_ovl_760;
 extern void fn_ovl_be88(void *);
-extern int func_001CE050(int, int);
 extern int func_001CE1A8(int);
-extern int func_001C5E90(int, int, int);
 
 void ovl_09522_1f48(OvlCtx *a0)
 {

@@ -2,6 +2,7 @@
 #include "common.h"
 
 #include "vector_ops.h"
+#include "ovl_resident.h"
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
@@ -56,14 +57,7 @@ extern Ovl09631Work *D_01B0A1E0;
 extern u8 D_01B0A0B8[];
 
 extern void func_01B05138(s32, void *, void *);
-extern void func_002DD128(void *);
-extern float func_002B3DB0(float);
-extern void func_002DD318(void *, void *, float);
-extern float func_002B3DF8(float);
-extern void func_002DCE08(void *, void *, void *);
 extern float func_01B06D50(float, float, float, float);
-extern s32 func_002EFD78(void);
-extern void func_00118098(s32, s32);
 extern void func_01B05760(void *);
 extern void func_01B019A8(void *, s32);
 extern void func_01B09E70(void *, s32, s32, float, float);

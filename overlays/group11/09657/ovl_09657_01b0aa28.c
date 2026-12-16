@@ -1,5 +1,6 @@
 #include "controller.h"
 
+#include "ovl_resident.h"
 typedef union {
     void *p[6];
     int w[6];
@@ -48,13 +49,8 @@ extern u8 D_01B05450_b[];
 extern u8 D_01B071A0_b[];
 extern float D_01B1B3F8;
 
-extern int func_001AF358(void);
 extern int func_001B4E18(int);
-extern void func_001B5810(int, int);
 extern u8 *func_001E4F58(int, int *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCF48(void *, void *);
-extern void func_002DD0B0(void *, void *);
 
 extern void func_01B0CF90(void *);
 extern void func_01B0D438(void *);

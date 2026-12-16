@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 typedef struct PPool {
     u8 data[0x70];
 } PPool;
@@ -61,9 +62,6 @@ void func_01B1AC68(void *, void *, int);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 struct Chr *func_0013B150(int id);
-void func_002B4980(void *);
-int func_002D02E8(void *, unsigned short, unsigned short, int);
-void *func_002EF0D0(void *, int, int);
 
 int func_01B19C58(void)
 {

@@ -1,9 +1,8 @@
 #include "scene.h"
 
+#include "ovl_resident.h"
 struct Chr;
-extern void func_001072F8(struct Chr *chr, int i, void *dst);
 extern float func_00110AF0(struct Chr *chr);
-extern void func_002DD998(void *, void *, float);
 extern struct Chr *func_01B06880(void);
 extern void func_01B069A8(void *);
 

@@ -1,9 +1,8 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern void *g_fn_8720(int);
 extern void g_fn_46e0(void *);
-extern void func_002DCF48(void *, void *);
-extern void func_002DCE08(void *, void *, void *);
 
 void func_01B05DA8(void *dst)
 {

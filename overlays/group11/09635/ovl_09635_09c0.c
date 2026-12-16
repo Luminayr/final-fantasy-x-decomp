@@ -3,13 +3,11 @@
  */
 #include "common.h"
 
+#include "ovl_resident.h"
 extern void *D_01B00000[];
 extern int D_01B07500;
 extern int D_01B07504;
 
-int MsEffectMotionLevel(int eff_id);
-void MsEffectReady(int eff_id, int ready);
-int func_0029B830(int eff_id);
 void func_01B00A70(void);
 void func_01B00AC0(void);
 int func_01B00AF8(void);

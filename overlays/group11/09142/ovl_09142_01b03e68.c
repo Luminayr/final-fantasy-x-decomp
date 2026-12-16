@@ -1,6 +1,7 @@
 /* 3D clipped line + axes helpers for 09142 (0x01B03E68..0x01B04148) and 09395 (0x01B05170..0x01B05450). */
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u64;
 
 typedef struct ClipVert {
@@ -18,8 +19,6 @@ extern void func_01B03B28(void);
 extern void func_01B03B68(void);
 extern void func_01B03B88(u32 x0, u32 y0, u32 z0, u32 x1, u32 y1, u32 z1, u64 rgba);
 extern void func_01B03E50(s32 *dst, float *src);
-extern void func_002DCE08(float *, void *, float *);
-extern void func_002DCE38(float *, void *, void *);
 extern void func_002DCFD8(float *, float *, float);
 extern int func_002DD9B0(float *);
 

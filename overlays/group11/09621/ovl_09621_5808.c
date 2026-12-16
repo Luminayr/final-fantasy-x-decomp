@@ -6,6 +6,7 @@
 #include "effect_resource_nodes.h"
 #include "vector_ops.h"
 
+#include "ovl_resident.h"
 typedef float Vec[4] __attribute__((aligned(16)));
 
 typedef struct {
@@ -127,16 +128,10 @@ extern int D_01B007C0;
 extern Vec D_01B00900, D_01B00CF0, D_01B00D10;
 
 extern void func_00118058(int);
-extern void func_00118098(int, int);
 extern void func_001A81E8(int, float);
 extern void func_001B72F0(int, void *);
 extern int func_001CE920(int);
 extern void func_00293F10(int);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DD038(void *, void *, void *);
-extern void func_002DD068(void *, void *, float);
-extern void func_002DD0B0(void *, void *);
 extern void func_01B0A6C8(void *);
 extern void func_01B0B758(PulseArgs *);
 extern void func_01B0BD80(void *);

@@ -1,6 +1,7 @@
 #include "p6_visit.h"
 #include "../../trail_effect.h"
 
+#include "ovl_resident.h"
 /* The stack slot is reused for transform visits, matrix lookup and ring queries. */
 typedef union {
     P6Iter visit;
@@ -16,13 +17,6 @@ extern float D_01B00688;
 
 extern float func_001107C0(void *);
 extern float func_00110AF0(void *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCEC8(void *, void *);
-extern void func_002DCF48(void *, void *);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DD038(void *, void *, void *);
-extern void func_002DD068(void *, void *, float);
-extern void func_002DD0B0(void *, void *);
 extern TrailModelTrace func_01B0A998;
 extern void func_01B0B430(TrailReservation *);
 extern void func_01B0B508(TrailQuery *);

@@ -8,6 +8,7 @@
 #include "../../scene_transform.h"
 #include "../../color_and_scalar_fade.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state;      /* 0x18 */
@@ -140,13 +141,8 @@ extern ComponentTransformNode D_01B05210[12];
 
 extern void Ch_MotionSetHokan(struct Chr *, int);
 extern void func_001AF2E8(u_long128 *);
-extern s32 func_001AF358(void);
 extern int MsSetChrVisible(s32, s32);
-extern s32 func_001CE050(s32, s32);
 extern u8 *MsGetBattleList(s32, s32 *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DD0B0(void *, void *);
 
 extern void func_01B10838(void *);
 extern void func_01B10C80(void *);

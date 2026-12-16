@@ -2,15 +2,10 @@
 #include "vu0.h"
 #include "ffx/types.h"
 
+#include "ovl_resident.h"
 extern ShapeDrawParams g_ovl_draw;
 
 extern void fn_ovl_2960(void *, void *);
-extern void func_002DD038(void *, void *, void *);
-extern void func_002DD998(void *, void *, float);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DD128(void *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCE38(void *, void *, void *);
 extern void *func_002CD590(void *, ShapeDrawParams *);
 
 void func_01B07A10(AnimatedTrail *tr, P9Vec *basis, P9Vec *curPos)

@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     s32 w00;
 } RingObj;
@@ -30,13 +31,9 @@ extern u8 D_006A3970;
 extern u8 D_006A3A70;
 extern void *D_006A3BCC;
 
-extern void func_001AACA0(void *);
-extern void func_001A9EE0(void *);
-extern s32 func_0014AA50(s32);
 struct Chr;
 struct Vec4;
 extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
-extern void MsEffectTerminate(s32);
 extern int func_01B02BC0(void *, ...);
 extern int func_01B02C18(void *, ...);
 extern void func_01B02C58(s32, s32);

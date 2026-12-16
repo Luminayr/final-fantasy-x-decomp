@@ -3,11 +3,11 @@
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x0C];
     s32 w0C;
 } Cfg824;
-
 
 extern u8 D_01B96640[];
 extern u8 D_01B96640_a[];
@@ -26,8 +26,6 @@ extern P8Motion D_01B04958;
 extern P8Fade D_01B04980[];
 extern void D_01B00E70(P8Task *);
 
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 extern void func_01B03B08(void *, void *, void *, s32);
 extern void func_01B01908(P8Vec *);
 extern s32 func_01B01738(s32);

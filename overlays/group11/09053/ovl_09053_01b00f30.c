@@ -3,12 +3,10 @@
 #include "vu0.h"
 #include "rotating_beam.h"
 
+#include "ovl_resident.h"
 extern ShapeDrawWork D_01B007A0;
 extern u8 D_01B05B60[];
 extern void func_002DD968(void *, const void *, const void *, float);
-extern void func_002DD128(void *);
-extern void func_002DD1C8(void *, void *, float), func_002DD998(void *, const void *, float);
-extern void func_002DCE08(void *, const void *, const void *), func_002DCE38(void *, void *, void *);
 extern void *func_002CD590(void *, ShapeDrawParams *);
 extern float func_01B04BF0(float, float, float, float);
 extern float func_01B04C80(float, float, float, float, float, float);

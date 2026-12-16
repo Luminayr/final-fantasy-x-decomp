@@ -6,6 +6,7 @@
 
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     int pad00;
     int count;
@@ -30,12 +31,7 @@ extern void *g_ovl_ptr_5ae4;
 
 extern int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug);
 extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
-extern void func_002DCE08(float *, float *, float *);
-extern void func_002DCF48(float *, float *);
 extern void func_002DCFD8(float *, float *, float);
-extern void func_002DD020(float *, float *, float *);
-extern void func_002DD128(float *);
-extern void func_002DD318(float *, float *, float);
 extern void func_002DD3C0(float *, float *, float *);
 
 extern void fn_ovl_0ed0(P8Task *);

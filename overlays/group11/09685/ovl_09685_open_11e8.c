@@ -3,6 +3,7 @@
  */
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct PObj9685 {
     u8 pad00[0x10];
     float x, y, z, w;
@@ -56,13 +57,8 @@ struct Chr;
 struct Vec4;
 extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern void *func_0013B150(int);
-extern int func_0014AA50(int);
 extern void func_002B2730(int);
-extern void *func_002B49A0(void *, int, int);
 extern float func_002D56C0(float);
-extern int func_002DA610(int, int);
-extern void *func_002EF0D0(void *, int, int);
-extern int func_002EFD78(void);
 
 void func_01B011E8(void *a0, void *a1, float *pos)
 {

@@ -4,6 +4,7 @@
 /* Battle-effect overlay 09304: 0x01B00A00..0x01B00DC4 */
 #include "common.h"
 
+#include "ovl_resident.h"
 extern u8 g_data_0040[];
 extern u8 g_data_0540[];
 extern s32 g_tbl_0558[];
@@ -20,13 +21,6 @@ extern u8 *g_ptr_7630;
 extern u8 *g_ptr_7634;
 extern u8 g_buf_c960[];
 extern u8 g_buf_01B58C00[];
-
-extern float func_002B3DB0(float);
-extern void func_002DCE08(float *, float *, float *);
-extern void func_002DD020(float *, float *, float *);
-extern void func_002DD0B0(float *, float *);
-extern void func_002DD128(float *);
-extern void func_002DD318(float *, float *, float);
 
 extern void func_01B00E78(ParticleProjectile *);
 extern float func_01B01228(int);

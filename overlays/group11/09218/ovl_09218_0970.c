@@ -3,6 +3,7 @@
 #include "vu0.h"
 
 #include "ovl_vec.h"
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x04];
     s32 w04;
@@ -68,13 +69,6 @@ extern u8 *D_01B057F4;
 extern u8 D_01B0AE00[];
 extern u8 D_01B87EC0[];
 
-extern void func_002DCE08(Vec4 *, float (*)[4], Vec4 *);
-extern void func_002DCE38(float (*)[4], float (*)[4], float (*)[4]);
-extern void func_002DD020(Vec4 *, Vec4 *, Vec4 *);
-extern void func_002DD038(Vec4 *, Vec4 *, Vec4 *);
-extern void func_002DD128(float (*)[4]);
-extern void func_002DD270(float (*)[4], float (*)[4], float);
-extern void func_002DD318(float (*)[4], float (*)[4], float);
 extern float func_002E94A0(float, float);
 extern double sqrt(double);
 

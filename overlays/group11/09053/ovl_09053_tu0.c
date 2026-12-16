@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern void *D_01B00000[];
 extern float D_01B0078C;
 extern float D_01B00790;
@@ -8,11 +9,6 @@ extern int D_01B05B54;
 extern u8 D_01B0B670[];
 
 void func_001AAC18(float a, float b);
-int MsEffectMotionLevel(int a);
-void MsEffectReady(int a, int b);
-int func_0029B830(int a);
-void func_002B22F8(int a, int b);
-void op_oef2_set2(void *a);
 
 int func_01B00938(void);
 int func_01B00988(void);

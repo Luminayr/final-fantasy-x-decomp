@@ -1,6 +1,6 @@
 typedef unsigned char u8;
 
-extern void fn_sys_1c5e90(void *a0, void *a1, int a2);
+extern int fn_sys_1c5e90(void *a0, void *a1, int a2);
 extern void fn_ovl_358d0(void *msg);
 extern void fn_sys_2dd0b0(void *a0, void *a1);
 extern float fn_sys_1aced8(void);

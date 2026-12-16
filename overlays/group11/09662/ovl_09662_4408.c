@@ -4,6 +4,7 @@
 
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct { void *p; } PtrArg;
 typedef struct { void *p0; int w1; } Arg2i;
 
@@ -22,9 +23,6 @@ extern u8 g_heap2[];
 extern void fn_3730(void);
 extern void fn_dd18(PtrArg *);
 extern void fn_4ea8(Arg2i *);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
-extern int func_002944B0(void *, u16, u16, int);
 extern void fn_43b0(void *);
 
 int ovl_09662_4408(void)

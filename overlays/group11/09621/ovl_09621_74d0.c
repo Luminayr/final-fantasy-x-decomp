@@ -1,11 +1,8 @@
 #include "common.h"
 
-extern s32 func_001ACEA0(void);
+#include "ovl_resident.h"
 extern void func_00110C30(void *, s32, float);
 extern void func_01B16B40(void *);
-extern void func_002DD068(void *, void *, float);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DCE38(void *, void *, void *);
 struct Chr;
 extern void func_00108DA0(struct Chr *chr, s32 i, s32 v);
 

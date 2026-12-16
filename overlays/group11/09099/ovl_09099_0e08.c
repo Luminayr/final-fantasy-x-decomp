@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x18];
     u8 prio;
@@ -30,9 +31,6 @@ extern int ovl_1a28(int);
 extern void ovl_15b0(int, void *, int);
 extern void ovl_4c00(void *, void *, void *);
 extern float ovl_1488(int);
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
-extern void func_002DCE08(void *, void *, void *);
 extern void ovl_2f98(int, P8Motion *, const P8MotCmd *);
 extern void ovl_5580(void *, void *, void *, int);
 extern OvlTask9099 *ovl_3b70(void (*)(void *));

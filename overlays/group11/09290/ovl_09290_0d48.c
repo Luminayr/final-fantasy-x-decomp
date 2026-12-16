@@ -2,6 +2,7 @@
 
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     float p0[4];
     float p1[4];
@@ -41,9 +42,6 @@ extern u8 g_ovl_mgr[];
 extern OvlCtx g_ovl_6110;
 extern OvlCtx g_ovl_6240;
 
-extern void func_002DCE08(float *, float *, float *);
-extern void func_002DD0B0(float *, float *);
-extern void func_002DD128(float *);
 extern void func_002DD3C0(float *, float *, float *);
 extern void func_002DD948(float *, float *);
 extern void func_002DD968(float *, float *, float *, float);

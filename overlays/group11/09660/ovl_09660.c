@@ -10,6 +10,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_vec_helpers.h"
+#include "ovl_resident.h"
 extern int D_01B00508;
 extern int D_01B0050C;
 extern int D_01B00510;
@@ -21,12 +22,6 @@ extern HeapCfg *D_01B00524;
 extern HeapMgr D_01B00528;
 extern char D_01B01370[];
 extern float D_01B013F0[4];
-void func_002DD0B0(void *, void *);
-void func_002DD128(void *);
-void func_002DCEC8(void *, void *);
-void func_002DCE80(void *, void *, void *);
-void func_002DD038(void *, void *, void *);
-int func_002EFD78(void);
 extern void *D_01B005E0;
 extern char D_01B013B0[];
 void *func_0013B150(int);
@@ -49,21 +44,6 @@ extern u8 D_006A39B0[];
 extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
 extern int D_006A3BCC;
-
-void op_oef2_set2(void *tbl);
-int func_002D02E8(void *a, unsigned short b, unsigned short c, int d);
-void func_002DCE38(void *a, void *b, void *c);
-int func_0029B830(int a);
-void MsEffectReady(int id, int flag);
-int MsEffectMotionLevel(int id);
-void MsEffectTerminate(int id);
-void func_001AACA0(void *m);
-void func_001A9EE0(void *m);
-int func_0014AA50(int a);
-void *func_002EF0D0(void *p, int v, int n);
-double func_002ED038(float f);
-double func_002E9290(double d);
-float func_002EC440(double d);
 
 int func_01B00FE8(char *fmt, ...);
 void func_01B01018(char *fmt, ...);

@@ -1,22 +1,11 @@
 /* Battle-effect overlay 09531: byte-exact C helpers and callbacks. */
 #include "common.h"
 
-
-
-
-
-
+#include "ovl_resident.h"
 extern int D_01B00440;
 extern int D_01B00444;
 extern int D_01B00448;
 extern int D_01B0044C;
-
-
-int Sg_GetCurExecFrames(void);
-int func_0029B830(int a);
-void MsEffectReady(int id, int flag);
-int MsEffectMotionLevel(int id);
-
 
 int func_01B00E78(void)
 {

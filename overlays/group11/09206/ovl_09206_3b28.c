@@ -2,11 +2,10 @@
 #include "three_pass_mesh_state.h"
 
 #include "vector_ops.h"
+#include "ovl_resident.h"
 extern MeshEffect09206 *D_01B0C888;
 extern void func_01B098B8(int);
 extern P9Camera *func_01B09BE8(int);
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
 
 void func_01B03B28(void)
 {

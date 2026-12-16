@@ -1,19 +1,14 @@
 #include "triangle_scene.h"
 
+#include "ovl_resident.h"
 extern void func_01B03EF8(s32, float (*)[4]);
 extern void *func_01B037F0(s32);
 extern s32 func_0010D380(void *, s32, s32);
 extern s32 func_0010D3A8(void *, s32, s32);
 extern void func_0010D4A0(void *, s32);
 extern void func_0010D4D8(void *, s32);
-extern void func_002DD128(float (*)[4]);
-extern void func_002DD318(float (*)[4], float (*)[4], float);
-extern void func_002DD270(float (*)[4], float (*)[4], float);
-extern void func_002DCE38(float (*)[4], float (*)[4], float (*)[4]);
-extern void func_002DCE08(float *, float (*)[4], float *);
 extern void func_01B01938(float *, float *, float *, float *);
 extern void func_01B06FF8(float *, float *, float *);
-extern void func_002DD998(float *, float *, float);
 
 static inline float wrap_angle(float a) {
     if (a > 3.1415927f) {

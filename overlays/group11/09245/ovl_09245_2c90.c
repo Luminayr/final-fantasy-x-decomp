@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern u32 D_01B00668;
 extern u8 D_01B007C0[];
 extern u8 D_01B00820[];
@@ -7,13 +8,9 @@ extern u8 D_01B00A44;
 extern u8 D_01B00A48[];
 extern void *D_01B0E3C0;
 
-extern u32 *func_002B49A0(u32, s32, s32);
 extern void func_01B08CE8(void *);
-extern void func_002DD068(void *, void *, float);
 extern void func_01B09E70(void *);
 extern void func_01B09EF8(void *);
-extern void func_002DD0C0(void *, void *);
-extern void func_002DCF48(void *, void *);
 extern int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug);
 extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 

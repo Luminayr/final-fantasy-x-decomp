@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ffx/oef2.h"
 
+#include "ovl_resident.h"
 typedef struct {
     void *p0;
     int w4;
@@ -26,11 +27,8 @@ extern u8 D_01CC70C0[];
 extern void func_01B01CE0(void);
 extern void func_01B0CB30(void *);
 extern void func_01B035F0(Arg35F0 *);
-extern void op_oef2_set2(void *);
 extern void _pppInitData(void *, void *);
 extern void pppInitEnv(void *, void *, void *, int);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
-extern int func_002944B0(void *, int, int, int);
 extern int func_00294468(void *, int, int);
 extern void func_01B02788(void *);
 extern void func_0029A878(void);

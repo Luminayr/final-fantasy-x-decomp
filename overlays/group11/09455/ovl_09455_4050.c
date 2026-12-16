@@ -1,3 +1,4 @@
+#include "ovl_resident.h"
 typedef unsigned char u8;
 
 typedef struct {
@@ -75,9 +76,7 @@ extern void func_01B08BB0(void *);
 extern void func_01B08CE0(void *);
 extern void func_01B08DC0(void *);
 extern int func_001BB3F0(int, int, void *, void *, void *);
-extern float func_001ACED8(void);
 extern void func_01B03CC8(void *, void *, float);
-extern int func_001CE050(int, int);
 extern int func_001CE1A8(int);
 extern void func_001CE2F0(int, int);
 extern void func_01B0DBA8(void *);

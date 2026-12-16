@@ -3,6 +3,7 @@
 #include "script.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern void *D_01B00690;
 extern void *D_01B00690_1;
 extern s32 D_01B00698[];
@@ -64,11 +65,6 @@ extern void func_01B10EF0(void *);
 extern void func_01B118F0(void *);
 extern void func_01B117E8(void *);
 extern void func_01B127F0(void *);
-extern void func_0014D3F0(int a, int b, int c);
-extern int func_001C5E90(s32, s32, s32);
-extern void func_002DCEC8(void *, void *);
-extern void func_002DD068(void *, void *, float);
-extern void func_002DD020(void *, void *, void *);
 
 /* DEBT(FAKE): This C reconstruction still reproduces split overlay addresses,
  * explicit multiply scheduling and register pressure from the original routine. */

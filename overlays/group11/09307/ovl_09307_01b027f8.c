@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 #define F32(p, i) (*(float *)((u8 *)(p) + (i)))
 #define S32(p, i) (*(s32 *)((u8 *)(p) + (i)))
 #define VF32(p, i) (*(volatile float *)((u8 *)(p) + (i)))
@@ -36,10 +37,7 @@ extern u8 D_01B01AC0[];
 extern u8 D_01B01F10[];
 extern u8 D_01B10570[];
 extern void *D_01B1059C;
-extern s32 func_001ACEA0(void);
 extern void func_001B6D20(s32, s32, s32);
-extern s32 func_001C5E90(s32, s32, s32);
-extern void func_002DD0B0(void *, void *);
 extern void func_01B03A10(void *);
 extern void func_01B03C38(void *);
 extern void func_01B03C60(void *);

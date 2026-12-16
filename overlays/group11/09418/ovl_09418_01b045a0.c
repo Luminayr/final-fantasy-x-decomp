@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 extern void *D_01B0004C;
 extern T6_PrOps D_01B00060;
 extern void *D_01B005C4;
@@ -15,9 +16,6 @@ extern HeapCfg *D_01B0F4FC;
 extern u8 D_01BC3480;
 extern u8 D_01CC3480;
 
-extern int func_002944B0(void *, u16, u16, int);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void func_01B02E48(void);
 extern void func_01B040C8(void *);
 extern void func_01B04120(void *);

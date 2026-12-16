@@ -1,11 +1,8 @@
 #include "p8_character_path.h"
 #include "vu0.h"
 
-extern int func_001B6790(int id, float *pos);
+#include "ovl_resident.h"
 extern int func_001B6BB0(int, P8Point *);
-extern void func_002DD020(P8Point *, P8Point *, P8Point *);
-extern void func_002DD038(P8Point *, P8Point *, P8Point *);
-extern void func_002DD068(P8Point *, P8Point *, float);
 
 extern int func_01B00DF8(int);
 extern int func_01B02AE8(P8Motion *);

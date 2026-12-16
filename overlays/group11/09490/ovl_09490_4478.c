@@ -3,16 +3,15 @@
 #include "mdc_draw.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef float Mtx4[4][4];
 
-extern void func_002DD128(Mtx4);
 extern float func_00110AF0(void *);
 extern float Ch_GetScaleX(void *);
 extern float Ch_GetScaleY(void *);
 extern float Ch_GetScaleZ(void *);
 extern void func_01B082F0(Mtx4, void *);
 extern void func_01B06120(Mtx4, Mtx4);
-extern void func_002DCE38(Mtx4, Mtx4, Mtx4);
 extern void func_01B062D0(Mtx4);
 extern void func_01B062A0(Mtx4);
 extern int Ch_TextureSetImageBase(void *, s32, s32);

@@ -1,11 +1,8 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern void (*D_01B19C80)(void *, void *);
 extern float D_01B00738;
-
-extern void func_002DD0B0(void *, void *);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DCE08(void *, void *, void *);
 
 typedef struct {
     u8 *obj;

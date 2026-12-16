@@ -2,6 +2,7 @@
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x04];
     s32 w04;
@@ -29,9 +30,7 @@ extern P8Motion D_01B04E68;
 extern const P8MotCmd D_01B00480[];
 extern void D_01B00BE0(P8Task *);
 
-extern float func_002B3DB0(float);
 extern double sqrt(double);
-extern s32 func_002EFD78(void);
 extern void func_01B03898(void *, void *, void *, s32);
 extern void func_01B01050(s32, void *, s32);
 extern void func_01B03970(void *, void *, s32, s32, float, s32, void *);

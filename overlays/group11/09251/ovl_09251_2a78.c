@@ -1,6 +1,7 @@
 /* PAL 0x01B02A78, matched. Recovered Antigravity effect dispatcher. */
 #include "../transform_copy.h"
 
+#include "ovl_resident.h"
 typedef struct GravityEffect {
     P6TaskObj task;
     u32 state; /* 0x18 */
@@ -118,8 +119,6 @@ extern u8 D_01B02270[];
 extern struct HeapMgr D_01B10630;
 
 extern struct Chr *MsGetChrHandle(int arg);
-extern int func_001C5E90(s32 a0, s32 a1, s32 a2);
-extern s32 func_001CE050(s32 a0, s32 a1);
 extern s32 MsEffectCheckMotion(s32 a0);
 extern void MsEffectEndMotion(s32 a0, s32 a1);
 extern void MsSetMove(int id, int mode, int target, float speed, int frames, int d0, int d1,

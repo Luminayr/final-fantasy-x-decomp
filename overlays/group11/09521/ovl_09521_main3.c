@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct PPool {
     u8 data[0x70];
 } PPool;
@@ -28,8 +29,6 @@ void func_01B1A950(void *);
 void *func_01B1AAE8(void *, void *, void *, float);
 int func_01B1AD18(void *);
 int func_01B1AE70(void *);
-int func_00116068(void);
-int func_0014AA50(int);
 void func_001CDDD8(int);
 
 void func_01B1A008(void)

@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x1C];
     void (*fn1C)(void *);
@@ -36,12 +37,7 @@ typedef struct {
     u8 b05;
 } Traversal;
 
-extern void func_002DCEC8(void *, void *);
-extern void func_002DD068(void *, void *, float);
 extern void func_002DCFF8(void *, void *, void *, float);
-extern void func_002DCE80(void *, void *, void *);
-extern void func_002DD0B0(void *, void *);
-extern void func_002DD0C0(void *, void *);
 
 static inline void call_dep(Traversal *tmp, Node *dep, u8 b05)
 {

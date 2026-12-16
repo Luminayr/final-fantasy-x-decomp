@@ -1,16 +1,12 @@
 #include "animated_particle.h"
 
+#include "ovl_resident.h"
 extern float D_01B05A90[16];
 extern float D_01B05AD0[16];
 extern float D_01B05B10[16];
 extern float D_01B05B50[16];
 
-extern void func_001AACA0(void *);
-extern void func_001A9EE0(void *);
-extern void func_002DD128(void *);
 extern void func_002B57D0(void *, float);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DD1C8(void *, void *, float);
 
 void *func_01B03DB0(ParticleAnimation *s4, ShapeDrawParams *s5, void *s6, float f20) {
     float m0[16];

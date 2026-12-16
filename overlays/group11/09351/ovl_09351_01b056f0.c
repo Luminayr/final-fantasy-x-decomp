@@ -3,6 +3,7 @@
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef unsigned int u128 __attribute__((mode(TI)));
 
 typedef union QWord {
@@ -20,7 +21,6 @@ extern void func_01B061F8(s32, void *, s32);
 extern void func_01B079E8(s32, void *, void *);
 extern s32 func_01B08B18(void *, ParticleModel *, s32, s32, s32, ParticleModelUpdate, float);
 extern void func_01B0C758(ParticleShake *, s32);
-extern s32 func_002EFD78(void);
 extern void func_01B07468(s32, s32);
 extern void func_01B07F38(P8Motion *, s32);
 extern void func_01B07000(s32);
@@ -28,11 +28,6 @@ extern void func_01B07000(s32);
 extern void func_01B06840(void *);
 extern ShapeAnimation **func_01B090A8(void *, s32);
 extern void func_01B09EE0(ShapePlayer *, ShapeAnimation *);
-extern void func_002DD128(void *);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
-extern void func_002DD318(void *, void *, float);
-extern void func_002DCE08(void *, void *, void *);
 extern AnimatedParticleSlot *func_01B0CD08(void);
 
 void ovl_09351_01b056f0(void)

@@ -1,6 +1,7 @@
 #include "particle_step.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 typedef int int128 __attribute__((mode(TI)));
 
 typedef struct {
@@ -30,10 +31,6 @@ struct Chr;
 struct Vec4;
 extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 struct Chr;
-extern void func_001072F8(struct Chr *chr, int i, void *dst);
-extern void func_002DD068(float *, float *, float);
-extern void func_002DCE08(float *, void *, float *);
-extern void func_002DCE38(void *, void *, void *);
 extern void func_01B00BA0(void *);
 extern void func_01B00C38(void *);
 

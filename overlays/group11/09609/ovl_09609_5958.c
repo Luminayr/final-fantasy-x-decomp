@@ -1,8 +1,7 @@
 #include "scene.h"
 #include "vu0.h"
 
-extern s32 func_001ACEA0(void);
-extern float func_002B3DB0(float);
+#include "ovl_resident.h"
 extern void func_01B05530(P8Task *);
 extern void func_01B05910(P8PObj *);
 extern void func_01B069A8(void *);

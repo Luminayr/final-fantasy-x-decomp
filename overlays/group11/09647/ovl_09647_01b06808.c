@@ -4,6 +4,7 @@
 #include "common.h"
 #include "vector_ops.h"
 
+#include "ovl_resident.h"
 typedef struct VecObj {
     u8 pad00[0x20];
     float v20[4];
@@ -91,8 +92,6 @@ float func_001107D0(s32);
 struct Chr;
 float func_00110AF0(struct Chr *chr);
 s32 func_001B4E18(s32);
-void *func_001B4E58(s32);
-int func_001B6790(s32, float *);
 int func_001B6E48(s32, float *);
 int func_001B6FB8(int);
 void func_001B72F0(s32, float *);
@@ -100,15 +99,7 @@ s32 func_001CE920(s32);
 void func_002678E0(void *, void *);
 void func_00267A68(void *, void *, void *, s32);
 int func_00294468(void *, s32, s32);
-int func_002944B0(s32, s32, s32, s32);
-void func_002B4980(s32);
-void *func_002B49A0(s32, s32, s32);
 struct Oef2Hdr;
-int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
-void func_002DCEC8(float *, float *);
-void func_002DD020(float *, float *, float *);
-void func_002DD038(float *, float *, float *);
-void func_002DD0B0(float *, float *);
 
 void func_01B04D30(void);
 void func_01B062B8(void);

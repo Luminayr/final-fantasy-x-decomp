@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct ChrMin {
     int id;
     void *hnd;
@@ -21,8 +22,6 @@ typedef struct PartEnt {
 } PartEnt;
 
 unsigned short func_0010B948(void *);
-float func_001ACED8(void);
-int func_001ACEA0(void);
 struct Chr;
 struct Vec4;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);

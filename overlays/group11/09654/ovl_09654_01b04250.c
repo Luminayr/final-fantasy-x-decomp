@@ -2,11 +2,10 @@
 #include "p9_camera.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern Scene9654 *g_state_db20;
 extern void g_fn_ae58(int);
 extern P9Camera *g_fn_b188(int);
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
 
 void func_01B04250(void)
 {

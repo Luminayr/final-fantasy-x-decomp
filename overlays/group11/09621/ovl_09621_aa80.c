@@ -1,9 +1,6 @@
 #include "common.h"
 
-extern void func_002DD0B0(void *, void *);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DD038(void *, void *, void *);
-
+#include "ovl_resident.h"
 typedef struct {
     u8 *obj;
     void *p4;

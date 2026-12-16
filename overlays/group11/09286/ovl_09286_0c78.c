@@ -1,6 +1,7 @@
 #include "p8_types.h"
 #include "shape_particle.h"
 #include "ovl_vec.h"
+#include "ovl_resident.h"
 /* 09286 projectile/particle update task (528 B). */
 
 typedef struct {
@@ -23,9 +24,6 @@ extern int fn_ovl_38d0(void *);
 extern ShapeParticle *fn_ovl_5680(void);
 extern int *fn_ovl_4140(void *, int);
 extern void fn_ovl_4f78(void *, int);
-extern void func_002DD0B0(void *, void *);
-extern float func_002B3DB0(float);
-extern float func_001ACED8(void);
 
 void ovl_09286_0c78(void *arg0)
 {

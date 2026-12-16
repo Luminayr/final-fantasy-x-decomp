@@ -7,6 +7,7 @@
 #include "scene.h"
 #include "animated_particle_slot.h"
 
+#include "ovl_resident.h"
 extern void *D_01B00764;
 extern void *D_01B09060;
 extern int D_01B08F88;
@@ -38,9 +39,6 @@ void func_01B08E20(SceneEffect *a0, void *a1, void *a2, int a3);
 ShapeAnimation **func_01B055F8(P8PppMgr *a0, int a1);
 AnimatedParticleSlot *func_01B08920(void);
 void func_01B06430(ShapePlayer *, ShapeAnimation *);
-float func_002B3DB0(float f0);
-float func_002B3DF8(float f0);
-void *func_002B49A0(void *a0, int a1, int a2);
 float func_01B05BE0(float f0, float f1, float f2, float f3, float f4, float f5);
 
 void func_01B01828(void);

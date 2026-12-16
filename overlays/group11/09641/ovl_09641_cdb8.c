@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 extern s32 D_01B0004C;
 extern struct Oef2Hdr *D_01B00960;
 extern s32 D_01B00B84;
@@ -27,13 +28,9 @@ extern u8 D_01D072E0[];
 extern void func_01B0B460(void);
 extern void func_01B18F80(void *);
 extern void func_01B0EC00(void *);
-extern void func_002B4980(struct Oef2Hdr *);
 struct Oef2Hdr;
-extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
-extern int func_002944B0(struct Oef2Hdr *, u16, u16, int);
 extern int func_00294468(void *, s32, s32);
 extern int func_001B57F0(s32, s32);
-extern int func_001B5810(s32, s32);
 extern void func_01B0CD58(void *);
 extern void func_01B0C290(void *);
 

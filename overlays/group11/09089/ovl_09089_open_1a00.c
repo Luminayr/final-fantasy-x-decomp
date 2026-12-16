@@ -3,15 +3,14 @@
  */
 #include "common.h"
 
+#include "ovl_resident.h"
 extern int D_01B005D8;
 extern int D_01B005DC;
 extern int D_01B005E0;
 extern void *D_01B005EC;
 
-extern int func_00116068(void);
 extern int func_001CDAF8(void *);
 extern void func_001CDC58(void *, int);
-extern int func_0029B830(int);
 
 int func_01B01A00(void)
 {

@@ -1,5 +1,6 @@
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern s32 D_01B00658;
 extern const s32 D_01B0082C;
 extern s32 D_01B00830;
@@ -18,11 +19,7 @@ struct Chr;
 struct Vec4;
 extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 struct Chr;
-extern void func_001072F8(struct Chr *chr, int i, void *dst);
 extern void func_01B02E90(void *, float);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DD020(void *, void *, void *);
 extern void func_01B02ED0(void *, void *);
 extern void func_002DD080(void *, void *, void *);
 extern void func_00294968(void *, void *, s32);

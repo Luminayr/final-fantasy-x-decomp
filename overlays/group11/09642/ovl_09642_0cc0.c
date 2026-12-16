@@ -1,3 +1,4 @@
+#include "ovl_resident.h"
 typedef unsigned char u8;
 
 extern int g_ovl_8fd8;
@@ -9,9 +10,7 @@ extern void func_01B01D18(void);
 extern void func_01B03E80(void);
 extern void func_01B04568(void);
 extern void func_01B04FE8(void);
-extern void func_002B22F8(int, int);
 extern void func_01B00F00(void);
-extern void func_002B4980(void *);
 extern void func_01B03750(void *, int, int);
 extern void func_01B04018(void *, int, int);
 extern void func_01B04028(void *, int, int);

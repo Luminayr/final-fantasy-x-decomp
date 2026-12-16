@@ -3,12 +3,11 @@
 
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef float sceVu0FVECTOR[4] __attribute__((aligned(16)));
 
 extern u8 g_ovl_res[];
 
-extern float func_001ACED8(void);
-extern void func_002DCEC8(void *, void *);
 extern int fn_ovl_0bd0(void);
 extern int fn_ovl_1550(int);
 extern float fn_ovl_1678(int);

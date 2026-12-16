@@ -1,11 +1,8 @@
 #include "scene.h"
 
+#include "ovl_resident.h"
 extern void func_01B04598(s32, void *);
 extern void func_01B04448(s32, s32);
-extern void func_002DD128(float (*)[4]);
-extern void func_002DD318(float (*)[4], float (*)[4], float);
-extern void func_002DCE08(float *, float (*)[4], float *);
-extern void func_002DD998(void *, void *, float);
 
 static inline void add_angle(float *dst, float delta) {
     float a = *dst + delta;

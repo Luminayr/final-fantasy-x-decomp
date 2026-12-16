@@ -4,6 +4,7 @@
 #include "../../vector_ops.h"
 #include "../../effect_resource_nodes.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad[0x54];
     int actor;
@@ -88,13 +89,9 @@ extern void func_01B04B00(void *), func_01B06670(void *), func_01B0A0C8(void *),
 extern void func_01B02970(void *, Actor *);
 extern void func_01B02CB8(Child *, float *, int, Actor **, int);
 extern void func_01B02720(void *, VectorNode *, Rotation *);
-extern void func_002DD0B0(float *, const float *), MsGetChrBtlPos(int id, float *v);
 extern s8 MsEffectGetTargetFlag(u8 id);
-extern int func_001C5E90(int id, int v, int z);
-extern int func_001ACEA0(void);
 extern int MsGetSaveChrSummon(int a);
 struct Oef2Hdr;
-extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 
 typedef union {
     void *p;

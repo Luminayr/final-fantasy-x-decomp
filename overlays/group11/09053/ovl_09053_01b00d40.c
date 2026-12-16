@@ -1,11 +1,10 @@
 #include "rotating_beam.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern float D_01B00558[];
 extern u8 D_01B0B670[];
 
-void *func_002B49A0(void *a0, int a1, int a2);
-void func_002DD128(void *a0);
 float func_01B04FE0(void *a0, void *a1);
 void func_01B05060(void *a0, void *a1);
 void func_01B054D0(ShapePlayer *, ShapeAnimation *);

@@ -1,6 +1,7 @@
 /* WIP for PAL overlay 09194 at 0x01B058F0. */
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     void *p0;
     void *p4;
@@ -98,17 +99,9 @@ extern void func_00110830(void *, void *);
 extern void func_001A8128(void *, float);
 extern void func_001A81E8(void *, float);
 extern void func_001AAC18(float, float);
-extern float func_001ACED8(void);
-extern s32 func_001AF358(void);
 extern float func_001B5400(s32);
 extern int func_001B6FB8(int);
-extern int func_001CE050(int id, int b);
 extern s32 func_001CE940(void *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCEC8(void *, void *);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DD068(void *, void *, float);
-extern void func_002DD0B0(void *, void *);
 
 extern void func_01B07E50(void *);
 extern void func_01B08390(void *);

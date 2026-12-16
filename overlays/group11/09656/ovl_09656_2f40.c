@@ -1,6 +1,7 @@
 #include "model_particle_scene.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src) {
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
@@ -13,8 +14,6 @@ extern u8 D_01B0A968[];
 
 extern void func_01B037C8(s32, float *, s32);
 extern float func_01B036A0(s32);
-extern s32 func_001ACEA0(void);
-extern float func_002B3DB0(float);
 extern s32 func_01B060E8(void *, ParticleModel *, int, int, int, ParticleModelUpdate, float);
 extern void func_01B066A8(void);
 extern s32 func_01B03578(s32);

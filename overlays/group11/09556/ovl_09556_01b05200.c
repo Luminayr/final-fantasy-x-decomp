@@ -1,6 +1,7 @@
 /* PAL overlay 09556 at 0x01B05200. */
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct 
 {
   u8 pad00[0xA0];
@@ -41,8 +42,6 @@ extern u8 D_01B008E8[];
 extern void func_01B108C0(void *m);
 extern void func_01B10CC8(void *m);
 extern void func_01B0B7B0(void *m);
-extern void func_002DCE08(float *dst, float *mtx, float *vec);
-extern void func_002DD0B0(float *dst, float *src);
 extern void func_01B06338(void *m);
 void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
 {

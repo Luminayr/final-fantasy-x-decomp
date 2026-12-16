@@ -2,22 +2,13 @@
 #include "ffx/oef2.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern s32 D_01B06D14;
 extern s32 D_01B06D18;
 extern s32 D_01B06D1C;
 extern s32 D_01B06D20;
 extern u8 D_01B06D38[];
 extern Oef2Hdr D_01B0C730;
-
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
-extern s32 func_002EFD78(void);
-extern void func_002DCE08(float *, float *, float *);
-extern void func_002DCE38(float *, float *, float *);
-extern void func_002DD0C0(float *, float *);
-extern void func_002DD128(float *);
-extern void func_002DD270(float *, float *, float);
-extern void func_002DD318(float *, float *, float);
 
 extern ImpactParticle *func_01B013B8(void);
 extern void func_01B022B8(s32, s32, float *);

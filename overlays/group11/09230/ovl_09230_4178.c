@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct Node4178 {
     void *vt;
     struct Node4178 *prev;
@@ -46,9 +47,6 @@ typedef struct Arg4178 {
 
 extern u8 D_01B020E0[];
 struct Chr;
-extern void func_001072F8(struct Chr *chr, int i, void *dst);
-extern void func_002DD068(void *, void *, float);
-extern void func_002DD0B0(void *, void *);
 
 static inline float load_1e6(void)
 {

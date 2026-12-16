@@ -6,6 +6,7 @@
 #include "particle_runtime.h"
 #include "ffx/op_timed.h"
 
+#include "ovl_resident.h"
 extern u8 D_006A3930[];
 extern u8 D_006A3970[];
 extern u8 D_006A39B0[];
@@ -44,19 +45,11 @@ extern void func_01B01288(void *, void *, int);
 extern void func_01B01308(void *);
 extern int func_01B01460(void *);
 
-extern void func_001072F8(void *, int, float *);
-extern int func_00116068(void);
-extern int func_0014AA50(int);
-extern void func_001A9EE0(void *);
-extern void func_001AACA0(void *);
 extern int func_001CDAF8(void *);
 extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
-extern int func_0029B830(int);
 extern void func_002B2730(int);
 extern void func_002B2C50(int);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void func_002D05F0(int);
 extern void func_002D0698(int);
 extern void func_002D0750(int);
@@ -65,12 +58,6 @@ extern int func_002DA928(void *, short, short, short, short, short, short, short
 extern int func_002DAB10(void *, short, short, short, short, short, short, short);
 extern int func_002DAC50(void *, void *);
 extern int func_002DADD0(void *, void *);
-extern void func_002DCE08(float *, float *, float *);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DCEC8(float *, float *);
-extern void func_002DCF48(float *, float *);
-extern void func_002DD0B0(float *, float *);
-extern void func_002DD0C0(void *, void *);
 extern void func_002F8660(int);
 
 void func_01B00630(void *arg0, void *arg1)

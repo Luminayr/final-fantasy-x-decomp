@@ -2,15 +2,11 @@
 #include "vu0.h"
 
 #include "ovl_qword.h"
+#include "ovl_resident.h"
 extern int D_01B000E0;
 extern float D_01B000F0[3][4], D_01B00120;
-extern int func_002DA610(int, int);
 extern void func_01B02450(void *, void *);
 extern u8 *func_01B02810(int);
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCE38(void *, void *, void *);
 extern int func_002DD9F8(void *, void *, void *);
 
 /* Transform a homogeneous point and divide xyz by its projected w. */

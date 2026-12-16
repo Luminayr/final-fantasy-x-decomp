@@ -1,10 +1,7 @@
 #include "particle_projectile.h"
 
+#include "ovl_resident.h"
 extern void func_01B049A0(float *, float *, float *);
-extern void func_002DD128(float *);
-extern void func_002DD270(float *, float *, float);
-extern void func_002DD318(float *, float *, float);
-extern void func_002DCE08(float *, float *, float *);
 extern P8Task *func_01B03910(P8TaskFn);
 extern void func_01B03AD8(P8Task *);
 extern void fn_5778(P8Task *);

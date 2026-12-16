@@ -2,14 +2,9 @@
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern u8 D_01B0BB70[];
 extern ParticleScene9607 *D_01B0BC98;
-
-float func_002B3DB0(float a0);
-float func_002B3DF8(float a0);
-void func_002DCE08(float *a0, float *a1, float *a2);
-void func_002DD128(float *a0);
-void func_002DD318(float *a0, float *a1, float a2);
 
 float func_01B04E20(int a0);
 void func_01B04E70(int a0, int a1, int a2, float *a3);

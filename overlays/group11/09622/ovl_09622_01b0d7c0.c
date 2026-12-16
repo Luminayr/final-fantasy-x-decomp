@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct NodeD7C0 NodeD7C0;
 
 typedef struct {
@@ -38,8 +39,6 @@ extern s32 D_01B00040;
 extern u8 D_01B00048[];
 extern u8 D_01B00920[];
 
-extern void func_002DD068(void *, void *, float);
-extern void func_002DCEC8(void *, void *);
 extern void func_01B0D638(void *);
 extern void func_00282218(void *);
 extern void func_00282358(void *, void *, void *, void *, void *, unsigned long, unsigned long, void *);

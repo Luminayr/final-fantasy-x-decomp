@@ -8,6 +8,7 @@
 #include "effect_character.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     P6RingNode ring;
     u8 pad38[8];
@@ -23,11 +24,8 @@ extern float D_01B00810[16];
 extern float D_01B00850[16];
 extern float eff_sin_t[4096];
 
-extern int func_001ACEA0(void);
-extern float func_001ACED8(void);
 extern void func_01B041C8(P6Reservation *arg);
 extern void func_01B04B40(P6Node **arg);
-extern void func_002DCE08(void *dst, void *m, void *v);
 
 /* 05AB8 forwards this record to 07D88, which requests the joint origin from character->chr. */
 typedef struct {
@@ -35,8 +33,6 @@ typedef struct {
     int joint;
     P5Vec *out;
 } JointPosition;
-extern void func_002DD128(float matrix[][4]);
-extern void func_002DD020(void *, void *, void *);
 extern void func_01B05AB8(JointPosition *);
 extern void func_01B04BA8(float dst[][4], float left[][4], float right[][4]);
 

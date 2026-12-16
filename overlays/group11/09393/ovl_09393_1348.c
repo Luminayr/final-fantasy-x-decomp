@@ -1,5 +1,6 @@
 #include "p8_motion.h"
 #include "p8_types.h"
+#include "ovl_resident.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09393 (shared 0x01B01348..0x01B0167C, also in 09635)
  * Load base: 0x01B00000, .text: 0x01B01348..0x01B0167C (1 function)
  */
@@ -11,7 +12,6 @@ typedef struct Task09393 {
     s8 b16;
     s8 b17;
 } Task09393;
-
 
 typedef struct Work09393 {
     u8 pad0000[0xAB0];
@@ -38,8 +38,6 @@ extern void func_01B01338(void);
 extern void func_01B04B80(void);
 extern void func_01B04B90(void);
 
-int func_002EFD78(void);
-float func_002B3DB0(float);
 void func_01B045C0(void *, void *, int, int, float, int, void *);
 void func_01B01CA0(int, void *, int);
 extern void func_01B036F8(int, P8Motion *, const P8MotCmd *);

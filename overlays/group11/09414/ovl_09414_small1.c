@@ -1,8 +1,5 @@
 #include "common.h"
-int Sg_GetCurExecFrames(void);
-int func_0029B830(int);
-void MsEffectReady(int, int);
-int MsEffectMotionLevel(int);
+#include "ovl_resident.h"
 extern int D_01B00440;
 extern int D_01B00444;
 extern int D_01B00448;

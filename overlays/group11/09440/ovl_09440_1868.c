@@ -6,6 +6,7 @@
 #include "common.h"
 #include "paths.h"
 
+#include "ovl_resident.h"
 extern void *D_01B00974;
 extern void *D_01B0A2C8;
 extern u8 *D_01B0A23C;
@@ -37,12 +38,7 @@ void func_01B05B40(void *a0, int a1, int a2);
 void func_01B05858(void *a0, int a1, int a2, int a3);
 void func_01B05938(void *a0, void *a1, void *a2);
 void *func_01B03710(int a0, int a1);
-void func_001072F8(void *a0, int a1, void *a2);
 float func_00110AF0(void *a0);
-void func_002DD998(void *a0, void *a1, float f0);
-void func_002DD128(void *a0);
-void func_002DD1C8(void *a0, void *a1, float f0);
-void func_002DCE38(void *a0, void *a1, void *a2);
 void func_00108910(void *a0, int a1, void *a2);
 void func_01B09860(void *a0, int a1);
 float func_01B06D28(float f0, float f1, float f2, float f3, float f4, float f5);

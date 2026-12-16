@@ -2,17 +2,10 @@
 #include "vu0.h"
 #include "ffx/types.h"
 
+#include "ovl_resident.h"
 extern ShapeDrawParams D_01B00730;
 
 extern void func_01B033E0(void *, void *);
-extern void func_002DD038(void *, void *, void *);
-extern void func_002DD998(void *, void *, float);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DD0C0(void *, void *);
-extern void func_002DD128(void *);
-extern void func_002DD1C8(void *, void *, float);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCE38(void *, void *, void *);
 extern void *func_002CD590(void *, ShapeDrawParams *);
 
 typedef struct {

@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct Obj36E0 {
     float v00[4];             /* 0x00 */
     float pad10[4];           /* 0x10 */
@@ -26,11 +27,8 @@ typedef struct Ctx36E0 {
 } Ctx36E0;
 
 extern void g_fn_d0f8(void *);
-extern void func_002DD068(float *, float *, float);
-extern void func_002DD020(float *, float *, float *);
 extern void func_00106610(s32, float *);
 extern void func_002DCFF8(float *, float *, float *, float);
-extern void func_002DCEC8(float *, float *);
 extern s32 func_00106508(s32, float *);
 
 void ovl_09629_01b036e0(Ctx36E0 *ctx)

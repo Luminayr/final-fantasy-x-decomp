@@ -1,12 +1,9 @@
 #include "scene.h"
 
+#include "ovl_resident.h"
 extern u8 D_01B07A10[];
 void func_01B01AB8(int);
 void func_01B01C28(void);
-void func_002B22F8(int, int);
-void op_oef2_set2(void *);
-int func_002D02E8(void *, unsigned short, unsigned short, int);
-int func_002944B0(void *, u16, u16, int);
 
 int func_01B00730(int id)
 {

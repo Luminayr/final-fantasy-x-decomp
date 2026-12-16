@@ -1,6 +1,7 @@
 #include "model_particle_scene.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct Ovl09351Cfg {
     s32 unk00;
     s32 count;
@@ -8,13 +9,6 @@ typedef struct Ovl09351Cfg {
 
 extern Ovl09351Cfg D_01B011F0;
 extern ParticleScene9351 *D_01B0E828;
-
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
-extern void func_002DCE08(float *, float *, float *);
-extern void func_002DD128(float *);
-extern void func_002DD318(float *, float *, float);
-extern void func_002DD998(float *, float *, float);
 
 extern void func_01B079E8(s32, float *, float *);
 extern s32 func_01B07C98(P8Motion *);

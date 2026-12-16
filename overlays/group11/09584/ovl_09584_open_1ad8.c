@@ -3,6 +3,7 @@
 #include "particle_runtime.h"
 #include "ffx/op_timed.h"
 
+#include "ovl_resident.h"
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
 extern void *D_006A3BCC;
@@ -47,17 +48,10 @@ void func_01B02420(char *);
 void func_01B024A8(void *, void *, int);
 void func_01B02558(void *);
 int func_01B026B0(void *);
-void func_002B4980(void *);
-int func_002D02E8(void *, unsigned short, unsigned short, int);
 struct Chr;
 struct Chr *func_0013B150(int id);
-int func_00116068(void);
-int func_0029B830(int);
 void func_001CDC58(int, int);
 int func_001CDAF8(int);
-void func_001AACA0(void *);
-void func_001A9EE0(void *);
-int func_0014AA50(int);
 void func_001CDDD8(int);
 
 int func_01B01AD8(int a0)

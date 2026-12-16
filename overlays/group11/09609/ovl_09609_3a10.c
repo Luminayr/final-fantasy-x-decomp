@@ -1,12 +1,10 @@
 #include "scene.h"
 #include "animated_particle_slot.h"
 
+#include "ovl_resident.h"
 extern u32 D_00307F2C;
 extern u8 D_01B17DF0[];
 
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
-extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B0B458(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B0D948(void);
 

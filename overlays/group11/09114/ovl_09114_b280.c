@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct TrackVal {
     u8 pad00[0x20];
     u32 vec20[3];
@@ -33,14 +34,8 @@ typedef struct OuterObj {
 void func_01B1B6A8(OuterObj *a0);
 void func_01B1B7C0(TrackVal *a0, u32 a1);
 void func_01B1B820(TrackVal *a0, u32 a1);
-void func_001072F8(void *a0, void *a1, float (*mtx)[4]);
 void func_01B1B880(float (*mtx)[4], void *vec);
-void func_002DD068(void *dst, void *src, float s);
-void func_002DD0B0(void *dst, void *src);
 float func_00110AF0(void *a0);
-void func_002DCEC8(float *dst, float *src);
-void func_002DCE38(float (*dst)[4], float (*a1)[4], float (*a2)[4]);
-void func_002DCE08(float *dst, float (*a1)[4], float *a2);
 
 void func_01B1B280(register OuterObj *a0)
 {

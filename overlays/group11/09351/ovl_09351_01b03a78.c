@@ -2,15 +2,11 @@
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
 
 extern u8 D_01B0D6B8[];
 
-extern void func_002DD128(float (*)[4]);
-extern void func_002DD318(float (*)[4], float (*)[4], float);
-extern void func_002DCE08(float *, float (*)[4], float *);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 extern AnimatedParticleSlot *func_01B0CD08(void);
 extern ShapeAnimation **func_01B090A8(void *, s32);
 extern void func_01B09EE0(ShapePlayer *, ShapeAnimation *);

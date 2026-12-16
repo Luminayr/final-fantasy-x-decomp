@@ -1,6 +1,7 @@
 #include "trail_draw.h"
 #include "p9_motion_types.h"
 
+#include "ovl_resident.h"
 typedef struct {
     ShapePlayer animation;
     u8 pad0C[4];
@@ -10,10 +11,6 @@ typedef struct {
     u8 pad28[8];
 } ShapeInstance;
 
-extern s32 func_00116068(void);
-extern void func_002DCE08(float *, float *, float *);
-extern void func_002DCE38(float *, float *, float *);
-extern void func_002DD998(float *, float *, float);
 extern void func_01B06120(float *, float *);
 
 void func_01B08780(ShapeInstance *arg0, float *arg1, s32 arg2) {

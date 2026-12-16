@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 typedef struct SprParam {
     u16 h00;
     u16 h02;
@@ -41,9 +42,6 @@ void func_01B03888(char *, ...);
 void func_01B04178(void *, void *, int);
 struct Chr;
 struct Chr *func_0013B150(int id);
-void func_002B4980(void *);
-int func_002D02E8(void *, unsigned short, unsigned short, int);
-void *func_002EF0D0(void *, int, int);
 
 int func_01B03310(int a0)
 {

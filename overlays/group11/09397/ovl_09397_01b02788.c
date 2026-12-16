@@ -1,6 +1,7 @@
 #include "common.h"
 #include "oef_texture.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u64;
 
 typedef struct {
@@ -17,8 +18,6 @@ extern u8 *D_01B09E04;
 extern Oef2Hdr D_01B0F490;
 extern void func_01B00CB0(void);
 extern s32 func_01B03518(s32);
-extern void func_002DD128(float *);
-extern void func_002DD318(float *, float *, float);
 extern void func_01B03C20(s32, float *);
 extern void func_01B00E90(s32, void *, float *, float *, u64, float, float, s32);
 extern void func_01B00D90(void);

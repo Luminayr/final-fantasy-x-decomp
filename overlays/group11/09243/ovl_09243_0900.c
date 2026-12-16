@@ -2,6 +2,7 @@
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 
+#include "ovl_resident.h"
 typedef struct {
     float x, y, z, w;
 } Vec4 __attribute__((aligned(16)));
@@ -30,9 +31,6 @@ extern u8 *D_01B05740;
 extern u8 *D_01B05744;
 extern u8 D_01B0AAA0[];
 extern u8 D_01B9B5C0[];
-
-extern float func_002B3DB0(float);
-extern int func_002EFD78(void);
 
 extern float func_01B00EF8(int);
 extern void func_01B01020(int, Vec4 *, int);

@@ -1,5 +1,6 @@
 #include "anchor_emitter.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state;
@@ -129,13 +130,8 @@ extern u8 D_01B14860[];
 extern void *D_01B1488C;
 
 extern void func_00108910(void *, int, float *);
-extern void func_0014D3F0(int a, int b, int c);
-extern void *func_001B4E58(int);
-extern int func_001C5E90(int, int, int);
-extern int func_001CE050(int, int);
 extern int func_001CE1A8(int);
 extern void func_001CE2F0(int, int);
-extern void *func_002B49A0(void *, int, int);
 
 extern void func_01B0A000(void *);
 extern void func_01B0B208(void *);

@@ -1,6 +1,7 @@
 #include "haze_scene.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef float Vec4[4] __attribute__((aligned(16)));
 
 extern void D_01B01090(P8Task *);
@@ -10,16 +11,9 @@ extern u8 D_01B004C8[];
 
 void func_01B01298(SeededTrail *, ShapeAnimation *);
 void func_01B01D10(s32, Vec4, s32);
-float func_002B3DB0(float);
-float func_002B3DF8(float);
-void func_002DD128(float *);
-void func_002DD318(float *, float *, float);
-void func_002DCE08(Vec4, float *, Vec4);
 float func_01B02160(s32);
 void func_01B05360(Vec4, Vec4, Vec4);
-void func_002DD1C8(float *, float *, float);
 void func_002DD968(Vec4, Vec4, Vec4, float);
-s32 func_002EFD78(void);
 void func_01B03DB8(void *, void *, void *);
 
 void ovl_09315_01b00c28(P8Task *arg0) {

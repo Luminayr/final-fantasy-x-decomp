@@ -1,6 +1,7 @@
 #include "ffx/oef2.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern u8 D_01B8BC10[];
 extern u8 D_01B04890[];
 extern T6_PrOps D_01B00040[];
@@ -24,8 +25,6 @@ extern void *D_01B00920;
 extern int D_01B00924;
 extern int D_01B00928;
 
-extern void op_oef2_set2(char *);
-extern int func_002D02E8(void *, u16, u16, int);
 extern int op_oef2_sound_cue_multi(void *, u16, u16, int);
 extern int MsGetEff2Chr(int);
 extern void *MsGetChrHandle(int);

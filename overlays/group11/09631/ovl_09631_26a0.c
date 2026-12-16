@@ -1,12 +1,9 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern u8 *D_01B0A1E0;
 
-float func_002B3DB0(float a0);
 void func_01B05138(int a0, void *a1, void *a2);
-void func_002DD128(void *a0);
-void func_002DD318(void *a0, void *a1, float a2);
-void func_002DCE38(void *a0, void *a1, void *a2);
 
 void func_01B026A0(void)
 {

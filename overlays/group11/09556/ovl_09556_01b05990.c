@@ -2,6 +2,7 @@
 /* WIP for PAL overlay 09556 at 0x01B05990. */
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state; /* 0x0018 */
@@ -97,12 +98,10 @@ extern u8 D_01B00908[];
 extern Obj0930 D_01B00930;
 
 struct AtelRumbleBank;
-extern void func_0014D3F0(int, int, struct AtelRumbleBank *);
 extern void func_01B07D58(void *m);
 extern void func_01B067A8(void *m);
 extern void func_01B0B7B0(void *m);
 extern void func_01B079A0(void *m);
-extern void func_002DD0B0(float *dst, float *src);
 extern void func_01B07460(void *m);
 extern void func_01B0BC80(void *m);
 extern void func_01B07CE8(void *m);
@@ -110,10 +109,7 @@ extern void func_01B0C938(void *m);
 extern void func_01B0E1F0(void *m);
 extern s32 func_01B03B08(s32 a0);
 extern void func_01B07AB8(void *m);
-extern void func_002DD038(float *dst, float *a, float *b);
-extern void func_002DCEC8(float *dst, float *src);
 extern float func_001B6410(s32 a0);
-extern void func_002DD068(float *dst, float *src, float s);
 extern void func_01B0AAF8(void *m);
 extern void func_01B0AC28(void *m);
 extern void func_01B0F0A0(void *m);

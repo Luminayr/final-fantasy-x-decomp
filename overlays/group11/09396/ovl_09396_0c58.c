@@ -5,6 +5,7 @@
 #include "p9_vm.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u64;
 
 extern u8 *D_01B07AE4;
@@ -28,8 +29,6 @@ void func_01B04488(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f
 void func_01B02008(int a0, int a1, void *a2, void *a3);
 float func_001AA038(void);
 void func_01B03238(void *a0, void *a1);
-void func_002DCF48(void *dst, void *src);
-void func_002DCE08(void *dst, void *m, void *v);
 
 void func_01B00E18(void);
 void func_01B00F20(void *a0, float *a1);

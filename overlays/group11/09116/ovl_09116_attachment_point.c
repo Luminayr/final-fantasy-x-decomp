@@ -1,5 +1,6 @@
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef union {
     float vector[4];
     u_long128 quad;
@@ -10,12 +11,7 @@ typedef struct {
     float attachment[4];
 } AttachmentEffect;
 
-extern void func_002DD128(float *);
-extern void func_002DD270(float *, float *, float);
-extern void func_002DD318(float *, float *, float);
 extern void func_01B022B8(int, int, void *);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DCE08(void *, void *, void *);
 
 void func_01B01830(AttachmentEffect *effect)
 {

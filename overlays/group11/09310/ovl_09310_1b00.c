@@ -2,6 +2,7 @@
 #include "p8_particle_setup.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 extern int D_01B07164;
 extern P8PppMgr D_01B07170;
 extern u8 D_01B0CBD0[];
@@ -10,9 +11,6 @@ extern ShapeParticle *func_01B06768(void);
 extern void func_01B02818(int, int, float *, float *);
 extern ShapeAnimation **func_01B05228(P8PppMgr *, int);
 extern void func_01B06060(ShapePlayer *, ShapeAnimation *);
-extern float func_002B3DB0(float);
-extern float func_001ACED8(void);
-extern int func_002EFD78(void);
 
 void func_01B01B00(void)
 {

@@ -5,6 +5,7 @@
  */
 #include "p6_overlay.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x1B];
     u8 b1B;             /* 0x1B */
@@ -50,9 +51,6 @@ extern void func_01B07060(void *);
 extern void func_01B08398(void *);
 extern void func_01B07708(void *);
 extern void func_01B09300(void *);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
-extern int func_002944B0(void *, u16, u16, int);
 extern int func_00294468(void *, int, int);
 extern void func_01B01778(void *);
 

@@ -3,6 +3,7 @@
 
 #include "sprite_batch.h"
 
+#include "ovl_resident.h"
 typedef struct {
     SpriteBatch batch;
     int alpha;
@@ -20,11 +21,6 @@ extern float D_01B00920[];
 extern float D_01B00960[];
 
 extern void func_01B0A708(void *);
-extern float func_001ACED8(void);
-extern int func_001ACEA0(void);
-extern void func_002DCE08(float *, void *, float *);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DD0C0(void *, void *);
 extern void func_01B119A8(void *);
 extern void func_01B11980(void *);
 

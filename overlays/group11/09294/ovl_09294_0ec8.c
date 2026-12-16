@@ -4,6 +4,7 @@
 #include "shape_particle.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
     MMI_COPY_LQ_A3(dst, src);
@@ -12,14 +13,10 @@ static inline void copy_vec(void *dst, void *src)
 
 extern u8 D_01B0D2E0[];
 
-extern int func_001B6790(s32, void *);
 extern int func_001B6E48(s32, void *);
 extern ShapeParticle *func_01B05BC8(void);
 extern BounceParticle *func_01B06010(void);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 extern void func_01B04F30(void *, void *, void *);
-extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B054C0(ShapePlayer *, ShapeAnimation *);
 
 void ovl_09294_0ec8(P8CharacterPath *arg)

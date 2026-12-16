@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(8))) Vec15D0;
@@ -7,13 +8,6 @@ typedef struct {
 extern Vec15D0 D_01B05980;
 extern float D_01B0095C;
 extern float D_01B00960;
-
-extern void func_002DD038(void *, void *, void *);
-extern void func_002DD998(void *, void *, float);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DCE80(void *, void *, void *);
-extern void func_002DCEC8(void *, void *);
-extern s32 func_002EFD78(void);
 
 void func_01B015D0(float *s5, float *a1, float *s0, s32 s3) {
     float diff[4];

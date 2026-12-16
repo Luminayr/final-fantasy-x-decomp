@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 #include "animated_particle.h"
 
+#include "ovl_resident.h"
 extern T6_PrOps D_01B00040;
 extern u8 D_01B00450;
 extern u8 D_01B00468;
@@ -38,9 +39,6 @@ struct Chr;
 struct Vec4;
 extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern struct Chr *func_0013B150(int id);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
-extern void *func_002EF0D0(void *, int, int);
 
 void func_01B059D8(void)
 {

@@ -1,5 +1,6 @@
 /* Group 11 effect 09208. State controller at 0x01B0CE38. */
 #include "common.h"
+#include "ovl_resident.h"
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
@@ -91,14 +92,8 @@ typedef struct {
     int count;
 } Table7240;
 
-extern float func_001ACED8(void);
-extern int func_001AF358(void);
 extern int func_001B4E18(int);
-extern void func_001B5810(int, int);
 extern u8 *func_001E4F58(int, int *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCF48(void *, void *);
-extern void func_002DD0B0(void *, void *);
 
 extern void func_01B0C710(void *, void *);
 extern void func_01B10380(void *);

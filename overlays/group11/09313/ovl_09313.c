@@ -7,6 +7,7 @@
 #include "mdc_draw.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct Particle9313 {
     float rot[4];     /* 0x00 */
     float rvel[4];    /* 0x10 */
@@ -65,22 +66,13 @@ float func_01B019E8(int a0);
 P8PObj *func_01B04430(P8PppMgr *, P8PObj *, int, float, int, int, P8PObjFn);
 void func_01B01B10(int a0, void *a1, int a2);
 void func_01B02F00(void *a0);
-int func_002EFD78(void);
 int func_01B04510(P8PppMgr *a0, void *a1);
 int func_01B018C0(int a0);
 void func_001CE2F0(int a0, int a1);
 void func_01B031E0(void *a0, void *a1);
-void func_002DCE38(void *dst, void *a, void *b);
 u8 *func_002B7B20(void *a0, OpMdDrawReq *a1);
 void func_01B04150(P8Task *a0);
-float func_002B3DB0(float a0);
-float func_002B3DF8(float a0);
 void func_01B05268(void *a0, void *a1, void *a2);
-void func_002DD128(void *m);
-void func_002DD318(void *dst, void *src, float a);
-void func_002DCE08(void *dst, void *m, void *v);
-void func_002DD270(void *dst, void *src, float a);
-void func_002DD1C8(void *dst, void *src, float a);
 P8PObj *func_01B05A88(void);
 
 void func_01B00988(void);

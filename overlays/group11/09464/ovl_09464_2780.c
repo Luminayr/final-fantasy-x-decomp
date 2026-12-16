@@ -3,6 +3,7 @@
 #include "particle_runtime.h"
 #include "particle_scene_410.h"
 
+#include "ovl_resident.h"
 typedef struct {
     void *p00;
     void *p04;
@@ -32,14 +33,9 @@ extern HeapCfg *D_01B0F7A4;
 extern u8 D_01B73C20[];
 extern u8 D_01C73C20[];
 
-extern int func_001B6790(s32, float *);
 extern int func_001B6EF8(s32, float);
 extern int func_00294468(void *, s32, s32);
-extern int func_002944B0(struct Oef2Hdr *, u16, u16, int);
-extern void func_002B4980(struct Oef2Hdr *);
 struct Oef2Hdr;
-extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
-extern void func_002DD038(float *, float *, float *);
 
 extern void func_01B01C30(void);
 extern void func_01B01EF8(void);

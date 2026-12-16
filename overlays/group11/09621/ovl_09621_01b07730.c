@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct S7730Obj {
     u8 pad00[0x1C];
     s32 s1C;
@@ -26,10 +27,6 @@ extern void func_01B074D0(void);
 extern void func_01B16A98(void *a0);
 extern void func_01B16EA0(void *a0);
 extern void func_01B0DBC0(void *a0);
-extern void func_002DD038(float *dst, float *a, void *b);
-extern void func_002DCEC8(float *dst, float *src);
-extern void func_002DD068(float *dst, float *src, float scale);
-extern s32 func_001ACEA0(void);
 
 extern u8 D_01B00B80[];
 extern void *D_01B00718[];

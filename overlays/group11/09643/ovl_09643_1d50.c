@@ -5,6 +5,7 @@
 #include "model_trail.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 #define MMI_COPY_LQ_A3_M(src, dst) __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory")
 #define MMI_COPY_SQ_A3_M(dst) __asm__ volatile("sq $7, 0($3)" : "=m"(*(dst)) : : "memory")
 
@@ -12,13 +13,11 @@ extern u8 *D_01B094A8;
 extern u8 D_01B09360[];
 extern int D_01B00838[];
 
-void func_002DD128(void *a0);
 void func_01B03090(int a0, int a1, int a2, void *a3);
 void func_01B01908(void *a0, void *a1, void *a2);
 void func_00293F10(int a0);
 int func_001CF840(int a0);
 void func_0029A878(void);
-void func_00118098(int a0, int a1);
 void func_01B08BC0(void *a0, int a1);
 void **func_01B05AA0(void *a0, int a1);
 void func_01B01898(ModelTrail *trail, TrailRes *resource);

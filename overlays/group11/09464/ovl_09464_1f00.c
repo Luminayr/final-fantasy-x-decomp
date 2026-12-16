@@ -1,5 +1,6 @@
 #include "effect.h"
 
+#include "ovl_resident.h"
 typedef struct {
     void *task;
     Work09464 *work;
@@ -25,9 +26,6 @@ extern u8 D_01B00E50[];
 extern u8 D_01B0F778[];
 extern void *D_01B0F7A4;
 
-extern void func_0014D3F0(int a, int b, int c);
-extern int func_001C5E90(s32, s32, s32);
-extern void *func_002B49A0(s32, s32, s32);
 extern void func_01B06E18(void *);
 extern void func_01B08E80(void *);
 extern void func_01B0AB38(void *);

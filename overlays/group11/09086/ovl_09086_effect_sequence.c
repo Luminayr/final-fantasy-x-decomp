@@ -2,6 +2,7 @@
 #include "ffx/oef2.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     float f[4];
 } VecF;
@@ -144,12 +145,7 @@ extern s32 graphicLevelGetNameHash(void *, s32);
 extern void Ch_MotionSetHokan(void *, s32);
 extern signed char Ch_GetWaitMotion(void *);
 extern s32 op_oef2_sound_cue_check(s32);
-extern void func_0014D3F0(int a, int b, int c);
-extern int func_001ACEA0(void);
-extern float func_001ACED8(void);
 struct Oef2Hdr;
-extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
-extern void func_002DD0B0(void *, void *);
 
 extern void func_01B099B8(void *);
 extern void func_01B09640(void *);

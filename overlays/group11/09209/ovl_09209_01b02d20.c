@@ -1,5 +1,6 @@
 #include "mdc_draw.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x980];
     float mtx980[16];       /* 0x980 (2432) */
@@ -17,8 +18,6 @@ struct Chr;
 extern void func_0010D4D8(struct Chr *chr, int v);
 extern void *func_001038F8(void);
 extern void func_01B063F8(float *a0, float *a1);
-extern void func_002DD0C0(float *dst, float *src);
-extern void func_002DCE38(float *dst, float *a, float *b);
 extern void func_01B02FF0(float *out);
 
 static inline s32 lerp_i(s32 a, s32 b, s32 t, s32 max_t)

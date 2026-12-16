@@ -2,6 +2,7 @@
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
@@ -28,9 +29,6 @@ extern int g_510[];
 extern void ovl_3bc0(void *, void *, int, int, float, int, int);
 extern AnimatedParticleSlot *ovl_7308(void);
 extern void ovl_4f88(ShapePlayer *, ShapeAnimation *);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
-extern int func_002EFD78(void);
 extern void ovl_1740(int, int, void *, void *);
 
 P8PObj *ovl_09732_0c90(int idx)

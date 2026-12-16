@@ -1,6 +1,7 @@
 /* PAL 0x01B09828, container 09217. Antigravity effect dispatcher. */
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state;
@@ -60,8 +61,6 @@ extern u32 D_01B15BA4;
 
 struct Chr;
 extern void *MsGetChrHandle(int arg);
-extern s32 func_001C5E90(u32, u32, s32);
-extern s32 func_001CE050(u32, s32);
 extern s32 MsEffectCheckMotion(u32);
 extern void MsEffectEndMotion(u32, s32);
 extern void func_00282060(void *, unsigned char, unsigned char);

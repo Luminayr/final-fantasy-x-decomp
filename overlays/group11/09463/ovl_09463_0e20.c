@@ -1,13 +1,9 @@
 #include "animated_particle_slot.h"
 #include "ffx/oef2.h"
 
+#include "ovl_resident.h"
 extern s32 D_01B06630;
 extern Oef2Hdr D_01B0C420;
-
-extern float func_001ACED8(void);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
-extern int func_002EFD78(void);
 
 extern void func_01B018D0(int, int, int, AnimatedParticleSlot *);
 extern void func_01B03A70(void);

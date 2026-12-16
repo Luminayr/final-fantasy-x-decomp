@@ -2,8 +2,7 @@
 #include "vu0.h"
 
 #include "ovl_vec.h"
-void func_002DD128(void *m);
-void func_002DCE08(float *dst, void *m, float *src);
+#include "ovl_resident.h"
 float func_01B089F8(float a, float b, float c, float d, float e, float t);
 float func_01B08A60(float t, float *p, s32 n, int stride);
 void func_01B08DD8(void *m, float *rot);

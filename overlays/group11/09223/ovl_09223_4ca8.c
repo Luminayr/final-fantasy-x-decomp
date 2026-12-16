@@ -3,6 +3,7 @@
 #include "common.h"
 
 #include "ovl_msg_types.h"
+#include "ovl_resident.h"
 extern void func_01B04250(void);
 extern void func_01B0C110(void *);
 extern void func_01B05798(void *);
@@ -12,14 +13,9 @@ extern void func_01B067D8(void *);
 extern void func_01B08CB0(void *);
 extern void func_01B05C60(void *);
 extern void func_01B07790(void *);
-extern int func_001B6790(s32, void *);
-extern void func_002DD038(void *, void *, void *);
 extern float func_01B0C600(void *);
 extern int func_001B6EF8(s32, float);
-extern void func_002B4980(struct Oef2Hdr *);
 struct Oef2Hdr;
-extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
-extern int func_002944B0(struct Oef2Hdr *, u16, u16, int);
 extern s32 func_001BBBD8(s32, u8, void *, void *, void *);
 extern void func_01B04C48(void);
 

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "p6_messages.h"
 
+#include "ovl_resident.h"
 typedef struct {
     void *task;
     u8 *work;
@@ -18,8 +19,6 @@ extern u8 D_01B01000[];
 extern u8 D_01B012E0[];
 extern u8 D_01B01490[];
 
-extern void func_0014D3F0(int a, int b, int c);
-extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B054A0(void *, void *);
 extern void func_01B08028(void *);
 extern void func_01B0C280(void *);

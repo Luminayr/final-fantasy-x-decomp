@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x2C];
     float f2C;
@@ -73,21 +74,14 @@ typedef struct {
     int count;
 } ModelMsgBA30;
 
-
-
 typedef union {
     void *p;
     float f;
     int i;
 } SlotBA30;
 
-extern float func_001ACED8(void);
-extern void func_002DCE08(void *dst, void *m, void *v);
-extern void func_002DCEC8(void *dst, void *src);
 extern float func_002DCEA0(void *a, void *b);
 extern void func_002DCFF8(void *dst, void *a, void *b, float t);
-extern void func_002DD038(void *dst, void *a, void *b);
-extern void func_002DD068(void *dst, void *src, float scale);
 
 extern void func_01B1B880(void *trail, void *source);
 extern void func_01B224C0(void *);

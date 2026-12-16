@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x18];
     int w18;
@@ -39,9 +40,6 @@ extern u8 D_01CADF80[];
 
 extern void func_002678E0(P8PppCfg *, void *);
 extern void func_00267A68(struct HeapMgr *, P8PppCfg *, void *, int);
-extern int func_002944B0(struct Oef2Hdr *, u16, u16, int);
-extern void func_002B4980(struct Oef2Hdr *);
-extern int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
 
 extern void func_01B02860(void);
 extern void func_01B03760(void);

@@ -3,6 +3,7 @@
 /* 09387 init function (276 B). */
 #include "common.h"
 
+#include "ovl_resident.h"
 extern T6_PrOps g_ovl_50;
 extern u8 *g_ovl_4c;
 extern void *g_ovl_668;
@@ -18,9 +19,6 @@ extern u8 g_heap_1ce_b700[];
 extern void fn_ovl_1f30(void);
 extern void fn_ovl_c2f8(void *);
 extern void fn_ovl_3488(void *);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
-extern int func_002944B0(void *, u16, u16, int);
 extern void fn_ovl_2878(void *);
 
 int ovl_09387_28d8(void)

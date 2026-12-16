@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     float cur[4];
     float start[4];
@@ -28,11 +29,7 @@ typedef struct {
 extern s32 func_00106508(int, void *);
 extern void func_00106610(int, void *);
 extern void ovl_36b0(LightTask *);
-extern void func_002DD128(void *);
 extern float ovl_4998(float, float);
-extern void func_002DD270(void *, void *, float);
-extern void func_002DD318(void *, void *, float);
-extern void func_002DCE08(void *, void *, void *);
 
 void ovl_09524_6b38(LightMgr *mgr)
 {

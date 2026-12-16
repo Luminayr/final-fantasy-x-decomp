@@ -1,13 +1,12 @@
 #include "common.h"
 
 #include "ovl_msg_types.h"
+#include "ovl_resident.h"
 extern void func_01B08050(void *);
 extern void func_01B11900(void *);
 extern void func_01B11D08(void *);
 extern void func_01B0D668(void *);
 extern void func_01B0A510(void *);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DD068(void *, void *, float);
 extern void func_01B0DB38(void *);
 extern void func_01B0A858(void *);
 extern void func_01B0E7F0(void *);

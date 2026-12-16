@@ -2,6 +2,7 @@
 
 #include "shape_particle.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0xD0];
     u8 pos[0x10];
@@ -13,9 +14,6 @@ typedef struct {
 
 extern u8 g_ovl_mgr[];
 
-extern float func_001ACED8(void);
-extern float func_002B3DB0(float);
-extern void func_002DD0B0(void *, void *);
 extern void **fn_ovl_44d8(void *, int);
 extern void fn_ovl_5310(void *, void *);
 extern ShapeParticle *fn_ovl_5d30(void);

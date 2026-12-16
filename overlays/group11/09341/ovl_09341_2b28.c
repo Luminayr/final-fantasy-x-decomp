@@ -1,6 +1,7 @@
 #include "common.h"
 #include "chr_vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x1C];
     void (*visit)(void *);
@@ -105,13 +106,8 @@ extern void func_0010D4D8(Chr *, s32);
 extern float func_00110AF0(Chr *);
 extern void *func_002B3888(s32 size);
 extern void func_002B39C0(s32 size);
-extern void func_002DA928(void *, s32, s32, s32, s32, s32, s32, s32);
-extern void func_002DAC50(void *, void *);
-extern void func_002DCE08(float *, float (*)[4], float *);
-extern void func_002DCE38(float (*)[4], float (*)[4], float (*)[4]);
-extern void func_002DCEC8(float *, float *);
-extern void func_002DCF48(float (*)[4], float (*)[4]);
-extern void func_002DD068(float *, float *, float);
+extern int func_002DA928(void *, s32, s32, s32, s32, s32, s32, s32);
+extern int func_002DAC50(void *, void *);
 extern void func_002F8660(s32);
 
 extern void func_01B02AE0(Node **);

@@ -3,6 +3,7 @@
 #include "vu0.h"
 
 #include "ovl_vec.h"
+#include "ovl_resident.h"
 extern s32 D_01B069F4;
 extern u8 D_01B069F8[];
 
@@ -10,9 +11,6 @@ extern void func_01B01B60(s32, s32, void *, void *);
 extern ShapeParticle *func_01B05AB0(void);
 extern void **func_01B04570(void *, s32);
 extern void func_01B053A8(void *, void *);
-extern float func_002B3DB0(float);
-extern float func_001ACED8(void);
-extern s32 func_002EFD78(void);
 
 void ovl_09287_0df0(void)
 {

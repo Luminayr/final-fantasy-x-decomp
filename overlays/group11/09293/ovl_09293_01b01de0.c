@@ -3,6 +3,7 @@
 #include "p8_types.h"
 #include "shape_particle.h"
 
+#include "ovl_resident.h"
 typedef struct Ovl09293Sub {
     u8 pad00[0x14];
     s16 h14;
@@ -31,10 +32,6 @@ extern u8 D_01B08190[];
 extern int D_01B081D4;
 extern u8 D_01B0D520[];
 
-void *func_002B49A0(void *a0, int a1, int a2);
-float func_002B3DB0(float a0);
-float func_002B3DF8(float a0);
-int func_002EFD78(void);
 struct Chr;
 
 void func_01B00CF8(void *a0, int a1, void *a2, void *a3, void *a4, void *a5, int a6);

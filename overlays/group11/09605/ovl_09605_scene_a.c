@@ -6,6 +6,7 @@
 #include "timed_effect.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern T6_PrOps D_01B00040[];
 extern TtEnt D_01B00450[];
 extern float D_01B00468[4];
@@ -29,10 +30,6 @@ extern u8 D_006A3970[];
 extern u8 D_006A39B0[];
 extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
-
-void op_oef2_set2(void *tbl);
-int func_002D02E8(void *a, unsigned short b, unsigned short c, int d);
-void func_002DCE38(void *a, void *b, void *c);
 
 int func_01B01078(char *fmt, ...);
 void func_01B01120(TtRing *r, TtEnt *tbl, int n);

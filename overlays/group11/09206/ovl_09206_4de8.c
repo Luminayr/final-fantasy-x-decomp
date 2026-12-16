@@ -1,5 +1,6 @@
 #include "animated_particle_slot.h"
 
+#include "ovl_resident.h"
 typedef struct {
     float x, y, z, w;
 } VecF;
@@ -16,9 +17,6 @@ typedef struct {
 extern u8 D_01B0C708[];
 extern Work1970 *D_01B0C870;
 
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
-extern int func_002EFD78(void);
 extern void func_01B05A00(int, int, int, void *);
 extern ShapeAnimation **func_01B08410(void *, int);
 extern void func_01B08CB8(void *, void *, void *);

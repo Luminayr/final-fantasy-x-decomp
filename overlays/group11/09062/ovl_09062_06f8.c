@@ -1,8 +1,6 @@
+#include "ovl_resident.h"
 /* Shared 09062-family effect ready gate (148 B, 160 containers, zero debt). */
 
-extern int func_0029B830(int);
-extern void MsEffectReady(int, int);
-extern int MsEffectMotionLevel(int);
 extern void fn_ovl_init(void);
 extern int fn_ovl_end(void);
 extern int fn_ovl_tick(void);

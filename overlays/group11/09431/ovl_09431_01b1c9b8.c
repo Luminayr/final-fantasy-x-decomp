@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct Elem1C9B8 {
     u8 pad00[0x74];
     void *p74;
@@ -29,8 +30,6 @@ typedef struct Ctx1C9B8 {
 } Ctx1C9B8;
 
 extern void *g_ptr_0730;
-extern float func_001ACED8(void);
-extern int func_001C5E90(int a, int v, int z);
 extern void g_fn_2ccf0(void *);
 extern void g_fn_2ccc8(void *);
 

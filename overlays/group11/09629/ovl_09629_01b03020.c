@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct Obj3020 {
     u8 pad00[0xE50];
     void *pE50;               /* 0xE50 (3664) */
@@ -16,8 +17,6 @@ extern u8 g_sym_2a78[];
 extern void func_01B0D050(void *msg);
 extern void func_01B0D458(void *msg);
 extern void func_01B05E20(void *msg);
-extern void func_002DCE08(void *dst, float *mtx, float *src);
-extern void *func_002B49A0(void *a0, s32 a1, s32 a2);
 
 void ovl_09629_01b03020(Obj3020 *a0, void *a1)
 {

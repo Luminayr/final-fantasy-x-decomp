@@ -3,6 +3,7 @@
 #include "particle_runtime.h"
 #include "ffx/chr_shade.h"
 
+#include "ovl_resident.h"
 extern u8 D_006A3930[];
 extern u8 D_006A3970[];
 extern u8 D_006A39B0[];
@@ -28,9 +29,7 @@ void func_01B02558(void *);
 void func_00173A90(int);
 void func_00173A70(int);
 void func_0010C790(int, int);
-int func_002DA610(int, int);
 void func_002B2730(int);
-void func_002DCE38(void *, void *, void *);
 void func_00103788(int);
 
 void func_01B010D8(struct Chr **p)

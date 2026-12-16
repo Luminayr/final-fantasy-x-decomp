@@ -1,6 +1,7 @@
 #include "particle_step.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 typedef struct {
     float v[4];
 } Vec4_2148;
@@ -29,8 +30,6 @@ extern float D_01B011E0[];
 extern const s32 D_01B011EC;
 
 extern void func_002B5FE8(void *, void *, void *, s32, float);
-extern void func_002DD0B0(void *, void *);
-extern void func_002DCE38(void *, void *, void *);
 extern void func_00294A88(void *, void *, s32);
 
 s32 func_01B02148(Slot80 *s3)

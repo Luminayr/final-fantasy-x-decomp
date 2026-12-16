@@ -2,6 +2,7 @@
 #include "effect_resource_nodes.h"
 #include "vector_ops.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct {
     u8 pad[0x20];
@@ -105,13 +106,7 @@ extern AnimationPrograms *D_01B17EB4;
 extern struct Oef2Hdr *D_01B0070C;
 extern int D_01B007C0;
 extern Vec D_01B00900, D_01B00CF0;
-extern void func_002DCE08(void *, void *, void *), func_002DD038(void *, void *, void *),
-    func_002DD020(void *, void *, void *);
-extern void func_002DD068(void *, void *, float), func_002DD0B0(void *, void *),
-    func_002DD0C0(void *, void *), func_002DCF48(void *, void *);
 extern void *func_00107378(void *, int);
-extern void func_00103208(void *), func_001B72F0(int, void *),
-    func_01B07730(void *, void *, int, void *, void *);
 extern int func_001CE920(int);
 extern void func_01B0B260(void *);
 extern void func_01B0B3A8(void *);

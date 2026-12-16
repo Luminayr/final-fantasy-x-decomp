@@ -1,10 +1,9 @@
 #include "particle_draw_setup.h"
 
+#include "ovl_resident.h"
 extern ParticleScene9351 *D_01B0E828;
 extern void func_01B0A550(int);
 extern ParticleMeshTransform *func_01B0A880(int);
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
 
 void func_01B022D0(void)
 {

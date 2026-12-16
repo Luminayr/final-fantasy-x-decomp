@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ffx/op_timed.h"
 
+#include "ovl_resident.h"
 extern s32 D_01B00404;
 extern s32 D_01B00340;
 extern void *D_01B00338[2];
@@ -22,9 +23,6 @@ extern float D_006A3970[4][4];
 extern float D_006A3A70[4][4];
 extern void *D_006A3BCC;
 
-extern void func_001AACA0(float (*)[4]);
-extern void func_001A9EE0(float (*)[4]);
-extern int func_001C5E90(s32, s32, s32);
 extern s32 func_01B0CBB8(void *);
 extern void func_002B2C50(s32);
 extern void func_0010C790(void *, s32);

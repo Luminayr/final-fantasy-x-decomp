@@ -3,6 +3,7 @@
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     int w00;
     int count;
@@ -43,9 +44,6 @@ extern u8 *D_01B072E4;
 extern u8 D_01B0CBD0[];
 extern u8 D_01B7A3C0[];
 
-extern void func_002DCE08(float *, float *, float *);
-extern void func_002DD128(float *);
-extern void func_002DD318(float *, float *, float);
 extern void func_01B01710(P8Task *);
 extern void func_01B01740(P8Task *);
 extern void func_01B01B00(P8Task *);

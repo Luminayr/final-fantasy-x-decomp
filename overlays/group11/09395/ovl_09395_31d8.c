@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ffx/oef2.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x14];
     int first;
@@ -24,15 +25,12 @@ extern ParticleEnvironment D_01B009D8;
 extern u8 *D_01B00F54;
 extern int D_01B00F58, D_01B00F60[3], D_01B00F6C, D_01B011EC, D_01B011F8;
 extern float D_01B00F70[4];
-extern void op_oef2_set2(char *);
-extern int func_002D02E8(void *, u16, u16, int);
 extern int op_oef2_sound_cue_multi(void *, u16, u16, int);
 extern void _pppInitData(void *, void *);
 extern void pppInitEnv(void *, void *, void *, int);
 extern int Ch_DataRead(int);
 extern void ChN_ReadSystemMGRPstart(int, int);
 extern u8 *MsGetTargetSortList(int, int *, int);
-extern void *func_002EF0D0(void *, int, int);
 extern int func_001BB930(int, int, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *);
 extern void func_01B04608(void *, void *, int);
 extern void func_001E4C30(int, float);

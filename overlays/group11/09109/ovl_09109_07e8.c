@@ -4,6 +4,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
@@ -17,9 +18,7 @@ extern void fn_3458(void);
 extern void fn_1840(int, int);
 extern void fn_1318(int, int, Vec4 *);
 extern AnimatedParticleSlot *fn_4b40(void);
-extern void *func_002B49A0(void *, int, int);
 extern void fn_4438(ShapePlayer *, ShapeAnimation *);
-extern float func_002B3DB0(float);
 
 void ovl_09109_07e8(void)
 {

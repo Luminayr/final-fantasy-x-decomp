@@ -3,6 +3,7 @@
  */
 #include "common.h"
 
+#include "ovl_resident.h"
 extern int D_01B09358;
 extern int D_01B0935C;
 extern u8 D_01B0EBE0[];
@@ -12,8 +13,6 @@ void func_01B02830(void);
 void func_01B04998(void);
 void func_01B05080(void);
 void func_01B05B00(void);
-void func_002B22F8(int a0, int a1);
-void func_002B4980(void *a0);
 void func_01B04268(void *a0, int a1, int a2);
 void func_01B04B30(void *a0, int a1, int a2);
 void func_01B04B40(void *a0, int a1, int a2);

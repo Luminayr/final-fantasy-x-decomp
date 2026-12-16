@@ -1,6 +1,7 @@
 /* Battle-effect overlay 09705: 0x01B02240..0x01B025B4 */
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 typedef struct SlotPair {
     int a;
     int b;
@@ -26,9 +27,7 @@ extern char D_01B03AF8[];
 extern char D_01B03B10[];
 extern char D_01B03B28[];
 
-int func_0014AA50(int);
 void func_00117D78(int, int, int, int);
-void func_002DD0B0(float *, float *);
 int func_01B03748(char *, ...);
 void func_01B03778(char *);
 void func_01B038B0(void *);

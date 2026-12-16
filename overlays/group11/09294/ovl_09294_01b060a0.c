@@ -2,15 +2,12 @@
 
 #include "ffx/types.h"
 
+#include "ovl_resident.h"
 extern BounceParticle *D_01B0CC60;
 extern s32 D_01B0CC68;
 extern ShapeDrawParams D_01B006D0;
 
 extern void func_01B02EA8(float (*m1)[4], float (*m2)[4]);
-extern void func_002DD128(float (*m)[4]);
-extern void func_002DD1C8(float (*dst)[4], float (*src)[4], float ang);
-extern void func_002DCE08(float *dst, float (*m)[4], float *v);
-extern void func_002DCE38(float (*dst)[4], float (*m1)[4], float (*m2)[4]);
 extern void *func_002CD590(void *a0, ShapeDrawParams *a1);
 
 static inline double my_fabs(double x)

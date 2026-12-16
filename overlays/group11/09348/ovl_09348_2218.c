@@ -1,6 +1,7 @@
 #include "p9_camera.h"
 #include "particle_part_scene.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *src, void *dst)
 {
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
@@ -9,8 +10,6 @@ static inline void copy_vec(void *src, void *dst)
 
 extern PartScene9348 *D_01B0AB88;
 
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
 extern void func_01B07CE8(int);
 extern P9Camera *func_01B08018(int);
 

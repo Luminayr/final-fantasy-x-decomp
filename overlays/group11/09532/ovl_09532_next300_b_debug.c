@@ -2,9 +2,7 @@
 #include "common.h"
 
 #include "ovl_vec_helpers.h"
-double func_002ED038(float);
-double func_002E9290(double);
-float func_002EC440(double);
+#include "ovl_resident.h"
 float func_01B012C0(float *v)
 {
     OVL_VEC3_NORMALIZE_LEN_BODY(v);

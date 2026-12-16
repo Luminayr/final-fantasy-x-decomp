@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 #include "animated_particle.h"
 
+#include "ovl_resident.h"
 extern HeapCfg *D_01B004BC;
 extern HeapMgr D_01B004C0;
 extern Slot80 D_01B004F0;
@@ -17,11 +18,7 @@ extern u8 D_006A3AB0;
 
 extern int func_01B063F0(char *, ...);
 extern AnimatedParticle *func_01B06B48(void *, void *);
-extern void func_001A9EE0(void *);
-extern void func_001AACA0(void *);
 extern float func_002D56C0(float);
-extern void func_002DCE38(void *, void *, void *);
-extern int func_002EFD78(void);
 
 int func_01B053F8(void)
 {

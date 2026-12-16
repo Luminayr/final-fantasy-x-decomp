@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern int D_01B00658;
 extern float D_01B0074C;
 extern float D_01B00750;
@@ -11,10 +12,6 @@ extern void *func_00107378(int, void *);
 extern int func_00107BE8(int, int);
 struct Chr;
 extern float func_001109E0(struct Chr *chr);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DD0B0(void *, void *);
-extern void func_002DD0C0(void *, void *);
-extern void func_002DD998(void *, void *, float);
 
 void func_01B036A0(void)
 {

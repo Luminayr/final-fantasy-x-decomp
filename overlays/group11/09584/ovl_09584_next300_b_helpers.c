@@ -2,16 +2,7 @@
 #include "timed_effect.h"
 
 #include "ovl_vec_helpers.h"
-void func_002DD0B0(void *, void *);
-void func_002DD128(void *);
-void func_002DCEC8(void *, void *);
-void func_002DCE80(void *, void *, void *);
-void func_002DD038(void *, void *, void *);
-int func_002EFD78(void);
-void *func_002EF0D0(void *, int, int);
-double func_002ED038(float);
-double func_002E9290(double);
-float func_002EC440(double);
+#include "ovl_resident.h"
 extern float D_01B02930[4];
 extern char D_01B02940[];
 extern char D_01B02950[];
@@ -22,7 +13,6 @@ typedef union TtVec
 }
 TtVec;
 
-void func_001072F8(void *, int, float *);
 void func_01B01F48(float *m)
 {
     func_002DCEC8(m, m);

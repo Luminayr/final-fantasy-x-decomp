@@ -2,10 +2,9 @@
 #include "scene.h"
 
 #include "vector_ops.h"
+#include "ovl_resident.h"
 extern Scene9642 *D_01B09148;
 
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
 extern void func_01B06430(int);
 extern P9Camera *func_01B06760(int);
 

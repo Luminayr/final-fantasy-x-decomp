@@ -1,3 +1,4 @@
+#include "ovl_resident.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 
@@ -47,10 +48,6 @@ extern u8 g_data_0830[];
 extern u8 g_data_0840[];
 extern u8 g_data_0870[];
 extern u8 g_vtbl_19b0[];
-
-extern void func_002DD128(void *);
-extern void func_002DD0C0(void *, void *);
-extern void func_002DD0B0(void *, void *);
 
 void ovl_09526_2a90(OvlInitArgs *args)
 {

@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 raw[0x80];
 } Slot2688;
@@ -26,9 +27,7 @@ extern void func_00105050(s32, s32);
 extern void func_00110550(void *, s32);
 extern void func_00110558(void *, s32);
 extern void func_00110810(void *, s32);
-extern void *func_001B4E58(s32);
 extern void func_01B05788(void *, void *, void *);
-extern void func_002DD0B0(void *, void *);
 
 s32 func_01B02688(Slot2688 *a0) {
     s32 idx = a0 - D_01B00B10;

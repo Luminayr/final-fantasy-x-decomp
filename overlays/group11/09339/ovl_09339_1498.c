@@ -1,6 +1,7 @@
 /* 09339 unique state machine (1612 B). */
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state;
@@ -48,12 +49,9 @@ extern int g_7d8c;
 
 struct Chr;
 extern struct Chr *MsGetChrHandle(int arg);
-extern int func_001CE050(int, int);
 extern void func_001D41D8(int, int, int, int, int, int, float, float, float, float, float);
 extern int func_001B7178(int, int, int, int, int, int);
 extern int func_001CE1A8(int);
-extern void func_002DD0B0(void *, void *);
-extern int func_001C5E90(int, int, int);
 extern void MsEffectEndMotion(int, int);
 
 extern void fn_ovl_2d20(void *);

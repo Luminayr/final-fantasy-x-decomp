@@ -1,6 +1,7 @@
 #include "impact_particle.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef union {
     float v[4];
     u_long128 q;
@@ -15,17 +16,9 @@ extern u8 D_01B06D78;
 
 extern void func_1B021D8(s32, s32, s32, float *);
 extern float func_1B01C10(s32);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
-extern void func_002DD128(float (*)[4]);
-extern void func_002DD270(float (*)[4], float (*)[4], float);
-extern void func_002DD318(float (*)[4], float (*)[4], float);
 extern ScaledImpactParticle *func_1B01440(void);
-extern void *func_002B49A0(void *, s32, s32);
 extern ShapeAnimation **func_1B04BE8(void *, s32);
-extern void func_002DCE08(float *, float (*)[4], float *);
 extern void func_1B05A20(ShapePlayer *, ShapeAnimation *);
-extern s32 func_002EFD78(void);
 
 static inline void *call_2b49a0(void *a0, s32 a1, s32 a2)
 {

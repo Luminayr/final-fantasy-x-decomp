@@ -1,6 +1,7 @@
 #include "ffx/particle_step.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 extern float D_01B009C0[4];
 extern float D_01B00798;
 extern float D_01B007A4;
@@ -14,13 +15,9 @@ extern u8 D_006A3AB0[];
 extern void *D_006A3924;
 extern u8 D_01B00800[];
 
-extern void func_002DD0B0(void *, void *);
-extern void func_002DD128(void *);
 extern void func_01B02518(void *, float);
-extern void func_002DD038(void *, void *, void *);
 extern void func_01B025A8(void *, void *);
 extern void func_002DD080(void *, void *, void *);
-extern void func_002DCE38(void *, void *, void *);
 extern int _pppRunPart(void *, int);
 
 int func_01B017A8(void *a0)

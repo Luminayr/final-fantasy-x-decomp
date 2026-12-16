@@ -6,6 +6,7 @@
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
     MMI_COPY_LQ_A3(dst, src);
@@ -111,9 +112,7 @@ extern u8 D_01B0EFE0[];
 
 extern void func_01B03EB0(s32);
 extern s32 func_01B03EE0(s32);
-extern void func_002B4980(void *);
 extern s32 func_01B026C8(s32);
-extern void *func_001B4E58(s32);
 extern void func_01B05160(void *, void *, void *, s32);
 extern void func_01B087C8(P9Vm *, P9Word *);
 extern void func_01B04748(s32);
@@ -135,10 +134,7 @@ extern void func_01B03680(s32, s32);
 extern void func_01B035E0(s32, s32);
 extern void func_01B06C70(s32);
 extern P9Camera *func_01B06FA0(s32);
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
 extern s32 func_01B02760(s32);
-extern void func_00103208(s32);
 extern void func_01B03F60(s32);
 extern void func_01B04768(s32);
 extern void func_01B06DB0(void);
@@ -147,7 +143,6 @@ extern s32 func_00110648(void *, s32);
 extern void func_01B06070(void *, void *, void *);
 extern void func_01B061E8(void *, float);
 extern void func_01B040D8(s32, float);
-extern void func_00118098(s32, s32);
 extern void func_01B08AA0(void *, s32, s32, float, float);
 extern void func_01B056A8(void *, void *);
 extern void func_01B05238(void *, void *, s32, s32, s32, s32, float);

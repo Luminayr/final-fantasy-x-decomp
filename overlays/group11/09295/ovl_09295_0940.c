@@ -6,6 +6,7 @@
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
     MMI_COPY_LQ_A3(dst, src);
@@ -39,8 +40,6 @@ extern void func_01B033A8(s32, P8Motion *, const P8MotCmd *);
 extern void func_01B019C0(s32, void *, s32);
 extern void func_01B02C30(s32, void *);
 extern void func_01B031B0(s32, void *, void *);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 extern void func_01B05118(void *, void *, void *);
 extern P8Task *func_01B03F80(P8TaskFn);
 extern void func_01B04148(P8Task *);

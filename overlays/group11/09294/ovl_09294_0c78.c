@@ -2,6 +2,7 @@
 #include "task_transition.h"
 #include "shape_particle.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x04];
     int count;
@@ -17,11 +18,8 @@ extern void fn_08e0(P8Task *);
 extern int func_01B03278(P8Motion *);
 extern int func_01B041D8(void *, int);
 extern ShapeParticle *func_01B05BC8(void);
-extern int func_001B6790(int, void *);
 extern ShapeAnimation **func_01B04688(P8PppMgr *, int);
 extern void func_01B054C0(ShapePlayer *, ShapeAnimation *);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 
 void ovl_09294_0c78(P8Task *task)
 {

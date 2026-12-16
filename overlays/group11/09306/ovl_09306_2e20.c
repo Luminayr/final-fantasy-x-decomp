@@ -1,9 +1,7 @@
 #include "common.h"
 #include "vu0.h"
 
-extern void func_002DD038(float *, float *, float *);
-extern void func_002DD068(float *, float *, float);
-
+#include "ovl_resident.h"
 typedef struct Ctx2E20 Ctx2E20;
 typedef struct Node2E20 Node2E20;
 

@@ -10,6 +10,7 @@
 #include "../../effect_resource_nodes.h"
 #include "../../scene_translation.h"
 
+#include "ovl_resident.h"
 struct Chr;
 struct Oef2Hdr;
 
@@ -216,19 +217,12 @@ extern u8 D_01B1EB50[];
 extern AnimationPrograms *D_01B1EB7C;
 extern AnimationPrograms *D_01B1EB7C_c62b __asm__("D_01B1EB7C");
 
-
 extern void Ch_MotionSetHokan(struct Chr *, int);
-extern void func_0014D3F0(int, int, int);
 extern int MsGetWeaponHandle(int, int);
-extern s32 func_001CE050(s32, s32);
 extern s32 MsEffectCheckMotion(s32);
 extern void func_00282060(void *, s32, s32);
 extern void op_et_bindeff(struct Chr *);
-extern int func_002D02E8(struct Oef2Hdr *, u16, u16, int);
 extern s32 func_002D0570(s32);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DD0B0(void *, void *);
-extern void func_002DD0C0(void *, void *);
 
 extern void func_01B0F810(void *);
 extern void func_01B0F878(void *);

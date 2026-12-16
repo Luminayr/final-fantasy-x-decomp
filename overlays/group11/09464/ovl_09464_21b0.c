@@ -1,6 +1,7 @@
 /* PAL 0x01B021B0, container 09464 (1,040 B). */
 #include "effect.h"
 
+#include "ovl_resident.h"
 typedef union {
     void *p[8];
     float f[8];
@@ -27,7 +28,6 @@ extern u8 D_01B00818[];
 extern u8 D_01B00880[];
 extern u8 D_01B00CA0[];
 extern void func_01B03B70(void *);
-extern void func_0014D3F0(int a, int b, int c);
 extern void *D_01B00410_d;
 extern u8 D_01B00A80[];
 extern u8 D_01B00B20[];
@@ -36,11 +36,7 @@ extern u8 D_01B01F00[];
 extern u8 D_01B0F778[];
 extern void *D_01B0F7A4;
 
-extern void *func_001B4E58(s32);
 extern float func_00110180(void *);
-extern void *func_002B49A0(void *, s32, s32);
-extern void func_002DCE08(void *, void *, float *);
-extern void func_002DD0B0(void *, void *);
 
 extern void func_01B06E18(void *);
 extern void func_01B08370(void *);

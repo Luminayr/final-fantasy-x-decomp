@@ -2,6 +2,7 @@
 #include "p8_effects.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern P8PppMgr *D_006A3924;
 extern float D_006A3930[4][4];
 extern float D_006A3970[4][4];
@@ -12,17 +13,8 @@ extern float D_006A3BB0[4];
 extern s32 D_006A3BC4;
 extern u8 *D_006A3BCC;
 
-extern s32 func_00116068(void);
-extern void func_002DCE08(float *, float *, float *);
-extern void func_002DCE38(float *, float *, float *);
-extern void func_002DD0C0(float *, float *);
-extern void func_002DD128(float *);
-extern void func_002DD1C8(float *, float *, float);
-extern void func_002DD270(float *, float *, float);
-extern void func_002DD318(float *, float *, float);
 extern void func_002DD3C0(float *, float *, float *);
 extern void func_002DD948(float *, float *);
-extern void func_002DD998(float *, float *, float);
 extern void func_01B06120(float *, float *);
 extern void func_01B06B30(P8SoundSequence *);
 extern void func_01B06CE0(P8SoundSequence *, float *);

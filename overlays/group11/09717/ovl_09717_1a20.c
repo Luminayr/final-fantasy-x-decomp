@@ -7,6 +7,7 @@
 #include "p8_types.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x60];
     float f60;
@@ -127,13 +128,9 @@ extern void func_01B05758(void *);
 extern AnimatedParticleSlot *func_01B08EE0(void);
 extern void func_01B06650(ShapePlayer *, ShapeAnimation *);
 extern void func_01B02E08(int, int, int, void *);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 extern int func_01B05288(void *, void *, int, int, int, int, float);
 extern void func_01B056F8(void *, void *);
 extern void func_01B04038(void *, void *);
-extern void func_002DCF48(void *, void *);
-extern void func_002DCE08(void *, void *, void *);
 extern float func_01B074A0(void);
 extern void func_01B08938(void *, int);
 extern void func_01B08BB0(ParticleShake *, int);

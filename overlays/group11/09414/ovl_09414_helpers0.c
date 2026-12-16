@@ -3,10 +3,8 @@
 #include "timed_effect.h"
 
 #include "ovl_vec_helpers.h"
-double func_002ED038(float f);
-double func_002E9290(double d);
-float func_002EC440(double d);
 
+#include "ovl_resident.h"
 float func_01B01DF0(float *v)
 {
     OVL_VEC3_NORMALIZE_LEN_BODY(v);

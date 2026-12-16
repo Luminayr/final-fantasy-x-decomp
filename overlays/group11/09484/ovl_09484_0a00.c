@@ -5,6 +5,7 @@
 
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
@@ -23,8 +24,6 @@ extern P8PObj g_ovl_53e0[];
 extern void *g_ovl_ptr_79e0;
 extern void *g_ovl_ptr_79e4;
 
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 extern void fn_ovl_0dc0(P8Task *);
 extern void fn_ovl_0ed0(struct ScriptWork *, int);
 extern void fn_ovl_0f60(struct ScriptWork *, int);

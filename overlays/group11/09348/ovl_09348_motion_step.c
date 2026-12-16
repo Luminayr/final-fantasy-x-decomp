@@ -1,5 +1,6 @@
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     float velocity[4], acceleration[4];
     u16 spin[3];
@@ -13,12 +14,6 @@ typedef struct {
 } Model;
 
 extern void func_01B06FE0(float *, float *, float *);
-extern void func_002DD128(float *);
-extern void func_002DD270(float *, float *, float);
-extern void func_002DD318(float *, float *, float);
-extern float func_002B3DB0(float);
-extern void func_002DCE08(float *, float *, float *);
-extern int func_002EFD78(void);
 
 /* Add the acceleration to xyz while preserving the original w component. */
 #define ADD_ACCELERATION(velocity, accel) \

@@ -2,6 +2,7 @@
  * CSE's knowledge of the sp+64 address, so every use recomputes it as in the original. */
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef float Vector[4];
 typedef Vector Matrix[4];
 typedef struct Node Node;
@@ -43,14 +44,8 @@ typedef struct {
 extern void (*D_01B022C8[])(Matrix, Vector);
 struct Chr;
 extern void func_00110C30(struct Chr *chr, s32 i, float v);
-extern void func_002DD0B0(void *, void *);
-extern void func_002DD068(void *, void *, float);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DCEC8(void *, void *);
 struct Chr;
 extern void *Ch_GetRootGlobalMatrix(struct Chr *chr, void *src);
-extern void func_002DCF48(void *, void *);
 extern void func_00108DA0(struct Chr *chr, s32 i, s32 v);
 
 static __inline__ float tenth(void)

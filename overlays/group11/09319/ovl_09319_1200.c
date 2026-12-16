@@ -1,6 +1,7 @@
 #include "ffx/model_work.h"
 #include "mdc_draw.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x104];
     float f104;
@@ -33,8 +34,6 @@ extern void func_00117A68(void *);
 extern void func_002A3BD8(void *, void *);
 extern void func_002A3CA0(void *, void *, int, int, int, int);
 struct Chr;
-extern void func_002DCE38(float (*)[4], float (*)[4], float (*)[4]);
-extern void func_002DD128(float (*)[4]);
 
 extern int func_01B01660(int);
 extern void *func_01B016F8(int);

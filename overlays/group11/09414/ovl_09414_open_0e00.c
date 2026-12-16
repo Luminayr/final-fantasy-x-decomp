@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 #include "animated_particle.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x70];
 } PartPool70;
@@ -37,14 +38,7 @@ extern void func_01B02728(void *, float, float, int);
 struct Chr;
 struct Vec4;
 extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
-extern int func_0014AA50(int);
-extern void func_001A9EE0(void *);
-extern void func_001AACA0(void *);
-extern void *func_002B49A0(void *, int, int);
 extern float func_002D56C0(float);
-extern void func_002DCE38(void *, void *, void *);
-extern void *func_002EF0D0(void *, int, int);
-extern int func_002EFD78(void);
 
 void func_01B00E00(void *a0, void *a1, float *a2, int a3)
 {

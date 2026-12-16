@@ -2,6 +2,7 @@ typedef struct { void * v; } ASlot;
 #include "ffx/oef2.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern u8 D_01B8BE20[], D_01B06B70[];
 extern T6_PrOps D_01B00040[];
 extern u8 *D_01B0084C;
@@ -17,8 +18,6 @@ extern int D_01B00AB8, D_01B00A98;
 extern void *D_01B00B30, *D_01B00A9C;
 extern float D_01B00B70[4];
 extern u8 D_01B00C48[], D_01B00660[];
-extern void op_oef2_set2(char *);
-extern int func_002D02E8(void *, u16, u16, int);
 extern int op_oef2_sound_cue_multi(void *, u16, u16, int);
 extern int func_001134A8(int);
 extern void func_00105018(int, int);
@@ -35,9 +34,6 @@ extern float D_01B00AC0[4], D_01B00AE0[4], D_01B00B40[4], D_01B00B50[4], D_01B00
 extern u8 D_01B00AF0[], D_01B00D58[], D_01B00720[];
 extern u8 *func_001E53D0(int, int *);
 extern void *func_00107378(void *, void *);
-extern void func_002DD0B0(void *, void *);
-extern void func_002DCEC8(void *, void *);
-extern void func_002DD998(void *, void *, float);
 extern float func_001109E0(void *);
 extern float func_001109B0(void *);
 extern int func_01B02510(int);

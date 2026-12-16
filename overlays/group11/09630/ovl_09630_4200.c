@@ -1,21 +1,17 @@
 #include "three_pass_mesh_state.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern P8PppMgr D_01B0BF48;
 extern MeshEffect09630 *D_01B0C0B0;
 extern u8 D_01B11810[];
 
 extern void func_01B02538(void);
 extern void func_01B06478(void *, void *);
-extern void func_002DD128(void *);
 extern void func_002DD3C0(void *, void *, float *);
-extern void func_002DCE38(void *, void *, void *);
-extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B01840(void *, void *, void *, s32, s32, s32);
 extern void func_01B07B38(void *, void *);
 extern void func_01B08500(void *, void *, void *);
-extern void func_00118098(s32, s32);
-extern s32 func_001ACEA0(void);
 extern void func_01B06598(s32, void *, void *);
 extern P8Task *func_01B07368(P8TaskFn);
 extern void func_01B07530(P8Task *);

@@ -13,6 +13,7 @@
 #include "../../effect_resource_nodes.h"
 #include "../../scene_animation_restart.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state;      /* 0x18 */
@@ -27,7 +28,6 @@ typedef struct {
 } ArgB938;
 
 typedef BlurPositionNode Node30;
-
 
 extern struct Oef2Hdr *D_01B00848;
 extern s32 D_01B00850[2];
@@ -65,10 +65,8 @@ extern SceneControllerState D_01B09E50; /* Updated by func_01B0B008. */
 extern u8 D_01B1B6F0[];
 extern void *D_01B1B71C;
 
-extern void func_0014D3F0(s32, s32, s32);
 extern int MsGetSummonerNum(int);
 extern void func_00282060(struct Pool *, u8, u8);
-extern void func_002DD0B0(void *, void *);
 
 extern void func_01B0AEF0(void *, void *, void *, void *, void *, void *);
 extern void func_01B0D1B0(ParticleTrackerInit *);

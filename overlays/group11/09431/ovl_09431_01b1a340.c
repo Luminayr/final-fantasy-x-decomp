@@ -1,5 +1,6 @@
 #include "effect_character.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x520];
     s32 count;              /* 0x520 */
@@ -49,12 +50,9 @@ extern void *g_ptr_0730;
 extern void func_01B20DF0(void *m);
 extern void func_01B261F0(void *m);
 extern void func_00282798(void *dst, void *src);
-extern void func_002DD0B0(void *dst, void *src);
 extern void func_01B28CC0(void *m);
 extern void func_01B2BC98(void *m);
-extern s32 func_001ACEA0(void);
 extern void func_001C69C8(s32 a0, s32 a1, s32 a2);
-extern int func_001C5E90(int a, int v, int z);
 extern void func_01B26338(void *m);
 extern void func_01B26240(void *m);
 extern void func_01B28DB8(void *m);

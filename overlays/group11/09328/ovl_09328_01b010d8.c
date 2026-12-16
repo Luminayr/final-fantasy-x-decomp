@@ -2,10 +2,9 @@
 #include "bounce_particle.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern u8 D_01B0B8E0[];
 
-void *func_002B49A0(void *, int, int);
-float func_002B3DB0(float);
 void func_01B05458(ShapePlayer *, ShapeAnimation *);
 void func_01B05638(AnimatedTrail *, ShapeAnimation *, P9Vec *);
 BounceParticle *func_01B05B50(void);

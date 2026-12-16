@@ -1,9 +1,8 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern u8 D_01B00AF0[], D_01B00B08[], D_01B00850[], D_01B00B28[];
 extern int D_01B00640;
-extern float func_001ACED8(void);
-extern void *func_002B49A0(int, int, int);
 extern void func_01B1BA30(void *);
 extern void func_01B2CC48(void *);
 extern void func_01B2D050(void *);
@@ -14,8 +13,6 @@ extern void func_01B27870(void *);
 extern void func_01B27E28(void *);
 extern void func_01B28CC0(void *);
 extern void func_01B20968(void *);
-extern void func_002DD0B0(void *, void *);
-extern void func_002DCE08(void *, void *, void *);
 
 void ovl_09431_1bfd0(u8 *obj, void *position, void *orientation, int angle, int kind, void *target, u8 *source, void *owner, float intensity)
 {

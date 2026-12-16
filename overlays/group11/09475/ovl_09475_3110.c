@@ -1,10 +1,9 @@
 #include "triangle_scene.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern u8 D_01B0FCB0[];
 extern void func_01B03EF8(s32, float (*)[4]);
-extern void func_002DCE38(float (*)[4], float (*)[4], float (*)[4]);
-extern void func_002DCE08(void *, float (*)[4], float *);
 extern void func_01B05C58(void *, s32, s32);
 
 void func_01B03110(TriangleActor *actor) {

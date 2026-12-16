@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 #include "animated_particle.h"
 
+#include "ovl_resident.h"
 extern float D_01B004A0[];
 extern int D_01B004F0[];
 extern int D_01B00504;
@@ -32,12 +33,7 @@ extern AnimatedParticle *func_01B01AC0(void *, void *);
 extern void *func_01B01B20(void *, void *, void *, float);
 extern void func_01B01BF8(void *, int, float, float);
 extern void *func_00107378(int, void *);
-extern void *func_002B49A0(void *, int, int);
 extern float func_002D56C0(float);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DD128(void *);
-extern void *func_002EF0D0(void *, int, int);
-extern int func_002EFD78(void);
 
 void func_01B009B8(void *a0, void *a1, float *a2)
 {

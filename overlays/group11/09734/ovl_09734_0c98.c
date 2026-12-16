@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     s32 w00;
     s32 w04;
@@ -34,9 +35,6 @@ extern s32 D_01B00BCC;
 extern s32 D_01B00BD0;
 extern s32 D_01B00BD4;
 
-void *func_002B49A0(void *, s32, s32);
-void func_002DD128(void *);
-void *func_002EF0D0(void *dst, int value, int count);
 int func_002B7CE8(void *mdc, void *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
 
 void ovl_09734_0c98(float arg0) {

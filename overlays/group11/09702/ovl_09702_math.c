@@ -4,17 +4,9 @@
 #include "common.h"
 
 #include "ovl_vec_helpers.h"
+#include "ovl_resident.h"
 typedef union TtVec { float v[4]; double d[2]; } TtVec;
 extern float D_01B01510[4];
-void func_002DD128(void *);
-void func_002DD0B0(void *, void *);
-void func_002DD038(void *, void *, void *);
-void func_002DCEC8(void *, void *);
-void func_002DCE80(void *, void *, void *);
-int func_002EFD78(void);
-double func_002ED038(float);
-double func_002E9290(double);
-float func_002EC440(double);
 
 void func_01B00CD0(float *dst, float *src)
 {

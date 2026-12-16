@@ -1,3 +1,4 @@
+#include "ovl_resident.h"
 typedef struct {
     float x;
     float y;
@@ -29,11 +30,8 @@ extern float g_ovl_floor_y;
 extern unsigned char g_ovl_mgr[];
 extern OvlObj g_ovl_objs[];
 
-extern void func_002DD128(float *);
 extern void func_002DD3C0(float *, float *, OvlVec3 *);
 extern void func_002DD948(float *, OvlVec3 *);
-extern void func_002DCE08(float *, float *, float *);
-extern float func_002B3DB0(float);
 extern OvlObj *fn_ovl_4580(void);
 extern void fn_ovl_3a48(void *, OvlObj *, int, int, int, void *, float);
 

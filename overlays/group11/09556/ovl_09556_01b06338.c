@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct Node6338 {
     void *vtable;           /* 0x00 (0) */
     struct Node6338 *p04;   /* 0x04 (4) */
@@ -47,10 +48,6 @@ extern u8 g_sym_0680[];
 extern u8 g_sym_0690[];
 extern u8 g_sym_06c0[];
 extern u8 g_sym_37c0[];
-
-extern void func_002DD128(void *m);
-extern void func_002DD0C0(void *dst, void *src);
-extern void func_002DD0B0(void *dst, void *src);
 
 void ovl_09556_01b06338(Msg6338 *msg)
 {

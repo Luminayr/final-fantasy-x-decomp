@@ -1,9 +1,6 @@
 #include "ffx/types.h"
 
-int Sg_GetCurExecFrames(void);
-int func_0029B830(int a);
-void MsEffectReady(int id, int flag);
-int MsEffectMotionLevel(int id);
+#include "ovl_resident.h"
 extern int D_01B00654;
 extern int D_01B00658;
 extern int D_01B0065C;

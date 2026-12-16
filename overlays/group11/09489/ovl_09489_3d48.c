@@ -2,12 +2,10 @@
 #include "particle_runtime.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 extern void func_01B02DF0(void);
 extern void func_01B0D9C0(void *);
 extern void func_01B04B50(void *);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
-extern int func_002944B0(void *, u16, u16, int);
 extern void func_01B03CF0(void *);
 extern int func_001BB3F0(void *, int, void *, void *, void *);
 extern void func_001E4C80(int, int);

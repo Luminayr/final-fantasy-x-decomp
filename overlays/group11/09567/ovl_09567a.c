@@ -8,6 +8,7 @@
 #include "timed_effect.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern HeapCfg *D_01B007A8;
 extern HeapMgr D_01B007B0;
 extern Slot80 D_01B00860[];
@@ -17,7 +18,6 @@ extern char D_01B01D10[];
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern int D_01B00760[];
-int func_002EFD78(void);
 void Sg_PLightAllocate(int);
 void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
 void func_0010DC38(void *, int);
@@ -28,8 +28,6 @@ extern u8 D_006A3970[];
 extern u8 D_006A39B0[];
 extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
-
-void func_002DCE38(void *a, void *b, void *c);
 
 int func_01B019A0(char *fmt, ...);
 

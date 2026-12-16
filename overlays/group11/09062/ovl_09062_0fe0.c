@@ -1,5 +1,6 @@
 #include "particle_projectile.h"
 
+#include "ovl_resident.h"
 typedef struct {
     float rot[4];
     float vel[4];
@@ -24,13 +25,7 @@ extern u8 g_data_03a0[];
 extern void fn_4940(P8PObj *);
 
 extern P8PObj *func_01B043A0(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
-extern void func_002DD0B0(void *, void *);
 extern void func_01B03B28(void *, void *, void *);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
-extern void func_002DCE08(void *, void *, void *);
 extern float func_01B01ED0(int);
 extern void func_01B04810(void *, void *);
 

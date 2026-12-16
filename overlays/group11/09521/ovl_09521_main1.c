@@ -1,6 +1,7 @@
 #include "particle_step.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 typedef struct SceneVector {
     float x, y, z, w;
 } __attribute__((aligned(8))) SceneVector;
@@ -32,9 +33,6 @@ int func_01B1A348(char *, ...);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct SceneVector *in, struct SceneVector *out);
 void func_00108910(int, int, float *);
-void func_001AACA0(void *);
-void func_001A9EE0(void *);
-void func_002DCE38(void *, void *, void *);
 
 int func_01B197F8(void)
 {

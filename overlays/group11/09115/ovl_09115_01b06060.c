@@ -3,6 +3,7 @@
 #include "script.h"
 #include "sprite_emitter.h"
 
+#include "ovl_resident.h"
 typedef struct {
     P6TaskObj task;
     u32 state;
@@ -103,10 +104,7 @@ extern void func_01B095E8(void *);
 extern void func_01B0E7C0(void *);
 extern void func_01B096F0(void *);
 extern void func_01B079B0(void *);
-extern void func_0014D3F0(int a, int b, int c);
-extern int func_001CE050(s32, s32);
 extern s32 MsEffectCheckMotion(s32);
-extern void func_002DD0B0(void *, void *);
 
 void func_01B06060(SceneTask *task)
 {

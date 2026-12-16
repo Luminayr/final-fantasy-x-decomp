@@ -1,12 +1,10 @@
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern u8 *D_01B102F0;
 extern struct { int unused; int count; } D_01B00EE8;
 
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
 extern void func_01B08D70(int, float *, int);
-extern void func_002DCE08(float *, void *, float *);
 extern float func_01B090E0(int);
 extern void func_01B0C4C8(float *, void *, float *);
 

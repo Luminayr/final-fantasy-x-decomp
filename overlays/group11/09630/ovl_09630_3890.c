@@ -2,6 +2,7 @@
 #include "three_pass_mesh_state.h"
 
 #include "vector_ops.h"
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x04];
     int w04;
@@ -18,13 +19,9 @@ extern P8PppMgr D_01B0BF48;
 extern u8 D_01B0C050[];
 extern MeshEffect09630 *D_01B0C0B0;
 
-extern void func_00103208(int);
 extern int func_00110648(int, int);
 extern void func_00117E58(int);
-extern void func_00118098(int, int);
 extern void func_001CE9A8(int);
-extern void func_002DD128(void *);
-extern void func_002DD318(void *, void *, float);
 
 extern void func_01B03688(void);
 extern int func_01B04BF0(int);

@@ -4,6 +4,7 @@
  */
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern int D_01B004C8[];
 extern float D_01B00500[][4];
 extern HeapCfg *D_01B0053C;
@@ -18,10 +19,6 @@ extern u8 D_006A3970[];
 extern u8 D_006A39B0[];
 extern u8 D_006A3A70[];
 extern u8 D_006A3AB0[];
-
-void func_002DCE38(void *a, void *b, void *c);
-void func_002DD0B0(void *dst, void *src);
-int func_002EFD78(void);
 
 int func_01B00F88(char *fmt, ...);
 

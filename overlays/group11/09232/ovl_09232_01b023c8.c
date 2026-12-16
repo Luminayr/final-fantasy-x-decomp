@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern int D_01B007DC;
 extern int D_006A3BC4;
 extern void *D_006A3924;
@@ -12,11 +13,7 @@ extern u8 D_01B00AB8[];
 extern int D_01B007F0;
 extern int D_01B009C0;
 
-extern int Sg_GetCurExecFrames(void);
-extern void func_001AACA0(void *);
-extern void func_001A9EE0(void *);
 extern int func_01B02B00(void *);
-extern void MsEffectTerminate(int);
 
 int func_01B023C8(void)
 {

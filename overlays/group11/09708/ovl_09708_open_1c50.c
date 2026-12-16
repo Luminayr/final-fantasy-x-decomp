@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "particle_runtime.h"
 
+#include "ovl_resident.h"
 extern T6_PrOps D_01B00040;
 extern u8 D_01B00540;
 extern u8 D_01B00618;
@@ -25,8 +26,6 @@ extern void func_01B02460(char *, ...);
 extern void func_01B024E8(void *, void *, int);
 struct Chr;
 extern struct Chr *func_0013B150(int id);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 
 int func_01B01C50(void *a0)
 {

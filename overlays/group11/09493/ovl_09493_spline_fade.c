@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src) {
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
@@ -25,11 +26,9 @@ static inline void copy_vec(void *dst, void *src) {
 extern u8 *D_01B08E28;
 extern u8 D_01B08D60[];
 
-extern void func_002DD128(float *);
 extern void func_01B05FC8(float *, float);
 extern float func_01B05B38(float, float, float, float, float);
 extern void func_01B06640(void *, float *, float *);
-extern float func_002B3DB0(float);
 extern void func_01B05018(void *, void *, s32, s32, s32, s32, float);
 
 typedef struct {

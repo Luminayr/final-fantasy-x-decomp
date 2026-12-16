@@ -4,6 +4,7 @@
 #include "vu0.h"
 
 #include "ovl_vec.h"
+#include "ovl_resident.h"
 #ifndef ARG_A2
 #define ARG_A2 1
 #endif
@@ -47,13 +48,10 @@ extern float func_01B01540(s32);
 extern void func_01B01668(s32, void *, s32);
 extern void func_01B04DC0(void *, void *, void *);
 extern void func_01B03F88(void *, void *, s32, s32, s32, s32, float);
-extern s32 func_002EFD78(void);
 extern void func_01B03710(void *, void *, void *);
 extern void func_01B00FD0(void *);
 extern void func_01B00F60(void *);
 extern void func_01B00DF0(void *);
-extern float func_002B3DB0(float);
-extern float func_002B3DF8(float);
 extern void func_01B03050(int, P8Motion *, const P8MotCmd *);
 extern P8Task *func_01B03C28(P8TaskFn);
 extern void func_01B03DF0(P8Task *);

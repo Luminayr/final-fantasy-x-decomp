@@ -2,12 +2,10 @@
 #include "../../three_pass_mesh_state.h"
 
 #include "vector_ops.h"
+#include "ovl_resident.h"
 extern MeshEffect09206 *D_01B0C888;
 extern u8 D_01B11E30[];
 
-extern void *func_002B49A0(void *, s32, s32);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002DD128(void *);
 extern void func_002DD3C0(void *, void *, float *);
 extern void func_01B01A90(void *, void *, void *, s32, s32, s32);
 extern void func_01B02788(void);

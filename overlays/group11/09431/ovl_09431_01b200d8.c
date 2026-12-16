@@ -1,6 +1,7 @@
 #include "ffx/types.h"
 #include "sprite_animation.h"
 
+#include "ovl_resident.h"
 typedef struct Node200D8 Node200D8;
 
 typedef struct {
@@ -53,14 +54,6 @@ extern float D_01B00A70[16];
 extern void func_01B1F340(Visit *);
 extern void func_01B1F7D8(Node200D8 *, int);
 extern void func_01B1F758(SampleRequest *);
-extern float func_001ACED8(void);
-extern void func_002DD038(Vec4 *, Vec4 *, Vec4 *);
-extern void func_002DCEC8(Vec4 *, Vec4 *);
-extern void func_002DD068(Vec4 *, Vec4 *, float);
-extern void func_002DD0B0(Vec4 *, Vec4 *);
-extern void func_002DD020(Vec4 *, Vec4 *, Vec4 *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DCE38(void *, void *, void *);
 
 static __inline__ void update_particles(Visit *ctx)
 {

@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct Node Node;
 typedef struct TravArg TravArg;
 
@@ -52,9 +53,6 @@ typedef void (*RotFn)(float (*)[4], float *);
 
 extern void func_1B04FB0(Call2 *);
 extern void func_1B04C68(Call2 *);
-extern void func_002DD068(float *, float *, float);
-extern void func_002DD0B0(float *, void *);
-extern void func_002DD0C0(float (*)[4], float (*)[4]);
 
 extern RotFn D_01B01688[];
 extern u8 D_01B00750;

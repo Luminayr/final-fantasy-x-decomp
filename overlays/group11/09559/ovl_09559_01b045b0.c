@@ -1,11 +1,9 @@
 /* Overlay 09559: rank 672 resource table init (0x01B045B0..0x01B04610). */
 #include "common.h"
 
+#include "ovl_resident.h"
 extern u8 D_01D189F0[];
 extern u8 D_01CCF360[];
-
-void func_002B4980(void *);
-int func_002D02E8(void *, unsigned short, unsigned short, int);
 
 void func_01B045B0(void) {
     u8 *p;

@@ -1,18 +1,14 @@
 #include "attached_particle.h"
 #include "ffx/types.h"
 
+#include "ovl_resident.h"
 extern AttachedParticle *g_b5fc;
 extern int g_b604;
 extern int g_b608;
 extern ShapeDrawParams g_0930;
 
 extern void func_01B02F20(void *, void *);
-extern void func_002DD128(void *);
-extern void func_002DD1C8(void *, void *, float);
 extern void func_01B01CF0(int, int, float *, float *);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DD0C0(void *, void *);
-extern void func_002DCE38(void *, void *, void *);
 extern void *func_002CD590(void *, ShapeDrawParams *);
 
 void ovl_09429_6290(P8Task *task)

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct Node Node;
 typedef struct Update Update;
 typedef struct {
@@ -34,13 +35,7 @@ struct Update {
     u8 pad[10];
 };
 
-extern void func_002DD038(float *, float *, float *);
-extern void func_002DCEC8(float *, float *);
-extern void func_002DD068(float *, float *, float);
 extern void func_002DCFF8(float *, float *, float *, float);
-extern void func_002DCE80(float *, float *, float *);
-extern void func_002DD0B0(float *, float *);
-extern void func_002DD0C0(float *, float *);
 
 static inline void update_child(Node *child, Update *ctx)
 {

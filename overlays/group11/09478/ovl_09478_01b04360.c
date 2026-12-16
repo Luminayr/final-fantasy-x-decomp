@@ -13,8 +13,6 @@ typedef Vec Matrix[4];
 extern void *func_001038F8(void);
 extern void *func_002DB6D8(int);
 extern void func_002DBA28(void *, u32);
-extern int func_002DA610(int, int);
-extern void func_002DD128(void *);
 extern u64 *op_oef2_a_get(void *, int, int);
 extern char D_01B167A0[];
 extern void func_01B0A440(Matrix, Matrix);
@@ -23,6 +21,7 @@ extern void func_01B04320(Vec *, Vec *, int);
 #include "../../textured_mesh_matrix.h"
 
 #include "ovl_qword.h"
+#include "ovl_resident.h"
 /* Tier 1.5: four matrix rows into consecutive VU0 registers. */
 #define LOAD_ROWS(a, b, c, d, m)                                                                   \
     __asm__ volatile("lqc2 $vf" #a ", 0(%0)\n\tlqc2 $vf" #b ", 16(%0)\n\t"                         \

@@ -2,19 +2,14 @@
 #include "anchor_emitter.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern void *D_01B00048;
 extern float D_01B009F0[16];
 extern float D_01B00A30[16];
 extern float eff_sin_t[4096];
 
-extern int func_001ACEA0(void);
-extern float func_001ACED8(void);
 extern void func_01B0A928(P6Reservation *arg);
 extern void func_01B0B1A0(AnchorEmitter **arg);
-extern void func_002DCE08(void *dst, void *m, void *v);
-extern void func_002DCE38(void *dst, void *a, void *b);
-extern void func_002DD038(void *dst, void *a, void *b);
-extern void func_002DD0B0(void *dst, void *src);
 
 void func_01B0AAE0(P6Iter *arg)
 {

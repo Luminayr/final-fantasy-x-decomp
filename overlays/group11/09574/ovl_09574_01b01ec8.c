@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern u16 D_01B00B50;
 extern u16 D_01B00B52;
 extern u16 D_01B00B54;
@@ -14,8 +15,6 @@ extern u8 D_006A3970[];
 
 extern int TkGetControlerHist(int, int, int);
 extern int func_002EF240(const char *, ...);
-extern void func_002DCF48(void *, void *);
-extern void func_002DCE08(void *, void *, void *);
 
 typedef unsigned int u128_t __attribute__((mode(TI)));
 

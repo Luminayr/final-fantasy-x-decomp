@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct ChrInfo {
     int id;            /* 0x00 */
     void *hnd;         /* 0x04 */
@@ -21,10 +22,8 @@ typedef struct ChrInfo {
 extern double D_01B0B060;
 
 void *MsGetChrHandle(int);
-int func_001B6790(int, void *);
 struct Chr;
 void *Ch_GetRootGlobalMatrix(struct Chr *chr, void *src);
-void func_002DD0C0(void *, void *);
 float MsGetChrBtlDir(int);
 float MsGetChrWidth(int);
 float MsGetChrHeight(int);

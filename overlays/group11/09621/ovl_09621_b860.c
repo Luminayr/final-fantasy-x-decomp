@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct MsgB860 MsgB860;
 typedef struct NodeB860 NodeB860;
 
@@ -30,8 +31,6 @@ struct MsgB860 {
     u8 tag;
 };
 
-extern float func_001ACED8(void);
-extern int func_001ACEA0(void);
 extern void func_001AAC18(float, float);
 extern void func_01B0BA60(void *);
 extern void func_01B0B840(void *);

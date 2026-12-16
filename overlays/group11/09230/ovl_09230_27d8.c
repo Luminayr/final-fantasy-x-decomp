@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct 
 {
   u8 pad00[0x18];
@@ -114,12 +115,8 @@ extern Inst27D8 D_01B01F40;
 extern u8 D_01B106A0[];
 extern void *D_01B106CC;
 extern void func_00108290(s32);
-extern void *func_001B4E58(s32);
-extern int func_001C5E90(s32, s32, s32);
-extern int func_001CE050(s32, s32);
 extern s32 func_001CE1A8(s32);
 extern void func_001CE2F0(s32, s32);
-extern void func_002DD0B0(void *, void *);
 extern void func_01B03580(Pkt27D8 *);
 extern void func_01B03AE0(Pkt27D8 *);
 extern void func_01B03BA8(Pkt27D8 *);
@@ -885,7 +882,6 @@ void func_01B027D8(Ctx27D8 *ctx)
       break;
 
   }
-
 
   st->timer++;
 }

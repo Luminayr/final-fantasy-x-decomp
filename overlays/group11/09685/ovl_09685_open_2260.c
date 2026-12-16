@@ -4,6 +4,7 @@
 #include "common.h"
 #include "ffx/op_timed.h"
 
+#include "ovl_resident.h"
 extern void *D_006A3924;
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
@@ -26,14 +27,9 @@ extern char D_01B04530[];
 extern int func_01B02910(const char *, ...);
 extern int func_01B032F8(void *);
 extern int func_01B03450(void *);
-extern int func_00116068(void);
-extern int func_0014AA50(int);
-extern void func_001A9EE0(void *);
-extern void func_001AACA0(void *);
 extern int func_001CDAF8(void *);
 extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
-extern int func_0029B830(int);
 extern void func_002B2C50(int);
 
 int func_01B02260(void)
