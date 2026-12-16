@@ -903,22 +903,20 @@ u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
     case 0x3000: {
         Chr *chr = owu_chr_hd[sub->characterId];
         if (func_00110758(chr) == 0) {
-            register int cur __asm__("$17"); /* DEBT(REG): retain the status index in s1 across the character checks */
-            cur = ((int (*)(Chr *))opus_get_chr_status_index)(chr);
-            if (cur >= 0) {
-                register int tmp __asm__("$3") = cur * sizeof(OpCharacterStatus); /* DEBT(REG): shift the status index into v1 instead of s1 */
+            i = ((int (*)(Chr *))opus_get_chr_status_index)(chr);
+            if (i >= 0) {
                 u8 prev;
-                re = (OpCharacterStatus *)((u8 *)owu_chr_status + tmp);
-                cur = func_00110560(chr);
+                re = &owu_chr_status[i];
+                i = func_00110560(chr);
                 prev = re->previousFieldMode;
-                if (cur != prev) {
-                    if (cur == 2) {
+                if (i != prev) {
+                    if (i == 2) {
                         if (prev == 0) {
                             pc = opusJumpAt(pc, 1);
                         }
-                        re->previousFieldMode = cur;
+                        re->previousFieldMode = i;
                         break;
-                    } else if (cur == 0) {
+                    } else if (i == 0) {
                         if (prev == 2) {
                             pc = opusJumpAt(pc, 2);
                         }
@@ -1354,14 +1352,13 @@ u16 *func_0029CBD0(ScriptThread *arg0, u16 *pc)
         func_002B5978(sub->params[1].xyz, sub->pos, 16.0f);
         break;
     case 6: {
-        register float d __asm__("$f1") = (s16)pc[1]; /* DEBT(REG): convert the depth operand in f1 before adding the bias */
-        register float r __asm__("$f1"); /* DEBT(REG): reuse f1 for the signed roll operand */
-        register float pi __asm__("$f12"); /* DEBT(REG): accumulate the roll angle in the argument register f12 */
+        register float d __asm__("$f1") = (s16)pc[1];
+        register float pi __asm__("$f12");
         MsCameraSetScrDpt(cam, d + 1024.0f);
         pi = 3.141592f;
-        r = (s16)pc[2];
+        d = (s16)pc[2];
         pc += 1;
-        pi = r * pi;
+        pi = d * pi;
         MsCameraSetRoll(cam, pi * 0.00048828125f);
         break;
     }

@@ -141,7 +141,6 @@ void func_002E0B00(void) {
         func_002F8400(D_005663E0);
     }
     func_002F83F0(D_005663E8);
-    __asm__ volatile("" : : : "$2");
     func_002F83F0(D_005663EC);
     func_002F83F0(D_005663E0);
     func_00300280();

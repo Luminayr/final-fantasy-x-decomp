@@ -890,21 +890,18 @@ int Ch_SetSequence(Chr *chr, u32 seq)
                         chr->boneRemap = p0;
                     } else {
                         s32 hv;
-                        register ChrBoneRemap *pi __asm__("$2");
                         do {
                             v = old2->count;
                             i++;
                             if (i >= v) {
                                 goto done_old;
                             }
-                            {
-                                register u32 addr __asm__("$2") = (u32)old + (i << 2);
-                                __asm__("" : "+r"(addr));
-                                pi = *(ChrBoneRemap **)(addr + 16);
-                            }
-                            hv = (s16)pi->h00;
+                            v = (s32)((u32)old + (i << 2));
+                            __asm__("" : "+r"(v));
+                            v = (s32)*(ChrBoneRemap **)((u32)v + 16);
+                            hv = (s16)((ChrBoneRemap *)v)->h00;
                         } while (hv != (s32)grp);
-                        chr->boneRemap = pi;
+                        chr->boneRemap = (ChrBoneRemap *)v;
                     done_old:;
                     }
                 }

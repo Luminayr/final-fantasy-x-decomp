@@ -700,13 +700,12 @@ void TOBtlScanCommandWH(BattleMenuWindow *o)
             case 17: {
                 u16 x;
                 u16 t;
-                register int lim __asm__("$2"); /* DEBT(REG): use v0 for the label count on the loop back edge */
                 i = 0;
                 if (o->nlabels > 0) {
                     do {
                         _TOGetMessageWH(-1, o->label[i], &w1, &h1, 0, 0);
                         t = w1;
-                    } while (++i < (lim = o->nlabels));
+                    } while (++i < (cond = o->nlabels));
                 } else {
                     t = w1;
                 }

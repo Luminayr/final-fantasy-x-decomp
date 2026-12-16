@@ -46,13 +46,14 @@ void func_00279F40(ScriptWork *base, ParticleModelKey *key, T6_PrEnt *ctx)
     rot = (s32 *)((char *)base + rotationOffset);
     pppGetRotMatrixXYZ(mat, rot);
     {
-        register u32 f1 __asm__("$2") = fl->x; /* DEBT(REG): load the X flip into v0 before the scale test. */
-        float t0 = sc->x;
+        float t0;
         u32 f2;
         float t1;
         u32 f3;
         float t2;
-        if (f1 != 0) t0 = -t0;
+        flipOffset = fl->x;
+        t0 = sc->x;
+        if (flipOffset != 0) t0 = -t0;
         f2 = fl->y;
         s[0] = t0;
         t1 = sc->y;

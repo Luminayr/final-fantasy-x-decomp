@@ -169,17 +169,16 @@ void func_001D2958(int arg0)
             }
             {
                 float cur = chr->moveYaw + d;
-                register float d2 __asm__("$f1");
                 chr->moveYaw = cur;
                 a0 = ang;
-                d2 = a0 - cur;
+                d = a0 - cur;
                 if (chr->f112 > chr->f11A) {
                     int dt = chr->f112 - chr->f11A;
 
-                    a0 = d2 * dt;
-                    d2 = a0 / (chr->f11A * 4 + 1);
-                    d2 = cur + d2;
-                    chr->moveYaw = d2;
+                    a0 = d * dt;
+                    d = a0 / (chr->f11A * 4 + 1);
+                    d = cur + d;
+                    chr->moveYaw = d;
                 }
             }
             if (((s8 *)chr)[0x34] == 0) {
