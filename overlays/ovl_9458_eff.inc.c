@@ -99,10 +99,8 @@ void OVL_9458_FUNC(Ovl9458Eff *eff, P5Chr *tgt, float scale)
     {
         float adjustedScale = 1.1f;
         void *rotation = g_ovl_dat_6a0;
-        /* DEBT(REG): Keep unitScale in $f1 to match the original register allocation. */
-        register float unitScale __asm__("$f1") = 1.0f;
-        /* DEBT(REG): Keep init in $2 to match the original register allocation. */
-        register ComponentTransformInit *init __asm__("$2");
+        float unitScale = 1.0f;
+        ComponentTransformInit *init;
         adjustedScale = scale * adjustedScale;
         /* DEBT(ORDER): Keep unitScale, adjustedScale live at this point to preserve instruction scheduling. */
         __asm__("" : "+f"(unitScale) : "f"(adjustedScale));
@@ -116,16 +114,15 @@ void OVL_9458_FUNC(Ovl9458Eff *eff, P5Chr *tgt, float scale)
             /* DEBT(ORDER): Keep init live through the access to eff->scale.vector[2]. */
             __asm__("" : "+r"(init) : "m"(eff->scale.vector[2]));
             {
-                /* DEBT(REG): Keep the call argument in $4 while init remains the store base. */
-                register ComponentTransformInit *argument __asm__("$4") = init;
+                ComponentTransformInit *argument = init;
                 /* DEBT(ORDER): Keep adjustedScale, argument live at this point to preserve instruction scheduling. */
-                __asm__("" : "+f"(adjustedScale) : "r"(argument));
+                __asm__("" : "+f"(adjustedScale), "+r"(argument), "+r"(init));
                 *(volatile float *)&eff->scale.vector[3] = adjustedScale;
                 command = argument;
             }
-            init->parent = parent;
             init->componentData = componentData;
             init->rotation = rotation;
+            init->parent = parent;
         }
         *(void *volatile *)&message.setup.transform.scale = scaleNode;
         *(volatile float *)&eff->scale.vector[0] = unitScale;
