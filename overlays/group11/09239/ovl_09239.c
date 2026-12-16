@@ -16,10 +16,7 @@ extern int D_01B01064;
 extern float D_01B01070[7][4];
 extern int D_01B010E0[7];
 extern int D_01B01100[7];
-extern int D_01B01100_a[7] __asm__("D_01B01100");
-extern int D_01B01100_b[7] __asm__("D_01B01100");
 extern u8 D_01B01120[];
-extern int D_01B01100_m[7] __asm__("D_01B01100"); /* DEBT(FAKE): same object, keeps the address from being CSE'd into the loop */
 extern s32 D_00313E48;
 extern s32 D_00313E4C;
 extern s32 D_00313E50_a[] __asm__("D_00313E50");
@@ -64,7 +61,7 @@ void func_01B004D0(W3Task *t)
     D_01B01060 = 0;
     D_01B01064 = 0;
     func_002EF0D0(D_01B010E0, 0, 28);
-    func_002EF0D0(D_01B01100_m, 0, 28);
+    func_002EF0D0(D_01B01100, 0, sizeof(D_01B01100));
     for (i = 0; i < 7; i++) {
         do {
             idx = func_002EFD78() % 7;
@@ -73,7 +70,7 @@ void func_01B004D0(W3Task *t)
         if (i < D_00313CB0.target_count) {
             func_001A3000(D_00313E50_a[i], 6, D_01B01070[idx]);
             D_01B010E0[idx] = 1;
-            D_01B01100_a[idx] = D_00313E50_a[i];
+            D_01B01100[idx] = D_00313E50_a[i];
         } else {
             func_001A3000(D_00313E50_a[func_002EFD78() % D_00313CB0.target_count], 0, D_01B01070[idx]);
             func_001A3568(d);
@@ -83,7 +80,7 @@ void func_01B004D0(W3Task *t)
             vp = D_01B01070[idx];
             VEC3_ADD(vp, vp, d);
             *slot = 2;
-            D_01B01100_b[idx] = -1;
+            D_01B01100[idx] = -1;
         }
     }
     func_001A1D08(t, func_01B006F8);

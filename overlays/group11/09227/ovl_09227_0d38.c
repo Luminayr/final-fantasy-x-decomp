@@ -35,7 +35,6 @@ extern float D_01D01510;
 extern float D_01D01514;
 extern float D_01D01520[4];
 extern float D_01D01530[4];
-extern float D_01D01520b[4] __asm__("D_01D01520");
 extern HeapCfg D_01D01550;
 extern u8 D_01D15500[];
 
