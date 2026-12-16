@@ -262,7 +262,7 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
             __asm__ volatile("" : "+r"(e)); /* DEBT(ORDER): Compute the frame address before storing it in the slot. */
             sub->data.draw.playback.anim.current = e;
             sub->data.draw.playback.anim.packet = (OpShapePacket *)(e->offset + (s32)a);
-            e = (ShapeFrame *)(u32)(u16)e->duration;
+            e = (ShapeFrame *)(u32)(u16)e->duration; /* DEBT(TYPE): the frame pointer variable is reused to hold the frame duration so it stays in v0 */
             sub->data.draw.playback.anim.delay = (u32)e;
         }
     }
