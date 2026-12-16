@@ -30,13 +30,11 @@ extern void ovl_6c30(P8Task *);
 
 static __inline__ void copy_vec4_a3(void *dst, void *src)
 {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
 void ovl_09524_6990(LightMgr *m)
 {
-    register float *r220 __asm__("$3");
     float v0[4];
     float v10[4];
     s32 i;
@@ -69,26 +67,14 @@ void ovl_09524_6990(LightMgr *m)
         dir->duration = 1;
         dir++;
 
-        {
-            /* DEBT(REG): Keep r220 in $3 to avoid an extra move. */
-            r220 = m->raw220[i];
-            /* DEBT(ORDER): Keep r220 live at this point to preserve instruction scheduling. */
-            __asm__("" : "+r"(r220));
-            copy_vec4_a3(col->v00, r220);
-        }
+        copy_vec4_a3(col->v00, m->raw220[i]);
         copy_vec4_a3(col->v20, col->v00);
         col->timer = 0;
         col->duration = 1;
     }
 
     copy_vec4_a3(col->v00, m->raw220[i]);
-    {
-        /* DEBT(REG): Keep v20 in $3 to avoid an extra move. */
-        r220 = col->v20;
-        /* DEBT(ORDER): Keep r220 live at this point to preserve instruction scheduling. */
-        __asm__("" : "+r"(r220));
-        copy_vec4_a3(r220, col->v00);
-    }
+    copy_vec4_a3(col->v20, col->v00);
     col->timer = 0;
     col->duration = 1;
 

@@ -64,7 +64,7 @@ void ovl_09556_01b04300(Obj4300 *o, void *a1, s32 a2)
     {
         register float scale = (float)a2;
         register float alpha = 0.2f;
-        register void *sub30 __asm__("$2");
+        register void *sub30;
         register void **msg;
         register void **arg;
         register float fade;
@@ -72,7 +72,7 @@ void ovl_09556_01b04300(Obj4300 *o, void *a1, s32 a2)
         sub30 = o->sub30;
         o->v1D0[1] = 1.0f;
         msg = m + 4;
-        __asm__ volatile("" : "+r"(sub30), "+r"(msg));
+        __asm__ volatile("" : "+r"(sub30) : "r"(msg));
         scale += scale;
         *(float volatile *)&o->v1D0[3] = alpha;
         *(void * volatile *)&m[4] = sub30;

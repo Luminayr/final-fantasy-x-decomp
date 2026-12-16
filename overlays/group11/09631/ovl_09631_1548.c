@@ -5,8 +5,11 @@
 #include "common.h"
 #include "vu0.h"
 
-#define MMI_COPY_LQ_A3_V0(src, dst) __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory")
-#define MMI_COPY_SQ_A3_V1(dst) __asm__ volatile("sq $7, 0(%0)" : "=r"(dst) : "0"(dst) : "memory")
+static __inline__ void copy_vec4(void *dst, void *src)
+{
+    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+}
 
 extern u8 D_01BEC010[];
 extern u8 D_01CD5A40[];
@@ -110,12 +113,7 @@ void func_01B01698(void *a0)
     s0 = func_01B09818(&D_01B0A100);
     func_01B09818(&D_01B0A160);
     if (s0 == 0) {
-        {
-            u8 *dst = s1 + 0x9B0;
-            u8 *src = s1 + 0xA50;
-            MMI_COPY_LQ_A3_V0(src, dst);
-            MMI_COPY_SQ_A3_V1(dst);
-        }
+        copy_vec4(s1 + 0x9B0, s1 + 0xA50);
         func_01B053E8(&D_01B0A1C0);
         func_01B019D8(s1 + 0xE40);
         func_01B07E18();
@@ -141,43 +139,26 @@ void func_01B017B8(void)
 {
     float v0[4];
     float v1[4];
-    /* DEBT(REG): Preserve the work base in s1 across setup calls. */
-    register u8 *s1 __asm__("$17") = D_01B0A1E0;
-    u8 *s0;
-    u8 *s3;
+    u8 *s1 = D_01B0A1E0;
+    register u8 *s0;
     u8 *p;
 
     func_01B03948(-1, v0, 0);
-    {
-        u8 *dst = s1 + 0xA60;
-        MMI_COPY_LQ_A3_V0(v0, dst);
-        MMI_COPY_SQ_A3_V1(dst);
-    }
+    copy_vec4(s1 + 0xA60, v0);
     v1[0] = 0.0f;
     v1[1] = func_01B03820(-1);
     v1[2] = 0.0f;
     v1[3] = 0.0f;
     {
         u8 *dst = s1 + 0xA40;
-        float *src = v1;
-        MMI_COPY_LQ_A3_V0(src, dst);
-        MMI_COPY_SQ_A3_V1(dst);
+        MMI_COPY_LQ_A3(dst, v1);
+        MMI_COPY_SQ_A3(dst);
     }
-    {
-        /* DEBT(REG): Retain the position destination in s3 across calls. */
-        register u8 *dst __asm__("$19") = s1 + 0xA50;
-        MMI_COPY_LQ_A3_V0(v0, dst);
-        MMI_COPY_SQ_A3_V1(dst);
-        s3 = dst;
-    }
+    copy_vec4(s1 + 0xA50, v0);
     s0 = s1 + 0x980;
     func_01B04BB8(-1, s0);
     func_01B05138(-1, s0, v1);
-    {
-        u8 *dst = s1 + 0x9B0;
-        MMI_COPY_LQ_A3_V0(s3, dst);
-        MMI_COPY_SQ_A3_V1(dst);
-    }
+    copy_vec4(s1 + 0x9B0, s1 + 0xA50);
     func_01B046B0(-1, 1);
     func_01B04610(-1, 0);
     *(float *)(s1 + 0x3148) = v1[1];
@@ -203,12 +184,7 @@ void func_01B018D0(void)
     s0->useTransform = 1;
     func_002DD128(s0);
     func_002DD318(s0, s0, *(float *)(s1 + 0x3148));
-    {
-        u8 *dst = (u8 *)s0->transform.m[3];
-        u8 *src = s1 + 0xA50;
-        MMI_COPY_LQ_A3_V0(src, dst);
-        MMI_COPY_SQ_A3_V1(dst);
-    }
+    copy_vec4(s0->transform.m[3], s1 + 0xA50);
 }
 
 void func_01B01940(void)
@@ -230,14 +206,13 @@ void func_01B019A8(void *a0, int a1)
 
     {
         u8 *dst = v0 + 0xE50;
-        MMI_COPY_LQ_A3_V0(a2, dst);
-        MMI_COPY_SQ_A3_V1(dst);
+        MMI_COPY_LQ_A3(dst, a2);
+        MMI_COPY_SQ_A3(dst);
     }
     {
-        /* DEBT(REG): Form the copy destination in v0. */
-        register u8 *dst __asm__("$2") = v0 + 0xE60;
-        MMI_COPY_LQ_A3_V0(a0, dst);
-        MMI_COPY_SQ_A3_V1(dst);
+        u8 *dst = v0 + 0xE60;
+        MMI_COPY_LQ_A3(dst, a0);
+        MMI_COPY_SQ_A3(dst);
     }
     *(int *)(a2 + 0x34) = a1;
     *(int *)(a2 + 0x30) = a1;

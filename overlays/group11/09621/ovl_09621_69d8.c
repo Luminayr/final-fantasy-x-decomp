@@ -73,7 +73,7 @@ retry:
 
                 {
                     float f1 = 1.0f;
-                    register Args6 *q __asm__("$2") = &arg.u.q;
+                    Args6 *q = &arg.u.q;
                     float f0 = 15.75f;
                     __asm__ volatile("" : "+f"(f1), "+r"(q), "+f"(f0));
                     {
@@ -81,7 +81,7 @@ retry:
                         void *c = *(void **)(s + 0x1AC);
                         void *d = *(void **)(s + 0x1C0);
                         Args6 *a0q = q;
-                        __asm__ volatile("" : "+r"(e), "+r"(c), "+r"(d), "+r"(a0q));
+                        __asm__ volatile("" : "+r"(e), "+r"(c), "+r"(d), "+r"(a0q) : "r"(q));
                         *(volatile float *)(s + 0x78) = f1;
                         *(float *)(s + 0x7C) = f0;
                         q->b = D_01B00BB0;

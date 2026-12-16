@@ -24,13 +24,12 @@ extern u8 g_vtable_da18[];
 
 void ovl_09622_da18(InitArgsDA18 *args)
 {
-    register InitArgsDA18 *a __asm__("$3") = args;
     OvlNodeDA18 *node;
     OvlNodeDA18 *parent;
-    ParticleNode *particle;
+    ParticleTracker *tracker;
 
-    node = a->node;
-    parent = a->parent;
+    node = args->node;
+    parent = args->parent;
 
     node->flag1A = 0xFF;
     node->head = node;
@@ -50,12 +49,9 @@ void ovl_09622_da18(InitArgsDA18 *args)
         parent->child_count++;
     }
 
-    {
-        register ParticleNode *particle __asm__("$4") = a->particle;
-        register ParticleTracker *n2 __asm__("$3") = (ParticleTracker *)a->node;
-        n2->node.vt = (P6NodeVt *)g_vtable_da18;
-        n2->particle = particle;
-        n2->position[3] = 1.0f;
-        n2->flags = 0;
-    }
+    tracker = (ParticleTracker *)args->node;
+    tracker->node.vt = (P6NodeVt *)g_vtable_da18;
+    tracker->particle = args->particle;
+    tracker->position[3] = 1.0f;
+    tracker->flags = 0;
 }

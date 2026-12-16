@@ -1,9 +1,9 @@
 #include "scene.h"
 
-#define COPY_VEC4(dst, src) do { \
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory"); \
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory"); \
-} while (0)
+static __inline__ void copy_vec4(void *dst, void *src)
+{
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
+}
 
 extern const P8MotCmd D_01B00590[];
 
@@ -20,23 +20,10 @@ void func_01B01B70(TargetMotion *s)
     if (s->next == 0) {
         func_01B02A30(-1, s->pivot, 0);
         func_01B01610(s);
-        {
-            void *d = s->turnRotation;
-            /* DEBT(REG): Keep the target rotation in v0 for the copy. */
-            register void *src __asm__("$2") = s->targetRotation;
-            int six;
-            int one;
-            copy_vec4_a3(d, src);
-            six = 6;
-            /* DEBT(ORDER): Keep the source live across the frame count load. */
-            __asm__("" : : "r"(src));
-            one = 1;
-            /* DEBT(ORDER): Keep the destination live until the side flag is ready. */
-            __asm__("" : : "r"(d));
-            s->turnFrames = six;
-            s->alternateSide = one;
-            func_01B04418(-1, &D_01B09078, D_01B00590);
-        }
+        copy_vec4(s->turnRotation, s->targetRotation);
+        s->turnFrames = 6;
+        s->alternateSide = 1;
+        func_01B04418(-1, &D_01B09078, D_01B00590);
     }
     func_01B02A30(-1, tmp, 0);
     {
@@ -59,6 +46,6 @@ void func_01B01B70(TargetMotion *s)
             void *d = s->end;
             copy_vec4_a3(d, p770);
         }
-        COPY_VEC4(s->pivot, s->destination);
+        copy_vec4(s->pivot, s->destination);
     }
 }

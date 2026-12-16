@@ -124,7 +124,7 @@ extern void fn_01b0d4f8(void *);
 extern void fn_01b0d628(void *);
 extern void fn_01b0d708(void *);
 extern void fn_01b0e1b0(void *);
-extern void fn_01b0fef0(void *);
+extern int fn_01b0fef0(void *);
 extern void fn_01b10ba8(void *);
 extern void fn_01b13d60(void *);
 
@@ -132,8 +132,8 @@ extern void func_001CE428(s32, s32);
 extern void *func_002B49A0(void *, s32, s32);
 extern void func_0014D3F0(int a, int b, int c);
 extern int func_001B57F0(s32, s32);
-extern void func_001B5810(s32, s32);
-extern void func_001B6210(s32, s32);
+extern int func_001B5810(s32, s32);
+extern int func_001B6210(s32, s32);
 extern void func_001A81E8(s32, float);
 extern s32 func_001AF358(void);
 extern u8 *func_001E4F58(s32, s32 *);
@@ -141,7 +141,6 @@ extern int func_001CE050(s32, s32);
 extern void func_001AAC18(float, float);
 
 void ovl_09645_01b06780(Arg6780 *arg0) {
-    register void *r2_3_1 __asm__("$3");
     union {
         void *p[10];
         MsgFade6780 mf;
@@ -166,12 +165,9 @@ void ovl_09645_01b06780(Arg6780 *arg0) {
             func_001B5810(g_sym_0740, 0);
             func_001B6210(g_sym_0740, 0);
 
-            {
-                r2_3_1 = g_sym_26e0;
-                msg.p[0] = p2830;
-                msg.p[1] = r2_3_1;
-                fn_01b0a058(&msg);
-            }
+            msg.p[0] = p2830;
+            msg.p[1] = g_sym_26e0;
+            fn_01b0a058(&msg);
 
             msg.p[0] = fp->f2D0;
             msg.p[1] = g_sym_0b50;
@@ -182,8 +178,7 @@ void ovl_09645_01b06780(Arg6780 *arg0) {
                 u8 *p0860 = g_sym_0860;
                 register u8 *p0890 __asm__("$19") = g_sym_0890;
                 void **m = &msg.p[4];
-                r2_3_1 = fp->f180;
-                msg.p[4] = r2_3_1;
+                msg.p[4] = fp->f180;
                 fp->f2F0 = 0;
                 fp->f2F4 = 0;
                 fp->f2F8 = 0;
@@ -273,14 +268,9 @@ void ovl_09645_01b06780(Arg6780 *arg0) {
             }
             {
                 u8 *list = func_001E4F58(0xB, &count);
-                s32 i = 0;
-                register s32 n __asm__("$3");
-                if ((n = count) > 0) {
-                    do {
-                        func_001B5810(*list++, 0);
-                        i++;
-                        n = count;
-                    } while (i < n);
+                s32 i;
+                for (i = 0; i < count; i++) {
+                    func_001B5810(*list++, 0);
                 }
             }
             g_sym_0bc0.f170 = 1.0f;

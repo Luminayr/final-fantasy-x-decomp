@@ -104,19 +104,13 @@ void func_01B04640(void) {
     }
 
     {
-        /* DEBT(REG): Keep burst scale in f0 through the color stores. */
-        register float f0 __asm__("$f0") = 0.05f;
         Burst *v0 = &s3->burst;
-        /* DEBT(REG): Load burst mode into a1 before the duration. */
-        register u16 a1 __asm__("$5") = 4;
-        /* DEBT(REG): Keep burst alpha in v1 for the color packet. */
-        register u8 v1 __asm__("$3") = 0x30;
-        v0->mode = a1;
         v0->color[0] = 0x80;
         v0->color[1] = 0x80;
         v0->color[2] = 0x80;
-        v0->color[3] = v1;
-        v0->scale = f0;
+        v0->color[3] = 0x30;
+        v0->mode = 4;
+        v0->scale = 0.05f;
         v0->phase = 0;
         v0->timer = 0;
         v0->start = 0;

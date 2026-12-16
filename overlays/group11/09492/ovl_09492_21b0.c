@@ -20,6 +20,11 @@ extern void func_ovl_4ce0(void *, int, int);
 extern P8PObj *func_ovl_5350(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern float func_ovl_6358(float, float);
 
+static __inline__ void copy_vec4(void *dst, void *src)
+{
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
+}
+
 void func_01B021B0(TargetMotion *s)
 {
     int flag = s->side;
@@ -59,18 +64,7 @@ void func_01B021B0(TargetMotion *s)
     p->attachment = sub;
     func_ovl_4ce0(g_buf_ea20, 1, 0);
     func_ovl_2a30(-1, s->start, 0);
-    {
-        /* DEBT(REG): Keep the quadword destination in a0. */
-        register void *d __asm__("$4") = s->end;
-        void *src = s->pivot;
-        /* DEBT(ORDER): Compute the destination before loading the quadword. */
-        __asm__("" : "+r"(d));
-        copy_vec4_a3(d, src);
-    }
-    {
-        /* DEBT(REG): Store the counter reset value from v1. */
-        register int v __asm__("$3") = 0x24;
-        s->duration = v;
-        s->remaining = v;
-    }
+    copy_vec4(s->end, s->pivot);
+    s->duration = 0x24;
+    s->remaining = 0x24;
 }
