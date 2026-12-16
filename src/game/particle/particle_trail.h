@@ -52,6 +52,11 @@ static inline void particleTrailRecord(ScriptWork *base, T6_PrEnt *ctx)
     }
 }
 
+static inline void particleScaleRow(Vec4 *dst, Vec4 *src, float f)
+{
+    VU0_KE_SCALE_XYZ(dst, src, f);
+}
+
 static inline Vec4 *particleTrailPoint(Vec4 *points, int index)
 {
     /* DEBT(CAST): EE adds the scaled index before the ring base. */
