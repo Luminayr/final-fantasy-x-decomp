@@ -994,7 +994,6 @@ again:
             {
                 /* DEBT(REG): Keep pos_a0 available for the pos_v0 store. */
                 /* DEBT(REG): Keep inv_v0 in its original temporary without a move. */
-                register float inv_v0 __asm__("$2");
                 /* DEBT(REG): Form the address in place to avoid a pointer copy. */
                 float *pos_v0;
                 float f25;
@@ -1004,13 +1003,12 @@ again:
                                  :
                                  : "r"(sum), "r"(r2_4_1)
                                  : "memory");
-                inv_v0 = inverse;
                 __asm__ volatile("qmtc2    %0, $vf30\n"
                                  "vmulx.xyz $vf29, $vf31, $vf30x\n"
                                  "sqc2     $vf29, 0(%1)"
                                  :
-                                 : "r"(inv_v0), "r"(r2_4_1)
-                                 : "memory");
+                                 : "r"(inverse), "r"(r2_4_1)
+                                 : "memory", "$5");
                 r_5_1 = ACD_V(float *, r[SLOT_RESULT]);
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 pos_v0 = r2_4_1;

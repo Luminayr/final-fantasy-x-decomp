@@ -443,14 +443,13 @@ last:
         r6 = sidePtr;
         r7 = (s32)deltaPtr;
         r3 = (s32)nextPtr;
-        __asm__("" : "+r"(r6), "+r"(r7), "+r"(r3));
         section((Vec *)r7, r6, (Vec *)r3, &prev);
     }
     {
         u32 alpha;
         u32 cc;
         r2 = e;
-        __asm__ volatile("" : "+r"(r2));
+        __asm__ volatile("" : "+r"(r6), "+r"(r7), "+r"(r3), "+r"(r2));
         r4 = (u32)out0;
         c100 = 100.0f;
         __asm__ volatile("" : "+r"(r4), "+f"(c100) : "r"(r2));

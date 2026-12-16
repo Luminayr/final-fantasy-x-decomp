@@ -221,9 +221,10 @@ typedef struct { void *a0; void *a1; void *a2; void *a3; void *a4; void *a5; } M
 typedef struct { void *a0; void *a1; s32 a2; u8 a3; } Msg4B;
 typedef struct { void *a0; s32 a1; float a2; float a3; } Msg4F;
 
-static inline void do_case_90(FadeObj *p4330) {
+static inline void do_case(int which, FadeObj *p4330) {
     union {
         Msg6P m60;
+        Msg6I m60i;
         Msg6II m60ii;
         Msg4F m60f;
         struct {
@@ -237,7 +238,263 @@ static inline void do_case_90(FadeObj *p4330) {
         } s;
     } u;
     register u32 v0r __asm__("$2");
-    register u32 v1r __asm__("$3");
+    register void *a0r __asm__("$4");
+    register s32 a1v __asm__("$5");
+    register void *s1_pin __asm__("$17");
+    register u32 s2_pin __asm__("$18");
+    register EffObj *s5_pin __asm__("$21");
+    register float f1 __asm__("$f1");
+
+    if (which == 92) {    u32 v1r = 0x01B00000;
+    VecObj *s4;
+    Msg6I *a0m;
+    Msg6I *s0;
+    register s32 s7 __asm__("$23");
+    float f0;
+    float f20;
+    u32 a0hi;
+    s32 *s6;
+    SmallNodeObj *s1;
+    float *s3;
+    VecObj *s2;
+
+    v0r = 0x01B00000;
+    __asm__ volatile("" : "+r"(v1r), "+r"(v0r));
+    s4 = (VecObj *)(v1r + 20288);
+    a0m = &u.m60i;
+    v0r += 3952;
+    u.m60i.a0 = s4;
+    __asm__ volatile("" : : "m"(u.m60i.a0));
+    s0 = a0m;
+    __asm__ volatile("" : "+r"(s4), "+r"(a0m), "+r"(v0r), "+r"(s0));
+    a0m->a1 = (void *)v0r;
+    func_01B13488(a0m);
+    __asm__ volatile("");
+
+    s7 = 0;
+    f0 = 1.0f;
+    a0hi = 0x01B00000;
+    f1 = 0.05f;
+    __asm__ volatile("" : "+r"(s7), "+f"(f0), "+r"(a0hi), "+f"(f1));
+    v1r = 0x01B00000;
+    v0r = 0x01B00000;
+    v0r = 0x01B00000;
+    __asm__ volatile("" : "+r"(v1r), "+r"(v0r));
+    *(volatile float *)&s4->z = f0;
+    *(volatile float *)&s4->w = f1;
+    __asm__ volatile("");
+    f20 = f0;
+    __asm__ volatile("" : "+f"(f20));
+    *(volatile float *)&s4->y = f0;
+    s6 = (s32 *)(a0hi + 2936);
+    *(volatile float *)&s4->x = f0;
+    s5_pin = (EffObj *)(v0r + 26320);
+    s1 = (SmallNodeObj *)(v1r + 23696);
+    s3 = (float *)((u8 *)s4 + 224);
+    s2 = (VecObj *)((u8 *)s4 + 192);
+    __asm__ volatile("" : "+r"(s5_pin), "+r"(s1), "+r"(s3), "+r"(s2));
+
+    do {
+        s32 idv;
+        void *v1p;
+
+        v1r = 0x01B00000;
+        __asm__ volatile("" : "+r"(v1r));
+        u.m60i.a0 = s2;
+        __asm__ volatile("" : : "m"(u.m60i.a0));
+        v1r += 3952;
+        a0r = s0;
+        s0->a1 = (void *)v1r;
+        s7++;
+        func_01B13488(a0r);
+
+        idv = *s6;
+        a0r = s0;
+        u.m60i.a2 = s3;
+        s6++;
+        ((struct { void *a0; s32 a1; void *a2; } *)&u.m60i)->a1 = idv;
+        v0r = 0x01B00000;
+        __asm__ volatile("" : "+r"(v0r) : "m"(((struct { void *a0; s32 a1; void *a2; } *)&u.m60i)->a1));
+        v0r += 19344;
+        u.m60i.a0 = (void *)v0r;
+        func_01B0F528(a0r);
+
+        s3[3] = f20;
+        v1r = 0x01B00000;
+        __asm__ volatile("" : "+r"(v1r));
+        u.m60i.a0 = s1;
+        __asm__ volatile("" : : "m"(u.m60i.a0));
+        v1r += 3952;
+        u.m60i.a3 = s2;
+        v0r = 0x01B00000;
+        __asm__ volatile("" : "+r"(v0r));
+        s0->a1 = (void *)v1r;
+        v0r += 3376;
+        v1r = 0x01B00000;
+        s0->a2 = (void *)v0r;
+        __asm__ volatile("" : "+r"(v0r), "+r"(v1r) : "m"(s0->a2));
+        v1r += 3328;
+        a0r = s0;
+        s0->a4 = (void *)v1r;
+        s3 += 12;
+        ((Msg6P *)&u.m60i)->a5 = s4;
+        s2++;
+        func_01B14CA8(a0r);
+
+        a0hi = 0x01B20000;
+        v0r = 1;
+        __asm__ volatile("" : "+r"(a0hi), "+r"(v0r));
+        v1p = *(void **)(a0hi - 24468);
+        s1->b14C = (u8)v0r;
+        a0r = s0;
+        v0r = 0x01B00000;
+        __asm__ volatile("" : "+r"(a0r), "+r"(v0r));
+        u.m60i.a3 = v1p;
+        u.m60i.a0 = s5_pin;
+        __asm__ volatile("" : : "m"(u.m60i.a0));
+        v0r += 4016;
+        u.m60i.a2 = s1;
+        v1r = 0x01B20000;
+        __asm__ volatile("" : "+r"(v1r));
+        s0->a1 = (void *)v0r;
+        v1r -= 24512;
+        v0r = 5;
+        s0->a4 = (void *)v1r;
+        s0->a5 = (s32)v0r;
+        s5_pin++;
+        func_01B17C80(a0r);
+
+        s1++;
+    } while (s7 < 2);
+        return;
+    }
+    if (which == 94) {    VecObj *p4DF0 = &D_01B04DF0;
+    u32 s2_hi = 0x01B00000;
+    Msg6P *s1;
+    void *p5210;
+    void *a0r_94;
+    float f0;
+    u32 v1r;
+    u32 v0r_94;
+    CamTargetObj *p4CD0;
+    void *pAC68;
+
+    __asm__ volatile("" : "+r"(p4DF0), "+r"(s2_hi));
+    s1 = &u.m60;
+    s2_hi += 3952;
+    u.m60.a0 = p4DF0;
+    __asm__ volatile("" : "+r"(p4DF0), "+r"(s1), "+r"(s2_hi));
+    p5210 = D_01B05210;
+    s1->a1 = (void *)s2_hi;
+    a0r_94 = s1;
+    func_01B13488(a0r_94);
+
+    f0 = 1.0f;
+    v1r = 0x01B00000;
+    f1 = 0.35f * 0.35f;
+    __asm__ volatile("" : "+r"(v1r), "+f"(f1));
+    v0r_94 = (u32)D_01B00D00;
+    u.m60.a0 = p5210;
+    __asm__ volatile("" : : "m"(u.m60.a0));
+    p4DF0->z = f0;
+    v1r += 3376;
+    p4DF0->w = f1;
+    a0r_94 = s1;
+    __asm__ volatile("" : "+r"(a0r_94));
+    s1->a4 = (void *)v0r_94;
+    s1->a2 = (void *)v1r;
+    u.m60.a5 = p4DF0;
+    v0r_94 = (u32)&D_01B04CD0_0;
+    *(volatile float *)&p4DF0->x = f0;
+    *(volatile float *)&p4DF0->y = f0;
+    s1->a1 = (void *)s2_hi;
+    u.m60.a3 = (void *)v0r_94;
+    func_01B14CA8(a0r_94);
+
+    v0r_94 = (u32)&D_01B00960;
+    f0 = 2.5f;
+    a0r = (void *)0x01B00000;
+    __asm__ volatile("" : "+f"(f0), "+r"(a0r));
+    a1v = *(s32 *)v0r_94;
+    p4CD0 = (CamTargetObj *)((u8 *)a0r + 19664);
+    s1->a1 = (void *)s2_hi;
+    __asm__ volatile("" : : "m"(s1->a1));
+    p4CD0->y = f0;
+    __asm__ volatile("");
+    u.m60.a2 = p5210;
+    s1->a3 = D_01B00CA0;
+    __asm__ volatile("");
+    v1r = 2;
+    ((Msg6II *)&u.m60)->a4 = a1v;
+    __asm__ volatile("");
+    pAC68 = D_01B0AC68;
+    __asm__ volatile("" : "+r"(pAC68));
+    ((Msg6II *)s1)->a5 = (s32)v1r;
+    a0r_94 = s1;
+    u.m60.a0 = pAC68;
+    func_01B17410(a0r_94);
+
+    u.m60.a0 = pAC68;
+    a0r_94 = s1;
+    u.m60.a1 = 0;
+    func_01B173D8(a0r_94);
+        return;
+    }
+    if (which == 95) {    Msg6I *s0;
+    u32 r0;
+    register void *va3 __asm__("$7");
+    u32 r1;
+    register s32 r5 __asm__("$6");
+    u32 s2_hi;
+    s32 va4;
+    void *a0r_95;
+
+    va3 = D_01B1A06C;
+    r0 = (u32)D_01B061D0;
+    r1 = 0x01B00000;
+    s0 = &u.m60i;
+    __asm__ volatile("" : "+r"(va3), "+r"(r0), "+r"(r1), "+r"(s0));
+    u.m60i.a0 = (void *)r0;
+    r1 += 4016;
+    s0->a1 = (void *)r1;
+    {
+        a1v = 0x01B20000;
+        __asm__ volatile("" : "+r"(a1v));
+        u.m60i.a3 = va3;
+        a1v -= 24512;
+        r5 = 8;
+        s2_hi = 0x01B00000;
+        __asm__ volatile("" : "+r"(a1v), "+r"(r5), "+r"(s2_hi));
+        s2_pin = s2_hi + 21008;
+        s0->a4 = (void *)a1v;
+    }
+    s0->a5 = r5;
+    a0r_95 = s0;
+    u.m60i.a2 = (void *)s2_pin;
+    func_01B17C80(a0r_95);
+
+    va4 = D_01B00960;
+    s0->a1 = D_01B00F70;
+    {
+        void *r4hi = D_01B00CA0;
+        u.m60i.a2 = (void *)s2_pin;
+        s0->a3 = r4hi;
+        s1_pin = D_01B0AC30;
+    }
+    a0r_95 = s0;
+    __asm__ volatile("" : "+r"(s1_pin), "+r"(a0r_95));
+    ((Msg6II *)&u.m60i)->a4 = va4;
+    u.m60i.a0 = s1_pin;
+    ((Msg6II *)&u.m60i)->a5 = 0;
+    func_01B17410(a0r_95);
+
+    u.m60i.a0 = s1_pin;
+    a0r_95 = s0;
+    u.m60i.a1 = 0;
+    func_01B173D8(a0r_95);
+        return;
+    }
+    {    register u32 v1r __asm__("$3");
     s32 a0i;
     s32 a1i;
     s32 a2i;
@@ -245,18 +502,13 @@ static inline void do_case_90(FadeObj *p4330) {
     float f21;
     float f20;
     RotObj *s4;
-    register u32 s2_hi __asm__("$18");
     VecObj *s2;
     void *s0;
     register u32 s3 __asm__("$19");
-    register u32 s5_hi __asm__("$21");
     u32 s1_hi;
-    register void *s1 __asm__("$17");
     void *s5;
     register VecObj *s6 __asm__("$22");
-    register void *a0r __asm__("$4");
     float f0;
-    register float f1 __asm__("$f1");
     register float f2 __asm__("$f2");
     register float f3 __asm__("$f3");
     Msg6P *v0m;
@@ -271,32 +523,32 @@ static inline void do_case_90(FadeObj *p4330) {
     func_0014D3F0(7, 2, (int)v0p);
     __asm__ volatile("");
 
-    s2_hi = (u32)&D_01B04F70;
+    s2_pin = (u32)&D_01B04F70;
     s3 = 0x01B00000;
     __asm__ volatile("" : "+r"(s3));
-    s2 = (VecObj *)s2_hi;
+    s2 = (VecObj *)s2_pin;
     s0 = &u.s.m70;
     s3 += 3952;
     u.s.m70.p.a0 = s2;
-    s5_hi = 0x01B00000;
+    s5_pin = (EffObj *)0x01B00000;
     s1_hi = 0x01B00000;
-    __asm__ volatile("" : "+r"(s2), "+r"(s0), "+r"(s3), "+r"(s5_hi), "+r"(s1_hi));
-    s1 = (void *)(s1_hi + 19584);
-    s5 = (void *)(s5_hi + 22352);
-    __asm__ volatile("" : "+r"(s1), "+r"(s5));
+    __asm__ volatile("" : "+r"(s2), "+r"(s0), "+r"(s3), "+r"(s5_pin), "+r"(s1_hi));
+    s1_pin = (void *)(s1_hi + 19584);
+    s5 = (void *)((u8 *)s5_pin + 22352);
+    __asm__ volatile("" : "+r"(s1_pin), "+r"(s5));
     ((void **)s0)[1] = (void *)s3;
     a0r = s0;
     func_01B13488(a0r);
     __asm__ volatile("");
 
     s6 = s2 + 1;
-    f1 = ((CamTargetObj *)s1)->z;
+    f1 = ((CamTargetObj *)s1_pin)->z;
     a0r = s0;
-    f0 = ((CamTargetObj *)s1)->y;
+    f0 = ((CamTargetObj *)s1_pin)->y;
     f2 = 45.0f;
     __asm__ volatile("" : "+r"(s6), "+f"(f1), "+r"(a0r), "+f"(f0), "+f"(f2));
     f0 = f0 + f21;
-    f3 = ((CamTargetObj *)s1)->x;
+    f3 = ((CamTargetObj *)s1_pin)->x;
     f1 = f1 + f2;
     s2->w = f20;
     s2->x = f3;
@@ -379,10 +631,10 @@ static inline void do_case_90(FadeObj *p4330) {
     func_00298F38(((CharObj *)v0r)->p58);
     __asm__ volatile("");
 
-    s2_hi = (u32)&D_01B04810;
+    s2_pin = (u32)&D_01B04810;
     s4 = (RotObj *)0x01B00000;
     __asm__ volatile("" : "+r"(s4));
-    s2a = (AttachObj *)s2_hi;
+    s2a = (AttachObj *)s2_pin;
     v0r = 0x01B00000;
     v1r = 0x01B00000;
     s0 = &u.m60;
@@ -423,18 +675,18 @@ static inline void do_case_90(FadeObj *p4330) {
     __asm__ volatile("" : "+r"(v1r));
     ((CamTargetObj *)v1r)->x = f0;
     *(s32 *)&((CamTargetObj *)v1r)->z = 0;
-    s1 = D_01B0AB50;
+    s1_pin = D_01B0AB50;
     ((void **)s0)[1] = (void *)s3;
     a0r = s0;
     ((void **)s0)[2] = s2a;
     u.m60ii.a4 = (s32)v0r;
     v0r = 1;
     ((s32 *)s0)[5] = (s32)v0r;
-    u.m60.a0 = s1;
+    u.m60.a0 = s1_pin;
     ((void **)s0)[3] = s4p;
     func_01B17410(a0r);
 
-    u.m60.a0 = s1;
+    u.m60.a0 = s1_pin;
     a0r = s0;
     u.m60.a1 = 0;
     func_01B173D8(a0r);
@@ -461,268 +713,7 @@ static inline void do_case_90(FadeObj *p4330) {
     u.m60f.a1 = 0;
     ((float *)s0)[2] = f20;
     func_01B0E640(s0);
-}
-
-static inline void do_case_92(void) {
-    Msg6I m;
-    u32 v1r = 0x01B00000;
-    register u32 v0r __asm__("$2") = 0x01B00000;
-    VecObj *s4;
-    Msg6I *a0m;
-    Msg6I *s0;
-    register s32 s7 __asm__("$23");
-    float f0;
-    register float f1 __asm__("$f1");
-    float f20;
-    u32 a0hi;
-    s32 *s6;
-    register EffObj *s5 __asm__("$21");
-    SmallNodeObj *s1;
-    float *s3;
-    VecObj *s2;
-
-    __asm__ volatile("" : "+r"(v1r), "+r"(v0r));
-    s4 = (VecObj *)(v1r + 20288);
-    a0m = &m;
-    v0r += 3952;
-    m.a0 = s4;
-    __asm__ volatile("" : : "m"(m.a0));
-    s0 = a0m;
-    __asm__ volatile("" : "+r"(s4), "+r"(a0m), "+r"(v0r), "+r"(s0));
-    a0m->a1 = (void *)v0r;
-    func_01B13488(a0m);
-    __asm__ volatile("");
-
-    s7 = 0;
-    f0 = 1.0f;
-    a0hi = 0x01B00000;
-    f1 = 0.05f;
-    __asm__ volatile("" : "+r"(s7), "+f"(f0), "+r"(a0hi), "+f"(f1));
-    v1r = 0x01B00000;
-    v0r = 0x01B00000;
-    __asm__ volatile("" : "+r"(v1r), "+r"(v0r));
-    *(volatile float *)&s4->z = f0;
-    *(volatile float *)&s4->w = f1;
-    __asm__ volatile("");
-    f20 = f0;
-    __asm__ volatile("" : "+f"(f20));
-    *(volatile float *)&s4->y = f0;
-    s6 = (s32 *)(a0hi + 2936);
-    *(volatile float *)&s4->x = f0;
-    s5 = (EffObj *)(v0r + 26320);
-    s1 = (SmallNodeObj *)(v1r + 23696);
-    s3 = (float *)((u8 *)s4 + 224);
-    s2 = (VecObj *)((u8 *)s4 + 192);
-    __asm__ volatile("" : "+r"(s5), "+r"(s1), "+r"(s3), "+r"(s2));
-
-    do {
-        register void *a0r __asm__("$4");
-        s32 idv;
-        void *v1p;
-
-        v1r = 0x01B00000;
-        __asm__ volatile("" : "+r"(v1r));
-        m.a0 = s2;
-        __asm__ volatile("" : : "m"(m.a0));
-        v1r += 3952;
-        a0r = s0;
-        s0->a1 = (void *)v1r;
-        s7++;
-        func_01B13488(a0r);
-
-        idv = *s6;
-        a0r = s0;
-        m.a2 = s3;
-        s6++;
-        ((struct { void *a0; s32 a1; void *a2; } *)&m)->a1 = idv;
-        v0r = 0x01B00000;
-        __asm__ volatile("" : "+r"(v0r) : "m"(((struct { void *a0; s32 a1; void *a2; } *)&m)->a1));
-        v0r += 19344;
-        m.a0 = (void *)v0r;
-        func_01B0F528(a0r);
-
-        s3[3] = f20;
-        v1r = 0x01B00000;
-        __asm__ volatile("" : "+r"(v1r));
-        m.a0 = s1;
-        __asm__ volatile("" : : "m"(m.a0));
-        v1r += 3952;
-        m.a3 = s2;
-        v0r = 0x01B00000;
-        __asm__ volatile("" : "+r"(v0r));
-        s0->a1 = (void *)v1r;
-        v0r += 3376;
-        v1r = 0x01B00000;
-        s0->a2 = (void *)v0r;
-        __asm__ volatile("" : "+r"(v0r), "+r"(v1r) : "m"(s0->a2));
-        v1r += 3328;
-        a0r = s0;
-        s0->a4 = (void *)v1r;
-        s3 += 12;
-        ((Msg6P *)&m)->a5 = s4;
-        s2++;
-        func_01B14CA8(a0r);
-
-        a0hi = 0x01B20000;
-        v0r = 1;
-        __asm__ volatile("" : "+r"(a0hi), "+r"(v0r));
-        v1p = *(void **)(a0hi - 24468);
-        s1->b14C = (u8)v0r;
-        a0r = s0;
-        v0r = 0x01B00000;
-        __asm__ volatile("" : "+r"(a0r), "+r"(v0r));
-        m.a3 = v1p;
-        m.a0 = s5;
-        __asm__ volatile("" : : "m"(m.a0));
-        v0r += 4016;
-        m.a2 = s1;
-        v1r = 0x01B20000;
-        __asm__ volatile("" : "+r"(v1r));
-        s0->a1 = (void *)v0r;
-        v1r -= 24512;
-        v0r = 5;
-        s0->a4 = (void *)v1r;
-        s0->a5 = (s32)v0r;
-        s5++;
-        func_01B17C80(a0r);
-
-        s1++;
-    } while (s7 < 2);
-}
-
-static inline void do_case_94(void) {
-    Msg6P m;
-    VecObj *p4DF0 = &D_01B04DF0;
-    u32 s2_hi = 0x01B00000;
-    Msg6P *s1;
-    void *p5210;
-    void *a0r;
-    float f0;
-    register float f1 __asm__("$f1");
-    u32 v1r;
-    u32 v0r;
-    register u32 a0hi __asm__("$4");
-    CamTargetObj *p4CD0;
-    register s32 a1v __asm__("$5");
-    void *pAC68;
-
-    __asm__ volatile("" : "+r"(p4DF0), "+r"(s2_hi));
-    s1 = &m;
-    s2_hi += 3952;
-    m.a0 = p4DF0;
-    __asm__ volatile("" : "+r"(p4DF0), "+r"(s1), "+r"(s2_hi));
-    p5210 = D_01B05210;
-    s1->a1 = (void *)s2_hi;
-    a0r = s1;
-    func_01B13488(a0r);
-
-    f0 = 1.0f;
-    v1r = 0x01B00000;
-    f1 = 0.35f * 0.35f;
-    __asm__ volatile("" : "+r"(v1r), "+f"(f1));
-    v0r = (u32)D_01B00D00;
-    m.a0 = p5210;
-    __asm__ volatile("" : : "m"(m.a0));
-    p4DF0->z = f0;
-    v1r += 3376;
-    p4DF0->w = f1;
-    a0r = s1;
-    __asm__ volatile("" : "+r"(a0r));
-    s1->a4 = (void *)v0r;
-    s1->a2 = (void *)v1r;
-    m.a5 = p4DF0;
-    v0r = (u32)&D_01B04CD0_0;
-    *(volatile float *)&p4DF0->x = f0;
-    *(volatile float *)&p4DF0->y = f0;
-    s1->a1 = (void *)s2_hi;
-    m.a3 = (void *)v0r;
-    func_01B14CA8(a0r);
-
-    v0r = (u32)&D_01B00960;
-    f0 = 2.5f;
-    a0hi = 0x01B00000;
-    __asm__ volatile("" : "+f"(f0), "+r"(a0hi));
-    a1v = *(s32 *)v0r;
-    p4CD0 = (CamTargetObj *)(a0hi + 19664);
-    s1->a1 = (void *)s2_hi;
-    __asm__ volatile("" : : "m"(s1->a1));
-    p4CD0->y = f0;
-    __asm__ volatile("");
-    m.a2 = p5210;
-    s1->a3 = D_01B00CA0;
-    __asm__ volatile("");
-    v1r = 2;
-    ((Msg6II *)&m)->a4 = a1v;
-    __asm__ volatile("");
-    pAC68 = D_01B0AC68;
-    __asm__ volatile("" : "+r"(pAC68));
-    ((Msg6II *)s1)->a5 = (s32)v1r;
-    a0r = s1;
-    m.a0 = pAC68;
-    func_01B17410(a0r);
-
-    m.a0 = pAC68;
-    a0r = s1;
-    m.a1 = 0;
-    func_01B173D8(a0r);
-}
-
-static inline void do_case_95(void) {
-    Msg6I m;
-    Msg6I *s0;
-    u32 r0;
-    register void *va3 __asm__("$7");
-    u32 r1;
-    register s32 r5 __asm__("$6");
-    u32 s2_hi;
-    register void *p5210 __asm__("$18");
-    s32 va4;
-    register void *pAC30 __asm__("$17");
-    void *a0r;
-
-    va3 = D_01B1A06C;
-    r0 = (u32)D_01B061D0;
-    r1 = 0x01B00000;
-    s0 = &m;
-    __asm__ volatile("" : "+r"(va3), "+r"(r0), "+r"(r1), "+r"(s0));
-    m.a0 = (void *)r0;
-    r1 += 4016;
-    s0->a1 = (void *)r1;
-    {
-        register u32 r4u __asm__("$5") = 0x01B20000;
-        __asm__ volatile("" : "+r"(r4u));
-        m.a3 = va3;
-        r4u -= 24512;
-        r5 = 8;
-        s2_hi = 0x01B00000;
-        __asm__ volatile("" : "+r"(r4u), "+r"(r5), "+r"(s2_hi));
-        p5210 = (void *)(s2_hi + 21008);
-        s0->a4 = (void *)r4u;
     }
-    s0->a5 = r5;
-    a0r = s0;
-    m.a2 = p5210;
-    func_01B17C80(a0r);
-
-    va4 = D_01B00960;
-    s0->a1 = D_01B00F70;
-    {
-        void *r4hi = D_01B00CA0;
-        m.a2 = p5210;
-        s0->a3 = r4hi;
-        pAC30 = D_01B0AC30;
-    }
-    a0r = s0;
-    __asm__ volatile("" : "+r"(pAC30), "+r"(a0r));
-    ((Msg6II *)&m)->a4 = va4;
-    m.a0 = pAC30;
-    ((Msg6II *)&m)->a5 = 0;
-    func_01B17410(a0r);
-
-    m.a0 = pAC30;
-    a0r = s0;
-    m.a1 = 0;
-    func_01B173D8(a0r);
 }
 
 static inline CamTargetObj *call_func_01B13958_c0(void) {
@@ -746,12 +737,28 @@ static inline CamTargetObj *call_func_01B13958_c0(void) {
     return c80;
 }
 
-static inline void call_func_01B0F560_r(void *a0, void *a1) {
-    struct { void *a0; void *a1; } m;
-    register void *r0 __asm__("$3") = a0;
-    m.a1 = a1;
-    m.a0 = r0;
-    func_01B0F560(&m);
+static inline void do_case_10002_tail(void *vec1) {
+    register void *r3p __asm__("$3");
+    {
+        struct { void *a0; void *a1; } m;
+        r3p = &D_01B04B90_11;
+        m.a1 = vec1;
+        m.a0 = r3p;
+        func_01B0F560(&m);
+    }
+    {
+        register CharObj *r12 __asm__("$4") = &D_01B04B90_12;
+        CharObj *r13 = &D_01B04B90_13;
+        void *m;
+        void **mp;
+        *(volatile s32 *)&r12->w6C = 0;
+        mp = &m;
+        __asm__ volatile("" : "+r"(mp), "+r"(r13));
+        m = r13;
+        func_01B0FBD8(mp);
+    }
+    r3p = &D_01B04B90_14;
+    call_func_01B0FAD0((CharObj *)r3p);
 }
 
 static inline CharObj *ptr_char(CharObj *p) {
@@ -799,7 +806,7 @@ loop:
         break;
     case 90:
     {
-        do_case_90(p4330);
+        do_case(90, p4330);
         w->state++;
         break;
     }
@@ -817,7 +824,7 @@ loop:
         break;
     case 92:
         if (w->w2C >= 32) {
-            do_case_92();
+            do_case(92, 0);
             w->w2C = 0;
             w->state++;
         }
@@ -835,13 +842,13 @@ loop:
         break;
     case 94:
         if (w->w2C >= 53) {
-            do_case_94();
+            do_case(94, 0);
             w->state++;
         }
         break;
     case 95:
         if (w->w2C >= 60) {
-            do_case_95();
+            do_case(95, 0);
             w->state++;
         }
         break;
@@ -881,22 +888,7 @@ loop:
         call_func_01B0FBD8(p4AF0);
         call_func_01B0FAD0(p4AF0);
         call_func_01B0F800(&D_01B04B90_10, vec1);
-        call_func_01B0F560_r(&D_01B04B90_11, vec1);
-        {
-            register CharObj *r12 __asm__("$4") = &D_01B04B90_12;
-            CharObj *r13 = &D_01B04B90_13;
-            void *m;
-            void **mp;
-            *(volatile s32 *)&r12->w6C = 0;
-            mp = &m;
-            __asm__ volatile("" : "+r"(mp), "+r"(r13));
-            m = r13;
-            func_01B0FBD8(mp);
-        }
-        {
-            register CharObj *r14 __asm__("$3") = &D_01B04B90_14;
-            call_func_01B0FAD0(r14);
-        }
+        do_case_10002_tail(vec1);
         call_func_01B18CD8(arg->p0);
         break;
     }
