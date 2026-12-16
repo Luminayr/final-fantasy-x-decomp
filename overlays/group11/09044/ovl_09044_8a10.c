@@ -33,9 +33,9 @@ void func_002B39C0(s32 size);
 void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
 {
     u8 *buf;
-    u8 *dst;
+    register u8 *dst __asm__("$20");
     F4aEntry *ent;
-    register s32 i __asm__("$21");
+    s32 i;
     register s32 total __asm__("$22");
 
     void *p20;
@@ -63,7 +63,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
             u8 *verts;
             F4aEntry *next_ent;
             u32 cnt_list;
-            register s32 next_i __asm__("$10");
+            s32 next_i;
             s32 tag;
             s32 neg1;
 
@@ -95,13 +95,12 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                         do {
                             register u8 *p0 __asm__("$7") = verts + (*(u16 *)(tri + 0) << 4);
                             register u8 *p1 __asm__("$6") = verts + (*(u16 *)(tri + 2) << 4);
-                            register u8 *p2 __asm__("$5") = verts + (*(u16 *)(tri + 4) << 4);
+                            register u32 r5 __asm__("$5") = (u32)(verts + (*(u16 *)(tri + 4) << 4));
                             u32 v0;
                             register u32 v1 __asm__("$3");
                             register u32 a0 __asm__("$4");
-                            register u32 c4096 __asm__("$5");
                             u_long64 hdr;
-                            register u8 *outp __asm__("$2");
+                            u8 *outp;
 
                             __asm__ volatile("lqc2     $vf16, 0(%0)\n"
                                              "lqc2     $vf17, 0(%1)\n"
@@ -119,7 +118,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                                              "vmaddaz.xyzw ACC, $vf10, $vf18z\n"
                                              "vmaddw.xyzw $vf18, $vf11, $vf0w"
                                              :
-                                             : "r"(p0), "r"(p1), "r"(p2)
+                                             : "r"(p0), "r"(p1), "r"(r5)
                                              : "memory");
 
                             v0 = 0x3F000000;
@@ -150,10 +149,10 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             __asm__ volatile("psraw %0, %1, 0x10" : "=r"(v0) : "r"(v0));
                             __asm__ volatile("psraw %0, %1, 0x10" : "=r"(v1) : "r"(v1));
                             __asm__ volatile("psraw %0, %1, 0x10" : "=r"(a0) : "r"(a0));
-                            c4096 = 0x1000;
-                            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(v0) : "r"(c4096), "r"(v0));
-                            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(v1) : "r"(c4096), "r"(v1));
-                            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(a0) : "r"(c4096), "r"(a0));
+                            r5 = 0x1000;
+                            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(v0) : "r"(r5), "r"(v0));
+                            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(v1) : "r"(r5), "r"(v1));
+                            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(a0) : "r"(r5), "r"(a0));
                             __asm__ volatile("qmtc2    %0, $vf24\n"
                                              "qmtc2    %1, $vf25\n"
                                              "qmtc2    %2, $vf26\n"
@@ -178,7 +177,6 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
 
                             hdr = *(u_long64 *)buf;
                             outp = dst;
-                            __asm__ volatile("" : "+r"(hdr), "+r"(outp));
 
                             __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
                                              "sqc2     $vf16, 0x50(%0)\n"
@@ -196,7 +194,6 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
-                            __asm__ volatile("" : "+r"(outp));
 
                             __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
                                              "sqc2     $vf20, 0x50(%0)\n"
@@ -214,7 +211,6 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
-                            __asm__ volatile("" : "+r"(outp));
 
                             __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
                                              "sqc2     $vf17, 0x50(%0)\n"
@@ -232,7 +228,6 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
-                            __asm__ volatile("" : "+r"(outp));
 
                             __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
                                              "sqc2     $vf21, 0x50(%0)\n"
@@ -250,7 +245,6 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
-                            __asm__ volatile("" : "+r"(outp));
 
                             __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
                                              "sqc2     $vf18, 0x50(%0)\n"
@@ -268,7 +262,6 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
-                            __asm__ volatile("" : "+r"(outp));
 
                             __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
                                              "sqc2     $vf22, 0x50(%0)\n"

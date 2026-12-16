@@ -490,13 +490,10 @@ again:
         float inverse;
         int limit;
 
-        /* DEBT(REG): The message starts in s0 before its copy to s3. */
-        register Args *initial asm("$16");
-
-        initial = &a;
+        tracking = (TrackingTransform *)&a;
         /* DEBT(ORDER): Materialize the stack address before s0 is reused. */
-        asm("" : : "r"(initial));
-        p = initial;
+        asm("" : : "r"(tracking));
+        p = (Args *)tracking;
         /* DEBT(ORDER): Materialize both the message and parent addresses before the stores. */
         asm("" : : "r"(p), "r"(D_01B00970));
         tracking = &w->tracking;

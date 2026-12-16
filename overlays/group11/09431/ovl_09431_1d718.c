@@ -58,13 +58,14 @@ typedef union {
 } Work;
 void ovl_09431_1d718(Update *ctx)
 {
-    register int incremented __asm__("$2");
+    register int r2 __asm__("$2");
+    register int r5 __asm__("$5");
+    register int r18 __asm__("$18");
     float point[4], unused[4];
     Work msg;
     void *drop[12];
     Effect *obj = ctx->object;
     u8 *effect = (u8 *)obj;
-    register int next __asm__("$5");
     int i;
     float size;
 again:
@@ -82,46 +83,42 @@ again:
         if (obj->timer > 0)
             break;
         {
-            register void **matrixArgs __asm__("$2");
             register void **updateArgs __asm__("$19");
-            register void **createArgs __asm__("$18");
             u8 *first;
             register u8 *resourceTemplate __asm__("$21");
             u8 *matrixType;
             int slotStride;
             int matrixStride;
-            register int index __asm__("$5");
-            register u8 *slot __asm__("$3");
+            u8 *slot;
             float amount;
 
             int initialIndex;
             int positionIndex;
-
             int scaleIndex;
 
-            createArgs = msg.p;
-            __asm__("" : "+r"(createArgs));
+            r18 = (int)msg.p;
+            __asm__("" : "+r"(r18));
             initialIndex = obj->index;
             resourceTemplate = EFFECT_OVERLAY_BASE;
             __asm__("" : "+r"(resourceTemplate));
             first = resourceTemplate + 0xB08;
-            createArgs[1] = first;
+            ((void **)r18)[1] = first;
             slotStride = 0x30;
             msg.p[0] = effect + initialIndex * slotStride + 0x60;
-            updateArgs = createArgs;
-            func_01B261F0(createArgs);
+            updateArgs = (void **)r18;
+            func_01B261F0((void **)r18);
             positionIndex = obj->index;
             point[0] = D_01B00720[positionIndex];
             point[1] = 0.0f;
             point[2] = 0.0f;
             point[3] = 1.0f;
             func_002DCE08(effect + positionIndex * slotStride + 0x80, effect + 0x280, point);
-            createArgs[1] = first;
+            ((void **)r18)[1] = first;
             scaleIndex = obj->index;
             msg.p[0] = effect + scaleIndex * slotStride + 0xF0;
-            func_01B261F0(createArgs);
-            index = obj->index;
-            slot = effect + index * slotStride;
+            func_01B261F0((void **)r18);
+            r5 = obj->index;
+            slot = effect + r5 * slotStride;
             *(float *)(slot + 0x110) = 1.0f;
             *(float *)(slot + 0x114) = 1.0f;
             *(float *)(slot + 0x118) = 1.0f;
@@ -129,41 +126,38 @@ again:
                 *(float *)(slot + 0x11C) = 0.6f * 0.8f;
             else {
                 amount = (func_001ACED8() * 0.3f + 0.0f) * 0.8f;
-                index = obj->index;
-                slot = effect + index * slotStride;
-                *(float *)(slot + 0x11C) = amount;
+                r5 = obj->index;
+                *(float *)(effect + r5 * slotStride + 0x11C) = amount;
             }
 
             {
                 u8 *joint;
-                register u8 *position __asm__("$5");
                 u8 *defaultNode;
                 register u8 *sizeNode __asm__("$6");
-                register u8 *page __asm__("$2");
                 matrixStride = 0x150;
                 slotStride = 0x30;
                 defaultNode = D_01B008B0;
                 __asm__("" : "+r"(resourceTemplate));
                 resourceTemplate += 0xB08;
-                joint = index * matrixStride + effect + 0x330;
+                joint = r5 * matrixStride + effect + 0x330;
                 msg.p[4] = joint;
-                sizeNode = index * slotStride + effect;
+                sizeNode = r5 * slotStride + effect;
                 __asm__("" : "+r"(sizeNode)::"memory");
-                page = EFFECT_OVERLAY_BASE;
-                __asm__("" : "+r"(page));
-                position = sizeNode;
-                matrixType = page + 0x8E0;
+                r2 = (int)EFFECT_OVERLAY_BASE;
+                __asm__("" : "+r"(r2));
+                r5 = (int)sizeNode;
+                matrixType = (u8 *)r2 + 0x8E0;
                 sizeNode += 0xF0;
-                matrixArgs = msg.p + 4;
-                __asm__("" : "+r"(matrixArgs));
-                position += 0x60;
-                matrixArgs[4] = defaultNode;
-                msg.p[7] = position;
+                r2 = (int)(msg.p + 4);
+                __asm__("" : "+r"(r2));
+                r5 += 0x60;
+                ((void **)r2)[4] = defaultNode;
+                msg.p[7] = (void *)r5;
                 msg.p[9] = sizeNode;
-                matrixArgs[1] = resourceTemplate;
-                matrixArgs[2] = matrixType;
+                ((void **)r2)[1] = resourceTemplate;
+                ((void **)r2)[2] = matrixType;
             }
-            func_01B28CC0(matrixArgs);
+            func_01B28CC0((void **)r2);
             {
                 int j;
                 u8 *node;
@@ -208,36 +202,34 @@ again:
                 msg.f[3] = z;
             }
             func_01B1EC60(updateArgs);
-            next = obj->index;
+            r5 = obj->index;
 
-            if (next == 0) {
+            if (r5 == 0) {
                 u8 *control;
-
                 u8 *binding;
                 u8 *handle;
-                register void *variant __asm__("$2");
                 handle = D_01B00640;
                 binding = effect + 0x30;
                 control = effect + 0xB80;
-                createArgs[1] = resourceTemplate;
-                variant = (void *)2;
-                createArgs[2] = matrixType;
+                ((void **)r18)[1] = resourceTemplate;
+                r2 = 2;
+                ((void **)r18)[2] = matrixType;
                 msg.p[3] = binding;
                 msg.p[4] = handle;
-                createArgs[5] = variant;
+                ((void **)r18)[5] = (void *)r2;
                 msg.p[0] = control;
-                func_01B2B428(createArgs);
+                func_01B2B428((void **)r18);
                 msg.p[0] = control;
                 msg.p[1] = 0;
-                func_01B2B3F0(createArgs);
-                next = obj->index;
+                func_01B2B3F0((void **)r18);
+                r5 = obj->index;
             }
         }
         {
             int ready;
-            incremented = next + 1;
-            obj->index = incremented;
-            ready = incremented < 3;
+            r2 = r5 + 1;
+            obj->index = r2;
+            ready = r2 < 3;
             if (!ready) {
                 obj->timer = 5;
                 obj->state++;
@@ -270,13 +262,12 @@ again:
         }
         break;
     case 0x1000: {
-        register int flags __asm__("$18");
         int right;
-        incremented = *(int *)(effect + 0xBD8);
+        r2 = *(int *)(effect + 0xBD8);
         right = *(int *)(effect + 0x4C38);
-        flags = incremented & 0x2000;
-        flags = flags & right;
-        if (flags) {
+        r18 = r2 & 0x2000;
+        r18 = r18 & right;
+        if (r18) {
             drop[0] = effect + 0x720;
             func_01B2A670(&drop[0]);
             drop[1] = effect + 0x720;
