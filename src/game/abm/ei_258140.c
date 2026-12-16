@@ -537,7 +537,6 @@ AbmLinkSample *func_00258FB8(AbmLinkSample *sample, float *p0, float *p1, float 
     float *q;
     float *nq;
     float nx, ny, nnx, nny;
-    AbmLinkSample *next;
     float dd;
     u32 tmp_l0;
     u32 tmp_l1;
@@ -617,7 +616,6 @@ AbmLinkSample *func_00258FB8(AbmLinkSample *sample, float *p0, float *p1, float 
     rad = l0;
     q = pts[1];
     do {
-        next = sample + 1; /* DEBT(FAKE): loop invariant, placed here so it is hoisted after the other pre-loop addresses */
         i--;
         idx = (s16)(s32)(a * 32768.0f / 3.1415927f);
         a += step;
@@ -628,12 +626,7 @@ AbmLinkSample *func_00258FB8(AbmLinkSample *sample, float *p0, float *p1, float 
     } while (i != 0);
     q = pts[1];
     i = n;
-    /* DEBT(FAKE): entered in the middle (the record pointer advances between iterations); this also keeps the
-     * loop optimizer off this loop, as in the original code */
-    goto enter;
     do {
-        next++;
-    enter:
         t0[0] = q[0] - *(q - 2); /* not q[-2]: two negative array indices get a shared -0x8000 base from this cc1 */
         nq = q + 2;
         t0[1] = q[1] - *(q - 1);
@@ -662,9 +655,9 @@ AbmLinkSample *func_00258FB8(AbmLinkSample *sample, float *p0, float *p1, float 
         sample->point.leftX = nny;
         sample->point.leftY = nx;
         sample->point.rightY = nnx;
-        sample = next;
+        sample++;
     } while (i != 0);
-    return next;
+    return sample;
 }
 
 
