@@ -1,5 +1,6 @@
 /* tu_272 0x249928-0x24b828: low; ~Tk (config/tu_map.tsv) */
 #define SndSepPlaySimple _hdr_SndSepPlaySimple
+#define func_001F5E80 _hdr_func_001F5E80
 #include "common.h"
 #include "ffx/menu_packet.h"
 #include "ffx/menu_transition.h"
@@ -11,7 +12,9 @@
 #include "ffx/r5.h"
 #include "ffx/v5.h"
 #undef SndSepPlaySimple
+#undef func_001F5E80
 int SndSepPlaySimple(u32 id);
+int func_001F5E80(int a, int b, int c, int d);
 void func_00241FB0(int a);
 int TkMenuGetCurrentPlayer(void);
 
@@ -520,11 +523,8 @@ void func_0024A4A0(void)
                               t1 + (D_00324228 + base_x),
                               py + D_0032422A + D_0032422E, 0);
             }
-            {
-                register int cur __asm__("v0") = D_0069BCEC; /* DEBT(REG): compare the player in v0 while v1 holds the global address. */
-                if (cur == ply) {
-                    func_001FE7F8(0, dx + base_x + D_00324214, py + D_00324216);
-                }
+            if (D_0069BCEC == ply) {
+                func_001FE7F8(0, dx + base_x + D_00324214, py + D_00324216);
             }
             if (D_0069BD00[0] >= 0 && TkMenuGetPlayerFromIndex2(D_0069BD00[0]) == ply) {
                 if (D_0069BD00[1] < 0) {

@@ -99,16 +99,11 @@ void func_002FAEF8(SifRpcPkt *pkt) {
 }
 
 SifRpcPkt *func_002FAF18(SifRpcState *rd) {
-    register s32 index __asm__("$2"); /* DEBT(REG): keep the ring index in v0 until the packet lookup. */
-    s32 next;
-    SifRpcPkt *tbl;
+    s32 index = rd->rdata_table_idx % rd->rdata_table_len;
+    SifRpcPkt *pkt = &rd->rdata_table[index];
 
-    index = rd->rdata_table_idx % rd->rdata_table_len;
-    tbl = rd->rdata_table;
-    next = index + 1;
-    index *= sizeof(*tbl);
-    rd->rdata_table_idx = next;
-    return (SifRpcPkt *)((u8 *)tbl + index);
+    rd->rdata_table_idx = index + 1;
+    return pkt;
 }
 
 SifRpcPkt *func_002FAF48(SifRpcState *rd, int idx) {

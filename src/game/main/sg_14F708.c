@@ -1,10 +1,15 @@
 /* tu_087 0x14f708-0x150200: medium; ~Sg (config/tu_map.tsv) */
+#define func_0014F9D0 _hdr_func_0014F9D0
+#define Sg_SetFocus _hdr_Sg_SetFocus
 #include "common.h"
 #include "ffx/q2.h"
 #include "ffx/w2.h"
 #include "ffx/r1.h"
 #include "ffx/s1.h"
 #include "ffx/u1.h"
+#undef func_0014F9D0
+#undef Sg_SetFocus
+int Sg_SetFocus(int, int);
 
 int func_0014F708(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
@@ -78,13 +83,12 @@ int func_0014F9A8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return Sg_EnFocus(AtelPopStackInteger(a, ctx));
 }
 
-void func_0014F9D0(Actor *a, void *op, ScriptCtx *ctx)
+int func_0014F9D0(Actor *a, void *op, ScriptCtx *ctx)
 {
     int v1;
 
     v1 = AtelPopStackInteger(a, ctx);
-    Sg_SetFocus(AtelPopStackInteger(a, ctx), v1);
-    __asm__ volatile(""); /* DEBT(ORDER): keep the call before the handler epilogue. */
+    return Sg_SetFocus(AtelPopStackInteger(a, ctx), v1);
 }
 
 int func_0014FA28(Actor *a, AtelOpState *op, ScriptCtx *ctx)
