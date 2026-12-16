@@ -4,8 +4,21 @@
 #include "ffx/r0.h"
 #include "ffx/u0.h"
 #include "ffx/v0.h"
+#define func_00173150 _hdr_func_00173150
+#define func_00173190 _hdr_func_00173190
+#define func_001731C0 _hdr_func_001731C0
+#define func_001731E8 _hdr_func_001731E8
 #include "ffx/q1.h"
+#undef func_00173150
+#undef func_00173190
+#undef func_001731C0
+#undef func_001731E8
 #include "ffx/s0.h"
+
+extern s32 func_00173150(void);
+extern s32 func_00173190(void);
+extern s32 func_001731C0(float a, float b, float c, int id);
+extern s32 func_001731E8(int a, int b, int c);
 
 int func_0012F740(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int on = AtelPopStackInteger(a, ctx) != 0;
@@ -1925,8 +1938,7 @@ s32 func_00133550(Actor *actor, AtelOpState *op, ScriptCtx *ctx) {
     s32 channel;
     s32 duration;
     s32 start;
-    /* DEBT(REG): retain the target strength in s3 across the remaining stack pops. */
-    register s32 target __asm__("$19");
+    s32 target;
     s32 slot;
     s32 slotIndex;
     s32 channelIndex;
@@ -1954,7 +1966,11 @@ s32 func_00133550(Actor *actor, AtelOpState *op, ScriptCtx *ctx) {
         startStrength = 0;
     }
     if (target >= 0) {
-        targetStrength = (target >= 0x80) ? 0x7F : target;
+        if (target >= 0x80) {
+            targetStrength = 0x7F;
+        } else {
+            targetStrength = target;
+        }
     } else {
         targetStrength = 0;
     }
@@ -2081,27 +2097,21 @@ int func_00133B38(Actor *a) {
     return 0;
 }
 
-void func_00133B78(void) {
-    func_00173150();
-    __asm__ volatile(""); /* DEBT(ORDER): keep the call before the handler epilogue. */
+s32 func_00133B78(void) {
+    return func_00173150();
 }
 
-void func_00133B98(void) {
-    func_00173190();
-    __asm__ volatile(""); /* DEBT(ORDER): keep the call before the handler epilogue. */
+s32 func_00133B98(void) {
+    return func_00173190();
 }
 
-void func_00133BB8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
+s32 func_00133BB8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int id = AtelPopStackInteger(a, ctx);
     float z = AtelPopStackFloat(a, ctx);
     float y = AtelPopStackFloat(a, ctx);
     float x = AtelPopStackFloat(a, ctx);
-    register float fy __asm__("$f13") = y; /* DEBT(FAKE): y/z are moved to the argument registers before id */
-    float fz = z;
 
-    __asm__ volatile("" : "+f"(fy), "+f"(fz)); /* DEBT(ORDER): prepare y and z before id. */
-    func_001731C0(id, x, fy, fz);
-    __asm__ volatile(""); /* DEBT(ORDER): keep the call before the handler epilogue. */
+    return func_001731C0(x, y, z, id);
 }
 
 int func_00133C48(void) {
@@ -2109,13 +2119,12 @@ int func_00133C48(void) {
     return 1;
 }
 
-void func_00133C68(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
+s32 func_00133C68(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int x = AtelPopStackInteger(a, ctx);
     int y = AtelPopStackInteger(a, ctx);
     int z = AtelPopStackInteger(a, ctx);
 
-    func_001731E8(z, y, x);
-    __asm__ volatile(""); /* DEBT(ORDER): keep the call before the handler epilogue. */
+    return func_001731E8(z, y, x);
 }
 
 int func_00133CE0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {

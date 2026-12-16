@@ -2,6 +2,7 @@
 #define func_00264248 _hdr_func_00264248
 #define func_002DD968 _hdr_func_002DD968
 #define func_001BE7B8 _hdr_func_001BE7B8
+#define func_00293740 _hdr_func_00293740
 #include "common.h"
 #include "ffx/menu_sound.h"
 #include "ffx/particle_slot.h"
@@ -16,6 +17,9 @@
 #undef func_001BE7B8
 #undef func_002DD968
 #undef func_00264248
+#undef func_00293740
+
+extern s32 func_00293740(void);
 
 AbmGridPoint *func_0025A0C8(int i);
 
@@ -741,8 +745,8 @@ void func_00262740(void)
                          "vwaitq\n"
                          "vaddq.x  $vf2, $vf0, Q"
                          :
-                         : "r"(mng->moveProgress));
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): reload the manager after the VU square root */
+                         : "r"(mng->moveProgress)
+                         : "memory");
         __asm__ volatile("qmfc2.ni %0, $vf2" : "=r"(t));
         mng = lpamng;
         t = (mng->targetRadius - mng->startRadius) * t + mng->startRadius;
@@ -1475,8 +1479,7 @@ void ATTR_REG_PREC_S3 func_00264330(int slot, int filter)
     u8 *pos;
     int count;
     int i;
-    /* DEBT(FAKE): retain the incoming high half of s1. Only the low item ID is consumed. */
-    register u32 packed __asm__("$17"); /* DEBT(REG): s1 carries the unused high half across the item loop. */
+    union { u32 w; u16 id; } packed;
 
     func_0024CB58(filter);
     count = MsGetSaveSP();
@@ -1484,9 +1487,8 @@ void ATTR_REG_PREC_S3 func_00264330(int slot, int filter)
         int item = TOAmapGetItemType(i);
 
         if (func_001BFE30(item) > 0 && MsGetRomItem(item, &pos)->sphereIndex != 0xFF) {
-            u16 id = item;
-            packed = (packed & 0xFFFF0000U) | id;
-            func_0025B050(slot, 0, packed);
+            packed.id = item;
+            func_0025B050(slot, 0, packed.w);
         }
     }
 }
@@ -2018,7 +2020,6 @@ void func_002659F8(void)
         func_00260980();
         func_002B2810();
         func_00293740();
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep the manager address in v1 after reset. */
         lpamng->f1156B = 0;
     }
 }

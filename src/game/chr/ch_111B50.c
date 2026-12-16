@@ -24,7 +24,7 @@ static __inline__ float wrapMotionAngle(float radians)
 
 void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
 {
-    s16 *base; /* DEBT(REG): reuse t2 for the sample base before loading the next frame */
+    s16 *base;
     s16 *f1;
     register s16 *f0 __asm__("$7"); /* DEBT(REG): keep the first frame in a3 across the bone count check */
     s32 stride;
@@ -58,10 +58,10 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
     }
     __asm__ volatile(""); /* DEBT(ORDER): separate frame setup from the interpolation loop */
     for (i = 0; i < bones; i++) {
-        register s32 si __asm__("$3") = stride * i; /* DEBT(REG): compute the sample offset in v1 before remapping */
-        register s16 *p0 __asm__("$5") = f0 + si * 9; /* DEBT(REG): walk current samples in a1 */
+        s32 si = stride * i;
         ChrSlot *bone;
-        base = f1 + si * 9; /* DEBT(REG): walk next samples in t2 */
+        arg1 = f0 + si * 9;
+        base = f1 + si * 9;
         if (chr->boneRemap != 0) {
             u32 idx = *(chr->boneRemap->indices + i);
             if (idx == 0xFFFF) {
@@ -74,11 +74,11 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
         j = 0;
         {
             s32 frac = arg2 & 0xFF;
-            for (; j < 9; j++, p0 += stride, base += stride) {
+            for (; j < 9; j++, arg1 += stride, base += stride) {
                 s32 val;
                 if (frac != 0) {
                 if (j < 3 ? j >= 0 : 0) {
-                    s32 a = *p0;
+                    s32 a = *arg1;
                     s32 b = *base;
                     s32 d;
 
@@ -95,10 +95,10 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
                     }
                     val = a + ((d * frac) >> 8);
                 } else {
-                    val = *p0 + (((*base - *p0) * frac) >> 8);
+                    val = *arg1 + (((*base - *arg1) * frac) >> 8);
                 }
             } else {
-                val = *p0;
+                val = *arg1;
             }
             switch (j) {
             case 0:
@@ -645,7 +645,7 @@ s32 func_00112F68(void)
     return D_003038B8;
 }
 
-void Ch_SeqFrame(Chr *chr);
+s32 Ch_SeqFrame(Chr *chr);
 typedef struct { u64 a, b; } BoneQ16;
 
 void func_00112F78(Chr *chr, s32 apply)
@@ -698,7 +698,6 @@ void func_00112F78(Chr *chr, s32 apply)
         }
         chr->h762 = step;
         Ch_SeqFrame(chr);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after Ch_SeqFrame. */
         if (D_003038B8 != 0) {
             step /= 2;
         }

@@ -444,6 +444,7 @@ void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pit
     float v[4];
     float len[4];
     float *plen = len;
+    u32 exp;
 
     __asm__ volatile("lqc2 $vf6, 0(%0)" : : "r"(src) : "memory");
     if (org != 0) {
@@ -474,7 +475,6 @@ void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pit
         register float ratio __asm__("$f20") = v[2] / v[0];
         float ratio2;
         u32 mask = 0x7F800000;
-        u32 exp;
         __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(ratio));
         exp = bits;
         __asm__("" : "+r"(exp), "+f"(ratio));
@@ -501,7 +501,6 @@ void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pit
     if (pitch != 0) {
         float ratio = v[1] / len[1];
         u32 mask = 0x7F800000;
-        register u32 exp __asm__("$20");
         __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(ratio));
         exp = bits;
         __asm__("" : "+r"(exp));
@@ -670,21 +669,13 @@ void func_001ACB48(float *dst, float *eye, float *at, float *up, float roll)
 
 void func_001ACCB0(Vec4 *dst, const Vec4 *screen)
 {
-    const Vec4 *base = screen;
-    const Vec4 *offset;
-    const Vec4 *scale;
-    const Vec4 *origin;
-    const Vec4 *center;
-    const Vec4 *viewport;
-    register const Vec4 *aspect __asm__("$5"); /* DEBT(REG): aspect in $5 holds the corresponding screen vector address for its VU load. */
+    const Vec4 *offset = screen + 7;
+    const Vec4 *scale = screen + 1;
+    const Vec4 *origin = screen + 2;
+    const Vec4 *center = screen + 3;
+    const Vec4 *viewport = screen + 5;
 
-    offset = base + 7;
-    scale = base + 1;
-    origin = base + 2;
-    center = base + 3;
-    viewport = base + 5;
-    __asm__ volatile("" : "+r"(viewport), "+r"(base)); /* DEBT(ORDER): Keep viewport, base live here before the update of aspect. */
-    aspect = base + 4;
+    screen += 4;
     __asm__ volatile("lqc2     $vf4, 0(%0)\n"
                      "lqc2     $vf5, 0(%1)\n"
                      "lqc2     $vf6, 0(%2)\n"
@@ -716,7 +707,7 @@ void func_001ACCB0(Vec4 *dst, const Vec4 *screen)
                      "vmove.xyw $vf4, $vf1\n"
                      "sqc2     $vf4, 0x30(%6)"
                      :
-                     : "r"(scale), "r"(origin), "r"(center), "r"(viewport), "r"(aspect), "r"(offset), "r"(dst)
+                     : "r"(scale), "r"(origin), "r"(center), "r"(viewport), "r"(screen), "r"(offset), "r"(dst)
                      : "memory");
 }
 
