@@ -26,26 +26,22 @@ static inline s32 div_alpha(s32 x, s32 d)
     register float *_d __asm__("$4") = (dst_out); \
     register u32 _off; \
     s16 *_p; \
-    register s32 t2 __asm__("$10"); \
-    register s32 a3 __asm__("$7"); \
-    register s32 t0 __asm__("$8"); \
-    register s32 t1 __asm__("$9"); \
     __asm__ volatile("" : "+r"(_d)); \
     _off = (idx) * stride6; \
     _p = (s16 *)(fp + _off); \
     __asm__ volatile("" : "+r"(_p), "+r"(_d)); \
-    t2 = 1; \
+    r_t2 = 1; \
      \
-    a3 = _p[0]; \
-    __asm__("" : "+r"(a3) : "r"(t2)); \
-    t0 = _p[1]; \
-    __asm__("" : "+r"(t0) : "r"(a3)); \
-    t1 = _p[2]; \
+    r_a3 = _p[0]; \
+    __asm__("" : "+r"(r_a3) : "r"(r_t2)); \
+    r_t0 = _p[1]; \
+    __asm__("" : "+r"(r_t0) : "r"(r_a3)); \
+    r_t1 = _p[2]; \
      \
-    MMI_OP3("pextlw", a3, t1, a3); \
-    MMI_OP3("pextlw", t1, t2, t0); \
-    MMI_OP3("pextlw", a3, t1, a3); \
-    VU0_QMTC2_NI(31, a3); \
+    MMI_OP3("pextlw", r_a3, r_t1, r_a3); \
+    MMI_OP3("pextlw", r_t1, r_t2, r_t0); \
+    MMI_OP3("pextlw", r_a3, r_t1, r_a3); \
+    VU0_QMTC2_NI(31, r_a3); \
     VU0_OP("vitof0.xyzw $vf31, $vf31"); \
     VU0_OP("vmulax.xyzw ACC, $vf1, $vf31x"); \
     VU0_OP("vmadday.xyzw ACC, $vf2, $vf31y"); \
@@ -60,27 +56,22 @@ static inline s32 div_alpha(s32 x, s32 d)
 
 #define LOAD_VTX_POS(idx, vf_out, dst_out) { \
     u32 _off = (idx) * stride6; \
-    register s16 *_p __asm__("$3") = (s16 *)(fp + _off); \
     float *_d; \
-    register s32 t2 __asm__("$10"); \
-    register s32 a3 __asm__("$7"); \
-    register s32 t0 __asm__("$8"); \
-    register s32 t1 __asm__("$9"); \
-     \
+    r_v1 = (s16 *)(fp + _off); \
     _d = (dst_out); \
-    __asm__ volatile("" : "+r"(_p), "+r"(_d)); \
-    t2 = 1; \
+    __asm__ volatile("" : "+r"(r_v1), "+r"(_d)); \
+    r_t2 = 1; \
      \
-    a3 = _p[0]; \
-    __asm__("" : "+r"(a3) : "r"(t2)); \
-    t0 = _p[1]; \
-    __asm__("" : "+r"(t0) : "r"(a3)); \
-    t1 = _p[2]; \
+    r_a3 = r_v1[0]; \
+    __asm__("" : "+r"(r_a3) : "r"(r_t2)); \
+    r_t0 = r_v1[1]; \
+    __asm__("" : "+r"(r_t0) : "r"(r_a3)); \
+    r_t1 = r_v1[2]; \
      \
-    MMI_OP3("pextlw", a3, t1, a3); \
-    MMI_OP3("pextlw", t1, t2, t0); \
-    MMI_OP3("pextlw", a3, t1, a3); \
-    VU0_QMTC2_NI(31, a3); \
+    MMI_OP3("pextlw", r_a3, r_t1, r_a3); \
+    MMI_OP3("pextlw", r_t1, r_t2, r_t0); \
+    MMI_OP3("pextlw", r_a3, r_t1, r_a3); \
+    VU0_QMTC2_NI(31, r_a3); \
     VU0_OP("vitof0.xyzw $vf31, $vf31"); \
     VU0_OP("vmulax.xyzw ACC, $vf1, $vf31x"); \
     VU0_OP("vmadday.xyzw ACC, $vf2, $vf31y"); \
@@ -93,44 +84,38 @@ static inline s32 div_alpha(s32 x, s32 d)
     VU0_SQC2(vf_out, 0x0, _d); \
 }
 
-#define LOAD_VTX_UV(ptr, vf_w, dst_pkt, preg) { \
-    register s16 *_p __asm__(preg) = (s16 *)(ptr); \
-    register s32 t1 __asm__("$9") = 0x1000; \
-    register s32 a3 __asm__("$7"); \
-    register s32 t0 __asm__("$8"); \
-    __asm__("" : "+r"(_p), "+r"(t1)); \
-    a3 = _p[0]; \
+#define LOAD_VTX_UV(ptr, vf_w, dst_pkt, pvar) { \
+    pvar = (s16 *)(ptr); \
+    r_t1 = 0x1000; \
+    __asm__("" : "+r"(pvar), "+r"(r_t1)); \
+    r_a3 = pvar[0]; \
      \
-    t0 = _p[1]; \
+    r_t0 = pvar[1]; \
      \
-    MMI_OP3("pextlw", a3, t1, a3); \
-    MMI_OP3Z("pextlw", t1, t0); \
-    MMI_OP3("pextlw", a3, t1, a3); \
-    VU0_QMTC2_NI(31, a3); \
+    MMI_OP3("pextlw", r_a3, r_t1, r_a3); \
+    MMI_OP3Z("pextlw", r_t1, r_t0); \
+    MMI_OP3("pextlw", r_a3, r_t1, r_a3); \
+    VU0_QMTC2_NI(31, r_a3); \
     VU0_OP("vitof12.xyzw $vf31, $vf31"); \
     VU0_OP("vmulw.xyz $vf31, $vf31, $vf" #vf_w "w"); \
     VU0_SQC2(31, 0x0, dst_pkt); \
 }
 
-#define LOAD_VTX_NORM(ptr, vf_w, n_dst, t3_pkt, preg) { \
-    register s16 *_p __asm__(preg) = (s16 *)(ptr); \
-    register s32 t2 __asm__("$10"); \
-    register s32 a3 __asm__("$7"); \
-    register s32 t0 __asm__("$8"); \
-    register s32 t1 __asm__("$9"); \
-    __asm__ volatile("" : "+r"(_p)); \
-    t2 = 0x1000; \
+#define LOAD_VTX_NORM(ptr, vf_w, n_dst, t3_pkt, pvar) { \
+    pvar = (s16 *)(ptr); \
+    __asm__ volatile("" : "+r"(pvar)); \
+    r_t2 = 0x1000; \
      \
-    a3 = _p[0]; \
-    __asm__("" : "+r"(a3) : "r"(t2)); \
-    t0 = _p[1]; \
-    __asm__("" : "+r"(t0) : "r"(a3)); \
-    t1 = _p[2]; \
+    r_a3 = pvar[0]; \
+    __asm__("" : "+r"(r_a3) : "r"(r_t2)); \
+    r_t0 = pvar[1]; \
+    __asm__("" : "+r"(r_t0) : "r"(r_a3)); \
+    r_t1 = pvar[2]; \
      \
-    MMI_OP3("pextlw", a3, t1, a3); \
-    MMI_OP3("pextlw", t1, t2, t0); \
-    MMI_OP3("pextlw", a3, t1, a3); \
-    VU0_QMTC2_NI(18, a3); \
+    MMI_OP3("pextlw", r_a3, r_t1, r_a3); \
+    MMI_OP3("pextlw", r_t1, r_t2, r_t0); \
+    MMI_OP3("pextlw", r_a3, r_t1, r_a3); \
+    VU0_QMTC2_NI(18, r_a3); \
     VU0_OP("vitof12.xyzw $vf18, $vf18"); \
     VU0_OP("vmulax.xyzw ACC, $vf5, $vf18x"); \
     VU0_OP("vmadday.xyzw ACC, $vf6, $vf18y"); \
@@ -147,7 +132,12 @@ static inline s32 div_alpha(s32 x, s32 d)
 void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s32 arg4)
 {
     register float r_f1_1 __asm__("$f1");
-    register u32 c_i __asm__("$7");
+    register s16 *r_v0 __asm__("$2");
+    register s16 *r_v1 __asm__("$3");
+    register s32 r_a3 __asm__("$7");
+    register s32 r_t0 __asm__("$8");
+    register s32 r_t1 __asm__("$9");
+    register s32 r_t2 __asm__("$10");
     register s32 alpha_scale __asm__("$23") = alpha_scale_arg;
     float rot_mtx[16] __attribute__((aligned(16)));
     float vec_one[4] __attribute__((aligned(16)));
@@ -170,8 +160,8 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
     fp = model + *(u32 *)(model + 8);
     s6 = model + *(u32 *)(model + 12);
     {
-        register u32 off4 __asm__("$9") = *(u32 *)(model + 4);
-        s3 = model + off4;
+        r_t1 = *(u32 *)(model + 4);
+        s3 = model + (u32)r_t1;
     }
     s2 = (u8 *)*(u32 *)&g_pkt_cur;
 
@@ -189,8 +179,8 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
 
     {
         __asm__ volatile("" : : : "memory");
-        c_i = 0x437F0000;
-        __asm__ volatile("ctc2.ni %0, $vi21" : : "r"(c_i));
+        r_a3 = 0x437F0000;
+        __asm__ volatile("ctc2.ni %0, $vi21" : : "r"(r_a3));
     }
     {
         float *p1 = vec_one;
@@ -272,9 +262,9 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
 
                         /* Vertex 0 */
                         LOAD_VTX_POS0(*(u16 *)(s0 + 0x0C), 22, p_v0);
-                        LOAD_VTX_UV(s0 + 0x14, 22, s2, "$3");
+                        LOAD_VTX_UV(s0 + 0x14, 22, s2, r_v1);
                         s2 += 0x10;
-                        LOAD_VTX_NORM(s6 + *(u16 *)(s0 + 0x20) * stride6, 22, n_out, t3, "$2");
+                        LOAD_VTX_NORM(s6 + *(u16 *)(s0 + 0x20) * stride6, 22, n_out, t3, r_v0);
                         {
                             float zero_f = 0.0f;
                             if (n_out[2] > zero_f) {
@@ -305,9 +295,9 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
 
                         /* Vertex 1 */
                         LOAD_VTX_POS(*(u16 *)(s0 + 0x0E), 23, p_v1);
-                        LOAD_VTX_UV(s0 + 0x18, 23, s2, "$2");
+                        LOAD_VTX_UV(s0 + 0x18, 23, s2, r_v0);
                         s2 += 0x10;
-                        LOAD_VTX_NORM(s6 + *(u16 *)(s0 + 0x22) * stride6, 23, n_out, t3, "$3");
+                        LOAD_VTX_NORM(s6 + *(u16 *)(s0 + 0x22) * stride6, 23, n_out, t3, r_v1);
                         {
                             __asm__("" : "=f"(r_f1_1));
                             if (n_out[2] > r_f1_1) {
@@ -341,9 +331,9 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
 
                         /* Vertex 2 */
                         LOAD_VTX_POS(*(u16 *)(s0 + 0x10), 24, p_v2);
-                        LOAD_VTX_UV(s0 + 0x1C, 24, s2, "$2");
+                        LOAD_VTX_UV(s0 + 0x1C, 24, s2, r_v0);
                         s2 += 0x10;
-                        LOAD_VTX_NORM(s6 + *(u16 *)(s0 + 0x24) * stride6, 24, n_out, t3, "$3");
+                        LOAD_VTX_NORM(s6 + *(u16 *)(s0 + 0x24) * stride6, 24, n_out, t3, r_v1);
                         {
                             if (n_out[2] > r_f1_1) {
                                 s5 = 1;
@@ -388,10 +378,9 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                                          "vnop");
 
                         {
-                            register u32 masked __asm__("$2");
-                            __asm__ volatile("cfc2.ni %0, $vi16" : "=r"(c_i));
-                            masked = c_i & 0xC0;
-                            if (masked == 0) {
+                            __asm__ volatile("cfc2.ni %0, $vi16" : "=r"(r_a3));
+                            r_v0 = (s16 *)(r_a3 & 0xC0);
+                            if (r_v0 == 0) {
                                 u32 z = func_002ECF38((v0_out[2] + v1_out[2] + v2_out[2]) * (1.0f / 3.0f));
                                 s32 qwc = 0x1A;
                                 if (arg4 == 1 && s5 != 0) {
@@ -406,7 +395,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         s4++;
                         s2 += 0xC0;
                         s0 += 0x28;
-                    } while (({ register s32 _c __asm__("$2") = *(s16 *)(s3 + 2); s4 < _c; }));
+                    } while (({ r_v0 = (s16 *)(s32)*(s16 *)(s3 + 2); s4 < (s32)r_v0; }));
                 }
             }
             rem -= *(s16 *)(s3 + 2);

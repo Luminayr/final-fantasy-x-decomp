@@ -313,11 +313,10 @@ retry:
         }
         {
             void **p = st.s10.u10.p;
-            s32 c187 = 187;
-            __asm__("" : "+r"(p));
-            __asm__("" : "+r"(c187));
+            a68 = (u8 *)187;
+            __asm__ volatile("" : "+r"(a68));
             st.s10.u10.p[0] = D_01B01120;
-            p[1] = (void *)c187;
+            p[1] = a68;
             func_01B05AE8(p);
         }
         ctx->timer = 0;
@@ -560,10 +559,9 @@ retry:
                     }
                 }
                 {
-                    register Ovl09245Table *a2 __asm__("$6");
                     __asm__("" : "=r"(r2_7_1) : "0"(p1120));
-                    a2 = pA90;
-                    func_01B03308(D_01B020E8, ctx->p1C, a2, r2_7_1);
+                    flag = (s32)pA90;
+                    func_01B03308(D_01B020E8, ctx->p1C, (Ovl09245Table *)flag, r2_7_1);
                 }
                 func_001B6210(D_01B00680, 0);
             } else {
@@ -590,17 +588,18 @@ retry:
         {
             st.s20.u30.p[0] = D_01B01120;
             {
-                register void **p30 __asm__("$17") = st.s20.u30.p;
-                float *vec = st.s20.vec;
-                __asm__("" : "+r"(p30));
+                float *vec;
+                r_17_1 = (u8 *)st.s20.u30.p;
+                vec = st.s20.vec;
+                __asm__("" : "+r"(r_17_1));
                 __asm__("" : "+r"(vec));
-                p30[1] = vec;
-                func_01B05D18(p30);
+                ((void **)r_17_1)[1] = vec;
+                func_01B05D18(r_17_1);
                 st.s20.u30.p[0] = D_01B01120;
-                p30[1] = (void *)188;
-                p30[2] = vec;
+                ((void **)r_17_1)[1] = (void *)188;
+                ((void **)r_17_1)[2] = vec;
                 st.s20.u30.p[3] = 0;
-                func_01B05DF8(p30);
+                func_01B05DF8(r_17_1);
             }
             ctx->state++;
         }
@@ -611,11 +610,10 @@ retry:
         func_01B05A08(&st.s20.u30.m31);
         if (st.s20.u30.m31.ret != 0) {
             void **p40 = st.s20.u40.p;
-            s32 c189 = 189;
-            __asm__("" : "+r"(p40));
-            __asm__("" : "+r"(c189));
+            a68 = (u8 *)189;
+            __asm__ volatile("" : "+r"(a68));
             st.s20.u40.p[0] = D_01B01120;
-            p40[1] = (void *)c189;
+            p40[1] = a68;
             func_01B05AE8(p40);
             ctx->state++;
         }
