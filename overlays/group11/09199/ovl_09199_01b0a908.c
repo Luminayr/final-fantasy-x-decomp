@@ -60,9 +60,9 @@ void func_01B0A908(MsgA908 *a0)
     u8 *p1680 = base + 0x1680;
     u8 *p16E0 = base + 0x16E0;
     u32 state = fp->state;
-    register u32 k20 __asm__("$3") = 20;
+    register Msg6A908 *r3 __asm__("$3") = (Msg6A908 *)20;
 
-    if (state == k20) {
+    if (state == (u32)r3) {
         goto case_20;
     }
     if (state < 21) {
@@ -188,27 +188,26 @@ case_21:
                 {
                     float w = MsGetChrWidth(*(int *)(s6 + 0x54));
                     float inv60 = (1.0f / 60.0f);
-                    register Msg6A908 *p __asm__("$3");
                     u8 *d750;
                     Msg6A908 *a0_p;
                     __asm__("" : "+f"(w), "+f"(inv60) : : "memory");
-                    p = &u.s.m1;
+                    r3 = &u.s.m1;
                     u.s.m1.w[0] = s2;
                     w = w * inv60;
                     {
                         u8 *ab0 = D_01B00AB0;
                         __asm__("" : "+f"(w) : "r"(ab0) : "$6");
-                        p->w[2] = ab0;
+                        r3->w[2] = ab0;
                     }
-                    __asm__("" : "+f"(w) : "m"(p->w[2]) : "$2", "$4", "$5");
+                    __asm__("" : "+f"(w) : "m"(r3->w[2]) : "$2", "$4", "$5");
                     u.s.m1.w[3] = s0;
                     d750 = D_01B07750;
-                    __asm__("" : "+r"(d750), "+r"(p), "+f"(w) : "m"(u.s.m1.w[3]), "r"(s0));
+                    __asm__("" : "+r"(d750), "+r"(r3), "+f"(w) : "m"(u.s.m1.w[3]), "r"(s0));
                     *(float *)(s1 + 0x2C) = w;
-                    a0_p = p;
-                    __asm__("" : "+r"(d750), "+r"(a0_p), "+r"(p) : "m"(*(float *)(s1 + 0x2C)), "r"(s0) : "memory");
+                    a0_p = r3;
+                    __asm__("" : "+r"(d750), "+r"(a0_p), "+r"(r3) : "m"(*(float *)(s1 + 0x2C)), "r"(s0) : "memory");
                     u.s.m1.w[5] = s1;
-                    p->w[1] = s4;
+                    r3->w[1] = s4;
                     u.s.m1.w[4] = d750;
                     func_01B16D98(a0_p);
                 }

@@ -203,11 +203,11 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                 float sc = node->f3C;
                 float c4096 = (1.0f / 4096.0f);
                 u32 sc_bits;
-                register u32 one_bits __asm__("$2");
+                register u32 r2 __asm__("$2");
                 __asm__ volatile("" : "+r"(m80), "+f"(sc), "+f"(c4096));
                 sc *= c4096;
                 __asm__ volatile("mfc1 %0, %1" : "=r"(sc_bits) : "f"(sc));
-                one_bits = 0x3F800000;
+                r2 = 0x3F800000;
                 __asm__ volatile("sq       $0, 0(%0)\n"
                                  "sq       $0, 0x10(%0)\n"
                                  "sq       $0, 0x20(%0)\n"
@@ -219,15 +219,15 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                 m80[5] = sc_bits;
                 __asm__ volatile("" : "+r"(obj_arg) : "r"(p40) : "memory");
                 m80[10] = sc_bits;
-                m80[15] = one_bits;
+                m80[15] = r2;
 
                 {
-                    register void *mr __asm__("$2") = mtx_ret;
+                    r2 = (u32)mtx_ret;
                     __asm__ volatile("lqc2 $vf27, 0(%0)" : : "r"(pts) : "memory");
-                    __asm__ volatile("lqc2 $vf28, 0(%0)" : : "r"(mr) : "memory");
-                    __asm__ volatile("lqc2 $vf29, 0x10(%0)" : : "r"(mr) : "memory");
-                    __asm__ volatile("lqc2 $vf30, 0x20(%0)" : : "r"(mr) : "memory");
-                    __asm__ volatile("lqc2 $vf31, 0x30(%0)" : : "r"(mr) : "memory");
+                    __asm__ volatile("lqc2 $vf28, 0(%0)" : : "r"(r2) : "memory");
+                    __asm__ volatile("lqc2 $vf29, 0x10(%0)" : : "r"(r2) : "memory");
+                    __asm__ volatile("lqc2 $vf30, 0x20(%0)" : : "r"(r2) : "memory");
+                    __asm__ volatile("lqc2 $vf31, 0x30(%0)" : : "r"(r2) : "memory");
                     __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf27x");
                     __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf27y");
                     __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf27z");

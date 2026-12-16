@@ -72,6 +72,7 @@ void func_01B08A20(Ctx8A20 *a0) {
     } arg;
     void *tmp0, *tmp1, *tmp2, *tmp3, *tmp4;
     u8 *s = a0->p04;
+    register float f1 __asm__("$f1");
 
 retry:
     switch (*(u32 *)(s + 0x18)) {
@@ -151,9 +152,10 @@ retry:
             func_01B0D668(p);
 
             {
-                float f1 = -1000.0f;
                 Args6 *a0p = p;
-                register float f0 __asm__("$f0") = 1.0f;
+                float f0;
+                f1 = -1000.0f;
+                f0 = 1.0f;
                 __asm__ volatile("" : "+f"(f1), "+r"(a0p), "+f"(f0));
                 *(volatile float *)&vec[1] = fz;
                 *(volatile float *)&vec[2] = f1;
@@ -213,7 +215,7 @@ retry:
                     __asm__ volatile("" : "+f"(f0));
                     {
                         void *c = D_01B007D0;
-                        register float f1 __asm__("$f1") = 0.3f;
+                        f1 = 0.3f;
                         __asm__ volatile("" : "+f"(f1));
                         arg.p.a = s3;
                         {

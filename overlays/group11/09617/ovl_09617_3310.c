@@ -69,6 +69,7 @@ void func_01B03310(Ctx3310 *a0) {
     void *tmp0;
     void *tmp1;
     u8 *s = a0->p04;
+    register void *r2 __asm__("$2");
 
 retry:
     switch (*(u32 *)(s + 0x18)) {
@@ -84,9 +85,9 @@ retry:
             break;
         case 10: {
             void *b = *(void **)(s + 0x38);
-            register void *a __asm__("$2") = s + 0x120;
             Args3F *pf = &arg.pf;
-            arg.pf.a = a;
+            r2 = s + 0x120;
+            arg.pf.a = r2;
             arg.pf.b = b;
             pf->c = 0.25f;
             func_01B04698(pf);
@@ -172,8 +173,8 @@ retry:
                 {
                     float f0 = 1.0f;
                     {
-                        register void *e __asm__("$2") = D_01B008C0;
                         register float f1 __asm__("$f1") = 0.8f;
+                        r2 = D_01B008C0;
                         {
                             register Args6 *q __asm__("$3") = &arg.u.q;
                             __asm__("" : "+r"(q) : "f"(f1));
@@ -182,7 +183,7 @@ retry:
                             __asm__ volatile("" : "+f"(f1));
                             c8f0 = D_01B008F0;
                             *(float *)(s + 0xEC) = f1;
-                            q->e = e;
+                            q->e = r2;
                             {
                                 Args6 *a0q = q;
                                 __asm__ volatile("" : "+r"(a0q));
@@ -225,17 +226,15 @@ retry:
                 {
                     void *e = D_01B00708;
                     void *f = (void *)1;
-                    {
-                        Args6 *a0p = p;
-                        __asm__ volatile("" : "+r"(a0p));
-                        p->b = D_01B00B18;
-                        p->c = c8f0;
-                        arg.p.d = s3;
-                        arg.p.e = e;
-                        p->f = f;
-                        arg.p.a = s6;
-                        func_01B0D1C0(a0p);
-                    }
+                    Args6 *a0p = p;
+                    __asm__ volatile("" : "+r"(a0p));
+                    p->b = D_01B00B18;
+                    p->c = c8f0;
+                    arg.p.d = s3;
+                    arg.p.e = e;
+                    p->f = f;
+                    arg.p.a = s6;
+                    func_01B0D1C0(a0p);
                 }
             }
 
