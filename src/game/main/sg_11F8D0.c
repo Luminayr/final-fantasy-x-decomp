@@ -5,6 +5,8 @@
 #include "ffx/u0.h"
 #include "ffx/g0.h"
 
+void Sg_CaptureToFile(char *);
+
 s32 Sg_CaptureGetGuiHide(void)
 {
     s32 r = 0;
@@ -90,11 +92,9 @@ s32 Sg_Capture(void) {
     }
     if (D_00307FEC != 0) {
         Sg_CaptureToFile(buf);
-    __asm__ volatile("" : : : "$3");
         D_00307FF0 += 1;
     } else if (D_00307FE4 == 0) {
         Sg_CaptureToFile(buf);
-    __asm__ volatile("" : : : "$3");
         D_00307FF0 += 1;
         D_00307FE0 -= 1;
     } else {

@@ -81,8 +81,7 @@ int func_0012A238(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     if (has40) {
         func_0020B478(id, e->initialDigit, e->cancelDigit, e->initialValue);
     }
-    TOSetMessageAuto(id, e->message, e->alternateMessage);
-    __asm__ volatile("" ::: "$3"); /* DEBT(ORDER): keep the window flag test in v0. */
+    ((void (*)(int, u8 *, u8 *))TOSetMessageAuto)(id, e->message, e->alternateMessage);
     if (flags & 8) {
         TOSetMessageWindowPositionRect(id, e->alignment, e->x, e->y, e->width, e->height);
     } else {

@@ -134,6 +134,7 @@ void func_00277188(Particle *p, PtEmitterB *k, T6_PSysB *s)
 }
 
 extern u8 D_006A3970[];
+void func_002DCF48(void *, void *);
 
 void func_00277298(struct T6_PObj *o, struct PtEmitterB *k, T6_PrEnt *ctx)
 {
@@ -142,11 +143,9 @@ void func_00277298(struct T6_PObj *o, struct PtEmitterB *k, T6_PrEnt *ctx)
     register int i __asm__("$19"); /* DEBT(REG): keep the burst counter in s3 across calls */
 
     if (s->delay == 0) {
-        register u32 cnt __asm__("$2"); /* DEBT(REG): test the initial burst size in v0 */
         func_002DCF48(mat, D_006A3970);
         i = 0;
-        cnt = k->draw.burst;
-        if (cnt != 0) {
+        if (k->draw.burst != 0) {
             do {
                 Particle *p = &s->parts[s->next];
                 float *q;

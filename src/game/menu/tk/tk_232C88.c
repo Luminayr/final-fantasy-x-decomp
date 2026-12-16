@@ -197,6 +197,8 @@ extern s32 D_00693E28;
 extern s32 D_00693E2C;
 extern u8 *D_00693E3C;
 
+void func_00226E90(void *);
+
 void func_00233398(Task *a)
 {
     FlagRec box;
@@ -225,15 +227,9 @@ void func_00233398(Task *a)
         func_00226E90(&box);
         {
             Pt16s *off = &D_00693ED0;
-            register int ox_r __asm__("$3"); /* DEBT(REG): keep the x offset in v1 while loading the item ID. */
-            int oy_r;
-            int id;
-            ox_r = D_00693ED0.x;
-            oy_r = (s16)off->y;
-            id = (u16)p->x;
-            tx = x + ox_r;
-            ty = y + oy_r;
-            msg = TOMenuGetNameMes(id);
+            tx = x + D_00693ED0.x;
+            ty = y + (s16)off->y;
+            msg = TOMenuGetNameMes((u16)p->x);
         }
         w = func_00226AD0(msg);
         func_00226350(tx, ty, msg, 0);

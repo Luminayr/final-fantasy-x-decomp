@@ -115,32 +115,23 @@ void func_00208100(s32 a0, u8 *s, int x, int y, int b13)
 }
 
 void func_002082B8(s32 arg0, u8 *arg1, TextItem *arg2) {
-    /* DEBT(REG): Keep the macro cursor in s0 across recursive text processing. */
-    register u8 *var_16 __asm__("$16");
-    u8 var_2;
+    u8 *p;
 
     func_002EF0D0(D_00323930, 0, 0x20);
-    var_16 = TOGetChangeMacroAddress(arg0, arg1);
-    if (var_16 != 0) {
-    /* DEBT(ORDER): Keep the returned macro cursor live before parsing. */
-    __asm__ volatile("" : "+r"(var_16));
-        var_2 = *var_16;
-        if (var_2 != 0) {
-            do {
-                if (var_2 == 7) {
-                    if ((u32) ((var_16[1] + 0x20) & 0xFF) < 0x10U) {
-                        arg2->box.x0 += var_16[1] + 0xFF20;
-                    }
-                } else if (TOGetGroup(var_16[0]) == 3) {
-                    /* DEBT(ORDER): Separate the recursive argument from the saved cursor. */
-                    { u8 *_a1 = var_16; __asm__ volatile("" : "+r"(_a1)); func_002082B8(arg0, _a1, arg2); }
-                } else {
-                    func_00204CA8(var_16, D_00323930);
-                    TOMakePktFont1612(arg2, D_00323930);
+    p = TOGetChangeMacroAddress(arg0, arg1);
+    if (p != 0) {
+        while (*p != 0) {
+            if (*p == 7) {
+                if ((u32)((p[1] + 0x20) & 0xFF) < 0x10U) {
+                    arg2->box.x0 += p[1] + 0xFF20;
                 }
-                var_16 = TOSkipCode(var_16);
-                var_2 = *var_16;
-            } while (var_2 != 0);
+            } else if (TOGetGroup(*p) == 3) {
+                { u8 *_a1 = p; __asm__ volatile("" : "+r"(_a1)); func_002082B8(arg0, _a1, arg2); }
+            } else {
+                func_00204CA8(p, D_00323930);
+                TOMakePktFont1612(arg2, D_00323930);
+            }
+            p = TOSkipCode(p);
         }
     }
 }

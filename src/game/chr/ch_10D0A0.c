@@ -158,9 +158,7 @@ void func_0010D3D0(Chr *chr) {
                 temp_2[0] = 0x70000000;
                 func_002F8660(0);
                 do {
-
-                __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): reload the DMA busy bit on each iteration. */
-                } while (*(s32 *)0x10009000 & 0x100);
+                } while (*(volatile s32 *)0x10009000 & 0x100);
                 func_002DBA28(D_00307F4C, sp);
                 do {
 

@@ -1002,13 +1002,8 @@ void func_0023C468(void) {
 void func_0023C4B0(void) {
 }
 
-void func_0023A1F8(char *label, Task *t);
+s32 func_0023A1F8(char *label, Task *t);
 void func_0023A250(char *label, V5Proc *p);
-
-/* DEBT(ORDER): keep v0 unavailable while loading the next task pointer. */
-#define PRINT_TASK_ROW(label, task) \
-    func_0023A1F8(label, task); \
-    __asm__ volatile("" ::: "$2")
 
 void func_0023C4B8(void)
 {
@@ -1024,21 +1019,17 @@ void func_0023C4B8(void)
         TODapsPrintf(D_00572B10);
         TODapsPrintf(D_00572B18, func_00224930());
         TODapsPrintf(D_00572B28, func_00243450());
-        TODapsPrintf(D_00572B38, func_00242040());
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): splits the reload round-robin of the global address regs */
+        ((void (*)(const char *, ...))TODapsPrintf)(D_00572B38, func_00242040());
         TODapsPrintf(D_00572B48, D_00694110);
         TODapsPrintf(D_00572B58, func_0014B0A0());
         TODapsPrintf(D_00572B68, pad);
         TODapsPrintf(D_00572B78, rep);
-        TODapsPrintf(D_00572B88, trg);
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): splits the reload round-robin of the global address regs */
-        PRINT_TASK_ROW(D_00572B98, D_00326030);
-        PRINT_TASK_ROW(D_00572BA0, D_00694124);
-        PRINT_TASK_ROW(D_00572BA8, D_00694128);
-        PRINT_TASK_ROW(D_00572BB0, D_0069412C);
+        ((void (*)(const char *, ...))TODapsPrintf)(D_00572B88, trg);
+        func_0023A1F8(D_00572B98, D_00326030);
+        func_0023A1F8(D_00572BA0, D_00694124);
+        func_0023A1F8(D_00572BA8, D_00694128);
+        func_0023A1F8(D_00572BB0, D_0069412C);
         func_0023A1F8(D_00572BB8, D_00694130);
         func_0023A250(D_00572BC0, &D_00326148);
     }
 }
-
-#undef PRINT_TASK_ROW
