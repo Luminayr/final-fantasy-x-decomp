@@ -94,21 +94,19 @@ wait:
 
 static inline void d2_kick(void *tag)
 {
-    /* DEBT(REG): Pass the DMA tag address to the channel store through a1. */
-    register u32 tadr __asm__("$5") = (u32)tag + 0x80000000UL;
-    /* DEBT(REG): Keep the channel base in v0 for the QWC, TADR and CHCR stores. */
-    register DmaRegisterMap *dma __asm__("$2");
+    u32 tadr = (u32)tag + 0x80000000UL;
+    DmaRegisterMap *dma;
     u32 dummy;
     u32 chcr;
     /* DEBT(ORDER): Form the DMA tag address before materializing the channel base. */
-    __asm__ volatile("" : "+r"(tadr));
+    __asm__ volatile("" : "+r"(tadr) : "r"(tag));
     dma = (DmaRegisterMap *)0x10008000;
     /* DEBT(ORDER): Materialize the DMA channel base before the control word. */
     __asm__ volatile("" : "+r"(dma));
     dummy = 4;
     chcr = 0x105;
     /* DEBT(FAKE): Retain the unused literal 4 emitted alongside the DMA control word. */
-    __asm__ volatile("" : "+r"(dummy), "+r"(chcr));
+    __asm__ volatile("" : "+r"(dma), "+r"(dummy), "+r"(chcr));
     dma->gif.qwc = 0;
     dma->gif.tadr = tadr;
     dma->gif.chcr.word = chcr;
