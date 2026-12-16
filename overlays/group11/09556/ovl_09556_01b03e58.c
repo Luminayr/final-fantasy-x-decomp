@@ -38,8 +38,6 @@ void ovl_09556_01b03e58(Arg3E58 *arg)
 {
     Obj3E58 *o = arg->obj;
     Sub3E58 *sub = o->p20;
-    s32 tmr;
-    register u32 st __asm__("$3");
     u8 pad0[0x10];      /* sp+0x00 */
     void *m0[4];        /* sp+0x10 */
     void *m1[6];        /* sp+0x20 */
@@ -49,31 +47,21 @@ void ovl_09556_01b03e58(Arg3E58 *arg)
     switch (o->state) {
     case 0:
         func_001CE050((int)sub->p54, 0xB8);
-        st = o->state;
-        __asm__ volatile("" : "+r"(st));
-        tmr = o->timer;
-        goto inc_state;
+        o->state++;
+        break;
     case 1:
         if (func_001CE1A8(sub->p54) != 0) {
             func_001CE050((int)sub->p54, 0xB9);
-            st = o->state;
-            tmr = o->timer;
-            goto inc_state;
+            o->state++;
         }
-        goto done_load;
+        break;
     case 10000:
         func_001CE050((int)sub->p54, 0xBA);
-        st = o->state;
-        __asm__ volatile("" : "+r"(st));
-        *(s32 *)&o->timer = 0x40;
-        __asm__ volatile("" : : "m"(o->timer));
-        tmr = 0x40;
-inc_state:
-        o->state = st + 1;
-        goto done;
+        o->timer = 0x40;
+        o->state++;
+        break;
     case 10001:
-        tmr = o->timer;
-        if (tmr <= 0) {
+        if (o->timer <= 0) {
             void **p0 = m0;
             u8 *sub30 = o->sub30;
             register u8 *sub60 __asm__("$19");
@@ -90,8 +78,7 @@ inc_state:
                 void *ptr500 = g_ptr_0500;
                 float f1 = 1.0f;
                 u8 *s6c0 = (u8 *)0x01B00000;
-                register void **p1 __asm__("$2");
-                p1 = m1;
+                register void **p1 __asm__("$2") = m1;
                 __asm__ volatile("" : "+r"(ptr500), "+f"(f1), "+r"(s6c0), "+r"(p1));
                 s6c0 += 0x6C0;
                 o->v50[3] = f1;
@@ -112,33 +99,20 @@ inc_state:
             m0[1] = 0;
             func_01B0F068(p0);
 
-            {
-                u32 st2 = o->state;
-                tmr = o->timer;
-                o->state = st2 + 1;
-                goto done;
-            }
+            o->state++;
         }
-        goto done;
+        break;
     case 10002:
         if (func_001CE1A8(sub->p54) != 0) {
             func_001CE2F0(sub->p54, 0);
             m2[0] = arg->p00;
             func_01B10968(m2);
             o->state = 20000;
-            tmr = o->timer;
-            goto done;
         }
-        goto done_load;
+        break;
     case 2:
-        goto done_load;
+        break;
     }
 
-done_load:
-    tmr = o->timer;
-done:
-    {
-        s32 res = tmr - 1;
-        o->timer = res;
-    }
+    o->timer--;
 }

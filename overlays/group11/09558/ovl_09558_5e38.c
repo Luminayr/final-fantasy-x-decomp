@@ -7,48 +7,35 @@ void func_01B05E38(CharacterInit *arg)
 {
     CharacterMessage message;
     CharacterDraw *draw = arg->draw;
-    /* DEBT(ORDER): Preserve the interleaved integer and floating-point stores. */
-    volatile CharacterDraw *ordered = draw;
     draw->node.vt = (P6NodeVt *)D_01B03670;
     P6LinkChild(&draw->node, arg->parent);
     func_002DD128(draw->matrix);
+
     {
+        volatile CharacterDraw *ordered = draw;
         P6Node30 *light = arg->light;
         u32 col;
-        /* DEBT(REG): Carry the resource in a3 until the node stores. */
-        register void *resource __asm__("$7");
+        void *resource;
         P6Obj150 *transform;
         u8 baseLevel;
         float f84;
         u16 flags;
-        /* DEBT(REG): Keep the source in t1 for both the message and node. */
-        CharacterNode *source;
-        /* DEBT(REG): Reserve a2 for the one-frame draw delay. */
-        register u16 delay __asm__("$6");
+        register CharacterNode *source __asm__("$9");
+        u16 delay;
         CharacterMessage *request;
-        /* DEBT(ORDER): Load the light before assembling the default color. */
-        __asm__("" : "+r"(light));
+        __asm__("" : : "r"(light));
         col = 0x80808080;
         resource = arg->resource;
-        /* DEBT(ORDER): Preserve light and resource until the color is ready. */
-        __asm__("" : "+r"(col) : "r"(light), "r"(resource));
         transform = arg->transform;
-        /* DEBT(ORDER): Schedule the transform load after the color. */
         baseLevel = 0x80;
-        /* DEBT(ORDER): Keep all three pointers live while setting the base level. */
         f84 = 20000.0f;
-        /* DEBT(ORDER): Load the distance limit after the base level. */
-        __asm__("" : "+r"(baseLevel), "+f"(f84) : "r"(light), "r"(resource), "r"(transform), "r"(col));
         flags = 2;
-        /* DEBT(ORDER): Set the initial flags after the floating-point limit. */
-        __asm__("" : "+r"(transform), "+r"(flags) : "r"(col), "f"(f84));
+        __asm__ volatile("" : : "r"(col), "r"(resource), "r"(transform), "r"(baseLevel), "f"(f84), "r"(flags));
         source = arg->source;
-        /* DEBT(ORDER): Delay the source load until the flags are live. */
         delay = 1;
-        draw->baseLevel = baseLevel;
+        ordered->baseLevel = baseLevel;
         request = &message;
-        /* DEBT(ORDER): Form the message address before writing the draw fields. */
-        __asm__ volatile("" : "+r"(source), "+r"(request) : "r"(flags));
+        __asm__ volatile("" : "+r"(request) : "r"(source), "r"(delay));
         ordered->color = col;
         ordered->lightLevel = 0;
         ordered->model = 0;
@@ -60,10 +47,11 @@ void func_01B05E38(CharacterInit *arg)
         ordered->light = light;
         ordered->delay = delay;
         ordered->f84 = f84;
-        ((CharacterMessage *)&message)->source = source;
+        message.source = source;
         ordered->source = source;
         message.restore = 0;
         func_01B06FE0(request);
     }
+
     func_00107BE8(draw->source->character, 1);
 }
