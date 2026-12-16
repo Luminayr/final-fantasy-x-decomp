@@ -150,6 +150,7 @@ void op_oef2_set2_16(char *a) {
 void *op_oef2_a_get(Oef2Hdr *base, int b, int c)
 {
     u32 idx = c & 0xFF;
+    register u32 off __asm__("$2");
 
     switch (b) {
     case 2: {
@@ -168,20 +169,16 @@ void *op_oef2_a_get(Oef2Hdr *base, int b, int c)
     }
     case 6: {
         Oef2SoundCue *p;
-        /* DEBT(REG): materialize the pointer threshold in v0 before the comparison. */
-        register s32 lim __asm__("$2") = 0xFFFFF;
+        off = 0xFFFFF;
         p = (Oef2SoundCue *)(base->off[6] + (u32)base) + idx;
-        if (p->data.offset <= lim) {
+        if (p->data.offset <= (s32)off) {
             p = 0;
         }
         return p;
     }
     default: {
-        /* DEBT(REG): reuse v0 for the table offset so v1 remains available for the index. */
-        register u32 boff __asm__("$2") = b << 2;
-        /* DEBT(REG): overwrite the byte index with its offset in v0. */
-        register u32 off __asm__("$2");
-        off = *(u32 *)((u8 *)base + boff);
+        off = b << 2;
+        off = *(u32 *)((u8 *)base + off);
         return ((void **)(off + (u32)base))[idx];
     }
     }
@@ -229,6 +226,8 @@ s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
     Oef2Hdr *base = base_;
     s32 kind = kind_;
     s32 ret;
+    register u32 off __asm__("$2");
+    register u8 *p __asm__("$5");
 
     switch (kind) {
     case 2:
@@ -241,19 +240,12 @@ s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
         ret = 0;
         goto ret0;
     default: {
-        /* DEBT(REG): Compute the count byte offset in v0 before forming the address in a1. */
-        register u32 off2 __asm__("$2") = kind << 1;
-        /* DEBT(REG): Reuse a1 for the count address. */
-        register u8 *p __asm__("$5");
-        /* DEBT(REG): Reuse v0 for the signed entry count before rounding. */
-        register s32 n2 __asm__("$2");
-        p = (u8 *)base + off2;
-        /* DEBT(ORDER): Keep p live here to preserve the original instruction order. */
+        off = kind << 1;
+        p = (u8 *)base + off;
         __asm__("" : "+r"(p));
-        n2 = *(s16 *)(p + offsetof(Oef2Hdr, cnt));
-        if (n2 != 0) {
-            /* DEBT(REG): Keep the bounds result in v1 across the branch to the store. */
-            register s32 ok __asm__("$3") = idx < ((n2 + 3) & 0xFC);
+        off = *(s16 *)(p + offsetof(Oef2Hdr, cnt));
+        if ((s32)off != 0) {
+            register s32 ok __asm__("$3") = idx < (((s32)off + 3) & 0xFC);
             if (ok) {
                 goto set;
             }
@@ -265,20 +257,15 @@ s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
 ret0:
     return ret;
 set: {
-    /* DEBT(REG): Compute the table index in v0 before adding the header pointer. */
-    register u32 koff __asm__("$2") = kind * sizeof(base->off[0]);
     u32 ioff = idx * sizeof(void *);
-    /* DEBT(REG): Reuse a1 for the location of the relative table offset. */
-    register u32 *ap __asm__("$5") = (u32 *)((u8 *)base->off + koff);
-    /* DEBT(REG): Build the destination address in a1 before storing the pointer. */
-    register void **p __asm__("$5");
     s32 one;
-    /* DEBT(ORDER): Keep ap live here to preserve the original instruction order. */
-    __asm__ volatile("" : "+r"(ap));
-    p = (void **)(*ap + (u32)base);
+    off = kind * sizeof(base->off[0]);
+    p = (u8 *)base->off + off;
+    __asm__ volatile("" : "+r"(p));
+    p = (u8 *)(*(u32 *)p + (u32)base);
     one = 1;
-    p = (void **)((u8 *)p + ioff);
-    *p = val;
+    p += ioff;
+    *(void **)p = val;
     return one;
 }
 }

@@ -124,36 +124,29 @@ s32 func_00221228(void)
     return D_0031FCBC;
 }
 
-/* DEBT(FAKE): cmp/sum pinned to v0/v1 and the asm barrier on diff reproduce the compare scheduling */
 void func_00221238(s32 id, s32 pos, s32 c)
 {
     register s32 sum1 __asm__("$3");
-    s32 cur;
-    s32 next;
-    s32 ap;
     register s32 cmp __asm__("$2");
+    s32 cur = func_00221198(id);
+    s32 next = func_00221178(id);
 
-    ap = pos;
-    cur = func_00221198(id);
-    next = func_00221178(id);
-    {
-        sum1 = cur + ap;
-        cmp = sum1 < next;
-    }
+    sum1 = cur + pos;
+    cmp = sum1 < next;
     if (!cmp) {
         s32 r = func_00221108(id);
         s32 diff = next - cur;
         __asm__("" : "+r"(diff));
-        ap = ((r ^ 0x62) == 0) ? diff : ap;
-        {
-            sum1 = cur + ap;
-            cmp = sum1 < next;
+        if (r == 0x62) {
+            pos = diff;
         }
+        sum1 = cur + pos;
+        cmp = sum1 < next;
         if (!cmp) {
             func_002210C8(id, c);
         }
     }
-    func_00221158(id, ap);
+    func_00221158(id, pos);
 }
 
 int func_002212E0(int id, int c)
@@ -1345,25 +1338,16 @@ void func_00223620(int x)
         func_002243C0(a0, x + 0x1C, 0x10A);
     }
     TOMenuOpenPktBuffTmp();
-    {
-        register int s __asm__("$5") = D_00693334;
-        int f = D_00693340;
-        int ns = !s;
-        if (f != 0) {
-            s = ns;
-        }
-        __asm__("" : "+r"(s));
-        side = s;
+    side = D_00693334;
+    if (D_00693340 != 0) {
+        side = !side;
     }
-    {
-        register int rid __asm__("$5");
-        if (side == 0) {
-            rid = D_003257B4[D_00693328 + D_00693338[0]];
-        } else {
-            rid = btlgetdata.equipmentIds[D_0069333C];
-        }
-        w = MsGetSaveWeapon(rid, &buf);
+    if (side == 0) {
+        side = D_003257B4[D_00693328 + D_00693338[0]];
+    } else {
+        side = btlgetdata.equipmentIds[D_0069333C];
     }
+    w = MsGetSaveWeapon(side, &buf);
     if (w->occupied != 0) {
         for (i = 0; i < w->slots; i++) {
             u16 ab = w->abilities[i];

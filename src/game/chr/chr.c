@@ -518,12 +518,14 @@ ChrParam *Ch_BlkGetHandle(s32 id)
     }
     {
         ChrDbEnt *found = 0;
+        s32 idx;
         if ((id & 0xF000) == 0xF000) {
-        register s32 idx __asm__("$9") = id & 0xFFF; /* DEBT(REG): Keep the debug character index in t1 across both table lookups. */
         register char *fmt __asm__("$5"); /* DEBT(REG): Select the format in a1 before the shared formatting call. */
         register char *arg2 __asm__("$6"); /* DEBT(REG): Keep the first path component in a2 at the branch join. */
         register char *arg3 __asm__("$7"); /* DEBT(REG): Keep the second path component in a3 at the branch join. */
-        register s32 offset __asm__("$4") = idx * (CHR_NAME_STRIDE * sizeof(char *)); /* DEBT(REG): Multiply the byte stride in a0 before looking up the section. */
+        s32 offset;
+        idx = id & 0xFFF;
+        offset = idx * (CHR_NAME_STRIDE * sizeof(char *));
         name = *(char **)((u8 *)D_0057CD90 + offset);
         sec = D_0057CD90[idx * CHR_NAME_STRIDE + CHR_SECTION];
         func_002F0008(buf1, D_00569200, sec, name);
@@ -579,10 +581,10 @@ ChrParam *Ch_BlkGetHandle(s32 id)
     } else {
         if (ffx_debugmode != 0) {
             s32 grp = id >> 12;
-            register s32 sub __asm__("$9") = id & 0xFFF; /* DEBT(REG): Compare the database sub-ID in t1 during the scan. */
             s32 i;
+            idx = id & 0xFFF;
             for (i = 0; i < D_0057CD68[grp]; i++) {
-                if (D_0057CD48[grp][i].id == sub) {
+                if (D_0057CD48[grp][i].id == idx) {
                     found = &D_0057CD48[grp][i];
                 }
             }
@@ -1190,9 +1192,8 @@ Chr *func_00102B98(s32 id)
     func_00114A20(chr);
     {
         s16 *p = D_00300500;
-        register u32 j __asm__("$5"); /* DEBT(REG): Scan the character ID list with the counter in a1. */
         u32 k;
-        for (j = 0; j < 0x62; j++, p++) {
+        for (i = 0; (u32)i < 0x62; i++, p++) {
             if (chr->h00 == *p) {
                 chr->flags.raw |= 2;
             }

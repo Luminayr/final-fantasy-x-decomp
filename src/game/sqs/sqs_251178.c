@@ -987,14 +987,14 @@ void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3)
         }
     }
     if (a0 != 0 && D_00327004 == 2) {
-        register int len __asm__("$3") = D_0069BFC8; /* DEBT(REG): load the stream length in v1 before halving it. */
-        register int half_sz __asm__("$16") = len / 2; /* DEBT(REG): keep the byte count in s0 across the mixing loop. */
         s16 *p = (s16 *)a0;
-        s16 *end = (s16 *)(a0 + half_sz);
+        s16 *end;
+        n = D_0069BFC8 / 2;
+        end = (s16 *)(a0 + n);
 
         do {
-            register s16 *next __asm__("$7") = p + 0x200; /* DEBT(REG): keep the next block in a3 until the inner loop finishes. */
-            register s16 *blk_end __asm__("$6") = p + 0x100; /* DEBT(REG): compare the sample cursor against a2. */
+            s16 *next = p + 0x200;
+            s16 *blk_end = p + 0x100;
 
             do {
                 int avg = (u32)(p[0] + p[0x100]) >> 1;
@@ -1294,7 +1294,7 @@ int func_00253C98(void)
     total = p[0];
     if (total != 0) {
         a = (long)p[1];
-        prod = ((a * 2 + a) * 8 + a) * 4;
+        prod = a * 100;
         result = (int)func_002E9C38(prod, total);
         a = prod - result * total;
         result *= 1000;
