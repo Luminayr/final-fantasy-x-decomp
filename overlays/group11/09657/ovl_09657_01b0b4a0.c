@@ -513,17 +513,13 @@ retry:
             m->scaleInit.node = p7320;
             func_01B14848(&m->scaleInit);
             {
-                register float f048 asm("$f0");
+                float f048;
                 r_a1 = D_01B07A70;
                 m->transform.parent = D_01B00D00;
                 r_v0 = (u8 *)&D_01B00AC0;
                 *(void *volatile *)&m50.transform.object = r_a1;
-                asm("" : "+m"(m50.transform.object) : : "$7");
-                r_a3 = (u8 *)0x01B00000;
-                asm("" : "+r"(r_a3));
+                r_a3 = (u8 *)&D_01B07290[3];
                 m->transform.componentData = (ComponentTransformNode *)r_v0;
-                r_a3 += 0x7320;
-                asm("" : "+r"(r_a3) : : "$f0");
                 f048 = 0.048f;
                 asm("" : "+f"(f048) : : "$2", "$3");
                 r_v0 = (u8 *)0x01B00000;
@@ -562,11 +558,9 @@ retry:
             }
             {
                 float w = 0.4f;
-                u8 *pos;
+                SceneTranslation *pos;
                 (*(volatile s32 *)&D_01B09C38) = 10;
-                pos = (u8 *)0x01B00000;
-                asm volatile("" : "+r"(pos));
-                pos += 0x7150;
+                pos = p7150;
                 asm volatile("" : "+r"(pos));
                 (*(volatile float *)&p73e0->v.z) = 1.0f;
                 r_v0 = (u8 *)(*(volatile u32 *)&s4->state);

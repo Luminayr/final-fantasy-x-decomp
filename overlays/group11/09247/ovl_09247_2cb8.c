@@ -154,20 +154,14 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
         obj->f0A0 = f20;
         obj->f0A4 = f20;
         obj->f0A8 = f20;
-        {
-            float f0 = obj->f488 * 1.5f + 0.5f;
-            void *pC38 = D_01B00C38;
-            u8 *p9E0 = D_01B009E0;
-            __asm__("" : "+r"(pC38), "+r"(p9E0) : "f"(f0), "m"(obj->f0A0), "m"(obj->f0A4), "m"(obj->f0A8));
-            *(void * volatile *)&u.p.f4 = pC38;
-            *(void * volatile *)&u.p.f8 = obj->s230;
-            *(void * volatile *)&u.p.fc = p020;
-            *(volatile float *)&obj->f0AC = f0;
-            *(void * volatile *)&u.p.f14 = p080;
-            *(void * volatile *)&u.p.f0 = obj->s0E0;
-            u.p.f10 = p9E0;
-            func_01B0B250(&u.p);
-        }
+        obj->f0AC = obj->f488 * 1.5f + 0.5f;
+        u.p.f0 = obj->s0E0;
+        u.p.f4 = D_01B00C38;
+        u.p.f8 = obj->s230;
+        u.p.fc = p020;
+        u.p.f10 = D_01B009E0;
+        u.p.f14 = p080;
+        func_01B0B250(&u.p);
     }
 
     obj->f494 = (f20 - obj->f488) * 3.0f + 3.0f;

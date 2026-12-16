@@ -320,12 +320,9 @@ retry:
         }
         case 11: {
             Msg50 *m = &m50;
-            /* DEBT(ORDER): Materialize the parent address before storing the scale node. */
-            asm("" : : "r"(D_01B00D00));
+            P6Node *par = (P6Node *)D_01B00D00;
             m50.scaleInit.node = &p7280->node;
-            m->scaleInit.parent = (P6Node *)D_01B00D00;
-            /* DEBT(ORDER): Keep the node store out of the call delay slot so it holds the argument move. */
-            asm("" : : "m"(m50.scaleInit.node));
+            m->scaleInit.parent = par;
             func_01B14B40(&m->scaleInit);
             m->transform.parent = D_01B00D00;
             m50.transform.object = firstComponent;
@@ -570,13 +567,9 @@ retry:
                 func_01B16360(message);
             }
             {
-                u32 mk40;
-                r2_4_2 = (u8 *)0x01B00000;
-                asm volatile("" : "+r"(r2_4_2));
-                mk40 = 0xFF;
-                r2_4_2 += 0x7E50;
-                *(volatile u8 *)&m50.visit.mark = (u8)mk40;
-                *(void *volatile *)&m->visit.cur = r2_4_2;
+                r2_4_2 = (u8 *)&D_01B077C0[5];
+                m->visit.cur = (void *)r2_4_2;
+                m50.visit.mark = 0xFF;
                 func_01B163E8(&m->visit);
             }
             {

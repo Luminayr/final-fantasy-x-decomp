@@ -255,13 +255,10 @@ void func_01B021B0(Work09464 *work)
     work->rotationInput.value.halves[1] = 0;
 
     {
-        u8 *v0p = work->rotation.node;
-        Param *a0m = p;
         u.s10.u10.p[1] = rotationInput;
-        /* DEBT(ORDER): Keep v0p, a0m live across the adjacent argument stores. */
-        __asm__ volatile("" : "+r"(v0p), "+r"(a0m));
-        u.s10.u10.p[0] = v0p;
-        func_01B09CA0(a0m);
+        r_2 = work->rotation.node;
+        u.s10.u10.p[0] = r_2;
+        func_01B09CA0(p);
     }
 
     {
@@ -429,23 +426,20 @@ void func_01B021B0(Work09464 *work)
 
         {
             /* DEBT(REG): Load the resource pointer through the first argument register. */
-            void *v0c;
             void *a1f;
             s32 v1c;
             r_4 = (u8 *)0x01B00000;
             r_5 = (u8 *)0x01B00000;
             /* DEBT(ORDER): Keep r_5 separate from the following address calculation. */
             __asm__ volatile("" : "+r"(r_5));
-            v0c = *(void **)(r_4 + 0x0410);
+            r_2 = *(u8 **)(r_4 + 0x0410);
             a1f = (void *)(r_5 + 0x07F8);
-            /* DEBT(ORDER): Keep v0c, a1f live across the adjacent argument stores. */
-            __asm__ volatile("" : "+r"(v0c), "+r"(a1f));
             p->p[1] = a1f;
             v1c = 2;
             u.s10.u10.p[2] = primaryModel;
             a0m = p;
             p->p[3] = d540;
-            u.s10.u10.p[4] = v0c;
+            u.s10.u10.p[4] = r_2;
             p->w[5] = v1c;
             u.s10.u10.p[0] = dde0_r;
             func_01B0CB50(a0m);

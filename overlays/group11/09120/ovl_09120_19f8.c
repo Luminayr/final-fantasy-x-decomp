@@ -126,7 +126,6 @@ void ovl_09120_19f8(Ovl9120Task *task) {
                 eb = &e->b[0];
                 m0[7] = ea;
                 a0 = v0;
-                __asm__("" : "+r"(eb), "+r"(v0) : "r"(a0), "m"(m0[7]));
                 v0[4] = p510;
                 m0[9] = eb;
                 fn_ovl_7408(a0);
