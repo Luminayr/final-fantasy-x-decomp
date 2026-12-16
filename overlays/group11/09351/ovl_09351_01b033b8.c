@@ -91,16 +91,9 @@ void func_01B033B8(void)
     }
 
     if (max_dist > 35.0f) {
-        S33B8Count *p = &D_01B011F0;
-        s32 cnt;
-        /* DEBT(ORDER): Keep p live at this point to preserve instruction scheduling. */
-        __asm__ volatile("" : "+r"(p));
-        max_dist = 35.0f / max_dist;
-        /* DEBT(ORDER): Keep max_dist, p live at this point to preserve instruction scheduling. */
-        __asm__ volatile("" : : "f"(max_dist), "r"(p));
-        cnt = p->count;
         e = g->targets;
-        for (i = 0; i < cnt; i++, e++) {
+        max_dist = 35.0f / max_dist;
+        for (i = 0; i < D_01B011F0.count; i++, e++) {
             e->endRadius *= max_dist;
         }
     }

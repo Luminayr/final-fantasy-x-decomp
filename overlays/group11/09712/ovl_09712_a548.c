@@ -112,18 +112,13 @@ int func_01B0A548(void)
         }
         break;
     }
+    /* DEBT(FAKE): force the original s0 save and restore with a dummy output. */
+    __asm__ volatile("" : "=r"(_s0));
     func_01B05C70();
     if (D_006A3BC4 == 0) {
         D_01B0C9A8 = D_01B0C9A4;
         D_01B0C9A0++;
     }
-    {
-        void *tmp = D_006A3BCC;
-        /* DEBT(REG): materialize the zero return in v0 before the final store. */
-        register int ret __asm__("$2") = 0;
-        D_01B1D37C = tmp;
-        /* DEBT(FAKE): force the original s0 save and restore with a dummy output. */
-        __asm__ volatile("" : "=r"(_s0));
-        return ret;
-    }
+    D_01B1D37C = D_006A3BCC;
+    return 0;
 }
