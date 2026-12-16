@@ -451,8 +451,7 @@ void func_0014E1D8(void)
         ok = 0;
     }
     if (ok != 0 && D_0058F948 != 0) {
-        SaveDataIsScreenClosed(hdd | 0x41000000U);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep the flag update in v1 after the status call. */
+        ((int (*)(s32))SaveDataIsScreenClosed)(hdd | 0x41000000U);
         gs->f210.w |= 4;
         AtelClearPauseFlag();
         D_0058F94C = 12;

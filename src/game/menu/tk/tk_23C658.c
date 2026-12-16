@@ -56,7 +56,7 @@ void TkMenuRefreshPartyList(void);
 void func_00242668(void);
 void TkMsSetSaveParamAll(void);
 void TOMenuAtelReq(int a, int b, int c);
-void TkMn2SetMainFrameRatioDiff(int a);
+int TkMn2SetMainFrameRatioDiff(int a);
 int func_00242818(void);
 int TkMenuGetSummonListMax(void);
 int TkMenuMainGetMenuActiveMask(void);
@@ -111,9 +111,7 @@ void TkMenuCtrlTuto(Task *o)
         TOMenuAtelReq(1, 0, D_00326290[D_0069A610].w4);
         func_002EF240(D_00572BE8, D_0069A610, D_00326290[D_0069A610].w4);
         TkMn2SetMainFrameRatioDiff(-16);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TkMn2SetMainFrameRatioDiff. */
-        TkMenuMainActiveMenu(D_00326290[D_0069A610].w0, 0);
-        __asm__ volatile("" ::: "$3"); /* DEBT(ORDER): keep the menu index reload in v0. */
+        ((void (*)(int, int))TkMenuMainActiveMenu)(D_00326290[D_0069A610].w0, 0);
         func_002EF240(D_00572C10, D_00326290[D_0069A610].w0);
         func_002EF240(D_00572C28, func_00242818());
         func_002EF240(D_00572C40, TkMenuGetSummonListMax());

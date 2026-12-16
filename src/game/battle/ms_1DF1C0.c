@@ -61,30 +61,26 @@ int MsSEPtransProcess(void)
             } else {
                 SndStandbyBattleWave(e->data, e->size);
             }
-            return -1;
-        }
-        if (SndSyncWaveTrans(0) != 0) {
-            return -1;
-        }
-        if ((e->status.flags & 0xFF00FF) == 0x10001) { /* wave == 1 and state == 1 */
-            e->status.fields.state = 2;
-            SndStandbySepWave();
-            return -1;
-        }
-        D_00662EE4--;
-        if (e->status.fields.owner != 0xFF) {
-            BtlChr *c = MsGetChr(e->status.fields.owner);
-            if (--c->pendingSoundTransfers == 0) {
-                c->soundReady = 1;
-            }
-        } else {
-            if (--D_003172F0.f175A == 0) {
-                D_003172F0.f1759 = 1;
-                MsBtlReadSceneFree();
+        } else if (SndSyncWaveTrans(0) == 0) {
+            if ((e->status.flags & 0xFF00FF) == 0x10001) { /* wave == 1 and state == 1 */
+                e->status.fields.state = 2;
+                SndStandbySepWave();
+            } else {
+                D_00662EE4--;
+                if (e->status.fields.owner != 0xFF) {
+                    BtlChr *c = MsGetChr(e->status.fields.owner);
+                    if (--c->pendingSoundTransfers == 0) {
+                        c->soundReady = 1;
+                    }
+                } else {
+                    if (--D_003172F0.f175A == 0) {
+                        D_003172F0.f1759 = 1;
+                        MsBtlReadSceneFree();
+                    }
+                }
+                D_00662EE0 = (D_00662EE0 + 1) % 16;
             }
         }
-        D_00662EE0 = (D_00662EE0 + 1) % 16;
-        __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): keep return -1 after D_00662EE0 store */
         return -1;
     }
     return 0;

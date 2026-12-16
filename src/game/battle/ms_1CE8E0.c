@@ -520,8 +520,7 @@ s32 func_001CFA38(s32 id, s32 v) {
     BtlChr *var_20;
     s32 var_2;
     u32 temp_19;
-    /* DEBT(REG): Preserve the sound ID in s1 across MsRegSEplay. */
-    register u32 var_17 __asm__("$17");
+    u32 var_17;
     u8 var_18;
 
     if (id != 0xFF) {
@@ -554,6 +553,8 @@ s32 func_001CFA38(s32 id, s32 v) {
                     var_20 = 0;
                     switch (var_18) {
                     case 0x34:
+                        var_17 = 0x3E;
+                        break;
                     case 0x35:
                         var_17 = 0x3E;
                         break;
@@ -563,8 +564,14 @@ s32 func_001CFA38(s32 id, s32 v) {
                         var_20 = MsGetChr((s32) (&D_003172F0)->f2118);
                         break;
                     case 0x1E:
+                        var_17 = 0x19;
+                        break;
                     case 0x1F:
+                        var_17 = 0x19;
+                        break;
                     case 0x37:
+                        var_17 = 0x19;
+                        break;
                     case 0x38:
                         var_17 = 0x19;
                         break;

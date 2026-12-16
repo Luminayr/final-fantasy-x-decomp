@@ -394,7 +394,8 @@ again:
         goto again;
     case 4:
         func_002377C8();
-        /* fallthrough */
+        *stp = 5;
+        break;
     case 3:
         *stp = 5;
         break;
@@ -403,7 +404,8 @@ again:
         break;
     case 7:
         TkMenuSetHelpMessage(TkMenuMainHelp(2));
-        /* fallthrough */
+        *stp = 8;
+        break;
     case 6:
         *stp = 8;
         break;
@@ -491,7 +493,7 @@ again:
         }
         break;
     case 20: {
-        register int chr __asm__("$19") = TkMenuGetCurrentPlayer(); /* DEBT(REG): preserve the player index in s3 across menu calls. */
+        int chr = TkMenuGetCurrentPlayer();
         int type;
         int item;
         int flag;
@@ -600,6 +602,9 @@ again:
         *stp = 27;
         break;
     case 25:
+        D_00693ABC = 0;
+        *stp = 7;
+        break;
     case 27:
         D_00693ABC = 0;
         *stp = 7;

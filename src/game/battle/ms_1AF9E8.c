@@ -250,8 +250,7 @@ void MsBtlReadManage(void)
         if (func_001B0FE8() != 0) {
             break;
         }
-        func_0010AE48();
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010AE48. */
+        ((int (*)(void))func_0010AE48)();
         D_003172F0.battlePhase = 1;
         D_003172F0.f1752 = 1;
         MsAtelRequestSystemCheckExe(5, 1, 0, 0);

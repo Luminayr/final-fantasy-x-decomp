@@ -985,19 +985,15 @@ u8 *func_0021F940(int a)
 }
 
 s32 func_0021F960(int hp, int maxHp) {
-    s32 temp_2;
-
-    temp_2 = MsCalcWeakLevel(hp, maxHp);
-    if (temp_2 < 3) {
-        if (temp_2 <= 0) {
-            __asm__ volatile(""); /* DEBT(ORDER): keep this early return separate from the shared exit */
-            return 0;
-        }
+    switch (MsCalcWeakLevel(hp, maxHp)) {
+    case 0:
+        return 0;
+    case 1:
+    case 2:
         return 2;
-    }
-    if (temp_2 == 3) {
-        __asm__ volatile(""); /* DEBT(ORDER): keep this early return separate from the shared exit */
+    case 3:
         return 0x53;
+    default:
+        return 0;
     }
-    return 0;
 }

@@ -36,17 +36,11 @@ s32 func_00126DA0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
         AtelSetBindObject(a);
         break;
     case 1:
-        var_17 = 0;
         if (a->character != 0) {
-            /* DEBT(ORDER): Keep the loop index live before copying it into the call argument. */
-            __asm__ volatile("" : "+r"(var_17));
-            var_6 = var_17;
-            do {
-                AtelPushStackInteger(a, ctx, var_6);
-                var_17 += 1;
+            for (var_17 = 0; var_17 < 2; var_17++) {
+                AtelPushStackInteger(a, ctx, var_17);
                 func_00126D68(a, op, ctx);
-                var_6 = var_17;
-            } while ((_cond = (var_17 < 2)) != 0);
+            }
             TkCh_Dispose(a->character);
             a->flags38.raw &= ~0x10;
             if (temp_20 != 0) {
