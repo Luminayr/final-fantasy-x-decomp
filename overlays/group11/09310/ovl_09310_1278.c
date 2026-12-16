@@ -161,23 +161,13 @@ int func_01B01278(void)
 
     func_01B066D0(base + 0x1A0000, 0x100);
     {
-        BlurTrack *p = &D_01B070F0;
-        /* DEBT(REG): Keep c76 in $5 to avoid an extra move. */
-        register int c76 __asm__("$5") = 0x76;
-        int c50 = 0x50;
-        BlurTrack *a0p;
-        /* DEBT(ORDER): Keep c50 live across this instruction boundary. */
-        __asm__ volatile("" : "+r"(c50));
-        p->delay = c76;
-        D_01B070F0.onFinish = 0;
-        /* DEBT(ORDER): Prevent the compiler from moving adjacent memory accesses across this point. */
-        __asm__ volatile("");
-        a0p = p;
-        /* DEBT(ORDER): Keep a0p live across this instruction boundary. */
-        __asm__ volatile("" : "+r"(a0p));
-        p->start = c50;
+        /* DEBT(REG): Keep &D_01B070F0 in $3 instead of $2. */
+        register BlurTrack *p __asm__("$3") = &D_01B070F0;
+        p->onFinish = 0;
+        p->start = 0x50;
         p->end = 0;
-        func_01B06B28(a0p, 0x50);
+        p->delay = 0x76;
+        func_01B06B28(p, 0x50);
     }
 
     t = func_01B04938(func_01B01740);

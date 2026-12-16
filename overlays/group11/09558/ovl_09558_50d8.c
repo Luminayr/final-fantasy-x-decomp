@@ -263,25 +263,20 @@ loop:
             break;
         }
         {
-            volatile FadeState *fade = &D_01B00BE0;
+            FadeState *fade = &D_01B00BE0;
             float f1 = 1.0f;
-            float f2;
-            /* DEBT(REG): Keep the fade message address in v1 across float stores. */
-            register struct FadeMessage *pf __asm__("$3");
-            f2 = 0.02f;
+            float f2 = 0.02f;
+            struct FadeMessage *pf = &a10.fade;
             a10.fade.state = (void *)fade;
-            pf = &a10.fade;
-            /* DEBT(ORDER): Keep the message address live across argument setup. */
-            __asm__ volatile("" : "+r"(pf) : "m"(a10.fade.state));
             pf->step = f2;
             pf->target = f1;
-            fade->f6C = f1;
             fade->f68 = f1;
             fade->f64 = f1;
             fade->f60 = f1;
             fade->f38 = f1;
             fade->f34 = f1;
             fade->f30 = f1;
+            fade->f6C = f1;
             a10.fade.context = 0;
             func_01B0A818(pf);
         }

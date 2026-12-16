@@ -50,11 +50,8 @@ int func_01B008D8(void)
     u8 *base;
     Obj04E0 *obj;
     P8PppMgr *mgr;
-    /* DEBT(REG): Keep arr in $16 to avoid an extra move. */
-    register u32 *arr __asm__("$16");
     s32 idx;
-    /* DEBT(REG): Keep who in $17 to avoid an extra move. */
-    register s32 who __asm__("$17");
+    s32 who;
     int i;
     P8PObj *s;
 
@@ -67,19 +64,17 @@ int func_01B008D8(void)
     if (func_01B01B50(-1) == 1) {
         idx += 1;
         obj->b14 = idx;
-        arr = obj->arr44;
-        arr[idx] = func_001B4E58(idx);
+        obj->arr44[idx] = func_001B4E58(idx);
         idx += 1;
         obj->b15 = idx;
-        arr[idx] = func_001B4E58(idx);
+        obj->arr44[idx] = func_001B4E58(idx);
     } else {
         idx -= 1;
         obj->b14 = idx;
-        arr = obj->arr44;
-        arr[idx] = func_001B4E58(idx);
+        obj->arr44[idx] = func_001B4E58(idx);
         idx -= 1;
         obj->b15 = idx;
-        arr[idx] = func_001B4E58(idx);
+        obj->arr44[idx] = func_001B4E58(idx);
     }
     obj->unk04 = 2;
 
@@ -95,8 +90,6 @@ int func_01B008D8(void)
             switch (who) {
             case -1:
                 s = g_slot_4750;
-                /* DEBT(ORDER): Keep who live across this instruction boundary. */
-                __asm__("" : "+r"(who));
                 func_01B03A70(mgr, s, 1, 0.3f, 0xB, 0, 0);
                 func_01B01150(-1, s->trans.f, 3);
                 s->rot.v.y = func_01B01028(-1);
@@ -108,8 +101,6 @@ int func_01B008D8(void)
                 s->trans.f[1] -= 0.5f;
                 break;
             case 0:
-                /* DEBT(ORDER): Keep who live across this instruction boundary. */
-                __asm__("" : "+r"(who));
                 s = g_slot_4620;
                 func_01B03A70(mgr, s, 0, 0.3f, 8, 0, 0);
                 func_01B01150(0, s->trans.f, 3);
@@ -131,6 +122,8 @@ int func_01B008D8(void)
         }
     }
 
+    /* DEBT(REG): Keep who live across the loop so it does not coalesce with s in s0. */
+    __asm__("" : : "r"(who));
     func_01B03118(g_buf_a130, 0, 0x40, 0x100);
     func_01B038D8(func_01B03710(g_data_0c60));
     return 0;

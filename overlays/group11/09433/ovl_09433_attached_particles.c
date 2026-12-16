@@ -151,8 +151,7 @@ void func_01B04380(P6Iter *arg)
             /* DEBT(REG): retail keeps the random word in v1 and shifts it into v0. */
             register s32 random __asm__("$3");
             float center, amplitude;
-            /* DEBT(REG): retail ranks the size factor above the centre and keeps it in f23. */
-            register float sizeFactor __asm__("$f23");
+            float sizeFactor;
 
             if (--st->cooldown != (u32)-1)
                 goto draw;
@@ -201,7 +200,7 @@ void func_01B04380(P6Iter *arg)
                     }
                     p->baseScale = (size * amplitude + amplitude) * sizeFactor;
                     /* DEBT(ORDER): retail stores the base scale before the growth and active flags. */
-                    __asm__("" : : "m"(p->baseScale));
+                    __asm__("" : : "m"(p->baseScale), "f"(sizeFactor));
                     p->growth = 0.0f;
                     p->active = 1;
                     p->vy = (func_001ACED8() - center) * 0.5f;
