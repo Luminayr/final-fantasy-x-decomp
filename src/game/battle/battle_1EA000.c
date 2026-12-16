@@ -703,7 +703,7 @@ void func_001EBF18(Actor *a, void *unused, ScriptCtx *ctx) {
     MsCalcDamageCommand(MsGetChr(user), MsGetChr(target), cmd, cmd->damageFormula, cmd->power, 0, cmd->damageFlags, 0, 0, 0, 0);
 }
 
-int func_001EC020(Actor *a)
+static inline int battleCheckSource(Actor *a, int checkStatus)
 {
     int r = 0;
     int none = 0xFF; /* DEBT(FAKE): the compares against 0xFF go through one register */
@@ -713,30 +713,24 @@ int func_001EC020(Actor *a)
 
     if (id != none) {
         c = MsGetChr(id);
-        if (c->fAAD != none) {
-            t = MsGetChr(c->fAAD);
-            if (MsAutoCommandStatusCheck(c, 0, 0, 1) != 0) {
-                r = t->fAB1 == 0;
+        if (c->actionSourceId != none) {
+            t = MsGetChr(c->actionSourceId);
+            if (!checkStatus || MsAutoCommandStatusCheck(c, 0, 0, 1) != 0) {
+                r = t->activeCommandSub == 0;
             }
         }
     }
     return r;
 }
 
+int func_001EC020(Actor *a)
+{
+    return battleCheckSource(a, 1);
+}
+
 int func_001EC0B0(Actor *a)
 {
-    int r = 0;
-    int none = 0xFF; /* DEBT(FAKE): the compares against 0xFF go through one register */
-    u8 id = *func_00144158(a);
-    BtlChr *c;
-
-    if (id != none) {
-        c = MsGetChr(id);
-        if (c->fAAD != none) {
-            r = MsGetChr(c->fAAD)->fAB1 == 0;
-        }
-    }
-    return r;
+    return battleCheckSource(a, 0);
 }
 
 int func_001EC118(Actor *a, void *unused, ScriptCtx *ctx) /* DEBT(TYPE): no return value in the asm */

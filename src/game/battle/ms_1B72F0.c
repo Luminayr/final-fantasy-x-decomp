@@ -429,7 +429,7 @@ int MsGetChrBit(int id, int kind, int dead, int all) {
         mask = MsGetChr(id)->fA84;
         break;
     case -17:
-        mask = 1 << MsGetChr(id)->fAAD;
+        mask = 1 << MsGetChr(id)->actionSourceId;
         break;
     case -18:
         if (MsBtlChrNumCheck(D_003172F0.f210F)) {

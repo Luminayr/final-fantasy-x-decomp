@@ -1155,7 +1155,7 @@ int func_001CAD60(void)
                         c->fAA5 = 0;
                         c->fAB0 = 2;
                         c->fAA9 = ret;
-                        c->fAB1 = kind;
+                        c->activeCommandSub = kind;
                         {
                             volatile GameState *gp = &D_003172F0;
                             gp->effects.bytes.stoneEnabled = 0;
@@ -1319,7 +1319,7 @@ int func_001CB560(int id, BattleCommand *e, int idx, int *out_far)
                     skip = 2;
                 }
                 if (skip == 0) {
-                    c->fAAD = id;
+                    c->actionSourceId = id;
                     mask |= 1 << i;
                     MsSetMotion(c->fE2, 0x1C, 0, 0, 1, 0, 0);
                     if (id != i && c->condition.bytes.death == 0 && MsAutoCommandStatusCheck(c, 1, 1, 1) != 0) {

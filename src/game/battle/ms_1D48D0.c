@@ -62,7 +62,7 @@ int MsActionRequest(int id_in, int a1, int a2, int a3, int a4, BattleCommand *a5
     int ret;
 
     if (a1 != 0xFF) {
-        c->fAAD = a1;
+        c->actionSourceId = a1;
     }
     ZanmatoSep = a4;
     func_001D4EC0(id);
@@ -120,7 +120,7 @@ int MsActionRequest(int id_in, int a1, int a2, int a3, int a4, BattleCommand *a5
             BtlChr *chr = 0;
             if (a1 != 0xFF && D_00662CBC == 0) {
                 chr = MsGetChr(a1);
-                if (chr != 0 && chr->fAB1 == 0) {
+                if (chr != 0 && chr->activeCommandSub == 0) {
                     if (MsCheckCommandCue(id, 1) != 0) {
                         chr = 0;
                     }
@@ -144,7 +144,7 @@ int MsActionTarget(int mask, int v, int unused2, int unused3, int w, int mode) {
     int i;
     for (i = 0; i < 0x1F; i++) {
         if ((mask >> i) & 1) {
-            MsGetChr(i)->fAAD = v;
+            MsGetChr(i)->actionSourceId = v;
             if (mode != 1 || MsCheckCommandCue(i, 1) != 0) {
                 if (MsActionRequest(i, v, w, 0, mode, 0) == 0) n++;
             }
@@ -215,7 +215,7 @@ typedef struct {
 int MsActReCommand(int id) {
     int sp0 = 0;
     if (ZanmatoSep != -1) {
-        BattleCommand *e = MsGetChrCommand(MsGetChr(MsGetChr(id)->fAAD)->f0C);
+        BattleCommand *e = MsGetChrCommand(MsGetChr(MsGetChr(id)->actionSourceId)->f0C);
         int idx;
         MsGetCommand(id, 0, -1, &e->actions[e->actionIndex], &sp0);
         idx = -1;
@@ -245,7 +245,7 @@ int MsActReCommand(int id) {
 
 int MsActChangeCommand(int id, int h, int targets) {
     if (ZanmatoSep != -1) {
-        BtlChr *c = MsGetChr(MsGetChr(id)->fAAD);
+        BtlChr *c = MsGetChr(MsGetChr(id)->actionSourceId);
         if (c->fAB0 != 3) {
             BattleCommand *e = MsGetChrCommand2(c->f0C);
             if (e != 0) {

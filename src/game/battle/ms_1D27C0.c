@@ -336,7 +336,7 @@ float MsGetDirMode(int id, BtlChr *c, float *pos, int flag, s32 *out_s3, s32 *ou
         add_ang = 3.1415927f;
         /* fallthrough */
     case 5:
-        func_001B6790(c->fAAD, pos);
+        func_001B6790(c->actionSourceId, pos);
         r = -1;
         MsVectorRect2Polar(pos, self_pos, &ang, 0, 0);
         break;
@@ -355,7 +355,7 @@ float MsGetDirMode(int id, BtlChr *c, float *pos, int flag, s32 *out_s3, s32 *ou
         if (c->directionCached == 0 && flag != 0) {
             c->directionCached = 1;
             pos = c->directionTarget;
-            func_001B6790(c->fAAD, pos);
+            func_001B6790(c->actionSourceId, pos);
         } else {
             pos = c->directionTarget;
         }
@@ -660,12 +660,12 @@ float MsGetMoveTargetPos(int arg_id, BtlChr *c, int mode, float *arg_pos, int *o
         Ch_OptposGet(MsGetChrHandle(c->f14), 0xE, (int)pos);
         break;
     case 8:
-        func_001B6790(c->fAAD, pos);
+        func_001B6790(c->actionSourceId, pos);
         break;
     case 9:
         if (c->fD7 == 0) {
             c->fD7 = 1;
-            func_001B6790(c->fAAD, c->moveTargetPos);
+            func_001B6790(c->actionSourceId, c->moveTargetPos);
         }
         if (c->fD5 == 0) {
             func_001B6790(id, tmp);

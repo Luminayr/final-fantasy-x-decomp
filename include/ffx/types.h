@@ -3085,11 +3085,11 @@ typedef struct BtlChr {
     s8 fAAA;
     u8 fAAB;
     u8 fAAC;
-    s8 fAAD;
+    s8 actionSourceId;
     s8 deathSourceId;
     u8 fAAF;
     s8 fAB0;
-    s8 fAB1;
+    s8 activeCommandSub;
     u8 fAB2;
     s8 fAB3;
     u8 fAB4;

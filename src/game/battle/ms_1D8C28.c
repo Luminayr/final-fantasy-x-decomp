@@ -1084,7 +1084,7 @@ void MsPoisonProcess(int id, BtlChr *c) {
         MsActionRequest(id, id, 8, 0, 1, 0);
         MsSetChrWeak(id, -1);
         MsCheckAutoStatus(id, c);
-        c->fAAD = id;
+        c->actionSourceId = id;
         if (!MsDamageCheckDeath(id, id, 0, 1)) {
             MsDamageSetMotion(id, 8, 1);
         }
