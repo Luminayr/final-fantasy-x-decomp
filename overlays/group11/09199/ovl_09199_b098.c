@@ -416,7 +416,6 @@ next_chr:
             m->fade.colorRate = f29;
             func_01B10410(&a0->fade);
             {
-                /* DEBT(REG): Keep the reloaded 0.0f x coordinate in f1. */
                 float z;
                 s32 k1000;
                 float fm10;
@@ -467,7 +466,6 @@ next_chr:
                     float v;
                     v = s1->f1C;
                     p7780->w28 = 0;
-                    /* DEBT(ORDER): Clear the last rotation before copying the camera height. */
                     __asm__("" : "+f"(v) : : "memory");
                     vec40[1] = v;
                 }
@@ -693,51 +691,16 @@ next_chr:
         s1->state = 181;
         /* fallthrough */
     case 181: {
-        float v20a;
-        float c15 = 1.5f;
-        float c10 = 1.0f;
-        s32 cameraAngle;
-        /* DEBT(REG): Use f0 for the 0.7 decrement shared by the two coordinate updates. */
-        register float c07 __asm__("$f0");
-        float a2;
-        s32 w20;
-        float a1;
-        s32 w24;
-        float v20b;
-        rf3 = s1->f1C;
-        v20a = s1->f20;
-        /* DEBT(ORDER): Materialize both controller floats before updating either one. */
-        __asm__("" : "+f"(rf3), "+f"(v20a));
-
-        rf3 = rf3 + c15;
-        cameraAngle = s1->cameraAngle;
-        v20a = v20a - c10;
-        c07 = 0.7f;
-
-        cameraAngle = (s32)((u32)cameraAngle - 0x10U);
-        *(float volatile *)&s1->f1C = rf3;
-        *(float volatile *)&s1->f20 = v20a;
-        s1->cameraAngle = cameraAngle;
-        a2 = p7220->translation[2];
-        w20 = *(s32 volatile *)&p7780->w20;
-        a1 = *(float volatile *)&p7220->translation[1];
-        a2 = a2 - c07;
-        w24 = *(s32 volatile *)&p7780->w24;
-        w20 = (s32)((u32)w20 - 1U);
-        *(float volatile *)&vec40[0] = rf3;
-        /* DEBT(ORDER): Separate the vector x store from the y-coordinate decrement. */
-        __asm__ volatile("");
-        a1 = a1 - c07;
-        w24 = (s32)((u32)w24 + 0x48U);
-        /* DEBT(ORDER): Keep the advanced y rotation live before storing the x rotation. */
-        __asm__ volatile("" : "+r"(w24));
-        *(s32 volatile *)&p7780->w20 = w20;
-        v20b = *(float volatile *)&s1->f20;
-        *(s32 volatile *)&p7780->w24 = w24;
-        *(float volatile *)&p7220->translation[2] = a2;
-        *(float volatile *)&vec40[1] = v20b;
-        *(float volatile *)&p7220->translation[1] = a1;
+        s1->f1C += 1.5f;
+        s1->f20 -= 1.0f;
+        s1->cameraAngle -= 0x10;
+        vec40[0] = s1->f1C;
+        vec40[1] = s1->f20;
         vec40[2] = 0.0f;
+        p7220->translation[1] -= 0.7f;
+        p7220->translation[2] -= 0.7f;
+        p7780->w20 -= 1;
+        p7780->w24 += 0x48;
         break;
     }
 
