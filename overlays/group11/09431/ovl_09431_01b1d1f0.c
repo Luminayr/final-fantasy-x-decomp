@@ -31,6 +31,15 @@ typedef struct {
 typedef struct {
     void *p00;
     void *p04;
+    void *p08;
+    void *p0C;
+    void *p10;
+    void *p14;
+} MsgBC98;
+
+typedef struct {
+    void *p00;
+    void *p04;
     u16 h08;
     u16 pad0A;
 } MsgBC28;
@@ -61,7 +70,7 @@ void ovl_09431_01b1d1f0(ArgD1F0 *arg)
     s32 w20;
     float col[4];       /* sp+0x00 */
     union {
-        void *m0[6];
+        MsgBC98 m0;
         MsgBC28 f8;
     } u;                /* sp+0x10 */
     void *c0[1];        /* sp+0x30 */
@@ -82,29 +91,21 @@ retry:
     case 0:
         if (o->uBF8 >= 0x50) {
             register void *ptr __asm__("$8") = g_ptr_2e0d4;
+            MsgBC98 *p1 = &u.m0;
             void *sub5c0 = o->sub5C0;
-            u8 *s0b28 = (u8 *)0x01B00000;
-            register void **p1 __asm__("$2");
-            register void *sub470 __asm__("$6");
-            u8 *s2e0a8;
-            register void *c1 __asm__("$7");
-            p1 = u.m0;
-            __asm__ volatile("" : "+r"(ptr), "+r"(sub5c0), "+r"(s0b28), "+r"(p1));
-            u.m0[0] = sub5c0;
-            s0b28 += 0xB28;
-            sub470 = o->sub470;
-            p1[1] = s0b28;
-            s2e0a8 = (u8 *)0x01B30000;
-            __asm__ volatile("" : "+r"(s2e0a8));
-            *(void * volatile *)&u.m0[2] = sub470;
-            s2e0a8 -= 0x1F58;
-            *(void * volatile *)&u.m0[3] = ptr;
-            c1 = (void *)1;
+            register u8 *s0b28 __asm__("$3") = g_sym_0b28;
+            register void *sub470 __asm__("$6") = o->sub470;
+            register u8 *s2e0a8 __asm__("$5") = g_sym_2e0a8;
+            register void *c1 __asm__("$7") = (void *)1;
+            u.m0.p00 = sub5c0;
+            p1->p04 = s0b28;
+            u.m0.p08 = sub470;
+            u.m0.p0C = ptr;
             {
-                void **a0r = p1;
-                __asm__ volatile("" : "+r"(a0r), "+r"(c1));
-                p1[5] = c1;
-                p1[4] = s2e0a8;
+                MsgBC98 *a0r = p1;
+                __asm__("" : "+r"(a0r));
+                p1->p10 = s2e0a8;
+                p1->p14 = c1;
                 func_01B2BC98(a0r);
             }
             o->state = 0x10;

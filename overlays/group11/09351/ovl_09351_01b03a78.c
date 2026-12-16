@@ -21,7 +21,6 @@ void func_01B03A78(ParticleModel *s2)
     float m40[4][4];
     float v80[4];
     float v90[4];
-    /* DEBT(REG): Keep i in $17 across particle allocation calls. */
     register s32 i __asm__("$17");
     s32 n;
 
@@ -62,12 +61,9 @@ void func_01B03A78(ParticleModel *s2)
             p->accelerationScale = 1.0f;
             {
                 float sz = (func_002B3DB0(0.2f) + 1.0f) * 0.15f;
-                /* DEBT(REG): Keep half in $f2 through the scale and duration stores. */
                 register float half __asm__("$f2") = 0.5f;
                 p->delay = 0;
-                /* DEBT(ORDER): Preserve the order of scale and lifetime calculations for sz, half. */
                 __asm__("" : "+f"(sz), "+f"(half));
-                /* DEBT(ORDER): Preserve the EE store sequence for particle scale and color. */
                 *(volatile float *)&p->scaleFactor = half;
                 *(volatile s32 *)&p->scaleDuration = 0x40;
                 *(volatile s32 *)&p->scaleFrame = 0;
@@ -80,7 +76,6 @@ void func_01B03A78(ParticleModel *s2)
     }
 
     n = s2->frame;
-    /* DEBT(ORDER): Keep s2 live across the adjacent particle writes. */
     __asm__ volatile("" : "+r"(s2));
     if (n < 0xB) {
         float *pos = s2->position;
@@ -109,21 +104,13 @@ void func_01B03A78(ParticleModel *s2)
                 float sz = func_002B3DB0(0.2f) + 1.0f;
                 float half = 0.5f;
                 s32 r2 = 0x18;
-                /* DEBT(REG): Keep r3 in $3 until the color duration store. */
-                register s32 r3 __asm__("$3") = 0xC;
+                s32 r3 = 0xC;
                 s32 r4 = -0xC;
-                /* DEBT(ORDER): Preserve the order of scale and lifetime calculations for half, sz. */
                 __asm__("" : "+f"(half), "+r"(r2), "+r"(r3) : "f"(sz));
-                /* DEBT(ORDER): Preserve the order of scale and lifetime calculations for r2, half. */
-                /* DEBT(ORDER): Preserve the order of scale and lifetime calculations for r3, r2. */
-                /* DEBT(ORDER): Preserve the order of scale and lifetime calculations for r4, r3. */
-                __asm__("" : "+r"(r4), "+f"(sz) : "r"(r3));
+                __asm__("" : "+r"(r4), "+f"(sz) : "r"(r2));
                 p->life = r2;
-                /* DEBT(ORDER): Preserve the order of scale and lifetime calculations for sz, r4. */
                 sz *= half;
-                /* DEBT(ORDER): Preserve the order of scale and lifetime calculations for r3, sz. */
                 __asm__("" : "+r"(r3) : "f"(sz));
-                /* DEBT(ORDER): Preserve the EE store sequence for particle scale and color. */
                 *(volatile s32 *)&p->colorDuration = r3;
                 *(volatile s32 *)&p->colorFrame = r4;
                 *(volatile s32 *)&p->delay = 0;
