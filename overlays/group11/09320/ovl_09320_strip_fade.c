@@ -22,9 +22,7 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
 {
     int left;
     int right;
-    /* DEBT(REG): Hold the upper screen bound in $16 for strip clipping. */
-    register int screenTop __asm__("$16");
-    /* DEBT(REG): Keep the final blit’s lower Y in $9 when writing the bottom-right vertex. */
+    int top;
     int bottomEdge;
     int textureWidth;
     u64 restoredTest;
@@ -168,14 +166,11 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
     textureWidth = 0x2000;
     maxHeight++;
     for (; i < stripCount; i++) {
-        int leftOffset;
-        /* DEBT(REG): Keep the pixel coordinate in $3 while applying the random horizontal offset. */
-        register int pixel __asm__("$3");
         int v1;
         int bottom;
         int rawHeight;
         int spread;
-        int row, height, top;
+        int row, height;
         /* DEBT(REG): Keep the middle screen Y in $9 until both center vertices are written. */
         int v0;
         int v2;
@@ -189,13 +184,8 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
         row = func_002EFD78() % 417;
         rawHeight = func_002EFD78() % maxHeight;
         height = rawHeight + 1;
-        leftOffset = func_002EFD78() % horizontalJitter;
-        pixel = 0x700;
-        pixel -= leftOffset;
-        left = (pixel << 4) - 8;
-        pixel = func_002EFD78() % horizontalJitter;
-        pixel = 0x900 + pixel;
-        right = (pixel << 4) - 8;
+        left = ((0x700 - (func_002EFD78() % horizontalJitter)) << 4) - 8;
+        right = ((0x900 + (func_002EFD78() % horizontalJitter)) << 4) - 8;
         spread = func_002EFD78() % verticalJitter;
         v0 = row << 4;
         v2 = (row + height) << 4;
@@ -265,8 +255,8 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
     p->w[1] = 0;
     p++;
     left = 0x6FF8;
-    screenTop = 0x72F8;
-    setWords(p, left, screenTop, 0, 0);
+    top = 0x72F8;
+    setWords(p, left, top, 0, 0);
     p++;
     p->w[0] = 0x2000;
     p->w[1] = 0x1A00;

@@ -51,9 +51,9 @@ void func_00110220(void *chr, float *x, float *y, float *z);
 void func_0026BE48(float *mtx, int angle);
 void func_001CDDD8(int eff_id);
 
-#define ROW_SCALE(row, ki) \
-    __asm__ volatile("qmtc2 %1, $vf9\n\tlqc2 $vf10, 0(%0)\n\tvmulx.xyz $vf10, $vf10, $vf9x\n\tsqc2 $vf10, 0(%0)" \
-                     : : "r"(row), "r"(ki) : "memory")
+#define ROW_SCALE(row, f, ki) \
+    __asm__ volatile("mfc1 %0, %2\n\tqmtc2 %0, $vf9\n\tlqc2 $vf10, 0(%1)\n\tvmulx.xyz $vf10, $vf10, $vf9x\n\tsqc2 $vf10, 0(%1)" \
+                     : "=&r"(ki) : "r"(row), "f"(f) : "memory")
 
 void func_01B00698(Slot80 *o, int id,
     float x, float y, float z, float rx, float ry, float rz,
@@ -170,8 +170,7 @@ int func_01B00A80(void)
         D_006A3BC4 = 0;
     }
     func_001AACA0(D_006A3A70);
-    func_001A9EE0(D_006A3970);
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after the call. */
+    ((int (*)(void *))func_001A9EE0)(D_006A3970);
     D_006A3BCC = D_01B98D10;
     if (func_0014AA50(4)) {
         float a[4];
@@ -207,23 +206,15 @@ int func_01B00A80(void)
         func_0026BE48(D_01B015C0, -D_01B01440.pose.angles[1]);
         {
             float inv;
-            float *r;
             int ki;
-            /* DEBT(REG): reuse v1 for the inverse scale passed to the row operations. */
-            register int kj __asm__("$3");
             inv = 1.0f / D_01B01440.pose.scale[0];
-            __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(inv));
-            ROW_SCALE(&D_01B015C0[0], ki);
+            ROW_SCALE(&D_01B015C0[0], inv, ki);
             D_01B015C0[12] = -D_01B01440.pose.position.x * inv;
-            r = &D_01B015C0[4];
             inv = 1.0f / D_01B01440.pose.scale[1];
-            __asm__ volatile("mfc1 %0, %1" : "=r"(kj) : "f"(inv));
-            ROW_SCALE(r, kj);
+            ROW_SCALE(&D_01B015C0[4], inv, ki);
             D_01B015C0[13] = -D_01B01440.pose.position.y * inv;
-            r = &D_01B015C0[8];
             inv = 1.0f / D_01B01440.pose.scale[2];
-            __asm__ volatile("mfc1 %0, %1" : "=r"(kj) : "f"(inv));
-            ROW_SCALE(r, kj);
+            ROW_SCALE(&D_01B015C0[8], inv, ki);
             D_01B015C0[14] = -D_01B01440.pose.position.z * inv;
         }
         func_00268610(&D_01B01440, D_01B00630, 0);

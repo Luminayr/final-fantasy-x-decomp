@@ -10,8 +10,8 @@ s32 ovl_09222_01b01db8(float c, float a, float b, s32 pickMax, float *out)
     float disc = b * b - (halfA * f40) * (-c);
     float sd;
     float inv2a;
-    register float t1 __asm__("$f4");
-    register float t2 __asm__("$f1");
+    float t1;
+    float t2;
 
     if (disc < 0.0f) {
         return 0;
@@ -30,9 +30,11 @@ s32 ovl_09222_01b01db8(float c, float a, float b, s32 pickMax, float *out)
         __asm__ volatile("mtc1 %1, %0" : "=f"(sd) : "r"(q));
     }
 
+    t2 = -b + sd;
+    t1 = -b - sd;
     inv2a = 1.0f / (halfA + halfA);
-    t2 = (-b + sd) * inv2a;
-    t1 = (-b - sd) * inv2a;
+    t1 *= inv2a;
+    t2 *= inv2a;
 
     if (pickMax != 0) {
         if (t1 < t2) {

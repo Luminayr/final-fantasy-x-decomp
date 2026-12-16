@@ -396,9 +396,7 @@ int func_01B01198(void)
     P49Ent *e;
     float v[4];
     float ry;
-    register float sz __asm__("$f2"); /* DEBT(REG): reuse f2 for the uniform scale passed three times */
-    register float tt __asm__("$f2"); /* DEBT(REG): subtract the unit offset in f2 before scaling */
-    register float mm __asm__("$f0"); /* DEBT(REG): multiply in f0 before adding the scale bias in f2 */
+    float sz;
     P49Ent *e2;
     static void *keep[5] = { &&L_c0, &&L_c1, &&L_c2, &&L_c3, &&L_c4 };
 
@@ -499,9 +497,8 @@ int func_01B01198(void)
             func_01B00680(v, D_01D02B30.a14, v);
             func_002DD020(v, v, D_01D02B20);
             ry = (func_001ACED8() - 1.0f) * 65536.0f;
-            tt = func_001ACED8() - 1.0f;
-            mm = tt * 0.1f;
-            sz = mm + 0.25f;
+            sz = func_001ACED8() - 1.0f;
+            sz = sz * 0.1f + 0.25f;
             func_01B00CC8(&D_01B01CD0[D_01B01BC0], 0, v[0], v[1] - 1.0f, v[2], 0.0f,
                 ry, 0.0f, sz, sz, sz);
             D_01B01BC0++;
@@ -573,9 +570,8 @@ int func_01B01770(void)
     }
     func_01B00AB8(D_01B01BC4, 0, 1, 100, 20, 96);
     if (D_006A3BC4 == 0) {
-        register int c __asm__("$3"); /* DEBT(REG): increment the frame counter in v1 */
-        c = D_01D02B00;
-        D_01D02B00 = c + 1;
+        D_01D02B00++;
+        return 0;
     }
     return 0;
 }

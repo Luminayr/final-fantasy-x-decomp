@@ -19,13 +19,13 @@ extern void func_01B0C4E0(ColorTrack *, s32);
 extern void func_01B0C650(BlurTrack *, s32);
 extern void func_01B0C758(ParticleShake *, s32);
 extern void func_01B08F88(void *, void *);
-extern void func_01B08B18(void *, void *, s32, s32, s32, s32, float);
+extern int func_01B08B18(void *, void *, s32, s32, s32, s32, float);
 
 void func_01B03EA8(ParticleImpactModel *a0)
 {
     ParticleScene9351 *s3 = D_01B0E828;
     ColorTrack *v0 = &s3->colors[1];
-    ParticleShake *s0 = &s3->shakes[1];
+    ParticleShake *s0;
     BlurTrack *blur;
     ParticleModel *s5;
     s32 i;
@@ -51,6 +51,7 @@ void func_01B03EA8(ParticleImpactModel *a0)
     blur->end = 0;
     func_01B0C650(blur, 100);
 
+    s0 = &s3->shakes[1];
     func_01B0C758(s0, 0x30);
     s0->curve[0][0] = 4.0f;
     s0->curve[0][1] = 2.0f;
@@ -68,11 +69,7 @@ void func_01B03EA8(ParticleImpactModel *a0)
 
         s5 = s1 - 7;
         func_01B08B18(s2, s5, 5, 0, 0, 0, 0.120000005f);
-        {
-            /* DEBT(REG): Keep the destination in v1 for the quadword store. */
-            register float *v1 __asm__("$3") = s5->position;
-            COPY_VEC(v1, a0->target);
-        }
+        COPY_VEC(s5->position, a0->target);
         s5->heading = s3->heading;
         s5->update = D_01B03A78;
 

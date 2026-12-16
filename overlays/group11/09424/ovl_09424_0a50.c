@@ -38,7 +38,7 @@ extern BlurTrack D_01B08250;
 extern ParticleShake D_01B08270;
 
 extern void func_01B04010(void *, void *, void *, s32);
-extern void func_01B040E8(void *, void *, s32, s32, s32, void *, float);
+extern int func_01B040E8(void *, void *, s32, s32, s32, void *, float);
 extern P8Task *func_01B03D88(P8TaskFn);
 extern void func_01B03F50(P8Task *);
 extern void func_01B061D8(void *, void *, void *, s32);
@@ -71,11 +71,7 @@ s32 ovl_09424_0a50(void)
     func_01B04010(mgr, D_01B00040, D_01B08800, 0x40000);
     e = &D_01B08340;
     func_01B040E8(mgr, e, 0, 0, 0, 0, 0.05f);
-    {
-        /* DEBT(REG): Keep fn in $3 to avoid an extra move. */
-        register P8PObjFn fn __asm__("$3") = func_01B012A8;
-        e->on_tick = fn;
-    }
+    e->on_tick = func_01B012A8;
 
     e = D_01B063A0;
     p6990 = D_01B06990;

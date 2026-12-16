@@ -13,7 +13,7 @@ void func_01B05388(int a0, void *a1, void *a2);
 void func_002DD128(void *a0);
 void func_002DD318(void *a0, void *a1, float a2);
 void func_002DCE38(void *a0, void *a1, void *a2);
-void func_01B064B8(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
+int func_01B064B8(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
 void func_01B06928(void *a0, void *a1);
 void **func_01B06A48(void *a0, int a1);
 void func_01B01DC8(ModelTrail *trail, TrailRes *resource);
@@ -66,8 +66,7 @@ void func_01B02A20(void)
     func_01B064B8(D_01B0A7A0, s1, 4, 0, 0, 0, 0.8f);
     {
         u8 *dst = s0 + 0x590;
-        /* DEBT(REG): Load the source through v0 before storing the actor position. */
-        register u8 *src __asm__("$2") = s0 + 0xAC0;
+        u8 *src = s0 + 0xAC0;
         MMI_COPY_LQ_A3_V0(src, dst);
         MMI_COPY_SQ_A3_V1(dst);
     }
@@ -88,13 +87,9 @@ void func_01B02A98(void)
     func_01B06928(D_01B0A7A0, s3 + 0x5F0);
     func_01B064B8(D_01B0A7A0, s1, 3, 0, 0, 0, 0.8f);
     {
-        /* DEBT(REG): Keep the actor position in v1 across the quadword copy. */
-        register u8 *dst __asm__("$3") = s3 + 0x460;
-        __asm__ volatile("lq       $7, 0(%1)\n"
-                         "sq       $7, 0(%0)"
-                         :
-                         : "r"(dst), "r"(s2)
-                         : "$7", "memory");
+        u8 *dst = s3 + 0x460;
+        MMI_COPY_LQ_A3_V0(s2, dst);
+        MMI_COPY_SQ_A3_V1(dst);
     }
     *(float *)(s1 + 0xC4) = scene->set.yaw;
     *(float *)(s3 + 0xAA0) = 0.0f;
