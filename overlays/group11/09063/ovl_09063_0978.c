@@ -149,15 +149,11 @@ void ovl_09063_0978(P8Task *task)
         if (fs0f < coin->flight.target[1]) {
             coin->flight.target[1] = fs0f;
         }
-        {
-            /* DEBT(REG): Keep c2 in $4 to avoid an extra move. */
-            register s32 c2 __asm__("$4") = 2;
-            coin->flight.flags = c2;
-        }
         coin->flight.manager = D_01B06420;
+        coin->flight.delay = -1;
         coin->flight.onMove = func_01B00E90;
         coin->flight.onHit = func_01B00FE8;
-        coin->flight.delay = -1;
+        coin->flight.flags = 2;
         coin->flight.index = s3;
         if (s3 == 0) {
             func_01B039F0(D_01B063A0, D_01B0C2B0, D_01B00388);

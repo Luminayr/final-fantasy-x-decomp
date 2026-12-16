@@ -83,7 +83,7 @@ void func_01B07DF8(void *);
 void func_01B0AD18(void *);
 void func_01B0B250(void *);
 void func_01B0B330(void *);
-void func_01B0B790(void *);
+int func_01B0B790(void *);
 void func_01B0BAD8(void *);
 void func_01B0BB48(void *);
 void func_01B0F5A0(void *);
@@ -112,9 +112,7 @@ DEF_CALL6(func_01B12760)
 static __inline__ void call_func_01B12760_a(void *a, void *b, void *c, void *d, void *e, void *f, float *pf)
 {
     void *m[6];
-    /* DEBT(REG): keep the first message word in v1 while filling the other slots */
-    register void *r_a __asm__("$3") = a;
-    m[0] = r_a;
+    m[0] = a;
     *pf = 1.0f;
     m[1] = b;
     m[2] = c;

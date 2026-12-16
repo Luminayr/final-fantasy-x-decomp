@@ -70,12 +70,11 @@ void ovl_09194_01b06db8(Obj6DB8 *s0) {
     fn_01b08738(&msg);
 
     {
-        u8 one_b = 1;
         float fm3 = -3.0f;
         s32 cm2000;
         u8 *p12e0;
         void *arg680;
-        s0->f71 = one_b;
+        s0->f71 = 1;
         s0->f610 = 0;
         cm2000 = -0x2000;
         arg680 = g_sym_0680;
@@ -87,10 +86,9 @@ void ovl_09194_01b06db8(Obj6DB8 *s0) {
         s0->f58 = cm2000;
 
         if (func_001CE940(arg680) == 0xFF) {
-            register s32 one __asm__("$3") = 1;
             msg.c.f00 = p12e0;
             msg.c.f04 = g_sym_0a78;
-            msg.c.f08 = one;
+            msg.c.f08 = 1;
             msg.c.f0C = 0;
             fn_01b0c8f0(&msg);
         } else {

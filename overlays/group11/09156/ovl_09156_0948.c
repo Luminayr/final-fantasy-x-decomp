@@ -32,28 +32,31 @@ int ovl_09156_0948(void)
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr = &g_ovl_mgr;
     int i;
-    int delay = 0;
+    int delay;
 
     g_ovl_ptr_4ff4 = p + 0x40000;
     g_ovl_ptr_4ff0 = p;
     mgr->cfg = P8ParticleConfig(g_ovl_res, 0);
     fn_ovl_3758(mgr, g_ovl_dat_0040, g_ovl_ptr_4ff0, 0x40000);
-    for (i = 0; i < g_ovl_dat_04f0.count; i++) {
-        P8PObj *ctx = &g_ovl_ctx[i];
-        u8 *q;
-        fn_ovl_3830(mgr, ctx, 0, delay, 0.25f, 18, g_ovl_dat_3df0);
-        delay += 15;
-        fn_ovl_0f10(i, &ctx->trans.v.x, 5);
-        ctx->param.chr = fn_ovl_0cc0(i);
-        q = p + ((i << 6) + 0x140000);
-        fn_ovl_2fb8(q, g_ovl_res, g_ovl_dat_04a0);
-        ctx->attachment = q;
+    i = 0;
+    delay = 0;
+    if (g_ovl_dat_04f0.count > 0) {
+        do {
+            P8PObj *ctx = &g_ovl_ctx[i];
+            u8 *q;
+            fn_ovl_3830(mgr, ctx, 0, delay, 0.25f, 18, g_ovl_dat_3df0);
+            delay += 15;
+            fn_ovl_0f10(i, &ctx->trans.v.x, 5);
+            ctx->param.chr = fn_ovl_0cc0(i);
+            q = p + ((i << 6) + 0x140000);
+            fn_ovl_2fb8(q, g_ovl_res, g_ovl_dat_04a0);
+            ctx->attachment = q;
+            i++;
+        } while (i < g_ovl_dat_04f0.count);
     }
     fn_ovl_4360(&g_ovl_fade[0], 8, 0, 1.0f, 0.33f);
     fn_ovl_4360(&g_ovl_fade[1], 16, (g_ovl_dat_04f0.count - 1) * 15 + 32, 0.33f, 1.0f);
     fn_ovl_2d40(1);
     fn_ovl_3698(fn_ovl_34d0(fn_ovl_08f0));
-    /* DEBT(ORDER): keep delay live past loop to match s2/s3 prologue zero-init order. */
-    __asm__("" : : "r"(delay));
     return 0;
 }
