@@ -926,6 +926,25 @@ TkSpr *func_00247F48(u32 i, TkSpriteTable *tbl)
     return (TkSpr *)((u8 *)tbl + tbl->offsets[i]);
 }
 
+static __inline__ void spriteTexture(GsAdPacket *q, u64 tex, u32 alpha)
+{
+    GsAdPacket *p2;
+
+    q[0].data = 0x1000000000000001UL;
+    {
+        register u64 r14 asm("$3") = 0xE; /* DEBT(REG): keep the GIF register selector in v1 during tag stores. */
+        q[0].reg = r14;
+    }
+    q[1].data = 1;
+    q[1].reg = 0x14;
+    q[2].data = 0x2400000000008001UL;
+    p2 = q + 2;
+    p2[0].reg = 0x16;
+    p2[1].data = tex;
+    /* DEBT(FAKE): A second use of tex keeps the result live until GCC folds the shifted term to zero. */
+    p2[1].reg = (u32)((alpha << 24) | 0x808080) | ((tex >> 32) >> 32);
+}
+
 GsAdPacket *func_00247F70(GsAdPacket *q, int unused, int x, int y, int id, int offx, int offy, int alpha)
 {
     TkSpr *spr;
@@ -941,7 +960,6 @@ GsAdPacket *func_00247F70(GsAdPacket *q, int unused, int x, int y, int id, int o
     int x1;
     int y1;
     int d;
-    GsAdPacket *p2;
 
     x <<= 4;
     y <<= 4;
@@ -949,21 +967,8 @@ GsAdPacket *func_00247F70(GsAdPacket *q, int unused, int x, int y, int id, int o
     x += 0x7000;
     y += 0x7300;
     tex = func_001F6EA0();
-    q[0].data = 0x1000000000000001UL;
-    {
-        register u64 r14 asm("$3") = 0xE; /* DEBT(REG): keep the GIF register selector in v1 during tag stores. */
-        q[0].reg = r14;
-    }
-    q[1].data = 1;
-    q[1].reg = 0x14;
-    q[2].data = 0x2400000000008001UL;
-    p2 = q + 2;
+    spriteTexture(q, tex, alpha);
     q += 4;
-    p2[0].reg = 0x16;
-    p2[1].data = tex;
-    /* DEBT(FAKE): the always-zero (tex >> 32) >> 32 term is a second use of tex that keeps the call-result
-       copy alive through combine (folded to 0 afterwards); it only changes the store schedule. */
-    p2[1].reg = (u32)((alpha << 24) | 0x808080) | ((tex >> 32) >> 32);
     if (spr != 0) {
         e = spr->parts;
         for (i = 0; i < spr->count; i++) {
@@ -1012,7 +1017,6 @@ GsAdPacket *func_00248168(GsAdPacket *q, int unused, int x, int y, int id, int o
     int x0;
     int y0;
     int vb;
-    GsAdPacket *p2;
 
     x <<= 4;
     y <<= 4;
@@ -1020,21 +1024,8 @@ GsAdPacket *func_00248168(GsAdPacket *q, int unused, int x, int y, int id, int o
     x += 0x7000;
     y += 0x7300;
     tex = func_001F6EA0();
-    q[0].data = 0x1000000000000001UL;
-    {
-        register u64 r14 asm("$3") = 0xE; /* DEBT(REG): keep the GIF register selector in v1 during tag stores. */
-        q[0].reg = r14;
-    }
-    q[1].data = 1;
-    q[1].reg = 0x14;
-    q[2].data = 0x2400000000008001UL;
-    p2 = q + 2;
+    spriteTexture(q, tex, alpha);
     q += 4;
-    p2[0].reg = 0x16;
-    p2[1].data = tex;
-    /* DEBT(FAKE): the always-zero (tex >> 32) >> 32 term is a second use of tex that keeps the call-result
-       copy alive through combine (folded to 0 afterwards); it only changes the store schedule. */
-    p2[1].reg = (u32)((alpha << 24) | 0x808080) | ((tex >> 32) >> 32);
     if (spr != 0) {
         e = spr->parts;
         for (i = 0; i < spr->count; i++) {
@@ -1076,7 +1067,6 @@ GsAdPacket *func_00248350(GsAdPacket *q, int unused, int x, int y, int id, int o
     int x1;
     int y1;
     int d;
-    GsAdPacket *p2;
 
     x <<= 4;
     y <<= 4;
@@ -1084,21 +1074,8 @@ GsAdPacket *func_00248350(GsAdPacket *q, int unused, int x, int y, int id, int o
     x += 0x7000;
     y += 0x7300;
     tex = func_001F6EA0();
-    q[0].data = 0x1000000000000001UL;
-    {
-        register u64 r14 asm("$3") = 0xE; /* DEBT(REG): keep the GIF register selector in v1 during tag stores. */
-        q[0].reg = r14;
-    }
-    q[1].data = 1;
-    q[1].reg = 0x14;
-    q[2].data = 0x2400000000008001UL;
-    p2 = q + 2;
+    spriteTexture(q, tex, alpha);
     q += 4;
-    p2[0].reg = 0x16;
-    p2[1].data = tex;
-    /* DEBT(FAKE): the always-zero (tex >> 32) >> 32 term is a second use of tex that keeps the call-result
-       copy alive through combine (folded to 0 afterwards); it only changes the store schedule. */
-    p2[1].reg = (u32)((alpha << 24) | 0x808080) | ((tex >> 32) >> 32);
     if (spr != 0) {
         e = spr->parts;
         for (i = 0; i < spr->count; i++) {
