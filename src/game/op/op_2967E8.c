@@ -1,6 +1,9 @@
 /* tu_316 0x2967e8-0x29a8a8: medium; ~op (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
+#define func_00295C50 _hdr_func_00295C50
 #define func_002967E8 _hdr_func_002967E8
+#define opus_clip_off_all_in_battle _hdr_opus_clip_off_all_in_battle
+#define func_00299AD8 _hdr_func_00299AD8
 #include "common.h"
 #include "ffx/mdc_model.h"
 #include "ffx/w9.h"
@@ -11,7 +14,10 @@
 #include "ffx/g4.h"
 #include "ffx/v6.h"
 #include "ffx/u5.h"
+#undef func_00295C50
 #undef func_002967E8
+#undef opus_clip_off_all_in_battle
+#undef func_00299AD8
 
 u8 *MsGetTargetRandomList(int id, int *cnt, int mode);
 u8 *MsGetTargetList(int id, int *cnt);
@@ -207,6 +213,7 @@ extern int D_007649C4;
 extern int D_00704014;
 extern char D_00574A80[];
 extern ScriptSub *D_00551F00;
+s32 func_00295C50(ScriptSub *sub);
 void func_00295C00(u16 a, u16 b);
 void func_00120108(char *fmt, ...);
 
@@ -217,7 +224,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     /* DEBT(FAKE): reproduce the handwritten four-list clear with explicit MMI stores, trapping increments and two nops per iteration. */
     OpusPoolHeader *header = (OpusPoolHeader *)obj;
     u_long128 *p;
-    register u8 *q0 __asm__("$11"); /* DEBT(REG): retain the first list base across the header clear. */
+    u8 *q0; /* DEBT(REG): retain the first list base across the header clear. */
     register u8 *q1 __asm__("$8"); /* DEBT(REG): advance the second list in t0. */
     register u8 *q2 __asm__("$7"); /* DEBT(REG): advance the third list in a3. */
     u8 *q3;
@@ -283,23 +290,17 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         int one = 1;
         int m = -0x8000;
         u_long128 k;
-        register OpusPool *c0 __asm__("$4"); /* DEBT(REG): prepare the pool argument before storing its kind. */
-        int c2;
         obj->slots.count = n;
         k = 0x3F8000003F8000003F8000003F800000;
         __asm__ volatile("" : "+r"(one), "+r"(m), "+r"(k)); /* DEBT(ORDER): prepare both initial counters before storing the capacity. */
+        obj->cur_used = one;
         obj->slots.owner = obj;
-        c0 = obj;
         obj->slots.kind = kind;
-        c2 = 1;
-        __asm__ volatile("" : "+r"(c0), "+r"(c2)); /* DEBT(ORDER): copy the pool argument before writing the kind. */
         obj->slots.max_used = one;
-        __asm__ volatile(""); /* DEBT(ORDER): separate the max-used and serial stores. */
         obj->slots.serial = m;
         obj->slots.entryPc = entryPc;
         header->clear[offsetof(OpusPool, initialVector) / sizeof(u_long128)] = k;
-        obj->cur_used = one;
-        idx = func_00299E68(c0, effect, c2);
+        idx = func_00299E68(obj, effect, 1);
     }
     obj->slots.lists[0][0] = 0;
     func_00295C00(kind, n);
@@ -311,24 +312,12 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         u32 ff;
         OpEffectStatus *st; /* DEBT(REG): reuse v1 for the scaled status address. */
         u32 b; /* DEBT(REG): select the target or source byte in v0. */
-        /* DEBT(FAKE): D_00551F00 = sub, with the load of obj->slots.entryPc between the two halves of the store */
-        __asm__("lui %0, %%hi(D_00551F00)" : "=r"(sh));
+        D_00551F00 = sub;
         w = obj->slots.entryPc;
-        __asm__ volatile("" : "+r"(w)); /* DEBT(ORDER): load the task between the two halves of the global store. */
-        __asm__ volatile("sw %0, %%lo(D_00551F00)(%1)" : : "r"(sub), "r"(sh) : "memory");
-        {
-            int c1;
-            int c0;
-            int c2;
-            c1 = idx & 0xFF;
-            sub->serial = 0;
-            c0 = effectKey;
-            __asm__ volatile("" : "+r"(c0)); /* DEBT(ORDER): prepare the lookup key before the resource index store. */
-            sub->resourceIndex = idx;
-            c2 = 1;
-            sub->tasks.pc[0] = w;
-            i = opus_get_eff_status_index(c0, c1, c2);
-        }
+        sub->serial = 0;
+        sub->resourceIndex = idx;
+        sub->tasks.pc[0] = w;
+        i = opus_get_eff_status_index(effectKey, idx & 0xFF, 1);
         sub->effectIndex = i;
         base = (u8 *)owu_eff_status;
         st = (OpEffectStatus *)(i * sizeof(*st));
@@ -816,8 +805,8 @@ void op_et_battle_effect_free(void)
 void func_00297DA8(void) {
 }
 
-extern void opus_clip_off_all_in_battle(void);
-extern void func_00299AD8(void);
+extern s32 opus_clip_off_all_in_battle(void);
+extern s32 func_00299AD8(void);
 
 void op_ovl_effect_init(void)
 {
@@ -826,7 +815,6 @@ void op_ovl_effect_init(void)
     op_oef2_sep_free_all(0xFFFF);
     op_mdc_mem_transfer_cue_free_all();
     opus_clip_off_all_in_battle();
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after opus_clip_off_all_in_battle. */
     D_00703FF0.bA = 1;
     D_00703FF0.hC = 0;
     D_00703FF0.b23 = 0;
@@ -876,7 +864,6 @@ void op_event_effect_free(void)
 {
     func_00120108((char *)D_00574DA8);
     func_00299AD8();
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_00299AD8. */
     D_00703FFB = 0;
 }
 
@@ -1842,7 +1829,7 @@ void func_00299A90(Chr *key) {
     }
 }
 
-void func_00299AD8(void) {
+s32 func_00299AD8(void) {
     D_00703FF0.h20 = (D_00703FF0.h20 & 0xC3FF) | 0x800;
 }
 

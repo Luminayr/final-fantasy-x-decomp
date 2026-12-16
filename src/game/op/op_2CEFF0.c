@@ -469,7 +469,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     y = env->xyoffset.words[1];
     r = func_002CF8F8(*(u64 *)tex, a5, a6);
     {
-        register u64 r20 __asm__("$5") = (u64)(v / 32) | ((u64)(w / 64) << 16);
+        u64 r20 = (u64)(v / 32) | ((u64)(w / 64) << 16);
         u64 r30 = ((u64)(w - 1) << 16) | ((u64)(h - 1) << 48);
         u64 k10;
         register u64 k18 __asm__("$6");
@@ -497,7 +497,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         *(u64 *)(pkt + 0x18) = k18;
         __asm__ volatile("por %0, $0, %1" : "=r"(q) : "r"(r));
         *(u64 *)(pkt + 0x20) = r20;
-        k88 = 6; OPQ(k88);
+        k88 = 6;
         *(u64 *)(pkt + 0x28) = k28;
         *(u64 *)(pkt + 0x30) = r30;
         *(u64 *)(pkt + 0x38) = k38;
@@ -554,33 +554,33 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         y += bh;
     }
     {
-        u64 ke0;
-        u64 ke8;
-        /* DEBT(REG): Keep the packet quadword in v0 while preparing the call. */
-        register u_long128 c __asm__("$2");
+        u64 ke0 = 0x4000000000008001;
+        u64 ke8 = 0xEEEE;
         u8 *a0;
         int a1;
-        /* DEBT(REG): Build the third argument directly in a2. */
         register int a2 __asm__("$6");
         int a3;
-        ke0 = 0x4000000000008001; OPQ(ke0);
-        ke8 = 0xEEEE;
-        c = env->scissor.quad;
-        a0 = pkt; OPQ(a0);
-        a2 = prio;
-        a1 = 0x13; OPQ(a1);
-        *(u_long128 *)(pkt + 0x100) = c;
-        a3 = 0; OPQ(a3);
+        {
+            u_long128 c = env->scissor.quad;
+            a0 = pkt; OPQ(a0);
+            a2 = prio;
+            a1 = 0x13; OPQ(a1);
+            *(u_long128 *)(pkt + 0x100) = c;
+        }
+        a3 = 0;
         *(int *)(pkt + 0xD0) = x;
-        c = env->test.quad;
-        *(int *)(pkt + 0xD4) = y;
-        *(u_long128 *)(pkt + 0x110) = c;
-        __asm__ volatile("");
+        {
+            u_long128 c = env->test.quad;
+            *(int *)(pkt + 0xD4) = y;
+            *(u_long128 *)(pkt + 0x110) = c;
+        }
         *(u64 *)(pkt + 0xD8) = km;
-        c = env->tex1.quad; OPQ(c);
-        *(u64 *)(pkt + 0xE0) = ke0;
-        *(u64 *)(pkt + 0xE8) = ke8;
-        *(u_long128 *)(pkt + 0x120) = c;
+        {
+            u_long128 c = env->tex1.quad;
+            *(u64 *)(pkt + 0xE0) = ke0;
+            *(u64 *)(pkt + 0xE8) = ke8;
+            *(u_long128 *)(pkt + 0x120) = c;
+        }
         func_002B2A28((OpChain10 *)a0, a1, a2, a3);
     }
     return pkt + 0x130;
@@ -667,26 +667,13 @@ int func_002CFE38(void *arg0, int mask, int kind)
 
     if (kind == OEF2_TEXTURE) {
         Oef2Texture *p = arg0;
-        int v0_tmp;
-        /* DEBT(REG): Reuse v1 for the vertical offset and the packed word. */
-        register int v1_tmp __asm__("$3");
-        /* DEBT(REG): Retain the width in a1 while loading the texture dimensions. */
-        register int a1_tmp __asm__("$5");
-        /* DEBT(REG): Keep the buffer width in a0 for the shift. */
-        register int a0_tmp __asm__("$4");
-        v0_tmp = p->x;
-        v1_tmp = p->y;
-        a1_tmp = p->width;
-        x0 = v0_tmp << 4;
-        y0 = v1_tmp << 4;
-        a0_tmp = p->bufferWidth;
-        v0_tmp = p->height;
-        w0 = a1_tmp - 1;
-        v1_tmp = p->header.word;
-        bw0 = a0_tmp << 4;
-        h0 = v0_tmp - 1;
+        x0 = p->x << 4;
+        y0 = p->y << 4;
+        bw0 = p->bufferWidth << 4;
+        w0 = p->width - 1;
+        h0 = p->height - 1;
         psm0 = p->format;
-        tbp0 = v1_tmp & 0x3FFF;
+        tbp0 = p->header.word & 0x3FFF;
     } else {
         Oef2Clut *p = arg0;
         psm0 = p->format;

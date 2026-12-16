@@ -88,6 +88,7 @@ void func_0011BB08(void *p, u8 *name, s32 line)
         if (line >= 1) {
             sep = col;
         }
+
         if (line > 0) {
             func_002F0008(linebuf, D_00569B60, line);
         } else {
@@ -410,7 +411,7 @@ retry:
                 }
             }
             {
-                register s32 diff __asm__("$2") = (u8 *)blk->end - (u8 *)blk; /* DEBT(REG): Compute the block span in v0 before subtracting the header. */
+                s32 diff = (u8 *)blk->end - (u8 *)blk; /* DEBT(REG): Compute the block span in v0 before subtracting the header. */
                 r_3_1 = diff - 0x10; /* DEBT(REG): Compare available payload bytes in v1. */
                 rem = r_3_1 - aligned_sz;
             }
