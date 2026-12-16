@@ -1,13 +1,8 @@
 #include "common.h"
 #include "ffx/dma_channel.h"
 
+#include "ovl_qword.h"
 typedef unsigned long u64;
-
-typedef union {
-    u_long128 q;
-    u64 d[2];
-    u32 w[4];
-} Qword;
 
 extern s32 D_01B0E19C;
 extern s32 D_01B0E1A4;
@@ -88,7 +83,7 @@ void func_01B01A40(void *arg0, void *arg1) {
     p++;
 
     {
-        register s32 y2 __asm__("$8") = 0x8CF8;
+        register s32 y2 __asm__("$8") = 0x8CF8; /* DEBT(REG): pin to match ee-gcc register allocation */
         p->w[0] = x1;
         p->w[1] = y2;
         p->w[2] = 0;
@@ -144,7 +139,7 @@ void func_01B01A40(void *arg0, void *arg1) {
     p++;
 
     {
-        register s32 yt __asm__("$8") = 0x77F8;
+        register s32 yt __asm__("$8") = 0x77F8; /* DEBT(REG): pin to match ee-gcc register allocation */
         p->w[0] = x0;
         p->w[1] = yt;
         p->w[2] = 0;

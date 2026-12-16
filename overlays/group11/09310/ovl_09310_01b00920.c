@@ -1,14 +1,9 @@
 #include "common.h"
 #include "ffx/dma_channel.h"
 
+#include "ovl_qword.h"
 typedef unsigned long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
-
-typedef union {
-    u128 q;
-    u64 d[2];
-    u32 w[4];
-} Qword;
 
 extern int func_002DA610(s32 a0, s32 a1);
 

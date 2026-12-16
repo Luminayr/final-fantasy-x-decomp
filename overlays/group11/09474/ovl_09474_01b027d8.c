@@ -1,11 +1,7 @@
 #include "common.h"
 #include "ffx/op_timed.h"
 
-static inline void copy_vec(void *dst, void *src) {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
-
+#include "vector_ops.h"
 typedef struct {
     u8 pad0[0x60];
     float f60;

@@ -1,12 +1,7 @@
 #include "p9_camera.h"
 #include "scene.h"
 
-static __inline__ void copy_vec4_a3(void *dst, void *src)
-{
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
-
+#include "vector_ops.h"
 extern Scene9642 *D_01B09148;
 
 extern void func_002DD128(void *);

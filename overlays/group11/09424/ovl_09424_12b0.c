@@ -1,9 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    float x, y, z, w;
-} Vec4;
-
+#include "ovl_vec.h"
 typedef struct {
     u8 pad00[0x4];
     s32 w04;
@@ -46,19 +43,19 @@ void ovl_09424_12e8(void)
     Obj8250 *o1 = &D_01B08250;
     s32 c16 = 16;
     Obj8270 *o2;
-    register s32 c10 __asm__("$3");
-    register s32 c80 __asm__("$5");
+    register s32 c10 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register s32 c80 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
     float f0;
 
-    __asm__ volatile("" : "+r"(o1), "+r"(c16));
+    __asm__ volatile("" : "+r"(o1), "+r"(c16)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     o2 = &D_01B08270;
-    __asm__ volatile("" : "+r"(o2));
+    __asm__ volatile("" : "+r"(o2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     f0 = 0.1f;
     c10 = 10;
-    __asm__ volatile("" : "+r"(c10));
+    __asm__ volatile("" : "+r"(c10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     o1->w10 = c16;
     o2->w28 = c10;
-    __asm__ volatile("" : : "r"(c10));
+    __asm__ volatile("" : : "r"(c10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     c80 = 80;
     *(volatile s32 *)&o1->w04 = c80;
     *(volatile float *)&o2->f20 = f0;

@@ -3,13 +3,7 @@
  */
 #include "p6_character_group.h"
 
-typedef struct {
-    void *w00;
-    void *w04;
-    float f08;
-    float f0C;
-} ArgRotF;
-
+#include "ovl_msg_types.h"
 extern void *D_01B004D8;
 extern int D_01B004DC;
 extern u8 D_01B00600[];

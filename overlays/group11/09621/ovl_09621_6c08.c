@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_msg_types.h"
 extern void func_01B069D8(void *);
 extern void func_01B16A98(void *);
 extern void func_01B16EA0(void *);
@@ -16,15 +17,6 @@ extern u8 D_01B00C60[];
 extern u8 D_01B008E0[];
 extern void *D_01B17EB4;
 extern u8 D_01B17E88[];
-
-typedef struct {
-    void *a;
-    void *b;
-    void *c;
-    void *d;
-    void *e;
-    void *f;
-} Args6;
 
 typedef struct {
     void *a;
@@ -65,18 +57,18 @@ void func_01B06C08(u8 *a0, void *a1, void *a2) {
         {
             float f0 = 10.5f;
             Args6 *q = &arg.u.q;
-            __asm__("" : "+r"(q), "+f"(f20) : "f"(f0), "m"(*(float *)(a0 + 0x40)) : "$3");
+            __asm__("" : "+r"(q), "+f"(f20) : "f"(f0), "m"(*(float *)(a0 + 0x40)) : "$3"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(volatile float *)(a0 + 0x40) = f20;
             {
-                register u8 *e __asm__("$3") = (u8 *)0x01B00000;
-                __asm__("" : "+r"(e), "+f"(f20));
+                register u8 *e __asm__("$3") = (u8 *)0x01B00000; /* DEBT(REG): pin to match ee-gcc register allocation */
+                __asm__("" : "+r"(e), "+f"(f20)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 *(volatile float *)(a0 + 0x44) = f20;
                 e += 0x940;
                 *(volatile float *)(a0 + 0x48) = f20;
-                __asm__("" : "+r"(q) : "m"(*(float *)(a0 + 0x48)));
+                __asm__("" : "+r"(q) : "m"(*(float *)(a0 + 0x48))); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 {
                     Args6 *a0q = q;
-                    __asm__("" : "+f"(f0), "+r"(q) : "r"(a0q));
+                    __asm__("" : "+f"(f0), "+r"(q) : "r"(a0q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     *(volatile float *)(a0 + 0x4C) = f0;
                     q->b = bb0;
                     arg.u.q.c = a1;
@@ -103,19 +95,19 @@ void func_01B06C08(u8 *a0, void *a1, void *a2) {
         u8 *v0 = (u8 *)0x01B00000;
         float f0 = 40.0f;
         u8 *v1 = (u8 *)0x01B00000;
-        register float f1 __asm__("$f1") = 1.0f / 30.0f;
-        __asm__("" : "+r"(v0) : "f"(f2));
-        __asm__("" : "+f"(f0) : "r"(v0));
+        register float f1 __asm__("$f1") = 1.0f / 30.0f; /* DEBT(REG): pin to match ee-gcc register allocation */
+        __asm__("" : "+r"(v0) : "f"(f2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : "+f"(f0) : "r"(v0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         v0 += 0xC60;
-        __asm__("" : "+r"(v0) : "r"(v1));
-        __asm__("" : "+r"(v1) : "f"(f1));
+        __asm__("" : "+r"(v0) : "r"(v1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : "+r"(v1) : "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         v1 += 0x8E0;
-        __asm__("" : "+r"(v0), "+f"(f0), "+f"(f2) : "r"(v1), "m"(*(void **)(v0 + 0x74)), "m"(*(float *)(v0 + 0x3C)) : "$4");
+        __asm__("" : "+r"(v0), "+f"(f0), "+f"(f2) : "r"(v1), "m"(*(void **)(v0 + 0x74)), "m"(*(float *)(v0 + 0x3C)) : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         *(void * volatile *)(v0 + 0x74) = s2;
         *(volatile float *)(v0 + 0x3C) = f0;
         {
             void *a0p = &arg.pf;
-            __asm__("" : "+f"(f2) : "r"(a0p));
+            __asm__("" : "+f"(f2) : "r"(a0p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(volatile float *)(v0 + 0x64) = f2;
             *(void * volatile *)(v0 + 0x70) = v1;
             *(volatile float *)&arg.pf.d = f20;

@@ -1,9 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    float x, y, z, w;
-} Vec4;
-
+#include "ovl_vec.h"
 typedef struct {
     u8 pad00[0x30];
     float f30;
@@ -122,7 +119,7 @@ void ovl_09126_1c38(Work9126 *w)
         {
             float one = 1.0f;
             void *c690 = D_01B00690;
-            register void *c940 __asm__("$5") = D_01B00940;
+            register void *c940 __asm__("$5") = D_01B00940; /* DEBT(REG): pin to match ee-gcc register allocation */
             *(void * volatile *)&a.m0[4] = w->sub2E0;
             {
                 void **v0 = a.m0 + 4;

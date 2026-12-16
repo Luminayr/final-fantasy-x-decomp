@@ -1,9 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    void *p00;
-} Arg4;
-
+#include "ovl_msg_types.h"
 extern u8 D_01B00CA0[];
 extern u8 D_01B00D40[];
 

@@ -1,16 +1,11 @@
 #include "p8_motion.h"
 #include "common.h"
 
+#include "vector_ops.h"
 #define COPY_VEC4(dst, src) do { \
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory"); \
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory"); \
 } while (0)
-
-static __inline__ void copy_vec4_a3(void *dst, void *src)
-{
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
 
 typedef struct {
     u8 pad00[0x730];

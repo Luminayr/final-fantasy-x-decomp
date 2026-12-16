@@ -1,9 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    float x, y, z, w;
-} Vec4;
-
+#include "ovl_vec.h"
 typedef struct {
     s32 w00;
     s32 w04;

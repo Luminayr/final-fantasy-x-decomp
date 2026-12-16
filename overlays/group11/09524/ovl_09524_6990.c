@@ -3,6 +3,7 @@
 
 #include "vu0.h"
 
+#include "vector_ops.h"
 typedef struct {
     float v00[4];
     float v10[4];
@@ -27,12 +28,6 @@ extern void ovl_46c0(float *, float *, float *);
 extern P8Task *ovl_3630(P8TaskFn);
 extern void ovl_37f8(P8Task *);
 extern void ovl_6c30(P8Task *);
-
-static __inline__ void copy_vec4_a3(void *dst, void *src)
-{
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
 
 void ovl_09524_6990(LightMgr *m)
 {

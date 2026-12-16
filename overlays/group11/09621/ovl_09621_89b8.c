@@ -1,5 +1,5 @@
 /*
- * DEBT(ovl_09621_89b8): Uses register-pinned locals, empty __asm__ barriers,
+ * DEBT(REG): Uses register-pinned locals, empty __asm__ barriers,
  * stores, strict-aliasing casts, and symbol aliases to match ee-gcc
  * 2.9 register allocation and scheduling for func_01B089B8 (4264 B).
  */
@@ -163,7 +163,7 @@ extern int D_01B007C0;
 extern u32 D_01B00D38;
 extern Vec D_01B00900, D_01B00D10;
 
-extern void func_001B5810(int, int);
+extern int func_001B5810(int, int);
 extern void func_001B72F0(int, void *);
 extern int func_001CE920(int);
 extern void func_00293F10(int);

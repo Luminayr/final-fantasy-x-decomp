@@ -1,9 +1,6 @@
 #include "effect_character.h"
+#include "ovl_vec.h"
 /* 09662 sub-effect update (708 B, shared with 9455, 9662, 9718). */
-
-typedef struct {
-    float x, y, z, w;
-} Vec4;
 
 typedef struct {
     u8 pad00[0x108];

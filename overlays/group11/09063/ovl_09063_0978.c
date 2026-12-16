@@ -1,18 +1,12 @@
 #include "particle_projectile.h"
 #include "vu0.h"
 
+#include "ovl_vec.h"
 static inline void copy_vec(void *dst, void *src)
 {
     MMI_COPY_LQ_A3(dst, src);
     MMI_COPY_SQ_A3(dst);
 }
-
-typedef struct {
-    float x;
-    float y;
-    float z;
-    float w;
-} Vec4;
 
 extern s32 D_01B00368[];
 extern s32 D_01B00308[];

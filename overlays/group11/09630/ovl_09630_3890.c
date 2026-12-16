@@ -1,11 +1,7 @@
 #include "p9_camera.h"
 #include "three_pass_mesh_state.h"
 
-static inline void copy_vec(void *dst, void *src) {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
-
+#include "vector_ops.h"
 typedef struct {
     u8 pad00[0x04];
     int w04;

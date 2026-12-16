@@ -2,6 +2,7 @@
 #include "p9_vm.h"
 #include "three_pass_mesh_state.h"
 
+#include "vector_ops.h"
 extern u8 *D_01B00F94;
 extern P9Vm D_01B0C748;
 extern P9Vm D_01B0C7A8;
@@ -17,11 +18,6 @@ extern void func_01B07BA0(P8Task *);
 extern void func_01B09208(void);
 extern void func_01B09A30(void);
 extern s32 func_01B0B430(P9Vm *);
-
-static inline void copy_vec(void *dst, void *src) {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
 
 void func_01B036F0(P8Task *a0)
 {

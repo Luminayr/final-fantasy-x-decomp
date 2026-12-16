@@ -9,11 +9,6 @@
 typedef unsigned long u64;
 typedef float Vec[4];
 typedef Vec Matrix[4];
-typedef union {
-    u_long128 q;
-    u64 d[2];
-    u32 w[4];
-} Qword;
 
 #include "../../textured_mesh_geometry.h"
 
@@ -24,6 +19,7 @@ extern void func_01B00CF0(Vec *, Vec *, int);
 
 #include "../../textured_mesh_matrix.h"
 
+#include "ovl_qword.h"
 /* Tier 1.5: matrix rows into vf5..vf8 or vf9..vf12. */
 #define LOAD_ROWS(a, b, c, d, m)                                                                   \
     __asm__ volatile("lqc2 $vf" #a ", 0(%0)\n\tlqc2 $vf" #b ", 16(%0)\n\tlqc2 $vf" #c ", 32(%0)\n\t"  \

@@ -1,8 +1,8 @@
 #include "p8_motion.h"
 #include "p8_particle_setup.h"
+#include "ovl_msg_types.h"
 /* 09221 effect initializer (652 B). */
 
-typedef struct { int w0; int count; } OvlHdr;
 typedef struct {
     u8 pad00[0xC4];
     float fC4;

@@ -1,8 +1,7 @@
 #include "p8_motion.h"
 #include "p8_types.h"
+#include "ovl_msg_types.h"
 /* 09289 task update & completion check (284 B). */
-
-typedef struct { int w0; int count; } OvlHdr;
 
 extern OvlHdr g_ovl_hdr;
 extern P8Motion g_ovl_dat_4dc8;

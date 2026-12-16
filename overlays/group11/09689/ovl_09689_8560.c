@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_msg_types.h"
 extern void func_01B08488(void *);
 extern void func_01B11900(void *);
 extern void func_01B11D08(void *);
@@ -15,15 +16,6 @@ extern u8 D_01B007A0[];
 extern u8 D_01B00A18[];
 extern u8 D_01B12CF8[];
 extern void *D_01B12D24;
-
-typedef struct {
-    void *a;
-    void *b;
-    void *c;
-    void *d;
-    void *e;
-    void *f;
-} Args6;
 
 void func_01B08560(u8 *a0, void *a1) {
     union {
@@ -64,22 +56,22 @@ void func_01B08560(u8 *a0, void *a1) {
         u8 *c = (u8 *)0x01B00000;
         float f0 = 0.2f;
         Args6 *q = &arg.u.q;
-        __asm__("" : "+r"(c), "+f"(f0) : "m"(*(float *)(a0 + 0x1C8)));
+        __asm__("" : "+r"(c), "+f"(f0) : "m"(*(float *)(a0 + 0x1C8))); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         arg.u.q.a = s5;
         c += 0x7D0;
         *(float *)(a0 + 0x1C0) = f20;
-        __asm__("" : "+r"(q), "+r"(c), "+f"(f20) : "f"(f0), "m"(arg.u.q.a), "m"(*(float *)(a0 + 0x1C0)) : "$5");
+        __asm__("" : "+r"(q), "+r"(c), "+f"(f20) : "f"(f0), "m"(arg.u.q.a), "m"(*(float *)(a0 + 0x1C0)) : "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
-            register u8 *e __asm__("$5") = (u8 *)0x01B00000;
-            __asm__("" : "+r"(e) : "f"(f20));
+            register u8 *e __asm__("$5") = (u8 *)0x01B00000; /* DEBT(REG): pin to match ee-gcc register allocation */
+            __asm__("" : "+r"(e) : "f"(f20)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(float *)(a0 + 0x1C4) = f20;
             e += 0x7A0;
-            __asm__("" : "+f"(f0) : "r"(e));
+            __asm__("" : "+f"(f0) : "r"(e)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(float *)(a0 + 0x1CC) = f0;
-            __asm__("" : "+r"(q) : "m"(*(float *)(a0 + 0x1CC)));
+            __asm__("" : "+r"(q) : "m"(*(float *)(a0 + 0x1CC))); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
                 Args6 *a0q = q;
-                __asm__("" : "+r"(q) : "r"(a0q));
+                __asm__("" : "+r"(q) : "r"(a0q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 q->b = D_01B009F8;
                 q->c = c;
                 arg.u.q.d = s3;

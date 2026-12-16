@@ -1,10 +1,6 @@
 #include "particle_part_scene.h"
 
-static inline void copy_vec(void *dst, void *src) {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
-
+#include "vector_ops.h"
 extern u8 D_01B0AA48;
 extern PartScene9348 *D_01B0AB88;
 

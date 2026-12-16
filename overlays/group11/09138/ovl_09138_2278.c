@@ -2,10 +2,7 @@
 
 #include "common.h"
 
-typedef struct {
-    float x, y, z, w;
-} Vec4;
-
+#include "ovl_vec.h"
 typedef struct {
     u8 pad00[0x20];
     u8 sub20[0x360];
@@ -103,22 +100,22 @@ void ovl_09138_2278(Work9138 *w)
 
     {
         void *p9e0 = D_01B009E0;
-        register void **v0 __asm__("$2");
+        register void **v0 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
         p[4] = sub440;
         v0 = &p[4];
-        __asm__("" : "+f"(f1) : "r"(v0) : "memory");
+        __asm__("" : "+f"(f1) : "r"(v0) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         w->scale3D0.x = f1;
-        __asm__("" : "+r"(p9e0));
-        __asm__("" : "+r"(p9e0));
-        __asm__("" : "+f"(f1) : "r"(p9e0) : "memory");
+        __asm__("" : "+r"(p9e0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : "+r"(p9e0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : "+f"(f1) : "r"(p9e0) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             void *pc90 = D_01B00C90;
             w->scale3D0.y = f1;
             w->scale3D0.z = f1;
-            __asm__("" : "+r"(v0) : "f"(f1) : "memory");
+            __asm__("" : "+r"(v0) : "f"(f1) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
                 void **a0_ = v0;
-                __asm__("" : "+r"(a0_) : : "memory");
+                __asm__("" : "+r"(a0_) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 v0[2] = p9e0;
                 p[7] = sub380;
                 v0[4] = pc90;

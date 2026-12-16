@@ -4,10 +4,7 @@
  */
 #include "task_transition.h"
 
-typedef struct Vec4 {
-    float x, y, z, w;
-} Vec4;
-
+#include "ovl_vec.h"
 extern P8Motion D_01B05128;
 extern P8CharacterPath D_01B05610[2];
 extern int D_01B057F0;

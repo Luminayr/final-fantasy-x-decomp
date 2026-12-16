@@ -1,10 +1,6 @@
 #include "common.h"
 
-static inline void copy_vec(void *dst, void *src) {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
-
+#include "vector_ops.h"
 typedef struct {
     u8 pad00[0x1BB0];
     u8 f1BB0[0x40];

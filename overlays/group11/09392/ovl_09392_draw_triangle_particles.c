@@ -4,12 +4,9 @@
 
 #include "../../triangle_particle_mesh.h"
 #include "../../textured_mesh_matrix.h"
+#include "ovl_qword.h"
 typedef float Matrix[4][4];
-typedef union {
-    u_long128 q;
-    unsigned long d[2];
-    u32 w[4];
-} Qword;
+
 static inline int clip_status(void) {
     /* DEBT(REG): retail reads the clip flags through a3 and masks them into v1 inside the block. */
     register int status __asm__("$3");

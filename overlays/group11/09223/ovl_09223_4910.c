@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_msg_types.h"
 extern void func_01B04768(void *);
 extern void func_01B0BDC0(void *);
 extern void func_01B0C1C8(void *);
@@ -21,15 +22,6 @@ extern u8 D_01B00610[];
 extern u8 D_01B00B50[];
 extern void *D_01B004D8;
 extern float D_01B00BD4;
-
-typedef struct {
-    void *a;
-    void *b;
-    void *c;
-    void *d;
-    void *e;
-    void *f;
-} Args6;
 
 typedef struct {
     u8 pad00[0x18];
@@ -59,7 +51,7 @@ void func_01B04910(Sub4910 *a0) {
         } u;
     } arg;
     Args6 *p = &arg.p;
-    register u8 *s1 __asm__("$17") = a0->unk830;
+    register u8 *s1 __asm__("$17") = a0->unk830; /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *s4 = a0->unk860;
 
     p->b = (void *)func_01B04768;
@@ -87,14 +79,14 @@ void func_01B04910(Sub4910 *a0) {
         {
             float f0 = -7.5f;
             u8 *a1 = (u8 *)0x01B00000;
-            register float f1 __asm__("$f1") = -10.0f;
+            register float f1 __asm__("$f1") = -10.0f; /* DEBT(REG): pin to match ee-gcc register allocation */
             void *a0_;
             void *a2_;
-            __asm__ volatile("" : "+r"(a1), "+f"(f1) : "f"(f0));
+            __asm__ volatile("" : "+r"(a1), "+f"(f1) : "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             a0_ = a0->unk850;
             vec[3] = f20;
             a2_ = vec;
-            __asm__ volatile("" : "+r"(a2_) : "m"(vec[3]));
+            __asm__ volatile("" : "+r"(a2_) : "m"(vec[3])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             vec[1] = f0;
             a1 += 0xA80;
             vec[2] = f1;
@@ -107,17 +99,17 @@ void func_01B04910(Sub4910 *a0) {
         func_01B05C60(p);
 
         {
-            register void *t __asm__("$4") = a0->unk890;
+            register void *t __asm__("$4") = a0->unk890; /* DEBT(REG): pin to match ee-gcc register allocation */
             float f0 = 0.35999998f;
             {
                 u8 *c = (u8 *)0x01B00000;
-                register Args6 *q __asm__("$2");
-                __asm__ volatile("" : "+r"(c));
+                register Args6 *q __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                __asm__ volatile("" : "+r"(c)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 arg.u.q.a = t;
                 q = &arg.u.q;
-                __asm__ volatile("" : "+r"(q));
+                __asm__ volatile("" : "+r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 c += 0x6A0;
-                __asm__ volatile("" : "+r"(c));
+                __asm__ volatile("" : "+r"(c)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 *(volatile float *)&a0->unk888 = f20;
                 {
                     void *e = D_01B00950;
@@ -140,7 +132,7 @@ void func_01B04910(Sub4910 *a0) {
         {
             void *e = D_01B004D8;
             void *c = D_01B00C00;
-            __asm__ volatile("" : "+r"(e), "+r"(c));
+            __asm__ volatile("" : "+r"(e), "+r"(c)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
                 void *d = D_01B00610;
                 s1 = D_01B00E18;

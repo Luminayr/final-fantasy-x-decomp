@@ -2,12 +2,7 @@
 #include "p8_types.h"
 #include "common.h"
 
-static __inline__ void copy_vec4_a3(void *dst, void *src)
-{
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
-
+#include "vector_ops.h"
 typedef struct {
     P8PObj parts[6];
     float v720[4];

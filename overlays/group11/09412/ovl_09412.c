@@ -9,6 +9,7 @@
 #include "timed_effect.h"
 #include "particle_runtime.h"
 
+#include "ovl_vec_helpers.h"
 extern int D_01B003C8;
 extern int D_01B003CC;
 extern int D_01B003D0;
@@ -196,19 +197,7 @@ int func_01B00A30(void)
 
 float func_01B00A38(float *v)
 {
-    float len;
-    float inv;
-
-    len = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
-    func_002ED038(len);
-    len = func_002EC440(func_002E9290(func_002ED038(len)));
-    if (len != 0.0f) {
-        inv = 1.0f / len;
-        v[0] = v[0] * inv;
-        v[1] = v[1] * inv;
-        v[2] = v[2] * inv;
-    }
-    return len;
+    OVL_VEC3_NORMALIZE_LEN_BODY(v);
 }
 
 int func_01B00AF8(char *fmt, ...)

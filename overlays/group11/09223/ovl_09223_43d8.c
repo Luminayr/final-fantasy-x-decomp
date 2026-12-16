@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_msg_types.h"
 extern int func_001C5E90(s32, s32, s32);
 extern s32 func_001ACEA0(void);
 extern void func_001C69C8(u8, s32, s32);
@@ -26,15 +27,6 @@ typedef struct {
     void *unk00;
     u8 *unk04;
 } Arg43D8;
-
-typedef struct {
-    void *a;
-    void *b;
-    void *c;
-    void *d;
-    void *e;
-    void *f;
-} Args6;
 
 void func_01B043D8(Arg43D8 *a0) {
     u8 pad[0x30];
@@ -64,7 +56,7 @@ void func_01B043D8(Arg43D8 *a0) {
                 }
             } else if (D_01B00E14 != 0) {
                 if (D_01B004DC == 0) {
-                    register s32 tmp __asm__("$3");
+                    register s32 tmp __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
                     func_001C5E90(D_01B004EC, -5, 0);
                     tmp = D_01B004DC + 1;
                     D_01B004DC = tmp;
@@ -94,7 +86,7 @@ void func_01B043D8(Arg43D8 *a0) {
                 {
                     void *d = D_01B0D1F4;
                     void *e = D_01B0D1C8;
-                    register void *a __asm__("$3") = s4 + 0x220;
+                    register void *a __asm__("$3") = s4 + 0x220; /* DEBT(REG): pin to match ee-gcc register allocation */
                     p->b = D_01B008E8;
                     arg.p.a = a;
                     arg.p.c = s3;

@@ -2,6 +2,7 @@
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
+#include "ovl_vec.h"
 typedef struct {
     u8 pad00[0x04];
     s32 w04;
@@ -10,10 +11,6 @@ typedef struct {
     u8 pad15[0xA7];
     s32 wBC;
 } Obj670;
-
-typedef struct {
-    float x, y, z, w;
-} Vec4;
 
 typedef struct {
     u8 pad00[0xC4];

@@ -1,12 +1,7 @@
 #include "p9_camera.h"
 #include "vu0.h"
 
-typedef struct Vec3 {
-    float x;
-    float y;
-    float z;
-} Vec3;
-
+#include "ovl_vec.h"
 void func_002DD128(void *m);
 void func_002DCE08(float *dst, void *m, float *src);
 float func_01B089F8(float a, float b, float c, float d, float e, float t);

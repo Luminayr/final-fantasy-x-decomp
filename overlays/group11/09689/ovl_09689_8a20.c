@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_msg_types.h"
 extern void func_01B0A8C8(void *);
 extern s32 func_00110B78(void *);
 extern void func_00110B80(void *, s32);
@@ -35,15 +36,6 @@ typedef struct {
     void *p00;
     u8 *p04;
 } Ctx8A20;
-
-typedef struct {
-    void *a;
-    void *b;
-    void *c;
-    void *d;
-    void *e;
-    void *f;
-} Args6;
 
 typedef struct {
     void *a;
@@ -138,7 +130,7 @@ retry:
                 *(volatile float *)(s + 0x66A0) = fz;
 
                 {
-                    register float f2 __asm__("$f2") = 0.025f;
+                    register float f2 __asm__("$f2") = 0.025f; /* DEBT(REG): pin to match ee-gcc register allocation */
                     arg.pf.a = s4;
                     pf->b = f2;
                     pf->c = 1;
@@ -153,8 +145,8 @@ retry:
             {
                 float f1 = -1000.0f;
                 Args6 *a0p = p;
-                register float f0 __asm__("$f0") = 1.0f;
-                __asm__ volatile("" : "+f"(f1), "+r"(a0p), "+f"(f0));
+                register float f0 __asm__("$f0") = 1.0f; /* DEBT(REG): pin to match ee-gcc register allocation */
+                __asm__ volatile("" : "+f"(f1), "+r"(a0p), "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 *(volatile float *)&vec[1] = fz;
                 *(volatile float *)&vec[2] = f1;
                 *(volatile float *)&vec[3] = f0;
@@ -164,7 +156,7 @@ retry:
                 func_01B0A708(a0p);
                 {
                     float *vp = vec;
-                    __asm__ volatile("" : "+r"(vp));
+                    __asm__ volatile("" : "+r"(vp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     func_002DCE08(s + 0x5DA0, mat, vp);
                 }
             }
@@ -173,7 +165,7 @@ retry:
                 void *e = D_01B00618;
                 void *c = D_01B007D0;
                 Args6 *q;
-                __asm__ volatile("" : "+r"(e), "+r"(c));
+                __asm__ volatile("" : "+r"(e), "+r"(c)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 q = &arg.u.q;
                 arg.u.q.d = s6;
                 q->b = D_01B009F8;
@@ -210,17 +202,17 @@ retry:
 
                 {
                     float f0 = 1.0f;
-                    __asm__ volatile("" : "+f"(f0));
+                    __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {
                         void *c = D_01B007D0;
-                        register float f1 __asm__("$f1") = 0.3f;
-                        __asm__ volatile("" : "+f"(f1));
+                        register float f1 __asm__("$f1") = 0.3f; /* DEBT(REG): pin to match ee-gcc register allocation */
+                        __asm__ volatile("" : "+f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         arg.p.a = s3;
                         {
                             void *d = s + 0x5D80;
                             *(volatile float *)(s + 0x5DD8) = f0;
                             {
-                                register void *e __asm__("$3") = D_01B007A0;
+                                register void *e __asm__("$3") = D_01B007A0; /* DEBT(REG): pin to match ee-gcc register allocation */
                                 *(volatile float *)(s + 0x5DDC) = f1;
                                 p->b = D_01B009F8;
                                 p->c = c;
@@ -236,11 +228,11 @@ retry:
                 }
 
                 {
-                    register void *d __asm__("$6") = D_01B12D24;
+                    register void *d __asm__("$6") = D_01B12D24; /* DEBT(REG): pin to match ee-gcc register allocation */
                     p->b = D_01B00A18;
                     arg.p.a = s + 0x6420;
                     {
-                        register void *e __asm__("$5") = D_01B12CF8;
+                        register void *e __asm__("$5") = D_01B12CF8; /* DEBT(REG): pin to match ee-gcc register allocation */
                         arg.p.c = s3;
                         arg.p.d = d;
                         p->e = e;

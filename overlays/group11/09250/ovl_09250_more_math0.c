@@ -1,6 +1,7 @@
 /* Overlay 9250: particle and scene helpers. */
 #include "common.h"
 
+#include "ovl_vec_helpers.h"
 typedef union TtVec { float v[4]; double d[2]; } TtVec;
 extern float D_01B02BD0[4];
 void func_002DD128(void *);
@@ -13,7 +14,6 @@ double func_002ED038(float);
 double func_002E9290(double);
 float func_002EC440(double);
 
-
 void func_01B01A08(float *dst, float *src)
 {
     func_002DD0B0(dst, src + 8);
@@ -21,14 +21,7 @@ void func_01B01A08(float *dst, float *src)
 
 void func_01B01A10(float *v)
 {
-    float divisor = 32767.0f;
-    float half = 0.5f;
-
-    v[0] = ((float)(func_002EFD78() & 0x7FFF) / divisor - half) * 2.0f;
-    v[1] = ((float)(func_002EFD78() & 0x7FFF) / divisor - half) * 2.0f;
-    v[2] = ((float)(func_002EFD78() & 0x7FFF) / divisor - half) * 2.0f;
-    v[3] = 1.0f;
-    func_002DCEC8(v, v);
+    OVL_VEC3_RANDOM_UNIT_BODY(v);
 }
 
 void func_01B01AE0(float *m, float scale)

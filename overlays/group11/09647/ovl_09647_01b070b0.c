@@ -1,14 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    void *node;
-    u8 dirty;
-    u8 tick;
-    u16 pad06;
-    u32 pad08;
-    u32 pad0C;
-} CtxTick;
-
+#include "ovl_msg_types.h"
 extern int D_01B00044;
 extern void *D_01B00048;
 extern void *D_01B0004C;

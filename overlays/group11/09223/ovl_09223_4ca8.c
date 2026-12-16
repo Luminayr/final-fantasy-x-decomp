@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 #include "common.h"
 
+#include "ovl_msg_types.h"
 extern void func_01B04250(void);
 extern void func_01B0C110(void *);
 extern void func_01B05798(void *);
@@ -50,15 +51,6 @@ extern HeapMgr D_01B0D1C8;
 extern HeapCfg *D_01B0D1F4;
 extern u8 D_01D58200[];
 extern u8 D_01B58200[];
-
-typedef struct {
-    void *a;
-    void *b;
-    void *c;
-    void *d;
-    void *e;
-    void *f;
-} Args6;
 
 s32 func_01B04CA8(void) {
     union {

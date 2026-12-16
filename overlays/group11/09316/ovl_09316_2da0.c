@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 #include "common.h"
 
+#include "ovl_msg_types.h"
 typedef struct {
     u8 pad00[0x1B];
     u8 b1B;
@@ -11,10 +12,6 @@ typedef struct {
     void *p00;
     void *p04;
 } Arg8;
-
-typedef struct {
-    void *p00;
-} Arg4;
 
 extern T6_PrOps D_01B00050;
 extern u8 D_01B008F0[];

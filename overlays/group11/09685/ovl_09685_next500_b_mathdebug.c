@@ -1,6 +1,7 @@
 /* Battle-effect overlay 09685: byte-exact C helpers and callbacks. */
 #include "common.h"
 
+#include "ovl_vec_helpers.h"
 void func_002DD0B0(void *, void *);
 void func_002DD128(void *);
 void func_002DCEC8(void *, void *);
@@ -37,14 +38,7 @@ void func_01B024D0(float *dst, float *src)
 
 void func_01B024D8(float *v)
 {
-    float divisor = 32767.0f;
-    float half = 0.5f;
-
-    v[0] = ((float)(func_002EFD78() & 0x7FFF) / divisor - half) * 2.0f;
-    v[1] = ((float)(func_002EFD78() & 0x7FFF) / divisor - half) * 2.0f;
-    v[2] = ((float)(func_002EFD78() & 0x7FFF) / divisor - half) * 2.0f;
-    v[3] = 1.0f;
-    func_002DCEC8(v, v);
+    OVL_VEC3_RANDOM_UNIT_BODY(v);
 }
 
 void func_01B025A8(float *m, float scale)
@@ -106,19 +100,7 @@ void func_01B02730(float *m, float *from, float *to)
 
 float func_01B02850(float *v)
 {
-    float len;
-    float inv;
-
-    len = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
-    func_002ED038(len);
-    len = func_002EC440(func_002E9290(func_002ED038(len)));
-    if (len != 0.0f) {
-        inv = 1.0f / len;
-        v[0] = v[0] * inv;
-        v[1] = v[1] * inv;
-        v[2] = v[2] * inv;
-    }
-    return len;
+    OVL_VEC3_NORMALIZE_LEN_BODY(v);
 }
 
 int func_01B02910(char *fmt, ...)

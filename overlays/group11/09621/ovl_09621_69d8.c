@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_msg_types.h"
 extern int func_002D02E8(void *, unsigned short, unsigned short, s32);
 extern s32 func_002D0570(s32);
 extern void func_01B10B58(void *);
@@ -18,15 +19,6 @@ typedef struct {
     void *p00;
     u8 *p04;
 } Ctx69D8;
-
-typedef struct {
-    void *a;
-    void *b;
-    void *c;
-    void *d;
-    void *e;
-    void *f;
-} Args6;
 
 void func_01B069D8(Ctx69D8 *a0) {
     union {
@@ -73,15 +65,15 @@ retry:
 
                 {
                     float f1 = 1.0f;
-                    register Args6 *q __asm__("$2") = &arg.u.q;
+                    register Args6 *q __asm__("$2") = &arg.u.q; /* DEBT(REG): pin to match ee-gcc register allocation */
                     float f0 = 15.75f;
-                    __asm__ volatile("" : "+f"(f1), "+r"(q), "+f"(f0));
+                    __asm__ volatile("" : "+f"(f1), "+r"(q), "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {
                         void *e = D_01B00940;
                         void *c = *(void **)(s + 0x1AC);
                         void *d = *(void **)(s + 0x1C0);
                         Args6 *a0q = q;
-                        __asm__ volatile("" : "+r"(e), "+r"(c), "+r"(d), "+r"(a0q));
+                        __asm__ volatile("" : "+r"(e), "+r"(c), "+r"(d), "+r"(a0q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         *(volatile float *)(s + 0x78) = f1;
                         *(float *)(s + 0x7C) = f0;
                         q->b = D_01B00BB0;

@@ -1,11 +1,6 @@
 #include "scene.h"
 
-static __inline__ void copy_vec4_a3(void *dst, void *src)
-{
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
-
+#include "vector_ops.h"
 typedef __typeof__(((P8Vec *)0)->v) VecF;
 
 extern P8PppMgr D_01B08FE0;

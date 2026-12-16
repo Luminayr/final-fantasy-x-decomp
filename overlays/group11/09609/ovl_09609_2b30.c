@@ -2,14 +2,8 @@
 #include "ffx/dma_channel.h"
 #include "ffx/oef2.h"
 
+#include "ovl_qword.h"
 typedef unsigned long u64;
-
-typedef union {
-    u_long128 q;
-    u64 d[2];
-    u32 w[4];
-    float f[4];
-} Qword;
 
 typedef struct {
     s32 tex_idx;

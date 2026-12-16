@@ -2,10 +2,7 @@
 
 #include "common.h"
 
-typedef struct {
-    float x, y, z, w;
-} Vec4;
-
+#include "ovl_vec.h"
 typedef struct {
     u8 pad00[0x20];
     u8 sub20[0x200];
@@ -58,7 +55,7 @@ void ovl_09662_3cc8(Work9662 *w, void *target, float scale)
     float cm5;
 
     {
-        register void *v0_ __asm__("$2") = (void *)fn_ovl_38b8;
+        register void *v0_ __asm__("$2") = (void *)fn_ovl_38b8; /* DEBT(REG): pin to match ee-gcc register allocation */
         p[0] = w;
         p[2] = w;
         p[1] = v0_;
@@ -90,17 +87,17 @@ void ovl_09662_3cc8(Work9662 *w, void *target, float scale)
         float f0 = 1.0f;
         void *p670 = g_ovl_dat_670;
         void **v1;
-        __asm__("" : "+f"(f0));
+        __asm__("" : "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p[4] = sub2E0;
         v1 = &p[4];
-        __asm__("" : "+f"(f0) : "r"(v1) : "memory");
-        __asm__ volatile("" : "+r"(v1), "+r"(p670), "+f"(f0));
+        __asm__("" : "+f"(f0) : "r"(v1) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__ volatile("" : "+r"(v1), "+r"(p670), "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         *(volatile float *)&w->scale2A0.w = scale;
         *(volatile float *)&w->scale2A0.z = f0;
-        __asm__ volatile("" : "+f"(f0));
+        __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p6a0 = g_ovl_dat_6a0;
         v1[4] = p670;
-        __asm__ volatile("" : "+r"(p6a0));
+        __asm__ volatile("" : "+r"(p6a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         *(void *volatile *)&p[9] = sub280;
         {
             void **a0_ = v1;

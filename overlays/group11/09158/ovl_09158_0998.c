@@ -1,7 +1,7 @@
 #include "p8_particle_setup.h"
+#include "ovl_msg_types.h"
 /* Shared 09158/09159 effect initializer (520 B, 2 containers). */
 
-typedef struct { int w0; int count; } OvlHdr;
 typedef struct { u8 pad00[0x64]; float f64; } OvlObj;
 
 extern u8 g_ovl_buf[];

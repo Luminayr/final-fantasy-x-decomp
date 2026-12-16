@@ -1,10 +1,7 @@
 #include "common.h"
 #include "vu0.h"
 
-typedef struct {
-    float x, y, z, w;
-} Vec4;
-
+#include "ovl_vec.h"
 typedef struct {
     u8 pad00[0xC0];
     float fC0;
@@ -82,7 +79,7 @@ void ovl_09424_0dd8(TaskDD8 *a0)
     pD0 = &s4->vecD0;
     func_01B01350(pD0);
     {
-        register Vec4 *p10 __asm__("$17") = &v10;
+        register Vec4 *p10 __asm__("$17") = &v10; /* DEBT(REG): pin to match ee-gcc register allocation */
         MMI_COPY_LQ_A3(p10, pD0);
         MMI_COPY_SQ_A3(p10);
         func_01B017C8(0, &v20, 0);

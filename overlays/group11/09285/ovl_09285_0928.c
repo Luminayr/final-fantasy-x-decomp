@@ -1,9 +1,10 @@
 #include "p8_motion.h"
 #include "p8_particle_setup.h"
+#include "ovl_msg_types.h"
 /* Shared 09285-family effect initializer (732 B, 5 containers). */
 
 typedef unsigned int u128 __attribute__((mode(TI)));
-typedef struct { int w0; int count; } OvlHdr;
+
 typedef struct {
     u128 src;
     u128 dst;

@@ -1,5 +1,5 @@
 /* Overlay 09621 func_01B05808 (0x01B05808..0x01B06960, 4440 bytes).
- * DEBT(asm-barrier, register-pin, volatile): uses empty __asm__ barriers, explicit register
+ * DEBT(ORDER): uses empty __asm__ barriers, explicit register
  * pins, and casts to match ee-gcc 2.9-991111 scheduling and reload1.c spill slots.
  */
 #include "common.h"
@@ -888,7 +888,7 @@ again:
     case 10000:
         w->delay = 0;
         w->stage = 10001;
-        /* DEBT(asm-barrier): pad RTL INSN_UIDs so reload1.c allocates stack spill slots at original offsets. */
+        /* DEBT(ORDER): pad RTL INSN_UIDs so reload1.c allocates stack spill slots at original offsets. */
         __asm__("");
         __asm__("");
         __asm__("");

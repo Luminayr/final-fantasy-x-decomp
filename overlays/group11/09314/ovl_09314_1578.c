@@ -2,10 +2,7 @@
 #include "shape_particle.h"
 #include "vu0.h"
 
-typedef struct {
-    float x, y, z, w;
-} Vec4;
-
+#include "ovl_vec.h"
 extern u8 D_01B0E110[];
 
 extern void func_01B04218(void *);

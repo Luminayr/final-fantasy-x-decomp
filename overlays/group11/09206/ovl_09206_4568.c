@@ -1,6 +1,7 @@
 #include "common.h"
 #include "../../three_pass_mesh_state.h"
 
+#include "vector_ops.h"
 extern MeshEffect09206 *D_01B0C888;
 extern u8 D_01B11E30[];
 
@@ -11,11 +12,6 @@ extern void func_002DD3C0(void *, void *, float *);
 extern void func_01B01A90(void *, void *, void *, s32, s32, s32);
 extern void func_01B02788(void);
 extern void func_01B06C30(void *, void *);
-
-static inline void copy_vec(void *dst, void *src) {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
 
 static inline void wrap_angle(float *p, float d) {
     float a = *p + d;

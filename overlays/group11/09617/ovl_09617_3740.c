@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_msg_types.h"
 extern void func_01B03310(void *);
 extern void func_01B0E9E0(void *);
 extern void func_01B0EDE8(void *);
@@ -15,15 +16,6 @@ extern void func_01B05808(void *);
 extern u8 D_01B00B00[];
 extern u8 D_01B00B18[];
 extern u8 D_01B008F0[];
-
-typedef struct {
-    void *a;
-    void *b;
-    void *c;
-    void *d;
-    void *e;
-    void *f;
-} Args6;
 
 void func_01B03740(u8 *a0, void *a1, void *a2, void *a3) {
     float mat[16];
@@ -47,7 +39,7 @@ void func_01B03740(u8 *a0, void *a1, void *a2, void *a3) {
     func_01B0EDE8(p);
 
     {
-        register u8 *b18 __asm__("$18") = D_01B00B18;
+        register u8 *b18 __asm__("$18") = D_01B00B18; /* DEBT(REG): pin to match ee-gcc register allocation */
         arg.p.a = a0 + 0x60;
         p->b = b18;
         func_01B08CA8(p);

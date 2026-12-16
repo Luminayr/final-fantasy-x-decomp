@@ -6,10 +6,7 @@
  */
 #include "vu0.h"
 
-typedef struct Vec4 {
-    float x, y, z, w;
-} Vec4;
-
+#include "ovl_vec.h"
 typedef struct OvlCtx {
     u8 pad00[0xC0];
     float fC0;

@@ -1,15 +1,11 @@
 #include "common.h"
 
+#include "vector_ops.h"
 extern u8 D_01B0A508[];
 extern u8 *D_01B0A5F0;
 
 extern void func_01B024F0(void);
 extern void func_01B063E8(void *, void *, s32, s32, s32, s32, float);
-
-static inline void copy_vec(void *dst, void *src) {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
 
 void func_01B02528(void)
 {

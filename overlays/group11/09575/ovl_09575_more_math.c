@@ -1,6 +1,7 @@
 /* Overlay 9575: particle and scene helpers. */
 #include "ffx/types.h"
 
+#include "ovl_vec_helpers.h"
 void func_002DD0B0(void *, void *);
 void func_002DD128(void *);
 void func_002DCEC8(void *, void *);
@@ -35,14 +36,7 @@ void func_01B01668(float *dst, float *src)
 
 void func_01B01680(float *v)
 {
-    float divisor = 32767.0f;
-    float half = 0.5f;
-
-    v[0] = ((float)(func_002EFD78() & 0x7FFF) / divisor - half) * 2.0f;
-    v[1] = ((float)(func_002EFD78() & 0x7FFF) / divisor - half) * 2.0f;
-    v[2] = ((float)(func_002EFD78() & 0x7FFF) / divisor - half) * 2.0f;
-    v[3] = 1.0f;
-    func_002DCEC8(v, v);
+    OVL_VEC3_RANDOM_UNIT_BODY(v);
 }
 
 void func_01B01760(float *m, float scale)

@@ -1,9 +1,6 @@
 #include "scene_camera.h"
 
-typedef struct Vec3 {
-    float x, y, z;
-} Vec3;
-
+#include "ovl_vec.h"
 extern int D_01B000E0;
 extern char D_01B0B4E0[];
 extern char D_01B0B520[];

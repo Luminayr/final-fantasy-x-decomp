@@ -1,10 +1,7 @@
 #include "p8_types.h"
 #include "shape_particle.h"
+#include "ovl_vec.h"
 /* 09286 projectile/particle update task (528 B). */
-
-typedef struct {
-    float x, y, z, w;
-} Vec4;
 
 typedef struct {
     Vec4 v00;

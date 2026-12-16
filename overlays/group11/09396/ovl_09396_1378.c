@@ -1,17 +1,12 @@
 #include "ffx/dma_channel.h"
 #include "color_track.h"
 #include "p8_types.h"
+#include "ovl_qword.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09396 (0x01B01378..0x01B01798)
  * Load base: 0x01B00000, .text: 0x01B01378..0x01B01798 (1 function)
  */
 
 typedef unsigned long u64;
-
-typedef union {
-    u_long128 q;
-    u64 d[2];
-    u32 w[4];
-} Qword;
 
 typedef struct OvlCtx {
     u8 pad00[0x104];
@@ -70,7 +65,7 @@ extern void func_01B01030(void);
 extern void func_01B01110(P8Task *);
 
 int func_002DA610(int, int);
-void func_0011A538(int *);
+void *func_0011A538(int *);
 int func_002DAB10(void *, short, short, short, short, short, short, short);
 void func_002F8660(int);
 int func_002DADD0(void *, void *);

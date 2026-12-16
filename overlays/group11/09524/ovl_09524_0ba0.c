@@ -2,6 +2,7 @@
 
 #include "common.h"
 
+#include "ovl_vec.h"
 typedef struct {
     float cur[4];
     float start[4];
@@ -19,10 +20,6 @@ typedef struct {
 extern Light9524 g_75d0;
 extern void ovl_6bc8(Light9524 *, int, float *, int);
 extern void ovl_6bf8(Light9524 *, int, float *, int);
-
-typedef struct {
-    float x, y, z, w;
-} Vec4;
 
 void ovl_09524_0ba0(void)
 {

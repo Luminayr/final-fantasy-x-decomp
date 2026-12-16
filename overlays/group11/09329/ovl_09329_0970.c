@@ -3,16 +3,13 @@
 #include "p8_types.h"
 #include "vu0.h"
 
+#include "ovl_vec.h"
 #ifndef ARG_A2
 #define ARG_A2 1
 #endif
 #ifndef ARG_T0
 #define ARG_T0 0
 #endif
-
-typedef struct {
-    float x, y, z, w;
-} Vec4;
 
 typedef struct {
     u8 pad00[0x10];

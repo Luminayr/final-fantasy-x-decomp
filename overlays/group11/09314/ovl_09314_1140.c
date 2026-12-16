@@ -1,10 +1,7 @@
 #include "p9_vm.h"
 #include "common.h"
 
-typedef struct {
-    float x, y, z, w;
-} Vec4;
-
+#include "ovl_vec.h"
 extern s32 D_01B008D4;
 extern P9Word D_01B006A8[];
 extern P9Word D_01B006D8[];

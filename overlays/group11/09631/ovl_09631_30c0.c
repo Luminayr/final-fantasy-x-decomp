@@ -1,14 +1,10 @@
 #include "particle_shake.h"
 #include "common.h"
 
+#include "vector_ops.h"
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
-
-static inline void copy_vec(void *dst, void *src) {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
 
 static inline void wrap_angle(float *p, float d) {
     float a = *p + d;

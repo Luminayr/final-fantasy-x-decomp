@@ -1,15 +1,11 @@
 #include "three_pass_mesh_state.h"
 
+#include "vector_ops.h"
 extern MeshEffect09206 *D_01B0C888;
 
 extern void func_01B06D50(s32, void *, void *);
 extern void func_01B08CB8(void *, void *, void *);
 extern void func_01B0BA88(P8Fade *, s32, s32, float, float);
-
-static inline void copy_vec(void *dst, void *src) {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
 
 static inline void wrap_angle(float *p, float d) {
     float a = *p + d;

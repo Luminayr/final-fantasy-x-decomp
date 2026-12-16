@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "vector_ops.h"
 extern u8 D_01B06988[];
 extern u8 D_01B0A508[];
 extern u8 *D_01B0A5F0;
@@ -10,11 +11,6 @@ extern void func_01B04790(s32, s32);
 extern s32 func_01B063E8(void *, void *, s32, s32, s32, void *, float);
 extern void func_01B06858(void *, void *);
 extern void func_01B09A98(void *, s32);
-
-static inline void copy_vec(void *dst, void *src) {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
 
 static inline void lerp_vec(void *dst, float *a, float *b, float t) {
     float v[4];

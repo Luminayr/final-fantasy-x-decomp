@@ -1,5 +1,6 @@
 #include "model_particle_scene.h"
 
+#include "vector_ops.h"
 extern s32 D_01B0B1EC;
 extern ParticleScene9649 *D_01B0B1F8;
 
@@ -12,11 +13,6 @@ extern void func_01B05458(void *);
 extern void func_01B05888(s32, void *, void *);
 extern void func_01B076E8(void *, void *, void *);
 extern void func_01B077F0(void *, void *, void *);
-
-static inline void copy_vec(void *dst, void *src) {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
 
 void func_01B01120(void)
 {

@@ -1,13 +1,9 @@
 #include "common.h"
 
+#include "vector_ops.h"
 extern u8 *D_01B0A5F0;
 
 extern void func_01B052B8(s32, void *, void *);
-
-static inline void copy_vec(void *dst, void *src) {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
 
 static inline void wrap_angle(float *p, float d) {
     float a = *p + d;

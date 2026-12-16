@@ -3,6 +3,7 @@
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 
+#include "ovl_vec.h"
 typedef struct {
     s32 w00;
     s32 w04;
@@ -12,10 +13,6 @@ typedef struct {
     u8 pad00[0xD0];
     u8 vecD0[0x10];
 } Obj8000;
-
-typedef struct {
-    float x, y, z, w;
-} Vec4;
 
 typedef struct {
     u8 pad00[0x50];

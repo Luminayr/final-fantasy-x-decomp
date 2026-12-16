@@ -1,5 +1,6 @@
 #include "three_pass_mesh_state.h"
 
+#include "vector_ops.h"
 extern P8PppMgr D_01B0C700;
 extern MeshEffect09206 *D_01B0C888;
 
@@ -11,11 +12,6 @@ extern P8Task *func_01B07B20(P8TaskFn);
 extern void func_01B07CE8(P8Task *);
 extern void func_01B082F0(void *, void *);
 extern void func_01B08CB8(void *, void *, void *);
-
-static inline void copy_vec(void *dst, void *src) {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
 
 static inline float wrap_val(float a) {
     if (a > 3.1415927f) {

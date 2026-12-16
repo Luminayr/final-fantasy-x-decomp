@@ -1,12 +1,7 @@
 #include "ffx/dma_channel.h"
 #include "vu0.h"
 
-typedef union {
-    u_long128 q;
-    unsigned long d[2];
-    u32 w[4];
-} Qword;
-
+#include "ovl_qword.h"
 extern int D_01B000E0;
 extern float D_01B000F0[3][4], D_01B00120;
 extern int func_002DA610(int, int);

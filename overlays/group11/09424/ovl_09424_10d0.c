@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_vec.h"
 typedef struct {
     s32 w00;
     s32 count;
@@ -10,10 +11,6 @@ typedef struct {
     s32 w04;
     s32 w08;
 } Item81F0;
-
-typedef struct {
-    float x, y, z, w;
-} Vec4;
 
 extern Hdr628 D_01B00628;
 extern Item81F0 D_01B081F0[];

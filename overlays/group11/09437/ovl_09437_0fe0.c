@@ -1,13 +1,8 @@
 #include "common.h"
 #include "ffx/dma_channel.h"
 
+#include "ovl_qword.h"
 typedef unsigned long u64;
-
-typedef union {
-    u_long128 q;
-    u64 d[2];
-    u32 w[4];
-} Qword;
 
 typedef struct {
     u8 pad0[0x70];
@@ -16,7 +11,7 @@ typedef struct {
 extern u64 D_006F2CE0[];
 extern void *D_01B0A5F4;
 
-extern void func_0011A538(s32 *);
+extern void *func_0011A538(s32 *);
 extern int func_002DA610(s32, s32);
 extern int func_002DAB10(GsLoadImage *, short, short, short, short, short, short, short);
 extern int func_002DADD0(GsLoadImage *, void *);
