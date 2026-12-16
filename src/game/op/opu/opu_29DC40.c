@@ -420,7 +420,7 @@ u16 *opu_v_get(ScriptThread *th, u16 *pc)
     return pc + 3;
 }
 
-void func_002A06A0(int id, float *out);
+s32 func_002A06A0(int id, float *out);
 s32 MsGetChrBtlPos(int id, float *out);
 /* DEBT(TYPE): the original call does not reload the live flag in a1 after func_002965F8. */
 int _opu_func_002966E8(int id) __asm__("func_002966E8");
@@ -439,7 +439,6 @@ u16 *opu_v_en(ScriptThread *th, u16 *pc)
     case 0x1000:
         h = func_002965F8(sub->characterId, th->inBattle) * 0.5f;
         func_002A06A0(sub->characterId, th->result.values[0]);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002A06A0. */
         if (th->inBattle != 0 && MsGetChrFly(sub->characterId) == 0 && func_001ADA00() == 0) {
             th->result.vectors[0].y -= h;
         }
@@ -901,8 +900,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
                              : "r"(th)
                              : "memory");
             *(u64 *)sub->pos = v;
-            __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): store XY before extracting Z in the same register. */
-            __asm__("pexew %0, %1" : "=r"(w) : "r"(v));
+            __asm__ volatile("pexew %0, %1" : "=r"(w) : "r"(v) : "memory");
             *(u32 *)&sub->pos[2] = w;
             __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): store Z before preparing the scale argument. */
             pc += 1;
@@ -918,7 +916,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
     case 0x8000:
         {
             OpEffectStatus *eff = &owu_eff_status[sub->effectIndex];
-            register s32 n __asm__("$3"); /* DEBT(REG): load the distance threshold in v1 after the position call. */
+            s32 n;
             func_002A06A0(eff->targets[0], th->result.values[0]);
             n = (s16)pc[1];
             y = (float)n;

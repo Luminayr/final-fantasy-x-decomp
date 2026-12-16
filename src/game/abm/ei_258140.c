@@ -1338,10 +1338,11 @@ void func_0025AAB8(void)
         if (flags == 0 || (flags & 0x8000)) {
             dst->offsets[0].x = 0x1000;
         } else {
-            register int half __asm__("$3") = wshift >> 17; /* DEBT(REG): match the register used for icon width arithmetic */
             AbmOffset *q = dst->offsets;
-            float rad = (float)half + 3.0f;
+            float rad;
             float ang = 0.0f;
+            w = wshift >> 17;
+            rad = (float)(int)w + 3.0f;
             j = 7;
             do {
                 int idx = (int)ang;

@@ -118,17 +118,13 @@ void func_002CEE70(ShapeAnimation *table, s32 x, s32 y, s32 first, s32 last)
 {
     u32 start = (u16)first;
     register int offset __asm__("$9"); /* DEBT(REG): offset in $9 holds the texture-table entry's packet address. */
-    register u32 stop __asm__("$7"); /* DEBT(REG): stop in $7 holds one end of the texture entry range. */
-    u32 v;
-    register u32 u __asm__("$8"); /* DEBT(REG): u in $8 holds the incoming texture coordinate before masking to fourteen bits. */
+    u32 stop;
+    u64 v;
+    u64 u;
     OpShapePacket *packet;
     u64 value;
-    u64 all;
-    register u64 mask __asm__("$3"); /* DEBT(REG): mask in $3 holds the mask preserving the existing tag fields while replacing coordinates. */
-    u32 lowBits;
-    register u32 highBits __asm__("$3"); /* DEBT(REG): highBits in $3 holds the coordinate field widened and positioned for the packet tag. */
-    register u64 low __asm__("$2"); /* DEBT(REG): low in $2 holds the coordinate field widened and positioned for the packet tag. */
-    u64 high;
+    register u64 low __asm__("$2"); /* DEBT(REG): low in $2 holds the all-ones mask and later the combined coordinate field. */
+    register u64 mask __asm__("$3"); /* DEBT(REG): mask in $3 holds the clearing mask and later the shifted high coordinate. */
 
     offset = table->frames[0].offset;
     stop = (u16)last;
@@ -136,19 +132,17 @@ void func_002CEE70(ShapeAnimation *table, s32 x, s32 y, s32 first, s32 last)
     u = (u16)x;
     packet = (OpShapePacket *)((u8 *)table + offset);
     value = packet->tex0.value;
-    __asm__ volatile("addi %0, $0, -1" : "=r"(all));
+    __asm__ volatile("addi %0, $0, -1" : "=r"(low));
     mask = 0x3fff;
     __asm__ volatile("" : "+r"(mask)); /* DEBT(ORDER): Keep mask live here before the update of mask. */
     mask <<= 37;
     __asm__ volatile("ori %0, %0, 0x3fff" : "+r"(mask));
-    mask ^= all;
+    mask ^= low;
     value &= mask;
-    lowBits = u & 0x3fff;
-    highBits = v & 0x3fff;
-    __asm__ volatile("" : "=r"(low) : "r"(lowBits)); /* DEBT(FAKE): Expose low from lowBits without emitting a move. */
-    __asm__ volatile("" : "=r"(high) : "r"(highBits)); /* DEBT(FAKE): Expose high from highBits without emitting a move. */
-    high <<= 37;
-    low |= high;
+    low = u & 0x3fff;
+    mask = v & 0x3fff;
+    mask <<= 37;
+    low |= mask;
     __asm__ volatile("" : "+r"(low)); /* DEBT(ORDER): Keep low live here before the update of value. */
     value |= low;
     func_002CEDD8(table, value, start, stop);

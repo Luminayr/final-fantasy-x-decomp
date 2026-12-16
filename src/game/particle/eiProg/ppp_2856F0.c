@@ -913,11 +913,11 @@ typedef struct {
 
 static inline void keBmpSetup(const void *wk, const KeBmpReq *req)
 {
-    const void *matrix = req->mtx;
-    register const void *projection __asm__("$6") = req->proj; /* DEBT(REG): projection in $6 holds the request field address kept live for the corresponding VU setup loads. */
-    register const void *color __asm__("$5") = req->col; /* DEBT(REG): color in $5 holds the request field address kept live for the corresponding VU setup loads. */
-    register const void *v1c __asm__("$4") = req->v1C; /* DEBT(REG): v1c in $4 holds the request vector at offset 0x1c for VU setup. */
-    register const void *light __asm__("$3") = req->light; /* DEBT(REG): light in $3 holds the request field address kept live for the corresponding VU setup loads. */
+    register const void *matrix __asm__("$7") = req->mtx; /* DEBT(REG): matrix in $7 holds the model matrix address across the VU unit-row loads. */
+    const void *projection = req->proj;
+    const void *color = req->col;
+    const void *v1c = req->v1C;
+    const void *light = req->light;
     register u32 bits __asm__("$2"); /* DEBT(REG): bits in $2 holds the scalar constants transferred into the VU setup vectors. */
     __asm__ volatile("lui %0, 0x4580" : "=&r"(bits)
                      : "r"(wk), "r"(matrix), "r"(projection), "r"(color), "r"(v1c), "r"(light) : "memory");
@@ -1169,7 +1169,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
     s16 n;
     s32 clip;
     u64 tex0;
-    register s32 *dp __asm__("$3"); /* DEBT(REG): dp in $3 holds the debug data pointer tested for the selected request. */
+    register u8 *packet __asm__("$3"); /* DEBT(REG): packet in $3 holds the debug pointer during debug checks and the output packet cursor for the emitted vertex. */
 
     wk->tag[0] = 0xE02DC00000000001;
     wk->tag[1] = 0x412412412EEEEE;
@@ -1228,7 +1228,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
             wk->pos[2][1] = v->y;
             wk->pos[2][2] = v->z;
             /* Keep the debug flag address in the register shared by both tests. */
-            if (n == req->dbg && *(dp = &D_003730E0) != n) {
+            if (n == req->dbg && *(s32 *)(packet = (u8 *)&D_003730E0) != n) {
                 func_002EF240(D_00574418);
                 func_002EF240(D_00574420, wk->pos[0][0], wk->pos[0][1], wk->pos[0][2]);
                 func_002EF240(D_00574430, wk->pos[1][0], wk->pos[1][1], wk->pos[1][2]);
@@ -1267,7 +1267,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
             wk->fn[0] = fc->normal[0];
             wk->fn[1] = fc->normal[1];
             wk->fn[2] = fc->normal[2];
-            if (n == req->dbg && *(dp = &D_003730E0) != n) {
+            if (n == req->dbg && *(s32 *)(packet = (u8 *)&D_003730E0) != n) {
                 func_002EF240(D_00574450, wk->uv[0][0], wk->uv[0][1]);
                 func_002EF240(D_00574460, wk->uv[1][0], wk->uv[1][1]);
                 func_002EF240(D_00574470, wk->uv[2][0], wk->uv[2][1]);
@@ -1279,8 +1279,8 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
             KE_BMP_TRI_NEXT(clip, out + 0x10, wk, KE_BMP_EMIT1, KE_BMP_LIGHT2, 2);
             if (clip & 0xC0) goto next;
             {
-                register u8 *packet __asm__("$3") = out + 0x10; /* DEBT(REG): packet in $3 holds the output packet cursor for the emitted vertex. */
                 s32 scratch;
+                packet = out + 0x10;
                 KE_BMP_EMIT_VERTEX(scratch, packet, wk, z, 0xD0, 0x180, 0x140, 0xE0, 0x1A0, 0x260, 0xC0, 0x180, 0x240, 0x330, 0x300, 0x320, 0x310);
                 KE_BMP_FACE_MARK(scratch, packet, wk);
                 __asm__ volatile("" : "=&r"(clip) : "r"(packet), "r"(wk) : "memory"); /* DEBT(ORDER): Keep clip, packet, wk live here before func_002B2AD8. */

@@ -516,6 +516,8 @@ void func_001B98A8(BtlChr *p) {
 void MsSetRamChr(int unused, int id)
 {
     register int r_6_1 __asm__("$6");
+    register u32 r5 __asm__("$5"); /* DEBT(REG): hold the item array base in the player branch and the item section offset in the monster branch. */
+    register u8 *r7 __asm__("$7"); /* DEBT(REG): hold the item pointer in the player branch and the equipment base in the monster branch. */
     BtlChr *c = MsGetChr(id);
     BattleChrParams *params = &c->params;
 
@@ -561,14 +563,13 @@ void MsSetRamChr(int unused, int id)
         MsSetRamChrParam(id);
         {
             register s32 off __asm__("$2") = id * sizeof(BtlItemSlot); /* DEBT(REG): compute the item offset in v0 before loading the slot. */
-            register u8 *base __asm__("$5") = (u8 *)D_006625E0; /* DEBT(REG): load the item array in a1 while computing the slot offset. */
             u16 c3000 = 0x3000;
-            register void *p __asm__("$7"); /* DEBT(REG): hold the item pointer in a3 across the parameter stores. */
+            r5 = (u32)D_006625E0;
             params->statusFlags = 0;
             params->statusFlags2 = 0;
             params->f386 = c3000;
-            p = base + off;
-            c->items = p;
+            r7 = (u8 *)r5 + off;
+            c->items = (BtlItemSlot *)r7;
         }
         if (MsGetRamChrSummon(id) != 0) {
             params->f388 = 0;
@@ -619,10 +620,10 @@ void MsSetRamChr(int unused, int id)
                 }
             }
             {
-                register u8 *p52_base __asm__("$7") = params->equipmentIds; /* DEBT(REG): hold the first equipment slot in a3 for the reverse fill. */
                 u8 *p52;
                 u8 ff;
-                p52 = p52_base + 1;
+                r7 = params->equipmentIds;
+                p52 = r7 + 1;
                 ff = 0xFF;
                 for (r_6_1 = 1; r_6_1 >= 0; r_6_1--) {
                     *p52-- = ff;
@@ -659,14 +660,10 @@ void MsSetRamChr(int unused, int id)
             params->overkillThreshold = m->overkill;
             c->overkillRemaining = params->overkillThreshold;
             params->f391 = 0xFF;
-            {
-                s32 hp = params->currentHp;
-                register s32 mp __asm__("$3") = params->currentMp; /* DEBT(REG): reuse v1 for the starting MP and its backup. */
-                params->f3D9 = 1;
-                params->f3A8 = mp;
-                params->f3BC = -1;
-                params->f3A4 = hp;
-            }
+            params->f3D9 = 1;
+            params->f3BC = -1;
+            params->f3A4 = params->currentHp;
+            params->f3A8 = params->currentMp;
             params->f3A1 = 0;
             params->f299 = 0;
             params->f29A = m->elements[0];
@@ -686,8 +683,9 @@ void MsSetRamChr(int unused, int id)
             params->extraAutoStatus.timed = 0;
             params->extraAutoStatus.flags2 = 0;
             {
-                register s32 soff __asm__("$5") = m48->itemsOffset; /* DEBT(REG): keep the item section offset in a1 for the copy. */
-                BtlItemSlot *src = (BtlItemSlot *)((u8 *)m48 + soff);
+                BtlItemSlot *src;
+                r5 = m48->itemsOffset;
+                src = (BtlItemSlot *)((u8 *)m48 + (s32)r5);
                 dst = &D_006625E0[id];
                 *dst = *src;
                 c->items = dst;

@@ -9,7 +9,7 @@
 #include "ffx/r7.h"
 #include "ffx/v7.h"
 
-void func_002F8720(int mask);
+unsigned long func_002F8720(unsigned long mask);
 int func_002F8E08(int irq);
 void func_002F80E0(int irq, int id);
 void func_002F7FE0(int interlace, int omode, int ffmode);
@@ -30,10 +30,7 @@ void func_002D98A8(int mode, int interlace, int omode, int ffmode)
         gp->omode = omode;
         gp->version = (s16)((*(volatile unsigned long *)0x12001000 >> 16) & 0xFF);
         func_002F8720(0xFF00);
-        {
-            register int ff __asm__("$3") = (ffmode != 0); /* DEBT(REG): keep the normalized field mode in v1 across the CSR read */
-            gp->ffmode = ff;
-        }
+        gp->ffmode = (ffmode != 0);
         if (gp->vimode != 0) {
             func_002F8E08(2);
             func_002F80E0(2, gp->vblank_id);
@@ -664,7 +661,6 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
             int hv = h + 3;
             h_aligned = hv & 0x1FFC;
             r2_3_1 = w * h_aligned;
-            __asm__("" : "+r"(r2_3_1));
             r_2_1 = r2_3_1 >> 2;
             pad_qwc = r_2_1 - dma_qwc - rem_qwc - 1;
         }
@@ -682,7 +678,6 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
             int m;
             h_aligned = (h + 15) & 0x1FF0;
             m = w * h_aligned;
-            __asm__("" : "+r"(m));
             r_2_1 = (m * 3) >> 4;
             r2_3_1 = r_2_1 - dma_qwc;
             pad_qwc = r2_3_1 - rem_qwc - 1;
@@ -703,7 +698,6 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
             int hv = h + 7;
             h_aligned = hv & 0xFFFFFFF8UL;
             r2_3_1 = w * h_aligned;
-            __asm__("" : "+r"(r2_3_1));
             r_2_1 = r2_3_1 >> 3;
             pad_qwc = r_2_1 - dma_qwc - rem_qwc - 1;
         }
@@ -721,7 +715,6 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
             int hv = h + 7;
             h_aligned = hv & 0xFFFFFFF8UL;
             r2_3_1 = w * h_aligned;
-            __asm__("" : "+r"(r2_3_1));
             r_2_1 = r2_3_1 >> 4;
             pad_qwc = r_2_1 - dma_qwc - rem_qwc - 1;
         }
@@ -742,7 +735,6 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
                 int hv = h + 7;
                 h_aligned = hv & 0xFFFFFFF8UL;
                 r2_3_1 = w * h_aligned;
-                __asm__("" : "+r"(r2_3_1) : "r"(rem_qwc));
                 r_2_1 = r2_3_1 >> 5;
                 pad_qwc = r_2_1 - dma_qwc - rem_qwc - 1;
             }
@@ -862,15 +854,8 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
     }
 
     *(volatile u32 *)0x10003C00 = 0;
-    {
-        unsigned long *busdir = (unsigned long *)0x12001040;
-        register unsigned long a0 __asm__("$4");
-        __asm__("" : "+r"(busdir));
-        a0 = old_imr;
-        __asm__ volatile("" : "+r"(a0));
-        *busdir = 0;
-        _libgraph_func_002F8720(a0);
-    }
+    *(volatile unsigned long *)0x12001040 = 0;
+    _libgraph_func_002F8720(old_imr);
     {
         u_long128 flush = D_00566240;
         *(volatile unsigned long *)0x12001000 = 2;
