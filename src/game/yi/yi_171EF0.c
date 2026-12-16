@@ -390,8 +390,7 @@ void yiObjReadCallback(CdReadRequest *req)
     } else {
         D_00597F00.w67F24 = 0xFFFFFFF7;
     }
-    yiAnimAttachDefault(&D_00597F00);
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after yiAnimAttachDefault. */
+    ((int (*)(void *))yiAnimAttachDefault)(&D_00597F00);
     D_00597F00.w67F48 = req->user.model.index;
     D_00597F00.w67F20 &= 0xFFFFFFDF;
     D_00597F00.w67F20 &= 0xFFFFFF7F;

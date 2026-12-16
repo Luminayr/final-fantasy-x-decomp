@@ -267,10 +267,8 @@ void MsEffectStart(void)
                 D_003172F0.effectFadeStep--;
                 Sg_FilterSub(0, 0, 0, 0x80 - (D_003172F0.effectFadeStep << 3));
             } else {
-                register int next __asm__("$3"); /* DEBT(REG): load state 11 into v1 after the filter reset. */
-                Sg_FilterReset();
-                next = 11;
-                c->effectState = next;
+                ((int (*)(void))Sg_FilterReset)();
+                c->effectState = 11;
             }
             break;
         case 5:
@@ -342,6 +340,7 @@ void MsEffectProcess(int mode) {
     int i;
     BtlChr *c;
     BattleEffectOverlay *obj;
+    int one;
 
     switch (mode) {
     case 0:
@@ -355,7 +354,7 @@ void MsEffectProcess(int mode) {
         for (i = 0; i < 0x1F; i++) {
             c = MsGetChr(i);
             if ((u8)c->effectState == 4 || (u8)c->effectState == 5) {
-                int one = 1;
+                one = 1;
                 obj = c->effectOverlay;
                 func_002F8660(0);
                 if (mode == 0) {
@@ -374,7 +373,7 @@ void MsEffectProcess(int mode) {
         }
     }
     if ((u8)D_00662618 == 4 || (u8)D_00662618 == 5) {
-        register int one __asm__("$19") = 1; /* DEBT(REG): keep the event mode comparison in s3 across the call. */
+        one = 1;
         obj = D_00662614;
         func_002F8660(0);
         if (mode == 0) {

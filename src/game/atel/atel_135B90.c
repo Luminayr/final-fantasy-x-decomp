@@ -88,14 +88,13 @@ char *func_00135DA0(int i) {
 
 s32 func_00135DD0(s32 arg0) {
     AtelCallbackEntry *entry;
-    register s32 index __asm__("$3"); /* DEBT(REG): keep the queue bound check in v1 across entry loads */
+    s32 index;
     s32 count;
 
     count = 0;
+    index = 0;
     entry = D_0058CF48[arg0].entries;
-    __asm__ volatile("" : "+r"(count)); /* DEBT(ORDER): initialize the count before checking the head */
     if (entry->fn != 0) {
-        index = 0;
         count = 1;
         do {
             index += 1;

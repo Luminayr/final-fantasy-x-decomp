@@ -1975,9 +1975,8 @@ int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData 
                 }
             }
             if (added == 0 && removed == 0) {
-                int res_r = resisted;
-                __asm__("" : "+r"(res_r)); /* DEBT(ORDER): test resistance after updating the hit counters */
-                if (res_r != 0) {
+                t1 = resisted;
+                if (t1 != 0) {
                     applied->immune++;
                 } else {
                     applied->missed++;

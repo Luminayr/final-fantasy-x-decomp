@@ -158,11 +158,9 @@ void func_0026C5A8(void *dst, s32 *angles)
 /* Script slots 0, 1 and 2 hold translation, Euler angles and scale. */
 #define RESOLVE_TRANSFORM(o, slots, position, angles, scale) { \
     int scaleOffset = (slots)[2] + (int)sizeof(*(o)); \
-    /* DEBT(REG): build the position address in place in s0. */ \
     register int positionOffset __asm__("$16") = (slots)[0] + (int)sizeof(*(o)); \
-    (angles) = (slots)[1]; \
+    (angles) = (slots)[1] + (int)sizeof(*(o)); \
     (scale) = (Vec4 *)((char *)(o) + scaleOffset); \
-    (angles) += sizeof(*(o)); \
     (position) = (ScriptTranslation *)((char *)(o) + positionOffset); \
     /* DEBT(ORDER): finish resolving the scale and position before the angle address. */ \
     __asm__("" : "+r"(scale), "+r"(position), "+r"(angles)); \
@@ -183,10 +181,8 @@ void func_0026C5A8(void *dst, s32 *angles)
 
 static inline void applyScriptTransform(ScriptWork *o, T6_PrEnt *ctx, void (*rotate)(void *, s32 *))
 {
-    /* DEBT(REG): retain the position in s0 across the rotation call. */
-    register ScriptTranslation *position __asm__("$16");
+    ScriptTranslation *position;
     Vec4 *scale;
-    /* DEBT(REG): use s3 for the basis passed to the VU operations. */
     register Vec4 *basis __asm__("$19");
     int *slots;
     int angles;
@@ -237,7 +233,7 @@ void func_0026CA40(ScriptWork *o, PropertyEvent *event, T6_PrEnt *ctx)
 void func_0026CAE8(ScriptWork *o, PropertyEvent *event, T6_PrEnt *ctx)
 {
     ScriptTranslation local[4] __attribute__((aligned(16)));
-    register ScriptTranslation *position __asm__("$16"); /* DEBT(REG): retain the position in s0 across rotation */
+    ScriptTranslation *position;
     Vec4 *scale;
     void *result;
     int *slots;

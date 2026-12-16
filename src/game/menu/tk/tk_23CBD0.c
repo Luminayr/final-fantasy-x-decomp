@@ -1297,8 +1297,7 @@ loop:
         if (trg & 0x20) {
             if (D_0069A660[D_0069A65C] != 0) {
                 PLAY_SE(0x80000001);
-                func_002D9030(D_0069A65C);
-                __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002D9030. */
+                ((int (*)(int))func_002D9030)(D_0069A65C);
                 *state = 0x10;
             } else {
                 PLAY_SE(0x80000003);

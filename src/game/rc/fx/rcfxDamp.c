@@ -52,37 +52,24 @@ void func_001A5650(RcfxDamp *o) {
 void func_001A5698(RcfxForce *base, R2Obj1A44 *particles)
 {
     RcfxDamp *damp = (RcfxDamp *)base;
-    int n = particles->count;
-    register Vec4 *src0 __asm__("$3") = particles->velocity; /* DEBT(REG): load velocity through v1 before reusing it for the count */
     Vec4 *dst = particles->force;
+    Vec4 *src = particles->velocity;
+    int n = particles->count;
     u_long128 tmp;
+    int i;
 
-    if (n > 0) {
-        Vec4 *src = src0;
-        register int cnt __asm__("$3") = n; /* DEBT(REG): reuse v1 as the countdown register */
-        u_long128 *tp = &tmp;
-
-        /* DEBT(ORDER): transfer the velocity pointer before reusing v1 for the loop. */
-        __asm__("" : "+r"(src), "+r"(cnt), "+r"(tp));
-        do {
-            float scale = damp->damping;
-            register u32 sbits __asm__("$7"); /* DEBT(REG): pass damping bits to VU0 through a3 */
-
-            __asm__ volatile("mfc1 %0, %1" : "=r"(sbits) : "f"(scale));
-            __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(src) : "memory");
-            __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(sbits));
-            __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
-            __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(tp) : "memory");
-            __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(dst) : "memory");
-            __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(tp) : "memory");
-            __asm__ volatile("vsub.xyz $vf31, $vf31, $vf30");
-            __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(dst) : "memory");
-            dst++;
-            cnt--;
-            /* DEBT(ORDER): advance the velocity pointer in the branch delay slot. */
-            __asm__ volatile("" : "+r"(dst), "+r"(cnt));
-            src++;
-        } while (cnt != 0);
+    for (i = 0; i < n; i++) {
+        __asm__ volatile("lqc2 $vf31, 0(%0)\n"
+                         "qmtc2.ni %1, $vf30\n"
+                         "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                         "sqc2 $vf31, 0(%2)"
+                         :
+                         : "r"(&src[i]), "r"(damp->damping), "r"(&tmp)
+                         : "memory");
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(&dst[i]) : "memory");
+        __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(&tmp) : "memory");
+        __asm__ volatile("vsub.xyz $vf31, $vf31, $vf30");
+        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(&dst[i]) : "memory");
     }
 }
 

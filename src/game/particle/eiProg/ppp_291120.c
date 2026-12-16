@@ -185,11 +185,11 @@ void pppKeOfsMatXYZ(ScriptWork *base, PropertyEvent *event, T6_PrEnt *ctx)
     Vec4 transformed;
     Vec4 *matrix = base->m10;
     s32 *slots = ctx->slot;
-    s32 scaleOffset = slots[2];
-    register s32 workOffset __asm__("$18") = slots[0]; /* DEBT(REG): start the pivot offset in s2. */
-    s32 angleOffset = slots[1];
+    s32 scaleOffset = slots[2] + sizeof(ScriptWork);
+    register s32 workOffset __asm__("$18") = slots[0] + sizeof(ScriptWork); /* DEBT(REG): start the pivot offset in s2. */
+    s32 angleOffset = slots[1] + sizeof(ScriptWork);
     Vec4 *scale;
-    register KeOfsPtWork *work __asm__("$18"); /* DEBT(REG): reuse s2 for the resolved pivot. */
+    KeOfsPtWork *work;
     Vec4 *row;
     float zero;
     float one;
@@ -197,14 +197,11 @@ void pppKeOfsMatXYZ(ScriptWork *base, PropertyEvent *event, T6_PrEnt *ctx)
     Vec4 *sum;
     Vec4 *center;
 
-    scaleOffset += sizeof(ScriptWork);
-    workOffset += sizeof(ScriptWork);
     /* DEBT(ORDER): compute both work offsets before adding the object base. */
     scale = (Vec4 *)((char *)base + scaleOffset);
-    angleOffset += sizeof(ScriptWork);
     /* DEBT(ORDER): form the rotation address in the delay slot of the call. */
     work = (KeOfsPtWork *)((char *)base + workOffset);
-    __asm__("" : "+r"(scale), "+r"(angleOffset), "+r"(work) : "r"(workOffset)); /* DEBT(ORDER): finish resolving the pivot first. */
+    __asm__("" : "+r"(scale), "+r"(angleOffset), "+r"(work)); /* DEBT(ORDER): finish resolving the pivot first. */
     pppGetRotMatrixXYZ(matrix, (s32 *)((char *)base + angleOffset));
     __asm__ volatile("qmtc2.ni %0, $vf9\n"
                      "lqc2     $vf10, 0(%1)\n"

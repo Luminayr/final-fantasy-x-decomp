@@ -220,20 +220,17 @@ void func_001A01B0(RcefMainCtx *ctx, const Vec4 *target, s32 duration)
 void func_001A01E0(RcefMainCtx *ctx, const Vec4 *from, const Vec4 *to, s32 duration)
 {
     s32 one = 1;
-    Vec4 *start = &ctx->color.start;
-    register Vec4 *end __asm__("$3"); /* DEBT(REG): end in $3 holds the ending vector of the transition. */
 
     ctx->color.mode = one;
     __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                      "sqc2     $vf31, 0(%1)"
                      :
-                     : "r"(from), "r"(start)
+                     : "r"(from), "r"(&ctx->color.start)
                      : "memory");
-    end = &ctx->color.end;
     __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                      "sqc2     $vf31, 0(%1)"
                      :
-                     : "r"(to), "r"(end)
+                     : "r"(to), "r"(&ctx->color.end)
                      : "memory");
     ctx->color.active = one;
     ctx->color.duration = duration;
@@ -253,17 +250,17 @@ void func_001A0210(RcefMainCtx *ctx)
                      : "memory");
     a = &ctx->color.start;
     __asm__ volatile("lqc2     $vf31, 0(%0)\n"
-                     "sqc2     $vf31, 0(%1)\n"
-                     "lqc2     $vf31, 0(%2)\n"
-                     "sqc2     $vf31, 0(%0)"
+                     "sqc2     $vf31, 0(%1)"
                      :
-                     : "r"(a), "r"(b), "r"(&tmp)
+                     : "r"(a), "r"(b)
+                     : "memory");
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(&tmp), "r"(a)
                      : "memory");
     ctx->color.elapsed = 0;
-    {
-        register s32 one __asm__("$3") = 1; /* DEBT(REG): reuse v1 after the end vector store to keep v0 for start. */
-        ctx->color.active = one;
-    }
+    ctx->color.active = 1;
 }
 
 int func_001A0248(Chr *chr)
@@ -328,20 +325,19 @@ void func_001A0308(RcefMainCtx *ctx)
     } else {
         Vec4 *pE0 = &ctx->color.end;
         register Vec4 *pD0 __asm__("$2") = &ctx->color.start; /* DEBT(REG): pD0 in $2 holds the starting vector of the transition. */
-        float f0 = (float)cur;
-        float f1 = (float)ctx->color.duration;
-        float t = f0 / f1;
-        register u32 ti __asm__("$3");
+        float t = (float)cur / (float)ctx->color.duration;
 
         __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(pE0) : "memory");
         __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(pD0) : "memory");
         __asm__ volatile("vsub.xyzw $vf31, $vf31, $vf30");
         __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
-        __asm__ volatile("mfc1 %0, %1" : "=r"(ti) : "f"(t));
-        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
-        __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(ti));
-        __asm__ volatile("vmulx.xyzw $vf31, $vf31, $vf30x");
-        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
+        __asm__ volatile("lqc2 $vf31, 0(%0)\n"
+                         "qmtc2.ni %1, $vf30\n"
+                         "vmulx.xyzw $vf31, $vf31, $vf30x\n"
+                         "sqc2 $vf31, 0(%0)"
+                         :
+                         : "r"(col), "r"(t)
+                         : "memory");
         __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
         __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(pD0) : "memory");
         __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
@@ -750,16 +746,13 @@ void rcefObjCalcLocalMatrix(RcefObj *o)
     }
     {
         float k = 11.377778053283691f;
-        u32 ki;
         pRot = rot;
-        __asm__ volatile("" : "+r"(pRot));
-        __asm__ volatile("mfc1     %0, %1\n"
-                         "lqc2     $vf31, 0(%2)\n"
-                         "qmtc2.ni %0, $vf30\n"
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "qmtc2.ni %1, $vf30\n"
                          "vmulx.xyz $vf31, $vf31, $vf30x\n"
-                         "sqc2     $vf31, 0(%3)"
-                         : "=&r"(ki)
-                         : "f"(k), "r"(angles), "r"(pRot)
+                         "sqc2     $vf31, 0(%2)"
+                         :
+                         : "r"(angles), "r"(k), "r"(pRot)
                          : "memory");
     }
     func_002DD128(m0);

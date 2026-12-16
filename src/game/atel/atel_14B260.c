@@ -469,13 +469,11 @@ void AtelBattleSetUp(ScrBlobQ **bins, s32 *scriptFlags, int count, void *vars, v
     EvGameState *ctrl;
     int actorId;
     char *localVars = localWork;
-    register int total_actors __asm__("$20") = 0; /* DEBT(REG): accumulate the actor count in s4 across bin queries */
+    int total_actors = 0;
     int total_lines = 0;
     int total_bgs;
     int total_elines;
-    register int total_ns __asm__("$22") = 0; /* DEBT(REG): accumulate the namespace count in s6 across bin queries */
-    register int actor_num __asm__("$20"); /* DEBT(REG): reuse s4 for the actor bound during initialization */
-    register int ns_num __asm__("$22"); /* DEBT(REG): reuse s6 for the namespace bound during initialization */
+    int total_ns = 0;
     int i;
     int j;
     ScrBlobQ *bin;
@@ -513,12 +511,12 @@ void AtelBattleSetUp(ScrBlobQ **bins, s32 *scriptFlags, int count, void *vars, v
     for (i = 0; i < count; i++) {
         bin = bins[i];
         sub = scriptFlags ? scriptFlags[i] : 0;
-        actor_num = AtelGetActorNumber(bin);
-        ns_num = AtelGetNamespaceNumber(bin);
+        total_actors = AtelGetActorNumber(bin);
+        total_ns = AtelGetNamespaceNumber(bin);
         info.w1C = sub;
         info.bin = i;
         info.blob = bin;
-        for (j = 0; j < actor_num; j++) {
+        for (j = 0; j < total_actors; j++) {
             ActorHdr *idx_work = AtelGetIndexWork(bin, j);
 
             info.id = actorId;
@@ -535,12 +533,12 @@ void AtelBattleSetUp(ScrBlobQ **bins, s32 *scriptFlags, int count, void *vars, v
     for (i = 0; i < count; i++) {
         bin = bins[i];
         sub = scriptFlags ? scriptFlags[i] : 0;
-        actor_num = AtelGetActorNumber(bin);
-        ns_num = AtelGetNamespaceNumber(bin);
+        total_actors = AtelGetActorNumber(bin);
+        total_ns = AtelGetNamespaceNumber(bin);
         info.w1C = sub;
         info.bin = i;
         info.blob = bin;
-        for (j = actor_num; j < ns_num; j++) {
+        for (j = total_actors; j < total_ns; j++) {
             ActorHdr *idx_work = AtelGetIndexWork(bin, j);
 
             info.id = actorId;
