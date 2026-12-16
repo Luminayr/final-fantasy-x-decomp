@@ -21,12 +21,6 @@ void func_01B08448(void)
     float matrix[4][4];
     float relative[4], world[4], rotation[4], displacement[4];
     u8 *state = D_01B102F0;
-    u_long128 *center;
-    /* DEBT(REG): Keep near in $22 for the assignment from (u_long128 *)(state + 0xCB0). */
-    register u_long128 *near __asm__("$22");
-    /* DEBT(REG): Keep far in $21 for the assignment from (u_long128 *)(state + 0xC70). */
-    register u_long128 *far __asm__("$21");
-    u_long128 *saved;
     int i;
     displacement[2] = -100000.0f;
     func_002DD128(matrix);
@@ -42,39 +36,30 @@ void func_01B08448(void)
         }
     }
 
-    {
-        float depth = 20.0f + displacement[2];
-        rotation[0] = 0.0f;
-        rotation[1] = *(float *)(state + 0x1B08);
-        rotation[2] = 0.0f;
-        rotation[3] = 0.0f;
-        displacement[0] = 0.0f;
-        displacement[1] = 0.0f;
-        displacement[3] = 1.0f;
-        /* DEBT(ORDER): Keep depth live across this point. */
-        __asm__("" : "+f"(depth));
-        displacement[2] = depth;
-    }
-    center = (u_long128 *)(state + 0xCA0);
-    near = (u_long128 *)(state + 0xCB0);
+    rotation[0] = 0.0f;
+    rotation[1] = *(float *)(state + 0x1B08);
+    rotation[2] = 0.0f;
+    rotation[3] = 0.0f;
+    displacement[0] = 0.0f;
+    displacement[1] = 0.0f;
+    displacement[2] += 20.0f;
+    displacement[3] = 1.0f;
     __asm__ volatile("lq       $7, 0(%0)\n"
                      "sq       $7, 0(%1)"
                      :
-                     : "r"(center), "r"(near)
+                     : "r"(state + 0xCA0), "r"(state + 0xCB0)
                      : "$7", "memory");
-    func_01B0C4C8(rotation, near, displacement);
+    func_01B0C4C8(rotation, (float *)(state + 0xCB0), displacement);
     displacement[2] = 100.0f;
-    far = (u_long128 *)(state + 0xC70);
     __asm__ volatile("lq       $7, 0(%0)\n"
                      "sq       $7, 0(%1)"
                      :
-                     : "r"(near), "r"(far)
+                     : "r"(state + 0xCB0), "r"(state + 0xC70)
                      : "$7", "memory");
-    func_01B0C4C8(rotation, far, displacement);
-    saved = (u_long128 *)(state + 0xC90);
+    func_01B0C4C8(rotation, (float *)(state + 0xC70), displacement);
     __asm__ volatile("lq       $7, 0(%0)\n"
                      "sq       $7, 0(%1)"
                      :
-                     : "r"(far), "r"(saved)
+                     : "r"(state + 0xC70), "r"(state + 0xC90)
                      : "$7", "memory");
 }

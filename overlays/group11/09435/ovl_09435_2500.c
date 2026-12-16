@@ -3,8 +3,7 @@
 
 static __inline__ void copy_vec4_a3(void *dst, void *src)
 {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
 typedef struct {
@@ -43,18 +42,7 @@ void func_01B02500(Sub2500 *s)
     }
     func_01B045C0(-1, &D_01B09228, tbl);
     func_01B02BD8(-1, s->v7B0, 0);
-    {
-        /* DEBT(REG): Keep the vector destination in a0 for the quadword copy. */
-        register void *d __asm__("$4") = s->v7C0;
-        void *src = s->v7A0;
-        /* DEBT(ORDER): Keep the destination live before the quadword copy. */
-        __asm__("" : "+r"(d));
-        copy_vec4_a3(d, src);
-    }
-    {
-        /* DEBT(REG): Reuse v1 for both frame counter stores. */
-        register int v __asm__("$3") = 0x1A;
-        s->f964 = v;
-        s->f960 = v;
-    }
+    copy_vec4_a3(s->v7C0, s->v7A0);
+    s->f964 = 0x1A;
+    s->f960 = 0x1A;
 }

@@ -91,22 +91,13 @@ void func_01B00638(W3Task *t)
 
 void func_01B006B0(W3Task *t)
 {
-    register int caster __asm__("$16");
-    int idx;
-    int *cp;
-    register RcefMainCtx *cx __asm__("$3");
-    int cnt;
+    int caster = D_00313CB0.caster;
 
-    cp = &D_01B011B0;
-    cx = &D_00313CB0;
-    idx = *cp + 1;
-    cnt = cx->target_count;
-    caster = cx->caster;
-    *cp = idx;
-    if (idx < cnt) {
-        caster = 40 / (cnt - 1);
+    D_01B011B0++;
+    if (D_01B011B0 < D_00313CB0.target_count) {
+        int delay = 40 / (D_00313CB0.target_count - 1);
         func_001A1D08(t, func_01B00638);
-        func_001A1DF0(t, caster);
+        func_001A1DF0(t, delay);
     } else {
         func_001A2B80(caster, 0xC2);
         func_001A2CA0(caster, 2, 4);
@@ -158,7 +149,6 @@ void func_01B00898(W3Task *t)
     float c[4];
     int n;
     float k;
-    register int ki __asm__("$2");
     W3Frame *fp;
     int cn;
     int tgt;
@@ -179,8 +169,11 @@ void func_01B00898(W3Task *t)
     }
     n = (int)(len / 6.0f);
     k = 1.0f / (float)n;
-    __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(k));
-    VEC3_SCALE(c, c, ki);
+    {
+        register int ki __asm__("$2");
+        __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(k));
+        VEC3_SCALE(c, c, ki);
+    }
     o->pos[0] = a[0];
     o->pos[1] = a[1];
     o->pos[2] = a[2];
