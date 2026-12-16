@@ -125,7 +125,7 @@ extern void func_01B05138(s32);
 extern void func_01B07780(void);
 extern void func_01B04880(s32);
 extern void *func_01B048F0(s32);
-extern void func_00110648(void *, s32);
+extern s32 func_00110648(void *, s32);
 extern void func_01B06BB8(void *, float);
 extern void func_01B04AA8(s32, float);
 extern void func_01B09470(void *, s32, s32, float, float);
@@ -326,11 +326,7 @@ void ovl_09633_1a80(void)
     f98->b19 = 0x22;
     func_00110648(p, 0);
 
-    {
-        /* DEBT(REG): Keep tmp in $3 to avoid an extra move. */
-        register s32 tmp __asm__("$3") = f98->w04;
-        f98->w04 = tmp + 3;
-    }
+    f98->w04 += 3;
 
     func_01B04558(3, w->m1880);
     copy_vec(w->v19A0, w->v1940);

@@ -27,7 +27,7 @@ typedef struct {
 extern u8 D_01B0A2F8[];
 extern State9474 *D_01B0A480;
 extern void func_01B02928(void);
-extern void func_01B060D0(void *, void *, int, int, int, int, float);
+extern s32 func_01B060D0(void *, void *, int, int, int, int, float);
 
 static inline void copy_vec(void *dst, void *src)
 {
@@ -35,16 +35,6 @@ static inline void copy_vec(void *dst, void *src)
                      "sq       $7, 0(%0)"
                      :
                      : "r"(dst), "r"(src)
-                     : "$7", "memory");
-}
-
-static inline void copy_vec_v1(void *dst, void *src)
-{
-    register void *d __asm__("$3") = dst;
-    __asm__ volatile("lq       $7, 0(%1)\n"
-                     "sq       $7, 0(%0)"
-                     :
-                     : "r"(d), "r"(src)
                      : "$7", "memory");
 }
 
@@ -70,7 +60,7 @@ void func_01B02A40(void)
     sub = &s->sub0;
     __asm__("" : "+r"(sub));
     func_01B060D0(pA2F8, sub, 0, 0, 0, 0, 0.02f);
-    copy_vec_v1(sub->vD0, vCD0);
+    copy_vec(sub->vD0, vCD0);
     {
         float f0 = sub->vD0[1];
         float f1 = ((State9474 *)sub)->fEC8;
@@ -81,7 +71,7 @@ void func_01B02A40(void)
 
     sub = &((State9474 *)sub)->sub2;
     func_01B060D0(pA2F8, sub, 7, 80, 0, 0, 0.005f);
-    copy_vec_v1(sub->vD0, vCD0);
+    copy_vec(sub->vD0, vCD0);
     {
         float f0 = sub->vD0[1];
         float f1 = 10.0f;
