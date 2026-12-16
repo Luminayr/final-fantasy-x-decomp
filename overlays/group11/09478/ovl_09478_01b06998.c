@@ -5,7 +5,7 @@ extern u8 g_sym_1a8[];
 extern void g_sym_6908(P8PObj *);
 
 extern float g_fn_67d0(void);
-extern void g_fn_b690(void *, void *, s32, s32, s32, s32, float);
+extern int g_fn_b690(void *, void *, s32, s32, s32, s32, float);
 extern void g_fn_9210(s32, s32, s32, void *);
 extern void g_fn_fd00(void *, s32);
 
@@ -17,13 +17,8 @@ void ovl_09478_01b06998(void)
     float s = g_fn_67d0() * 0.0022f;
 
     g_fn_b690(g_sym_1a8, p1, 8, 0, 0, 0, s);
-    {
-        u32 two = 2;
-        /* DEBT(REG): Hold the tick callback in v1 while storing the mode. */
-        register P8PObjFn fn __asm__("$3") = g_sym_6908;
-        p1->mode = two;
-        p1->on_tick = fn;
-    }
+    p1->mode = 2;
+    p1->on_tick = g_sym_6908;
 
     p1 = &base->scene.particles.objects[1];
     g_fn_b690(g_sym_1a8, p1, 1, 0, 0, 0, 0.005f);

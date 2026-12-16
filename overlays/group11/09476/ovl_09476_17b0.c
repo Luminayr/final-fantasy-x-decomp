@@ -49,7 +49,7 @@ extern float func_01B05668(QVec *, QVec *);
 extern int func_01B027B0(int);
 extern float func_002B3DB0(float);
 extern void func_01B04D50(void);
-extern void func_01B04790(void *, void *, int, int, int, void *, float);
+extern int func_01B04790(void *, void *, int, int, int, void *, float);
 extern void func_01B01778(P8PObj *);
 extern s32 func_01B01C20(int);
 extern void func_01B03F18(void *, void *, void *);
@@ -109,11 +109,7 @@ void func_01B017B0(void)
 
         rate = (func_002B3DB0(0.3f) + 1.0f) * 0.036f;
         func_01B04790(D_01B087A0, e2, mode, (int)(dist / 20.0f), 0, (void *)func_01B04D50, rate);
-        {
-            /* DEBT(REG): Load the tick callback into v1 before storing it. */
-            register P8PObjFn fn __asm__("$3") = func_01B01778;
-            e2->on_tick = fn;
-        }
+        e2->on_tick = func_01B01778;
         e2->param.chr = func_01B01C20(i);
         copy_q(&e2->trans, &v1);
 

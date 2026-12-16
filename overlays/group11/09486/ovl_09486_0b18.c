@@ -34,7 +34,7 @@ extern s32 func_01B01738(s32);
 extern float func_01B01710(s32);
 extern void func_01B012C0(s32, P8Vec *, s32);
 extern float func_01B01198(s32);
-extern void func_01B03BE0(void *, void *, s32, s32, float, s32, void *);
+extern int func_01B03BE0(void *, void *, s32, s32, float, s32, void *);
 extern void func_01B03368(void *, void *, void *);
 extern void func_01B02CA8(int, P8Motion *, const P8MotCmd *);
 extern void func_01B04710(P8Fade *, float, float, s32, s32);
@@ -44,7 +44,6 @@ extern void func_01B03A48(P8Task *);
 
 s32 ovl_09486_0b18(void)
 {
-    register P8Vec *vp __asm__("$3");
     P8Vec v0;
     P8Vec v1;
     u8 *p = D_01B96640;
@@ -97,15 +96,11 @@ s32 ovl_09486_0b18(void)
 
         s = (func_002B3DF8(0.2f) + 1.0f) * 0.27f;
         func_01B03BE0(mgr, ctx, 0, delay, s, 30, D_01B04180);
-        {
-            /* DEBT(REG): Keep vp in $3 to avoid an extra move. */
-            vp = &ctx->trans;
-            __asm__ volatile("lq       $7, 0(%1)\n"
-                             "sq       $7, 0(%0)"
-                             :
-                             : "r"(vp), "r"(&v1)
-                             : "$7", "memory");
-        }
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&ctx->trans), "r"(&v1)
+                         : "$7", "memory");
         ctx->rot.v.y = ang;
         off = (i << 6) + 0x140000;
         q = p + off;
@@ -114,15 +109,11 @@ s32 ovl_09486_0b18(void)
         ctx++;
 
         func_01B03BE0(mgr, ctx, 1, delay, s, 0, 0);
-        {
-            /* DEBT(REG): Keep vp in $3 to avoid an extra move. */
-            vp = &ctx->trans;
-            __asm__ volatile("lq       $7, 0(%1)\n"
-                             "sq       $7, 0(%0)"
-                             :
-                             : "r"(vp), "r"(&v1)
-                             : "$7", "memory");
-        }
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&ctx->trans), "r"(&v1)
+                         : "$7", "memory");
         ctx->rot.v.y = ang;
         delay += 75;
         ctx++;

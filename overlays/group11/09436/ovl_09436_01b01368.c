@@ -22,9 +22,8 @@ void ovl_09436_01b01368(void)
     float *s2 = s0->vF80;
     float *s1 = s0->vF90;
     float *a1;
-    register s32 n __asm__("$2");
+    s32 n;
     float inv;
-    s32 bits;
 
     func_01B03128(s0->i54A4, 1, s1);
     s0->vF90[1] += 5.0f;
@@ -45,11 +44,14 @@ void ovl_09436_01b01368(void)
                      : "memory");
 
     inv = 1.0f / (float)n;
-    __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(inv));
-    __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(a1) : "memory");
-    __asm__ volatile("qmtc2 %0, $vf2" : : "r"(bits));
-    __asm__ volatile("vmulx.xyz $vf1, $vf1, $vf2x");
-    __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(a1) : "memory");
+    __asm__ volatile("mfc1 $3, %2\n"
+                     "lqc2 $vf1, 0(%0)\n"
+                     "qmtc2 $3, $vf2\n"
+                     "vmulx.xyz $vf1, $vf1, $vf2x\n"
+                     "sqc2 $vf1, 0(%1)"
+                     :
+                     : "r"(a1), "r"(a1), "f"(inv)
+                     : "$3", "memory");
 
     s0->i54B0 = n;
     s0->vFD0[3] = 0.0f;

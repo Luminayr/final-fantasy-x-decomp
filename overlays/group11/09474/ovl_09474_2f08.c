@@ -22,15 +22,14 @@ extern WorkA480 *D_01B0A480;
 extern u8 D_01B0A2F8[];
 
 extern EffObj *func_01B0A260(void);
-extern void func_01B060D0(void *, EffObj *, int, int, int, int, float);
+extern int func_01B060D0(void *, EffObj *, int, int, int, int, float);
 extern P8Task *func_01B05D70(P8TaskFn);
 extern void func_01B05DF0(void *);
 extern void func_01B05F38(P8Task *);
 
 static __inline__ void copy_q(void *dst, void *src)
 {
-    /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-    register void *d __asm__("$3") = dst;
+    void *d = dst;
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
     __asm__ volatile("sq $7, 0(%0)" : : "r"(d) : "memory");
 }

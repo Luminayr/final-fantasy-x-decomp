@@ -291,9 +291,7 @@ void func_01B01FF0(PathTask *arg)
 {
     float m[4][4];
     float pos[4];
-    /* DEBT(REG): Keep the task in $19 across spline evaluation so the effect table uses $20. */
-    register PathTask *task __asm__("$19") = arg;
-    CurvedPath *path = task->work;
+    CurvedPath *path = arg->work;
 
     if (path->spline.delay > 0) {
         path->spline.delay--;
@@ -319,7 +317,8 @@ void func_01B01FF0(PathTask *arg)
                          : "$7", "memory");
     } else {
         if (path->intensity < 2) {
-            goto kill;
+            func_01B05ED0(arg);
+            return;
         }
         path->intensity -= 2;
         __asm__ volatile("lq       $7, 0(%1)\n"
@@ -363,8 +362,7 @@ void func_01B01FF0(PathTask *arg)
                              : "$7", "memory");
         }
         if (path->spline.mode != 2) {
-        kill:
-            func_01B05ED0(task);
+            func_01B05ED0(arg);
         } else {
             path->spline.frames = -1;
         }

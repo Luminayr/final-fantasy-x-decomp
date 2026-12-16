@@ -18,7 +18,7 @@ extern int D_01B032C4;
 extern int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32 *o5);
 extern void *func_001B4E58(int);
 extern void func_00108910(void *, int, void *);
-extern void func_01B03778(void *, void *);
+extern int func_01B03778(void *, void *);
 
 int func_01B03900(Elem3900 *p)
 {
@@ -29,7 +29,7 @@ int func_01B03900(Elem3900 *p)
     D_01B032C4 = 1;
     i = 0;
     if (D_01B032C0 > 0) {
-        register int n __asm__("$3");
+        int n;
         do {
             int id = D_01B00A7C[i];
             int a = D_01B007A0;

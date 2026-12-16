@@ -12,22 +12,13 @@ void func_01B03110(TriangleActor *actor) {
     Selected *item = &D_01B0A068->selected[actor->selectionIndex];
     func_01B03EF8(0, base);
     func_002DCE38(transform, base, *item->matrix);
-    /* DEBT(ORDER): Require center at this point to constrain instruction scheduling. The memory clobber also constrains loads and stores. */
-    __asm__ volatile("" : : "r"(center) : "memory");
-    {
-        /* DEBT(REG): Keep a in $4 for the VU0_LQC2 operands. */
-        float *a = *item->points[0];
-        float *b;
-        /* DEBT(ORDER): Keep a live across this point. The memory clobber also constrains loads and stores. */
-        b = *item->points[1];
-        __asm__ volatile("lqc2     $vf1, 0(%0)\n"
-                         "lqc2     $vf2, 0(%1)\n"
-                         "vadd.xyz $vf1, $vf1, $vf2\n"
-                         "sqc2     $vf1, 0(%2)"
-                         :
-                         : "r"(a), "r"(b), "r"(center)
-                         : "memory");
-    }
+    __asm__ volatile("lqc2     $vf1, 0(%1)\n"
+                     "lqc2     $vf2, 0(%2)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%0)"
+                     :
+                     : "r"(center), "r"(*item->points[0]), "r"(*item->points[1])
+                     : "memory");
     {
         /* DEBT(REG): Keep c in $3 for the VU0_LQC2 operands. */
         __asm__ volatile("lqc2     $vf1, 0(%0)\n"

@@ -12,11 +12,9 @@ extern void func_002DD0B0(void *, void *);
 int func_01B03DB8(Slot80 *p)
 {
     PppPdt **arr = D_01B007B0->parts;
-    /* DEBT(REG): Keep h in $3 to avoid an extra move. */
-    register HeapMgr *h __asm__("$3") = &D_01B007B8;
     float s;
 
-    D_006A3924 = h;
+    SelectParticleHeap(&D_01B007B8);
     func_00267658(p, 0x1000, arr[3], 1);
     D_01B00AB0[0] = 0.0f;
     D_01B00AB0[1] = 4.999995231628418f;

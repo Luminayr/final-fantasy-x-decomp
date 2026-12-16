@@ -15,7 +15,7 @@ extern SceneResources D_01B00628;
 extern u8 D_01B0FCB0[];
 
 extern void *func_001038F8(void);
-extern void func_00110648(s32, s32);
+extern int func_00110648(s32, s32);
 extern u64 *func_002B49A0(void *, s32, s32);
 extern void func_002DCE38(float (*)[4], float (*)[4], float (*)[4]);
 extern void func_002DD128(float (*)[4]);
@@ -94,11 +94,7 @@ void func_01B029D0(void) {
     tbl->slots[3] = 0x23;
     func_00110648(id, 0);
 
-    {
-        /* DEBT(REG): Reuse v0 for the resource table count after the last initialization call. */
-        register s32 five __asm__("$2") = 5;
-        tbl->unk04 = five;
-    }
+    tbl->unk04 = 5;
     work = D_01B0A068;
     func_01B04C18(1, work->model);
     func_01B03EF8(-1, work->model);
