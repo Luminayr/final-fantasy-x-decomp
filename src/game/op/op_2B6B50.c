@@ -967,9 +967,9 @@ typedef struct {
 
 u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
 {
-    volatile u32 stackPad[8]; /* DEBT(PADDING): 0x0..0x1F($sp) — preserve original 0x150 stack frame */
+    u32 stackPad[8]; /* DEBT(PADDING): 0x0..0x1F($sp) — preserve original 0x150 stack frame */
     u8 mtxBuf[0x80]; /* 0x20..0x9F($sp) */
-    volatile u32 savedPacket; /* 0xA0($sp) — used by OP_MD_DRAW_OT_QUAD_TEX* */
+    u32 savedPacket; /* 0xA0($sp) — used by OP_MD_DRAW_OT_QUAD_TEX* */
     u8 *reqPtr = (u8 *)reqArg;
     register u32 keepS1 __asm__("$17");
     register OmdH *omd __asm__("$18");
@@ -1450,7 +1450,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
     MODEL_RENDER(spr)->orderingTable = D_006F3B20;
     {
-        register u32 ptByte __asm__("$4") = (u8)prim->ptype; /* DEBT(REG): keep the type byte live through the DMA wait in $4. */
+        u32 ptByte = (u8)prim->ptype;
         register s32 ptShift __asm__("$2"); /* DEBT(REG): sign-extend the type across the dispatch branch in $2. */
         OP_MD_WAIT_SPR_DMA(ptByte);
         ptShift = (s32)ptByte << 24;
@@ -1607,7 +1607,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
 
 u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
 {
-    volatile u32 stackPad[8]; /* DEBT(PADDING): 0x0..0x1F($sp) — preserve original 0x150 stack frame */
+    u32 stackPad[8]; /* DEBT(PADDING): 0x0..0x1F($sp) — preserve original 0x150 stack frame */
     u8 mtxBuf[0x80]; /* 0x20..0x9F($sp) */
     volatile u_long128 savedT9; /* 0xA0..0xAF($sp) — spilled $t9 across func_002B37A0 */
     register u32 keepS0 __asm__("$16");
@@ -2002,7 +2002,7 @@ next_prim:
 
 u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
 {
-    volatile u32 stackPad[40]; /* DEBT(PADDING): preserve original 0x130 leaf stack frame */
+    u32 stackPad[40]; /* DEBT(PADDING): preserve original 0x130 leaf stack frame */
     register u8 *reqPtr __asm__("$14");
     OmdH *omd;
     register u32 keepS0 __asm__("$16");
