@@ -18,7 +18,7 @@ typedef struct {
 extern int D_01B005C8, D_01B005CC, D_01B005D0;
 extern u8 D_01B006F0[], D_01B00720[], D_01B00750[], D_01B00780[];
 extern u8 D_01B009A8[], D_01B009C8[], D_01B009E8[], D_01B01050[];
-extern P6ChrGroup D_01B00A20;
+extern P6ChrGroup D_01B00A20, D_01B00A20_2;
 extern P6RotNode30 D_01B00F60, D_01B00F90, D_01B00FC0[];
 extern P6Node30 D_01B010F0, D_01B01120[], D_01B01180[], D_01B01210[];
 extern P6Obj150 D_01B012A0[2], D_01B013F0, D_01B01540, D_01B01690[];
@@ -98,12 +98,12 @@ retry:
         void *a0;
 
         {
-            r2 = 0x01B00000;
+            r2 = (u32)&D_01B005CC;
             r19 = 0x01B00000;
-            __asm__ volatile("" : "+r"(r2), "+r"(r19));
+            __asm__ volatile("" : "+r"(r19));
             s0 = &stk.u;
             r19 = r19 + 0x9A8;
-            r5 = *(int *)(r2 + 0x5CC);
+            r5 = *(int *)r2;
             r3 = 1;
             *(&s0->init.parent) = (P6Node *)r19;
             __asm__ volatile("" : : "m"(*(&s0->init.parent)));
@@ -282,21 +282,17 @@ retry:
             }
             {
                 void *a2 = D_01B0CB7C;
-                u32 a1_h;
                 r4 = (u32)&D_01B01A80;
                 stk.u.part.obj = (void *)r4;
                 s4->order = 1;
                 r3 = (u32)D_01B009C8;
-                a1_h = 0x01B10000;
-                __asm__ volatile("" : "+r"(r3), "+r"(a1_h));
                 s7->part.parent = (void *)r3;
-                r5 = a1_h - 13488;
+                r5 = (u32)D_01B0CB50;
                 stk.u.part.transform = s4;
-                r4 = (u32)s7;
                 stk.u.part.res = a2;
                 s7->part.heap = (void *)r5;
                 stk.u.part.idx = 0;
-                func_01B0A7B0((void *)r4);
+                func_01B0A7B0(s7);
             }
             {
                 u32 r60_h;
@@ -379,12 +375,9 @@ retry:
         effect->frame = 0;
         /* fall through */
     case 13: {
-        u32 v0_h = 0x01B00000;
         int i = 0;
-        P6ChrGroup *v0_p;
+        P6ChrGroup *v0_p = &D_01B00A20_2;
         int cnt;
-        __asm__ volatile("" : "+r"(v0_h));
-        v0_p = (P6ChrGroup *)(v0_h + 0xA20);
         __asm__ volatile("" : "+r"(v0_p));
         cnt = v0_p->count;
         stk.any_pending = 0;
@@ -393,7 +386,6 @@ retry:
             /* DEBT(REG): Preserve the pending array base across calls. */
             /* DEBT(REG): Keep targetStride in $23 across adjacent calculations. */
             register int targetStride __asm__("$23");
-            /* DEBT(REG): Use the stack pointer as the base for the outgoing message. */
             register u8 *sp_reg __asm__("$29");
             u8 *poolBytes = (u8 *)&D_01B00A20;
             u8 *rotationBytes = (u8 *)D_01B00FC0;
