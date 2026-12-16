@@ -1,4 +1,4 @@
-typedef unsigned char u8;
+#include "transform_node_init.h"
 
 typedef struct {
     u8 pad0[0x54];
@@ -48,7 +48,7 @@ extern int fn_ovl_3888(int);
 extern void fn_ovl_9a08(void *);
 extern void fn_ovl_9a58(void *);
 extern void fn_ovl_9b50(void *);
-extern void fn_ovl_ab90(void *);
+extern void fn_ovl_ab90(ComponentTransformInit *msg);
 extern void fn_ovl_abe0(void *);
 extern void fn_ovl_ac88(void *);
 extern void fn_ovl_c4d0(void *);
@@ -57,7 +57,7 @@ extern void fn_ovl_ccf0(void *);
 extern void fn_ovl_dd48(void *);
 
 void ovl_09726_3bd8(void **arg) {
-    void *m0[10];
+    ComponentCommandBuffer message;
     void *end[15];
     Ovl9726Eff *eff = (Ovl9726Eff *)arg[1];
 
@@ -69,9 +69,9 @@ void ovl_09726_3bd8(void **arg) {
             u8 *p688;
             u8 *p1072;
 
-            m0[0] = p592;
-            m0[1] = g_ovl_dat_0be8;
-            fn_ovl_9a08(m0);
+            message.words[0] = p592;
+            message.words[1] = g_ovl_dat_0be8;
+            fn_ovl_9a08(message.words);
 
             func_002DD0B0(&eff->f270, eff->b240);
             if (fn_ovl_3888(eff->p590->w54) != 0) {
@@ -81,59 +81,60 @@ void ovl_09726_3bd8(void **arg) {
             }
 
             p688 = eff->b2B0;
-            m0[0] = p688;
-            m0[1] = g_ovl_dat_0be8;
-            fn_ovl_9a08(m0);
+            message.words[0] = p688;
+            message.words[1] = g_ovl_dat_0be8;
+            fn_ovl_9a08(message.words);
 
             p1072 = eff->b430;
             {
-                /* DEBT(FAKE): pin f0/f1/f2/f3/v0/v1/a1/a0 for ab90 message at 16(sp) */
-                /* DEBT(ORDER): volatile stores and empty asm barriers preserve ab90 sw/swc1 schedule */
-                void **m16;
+                /* DEBT(ORDER): The barriers keep the vector values live while interleaving node and command stores. */
+                ComponentTransformInit *command;
                 float f0 = eff->f584;
                 float f2 = 0.3f;
-                void **v0;
+                ComponentTransformInit *init;
                 float f3;
                 void *p9c0;
+                /* DEBT(REG): Keep the scale component in f1 across the transform setup. */
                 register float f1 __asm__("$f1");
+                /* DEBT(REG): Hold the rotation node in a1 across the vector stores. */
                 register void *p990 __asm__("$5");
                 __asm__("" : "+f"(f0));
                 p9c0 = g_ovl_dat_09c0;
-                v0 = m0 + 4;
+                init = &message.setup.transform;
                 f3 = 0.8f;
-                __asm__("" : "+r"(v0), "+f"(f3) : "f"(f2));
-                __asm__ volatile("" : "+f"(f0), "+f"(f2), "+f"(f3), "+r"(v0), "+r"(p9c0));
+                __asm__("" : "+r"(init), "+f"(f3) : "f"(f2));
+                __asm__ volatile("" : "+f"(f0), "+f"(f2), "+f"(f3), "+r"(init), "+r"(p9c0));
                 f0 = f0 * f2;
                 f1 = 1.0f;
-                m0[4] = p1072;
-                __asm__ volatile("" : : "m"(m0[4]));
+                message.setup.transform.object = (ComponentTransformNode *)p1072;
+                __asm__ volatile("" : : "m"(message.setup.transform.object));
                 p990 = g_ovl_dat_0990;
                 eff->f2D8 = f1;
                 __asm__ volatile("" : "+r"(p990), "+f"(f0), "+f"(f3) : "m"(eff->f2D8));
                 f0 = f0 * f3;
-                v0[1] = g_ovl_dat_0be8;
-                v0[2] = p9c0;
+                init->parent = g_ovl_dat_0be8;
+                init->componentData = p9c0;
                 {
-                    void **a0 = v0;
-                    __asm__ volatile("" : "+r"(v0), "+f"(f0) : "r"(a0));
+                    ComponentTransformInit *argument = init;
+                    __asm__ volatile("" : "+r"(init), "+f"(f0) : "r"(argument));
                     *(volatile float *)&eff->f2DC = f0;
-                    m0[7] = p592;
-                    *(void *volatile *)&v0[4] = p990;
-                    *(void *volatile *)&m0[9] = p688;
+                    message.setup.transform.position = p592;
+                    *(void *volatile *)&init->rotation = p990;
+                    *(void *volatile *)&message.setup.transform.scale = p688;
                     eff->f2D4 = f1;
                     *(volatile float *)&eff->f2D0 = f1;
-                    m16 = a0;
+                    command = argument;
                 }
-                fn_ovl_ab90(m16);
+                fn_ovl_ab90(command);
             }
 
-            m0[0] = eff->b120;
-            m0[1] = g_ovl_dat_0c08;
-            m0[2] = p1072;
-            m0[3] = g_ovl_res;
-            m0[4] = g_ovl_mgr;
-            m0[5] = 0;
-            fn_ovl_ccf0(m0);
+            message.words[0] = eff->b120;
+            message.words[1] = g_ovl_dat_0c08;
+            message.words[2] = p1072;
+            message.words[3] = g_ovl_res;
+            message.words[4] = g_ovl_mgr;
+            message.words[5] = 0;
+            fn_ovl_ccf0(message.words);
 
             func_001C5E90((int)g_ovl_ptr_814, eff->p590->w54, 32);
             eff->w58C++;
