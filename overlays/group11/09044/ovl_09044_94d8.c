@@ -114,21 +114,19 @@ wait:
 
 static inline void d2_kick_kseg(void *tag, u32 kseg)
 {
-    /* DEBT(REG): Pass the translated tag address in a1 to the TADR store. */
-    register u32 tadr __asm__("$5") = (u32)tag - kseg;
-    /* DEBT(REG): Keep the DMA channel base in v0 for all three register stores. */
-    register DmaRegisterMap *dma __asm__("$2");
+    u32 tadr = (u32)tag - kseg;
+    DmaRegisterMap *dma;
     u32 dummy;
     u32 chcr;
     /* DEBT(ORDER): Materialize TADR before the uncached channel base. */
-    __asm__ volatile("" : "+r"(tadr));
+    __asm__ volatile("" : "+r"(tadr) : "r"(tag));
     dma = (DmaRegisterMap *)0x10008000;
     /* DEBT(ORDER): Materialize the DMA base before the control literals. */
     __asm__ volatile("" : "+r"(dma));
     dummy = 4;
     chcr = 0x105;
     /* DEBT(FAKE): Reproduce the unused literal 4 loaded alongside the DMA start command. */
-    __asm__ volatile("" : "+r"(dummy), "+r"(chcr));
+    __asm__ volatile("" : "+r"(dma), "+r"(dummy), "+r"(chcr));
     dma->gif.qwc = 0;
     dma->gif.tadr = tadr;
     dma->gif.chcr.word = chcr;
@@ -142,22 +140,15 @@ static inline void d2_kick(void *tag)
 void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_arg, void *mtx1_arg, void *mtx2_arg, s32 flag)
 {
     register s32 diff __asm__("$6");
-    register u8 *cur __asm__("$2");
-    register s32 b02 __asm__("$2");
     register u32 r_2_1 __asm__("$2");
-    register u32 tagw __asm__("$6");
+    register u32 r4 __asm__("$4");
+    register u32 r9 __asm__("$9");
+    register u32 r11 __asm__("$11");
+    register u32 r20 __asm__("$20");
     /* DEBT(REG): Preserve the pool across the randomization calls and bank submissions. */
     register F7Pool *pool __asm__("$23") = pool_arg;
-    /* DEBT(REG): Keep the emission origin across the initialization callbacks. */
-    void *mtx1 = mtx1_arg;
-    /* DEBT(REG): Preserve the second matrix through the setup packet submission. */
-    void *mtx2;
     F7Buf *buf;
-    F7Particle *p;
-    u32 i;
-    s32 nvert;
 
-    mtx2 = mtx2_arg;
     buf = (F7Buf *)func_002B3888(0x1300);
     *(u_long64 *)((u8 *)buf + 0x00) = 0x70000004ULL;
     *(u_long64 *)((u8 *)buf + 0x08) = 0;
@@ -169,21 +160,14 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
     *(u_long128 *)((u8 *)buf + 0x30) = D_006F2CE0[3];
     *(u_long64 *)((u8 *)buf + 0x40) = 0x3000DULL;
     *(u_long64 *)((u8 *)buf + 0x48) = 0x47ULL;
-    {
-        u32 d0 = func_002DA610(0, 0);
-        u32 a1_hi = 0x80000000;
-        DmaChannel *a0_arg = D_003F395C;
-        func_002DBA28(a0_arg, (void *)((u32)buf | a1_hi));
-    }
+    func_002DA610(0, 0);
+    func_002DBA28(D_003F395C, (void *)((u32)buf | 0x80000000U));
     func_002DA610(0, 0);
 
     {
-        u_long64 t_lo = 0x2024400000000001ULL;
-        u_long64 t_hi = 0x41ULL;
-        /* DEBT(REG): Use v0 for the origin vector passed to the VU load. */
         void *v90p = &node_arg->v90;
-        *(u_long64 *)((u8 *)buf + 0x1100) = t_lo;
-        *(u_long64 *)((u8 *)buf + 0x1108) = t_hi;
+        *(u_long64 *)((u8 *)buf + 0x1100) = 0x2024400000000001ULL;
+        *(u_long64 *)((u8 *)buf + 0x1108) = 0x41ULL;
 
         __asm__ volatile("lqc2     $vf12, 0x00(%0)\n"
                          "lqc2     $vf13, 0x10(%0)\n"
@@ -195,35 +179,28 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                          "lqc2     $vf19, 0x30(%1)\n"
                          "lqc2     $vf21, 0x00(%2)"
                          :
-                         : "r"(mtx1), "r"(mtx2), "r"(v90p)
+                         : "r"(mtx1_arg), "r"(mtx2_arg), "r"(v90p)
                          : "memory");
     }
 
     if (flag == 0) {
         u32 em_cnt = emit->count;
         s32 acc = 0;
-        /* DEBT(REG): Use t3 for the emission index compared with the list count. */
-        register s32 ei __asm__("$11") = 0;
 
+        r11 = 0;
         /* DEBT(ORDER): Initialize the emission index before testing the list count. */
-        __asm__ volatile("" : "+r"(ei));
+        __asm__ volatile("" : "+r"(r11));
         if (em_cnt != 0) {
             F7EmitEntry *e = emit->ents;
             do {
-                /* DEBT(REG): Preserve the next emitter address across particle creation. */
-                register F7EmitEntry *next_e __asm__("$22");
-                /* DEBT(REG): Preserve the next emitter index across particle creation. */
-                register s32 next_ei __asm__("$20");
+                F7EmitEntry *next_e;
                 if (e->b09 != 0) {
                     acc += (s32)sub->f3C;
                     if (acc > 0) {
-                        next_ei = ei + 1;
+                        r20 = (s32)r11 + 1;
                         next_e = e + 1;
                         do {
                             F7Particle *p_base = pool->ents;
-                            /* DEBT(REG): Use a1 for the particle stride in the ring address calculation. */
-                            /* DEBT(REG): Use a0 for the ring index before multiplication by the particle 48. */
-                            register u32 rem __asm__("$4") = pool->cur_idx % pool->count;
                             /* DEBT(REG): Keep the jitter range in a saved float register across both random draws. */
                             register float f2 __asm__("$f20") = 2.0f;
                             /* DEBT(REG): Keep the fixed-point scale across per-particle callbacks. */
@@ -231,9 +208,10 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                             F7Particle *pt;
                             float r;
 
+                            r4 = pool->cur_idx % pool->count;
                             /* DEBT(ORDER): Take the remainder before computing the particle address. */
-                            __asm__("" : "+r"(rem));
-                            pt = (F7Particle *)((u8 *)p_base + rem * 48);
+                            __asm__("" : "+r"(r4));
+                            pt = (F7Particle *)((u8 *)p_base + r4 * 48);
                             pt->f10 = e->f70 + func_002B3DB0(f2);
                             pt->f14 = sub->f40 * f256;
                             pt->f18 = sub->f44 * (1.0f / 4096.0f);
@@ -244,7 +222,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                             pt->h1E = (s16)((float)(s16)(s32)(sub->f30 + func_002B3DB0(sub->f34)) * f256);
                             pt->v20 = node_arg->v90.q;
                             /* DEBT(ORDER): Initialize the origin before decrementing the emission accumulator. */
-                            __asm__ volatile("" : "+r"(acc) : : "memory");
+                            __asm__ volatile("" : "+r"(acc), "+r"(next_e) : "r"(node_arg) : "memory");
                             acc -= 256;
                             pool->cur_idx++;
                             pt->h00 = (u16)(s32)sub->f4C;
@@ -254,11 +232,11 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                     }
                 }
                 next_e = e + 1;
-                next_ei = ei + 1;
+                r20 = (s32)r11 + 1;
             next_emit:
-                ei = next_ei;
+                r11 = r20;
                 e = next_e;
-            } while (ei < (s32)em_cnt);
+            } while ((s32)r11 < (s32)em_cnt);
         }
     }
 
@@ -269,12 +247,11 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                      : "memory");
 
     {
-        /* DEBT(REG): Use t3 as the index compared with the pool count. */
-        register u32 ir __asm__("$11") = 0;
         /* DEBT(REG): Hold the active particle across the packet generation and bank flush paths. */
         register F7Particle *pr __asm__("$16");
-        /* DEBT(REG): Keep the accepted vertex count in t4 across DMA polling. */
-        register u32 nvert_r __asm__("$12");
+        u32 nvert_r;
+
+        r11 = 0;
 
         {
             buf->pkt_cur = (u32)((u8 *)buf + 0x10);
@@ -288,36 +265,27 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
         nvert_r = 0;
         if (pool->count != 0) {
             float *sin_tbl = D_004F4610;
-            /* DEBT(REG): Keep the maximum intensity live across the particle loop. */
-            register u32 c128 __asm__("$19") = 128;
-            /* DEBT(REG): Keep the signed packet-length comparison constant live across bank submissions. */
-            register s32 neg1 __asm__("$17") = -1;
+            u32 c128 = 128;
+            s32 neg1 = -1;
             u32 tag_hi = 0x70000000;
             volatile u32 *d2_chcr = (volatile u32 *)0x1000A000;
             /* DEBT(REG): Keep the address translation constant across all full-bank submissions. */
             u32 kseg;
             kseg = 0x80000000U;
             /* DEBT(ORDER): Prepare the DMA address and control constants before entering the loop. */
-            __asm__ volatile("" : "+r"(tag_hi), "+r"(d2_chcr), "+r"(kseg));
+            __asm__ volatile("" : "+r"(tag_hi), "+r"(d2_chcr), "+r"(kseg), "+r"(neg1), "+r"(c128));
 
             do {
                 if (pr->h00 != 0) {
-                    /* DEBT(REG): Advance the packet output cursor in t1 across the coordinate stores. */
-                    register u8 *t1 __asm__("$9");
                     /* DEBT(REG): Keep the particle angle in t2 before its table lookup. */
                     register s32 ang __asm__("$10");
                     /* DEBT(REG): Load the sine table word into v0 for the packed VU transfer. */
                     /* DEBT(REG): Load the quarter-turn table word into v1 for the packed VU transfer. */
-                    register u32 v1 __asm__("$3");
-                    /* DEBT(REG): Pack the sine and cosine lanes in v1 before transferring them to the VU. */
-                    register u_long64 sc __asm__("$3");
+                    u32 v1;
+                    u_long64 sc;
                     u_long128 qcol;
-                    /* DEBT(REG): Load the particle alpha through r_2_1 before storing it in the packet. */
-                    s32 fl = flag;
-                    /* DEBT(ORDER): Test the update flag before changing particle age. */
-                    __asm__ volatile("" : "+r"(fl));
 
-                    if (fl == 0) {
+                    if (flag == 0) {
                         pr->f14 += pr->f18;
                         pr->h00--;
                         pr->f08 += pr->f0C;
@@ -331,16 +299,16 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                     }
 
                     /* DEBT(ORDER): Finish particle updates before reading the scratch packet cursor. */
-                    __asm__ volatile("" : : : "memory");
-                    t1 = (u8 *)buf->pkt_cur;
-                    buf->last_giftag = (u32)t1;
+                    __asm__ volatile("" : "+r"(nvert_r) : : "memory");
+                    r9 = buf->pkt_cur;
+                    buf->last_giftag = r9;
                     ang = pr->h1C;
                     /* DEBT(ORDER): Read the angle before copying the GIF tag. */
                     __asm__ volatile("" : "+r"(ang) : : "memory");
-                    *(u_long128 *)t1 = buf->tag0;
+                    *(u_long128 *)r9 = buf->tag0;
                     /* DEBT(ORDER): Write the template before advancing the packet cursor. */
-                    __asm__ volatile("" : "+r"(t1) : : "memory");
-                    t1 += 0x10;
+                    __asm__ volatile("" : "+r"(r9) : : "memory");
+                    r9 += 0x10;
 
                     /* DEBT(FAKE): Select the retail 64-bit shift when converting an angle into a sine-table offset. */
                     __asm__ volatile("dsll %0, %1, 2" : "=r"(r_2_1) : "r"(ang));
@@ -352,7 +320,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                     __asm__("add %0, %1, %2" : "=r"(v1) : "r"(v1), "r"(sin_tbl));
                     r_2_1 = *(u32 *)r_2_1;
                     v1 = *(u32 *)v1;
-                    __asm__("ppacw %0, %1, %2" : "=r"(sc) : "r"(v1), "r"(r_2_1));
+                    __asm__("ppacw %0, %1, %2" : "=r"(sc) : "0"(v1), "r"(r_2_1));
                     sc <<= 32;
                     __asm__ volatile("qmtc2 %0, $vf30" : : "r"(sc));
                     v1 = *(u32 *)&pr->f08;
@@ -373,154 +341,116 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                                      "vftoi4.xyz $vf31xyz, $vf31xyz\n"
                                      "sqc2     $vf31, 0x10(%2)"
                                      :
-                                     : "r"(v1), "r"(pr), "r"(t1)
+                                     : "r"(v1), "r"(pr), "r"(r9)
                                      : "memory");
-                    *(u32 *)(t1 + 0x1C) = 0;
+                    *(u32 *)((u8 *)r9 + 0x1C) = 0;
                     /* DEBT(ORDER): Store XYZ and clear its last lane before emitting color. */
-                    __asm__ volatile("" : : : "memory");
+                    __asm__ volatile("" : "+r"(nvert_r) : : "memory");
 
                     r_2_1 = 0x80808080;
                     __asm__ volatile("pextlb   %0, $0, %1\n"
                                      "pextlh   %0, $0, %0"
                                      : "=r"(qcol)
                                      : "r"(r_2_1));
-                    *(u_long128 *)t1 = qcol;
-                    b02 = *(s8 *)&pr->b02;
-                    /* DEBT(ORDER): Read the signed alpha byte before overwriting the packed alpha. */
-                    __asm__ volatile("" : "+r"(b02));
-                    t1[0x0C] = b02;
-                    t1 += 0x20;
+                    *(u_long128 *)r9 = qcol;
+                    r_2_1 = *(s8 *)&pr->b02;
+                    ((u8 *)r9)[0x0C] = r_2_1;
+                    r9 += 0x20;
                     /* DEBT(ORDER): Form the next packet address before updating the scratch cursor. */
-                    __asm__ volatile("" : "+r"(t1));
+                    __asm__ volatile("" : "+r"(r9));
                     nvert_r++;
-                    buf->pkt_cur = (u32)t1;
+                    buf->pkt_cur = r9;
                     /* DEBT(ORDER): Publish the cursor before testing whether the bank is full. */
                     __asm__ volatile("" : : : "memory");
 
                     {
-                        /* DEBT(REG): Branch on the 32-particle bank limit using a0. */
-                        register s32 lt32 __asm__("$4") = ((s32)nvert_r < 32);
-                        if (!lt32) {
+                        r4 = ((s32)nvert_r < 32);
+                        if (!r4) {
                             /* DEBT(REG): Use a3 for the full-bank DMA header address. */
                             register u8 *start __asm__("$7");
-                            /* DEBT(REG): Load the packet end in r_2_1 before computing its byte size. */
-                            /* DEBT(REG): Compute the signed packet byte length in a2. */
-                            /* DEBT(REG): Prepare the full-bank quadword count in v1. */
-                            register s32 qwc __asm__("$3");
-                            /* DEBT(REG): Toggle the packet bank index in a2 after submission. */
-                            register u32 idx __asm__("$6");
-                            u32 tot;
 
                             start = (u8 *)buf->last_giftag;
                             *(u32 *)start |= 0x8000;
                             start = (u8 *)buf->pkt_start;
-                            cur = (u8 *)buf->pkt_cur;
-                            diff = cur - start;
+                            r_2_1 = buf->pkt_cur;
+                            diff = (u8 *)r_2_1 - start;
                             /* DEBT(ORDER): Calculate the byte length before clearing the DMA header. */
                             __asm__ volatile("" : "+r"(diff));
                             start -= 0x10;
                             __asm__ volatile("sq $0, 0(%0)" : : "r"(start) : "memory");
-                            qwc = diff + 15;
+                            v1 = diff + 15;
                             if (diff > neg1) {
-                                qwc = diff;
+                                v1 = diff;
                             }
-                            {
-                                /* DEBT(REG): Write the assembled full-bank DMA tag from a2. */
-                                tagw = (qwc >> 4) + tag_hi;
-                                *(u32 *)start = tagw;
-                            }
-                            idx = buf->buf_idx;
-                            tot = buf->total_verts;
+                            v1 = (s32)v1 >> 4;
+                            diff = v1 + tag_hi;
+                            *(u32 *)start = diff;
+                            diff = buf->buf_idx;
+                            r9 = buf->total_verts;
                         wait_in:
                             if (*d2_chcr & 0x100) {
                                 goto wait_in;
                             }
                             d2_kick_kseg(start, kseg);
                             /* DEBT(ORDER): Preserve the bank index and total through the DMA kick. */
-                            __asm__ volatile("" : "+r"(idx), "+r"(tot));
-                            idx = (idx + 1) & 1;
+                            __asm__ volatile("" : "+r"(diff), "+r"(r9));
+                            diff = (diff + 1) & 1;
+                            v1 = r9 + nvert_r;
+                            buf->total_verts = v1;
+                            buf->buf_idx = diff;
                             {
-                                /* DEBT(REG): Accumulate the new full-bank total in v1. */
-                                v1 = tot + nvert_r;
-                                buf->total_verts = v1;
-                            }
-                            buf->buf_idx = idx;
-                            {
-                                register u32 next = (u32)((u8 *)buf + (idx << 11));
+                                register u32 next = (u32)((u8 *)buf + (diff << 11));
                                 nvert_r = 0;
-                                buf->pkt_start = next;
-                                /* DEBT(ORDER): Store the next bank start before the next packet cursor. */
-                                __asm__ volatile("" : : : "memory");
                                 buf->pkt_cur = next;
+                                buf->pkt_start = next;
                             }
                         }
                     }
                 }
                 {
-                    /* DEBT(REG): Keep the following particle index in s4 when advancing the loop. */
-                    register u32 next_i __asm__("$20") = ir + 1;
                     /* DEBT(REG): Advance the particle pointer in t0 before the loop test. */
-                    register F7Particle *next_p __asm__("$8") = pr + 1;
+                    register F7Particle *next_p __asm__("$8");
+                    r20 = r11 + 1;
+                    next_p = pr + 1;
                     /* DEBT(ORDER): Advance the index and particle pointer together before the loop test. */
-                    __asm__ volatile("" : "+r"(next_i), "+r"(next_p));
-                    ir = next_i;
+                    __asm__ volatile("" : "+r"(r20), "+r"(next_p), "+r"(nvert_r));
+                    r11 = r20;
                     pr = next_p;
                 }
-            } while (ir < pool->count);
+            } while (r11 < pool->count);
         }
 
         {
-            /* DEBT(REG): Reserve v0 at the final bank join to reproduce the retail schedule. */
-            /* DEBT(FAKE): Model a live v0 at entry to the partial-bank path without emitting an instruction. */
-            __asm__("" : "=r"(r_2_1));
             if (nvert_r != 0) {
-                /* DEBT(REG): Use a3 for the final DMA header address. */
                 u8 *start = (u8 *)buf->last_giftag;
-                /* DEBT(REG): Load the packet end in v0 before computing the final byte size. */
-                /* DEBT(REG): Compute the final signed packet byte length in a2. */
-                /* DEBT(REG): Keep the previous total in t1 through the final DMA kick. */
-                register u32 tot __asm__("$9");
 
                 *(u32 *)start |= 0x8000;
                 start = (u8 *)buf->pkt_start;
-                cur = (u8 *)buf->pkt_cur;
-                diff = cur - start;
-                /* DEBT(ORDER): Calculate the final byte length before clearing the DMA header. */
-                __asm__ volatile("" : "+r"(diff));
+                r_2_1 = buf->pkt_cur;
+                diff = (u8 *)r_2_1 - start;
                 start -= 0x10;
                 __asm__ volatile("sq $0, 0(%0)" : : "r"(start) : "memory");
                 {
                     s32 neg1_f = -1;
-                    /* DEBT(REG): Prepare the partial-bank quadword count in v0. */
                     u32 tag_hi_f;
-                    /* DEBT(REG): Write the assembled partial-bank DMA tag from a2. */
-                    b02 = diff + 15;
-                    /* DEBT(ORDER): Form the rounded quadword count before selecting the signed-length path. */
-                    __asm__ volatile("" : "+r"(b02));
+                    r_2_1 = diff + 15;
                     tag_hi_f = 0x70000000;
                     if (diff > neg1_f) {
-                        b02 = diff;
+                        r_2_1 = diff;
                     }
-                    tagw = (b02 >> 4) + tag_hi_f;
-                    *(u32 *)start = tagw;
+                    diff = ((s32)r_2_1 >> 4) + tag_hi_f;
+                    *(u32 *)start = diff;
                 }
-                tot = buf->total_verts;
+                r9 = buf->total_verts;
                 d2_wait();
                 d2_kick(start);
                 /* DEBT(ORDER): Keep the previous total live until the last DMA submission completes. */
-                __asm__ volatile("" : "+r"(tot));
-                {
-                    /* DEBT(REG): Accumulate the final vertex total in a2. */
-                    tagw = tot + nvert_r;
-                    buf->total_verts = tagw;
-                }
-                /* DEBT(FAKE): Model the v0 value at the DMA-path join without emitting an instruction. */
-                __asm__("" : "=r"(r_2_1));
+                __asm__ volatile("" : "+r"(r9));
+                diff = r9 + nvert_r;
+                buf->total_verts = diff;
             }
             {
                 u32 *st = D_006F2E60;
-                /* DEBT(FAKE): Keep the statistics address dependent on v0 at the partial-bank join. */
-                __asm__("" : "+r"(st) : "r"(r_2_1));
                 st[1] += buf->total_verts;
                 st[4] += buf->total_verts;
             }
