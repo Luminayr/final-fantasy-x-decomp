@@ -184,7 +184,7 @@ static inline void call_8e98_51(void *a0, void *a1, void *a3, ObjVec *pb, float 
     Call6 c;
     register Call6 *p __asm__("$2");
     void *r2;
-    register void *r4 __asm__("$5");
+    void *r4;
     float w = f2C;
     __asm__ __volatile__("" : "+f"(w));
     r2 = g_820;
@@ -197,7 +197,7 @@ static inline void call_8e98_51(void *a0, void *a1, void *a3, ObjVec *pb, float 
     __asm__("" : : "r"(p) : "memory");
     r4 = g_7f0;
     p->a2 = r2;
-    __asm__ volatile("" : "+r"(r4) :  : "memory");
+    __asm__ volatile("" : "+r"(r4) : : "$3", "$4", "memory");
     c.a3 = a3;
     {
         Call6 *a0r = p;
@@ -214,29 +214,27 @@ static inline void call_8e98_51(void *a0, void *a1, void *a3, ObjVec *pb, float 
 static inline void call_aff8_51(void *a0, void *a1, ObjFlag14C *a2, void *a4, void *a5) {
     Call6 c;
     Call6 *p = &c;
-    register void *r3 __asm__("$6");
+    void *r3;
     void *r1;
-    register void *r4 __asm__("$5");
+    void *r4;
     register u8 one_b __asm__("$2");
     c.a0 = a0;
     {
         void **gp = &g_d3bc;
         r3 = *gp;
     }
-    __asm__("" : "+r"(r3) : "m"(c.a0));
+    __asm__("" : "+r"(r3) : "m"(c.a0) : "$4", "$5");
     r1 = a1;
     one_b = 1;
     __asm__("" : "+r"(one_b) : "r"(r3));
     __asm__("" : "+r"(r1) : "r"(one_b));
     a2->b14C = one_b;
     r4 = a4;
-    __asm__("" : "+r"(r1) : "m"(a2->b14C));
+    __asm__("" : "+r"(r1) : "m"(a2->b14C) : "$2", "$4");
     *(void * volatile *)&p->a1 = r1;
     c.a3 = r3;
-    __asm__ __volatile__("" : : "m"(c.a3));
     {
         Call6 *a0r = p;
-        __asm__("" : "+r"(r4) : "r"(a0r));
         *(void * volatile *)&p->a4 = r4;
         c.a2 = a2;
         p->a5 = a5;

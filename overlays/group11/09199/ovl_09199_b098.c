@@ -167,6 +167,7 @@ typedef union {
 void func_01B0B098(ArgB098 *s0)
 {
     register float *r_5_1 __asm__("$5");
+    register float rf3 __asm__("$f3");
     s32 k800;
     float mat00[16];
     float vec40[4];
@@ -421,8 +422,6 @@ next_chr:
                 float fm10;
                 /* DEBT(REG): Keep -1.0f in f2 across the vector stores. */
                 float fm1;
-                /* DEBT(REG): Keep the initial controller height 60.0 in f3 through the stores. */
-                register float f60 __asm__("$f3");
                 /* DEBT(REG): Keep the vector address in v1 for the ED18 message. */
                 float *vp;
                 /* DEBT(REG): Use a0 for the ED18 message address while initializing the vectors. */
@@ -453,14 +452,14 @@ next_chr:
                 p7220->translation[0] = z;
                 /* DEBT(ORDER): Reserve f3 until the target X store completes. */
                 __asm__("" : "+f"(z) : : "$f3", "memory");
-                f60 = 60.0f;
+                rf3 = 60.0f;
                 /* DEBT(ORDER): Load the camera height before clearing origin X. */
-                __asm__("" : "+f"(z) : "f"(f60));
+                __asm__("" : "+f"(z) : "f"(rf3));
                 p71d0->translation[0] = z;
                 /* DEBT(ORDER): Clear origin Y after X. */
                 __asm__("" : "+f"(z) : : "memory");
                 p71d0->translation[1] = z;
-                s1->f1C = f60;
+                s1->f1C = rf3;
                 s1->f20 = f1;
                 vec40[0] = z;
                 p7780->w24 = k1000;
@@ -488,44 +487,26 @@ next_chr:
         t = func_001ACED8();
         {
             float f99 = 0.99f;
-            /* DEBT(REG): Use a1 for the 0x5300 object pointer while preparing the random displacement. */
-            register void *p53 __asm__("$5");
-            float f10;
+            void *p53 = p5300;
+            float f10 = 10.0f;
             float f20;
             float f1c;
-            /* DEBT(REG): Use v0 as the message base before copying its address to the argument register. */
-            register Msg70 *m __asm__("$2");
+            Msg70 *m;
             float *vp;
-            /* DEBT(REG): Use a0 for the ED18 message while writing the displacement vector. */
-            register Msg70 *a0 __asm__("$4");
 
-            /* DEBT(FAKE): Split the camera address to load 10.0f after the high half. */
-            __asm__("lui %0, %%hi(D_01B05300)" : "=r"(p53));
-            f10 = 10.0f;
-            /* DEBT(FAKE): Complete the camera address before the timer subtraction. */
-            __asm__("addiu %0, %1, %%lo(D_01B05300)" : "=r"(p53) : "r"(p53));
             t = t - f99;
             f20 = s1->f20;
             f1c = s1->f1C;
             m = &m70;
             vp = vec40;
-            /* DEBT(ORDER): Tie the vector address to the prepared message base before storing both pointers. */
-            __asm__ volatile("" : "+r"(vp) : "r"(m));
             m70.cameraPosition.object = p53;
-
             t = t * f10;
-
             m->cameraPosition.position = vp;
-            a0 = m;
-
             vec40[2] = 0.0f;
-            /* DEBT(ORDER): Separate the vector z clear from multiplication by the controller scale. */
-            __asm__ volatile("" : "+f"(t));
             t = t * f20;
-            /* DEBT(ORDER): Materialize the scaled displacement before adding the controller height. */
             f1c = f1c + t;
             vec40[1] = f1c;
-            func_01B0ED18(&a0->cameraPosition);
+            func_01B0ED18(&m->cameraPosition);
         }
         s1->f20 *= 0.98f;
         break;
@@ -658,8 +639,7 @@ next_chr:
         /* DEBT(ORDER): Separate the last position clear from loading the state 200 initialization constants. */
         __asm__ volatile("");
         {
-            /* DEBT(REG): Keep initial height 200.0 in f0 for the controller store. */
-            register float f200 __asm__("$f0") = 200.0f;
+            float f200 = 200.0f;
             s32 k1000 = 0x3E8;
             float f40 = 40.0f;
             float f100;
@@ -674,7 +654,7 @@ next_chr:
 
             vp = vec40;
             /* DEBT(ORDER): Form the vector address after the 100.0 height. */
-            __asm__ volatile("" : "+r"(k1000), "+f"(f40), "+r"(m), "+r"(vp) : "f"(f200), "f"(f100));
+            __asm__ volatile("" : "+f"(f200), "+f"(f40), "+r"(k1000), "+r"(m) : "r"(vp), "f"(f100));
 
             s1->cameraAngle = k1000;
             a0 = m;
@@ -713,9 +693,7 @@ next_chr:
         s1->state = 181;
         /* fallthrough */
     case 181: {
-        /* DEBT(REG): Use f3 for controller+0x1C through the addition and the x-coordinate store. */
-        register float v1c __asm__("$f3") = s1->f1C;
-        float v20a = s1->f20;
+        float v20a;
         float c15 = 1.5f;
         float c10 = 1.0f;
         s32 cameraAngle;
@@ -726,16 +704,18 @@ next_chr:
         float a1;
         s32 w24;
         float v20b;
+        rf3 = s1->f1C;
+        v20a = s1->f20;
         /* DEBT(ORDER): Materialize both controller floats before updating either one. */
-        __asm__("" : "+f"(v1c), "+f"(v20a));
+        __asm__("" : "+f"(rf3), "+f"(v20a));
 
-        v1c = v1c + c15;
+        rf3 = rf3 + c15;
         cameraAngle = s1->cameraAngle;
         v20a = v20a - c10;
         c07 = 0.7f;
 
         cameraAngle = (s32)((u32)cameraAngle - 0x10U);
-        *(float volatile *)&s1->f1C = v1c;
+        *(float volatile *)&s1->f1C = rf3;
         *(float volatile *)&s1->f20 = v20a;
         s1->cameraAngle = cameraAngle;
         a2 = p7220->translation[2];
@@ -744,7 +724,7 @@ next_chr:
         a2 = a2 - c07;
         w24 = *(s32 volatile *)&p7780->w24;
         w20 = (s32)((u32)w20 - 1U);
-        *(float volatile *)&vec40[0] = v1c;
+        *(float volatile *)&vec40[0] = rf3;
         /* DEBT(ORDER): Separate the vector x store from the y-coordinate decrement. */
         __asm__ volatile("");
         a1 = a1 - c07;
