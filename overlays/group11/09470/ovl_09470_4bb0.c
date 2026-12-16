@@ -187,12 +187,16 @@ void func_01B04BB0(Visitor *visitor)
     Sg_LightGetColor(3, draw_frame(&frame)->light_col[3]);
 
     Sg_LightGetDir(0, draw_frame(&frame)->light_dir[0]);
-    draw_frame(&frame)->light_dir[0][3] = 0.0f;
-    __asm__("" : : "m"(frame.light_dir[0][3]) : "$4");
-    Sg_LightGetDir(1, draw_frame(&frame)->light_dir[1]);
-    draw_frame(&frame)->light_dir[1][3] = 0.0f;
-    __asm__("" : : "m"(frame.light_dir[1][3]) : "$4");
-    Sg_LightGetDir(2, draw_frame(&frame)->light_dir[2]);
+    {
+        float *d1 = draw_frame(&frame)->light_dir[1];
+        frame.light_dir[0][3] = 0.0f;
+        Sg_LightGetDir(1, d1);
+    }
+    {
+        float *d2 = draw_frame(&frame)->light_dir[2];
+        frame.light_dir[1][3] = 0.0f;
+        Sg_LightGetDir(2, d2);
+    }
     draw_frame(&frame)->light_dir[2][3] = 0.0f;
 
     func_002DCF48(frame.mtx, node->transform->matrix);
@@ -220,35 +224,19 @@ void func_01B04BB0(Visitor *visitor)
     scale = func_00110AF0(node->owner->chr);
     frame.v130.values[3] = scale;
 
-    {
-        register float (*colors)[4] __asm__("$7");
-        register Vec *v120 __asm__("$9");
-        register Vec *v130 __asm__("$6");
-        register unsigned long q58 __asm__("$8");
-        v120 = &frame.v120;
-
-        f94 = node->f94 * scale * 10.0f;
-        frame.ctx.q08 = node->q80;
-
-        colors = frame.light_col;
-        v130 = &frame.v130;
-        frame.ctx.payload = node->payload;
-        q58 = D_006F2D10;
-        frame.ctx.q58 = q58;
-        frame.ctx.vector30 = v120;
-        frame.ctx.f54 = f94;
-        frame.ctx.vector4C = v130;
-        frame.ctx.light_colors = colors;
-        __asm__("" : "+m"(node->f98));
-        f98 = node->f98;
-        frame.ctx.light_directions = frame.light_dir;
-        f98 *= scale;
-        f98 *= 10.0f;
-
-        frame.ctx.matrix = frame.mtx;
-        frame.ctx.f50 = f94 + f98;
-        func_01B03F40(&frame.ctx);
-    }
+    f94 = node->f94 * scale * 10.0f;
+    frame.ctx.q08 = node->q80;
+    frame.ctx.payload = node->payload;
+    frame.ctx.q58 = D_006F2D10;
+    frame.ctx.vector30 = &frame.v120;
+    frame.ctx.f54 = f94;
+    frame.ctx.vector4C = &frame.v130;
+    frame.ctx.light_colors = frame.light_col;
+    frame.ctx.light_directions = frame.light_dir;
+    f98 = node->f98 * scale * 10.0f;
+    frame.ctx.matrix = frame.mtx;
+    frame.ctx.f50 = f94 + f98;
+    func_01B03F40(&frame.ctx);
     if (node->flags & 0x10) {
         frame.arg1 = node;
         func_01B04EC8(&frame.arg1);

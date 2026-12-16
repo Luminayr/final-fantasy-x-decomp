@@ -234,10 +234,10 @@ static __inline__ void call_4d60(void *a0, void *a1) {
 
 static __inline__ void call_99b0_0(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
     Msg6 m;
-    register Msg6 *a0r __asm__("$4");
+    Msg6 *a0r;
     m.a0 = a0;
     a0r = &m;
-    __asm__("" : "+r"(a0r) : "r"(a2), "r"(a5));
+    __asm__("" : "+r"(a0r));
     m.a1 = a1;
     m.a2 = a2;
     m.a3 = a3;

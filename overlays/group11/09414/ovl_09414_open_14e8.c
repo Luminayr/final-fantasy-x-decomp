@@ -33,8 +33,7 @@ int func_01B014E8(void)
         /* DEBT(REG): Keep f4 in $f4 to avoid an extra move. */
         register float f4 __asm__("$f4");
         float *bd0;
-        /* DEBT(REG): Keep one in $4 to avoid a register copy during setup. */
-        register int one __asm__("$4");
+        int one;
         int ret;
 
         f1 = 1.0f;
@@ -45,16 +44,16 @@ int func_01B014E8(void)
         /* DEBT(ORDER): Keep f0, f1 live across this instruction boundary. */
         __asm__("" : "+f"(f0) : "f"(f1));
         /* DEBT(ORDER): Keep bd0, f0 live across this instruction boundary. */
-        __asm__("" : "+r"(bd0) : "f"(f0));
+        __asm__("" : "+r"(bd0) : "f"(f0) : "$2");
         f3 = -154.371979f;
         one = 1;
         /* DEBT(ORDER): Keep one, f3 live across this instruction boundary. */
-        __asm__("" : "+r"(one) : "f"(f3));
+        __asm__("" : "+r"(one) : "f"(f3), "r"(bd0));
         bd0[3] = f1;
         ret = 1;
         f2 = 16.6666718f;
         /* DEBT(ORDER): Keep f2, ret live across the preceding stores. */
-        __asm__("" : "+f"(f2), "+r"(ret) : "r"(one), "m"(bd0[3]));
+        __asm__("" : "+f"(f2), "+r"(ret) : "r"(one), "r"(bd0), "m"(bd0[3]));
         D_01B00530.pose.position.z = f3;
         D_01B00530.pose.scale[2] = f0;
         /* DEBT(ORDER): Keep f2, f1 live across the preceding stores. */
@@ -76,13 +75,11 @@ int func_01B014E8(void)
         D_01B00530.pose.scale[1] = f0;
         D_01B00530.pose.scale[3] = f1;
         /* DEBT(ORDER): Keep one, D_01B00530.pose.scale[1] live across the preceding stores. */
-        __asm__("" : "+r"(one) : "m"(D_01B00530.pose.scale[1]), "m"(D_01B00530.pose.scale[3]));
+        __asm__("" : "+r"(one) : "r"(bd0), "m"(D_01B00530.pose.scale[1]), "m"(D_01B00530.pose.scale[3]));
         D_01B00530.pose.angles[3] = one;
-        D_01B00530.pose.angles[0] = 0;
         D_01B00530.pose.angles[1] = 0;
         D_01B00530.pose.angles[2] = 0;
-        /* DEBT(ORDER): Keep f3, D_01B00530.pose.angles[0] live across the preceding stores. */
-        __asm__("" : "+f"(f3) : "m"(D_01B00530.pose.angles[0]), "m"(D_01B00530.pose.angles[1]), "m"(D_01B00530.pose.angles[2]));
+        D_01B00530.pose.angles[0] = 0;
         bd0[2] = f3;
         bd0[1] = f4;
         return ret;

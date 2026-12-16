@@ -65,7 +65,7 @@ void func_01B06C08(u8 *a0, void *a1, void *a2) {
         {
             float f0 = 10.5f;
             Args6 *q = &arg.u.q;
-            __asm__("" : "+r"(q), "+f"(f20) : "f"(f0), "m"(*(float *)(a0 + 0x40)) : "$3");
+            __asm__("" : "+r"(q), "+f"(f20) : "f"(f0) : "$3");
             *(volatile float *)(a0 + 0x40) = f20;
             {
                 register u8 *e __asm__("$3") = (u8 *)0x01B00000;
@@ -99,33 +99,18 @@ void func_01B06C08(u8 *a0, void *a1, void *a2) {
     func_01B15AE8(&arg.p);
 
     {
-        float f2 = 0.95f;
-        u8 *v0 = (u8 *)0x01B00000;
-        float f0 = 40.0f;
-        u8 *v1 = (u8 *)0x01B00000;
-        register float f1 __asm__("$f1") = 1.0f / 30.0f;
-        __asm__("" : "+r"(v0) : "f"(f2));
-        __asm__("" : "+f"(f0) : "r"(v0));
-        v0 += 0xC60;
-        __asm__("" : "+r"(v0) : "r"(v1));
-        __asm__("" : "+r"(v1) : "f"(f1));
-        v1 += 0x8E0;
-        __asm__("" : "+r"(v0), "+f"(f0), "+f"(f2) : "r"(v1), "m"(*(void **)(v0 + 0x74)), "m"(*(float *)(v0 + 0x3C)) : "$4");
-        *(void * volatile *)(v0 + 0x74) = s2;
-        *(volatile float *)(v0 + 0x3C) = f0;
-        {
-            void *a0p = &arg.pf;
-            __asm__("" : "+f"(f2) : "r"(a0p));
-            *(volatile float *)(v0 + 0x64) = f2;
-            *(void * volatile *)(v0 + 0x70) = v1;
-            *(volatile float *)&arg.pf.d = f20;
-            *(void * volatile *)&arg.pf.a = v0;
-            *(volatile float *)&arg.pf.c = f1;
-            *(volatile s32 *)(v0 + 0x2C) = 0;
-            *(volatile float *)(v0 + 0x60) = f2;
-            arg.pf.b = 0;
-            func_01B0A6C8(a0p);
-        }
+        u8 *v0 = D_01B00C60;
+        *(void **)(v0 + 0x74) = s2;
+        *(float *)(v0 + 0x3C) = 40.0f;
+        *(s32 *)(v0 + 0x2C) = 0;
+        *(float *)(v0 + 0x60) = 0.95f;
+        *(float *)(v0 + 0x64) = 0.95f;
+        *(void **)(v0 + 0x70) = D_01B008E0;
+        arg.pf.a = v0;
+        arg.pf.b = 0;
+        arg.pf.c = 1.0f / 30.0f;
+        arg.pf.d = f20;
+        func_01B0A6C8(&arg.pf);
     }
 
     *(s32 *)(a0 + 0x1C) = 0;

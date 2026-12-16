@@ -47,31 +47,24 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
 
         func_002B56D8(mat, a3, sub->p04);
         {
-            /* DEBT(REG): Retail loads the scratchpad address into a1 before transforming vertices. */
-            register u32 dead_a1 __asm__("$5") = 0x70003F00;
+            u32 dead_a1 = 0x70003F00;
             /* DEBT(REG): The projection setup takes the output buffer in a2 before advancing a separate destination pointer. */
             register float (*vb_tmp)[4] __asm__("$6") = vbuf;
-            /* DEBT(REG): The transform setup materializes an unused 32-bit mask in t1. */
-            register u_long64 dead_t1 __asm__("$9");
-            /* DEBT(REG): The VU transform loop decrements the vertex count in t2. */
-            register u32 vcnt __asm__("$10");
+            u_long64 dead_t1;
+            u32 vcnt;
             /* DEBT(REG): The VU loop advances its input vector address in t0. */
             register u8 *src_p __asm__("$8");
-            /* DEBT(REG): The VU loop advances its output vector address in a3. */
-            register float (*dst_p)[4] __asm__("$7");
+            float (*dst_p)[4];
 
-            /* DEBT(FAKE): Retain the unused scratchpad address alongside the destination buffer in the projection setup. */
-            __asm__ volatile("vmove.xyzw $vf28, $vf0");
+            __asm__ volatile("vmove.xyzw $vf28, $vf0" : "+r"(dead_a1), "+r"(vb_tmp) : : "$2", "$3", "$4");
             dead_t1 = 0xFFFFFFFFULL;
-            /* DEBT(FAKE): Retain the unused mask load emitted by the original transform setup. */
-            __asm__ volatile("" : "+r"(dead_a1), "+r"(vb_tmp), "+r"(dead_t1));
             __asm__ volatile("lqc2     $vf24, 0(%0)\n"
                              "lqc2     $vf25, 0x10(%0)\n"
                              "lqc2     $vf26, 0x20(%0)\n"
                              "lqc2     $vf27, 0x30(%0)"
                              :
-                             : "r"(mat)
-                             : "memory");
+                             : "r"(mat), "r"(dead_t1)
+                             : "$2", "$3", "$4", "$5", "$7", "$8", "memory");
             vcnt = mesh->vtx_cnt;
             src_p = vsrc;
             dst_p = vb_tmp;
@@ -83,19 +76,17 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                 __asm__ volatile("vmaddw.xyzw $vf31, $vf27, $vf0w");
                 vcnt--;
                 src_p += 16;
-                __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(dst_p) : "memory");
+                __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(dst_p), "r"(vb_tmp) : "$2", "$3", "$4", "$5", "$9", "memory");
                 dst_p++;
             } while ((s32)vcnt > 0);
         }
 
         {
-            /* DEBT(REG): The packet offset occupies a2 when computing the group pointer. */
-            register u32 off4 __asm__("$6") = mesh->u04;
-            /* DEBT(REG): The first packet type is compared with the literal 16 in t0. */
-            register s32 c16 __asm__("$8") = 16;
+            u32 off4 = mesh->u04;
+            s32 c16 = 16;
             group = (P3MeshGroup *)((u8 *)mesh + off4);
             /* DEBT(ORDER): Keep the outer index live before testing the first packet type. */
-            __asm__ volatile("" : "+r"(i));
+            __asm__ volatile("" : "+r"(i) : "r"(c16), "r"(off4) : "$3", "$4", "$5", "$7");
             if (group->type != c16) {
                 goto next_i;
             }
@@ -211,14 +202,9 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                 }
             }
             group = (P3MeshGroup *)tri;
-            {
-                s32 b1 = group->type;
-                /* DEBT(REG): The next packet header is compared with 16 in a2. */
-                register s32 c16_end __asm__("$6");
-                c16_end = 16;
-                if (b1 != c16_end) {
-                    break;
-                }
+            tri = (P3MeshFace *)16;
+            if ((s32)group->type != (s32)tri) {
+                break;
             }
         } while (1);
     next_i:

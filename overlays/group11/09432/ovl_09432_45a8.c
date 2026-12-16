@@ -56,8 +56,6 @@ void func_01B045A8(Ctx45A8 *a0)
 {
     register float t __asm__("$f2");
     register float r_f3_1 __asm__("$f3");
-    register float r_f1_1 __asm__("$f1");
-    register float c96 __asm__("$f0");
     float v00[4];
     float v10[4];
     union {
@@ -80,6 +78,7 @@ void func_01B045A8(Ctx45A8 *a0)
     void *arg50;
     void *arg54;
     Obj45A8 *s = a0->p04;
+    register int id __asm__("$3");
 
     switch (s->state18) {
     case 0:
@@ -197,7 +196,7 @@ void func_01B045A8(Ctx45A8 *a0)
         if (s->timer1C <= 0) {
             void **q = (void **)&u20;
             void *p24 = s->p24;
-            int id = 0x70;
+            id = 0x70;
             u20.s20.p08 = v00;
             u20.s20.p00 = p24;
             q[1] = (void *)id;
@@ -210,28 +209,22 @@ void func_01B045A8(Ctx45A8 *a0)
             func_01B04428(&s->sub[s->cnt20], v00, func_001ACED8() + 0.3f);
 
             {
-                u8 *sub30;
-                void *a0_arg;
-                c96 = 96.0f;
-                sub30 = s->sub30;
-                r_f1_1 = 0.0f;
-                a0_arg = q;
-                t = 128.0f;
-                __asm__ volatile("" : "+r"(sub30), "+f"(r_f1_1), "+r"(a0_arg), "+f"(t) : "f"(c96));
+                float c96 = 96.0f;
+                float c0 = 0.0f;
+                float c128 = 128.0f;
                 s->f58 = c96;
                 s->f54 = c96;
-                s->f5C = t;
-                s->f68 = r_f1_1;
-                s->f64 = r_f1_1;
+                s->f5C = c128;
+                s->f68 = c0;
+                s->f64 = c0;
                 s->f50 = c96;
-                s->f60 = r_f1_1;
-                s->f6C = t;
+                s->f60 = c0;
+                s->f6C = c128;
                 r_f3_1 = 0.1f;
-                u20.s20.p00 = sub30;
+                u20.s20.p00 = s->sub30;
                 ((float *)q)[1] = r_f3_1;
-                __asm__ volatile("" : : : "memory");
                 q[2] = (void *)1;
-                func_01B05B08(a0_arg);
+                func_01B05B08(q);
             }
 
             s->cnt20++;
@@ -244,7 +237,7 @@ void func_01B045A8(Ctx45A8 *a0)
         if (s->timer1C <= 0) {
             void **q = (void **)&u20;
             void *p24 = s->p24;
-            int id = 0x70;
+            id = 0x70;
             u20.s20.p08 = v00;
             u20.s20.p00 = p24;
             q[1] = (void *)id;
@@ -257,31 +250,22 @@ void func_01B045A8(Ctx45A8 *a0)
             func_01B04428(&s->sub[s->cnt20], v00, func_001ACED8() + 0.3f);
 
             {
-                u8 *sub30;
-                int one;
-                register void *a0_arg __asm__("$4");
-                c96 = 96.0f;
-                sub30 = s->sub30;
-                r_f1_1 = 0.0f;
-                one = 1;
-                t = 128.0f;
-                __asm__("" : "+r"(sub30), "+f"(r_f1_1), "+r"(one), "+f"(t) : "f"(c96));
-                a0_arg = q;
-                __asm__("" : "+r"(a0_arg) : "f"(t));
+                float c96 = 96.0f;
+                float c0 = 0.0f;
+                float c128 = 128.0f;
                 s->f58 = c96;
                 s->f54 = c96;
-                s->f5C = t;
-                s->f68 = r_f1_1;
-                s->f64 = r_f1_1;
+                s->f5C = c128;
+                s->f68 = c0;
+                s->f64 = c0;
                 s->f50 = c96;
-                s->f60 = r_f1_1;
-                s->f6C = t;
+                s->f60 = c0;
+                s->f6C = c128;
                 r_f3_1 = 0.1f;
-                u20.s20.p00 = sub30;
+                u20.s20.p00 = s->sub30;
                 ((float *)q)[1] = r_f3_1;
-                __asm__ volatile("" : "+f"(r_f3_1) :  : "memory");
-                q[2] = (void *)one;
-                func_01B05B58(a0_arg);
+                q[2] = (void *)1;
+                func_01B05B58(q);
             }
 
             s->state18 = 10;
