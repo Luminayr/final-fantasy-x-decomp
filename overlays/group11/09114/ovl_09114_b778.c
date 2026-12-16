@@ -926,18 +926,12 @@ void ovl_09114_b778(ArgB778 *update)
         controller->state = 1002;
     case 1002: {
         if (controller->stateFrames >= 10) {
-            /* DEBT(REG): Keep the target alpha in f0 until the blur node store. */
-            register float alpha asm("$f0") = 80.0f;
-            /* DEBT(ORDER): Clear current alpha before setting the new target. */
-            *(volatile float *)&p4330->fade.currentColor[3] = 0.0f;
-            /* DEBT(ORDER): Finish the target store before filling the fade command. */
-            *(volatile float *)&p4330->fade.targetColor[3] = alpha;
             {
-                /* DEBT(REG): Keep the color rate in f2 while f1 holds the scalar rate. */
-                register float rate asm("$f2") = 0.05f;
                 ColorAndScalarFade *message = &work.withVector.command.fade;
+                p4330->fade.currentColor[3] = 0.0f;
                 work.withVector.command.fade.object = p4330;
-                message->colorRate = rate;
+                p4330->fade.targetColor[3] = 80.0f;
+                message->colorRate = 0.05f;
                 message->scalarRate = 1.0f;
                 work.withVector.command.fade.mode = 0;
                 func_01B12890(message);

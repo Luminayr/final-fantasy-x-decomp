@@ -6,8 +6,7 @@
 
 static inline void copy_vec(void *dst, void *src)
 {
-    __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
 extern u8 D_006A3930[];
@@ -54,8 +53,7 @@ s32 ovl_09088_2198(ParticleManager *mgr, void *a1)
     s32 cnt;
     ParticleList *list = &mgr->list;
     SceneParticle *e;
-    /* DEBT(REG): Hold the identity matrix address across the particle loop. */
-    register float (*m40p)[4] __asm__("$22");
+    float (*m40p)[4];
 
     list->links.val = list->links.prev;
     cnt = 0;
@@ -88,13 +86,7 @@ s32 ovl_09088_2198(ParticleManager *mgr, void *a1)
                                          :
                                          : "r"(e->basisX), "r"(m00[0])
                                          : "$7", "memory");
-                        {
-                            /* DEBT(REG): Keep the second basis row in a3 between lq and sq. */
-                            register u_long128 q __asm__("$7");
-                            /* DEBT(FAKE): Hand-scheduled quadword copy materializes the destination before lq. */
-                            __asm__("lq %0, 0(%2)" : "=&r"(q) : "r"(m00[1]), "r"(e->basisY));
-                            __asm__ volatile("sq %0, 0(%1)" : : "r"(q), "r"(m00[1]) : "memory");
-                        }
+                        copy_vec(m00[1], e->basisY);
                         copy_vec(m00[2], e->basisZ);
                         copy_vec(m00[3], m40[3]);
                         break;
@@ -106,16 +98,8 @@ s32 ovl_09088_2198(ParticleManager *mgr, void *a1)
                     }
                     func_002DCE08(v80, m00, e->offset);
                     func_002DD998(m00[0], m00[0], e->scaleX);
-                    {
-                        /* DEBT(REG): Reuse s3 for both arguments of the second row scale. */
-                        register float *p1 __asm__("$19") = m00[1];
-                        func_002DD998(p1, p1, e->scaleY);
-                    }
-                    {
-                        /* DEBT(REG): Reuse s1 for both arguments of the third row scale. */
-                        register float *p2 __asm__("$17") = m00[2];
-                        func_002DD998(p2, p2, e->scaleZ);
-                    }
+                    func_002DD998(m00[1], m00[1], e->scaleY);
+                    func_002DD998(m00[2], m00[2], e->scaleZ);
                     m00[3][0] = e->translation[0] + v80[0];
                     m00[3][1] = e->translation[1] + v80[1];
                     m00[3][2] = e->translation[2] + v80[2];

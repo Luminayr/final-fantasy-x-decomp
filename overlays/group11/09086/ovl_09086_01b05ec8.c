@@ -250,38 +250,17 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
             msg.p[1] = s5->f2D0;
             fn_01b118c8(&msg);
             {
-                float f28 = s5->f28;
-                float d;
-                float d90;
-                u8 c55;
-                float c20;
-                register float cm40 __asm__("$f3");
-                float c80;
-                float c85;
-                CamObj5EC8 *cam = &g_sym_0b70;
-                d = 1.0f;
-                p180 = s5->f180;
-                d90 = 90.0f;
-                c55 = 0x55;
-                d = d - f28;
-                c20 = 20.0f;
-                cam->f164 = p180;
-                s5->f3AC = c55;
-                d90 = d * d90;
-                cm40 = -40.0f;
-                d = d * c20;
-                c80 = 80.0f;
-                c85 = 0.85f;
-                {
-                    s32 st = g_sym_0b18;
-                    d90 = d90 + c80;
-                    cm40 = cm40 - d;
-                    f28 = f28 * c85;
-                    g_sym_0b18 = st + 1;
-                    s5->f358 = d90;
-                    s5->f28 = f28;
-                    s5->f354 = cm40;
-                }
+                float d = 1.0f - s5->f28;
+                float f354;
+                float f358;
+                g_sym_0b70.f164 = s5->f180;
+                s5->f3AC = 0x55;
+                g_sym_0b18++;
+                f354 = -40.0f - d * 20.0f;
+                f358 = d * 90.0f + 80.0f;
+                s5->f358 = f358;
+                s5->f28 *= 0.85f;
+                s5->f354 = f354;
             }
             break;
 

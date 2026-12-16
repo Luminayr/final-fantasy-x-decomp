@@ -96,7 +96,7 @@ void func_01B0A180(ArgA180 *a0)
             void *p0C = a0->p0C;
             void **mp = m;
             void *p10 = a0->p10;
-            register void *p08 __asm__("$5");
+            void *p08;
             void *p14;
             a2->p140 = p0C;
             p08 = a0->p08;
@@ -120,18 +120,15 @@ void func_01B0A180(ArgA180 *a0)
     m[1] = s4;
     func_01B0A740(m);
 
-    {
-        void *p200 = s0->x200;
-        register void *p1D0 __asm__("$3");
-        register void *p1A0 __asm__("$2");
-        p1D0 = s0->x1D0;
-        p1A0 = s0->x1A0;
-        __asm__ volatile("vaddw.xyz $vf31xyz, $vf0xyz, $vf0w");
-        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(p200) : "memory");
-        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(p1A0) : "memory");
-        __asm__ volatile("vmove.w $vf31w, $vf0w");
-        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(p1D0) : "memory");
-    }
+    __asm__ volatile(
+        "vaddw.xyz $vf31xyz, $vf0xyz, $vf0w\n\t"
+        "sqc2 $vf0, 0(%0)\n\t"
+        "sqc2 $vf0, 0(%2)\n\t"
+        "vmove.w $vf31w, $vf0w\n\t"
+        "sqc2 $vf31, 0(%1)"
+        :
+        : "r"(s0->x200), "r"(s0->x1D0), "r"(s0->x1A0)
+        : "memory");
 
     s0->b17C = 0;
     {
