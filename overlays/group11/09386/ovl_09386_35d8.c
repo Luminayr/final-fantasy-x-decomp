@@ -1,3 +1,4 @@
+#include "transform_node_init.h"
 #include "common.h"
 
 typedef struct {
@@ -67,7 +68,7 @@ extern void func_01B05218(void *);
 extern void func_01B05320(void *);
 extern void func_01B07F18(void *);
 extern void func_01B083E8(void *);
-extern void func_01B09650(void *);
+extern void func_01B09650(ComponentTransformInit *);
 extern void func_01B0AF08(void *);
 extern void func_01B0AF40(void *);
 extern void func_01B0B7B0(void *);
@@ -80,7 +81,7 @@ void func_01B035D8(Task09386 *a0) {
         ArgsColor ac;
         struct {
             u8 pad[0x10];
-            Args24 a10;
+            ComponentTransformInit transform;
         } s10;
     } args;
     void *arg30;
@@ -106,38 +107,40 @@ again:
         st->state = 10;
     }
     case 10: {
-        Args24 *a10;
+        ComponentTransformInit *command;
         args.a24.p00 = st->s80;
         args.a24.p04 = D_01B00758;
         func_01B07F18(&args);
 
         {
-            /* DEBT(FAKE): pin f0/f1/v0/v1/a0 for 9650 message at 16(sp) */
+            /* DEBT(ORDER): Keep both scale values live until the position and rotation pointers are ready. */
             float f0 = 1.0f;
+            /* DEBT(REG): Keep the fourth component in f1 across the position store. */
             register float f1 __asm__("$f1") = 0.2f;
-            register Args24 *v1 __asm__("$3");
-            Args24 *a0r;
+            /* DEBT(REG): Use v1 for the command while a0 receives its address. */
+            register ComponentTransformInit *v1 __asm__("$3");
+            ComponentTransformInit *a0r;
             void *p500;
             __asm__("" : "+f"(f1) : "f"(f0));
-            v1 = &args.s10.a10;
-            args.s10.a10.p00 = st->sB0;
+            v1 = &args.s10.transform;
+            args.s10.transform.object = (ComponentTransformNode *)st->sB0;
             p500 = D_01B00500;
             __asm__("" : "+f"(f0) : "r"(p500));
-            *(void * volatile *)&v1->p0C = D_01B00840;
+            *(void * volatile *)&v1->position = D_01B00840;
             *(volatile float *)&st->fA8 = f0;
             *(volatile float *)&st->fAC = f1;
             __asm__("" : "+r"(v1) : "m"(st->fAC));
             a0r = v1;
             __asm__("" : "+r"(p500) : "r"(a0r));
-            v1->p10 = p500;
-            args.s10.a10.p14 = st->s80;
+            v1->rotation = p500;
+            args.s10.transform.scale = st->s80;
             st->fA4 = f0;
             st->fA0 = f0;
-            v1->p04 = D_01B00758;
-            v1->p08 = D_01B00530;
-            a10 = a0r;
+            v1->parent = D_01B00758;
+            v1->componentData = D_01B00530;
+            command = a0r;
         }
-        func_01B09650(a10);
+        func_01B09650(command);
 
         args.a24.p00 = st->s200;
         args.a24.p04 = D_01B00778;

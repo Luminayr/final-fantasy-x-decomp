@@ -117,12 +117,12 @@ void ovl_09726_3bd8(void **arg) {
                 {
                     ComponentTransformInit *argument = init;
                     __asm__ volatile("" : "+r"(init), "+f"(f0) : "r"(argument));
-                    *(volatile float *)&eff->f2DC = f0;
+                    eff->f2DC = f0;
                     message.setup.transform.position = p592;
-                    *(void *volatile *)&init->rotation = p990;
-                    *(void *volatile *)&message.setup.transform.scale = p688;
+                    init->rotation = p990;
+                    message.setup.transform.scale = p688;
                     eff->f2D4 = f1;
-                    *(volatile float *)&eff->f2D0 = f1;
+                    eff->f2D0 = f1;
                     command = argument;
                 }
                 fn_ovl_ab90(command);

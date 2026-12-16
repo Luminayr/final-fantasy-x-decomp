@@ -1,10 +1,11 @@
+#include "transform_node_init.h"
 #include "effect_character.h"
 
 extern void fn_ovl_28c8(void);
 extern void fn_ovl_c790(void *msg);
 extern void fn_ovl_cb98(void *msg);
 extern void fn_ovl_84f8(void *msg);
-extern void fn_ovl_9680(void *msg);
+extern void fn_ovl_9680(ComponentTransformInit *msg);
 extern int fn_ovl_2578(int);
 extern void fn_ovl_4800(void *msg);
 extern void fn_ovl_b7e0(void *msg);
@@ -45,107 +46,106 @@ typedef struct {
 
 void ovl_09485_2ab8(Ovl9458Eff *eff, P5Chr *tgt, float scale)
 {
-    void *m0[10];
-    void **m16;
+    ComponentCommandBuffer message;
+    ComponentTransformInit *command;
     u8 *p120 = eff->b120;
     u8 *p180 = eff->b180;
     u8 *p150 = eff->b150;
     u8 *p8f8 = g_ovl_dat_8f8;
     u8 *p2e4;
 
-    m0[0] = eff;
-    m0[1] = (void *)fn_ovl_28c8;
-    m0[2] = eff;
-    fn_ovl_c790(m0);
+    message.words[0] = eff;
+    message.words[1] = (void *)fn_ovl_28c8;
+    message.words[2] = eff;
+    fn_ovl_c790(message.words);
 
-    m0[0] = g_ovl_dat_8e0;
-    m0[1] = eff;
-    fn_ovl_cb98(m0);
+    message.words[0] = g_ovl_dat_8e0;
+    message.words[1] = eff;
+    fn_ovl_cb98(message.words);
 
-    m0[0] = p120;
-    m0[1] = p8f8;
-    fn_ovl_84f8(m0);
+    message.words[0] = p120;
+    message.words[1] = p8f8;
+    fn_ovl_84f8(message.words);
 
-    m0[0] = p150;
-    m0[1] = p8f8;
-    fn_ovl_84f8(m0);
+    message.words[0] = p150;
+    message.words[1] = p8f8;
+    fn_ovl_84f8(message.words);
 
     {
-        /* DEBT(FAKE): pin f0/v0/v1/a1 for 9718 message at 16(sp) */
         float f0 = 1.0f;
         void *p6a0 = g_ovl_dat_6a0;
         /* DEBT(REG): Keep v0 in $2 to match the original register allocation. */
-        register void **v0 __asm__("$2");
+        register ComponentTransformInit *v0 __asm__("$2");
         /* DEBT(ORDER): Keep f0 live at this point to preserve instruction scheduling. */
         __asm__("" : "+f"(f0));
-        m0[4] = p180;
-        v0 = m0 + 4;
+        message.setup.transform.object = (ComponentTransformNode *)p180;
+        v0 = &message.setup.transform;
         {
             void *p6d0 = g_ovl_dat_6d0;
-            /* DEBT(ORDER): Keep p6a0 live through the access to m0[4]. */
-            __asm__("" : "+r"(p6a0), "+r"(p6d0), "+f"(f0), "+f"(scale) : "r"(v0), "m"(m0[4]));
+            /* DEBT(ORDER): Keep p6a0 live through the access to message.setup.transform.object. */
+            __asm__("" : "+r"(p6a0), "+r"(p6d0), "+f"(f0), "+f"(scale) : "r"(v0), "m"(message.setup.transform.object));
             eff->f17C = scale;
             /* DEBT(ORDER): Keep v0 live through the access to eff->f17C. */
             __asm__("" : "+r"(v0) : "m"(eff->f17C));
             /* DEBT(REG): Keep a0 in $4 to match the original register allocation. */
-            { register void **a0 __asm__("$4") = v0;
+            { register ComponentTransformInit *a0 __asm__("$4") = v0;
               /* DEBT(ORDER): Keep f0, a0 live at this point to preserve instruction scheduling. */
               __asm__("" : "+f"(f0) : "r"(a0));
               *(volatile float *)&eff->f178 = f0;
-              m16 = a0; }
-            v0[1] = p8f8;
-            v0[2] = p6d0;
-            v0[4] = p6a0;
+              command = a0; }
+            v0->parent = p8f8;
+            v0->componentData = p6d0;
+            v0->rotation = p6a0;
         }
-        *(void *volatile *)&m0[9] = p150;
+        *(void *volatile *)&message.setup.transform.scale = p150;
         *(volatile float *)&eff->f170 = f0;
         *(volatile float *)&eff->f174 = f0;
-        m0[7] = p120;
+        message.setup.transform.position = p120;
     }
-    fn_ovl_9680(m16);
+    fn_ovl_9680(command);
 
     if (fn_ovl_2578(tgt->id) != 0) {
-        m0[0] = tgt;
-        m0[1] = &eff->f140;
-        m0[2] = 0;
-        fn_ovl_4800(m0);
+        message.words[0] = tgt;
+        message.words[1] = &eff->f140;
+        message.words[2] = 0;
+        fn_ovl_4800(message.words);
 
-        m0[0] = eff->b20;
-        m0[1] = g_ovl_dat_918;
-        m0[2] = p180;
-        m0[3] = g_ovl_ptr_dbac;
-        m0[4] = g_ovl_dat_db80;
-        m0[5] = (void *)1;
-        fn_ovl_b7e0(m0);
+        message.words[0] = eff->b20;
+        message.words[1] = g_ovl_dat_918;
+        message.words[2] = p180;
+        message.words[3] = g_ovl_ptr_dbac;
+        message.words[4] = g_ovl_dat_db80;
+        message.words[5] = (void *)1;
+        fn_ovl_b7e0(message.words);
     } else {
-        m0[0] = tgt;
-        m0[1] = &eff->f140;
-        m0[2] = (void *)1;
-        fn_ovl_4800(m0);
+        message.words[0] = tgt;
+        message.words[1] = &eff->f140;
+        message.words[2] = (void *)1;
+        fn_ovl_4800(message.words);
 
         eff->f144 -= 0.2f;
 
-        m0[0] = eff->b20;
-        m0[1] = g_ovl_dat_918;
-        m0[2] = p180;
-        m0[3] = g_ovl_ptr_dbac;
-        m0[4] = g_ovl_dat_db80;
-        m0[5] = 0;
-        fn_ovl_b7e0(m0);
+        message.words[0] = eff->b20;
+        message.words[1] = g_ovl_dat_918;
+        message.words[2] = p180;
+        message.words[3] = g_ovl_ptr_dbac;
+        message.words[4] = g_ovl_dat_db80;
+        message.words[5] = 0;
+        fn_ovl_b7e0(message.words);
     }
 
     p2e4 = eff->b2E4;
-    m0[0] = p2e4;
-    m0[1] = g_ovl_dat_8f8;
-    m0[2] = g_ovl_dat_6d0;
-    m0[3] = p120;
-    m0[4] = g_ovl_ptr_500;
-    m0[5] = 0;
-    fn_ovl_af70(m0);
+    message.words[0] = p2e4;
+    message.words[1] = g_ovl_dat_8f8;
+    message.words[2] = g_ovl_dat_6d0;
+    message.words[3] = p120;
+    message.words[4] = g_ovl_ptr_500;
+    message.words[5] = 0;
+    fn_ovl_af70(message.words);
 
-    m0[0] = p2e4;
-    m0[1] = 0;
-    fn_ovl_af38(m0);
+    message.words[0] = p2e4;
+    message.words[1] = 0;
+    fn_ovl_af38(message.words);
 
     eff->f140 += (func_001ACED8() - 0.99f) * 10.0f + -5.0f;
     eff->f148 += (func_001ACED8() - 0.99f) * 10.0f + -5.0f;

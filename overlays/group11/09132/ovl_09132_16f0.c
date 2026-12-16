@@ -120,7 +120,7 @@ void ovl_09132_16f0(Ovl9124Eff *eff)
         }
         message.setup.transform.scale = p288;
         eff->f144 = unit;
-        *(volatile float *)&eff->f140 = unit;
+        eff->f140 = unit;
         transform = init;
     }
     fn_ovl_6bb0(transform);
