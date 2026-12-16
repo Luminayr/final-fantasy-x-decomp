@@ -132,8 +132,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
         if (weight <= center) {
             weight = one + (weight - center) * slope;
             if (weight <= zero) {
-                /* DEBT(FAKE): MIPS_ASM_MTC1_ZERO explicitly selects the instruction for weight. */
-                __asm__ volatile("mtc1 $0, %0" : "=f"(weight));
+                weight = 0.0f;
             }
             /* DEBT(ORDER): Keep weight live across this point. */
             __asm__("" : "+f"(weight));
@@ -145,8 +144,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
             __asm__ volatile("" : "+f"(weight));
             weight = one + (center - weight) * slope;
             if (weight <= zero) {
-                /* DEBT(FAKE): MIPS_ASM_MTC1_ZERO explicitly selects the instruction for weight. */
-                __asm__ volatile("mtc1 $0, %0" : "=f"(weight));
+                weight = 0.0f;
             }
             /* DEBT(ORDER): Keep weight live across this point. */
             __asm__("" : "+f"(weight));
