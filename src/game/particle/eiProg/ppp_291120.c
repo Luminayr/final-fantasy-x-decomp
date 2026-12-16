@@ -235,11 +235,9 @@ void pppKeOfsMatXYZ(ScriptWork *base, PropertyEvent *event, T6_PrEnt *ctx)
     offset = &work->pivotOffset;
     base->position.vector.w = one;
     sum = &pivot;
-    __asm__ volatile("" : "+r"(offset), "+r"(sum), "+f"(zero) :  : "memory"); /* DEBT(ORDER): set W before clearing XYZ. */
-    base->position.vector.x = zero;
     base->position.vector.z = zero;
-    __asm__ volatile("" : "+f"(zero) : "r"(sum), "r"(center), "r"(offset) : "memory"); /* DEBT(ORDER): store y in the vector add delay slot. */
     base->position.vector.y = zero;
+    base->position.vector.x = zero;
     func_002DD020(sum, center, offset);
     func_002DCE08(&transformed, matrix, &pivot);
     base->position.vector.x = (pivot.x + work->translation.x) - transformed.x;

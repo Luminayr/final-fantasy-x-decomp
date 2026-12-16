@@ -929,24 +929,25 @@ void TOBtlCtrlTidusLimitWindow(void)
             D_00692690.state = 7;
             break;
         }
-        if (t1 & 0x20) {
+        {
             register S4PanelA *p __asm__("$4") = &D_00692690; /* DEBT(REG): pass the panel address in a0 */
-            if (p->hE >= p->h8 && p->hE <= p->hA) {
-                D_00692690.state = 5;
-                break;
+            if (t1 & 0x20) {
+                if (p->hE >= p->h8 && p->hE <= p->hA) {
+                    D_00692690.state = 5;
+                    break;
+                }
+                func_002D70D8(3);
+                D_00692690.h10 = (D_00692690.h10 < 0) ? -D_00692690.h10 : D_00692690.h10;
+                D_00692690.hE = D_00692690.h2;
+            } else if (t0 & 0x20) {
+                if (p->hE >= p->h8 && p->hE <= p->hA) {
+                    D_00692690.state = 5;
+                    break;
+                }
+                func_002D70D8(3);
+                D_00692690.h10 = (D_00692690.h10 < 0) ? -D_00692690.h10 : D_00692690.h10;
+                D_00692690.hE = D_00692690.h2;
             }
-            func_002D70D8(3);
-            D_00692690.h10 = (D_00692690.h10 < 0) ? -D_00692690.h10 : D_00692690.h10;
-            D_00692690.hE = D_00692690.h2;
-        } else if (t0 & 0x20) {
-            register S4PanelA *p __asm__("$4") = &D_00692690; /* DEBT(REG): pass the panel address in a0 */
-            if (p->hE >= p->h8 && p->hE <= p->hA) {
-                D_00692690.state = 5;
-                break;
-            }
-            func_002D70D8(3);
-            D_00692690.h10 = (D_00692690.h10 < 0) ? -D_00692690.h10 : D_00692690.h10;
-            D_00692690.hE = D_00692690.h2;
         }
         D_00692690.hE += D_00692690.h10;
         if (D_00692690.hE > D_00692690.h2 + D_00692690.h6) {
