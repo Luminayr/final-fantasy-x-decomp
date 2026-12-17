@@ -47,7 +47,7 @@ s32 func_002021F8(u8 *src, u8 *dst)
                 ret = 1;
             }
             *dst = 0;
-            goto done;
+            return ret;
         } else {
             if ((u8)c < 0x30) {
                 *dst++ = c;

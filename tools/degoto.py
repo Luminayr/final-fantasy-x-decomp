@@ -190,6 +190,18 @@ def candidates(lines):
                 continue
             if loop_binding_ok(lines, body, gl, d):
                 out.append(("forever", gl[0], L, name, end))
+        # `goto L; ... L: return x;` -> `return x;`
+        for name, gl in refs.items():
+            if len(labs.get(name, [])) != 1:
+                continue
+            L = labs[name][0]
+            lm = LABEL.match(lines[L])
+            if lm.group(3).strip() not in ("", ";") or L + 1 > fe:
+                continue
+            nxt = strip(lines[L + 1]).strip()
+            if re.fullmatch(r"return\b[^;{}]*;", nxt):
+                for g in gl:
+                    out.append(("ret", g, L, name))
         # else pattern
         for name, gl in refs.items():
             if len(gl) != 1 or len(labs.get(name, [])) != 1:
@@ -217,6 +229,12 @@ def rewrite(lines, c):
     lm = LABEL.match(lines[L])
     label_rest = lm.group(3).strip()
     label_line = [lm.group(1) + label_rest] if label_rest and label_rest != ";" else []
+    if kind == "ret":
+        ret = strip(lines[L + 1]).strip()
+        lines[g] = re.sub(r"\bgoto\s+" + name + r"\s*;", ret, lines[g], count=1)
+        if not any(re.search(r"\bgoto\s+" + name + r"\s*;", strip(x)) for x in lines):
+            del lines[L]
+        return lines
     if kind == "next":
         return lines[:g] + lines[g + 1:L] + label_line + lines[L + 1:]
     if kind == "skip":

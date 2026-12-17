@@ -624,7 +624,7 @@ int func_01B01650(void)
     float kk;
 
     if (D_01B00688 == 0 || D_01E023C0 < 0) {
-        goto out;
+        return 0;
     }
     D_006A3BCC = D_01D01B40;
     D_006A3924 = &D_01B01B10;
@@ -719,7 +719,6 @@ skip:
         func_001CDDD8(D_01B01B00);
     }
     if (D_006A3BC4 != 0) {
-out:
         return 0;
     }
     {

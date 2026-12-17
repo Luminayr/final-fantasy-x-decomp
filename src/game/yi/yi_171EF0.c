@@ -188,13 +188,12 @@ int func_00172450(YiMapHeader *hdr, int n, int total)
         __asm__("" : "+r"(p)); /* DEBT(ORDER): keep the offset table base live across the scan. */
         do {
             if (*(int *)((i << 2) + (u8 *)p) != 0) {
-                goto found;
+                return p[i] - *(int *)((n << 2) + (u8 *)p);
             }
             i++;
             __asm__("" : "+r"(i)); /* DEBT(ORDER): increment the index before testing the section limit. */
         } while (i < YI_MAP_SECTIONS);
         goto not_found;
-    found:
         return p[i] - *(int *)((n << 2) + (u8 *)p);
     } else {
         __asm__("" : "+r"(p)); /* DEBT(ORDER): keep the last-section path using the same table base. */
