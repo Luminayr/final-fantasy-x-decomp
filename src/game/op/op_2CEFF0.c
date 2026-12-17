@@ -622,8 +622,7 @@ void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
         clut = data + imgSize;
     }
     if (pic->clutSize != 0) {
-        /* DEBT(REG): Form the DMA tag in v1 before storing it. */
-        register u32 tag __asm__("$3");
+        u32 tag;
 
         func_002DA928(cur + 0x10, cbp, 1, 0, 0, 0, 16, 16);
         tag = (*(u32 *)(cur + 0x60) & 0x7FFF) | 0x30000000;
@@ -648,8 +647,7 @@ void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
     *(u32 *)cur = 0x10000006;
     func_002DA928(cur + 0x10, tbp, bw / 64, D_004F4600[pic->imageType], x, y, (s16)w, (s16)h);
     {
-        /* DEBT(REG): Form the DMA tag in v1 before storing it. */
-        register u32 tag __asm__("$3") = (*(u32 *)(cur + 0x60) & 0x7FFF) | 0x30000000;
+        u32 tag = (*(u32 *)(cur + 0x60) & 0x7FFF) | 0x30000000;
         MMI_SQ_ZERO(0x70, cur);
         *(u32 *)(cur + 0x74) = (u32)data;
         *(u32 *)(cur + 0x70) = tag;

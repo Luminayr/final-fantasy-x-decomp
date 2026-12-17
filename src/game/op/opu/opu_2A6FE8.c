@@ -1890,7 +1890,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         m40 = th->m40;
         h8 = sub->data.draw.mode.drawId;
         *(volatile u16 *)&ctx->drawId = h8;
-        *(volatile u64 *)&ctx->uv.packed = 0;
+        *(u64 *)&ctx->uv.packed = 0;
         sc = sub->params[0].w * k_sc;
         *(volatile u32 *)&ctx->flags = sub->data.draw.flags;
         rz = sub->velocity[0].xyz[2];
@@ -1911,7 +1911,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         }
         op_unit_m_scale(m40, sc);
     }
-    *(volatile float *)&th->m40[1][1] *= sub->params[1].w * (1.0f / 256.0f);
+    th->m40[1][1] *= sub->params[1].w * (1.0f / 256.0f);
     __asm__("" : "+r"(grid) : "m"(*(volatile float *)&th->m40[1][1])); /* DEBT(ORDER): finish scaling before loading grid dimensions */
 
     span = grid->width << 6;
@@ -2015,7 +2015,7 @@ void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
         u32 c44c = 0x44C;
         u32 c1f8 = 0x01F80000;
         __asm__("" : : "r"(pool), "r"(pool), "r"(pool), "r"(request), "r"(request), "r"(projected), "r"(projected), "r"(projected)); /* DEBT(ORDER): keep pool, request and transform pointers live across setup */
-        *(volatile u32 *)&mem->scratch.draw.flags = c44c;
+        mem->scratch.draw.flags = c44c;
         *(volatile u32 *)&request->specular = 0;
         *(void *volatile *)&request->workBuffer = (void *)c1f8;
         __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "r"(w), "r"(w), "m"(request->workBuffer)); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
@@ -2026,7 +2026,7 @@ void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
         s16 c511 = 0x1FF;
         register s16 c1 __asm__("$6") = 1; /* DEBT(REG): reuse a2 for the minimum X and Y coordinates */
         float f4C;
-        *(volatile u8 *)&request->baseLevel = (s32)(source->params[0].w * 0.5f);
+        request->baseLevel = (s32)(source->params[0].w * 0.5f);
         f4C = *(volatile float *)&source->params[1].w;
         *(volatile s16 *)&request->right = c511;
         f4C *= 0.5f;
@@ -2798,7 +2798,7 @@ int opus_encount4_calc(EncModels *p_arg, ScriptThread *th, OpusPool *obj300, Scr
             c20000 = 20000.0f;
             f2 = f9 * f2;
             f2 = f2 * sc;
-            *(volatile float *)&p->position[0] = f2;
+            p->position[0] = f2;
             f6 = f2 + f6;
             {
                 float c1 = eff_sin_t[(ang + 0x400) & 0xFFF];

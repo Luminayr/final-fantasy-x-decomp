@@ -190,6 +190,9 @@ def _apply_group(cur, orig, group):
     return trial
 
 
+LAST_FINAL = {}
+
+
 def work(job):
     src, unit_list, dry = job
     src = Path(src)
@@ -264,6 +267,8 @@ def work(job):
             return (str(src), "final-fail", 0, removed)
         if not dry:
             src.write_text(final)
+        else:
+            LAST_FINAL[str(src)] = final
         return (str(src), "ok", sum(removed.values()), removed)
     except Exception as e:  # keep going on odd files
         return (str(src), f"error {e!r}", 0, {})
@@ -316,6 +321,8 @@ def includers():
 
 
 def main():
+    if "--shared" in sys.argv:
+        return shared_main(int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else os.cpu_count())
     if "--verify" in sys.argv:
         jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else os.cpu_count()
         lst = [l.strip() for l in open(sys.argv[sys.argv.index("--verify") + 1]) if l.strip()]
@@ -364,3 +371,58 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def shared_main(jobs):
+    """Workarounds in headers and .inc.c files: edit in place, verify every unit that includes them."""
+    by_src = units_by_src()
+
+    def incs(f):
+        out = []
+        for inc in re.findall(r'#include\s+"([^"]+)"', Path(f).read_text(errors="replace")):
+            for base in (Path(f).parent, ROOT / "overlays", ROOT / "include"):
+                q = (base / inc)
+                if q.exists():
+                    out.append(str(q.resolve().relative_to(ROOT)))
+                    break
+        return out
+    users = {}
+    for s in by_src:
+        seen, st = set(), [s]
+        while st:
+            x = st.pop()
+            if x in seen:
+                continue
+            seen.add(x)
+            st += incs(x)
+        for x in seen - {s}:
+            users.setdefault(x, set()).add(s)
+    shared = sorted(f for f in users if f.startswith("overlays/") and
+                    any(PIN.search(l) or BAR.search(l) or VOL.search(l) for l in Path(f).read_text(errors="replace").split("\n")))
+    print(f"{len(shared)} shared files with workarounds", flush=True)
+    global check
+    pool = Pool(jobs)
+    tot = 0
+    for f in shared:
+        us = sorted(users[f])
+        path = ROOT / f
+        orig_text = path.read_text()
+
+        def chk(_u, text, _p, _wd, path=path, us=us, orig_text=orig_text):
+            path.write_text(text)
+            try:
+                res = pool.map(verify_one, [(s, by_src[s]) for s in us])
+                return all(ok for _, ok in res)
+            finally:
+                path.write_text(orig_text)
+        check = chk
+        src, status, n, rem = work((f, [], True))
+        if status == "ok":
+            path.write_text(LAST_FINAL[f])
+        print(f"{status:14} {n:4} {f} users={len(us)} {rem}", flush=True)
+        tot += n if status == "ok" else 0
+    print("TOTAL removed", tot, flush=True)
+
+
+if __name__ == "__main__" and "--shared" in sys.argv:
+    pass

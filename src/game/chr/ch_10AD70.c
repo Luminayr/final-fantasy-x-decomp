@@ -573,8 +573,8 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     register u16 sz __asm__("$3"); /* DEBT(REG): retain the palette block count in v1 while loading its base. */
                     u16 tbp; /* DEBT(REG): keep the previous palette base in a1 for the upload record. */
                     tp = t;
-                    sz = *(volatile u16 *)&t->blocks;
-                    tbp = *(volatile u16 *)&D_0057EAD4;
+                    sz = t->blocks;
+                    tbp = D_0057EAD4;
                     cur = cur + (s32)sz;
                     t->tbp = tbp;
                     D_0057EAD4 = cur;
@@ -1256,7 +1256,7 @@ void func_0010CA88(void)
         ((void * volatile *)list)[count++] = p;
         {
             ChrParam *param = p->param;
-            u64 fl = *(volatile u64 *)&p->flags.raw;
+            u64 fl = p->flags.raw;
             u32 b64;
             fl |= (1ULL << 36);
             fl |= (1ULL << 38);

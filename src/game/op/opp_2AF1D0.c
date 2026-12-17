@@ -393,7 +393,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
         k2 = 0x441EULL;
         sc = 0.0625f;
         t390 = (u8 *)t3->pos;
-        pt = *(u8 *volatile *)&targets[2].scratch;
+        pt = *(u8 **)&targets[2].scratch;
         p100 = (u8 *)o->scratch.matrix[0];
         __asm__ volatile("" : "+r"(p100)); /* DEBT(ORDER): prepare the intersection buffer before the GIF registers */
         *(u64 *)(s0 + 0x18) = k2;
@@ -712,9 +712,9 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
     *(u32 *)&d->packet = v0;
     d->drawId = v1;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): finish the ID before writing matrices */
-    *(volatile void **)&d->lightPositions = (Vec4 *)p40;
-    *(volatile void **)&d->localMatrix = p80;
-    *(volatile void **)&d->matrix = pC0;
+    d->lightPositions = (Vec4 *)p40;
+    d->localMatrix = p80;
+    d->matrix = pC0;
     d->secondMatrix = 0;
     d->textureOffsets.packed = 0;
     d->x40 = 0;
@@ -1050,16 +1050,16 @@ void *rcefChrDraw(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, ScriptSub *a3
     a0->x40 = v6;
     *(volatile u32 *)&a0->packet = v0;
     a0->drawId = v1;
-    *(volatile void **)&a0->lightPositions = (Vec4 *)p40;
-    *(volatile void **)&a0->localMatrix = p80;
-    *(volatile void **)&a0->matrix = pC0;
+    a0->lightPositions = (Vec4 *)p40;
+    a0->localMatrix = p80;
+    a0->matrix = pC0;
     a0->secondMatrix = 0;
     {
         unsigned long *pair = &a0->geometry.packed;
         *pair = 0;
     }
     __asm__("" : "+r"(a0)); /* DEBT(ORDER): clear point data before light colours */
-    *(volatile void **)&a0->lightColors = r_a1;
+    a0->lightColors = r_a1;
     hd = owu_chr_hd[a3->characterId];
     Ch_TextureLoadImage(hd, neg1);
     func_0010D4D8(hd, -1);

@@ -77,7 +77,7 @@ void *func_0010E028(void *addr)
         bytes = qwc << 4;
         *(volatile u32 *)0x1000D080 = 0x2000;
         *(volatile u32 *)0x1000D020 = qwc;
-        (*(volatile s32 *)&D_0057EB3C)--;
+        D_0057EB3C--;
         do {
             u32 a = *(volatile u32 *)0x10009030;
             u32 b = *(volatile u32 *)0x1000D010;
@@ -104,7 +104,7 @@ void *func_0010E028(void *addr)
         bytes = qwc << 4;
         *(volatile u32 *)0x1000D080 = 0;
         *(volatile u32 *)0x1000D020 = qwc;
-        (*(volatile s32 *)&D_0057EB3C)--;
+        D_0057EB3C--;
         do {
             u32 a = *(volatile u32 *)0x10009030;
             u32 b = *(volatile u32 *)0x1000D010;

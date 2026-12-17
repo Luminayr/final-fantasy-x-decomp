@@ -952,8 +952,8 @@ void SqsStraightStreamingDataSend(int a0, int a1, int a2, int a3)
         int *p3180 = D_006A3180;
         __asm__("" : "+r"(p3180)); /* DEBT(ORDER): keep the reset cursor separate from the direct global store. */
         *(volatile int *)(p3180 + 1) = 0;
-        *(volatile int *)&D_006A3180[0] = 0;
-        *(volatile int *)&D_0069C8C8 = 0;
+        D_006A3180[0] = 0;
+        D_0069C8C8 = 0;
         *(volatile int *)(p3180 + 3) = 0;
         *(volatile int *)(p3180 + 2) = 0;
         D_0069BF70 = 0;

@@ -553,8 +553,8 @@ void func_00229F98(int chr, int x)
     func_00226F28(&r);
 
     {
-        register int cy __asm__("t0");
-        register int cx __asm__("a1");
+        int cy;
+        int cx;
         u8 *msg;
         func_00226E10(x + _fr_D_00693978.rect[0] + 0x58, _fr_D_00693978.rect[1], 0xD7);
         func_00226E10(x + _fr_D_006939C0.rect[0] + 0x58, _fr_D_006939C0.rect[1], 0xD7);
@@ -565,7 +565,7 @@ void func_00229F98(int chr, int x)
         py = cy + _s16_D_006938B8[1];
         msg = func_00220A78(5);
         {
-            register int a0_arg __asm__("a0") = px;
+            int a0_arg = px;
             __asm__("" : "+r"(a0_arg) : "r"(msg));
             func_00226350(a0_arg, py, msg, 0);
         }
@@ -579,7 +579,7 @@ void func_00229F98(int chr, int x)
         cx = _fr_D_00693978.rect[0];
         cy = _fr_D_00693978.rect[1];
         {
-            register int wx __asm__("a0") = x + cx;
+            int wx = x + cx;
             wx += D_006938C0[0];
             func_00227070(wx, cy + D_006938C0[1], w, 0);
         }
@@ -589,7 +589,7 @@ void func_00229F98(int chr, int x)
         if (a != 0xFF) {
             func_00227070(x + cx + D_006938C0[0], cy + D_006938C0[1], a, 0);
         } else {
-            register int ex __asm__("s1") = x + cx;
+            int ex = x + cx;
             register int ey __asm__("s0") = D_006938C8[1];
             ex += D_006938C8[0];
             ey = cy + ey;

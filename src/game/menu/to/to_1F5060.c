@@ -793,7 +793,7 @@ void *func_001F7BC8(void *list, int a1, u8 *s, int x, int y, int style, int r, i
                     it->f13 = (it->f13 & 0xF) | ((s[1] & 0xF0) - 0x40);
                 }
             } else if (*s == 11) {
-                *(void *volatile *)&InvokedFromSelectCursor = func_001F9D50(InvokedFromSelectCursor, s[1], it->box.x0, it->box.y0);
+                InvokedFromSelectCursor = func_001F9D50(InvokedFromSelectCursor, s[1], it->box.x0, it->box.y0);
                 it->box.x0 += 0x16;
             }
             break;

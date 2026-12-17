@@ -956,9 +956,9 @@ void func_00102288(Chr *dst, Chr *src)
     COPY_FLAG_HI(dst, src, 35);
     COPY_FLAG_HI(dst, src, 39);
     COPY_FLAG_HI(dst, src, 40);
-    *(volatile s64 *)&dst->flags.raw = (dst->flags.raw & ~(1ULL << 41)) | ((s64)(((s32)((u64)src->flags.raw >> 41)) & 1) << 41);
+    dst->flags.raw = (dst->flags.raw & ~(1ULL << 41)) | ((s64)(((s32)((u64)src->flags.raw >> 41)) & 1) << 41);
 
-    dst->w1AC = *(volatile s32 *)&src->w1AC;
+    dst->w1AC = src->w1AC;
     *(ChrVec16 *)dst->v1B0 = *(ChrVec16 *)src->v1B0;
     dst->w1C4 = src->w1C4;
     dst->f1C0 = src->f1C0;
