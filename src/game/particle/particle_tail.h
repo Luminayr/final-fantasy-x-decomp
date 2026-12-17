@@ -1,7 +1,7 @@
 #ifndef PARTICLE_TAIL_H
 #define PARTICLE_TAIL_H
 
-#include "ffx/t6.h"
+#include "ffx/particle_light.h"
 
 /* The two matrices hold the source basis and the projected copy.
  * The point vectors also serve as scratch space during color setup. */

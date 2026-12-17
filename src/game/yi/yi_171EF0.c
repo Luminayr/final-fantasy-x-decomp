@@ -1,11 +1,11 @@
 /* tu_123 0x171ef0-0x174ff8: low; ~yi (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/b0.h"
-#include "ffx/v1.h"
-#include "ffx/s1.h"
+#include "ffx/yi_map.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/assert_funcs.h"
+#include "ffx/movie_work.h"
+#include "ffx/chr_atel_ext.h"
 
 void yiInit(void)
 {
@@ -188,12 +188,12 @@ int func_00172450(YiMapHeader *hdr, int n, int total)
         __asm__("" : "+r"(p)); /* DEBT(ORDER): keep the offset table base live across the scan. */
         do {
             if (*(int *)((i << 2) + (u8 *)p) != 0) {
-                goto found;
+                goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             i++;
             __asm__("" : "+r"(i)); /* DEBT(ORDER): increment the index before testing the section limit. */
         } while (i < YI_MAP_SECTIONS);
-        goto not_found;
+        goto not_found; /* DEBT(GOTO): preserve ee-gcc CFG */
     found:
         return p[i] - *(int *)((n << 2) + (u8 *)p);
     } else {

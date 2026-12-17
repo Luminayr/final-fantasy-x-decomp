@@ -3,12 +3,12 @@
 #define MsGetChrInfo _hdr_MsGetChrInfo
 #include "common.h"
 #include "vu0.h"
-#include "ffx/r2.h"
-#include "ffx/q4.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
-#include "ffx/t2.h"
-#include "ffx/u2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/yi_image.h"
+#include "ffx/battle_party_stats.h"
 #undef MsGetChrInfo
 #undef MsGetChrBtlPos
 

@@ -1,12 +1,12 @@
 /* tu_286 0x266a48-0x266eb8: low; unk_266A48; split at 0x266eb8: flag split: func_00266EB8 needs -fno-schedule-insns -fno-schedule-insns2 (config/cflags.txt), the functions before it do not (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r6.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/s6.h"
-#include "ffx/t6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/status_history.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
 
 int func_00266A48(int a, int b)
 {

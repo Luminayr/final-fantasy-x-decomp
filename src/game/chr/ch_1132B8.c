@@ -1,12 +1,12 @@
 /* tu_019 0x1132b8-0x113938: low; ~Ch (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q0.h"
+#include "ffx/chr_cmd.h"
 #define Ch_RomReadEventMGRP _hide_Ch_RomReadEventMGRP
-#include "ffx/r0.h"
+#include "ffx/atel_chr_cmd.h"
 #undef Ch_RomReadEventMGRP
-#include "ffx/u0.h"
-#include "ffx/v0.h"
-#include "ffx/g0.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
+#include "ffx/chr_motion_names.h"
 
 extern void *D_0057F5E8[];
 extern char D_00569748[];

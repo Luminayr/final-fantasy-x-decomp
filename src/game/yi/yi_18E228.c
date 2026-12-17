@@ -1,7 +1,7 @@
 /* tu_142 0x18e228-0x18e788: medium; unk_18E228 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/t2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_image.h"
+#include "ffx/yi_snd_req.h"
 
 int func_0018E228(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int v[4];

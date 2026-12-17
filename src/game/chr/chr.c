@@ -5,11 +5,11 @@
 #include "common.h"
 #include "ffx/chr_shade.h"
 #include "vu0.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/s0.h"
-#include "ffx/u0.h"
-#include "ffx/v0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/chr_fx_slot.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
 
 extern char D_00568F28[];
 extern char D_00568F30[];

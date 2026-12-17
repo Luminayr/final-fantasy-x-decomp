@@ -3,9 +3,9 @@
 #define SndSeqIopCommandSendMain _hdr_SndSeqIopCommandSendMain
 #define func_002D6030 _hdr_func_002D6030
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
 #undef func_002D6030
 #undef SndSeqIopCommandSendMain
 

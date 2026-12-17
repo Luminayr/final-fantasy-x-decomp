@@ -3,11 +3,11 @@
 #include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
 #include "vu0.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
-#include "ffx/r6.h"
-#include "ffx/v6.h"
-#include "ffx/g4.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/op_sif_ext.h"
 
 
 void func_002B2E70(u32 id, s32 bank)
@@ -22,7 +22,7 @@ void func_002B2E70(u32 id, s32 bank)
         list = &D_006F2F60[bank];
         for (i = 0; i < OP_TIMED_BANK_SIZE; i++) {
             if (list[i] == (s32)id) {
-                goto found;
+                goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         return;

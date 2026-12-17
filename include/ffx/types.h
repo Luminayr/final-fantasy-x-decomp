@@ -703,7 +703,9 @@ struct Chr {
     u8 pad408[0x8];
     u8 b410;
     s8 neckMode;
-    u8 pad412[0x12];
+    u8 pad412[0xA];
+    float f41C;
+    u8 pad420[0x4];
     float f424;
     float f428;
     float f42C;
@@ -829,7 +831,8 @@ typedef struct ChrSlotData {
     u16 partCount;
     u8 pad08[8];
     ChrModelPart *parts;
-    u8 pad14[4];
+    u8 pad14[2];
+    u16 h16;
     u16 h18;
 } ChrSlotData;
 

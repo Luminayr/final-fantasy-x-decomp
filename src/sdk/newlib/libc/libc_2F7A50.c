@@ -1,8 +1,8 @@
 /* tu_368 0x2f7a50-0x2f8000: newlib _realloc_r and the trailing syscall stubs; split from libc_2F3A70_2F5CB8 because
    _realloc_r needs the default (type-based) aliasing that the Bigint helpers there must not use */
 #include "common.h"
-#include "ffx/w11.h"
-#include "ffx/v7.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/platform_libc_ext.h"
 
 #define V7_CHUNKSIZE(p) ((p)->size & ~3)
 #define V7_AT(p, off) ((V7MChunk *)((char *)(p) + (off)))
@@ -80,7 +80,7 @@ void *func_002F7A50(W11Reent *ptr, void *oldmem, int bytes)
                 /* Forward into next chunk */
                 V7_UNLINK(next, bck, fwd);
                 newsize += nextsize;
-                goto split;
+                goto split; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else {
             next = 0;
@@ -116,7 +116,7 @@ void *func_002F7A50(W11Reent *ptr, void *oldmem, int bytes)
                     newsize += nextsize + prevsize;
                     newmem = (char *)newp + 8;
                     V7_MALLOC_COPY(newmem, oldmem, oldsize - 4);
-                    goto split;
+                    goto split; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
 
@@ -127,7 +127,7 @@ void *func_002F7A50(W11Reent *ptr, void *oldmem, int bytes)
                 newsize += prevsize;
                 newmem = (char *)newp + 8;
                 V7_MALLOC_COPY(newmem, oldmem, oldsize - 4);
-                goto split;
+                goto split; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
 
@@ -142,7 +142,7 @@ void *func_002F7A50(W11Reent *ptr, void *oldmem, int bytes)
         if ((newp = V7_AT(newmem, -8)) == V7_AT(oldp, oldp->size & ~1)) {
             newsize += V7_CHUNKSIZE(newp);
             newp = oldp;
-            goto split;
+            goto split; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
 
         /* Otherwise copy, free, and exit */

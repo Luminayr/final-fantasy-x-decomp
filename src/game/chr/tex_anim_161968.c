@@ -1,6 +1,6 @@
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/g1.h"
+#include "ffx/yi_map.h"
+#include "ffx/tex_anim.h"
 
 typedef struct {
     s32 header[2];

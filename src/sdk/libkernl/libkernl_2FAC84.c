@@ -1,8 +1,8 @@
 /* tu_370 0x2fac84-0x2fac88: high; unk_2FAC84 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
-#include "ffx/v7.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/platform_libc_ext.h"
 
 INCLUDE_HASM("sdk/libkernl/libkernl_2FAC84", func_002FAC84);

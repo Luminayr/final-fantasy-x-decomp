@@ -1,9 +1,9 @@
 /* tu_192 0x1c0720-0x1c0c98: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/u2.h"
-#include "ffx/v3.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
 
 int MsGetFirstAttack(int rate) {
     int r = 2;

@@ -2,10 +2,10 @@
 #include "common.h"
 #include "ffx/dma_channel.h"
 
-#include "ffx/q3.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/g1.h"
+#include "ffx/yi_map.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/tex_anim.h"
 
 void func_0016C688(u8 *pkt, s32 tbp, s32 cbp, int x, int y, int w, int h);
 

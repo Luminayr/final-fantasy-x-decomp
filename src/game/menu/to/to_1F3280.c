@@ -1,10 +1,10 @@
 /* tu_219 0x1f3280-0x1f4818: low; ~TOBtlDrawWeaponAbilityWindow (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q5.h"
-#include "ffx/r4.h"
-#include "ffx/v4.h"
-#include "ffx/s4.h"
-#include "ffx/t4.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_caption.h"
+#include "ffx/menu_layout.h"
+#include "ffx/menu_panel.h"
+#include "ffx/menu_track.h"
 
 void TODrawScissorXYWH(int x, int y, int w, int h);
 void func_001FA7D0(int x, int y, int w, int h);

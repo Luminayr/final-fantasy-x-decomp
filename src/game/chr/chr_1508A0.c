@@ -1,10 +1,10 @@
 /* tu_090 0x1508a0-0x150d70: low; unk_1508A0 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q2.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/s1.h"
-#include "ffx/u1.h"
+#include "ffx/atel_rumble.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/chr_atel_ext.h"
+#include "ffx/cd_hdd_install.h"
 
 int func_001508A0(Actor *a)
 {

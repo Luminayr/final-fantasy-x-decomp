@@ -2,11 +2,11 @@
 #define MsInsertInputCue _hdr_MsInsertInputCue
 #define MsInsertCommandCue _hdr_MsInsertCommandCue
 #include "common.h"
-#include "ffx/s3.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/v3.h"
-#include "ffx/u2.h"
+#include "ffx/battle_core_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_number_event.h"
+#include "ffx/battle_party_stats.h"
 #undef MsInsertCommandCue
 #undef MsInsertInputCue
 
@@ -407,7 +407,7 @@ int MsDeleteInputCue(int id, int idx, int a2, int flag)
             if (i == idx && tbl[i].b0 == id) {
                 if (i == chr->fAA4) {
                     if (flag != 0) {
-                        goto keep;
+                        goto keep; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     chr->fAA4 = 0xFF;
                 }

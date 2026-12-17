@@ -3,7 +3,7 @@
 
 #include "common.h"
 #include "ffx/types.h"
-#include "ffx/w11.h"
+#include "ffx/platform_sound_ext.h"
 
 /* VIF0 registers (0x10003800 block) */
 #define VIF0_FBRST (*(u32 *)0x10003810)

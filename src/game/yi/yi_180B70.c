@@ -4,11 +4,11 @@
 #include "common.h"
 #include "ffx/model_work.h"
 #include "vu0.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/s2.h"
-#include "ffx/t2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_image.h"
+#include "ffx/yi_snd_req.h"
 #undef func_001812C0
 #undef yiPacketConvToOMD
 
@@ -328,7 +328,7 @@ s32 yiExecVIFpacket(YiVifCtx *ctx, u32 *packet, u32 len)
                 ctx->tops = ctx->base + ctx->offset;
                 ctx->stat.f.dbf = 1;
             }
-            goto end;
+            goto end; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 0x20:
             ctx->mask = *p++;
             break;

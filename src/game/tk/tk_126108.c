@@ -1,9 +1,9 @@
 /* tu_044 0x126108-0x126768: medium; unk_126108 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/v0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
 
 s32 *func_00126108(void)
 {
@@ -76,7 +76,7 @@ s32 func_00126228(Actor *a, AtelOpState *unused, ScriptCtx *ctx)
         p->a = (s1 & 0x3F) | 0x80;
         p->b = s2 & 0x7F;
         p->d = s4;
-        p->c = *(u16 *)((u8 *)a + 0x2E);
+        p->c = a->id;
     }
     return 1;
 }

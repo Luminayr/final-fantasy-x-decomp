@@ -2,9 +2,9 @@
 /* DEBT(NAME): module and names guessed: misc globals (see w10.h). */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
 #include "ffx/model_draw_types.h"
 
 typedef struct OpRenderScratch {
@@ -256,7 +256,7 @@ void func_002D0F58(OmdH *a0, OpMdDrawReq *a1, OpRenderScratch *a2)
             src += 0x10;
             VU0_SQC2(29, 0x0, dst);
             dst += 0x10;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         /* DEBT(FAKE): keeps the compiler from moving the epilogue's first load into the loop branch's delay slot
          * (the period assembler puts the lqc2 there, as in the original) */
@@ -378,7 +378,7 @@ void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     t7 = (u32)q2->vertices; OPQ(t7);
 L_002D1288:
     if ((s32)t3 <= 0) {
-        goto L_002D14B4;
+        goto L_002D14B4; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     MIPS_ADDI(t3, -0x1);
     VU0_LQC2(1, 0x0, t6);
@@ -477,7 +477,7 @@ L_002D1288:
     t2 = *(u16 *)s0; OPQ(t2);
     s0 += 0x2; /* delay slot */
     if (t2 == 0) {
-        goto L_002D14A4;
+        goto L_002D14A4; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 L_002D1414:
     v0 = *(u16 *)s0; OPQ(v0);
@@ -516,13 +516,13 @@ L_002D1414:
     VU0_SQC2(1, 0x0, v0);
     s0 += 0x2; /* delay slot */
     if ((s32)t2 > 0) {
-        goto L_002D1414;
+        goto L_002D1414; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 L_002D14A4:
     /* asm, so that the compiler does not duplicate these two in front of the inner loop */
     MIPS_ASM_ADDIU(t6, 0x10);
     MIPS_ASM_ADDIU(t7, 0x20);
-    goto L_002D1288;
+    goto L_002D1288; /* DEBT(GOTO): preserve ee-gcc CFG */
 L_002D14B4:
     ORD(v0); /* DEBT(FAKE): keeps the epilogue out of the loop branch delay slot */
 }
@@ -609,7 +609,7 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     t4 = (u16)p0->vc; OPQ(t4);
 L_002D15FC:
     if ((s32)t4 <= 0) {
-        goto L_002D17D8;
+        goto L_002D17D8; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     MIPS_ADDI(t4, -0x1);
     a2 = s0->z; OPQ(a2);
@@ -727,7 +727,7 @@ L_002D15FC:
     t6 += 0x10; OPQ(t6);
     t7++; OPQ(t7);
     s1 += 0x10; /* delay slot */
-    goto L_002D15FC;
+    goto L_002D15FC; /* DEBT(GOTO): preserve ee-gcc CFG */
 L_002D17D8:
     ORD(v0); /* DEBT(FAKE): keeps the epilogue out of the loop branch delay slot */
 }
@@ -814,7 +814,7 @@ void func_002D17F0(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     t4 = (u16)p0->vc; OPQ(t4);
 L_002D1914:
     if ((s32)t4 <= 0) {
-        goto L_002D1AA4;
+        goto L_002D1AA4; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     MIPS_ADDI(t4, -0x1);
     VU0_LQC2(1, 0x0, s0);
@@ -913,7 +913,7 @@ L_002D1914:
     t6 += 0x10; OPQ(t6);
     t7 += 0x10; OPQ(t7);
     s1 += 0x10; /* delay slot */
-    goto L_002D1914;
+    goto L_002D1914; /* DEBT(GOTO): preserve ee-gcc CFG */
 L_002D1AA4:
     ORD(v0); /* DEBT(FAKE): keeps the epilogue out of the loop branch delay slot */
 }
@@ -1002,14 +1002,14 @@ void func_002D1AB8(OmdH *p0, OpMdDrawReq *p1, u8 *p2, Vec4 *p3, int p4, u32 p5, 
     t3 = (u32)p1->geometry.tables.normals; OPQ(t3);
     t4 = (u32)p0->vna; OPQ(t4);
     if (t4 == 0) {
-        goto L_002D1C9C;
+        goto L_002D1C9C; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     MIPS_ADD(t4, t4, p0);
     t4 += 0x10; OPQ(t4);
     t0 = (u16)p0->vc; OPQ(t0);
 L_002D1BE4:
     if ((s32)t0 <= 0) {
-        goto L_002D1D38;
+        goto L_002D1D38; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     MIPS_ADDI(t0, -0x1);
     VU0_LQC2(1, 0x0, t1);
@@ -1033,7 +1033,7 @@ L_002D1BE4:
     t2 = *(u16 *)t4; OPQ(t2);
     t4 += 0x2; /* delay slot */
     if (t2 == 0) {
-        goto L_002D1C90;
+        goto L_002D1C90; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 L_002D1C44:
     v0 = *(u16 *)t4; OPQ(v0);
@@ -1055,18 +1055,18 @@ L_002D1C44:
     MMI_ASM_SQ(4, 0x0, v0);
     t4 += 0x2; /* delay slot */
     if ((s32)t2 > 0) {
-        goto L_002D1C44;
+        goto L_002D1C44; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 L_002D1C90:
     /* asm, so that the compiler does not duplicate it in front of the inner loop */
     MIPS_ASM_ADDIU(t1, 0x10);
-    goto L_002D1BE4;
+    goto L_002D1BE4; /* DEBT(GOTO): preserve ee-gcc CFG */
 L_002D1C9C:
     ORD(t4); /* DEBT(FAKE): keeps the load below out of the delay slot of the branch to here */
     t0 = (u16)p0->vc; OPQ(t0);
 L_002D1CA0:
     if ((s32)t0 <= 0) {
-        goto L_002D1D38;
+        goto L_002D1D38; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     MIPS_ADDI(t0, -0x1);
     VU0_LQC2(1, 0x0, t1);
@@ -1105,7 +1105,7 @@ L_002D1CA0:
     /* DEBT(FAKE): the original has an unreachable nop after this loop's closing `b`; branching on $zero == 0 gives
      * the same `beq $0, $0` encoding and keeps the nop reachable for the compiler */
     if (zero == 0) {
-        goto L_002D1CA0;
+        goto L_002D1CA0; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     MIPS_NOP();
 L_002D1D38:

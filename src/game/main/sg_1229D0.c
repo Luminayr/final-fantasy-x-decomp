@@ -2,9 +2,9 @@
 #include "common.h"
 #include "ffx/dma_channel.h"
 #include "ffx/id_map.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
 
 u32 func_001229D0(u32 v)
 {

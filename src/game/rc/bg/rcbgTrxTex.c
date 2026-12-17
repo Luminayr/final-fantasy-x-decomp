@@ -1,11 +1,11 @@
 /* tu_159 0x19a1a0-0x19a708: medium; rcbgTrxTex (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/dma_channel.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/w3.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/rc_bg_ext.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
 
 void func_0019A1A0(W3Img *img, int v)
 {

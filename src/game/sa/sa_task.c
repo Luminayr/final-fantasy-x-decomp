@@ -1,11 +1,11 @@
 /* tu_121 0x171530-0x171ce8: low; sa_task (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r1.h"
-#include "ffx/g1.h"
-#include "ffx/q3.h"
-#include "ffx/w2.h"
-#include "ffx/b0.h"
-#include "ffx/v1.h"
+#include "ffx/atel_movie.h"
+#include "ffx/tex_anim.h"
+#include "ffx/yi_map.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/assert_funcs.h"
+#include "ffx/movie_work.h"
 
 INCLUDE_HASM("game/sa/sa_task", func_00171530);
 

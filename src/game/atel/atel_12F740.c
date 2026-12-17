@@ -1,11 +1,11 @@
 /* tu_060 0x12f740-0x135510: low; unk_12F740 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/v0.h"
-#include "ffx/q1.h"
-#include "ffx/s0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
+#include "ffx/atel_expansion.h"
+#include "ffx/chr_fx_slot.h"
 
 int func_0012F740(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int on = AtelPopStackInteger(a, ctx) != 0;
@@ -1068,7 +1068,7 @@ int func_00131D18(void) {
     for (i = 0; i < 3; i++) {
         if (party[i] == 0xFF) {
             if (mask == 0) {
-                goto out;
+                goto out; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             for (; ; j++) {
                 if ((mask >> j) & 1) {
@@ -1351,7 +1351,7 @@ again:
         if (func_002D8AC8(1, 0, 0) != 0) {
             op->card.phase = 3;
             state = 3;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 2:
@@ -1381,7 +1381,7 @@ again:
                     op->card.result = 0;
                 }
                 state = 0x12;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             op->card.phase = 2;
         }
@@ -1396,7 +1396,7 @@ again:
                 op->card.result = 0;
             }
             state = 0x12;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         case -1:
             if (op->card.firstAttempt == 0) {
                 op->card.result = 5;
@@ -1404,7 +1404,7 @@ again:
                     op->card.result = 0;
                 }
                 state = 0x12;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             /* fallthrough */
         case 0:
@@ -1424,22 +1424,22 @@ again:
                     }
                 }
                 state = 0x12;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (D_0058CF00 != 2) {
                 op->card.result = 0;
                 state = 0x12;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (op->card.mode == 1 && D_0058CF04 >= func_0014F168()) {
                 op->card.result = 4;
                 state = 0x12;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             op->card.slot = 0;
             op->card.phase = 5;
             state = 5;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         default:
             if (op->card.slot != 0) {
                 op->card.result = 5;
@@ -1447,7 +1447,7 @@ again:
                 op->card.result = 0;
             }
             state = 0x12;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     case 5: {
@@ -1459,7 +1459,7 @@ again:
         if (func_002D8E40(D_0030B180, 0, 1, &D_0030B280) == 0) {
             op->card.phase = 6;
             state = 6;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         op->card.phase = 2;
         break;
@@ -1468,7 +1468,7 @@ again:
         if (func_002D8E40(D_0030B180, 1, 1, &D_0030B280) == 0) {
             op->card.phase = 6;
             state = 6;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         op->card.phase = 2;
         break;
@@ -1486,7 +1486,7 @@ again:
             D_0030B170[idx / 32] |= 1 << idx;
             op->card.phase = 7;
             state = 7;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (res6 != 0) {
             op->card.phase = 2;
@@ -1494,26 +1494,26 @@ again:
         }
         op->card.phase = 8;
         state = 8;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 8: {
         int idx;
         if (op->card.slot >= 0x63) {
             op->card.result = 6;
             state = 0x12;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         idx = op->card.slot;
         if (!((D_0030B170[idx / 32] >> idx) & 1)) {
             op->card.slot = idx + 1;
             state = 8;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         func_002D9198(D_0030B180, D_00326F58, idx);
         if (func_002D8E40(D_0030B180, 0, 1, &D_0030B280) == 0) {
             op->card.phase = 9;
             state = 9;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         op->card.phase = 2;
         break;
@@ -1536,16 +1536,16 @@ again:
                 if (op->card.mode == 1) {
                     op->card.result = 4;
                     state = 0x12;
-                    goto again;
+                    goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 op->card.phase = 0xA;
                 state = 0xA;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (op->card.mode == 1 && D_0058CF04 + (int)((u32)(D_0030B280.size + 0x3FF) >> 10) >= 0x1A) {
                 op->card.result = 4;
                 state = 0x12;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             op->card.phase = 8;
             op->card.slot++;
@@ -1566,7 +1566,7 @@ again:
         }
         op->card.phase = 0xB;
         state = 0xB;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0xB: {
         int st = func_002D8AC8(1, 0, &D_0058CF0C);
         if (st == 0) {
@@ -1581,7 +1581,7 @@ again:
         }
         op->card.phase = 0xC;
         state = 0xC;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 0xC:
         if (func_002D8BB8(D_0058CF0C, 0x3D50, 0) != 0) {
@@ -1590,7 +1590,7 @@ again:
         }
         op->card.phase = 0xD;
         state = 0xD;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0xD: {
         int st = func_002D8AC8(1, 0, &res13);
         if (st == 0) {
@@ -1605,7 +1605,7 @@ again:
         }
         op->card.phase = 0xE;
         state = 0xE;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 0xE:
         if (func_002D8CD0(D_0058CF0C, &D_0058CF40, sizeof(D_0058CF40)) != 0) {
@@ -1614,7 +1614,7 @@ again:
         }
         op->card.phase = 0xF;
         state = 0xF;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0xF: {
         int st = func_002D8AC8(1, 0, &res15);
         if (st == 0) {
@@ -1630,7 +1630,7 @@ again:
         }
         op->card.phase = 0x10;
         state = 0x10;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 0x10:
         if (func_002D8FA0(D_0058CF0C) != 0) {
@@ -1639,7 +1639,7 @@ again:
         }
         op->card.phase = 0x11;
         state = 0x11;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x11: {
         int st = func_002D8AC8(1, 0, &res17);
         if (st == 0) {

@@ -2,9 +2,9 @@
 /* DEBT(NAME): module and names guessed: resource loader wrappers (see w10.h). */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
 
 void func_002B4FF8(Vec4 *dst, const Vec4 *src, float angle);
 INCLUDE_HASM("game/op/op_2B4FF8", func_002B4FF8);

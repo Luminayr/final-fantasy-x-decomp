@@ -1,10 +1,10 @@
 /* tu_184 0x1b5298-0x1b63b8: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q4.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
-#include "ffx/g2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/battle_fx_ext.h"
 
 int func_001B5298(int arg, int v) {
     u8 id = arg;
@@ -203,7 +203,7 @@ int func_001B5860(int id, int idx, int v) {
         c->f15 = vis;
         if (vis != 0 && (s8)c->f36 != 0) {
             if (chr2 == 0) {
-                goto after_chr;
+                goto after_chr; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             c->f36 = 0;
             c->f1F = 1;

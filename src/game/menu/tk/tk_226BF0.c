@@ -1,11 +1,11 @@
 /* tu_251 0x226bf0-0x227c88: low; ~Tk (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/w7.h"
-#include "ffx/u3.h"
-#include "ffx/v5.h"
-#include "ffx/q5.h"
-#include "ffx/s5.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/menu_popup.h"
+#include "ffx/tk_sprite.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_tk_ext.h"
 #include "ffx/menu_draw.h"
 
 void func_00226BF0(int a, int b, int c, int d)

@@ -2,12 +2,12 @@
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/w9.h"
-#include "ffx/u4.h"
-#include "ffx/r6.h"
-#include "ffx/t6.h"
-#include "ffx/v6.h"
-#include "ffx/q6.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/particle_entry.h"
 #include "particle_trail.h"
 #include "particle_tail.h"
 
@@ -113,7 +113,7 @@ void func_0028FEB8(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
     acc = KeVu0VecLen(&wk.delta);
     seg = acc;
     if (ev->drawFirst == 0) {
-        goto skip;
+        goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     for (;;) {
         VU0_KE_FTOI0_SB4(&wk.shape.draw.color.channel[0], &wk.color);
@@ -125,13 +125,13 @@ void func_0028FEB8(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
         D_006A3BCC = func_002CD590(shape, &wk.shape.draw);
     skip:
         if (n == 0) {
-            goto done; /* DEBT(FAKE): a break here makes the compiler rotate the loop */
+            goto done; /* DEBT(FAKE): a break here makes the compiler rotate the loop */ /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         VU0_KE_SUB_XYZW(&wk.color, &wk.color, &wk.colorStep);
         step -= dstep;
         t -= dt;
         if (step <= 0.0f) {
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         for (;;) {
             if (step <= acc) {
@@ -145,7 +145,7 @@ void func_0028FEB8(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
                 idx = 0;
             }
             if (idx == idx0) {
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             VU0_KE_COPY_XYZW(&wk.previous, &wk.next);
             VU0_KE_COPY_XYZW(&wk.next, particleTrailPoint(pts, idx));
@@ -287,7 +287,7 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
     setup();
     VU0_TAIL_LOAD_RING(&wk.current, &wk.previous, &wk.delta, &wk.next);
     if (ev->tail.drawFirst == 0) {
-        goto skip;
+        goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     for (;;) {
         seed = (seed * 0x80D + 7) & 0xFFFF;
@@ -311,13 +311,13 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
         VU0_TAIL_LOAD_STATE(buf);
     skip:
         if (n == 0) {
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         VU0_KE_SUB_XYZW(&wk.color, &wk.color, &wk.colorStep);
         step -= dstep;
         t -= dt;
         if (step <= 0.0f) {
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         for (;;) {
             if (step <= acc) {
@@ -334,7 +334,7 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
                 idx = 0;
             }
             if (idx == idx0) {
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             VU0_TAIL_NEXT(&pts[idx]);
             rest -= seg;

@@ -1,10 +1,10 @@
 /* tu_267 0x2414f0-0x2416c0: low; ~Tk (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/w7.h"
-#include "ffx/q6.h"
-#include "ffx/s5.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
 
 void TkMenuSetDummyControlerFlag(int v) {
     D_0069A7EC = v;

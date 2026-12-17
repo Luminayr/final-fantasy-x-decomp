@@ -1,8 +1,8 @@
 /* tu_077 0x143bd0-0x145938: low; ~Atel (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q1.h"
-#include "ffx/r1.h"
-#include "ffx/u0.h"
+#include "ffx/atel_expansion.h"
+#include "ffx/atel_movie.h"
+#include "ffx/atel_actor_table.h"
 
 void func_00143BD0(int id) {
     EvGameState *old = AtelChangeCurrentCtrl(id);
@@ -328,7 +328,7 @@ void AtelInitBasicWork(AtelBasicInitInfo *arg, int clearMyWork)
                     b->index = p4;
                     func_00142CC0(a, j);
                 }
-                goto after_bind;
+                goto after_bind; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         for (j = 0; j < ATEL_ACTOR_SLOTS; j++) {

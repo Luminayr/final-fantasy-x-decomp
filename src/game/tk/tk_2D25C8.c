@@ -1,10 +1,10 @@
 /* tu_336 0x2d25c8-0x2d3d68: low; ~Tk (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: timed callback queue (see w10.h). */
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
-#include "ffx/g4.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/op_sif_ext.h"
 
 void func_002D25C8(s32 a, s32 b, s32 c, s32 d) {
     D_0078B0C0[a][b][c] = d;

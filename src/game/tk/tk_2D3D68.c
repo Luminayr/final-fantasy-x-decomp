@@ -2,10 +2,10 @@
 /* DEBT(NAME): module and names guessed: pad module (ports/slots) (see w10.h). */
 #define func_002D3FF0 _hdr_func_002D3FF0
 #include "common.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
-#include "ffx/r7.h"
-#include "ffx/u5.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/platform_cd.h"
+#include "ffx/sif_rpc.h"
 #undef func_002D3FF0
 
 s32 func_002D3D68(void) {

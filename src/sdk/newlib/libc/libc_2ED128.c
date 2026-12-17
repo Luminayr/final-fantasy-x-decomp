@@ -1,9 +1,9 @@
 /* tu_362 0x2ed128-0x2eeda8: low; ~set (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
-#include "ffx/v7.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/platform_libc_ext.h"
 
 int func_002ED128(W11File *fp)
 {
@@ -111,7 +111,7 @@ W11File *func_002ED400(W11Reent *d)
     for (g = &d->__sglue;; g = g->_next) {
         for (fp = g->_iobs, n = g->_niobs; --n >= 0; fp++) {
             if (fp->_flags == 0) {
-                goto found;
+                goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         if (g->_next == 0 && (g->_next = func_002ED390(d, 4)) == 0) {
@@ -398,12 +398,12 @@ int func_002EDB68(W11File *fp, long offset, int whence)
         func_002EE288(fp);
     }
     if (fp->_flags & (8 | 0x10 | 2 | 0x800)) {
-        goto dumb;
+        goto dumb; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if ((fp->_flags & 0x400) == 0) {
         if (seekfn != func_002F01F0 || fp->_file < 0 || func_002EDFF8(data, fp->_file, &st) || (st.st_mode & 0xF000) != 0x8000) {
             fp->_flags |= 0x800;
-            goto dumb;
+            goto dumb; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         fp->_blksize = 1024;
         fp->_flags |= 0x400;
@@ -412,7 +412,7 @@ int func_002EDB68(W11File *fp, long offset, int whence)
         target = offset;
     } else {
         if (func_002EDFF8(data, fp->_file, &st)) {
-            goto dumb;
+            goto dumb; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         target = st.st_size + offset;
     }
@@ -422,7 +422,7 @@ int func_002EDB68(W11File *fp, long offset, int whence)
         } else {
             curoff = seekfn(fp->_cookie, 0L, 1);
             if (curoff == -1) {
-                goto dumb;
+                goto dumb; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         curoff -= fp->_r;
@@ -456,7 +456,7 @@ int func_002EDB68(W11File *fp, long offset, int whence)
     }
     curoff = target & ~(fp->_blksize - 1);
     if (seekfn(fp->_cookie, curoff, 0) == -1) {
-        goto dumb;
+        goto dumb; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     fp->_r = 0;
     if (fp->_ub_base != 0) {
@@ -469,7 +469,7 @@ int func_002EDB68(W11File *fp, long offset, int whence)
     n = target - curoff;
     if (n) {
         if (func_002EFDC8(fp) || fp->_r < n) {
-            goto dumb;
+            goto dumb; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         fp->_p += n;
         fp->_r -= n;

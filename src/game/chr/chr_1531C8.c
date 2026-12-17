@@ -1,10 +1,10 @@
 /* tu_095 0x1531c8-0x153ea0: low; unk_1531C8 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q2.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/s1.h"
-#include "ffx/u1.h"
+#include "ffx/atel_rumble.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/chr_atel_ext.h"
+#include "ffx/cd_hdd_install.h"
 
 int func_001531C8(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {

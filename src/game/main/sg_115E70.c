@@ -1,8 +1,8 @@
 /* tu_022 0x115e70-0x116cb8: low; ~Sg (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
 
 void Sg_SetPlayer(Chr *v)
 {
@@ -160,7 +160,7 @@ void Sg_ControlMain(void)
     }
     if ((D_003038F4 & 8) != 0) {
         if ((D_003038F4 & 4) == 0) {
-            goto check_neg;
+            goto check_neg; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if ((D_003038F8 & 4) != 0) {
             D_003038EC++;
@@ -446,13 +446,13 @@ void Sg_ControlPlayer(void)
                         if (d < 0.0f) {
                             d = -d;
                             if (d > thresh) {
-                                goto update_cam;
+                                goto update_cam; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
                         } else {
                             if (!(d > thresh)) {
-                                goto after_cam;
+                                goto after_cam; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
-                            goto update_cam;
+                            goto update_cam; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                     }
                 } else {

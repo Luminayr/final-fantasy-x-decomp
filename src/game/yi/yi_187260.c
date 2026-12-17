@@ -1,11 +1,11 @@
 /* tu_134 0x187260-0x188d98: low; ~yiAnimInfo_init (config/tu_map.tsv) */
 #define func_00187EA0 _hdr_func_00187EA0
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/s2.h"
-#include "ffx/t2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_image.h"
+#include "ffx/yi_snd_req.h"
 #undef func_00187EA0
 
 void func_00187260(float t, float *p0, float *p1, float *m0, float *m1, float *out) {

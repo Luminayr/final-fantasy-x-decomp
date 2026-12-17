@@ -1,10 +1,10 @@
 /* tu_039 0x120cf8-0x1229d0: low; ~Ch (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/id_map.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/v0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
 
 float func_00120CF8(void)
 {
@@ -186,7 +186,7 @@ again:
     case 0x38: case 0x39: case 0x3A: case 0x3B:
     case 0x3C: case 0x3D: case 0x3E: case 0x3F:
         v = D_00580B38[v - 0x30];
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     default:
         return 0;
     }
@@ -234,7 +234,7 @@ s32 func_00121428(Chr *chr, float *pos, s32 idx)
     if ((float)(v[1]->z - v[2]->z) * pos[0] + (float)(v[2]->x - v[1]->x) * pos[2] + (float)(v[1]->x * v[2]->z) - (float)(v[2]->x * v[1]->z) > 0.0f) {
         if (hit != 0) {
             if ((chr->mapPosition[2] - pos[2]) * (float)v[1]->x + (pos[0] - chr->mapPosition[0]) * (float)v[1]->z + chr->mapPosition[0] * pos[2] - pos[0] * chr->mapPosition[2] < 0.0f) {
-                goto check_next;
+                goto check_next; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         next_idx = poly->neighbor[1];
@@ -246,11 +246,11 @@ s32 func_00121428(Chr *chr, float *pos, s32 idx)
         switch (hit) {
         case 1:
             if ((chr->mapPosition[2] - pos[2]) * (float)v[0]->x + (pos[0] - chr->mapPosition[0]) * (float)v[0]->z + chr->mapPosition[0] * pos[2] - pos[0] * chr->mapPosition[2] > 0.0f) {
-                goto check_next;
+                goto check_next; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         case 2:
             if ((chr->mapPosition[2] - pos[2]) * (float)v[2]->x + (pos[0] - chr->mapPosition[0]) * (float)v[2]->z + chr->mapPosition[0] * pos[2] - pos[0] * chr->mapPosition[2] < 0.0f) {
-                goto check_next;
+                goto check_next; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         }
@@ -545,10 +545,10 @@ void func_00121D20(Chr *chr)
             }
             D_00580B88 = 0;
             if (func_00121428(chr, pos, chr->u828.s.h82E) == 0) {
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (func_001160B0() != 0 && chr->flags.collision.b9 != 0) {
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (chr->u828.s.h82E != -1) {
                 func_001218B0(chr->mapPosition, pos);

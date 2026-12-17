@@ -3,7 +3,7 @@
 #define D_00577A10 D_00577A10_r7
 #define D_00577218 D_00577218_r7
 #define D_00577320 D_00577320_r7
-#include "ffx/r7.h"
+#include "ffx/platform_cd.h"
 #undef D_00577320
 #undef D_00577218
 #undef D_00577A10
@@ -21,8 +21,8 @@ extern const int D_00577320[];
 #define pio2_2t 6.0770999344e-11f
 #define pio2_3 6.0770943833e-11f
 #define pio2_3t 6.1232342629e-17f
-#include "ffx/q7.h"
-#include "ffx/w11.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
 
 double func_002E7C30(double x);
 int func_002E5B48(double *x, double *y, int e0, int nx, int prec, const int *ipio2);
@@ -880,7 +880,7 @@ recompute:
                 q[i] = fw;
             }
             jz += k;
-            goto recompute;
+            goto recompute; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     if (z == 0.0) {
@@ -1161,7 +1161,7 @@ recompute:
                 q[i] = fw;
             }
             jz += k;
-            goto recompute;
+            goto recompute; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     if (z == 0.0f) {

@@ -3,14 +3,14 @@
 #include "ffx/particle_slot.h"
 #include "ffx/dma_channel.h"
 #include "vu0.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/s6.h"
-#include "ffx/t6.h"
-#include "ffx/u4.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/status_history.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_tables.h"
 
-#include "ffx/r6.h"
-#include "ffx/g4.h"
+#include "ffx/particle_vector.h"
+#include "ffx/op_sif_ext.h"
 
 float spline_get_near_point(); /* DEBT(TYPE): this stub also calls the search without setting arguments. */
 float spline_get_near_point_init(); /* DEBT(TYPE): This stub forwards incoming registers without setting arguments. */

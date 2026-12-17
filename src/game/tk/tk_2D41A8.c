@@ -4,10 +4,10 @@
 
 float fabsf(float);
 #include "vu0.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
-#include "ffx/u5.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/sif_rpc.h"
 
 void func_002D41A8(s32 unused, u16 b, s32 c) {
     D_0078B160[c] = b;

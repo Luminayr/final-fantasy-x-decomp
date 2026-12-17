@@ -1,9 +1,9 @@
 /* tu_104 0x15bbf8-0x15c5a8: low; ~set (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/v1.h"
+#include "ffx/yi_map.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/movie_work.h"
 
 void func_0015BF00(u64 *p, u32 a, u32 b, u32 c, u32 d, u32 e, u32 f);
 void func_0015BF50(void *arg0, s64 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);

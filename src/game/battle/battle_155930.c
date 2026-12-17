@@ -1,9 +1,9 @@
 /* tu_098 0x155930-0x1561a0: low; unk_155930 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q2.h"
-#include "ffx/r1.h"
-#include "ffx/s1.h"
-#include "ffx/u1.h"
+#include "ffx/atel_rumble.h"
+#include "ffx/atel_movie.h"
+#include "ffx/chr_atel_ext.h"
+#include "ffx/cd_hdd_install.h"
 
 int func_00155930(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {

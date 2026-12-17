@@ -1,12 +1,12 @@
 /* tu_227 0x2021e8-0x207648: medium; ~TOGetFFXToAlbhedTblAdrs (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q5.h"
-#include "ffx/w6.h"
-#include "ffx/r4.h"
-#include "ffx/s4.h"
-#include "ffx/t4.h"
-#include "ffx/v4.h"
-#include "ffx/u3.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/menu_caption.h"
+#include "ffx/menu_panel.h"
+#include "ffx/menu_track.h"
+#include "ffx/menu_layout.h"
+#include "ffx/menu_popup.h"
 
 extern u8 D_00323910[];
 int TOGetChangeMacroWidth(int a, u8 *b, int c);
@@ -47,7 +47,7 @@ s32 func_002021F8(u8 *src, u8 *dst)
                 ret = 1;
             }
             *dst = 0;
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         } else {
             if ((u8)c < 0x30) {
                 *dst++ = c;
@@ -67,7 +67,7 @@ s32 func_002021F8(u8 *src, u8 *dst)
                 ret = 1;
             }
             *dst = 0;
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         } else {
             *dst = c;
         }

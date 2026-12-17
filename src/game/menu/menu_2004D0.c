@@ -1,9 +1,9 @@
 /* tu_224 0x2004d0-0x200c58: low; unk_2004D0 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q5.h"
-#include "ffx/w6.h"
-#include "ffx/u3.h"
-#include "ffx/v4.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/menu_popup.h"
+#include "ffx/menu_layout.h"
 
 Quad32 *func_001EFCE0(GsAdPacket *p, int x0, int y0, int x1, int y1, int r, int g, int b, int a);
 

@@ -1,11 +1,11 @@
 /* tu_004 0x104718-0x106380: low; ~Ch (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/s0.h"
-#include "ffx/u0.h"
-#include "ffx/v0.h"
-#include "ffx/g0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/chr_fx_slot.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
+#include "ffx/chr_motion_names.h"
 
 ChrVmRec *func_00105A88(Chr *chr);
 
@@ -331,7 +331,7 @@ again: /* DEBT(GOTO): restart the scan after each call */
         p = &D_0057E2B0[i];
         if (p->w0 != 0 && p->h4 != 2) {
             func_00104B58(p->h4, p->h6, p->w8);
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
 }
@@ -397,7 +397,7 @@ void Ch_SetSysMotion(Chr *chr, int grp, int idx)
                 grp = 0;
                 idx = 0;
                 m2 = chr->param;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
     } else {
@@ -416,7 +416,7 @@ void Ch_SetSysMotion(Chr *chr, int grp, int idx)
                 }
                 if (grp != 0) {
                     grp = 0;
-                    goto retry_old;
+                    goto retry_old; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
         }
@@ -894,7 +894,7 @@ int Ch_SetSequence(Chr *chr, u32 seq)
                             register s32 cnt __asm__("$2") = old2->count;
                             i++;
                             if (i >= cnt) {
-                                goto done_old;
+                                goto done_old; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
                             {
                                 register u32 addr __asm__("$2") = (u32)old + (i << 2);

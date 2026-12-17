@@ -1,11 +1,11 @@
 /* tu_083 0x14ce18-0x14d610: low; ~Tk (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/g0.h"
-#include "ffx/q2.h"
-#include "ffx/r1.h"
-#include "ffx/s1.h"
-#include "ffx/u0.h"
-#include "ffx/u1.h"
+#include "ffx/chr_motion_names.h"
+#include "ffx/atel_rumble.h"
+#include "ffx/atel_movie.h"
+#include "ffx/chr_atel_ext.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/cd_hdd_install.h"
 
 enum {
     RUMBLE_SEQUENCE = 1,

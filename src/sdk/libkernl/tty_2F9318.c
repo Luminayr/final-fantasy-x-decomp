@@ -1,17 +1,17 @@
 /* tu_369 0x2f8000-0x2fac84: low; libkernl/tty (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
 #define func_002F98E8 func_002F98E8_orig
 #define func_002F9C00 func_002F9C00_orig
-#include "ffx/v7.h"
+#include "ffx/platform_libc_ext.h"
 #undef func_002F98E8
 #undef func_002F9C00
 int func_002F98E8(const char *src, int len);
 void func_002F9C00(int c);
-#include "ffx/r7.h"
-#include "ffx/g4.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_sif_ext.h"
 
 /* Legacy syscall wrappers defined in tty.c. */
 void func_002F8320(void);
@@ -492,14 +492,14 @@ int func_002F9EE0(const char *fmt, void *ap_arg)
                         n--;
                     }
                 }
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             case 'l':
                 mod = 'l';
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             case 'h':
                 mod = 'h';
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             case 'o':
                 if (mod == 'l') {
                     ap += 8;

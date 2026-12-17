@@ -1,5 +1,5 @@
 #include "common.h"
-#include "ffx/v7.h"
+#include "ffx/platform_libc_ext.h"
 
 int func_002F0978(const char *s1, const char *s2, u32 n)
 {

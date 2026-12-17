@@ -3,11 +3,11 @@
 #include "ffx/menu_packet.h"
 #include "ffx/dma_channel.h"
 #include "ffx/model_work.h"
-#include "ffx/r5.h"
-#include "ffx/w7.h"
-#include "ffx/q6.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
 #include "ffx/menu_draw.h"
 
 u64 func_001F6EA0(void);
@@ -1228,7 +1228,7 @@ GsAdPacket *func_00248910(GsAdPacket *q, int x, int y, int id, int w, int flag)
 
     func_00247F48(id + 1, &D_003264A0);
     if (flag == 0) {
-        goto sub_w;
+        goto sub_w; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (flag == 1) {
     sub_w:
@@ -1302,7 +1302,7 @@ GsAdPacket *func_00248B30(GsAdPacket *q, int x, int y, int id, int w, int flag)
 
     func_00247F48(id + 1, &D_003264A0);
     if (flag == 0) {
-        goto sub_w;
+        goto sub_w; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (flag == 1) {
     sub_w:

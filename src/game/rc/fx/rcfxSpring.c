@@ -1,10 +1,10 @@
 /* tu_172 0x1a4a38-0x1a4dd8: medium; rcfxSpring (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
-#include "ffx/g2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/battle_fx_ext.h"
 #include "vu0.h"
 
 RcfxSpring *func_001A4A38(void) {

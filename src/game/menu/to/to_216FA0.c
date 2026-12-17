@@ -2,12 +2,12 @@
 #define TODrawMenuPlateXYWC2_Rfix _hdr_TODrawMenuPlateXYWC2_Rfix
 #define func_00216FA0 _hdr_func_00216FA0
 #include "common.h"
-#include "ffx/w6.h"
-#include "ffx/r4.h"
-#include "ffx/t4.h"
-#include "ffx/u3.h"
-#include "ffx/v4.h"
-#include "ffx/q5.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/menu_caption.h"
+#include "ffx/menu_track.h"
+#include "ffx/menu_popup.h"
+#include "ffx/menu_layout.h"
+#include "ffx/menu_queue.h"
 #undef TODrawMenuPlateXYWC2_Rfix
 #undef func_00216FA0
 

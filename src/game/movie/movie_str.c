@@ -1,9 +1,9 @@
 /* tu_105 0x15c5a8-0x160780: low; movie_str (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/v1.h"
+#include "ffx/yi_map.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/movie_work.h"
 
 void func_0015C5A8(MovWork *v) {
     D_0030DDF4 = v;
@@ -313,7 +313,7 @@ void func_0015CB00(void)
         _movm_D_0030DDF0->w505C0 |= 0x200;
         while ((_movm_D_0030DDF0->w505C0 & 0x100) != 0 || ({  _movm_D_0030DDF0->w50534 != 0; })) {
             if ((_movm_D_0030DDF0->w505C0 & 8) != 0) {
-                goto end_outer;
+                goto end_outer; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             func_0015C808();
         }
@@ -483,7 +483,7 @@ void func_0015CB00(void)
                 func_001577A8(D_0056B8A8, (char *)D_0056B848, 0x2C5);
             }
             if ((_movm_D_0030DDF0->w505C0 & 8) != 0) {
-                goto end_outer;
+                goto end_outer; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
     end_outer:
@@ -999,7 +999,7 @@ int func_0015E1D0(void *arg)
     func_0015F198((int)(*(u8 **)(D_0030DDF0 + 0x5059C) += sizeof(MovieFrameHeader)), sz);
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): start macroblock processing after input DMA setup */
     mb = 0;
-    goto check_mb;
+    goto check_mb; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     while (1) {
         mb++;
@@ -1943,7 +1943,7 @@ void func_0015FCE8(MovieWork *arg, MovieHeader *hdr)
                     func_00119038(1);
                 }
                 if (arg->stop != 0) {
-                    goto exit;
+                    goto exit; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 {
                     s32 cnt = arg->frame;

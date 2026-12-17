@@ -1,12 +1,12 @@
 /* tu_258 0x232c88-0x234910: low; ~Tk (config/tu_map.tsv) */
 #define func_00225E70 _hdr_func_00225E70
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/w7.h"
-#include "ffx/q6.h"
-#include "ffx/s5.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
 #undef func_00225E70
 
 extern U4Id4 D_00325BA8;
@@ -424,7 +424,7 @@ void func_002338D0(Task *t)
     case 4:
         if (func_0020B850() == 0 && func_001BD360() == 0 && D_00693E20 < 0) {
             if (trg & 4) {
-                goto dec_tab;
+                goto dec_tab; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (trg & 1) {
             dec_tab:
@@ -512,7 +512,7 @@ void func_002338D0(Task *t)
                     } else if (D_00693E48[0].on != 0) {
                         PLAY_SE(0x80000001);
                         *state = 7;
-                        goto done;
+                        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
                     } else {
                         PLAY_SE(0x80000003);
                     }

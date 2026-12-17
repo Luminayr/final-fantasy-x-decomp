@@ -1,11 +1,11 @@
 /* tu_205 0x1dc7a0-0x1dd7b8: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/r5.h"
-#include "ffx/u2.h"
-#include "ffx/v3.h"
-#include "ffx/g2.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
+#include "ffx/battle_fx_ext.h"
 
 #ifndef NULL
 #define NULL ((void *)0)

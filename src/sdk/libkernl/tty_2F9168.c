@@ -1,6 +1,6 @@
 #include "common.h"
-#include "ffx/v7.h"
-#include "ffx/u5.h"
+#include "ffx/platform_libc_ext.h"
+#include "ffx/sif_rpc.h"
 extern char D_00791630[], D_00578AF8[];
 extern void func_002F8310(int),func_002F8290(int),func_002F8350(int);
 extern int func_002FA4A8(const char *, ...);

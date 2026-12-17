@@ -1,12 +1,12 @@
 /* tu_217 0x1ef910-0x1f1eb8: low; ~TODrawKick (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/dma_channel.h"
-#include "ffx/q5.h"
-#include "ffx/w5.h"
-#include "ffx/r4.h"
-#include "ffx/w6.h"
-#include "ffx/u3.h"
-#include "ffx/v4.h"
+#include "ffx/menu_queue.h"
+#include "ffx/battle_ui_ext.h"
+#include "ffx/menu_caption.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/menu_popup.h"
+#include "ffx/menu_layout.h"
 
 void func_001EF910(void)
 {

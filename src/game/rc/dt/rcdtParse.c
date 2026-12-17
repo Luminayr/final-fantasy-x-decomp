@@ -1,10 +1,10 @@
 /* tu_166 0x19d608-0x19d688: medium; rcdtParse (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/w3.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/rc_bg_ext.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
 
 u8 *func_0019D608(W3Pair *p)
 {

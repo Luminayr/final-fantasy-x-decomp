@@ -8,7 +8,7 @@
 #include "ffx/types.h"
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
-#include "ffx/q5.h"
+#include "ffx/menu_queue.h"
 
 typedef struct MenuFont {
     u8 *pixels;

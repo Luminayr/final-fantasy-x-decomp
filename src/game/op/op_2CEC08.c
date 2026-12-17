@@ -1,8 +1,8 @@
 /* tu_332 0x2cec08-0x2ceff0: medium; unk_2CEC08 (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: bitfield/size helpers and wrappers (see w10.h). */
 #include "common.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
 
 #define MMI_SQ_ZERO(off, p) __asm__ volatile("sq $0, " #off "(%0)" : : "r"(p) : "memory")
 

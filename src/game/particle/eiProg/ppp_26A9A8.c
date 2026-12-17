@@ -1,12 +1,12 @@
 /* tu_289 0x26a9a8-0x26ac38: low; ~ppp (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r6.h"
-#include "ffx/w9.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
-#include "ffx/t6.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/particle_light.h"
 
 void func_0026A9A8(int a0)
 {
@@ -48,14 +48,14 @@ void *pppAlloc(HHead *h, int size)
     size = ((size + 15) & 0xFFFFFFF0) + sizeof(HBlk);
     /* DEBT(GOTO): the search loop is entered from three places (layout of the original) */
     if (h->cur == 0) {
-        goto init;
+        goto init; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     b = h->cur->next;
-    goto search;
+    goto search; /* DEBT(GOTO): preserve ee-gcc CFG */
 wrap:
     b = h->last;
     h->cur = 0;
-    goto search;
+    goto search; /* DEBT(GOTO): preserve ee-gcc CFG */
 init:
     b = h->first->next;
     h->cur = h->first;
@@ -63,7 +63,7 @@ search:
     for (;;) {
         if (b->prev == 0) {
             if (h->cur != 0) {
-                goto wrap;
+                goto wrap; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             return 0;
         }

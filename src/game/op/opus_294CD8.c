@@ -2,13 +2,13 @@
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
 #include "ffx/opus_operand.h"
-#include "ffx/r6.h"
-#include "ffx/w9.h"
-#include "ffx/q6.h"
-#include "ffx/t6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
-#include "ffx/g4.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/op_sif_ext.h"
 
 void op_free(void *heap, void *p);
 
@@ -110,12 +110,12 @@ loop:
     idx = seq[th->listCursor];
     if (idx == -1) {
         if ((s8)flag != 0) {
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         th->secondPass = idx;
         flag = -1;
         th->listCursor = 0;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     sub = &th->pool.slots.subs[idx];
     th->slotIndex = idx;
@@ -124,7 +124,7 @@ loop:
 inner:
     /* DEBT(FAKE): see the note at the top */
     if (th->skipFirstPass != 0 && (s8)flag == 0) {
-        goto vu;
+        goto vu; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     n = (u16)th->taskIndex;
     /* DEBT(ORDER): keeps the task index in its own register (no merged sign-extending reload) */
@@ -136,27 +136,27 @@ inner:
         __asm__ volatile("" : "+r"(n0));
         if ((s8)flag == 0) {
             if ((s32)pc <= 0) {
-                goto skip;
+                goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (th->updatesPaused != 0) {
-                goto skip;
+                goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
-            goto run;
+            goto run; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if ((s32)pc >= 0) {
-            goto skip;
+            goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         pc = (u16 *)((u32)pc & 0x7FFFFFFF);
-        goto run;
+        goto run; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 skip:
     n++;
     th->taskIndex = n;
     if ((s16)n < OPUS_TASK_COUNT) {
-        goto inner;
+        goto inner; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if ((s8)flag != 0) {
-        goto next;
+        goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 vu:
     {
@@ -232,7 +232,7 @@ vu:
 next:
     th->listCursor = (u16)th->listCursor + 1;
     seq = th->activeList;
-    goto loop;
+    goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
 run:
     cnt = sub->waitTicks;
     {
@@ -243,7 +243,7 @@ run:
             *p = m;
             flag = th->secondPass;
             n = (u16)th->taskIndex;
-            goto skip;
+            goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
 op_loop:
@@ -256,7 +256,7 @@ op_loop:
             pc = D_00373118[op & 0xFF](th, pc);
         }
         if (th->yieldTicks == 0) {
-            goto op_loop;
+            goto op_loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     {
@@ -282,7 +282,7 @@ op_loop:
     __asm__ volatile("" : "+r"(n));
     sub->tasks.pc[(s16)n] = pc;
     flag = th->secondPass;
-    goto skip;
+    goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
 done:
     O4_M_COPY(res, 0x00, pool, 0x00);
     O4_M_COPY(res, 0x40, pool, 0x40);
@@ -446,7 +446,7 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         dst = OPUS_FLOAT_AT(tgt, op1 & 0xFF);
         v = *source;
         pc += 2;
-        goto storeValue;
+        goto storeValue; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 0x2000: {
         float *p1;
@@ -469,7 +469,7 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         v = *source;
         __asm__("" : "+r"(pc) : "f"(v)); /* DEBT(ORDER): Load the target value before advancing the cursor. */
         pc += 2;
-        goto storeValue;
+        goto storeValue; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 0x4000: {
         float *src;
@@ -480,7 +480,7 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         __asm__("" : "+r"(hi), "+r"(src) : "r"(op1), "r"(pc)); /* DEBT(ORDER): Mask the local offset before using the target offset. */
         v = *src;
         dst = OPUS_FLOAT_AT(tgt, hi);
-        goto storeValue;
+        goto storeValue; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 0x5000: {
         float *src;
@@ -691,7 +691,7 @@ u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
     case 0x2000:
         val = MsGetDamageInfo(es->key, sub->characterId, 0, 0, 0);
         pc += 2;
-        goto set_int;
+        goto set_int; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x3000: {
         u8 *tbl = (u8 *)pc + (s16)pc[2];
         s16 n = *(s16 *)tbl;
@@ -807,14 +807,14 @@ int func_00295D58(OpusPool *pool, int key)
 
     for (i = 0; i < max; i++) {
         if (list[i] < 0) {
-            goto found_slot;
+            goto found_slot; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     return -1;
 found_slot:
     for (j = 0; j < max; j++) {
         if (opusSlotAt(o, j)->tasks.tagged[0] == 0) {
-            goto found_blk;
+            goto found_blk; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     return -1;
@@ -880,21 +880,21 @@ void func_00295EB8(OpusPool *pool, s16 id)
     p = o->slots.lists[1];
     while ((v = *p) >= 0) {
         if (v == id) {
-            goto found;
+            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         p++;
     }
     p = o->slots.lists[0];
     while ((v = *p) >= 0) {
         if (v == id) {
-            goto found;
+            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         p++;
     }
     p = o->slots.lists[2];
     while ((v = *p) >= 0) {
         if (v == id) {
-            goto found;
+            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         p++;
     }
@@ -1046,7 +1046,7 @@ ScriptSub *opus_get_osu_by_draw(OpusPool *o, ScriptSub *sub, u8 type, int any)
         sub = o->slots.subs;
         goto start; /* DEBT(GOTO): return block sits between the default-arg block and the loop */
     } else {
-        goto start;
+        goto start; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 found:
     return cur;
@@ -1057,7 +1057,7 @@ start:
         cur = &o->slots.subs[idx];
         if (cur->drawSelector == type) {
             if (any != 0 || cur->resourceIndex == id) {
-                goto found;
+                goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
     }

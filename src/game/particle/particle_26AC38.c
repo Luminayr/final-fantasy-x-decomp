@@ -1,12 +1,12 @@
 /* tu_290 0x26ac38-0x26b218: low; unk_26AC38 (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/r6.h"
-#include "ffx/w9.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
 
 #define MMI_SQ_ZERO(off, p) __asm__ volatile("sq $0, " #off "(%0)" : : "r"(p) : "memory")
 #define MMI_SD_ZERO(off, p) __asm__ volatile("sd $0, " #off "(%0)\n\tnop" : : "r"(p) : "memory")

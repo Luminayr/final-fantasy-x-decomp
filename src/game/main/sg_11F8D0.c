@@ -1,9 +1,9 @@
 /* tu_036 0x11f8d0-0x11fc58: low; ~Sg (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/g0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_motion_names.h"
 
 s32 Sg_CaptureGetGuiHide(void)
 {

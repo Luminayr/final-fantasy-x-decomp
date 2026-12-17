@@ -6,13 +6,13 @@
 #include "ffx/menu_sound.h"
 #include "ffx/particle_slot.h"
 #include "vu0.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/s6.h"
-#include "ffx/t6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
-#include "ffx/r6.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/status_history.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/particle_vector.h"
 #undef func_001BE7B8
 #undef func_002DD968
 #undef func_00264248
@@ -125,7 +125,7 @@ void func_00260DD8(void)
             if (++lpamng->tiltPreset >= 3) {
                 lpamng->tiltPreset = 0;
             }
-            goto set_rot;
+            goto set_rot; /* DEBT(GOTO): preserve ee-gcc CFG */
         } else if (lpamng->input.pressed & 1) {
             if (--lpamng->tiltPreset >= 3) {
                 lpamng->tiltPreset = 2;
@@ -654,7 +654,7 @@ finish:
             }
             lpamng->moveNode = func_00258698(cur, lpamng->moveTarget, &ent2);
             if (lpamng->moveNode == 0xFFFF) {
-                goto finish;
+                goto finish; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             lpamng->arcCenter = ent2->centerNode;
             if (!((ent2->traversedMask >> lpamng->movingPlayer) & 1)) {
@@ -693,7 +693,7 @@ finish:
             lpamng->moveProgress -= 1.0f;
             lpamng->startRadius = pt->radius;
             lpamng->targetRadius = func_002596D8(pt->nodeIndex);
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     if (lpamng->arcCenter == 0xFFFF) {
@@ -1112,7 +1112,7 @@ void func_00263580(void)
     } else if (lpamng->input.repeat & 8) {
         lpamng->portraitSlideMode = 2;
         func_00242980();
-        goto changed;
+        goto changed; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     func_002622D0();
 }
@@ -1909,7 +1909,7 @@ void eiAbmCalc(void)
                 func_00263580();
                 if (lpamng->active.update == func_00261288) {
                     lpamng->active.update();
-                    goto after_25B160;
+                    goto after_25B160; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             func_0025B160();

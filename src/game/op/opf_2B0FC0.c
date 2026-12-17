@@ -1,10 +1,10 @@
 /* tu_325 0x2b0fc0-0x2b1720: medium; ~opf (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/opus_operand.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
-#include "ffx/r6.h"
-#include "ffx/v6.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_work_ext.h"
 
 #include "vu0.h"
 

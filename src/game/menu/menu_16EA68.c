@@ -1,9 +1,9 @@
 /* tu_116 0x16ea68-0x16f108: low; unk_16EA68 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/g1.h"
-#include "ffx/q3.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/tex_anim.h"
+#include "ffx/yi_map.h"
 
 int func_0016EA68(int chr) {
     return MsGetSaveCommand(chr, 0x3113);

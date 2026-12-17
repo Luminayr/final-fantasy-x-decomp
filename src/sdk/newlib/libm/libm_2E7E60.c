@@ -1,9 +1,9 @@
 /* tu_358 0x2e7e60-0x2e9828: low; libm/acos (config/tu_map.tsv) */
 #include "common.h"
 #define func_002E94A0 func_002E94A0_orig
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
 #undef func_002E94A0
 
 int func_002E7E60(double x)

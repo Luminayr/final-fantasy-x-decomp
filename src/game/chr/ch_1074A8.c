@@ -3,11 +3,11 @@
 #define tex_anim_no_set _hdr_tex_anim_no_set
 #define Ch_ElemGetAttr _hdr_Ch_ElemGetAttr
 #include "common.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/g0.h"
-#include "ffx/v0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_motion_names.h"
+#include "ffx/chr_gs_packet.h"
 #undef Ch_ElemCalcQuaternion
 #undef tex_anim_no_set
 #undef Ch_ElemGetAttr
@@ -380,7 +380,7 @@ void func_00107EC8(Chr *chr)
         for (i = 0; i < chr->hdr->h06; i++) {
             ChrEnt *ent = &chr->ents[i];
 
-            func_001243E8(ent->normals, *(u16 *)((u8 *)ent->data + 0x16));
+            func_001243E8(ent->normals, ent->data->h16);
         }
     }
 }
@@ -1232,10 +1232,10 @@ void Ch_Mouth(Chr *chr)
     case 3:
         break;
     case 2:
-        goto close_mouth;
+        goto close_mouth; /* DEBT(GOTO): preserve ee-gcc CFG */
     default:
         if (m->b00 == 0) {
-            goto close_mouth;
+            goto close_mouth; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     }
@@ -1249,7 +1249,7 @@ void Ch_Mouth(Chr *chr)
         if (m->h0A < 0) {
             m->h0A = 0;
         }
-        goto pick_rand;
+        goto pick_rand; /* DEBT(GOTO): preserve ee-gcc CFG */
     close_mouth:
         if (m->h08 == m->h0A && m->h08 == 0) {
             return;

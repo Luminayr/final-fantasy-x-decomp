@@ -1,9 +1,9 @@
 /* tu_117 0x16f108-0x170398: low; unk_16F108 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/g1.h"
+#include "ffx/yi_map.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/tex_anim.h"
 
 void *func_0016F108(int text_id)
 {

@@ -1,11 +1,11 @@
 /* tu_137 0x18b680-0x18d0f8: low; unk_18B680 (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/v2.h"
-#include "ffx/s2.h"
-#include "ffx/t2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_image.h"
 
 /* DEBT(TYPE): Map mode 4 passes promoted doubles to an integer entry.
  * Hue reaches mtc1 as a word and blend is spilled with sw/lw. The other
@@ -171,25 +171,25 @@ void func_0018BA08(float *dst, u32 *src, int n)
         VU0_OP("vmulq.xyz $vf13, $vf13, Q");
         MIPS_ASM_ANDI(t0, 0x1);
         if (zero != t0) {
-            goto case_g;
+            goto case_g; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         MIPS_ASM_ANDI(t1, 0x1);
         if (zero != t1) {
-            goto case_b;
+            goto case_b; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         MIPS_NOP();
         VU0_OP("vsubx.y $vf15, $vf13, $vf13x");
         VU0_OP("vaddz.y $vf15, $vf13, $vf0z");
         VU0_OP("vaddy.x $vf15, $vf0, $vf15y");
         if (zero == 0) {
-            goto join;
+            goto join; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         MIPS_NOP();
     case_g:
         VU0_OP("vsuby.z $vf15, $vf13, $vf13y");
         VU0_OP("vaddz.x $vf15, $vf0, $vf15z");
         if (zero == 0) {
-            goto join;
+            goto join; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         MIPS_NOP();
     case_b:
@@ -272,17 +272,17 @@ void func_0018BC00(void *dst_p, void *src_p, int n)
         MIPS_ASM_ANDI(t1, 0x8);
         MIPS_ASM_ANDI_TO(t2, t1, 0x8);
         if (zero != t0) {
-            goto case_g;
+            goto case_g; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (zero != t1) {
-            goto case_b;
+            goto case_b; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         MIPS_NOP();
         VU0_OP("vsuby.x $vf12, $vf4, $vf4y");
         VU0_OP("vmulq.x $vf12, $vf12, Q");
         VU0_OP("vaddw.x $vf12, $vf12, $vf1w");
         if (zero == 0) {
-            goto join;
+            goto join; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         MIPS_NOP();
     case_g:
@@ -290,7 +290,7 @@ void func_0018BC00(void *dst_p, void *src_p, int n)
         VU0_OP("vaddy.x $vf12, $vf0, $vf12y");
         VU0_OP("vmulq.x $vf12, $vf12, Q");
         if (zero == 0) {
-            goto join;
+            goto join; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         MIPS_NOP();
     case_b:

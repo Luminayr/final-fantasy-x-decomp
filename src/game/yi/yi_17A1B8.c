@@ -1,9 +1,9 @@
 /* tu_127 0x17a1b8-0x17a9c0: low; unk_17A1B8 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/r1.h"
-#include "ffx/r4.h"
-#include "ffx/v2.h"
+#include "ffx/yi_map.h"
+#include "ffx/atel_movie.h"
+#include "ffx/menu_caption.h"
+#include "ffx/yi_snd_req.h"
 
 int func_002F4680(const char *fmt, void *ap);
 char *func_002F0458(char *s, int c);

@@ -1,11 +1,11 @@
 /* tu_235 0x20e248-0x20e8a0: low; unk_20E248 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q5.h"
-#include "ffx/w6.h"
-#include "ffx/r4.h"
-#include "ffx/t4.h"
-#include "ffx/u3.h"
-#include "ffx/v4.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/menu_caption.h"
+#include "ffx/menu_track.h"
+#include "ffx/menu_popup.h"
+#include "ffx/menu_layout.h"
 
 void func_0020E248(s8 *s, u8 *d)
 {

@@ -1,9 +1,9 @@
 /* tu_102 0x15a560-0x15b340: low; ~audio (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/v1.h"
+#include "ffx/yi_map.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/movie_work.h"
 
 int func_0015A560(void) {
     return 0;

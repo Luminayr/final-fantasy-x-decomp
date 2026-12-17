@@ -4,11 +4,11 @@
 #include "common.h"
 #include "ffx/oef2.h"
 #include "ffx/types.h"
-#include "ffx/r6.h"
-#include "ffx/w8.h"
-#include "ffx/w9.h"
-#include "ffx/q6.h"
-#include "ffx/s6.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/status_history.h"
 #include "ffx/gs_image.h"
 
 /* ---- callees of TkMenuCtrlAbility (battle menu state machine) ---- */

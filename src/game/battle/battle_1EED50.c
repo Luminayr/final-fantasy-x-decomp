@@ -1,5 +1,5 @@
 #include "common.h"
-#include "ffx/r4.h"
+#include "ffx/menu_caption.h"
 
 float func_001EED50(void)
 {

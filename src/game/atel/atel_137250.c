@@ -1,7 +1,7 @@
 /* tu_065 0x137250-0x137a00: low; unk_137250 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q1.h"
-#include "ffx/r0.h"
+#include "ffx/atel_expansion.h"
+#include "ffx/atel_chr_cmd.h"
 
 int func_00137250(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int ok = 0;

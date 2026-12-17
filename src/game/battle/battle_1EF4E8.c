@@ -1,10 +1,10 @@
 /* tu_216 0x1ef4e8-0x1ef910: low; unk_1EF4E8 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q5.h"
-#include "ffx/w5.h"
-#include "ffx/r4.h"
-#include "ffx/u3.h"
-#include "ffx/v4.h"
+#include "ffx/menu_queue.h"
+#include "ffx/battle_ui_ext.h"
+#include "ffx/menu_caption.h"
+#include "ffx/menu_popup.h"
+#include "ffx/menu_layout.h"
 
 int func_001EF4E8(Actor *a, int *p, ScriptCtx *ctx)
 {

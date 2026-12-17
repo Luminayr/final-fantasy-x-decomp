@@ -1,12 +1,12 @@
 /* tu_035 0x11ee40-0x11f8d0: low; ~Sg (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/gs_image.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/s0.h"
-#include "ffx/u0.h"
-#include "ffx/v0.h"
-#include "ffx/g0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/chr_fx_slot.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
+#include "ffx/chr_motion_names.h"
 
 extern GsStoreImage D_00580A90;
 extern GsStoreImage D_005809B0[2];

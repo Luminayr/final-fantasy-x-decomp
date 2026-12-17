@@ -2,12 +2,12 @@
 #include "common.h"
 #include "ffx/oef2_sound.h"
 #include "ffx/model_draw.h"
-#include "ffx/r2.h"
-#include "ffx/w3.h"
-#include "ffx/u2.h"
-#include "ffx/v2.h"
-#include "ffx/q3.h"
-#include "ffx/s2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/rc_bg_ext.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/yi_map.h"
+#include "ffx/field_particle.h"
 #include "vu0.h"
 
 Chr *func_00102A60(void);

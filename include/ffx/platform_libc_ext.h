@@ -4,7 +4,7 @@
 #include "common.h"
 #include "ffx/dma_channel.h"
 #include "ffx/types.h"
-#include "ffx/r7.h"
+#include "ffx/platform_cd.h"
 
 /* ---- VU0 micro memory / VIF0 helpers (c_2DB640, c_2DC650) ---- */
 

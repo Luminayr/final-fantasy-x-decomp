@@ -1,10 +1,10 @@
 /* tu_024 0x117d38-0x117d78: medium; ~Ch (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/s0.h"
-#include "ffx/v0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_fx_slot.h"
+#include "ffx/chr_gs_packet.h"
 
 void func_00117D38(Chr *chr, int group, int index)
 {

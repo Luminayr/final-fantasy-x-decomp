@@ -1,12 +1,12 @@
 /* tu_254 0x22b9f8-0x22ce70: high; ~Tk (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/q5.h"
-#include "ffx/w7.h"
-#include "ffx/s5.h"
-#include "ffx/u3.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/menu_popup.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
 
 void func_00226800(int id, int x, int y, int a);
 void func_002269B0(int id, int x, int y, int a);
@@ -219,19 +219,19 @@ again:
             if (ok) {
                 *stp = 2;
                 st = 2;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 st = 9;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else {
             st = 10;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 2:
         st = 3;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 3: {
         Actor *w = AtelGetBasicWork(D_00693B70);
         int id = func_0013B068(w);
@@ -245,13 +245,13 @@ again:
                 w->attachments.modelIds[0] = MsGetSaveChrWeaponModel(id);
                 Ch_DataRead(w->attachments.modelIds[0]);
                 *stp = 4;
-                goto case_4;
+                goto case_4; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             st = 6;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         st = 6;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 4:
     case_4: {
@@ -260,7 +260,7 @@ again:
             break;
         }
         st = 5;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 5: {
         Actor *w = AtelGetBasicWork(D_00693B70);
@@ -271,7 +271,7 @@ again:
         Ch_EnClip(w->attachments.bindings.parts.characters[0], w->attachments.clipFlags[0].enabled);
         Ch_Vu1SetClipmode(w->attachments.bindings.parts.characters[0], w->attachments.clipFlags[0].mode);
         st = 6;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 6: {
         Actor *w = AtelGetBasicWork(D_00693B70);
@@ -292,13 +292,13 @@ again:
                     break;
                 }
                 st = 9;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             st = 9;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         st = 9;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 7: {
         Actor *w = AtelGetBasicWork(D_00693B70);
@@ -306,7 +306,7 @@ again:
             break;
         }
         st = 8;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 8: {
         Actor *w = AtelGetBasicWork(D_00693B70);
@@ -317,7 +317,7 @@ again:
         Ch_EnClip(w->attachments.bindings.parts.characters[1], w->attachments.clipFlags[1].enabled);
         Ch_Vu1SetClipmode(w->attachments.bindings.parts.characters[1], w->attachments.clipFlags[1].mode);
         st = 9;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 10:
         ret = 1;
@@ -378,7 +378,7 @@ again:
             D_00693AC0 = TkMenuGetWeapon(TkMenuGetCurrentPlayer());
         }
         st = 1;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 1:
         if (D_00693AA0 < 0x1000) {
             break;
@@ -391,7 +391,7 @@ again:
         }
         *stp = 3;
         st = 3;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 4:
         func_002377C8();
         /* fallthrough */
@@ -538,7 +538,7 @@ again:
             break;
         default:
             st = 23;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         MsEquipSaveWeapon(chr, type, D_00693AB8);
         TkMsSetSaveParam(chr);
@@ -546,7 +546,7 @@ again:
         TkMenuSetMP(chr, D_00693B50[chr]);
         func_00236940(s_msg, s_yes, s_no);
         st = 21;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 21:
         *stp = 22;
@@ -557,7 +557,7 @@ again:
             if (w->selectionStep < 0) {
                 TOMenuCloseYesNoWindow();
                 st = 16;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (w->selectionStep != 0) {
                 int sel = w->results[0];
@@ -565,10 +565,10 @@ again:
                 switch (sel) {
                 case 0:
                     st = 23;
-                    goto again;
+                    goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                 case 1:
                     st = 16;
-                    goto again;
+                    goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             break;
@@ -588,7 +588,7 @@ again:
         D_00693B30[chr] = TkMenuGetHP(chr);
         D_00693B50[chr] = TkMenuGetMP(chr);
         st = 24;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 24:
         SndSepPlaySimple(0x80000038);

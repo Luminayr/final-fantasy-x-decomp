@@ -1,9 +1,9 @@
 /* tu_118 0x170398-0x1709e0: low; unk_170398 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/g1.h"
+#include "ffx/yi_map.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/tex_anim.h"
 
 char *func_00170398(int i) {
     return func_0016F368(D_0030E0C0[i].hB2[83]);

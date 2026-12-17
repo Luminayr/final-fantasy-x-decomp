@@ -1,11 +1,11 @@
 /* tu_259 0x234910-0x234a30: low; unk_234910 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/w7.h"
-#include "ffx/q6.h"
-#include "ffx/s5.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
 
 void func_00234910(void) {
     func_002492F0();

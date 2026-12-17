@@ -1,10 +1,10 @@
 /* tu_086 0x14f3e0-0x14f708: medium; unk_14F3E0 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q2.h"
-#include "ffx/r1.h"
-#include "ffx/u1.h"
-#include "ffx/w2.h"
-#include "ffx/s1.h"
+#include "ffx/atel_rumble.h"
+#include "ffx/atel_movie.h"
+#include "ffx/cd_hdd_install.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/chr_atel_ext.h"
 
 void func_0014F3E0(void) {
 }

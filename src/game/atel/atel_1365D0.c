@@ -1,8 +1,8 @@
 /* tu_064 0x1365d0-0x137250: low; ~Sqs (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q1.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
+#include "ffx/atel_expansion.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
 
 char *func_001365D0(void) {
     return D_0056A520;

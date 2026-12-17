@@ -1,11 +1,11 @@
 /* tu_374 0x2fffd0-0x300500: medium; libkernl/iopreset (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
-#include "ffx/u5.h"
-#include "ffx/v7.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/sif_rpc.h"
+#include "ffx/platform_libc_ext.h"
 
 typedef struct {
     u64 psize : 8;

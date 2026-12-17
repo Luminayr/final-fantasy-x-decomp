@@ -2,11 +2,11 @@
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
 #include "ffx/opus_operand.h"
-#include "ffx/q7.h"
-#include "ffx/w9.h"
-#include "ffx/t6.h"
-#include "ffx/v6.h"
-#include "ffx/w10.h"
+#include "ffx/op_trail.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/op_packed_resource.h"
 
 ScriptSub *func_002A0820(OpusPool *p, ScriptSub *arg, u16 *pc, int key)
 {
@@ -250,7 +250,7 @@ u16 *opu_unit_etc(ScriptThread *th, u16 *pc)
             pc += 1;
             do {
                 if (v == idx) {
-                    goto case1_found;
+                    goto case1_found; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 v = *++tbl;
             } while (v >= 0);
@@ -832,7 +832,7 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
     case 0x2000:
         sub = opus_no_get(&th->pool, sub, (s16)pc[2]);
         step = 6;
-        goto common;
+        goto common; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     return pc;
 }

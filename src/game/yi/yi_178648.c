@@ -1,11 +1,11 @@
 /* tu_125 0x178648-0x1787e8: low; unk_178648 (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/dma_channel.h"
-#include "ffx/q3.h"
-#include "ffx/r1.h"
-#include "ffx/r2.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_map.h"
+#include "ffx/atel_movie.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
 
 void func_00178648(s32 a, s32 b) {
     DmaChannel *temp_2;

@@ -1,14 +1,14 @@
 /* tu_264 0x23a450-0x23c658: medium; ~Tk (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/menu_transition.h"
-#include "ffx/r5.h"
-#include "ffx/w7.h"
-#include "ffx/q6.h"
-#include "ffx/s5.h"
-#include "ffx/s6.h"
-#include "ffx/u4.h"
-#include "ffx/u3.h"
-#include "ffx/v5.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/status_history.h"
+#include "ffx/particle_tables.h"
+#include "ffx/menu_popup.h"
+#include "ffx/tk_sprite.h"
 
 void TkMn2GetIShopPos(void)
 {
@@ -144,17 +144,17 @@ again:
             return;
         case 1:
             st = 2;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 2:
             *state = 3;
         case 3:
             if (trig & 0x20) {
                 st = 4;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (trig & 0x40) {
                 st = 6;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (held & 0x4000) {
                 if (o->selection < 2) {
@@ -281,17 +281,17 @@ again:
             return;
         case 1:
             st = 2;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 2:
             *state = 3;
         case 3:
             if (trig & 0x20) {
                 st = 4;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (trig & 0x40) {
                 st = 6;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (held & 0x4000) {
                 if (o->selection < 2) {
@@ -791,19 +791,19 @@ again:
         func_0023A8C8();
         *state = 5;
         st = 5;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 5:
         if (TkMn2GetMainFrameRatio() > 0) {
             break;
         }
         *state = 7;
         st = 7;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 6:
         func_002377C8();
         *state = 7;
         st = 7;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 7:
         switch (D_00326030->selection) {
         case 0:
@@ -824,7 +824,7 @@ again:
         if (D_00326030->selectionStep < 0) {
             *state = 0x1E;
             st = 0x1E;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (D_00326030->selectionStep != 0) {
             switch (D_00326030->selection) {
@@ -837,7 +837,7 @@ again:
             case 2:
                 *state = 0x1E;
                 st = 0x1E;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             default:
                 *state = 6;
                 break;
@@ -859,11 +859,11 @@ again:
             if (func_0023B238(p->ids[D_00694124->selection]) != 0) {
                 PLAY_SE(0x80000001);
                 st = 0xB;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 PLAY_SE(0x80000003);
                 st = 0xD;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         break;
@@ -899,11 +899,11 @@ again:
     case 0x10:
         if (D_0069412C->selectionStep < 0) {
             st = 0x12;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (D_0069412C->selectionStep != 0) {
             st = 0x11;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x11:
@@ -924,7 +924,7 @@ again:
         if (D_00694128->selectionStep != 0) {
             PLAY_SE(0x80000001);
             st = 0x16;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x16:
@@ -941,11 +941,11 @@ again:
     case 0x1B:
         if (D_00694130->selectionStep < 0) {
             st = 0x1D;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (D_00694130->selectionStep != 0) {
             st = 0x1C;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x1C:

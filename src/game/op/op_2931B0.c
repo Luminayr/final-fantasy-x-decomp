@@ -8,14 +8,14 @@
 #include "ffx/oef2_sound.h"
 #include "ffx/oef2_range.h"
 #include "vu0.h"
-#include "ffx/w9.h"
-#include "ffx/q6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
-#include "ffx/r6.h"
-#include "ffx/t6.h"
-#include "ffx/g4.h"
-#include "ffx/q7.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_light.h"
+#include "ffx/op_sif_ext.h"
+#include "ffx/op_trail.h"
 #undef TkGetControlerHist
 #undef func_00293740
 #undef op_deg_get
@@ -421,7 +421,7 @@ void *op_malloc(void *a, int size)
                 prev_idx = (heap - (u8 *)seg) / 16;
                 start = cur_end;
                 end = start + size;
-                goto alloc;
+                goto alloc; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             seg = next_seg;
         } else {
@@ -431,7 +431,7 @@ void *op_malloc(void *a, int size)
                 func_00120108(D_00574590);
                 *(int *)0 = 0;
             }
-            goto alloc;
+            goto alloc; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     } while (1);
 alloc:
@@ -930,9 +930,9 @@ void op_oef2_sound_cue_loop(void)
             q->phase = CUE_IDLE;
             q->head++;
             if (--q->count != 0) {
-                goto do_next;
+                goto do_next; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
-            goto check_slots;
+            goto check_slots; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state != CUE_START_TRANSFER) {
         do_next:

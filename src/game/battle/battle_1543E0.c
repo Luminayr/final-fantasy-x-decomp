@@ -1,10 +1,10 @@
 /* tu_097 0x1543e0-0x155930: low; unk_1543E0 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q2.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/s1.h"
-#include "ffx/u1.h"
+#include "ffx/atel_rumble.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/chr_atel_ext.h"
+#include "ffx/cd_hdd_install.h"
 
 void func_001543E0(Actor *a, AtelOpState *op, ScriptCtx *ctx, int which)
 {

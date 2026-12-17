@@ -4,12 +4,12 @@
 #define set_read_chgname _hdr_set_read_chgname
 #define CDfileSize_PC _hdr_CDfileSize_PC
 #include "common.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
-#include "ffx/s6.h"
-#include "ffx/t6.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/status_history.h"
+#include "ffx/particle_light.h"
 #undef func_00255020
 #undef func_00255100
 #undef set_read_chgname
@@ -310,7 +310,7 @@ void func_00255238(void)
                 }
                 func_002FC768(fd);
                 func_002F8660(0);
-                goto check_callback;
+                goto check_callback; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else if (D_005661F4 != 0) {
                 int total;
                 int sectors;
@@ -328,12 +328,12 @@ void func_00255238(void)
                                        req->file_type);
                         func_002F8660(0);
                         func_002EEF1C(req->buffer.dst + remainder, scratch, total - 5);
-                        goto check_callback;
+                        goto check_callback; /* DEBT(GOTO): preserve ee-gcc CFG */
                     } else {
                         Sa_CdRead_task(req->lsn, 0x800, scratch, read_mode, req->file_type);
                         func_002F8660(0);
                         func_002EEF1C(req->buffer.dst, scratch_payload, total - 5);
-                        goto check_callback;
+                        goto check_callback; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 } else {
                     total = req->stored_size;
@@ -347,7 +347,7 @@ void func_00255238(void)
                                            req->file_type);
                         } else {
                             func_002F8660(0);
-                            goto after_copy;
+                            goto after_copy; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                     } else {
                         int lsn = req->lsn;
@@ -360,7 +360,7 @@ void func_00255238(void)
                     func_002EEF1C(req->buffer.dst + total - remainder, scratch, remainder);
                 after_copy:
                     if (req->compressed == 0) {
-                        goto sync_callback;
+                        goto sync_callback; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     if (*((s8 *)TkGetFFXCofingAdrs() + 0x10) != 0) {
                         while (D_0030DE34 != 0) {
@@ -377,7 +377,7 @@ void func_00255238(void)
                                 do {
                                     func_0017135C(1);
                                 } while (D_0030DE34);
-                                goto check_callback;
+                                goto check_callback; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
                         }
                     } else {
@@ -396,7 +396,7 @@ void func_00255238(void)
                     func_002FCB20(cd->fd5C, req->buffer.dst, req->size);
                     func_002FC768(cd->fd5C);
                     func_002F8660(0);
-                    goto check_callback;
+                    goto check_callback; /* DEBT(GOTO): preserve ee-gcc CFG */
                 } else {
                     char *path = D_0078F330[i];
                     int fd = func_002FC4E0(path, 0x8001);

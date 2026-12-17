@@ -1,9 +1,9 @@
 /* tu_201 0x1d48d0-0x1d8078: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/v3.h"
-#include "ffx/s3.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_number_event.h"
+#include "ffx/battle_core_ext.h"
 
 void func_001D48D0(BtlChr *c)
 {
@@ -346,7 +346,7 @@ int MsActTargetSearch(int a, int b, int c, int d, int e, int f, int g, int *out)
         if ((mask >> i) & 1) {
             if (MsGetChrStatInfo(a, c, i, &sp0) != 0) {
                 if (inv == 0) {
-                    goto found;
+                    goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 continue;
             } else if (inv == 0) {

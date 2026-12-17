@@ -3,11 +3,11 @@
 #define func_001BE258 _hdr_func_001BE258
 #define MsGetMon _hdr_MsGetMon
 #include "common.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/u2.h"
-#include "ffx/v3.h"
-#include "ffx/g2.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
+#include "ffx/battle_fx_ext.h"
 #undef MsGetMon
 #undef func_001BE258
 #undef MsExchangeSaveParty
@@ -230,24 +230,24 @@ inner_loop:
                     __asm__("" : "+r"(h_arr2), "+r"(off));
                     cond = (j < 0x70);
                     if (!cond) {
-                        goto after_inner;
+                        goto after_inner; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     p = (u16 *)((u8 *)off + (u32)h_arr2);
                     __asm__("" : "+r"(p));
                     val = *p;
                     if (val != (u32)id) {
-                        goto inner_cont;
+                        goto inner_cont; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
                 {
                     register u8 *q __asm__("$2") = (u8 *)j + (u32)b_arr;
                     __asm__("" : "+r"(q));
                     *q = c99;
-                    goto after_inner;
+                    goto after_inner; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
 inner_cont:
                 j++;
-                goto inner_loop;
+                goto inner_loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
 after_inner:
@@ -720,10 +720,10 @@ void MsSetSavePlyJoin(int id, int join)
             {
                 register int c __asm__("$3") = p[0];
                 i = 0;
-                goto chk_in;
+                goto chk_in; /* DEBT(GOTO): preserve ee-gcc CFG */
                 do {
                     if (++i >= 0x14) {
-                        goto not_found;
+                        goto not_found; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     c = p[i];
 chk_in:;

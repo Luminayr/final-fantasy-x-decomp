@@ -2,11 +2,11 @@
 #define SndMusicStop _hdr_SndMusicStop
 #define SndMusicClear _hdr_SndMusicClear
 #include "common.h"
-#include "ffx/q2.h"
-#include "ffx/r1.h"
-#include "ffx/u0.h"
-#include "ffx/g0.h"
-#include "ffx/s1.h"
+#include "ffx/atel_rumble.h"
+#include "ffx/atel_movie.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_motion_names.h"
+#include "ffx/chr_atel_ext.h"
 #undef SndMusicStop
 #undef SndMusicClear
 

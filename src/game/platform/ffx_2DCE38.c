@@ -1,9 +1,9 @@
 /* tu_351 0x2dce38-0x2ddb48: low; ~FFXVu0InnerProduct (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/v7.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_libc_ext.h"
 
 void func_002DCE38(void *dst, const void *left, const void *right)
 {
@@ -609,7 +609,7 @@ int func_002DDA58(const void *lower, const void *upper, const void *matrix, cons
         VU0_CFC2_NI(flags, 16);
         flags &= 0xC0;
         if (!flags) {
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     } while (zero != count);
     MIPS_ADDI0(flags, 1);

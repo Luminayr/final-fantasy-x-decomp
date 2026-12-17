@@ -2,8 +2,8 @@
 #define PARTICLE_TRAIL_H
 
 #include "common.h"
-#include "ffx/w9.h"
-#include "ffx/t6.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_light.h"
 
 /* The two matrices hold the source basis and the projected copy.
  * The point vectors also serve as scratch space during color setup. */

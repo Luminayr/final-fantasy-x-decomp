@@ -1,9 +1,9 @@
 /* tu_355 0x2e2830-0x2e4250: medium; unk_2E2220; split at 0x2e2830: library split: 0x2E2220-0x2E2830 is libipu (IPU registers, IPU DMA channels), 0x2E2830 starts the fdlibm double math (calls fp-bit, 0x7FF00000 masks) (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/u5.h"
-#include "ffx/w11.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/sif_rpc.h"
+#include "ffx/platform_sound_ext.h"
 
 #define INSERT_WORDS(d, ix0, ix1) \
     do { ieee_double_shape_type iw_u; iw_u.parts.msw = (ix0); iw_u.parts.lsw = (ix1); (d) = iw_u.value; } while (0)

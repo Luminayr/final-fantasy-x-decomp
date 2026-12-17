@@ -6,17 +6,17 @@
 #define func_001F9B48 _proto_func_001F9B48
 #define func_001F9D78 _proto_func_001F9D78
 #define TOAddPktMenuIconRGBA _proto_TOAddPktMenuIconRGBA
-#include "ffx/q5.h"
-#include "ffx/r4.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_caption.h"
 #undef func_001F8418
 #undef func_001F85D0
 #undef func_001F9378
 #undef func_001F9B48
 #undef func_001F9D78
 #undef TOAddPktMenuIconRGBA
-#include "ffx/u3.h"
-#include "ffx/v4.h"
-#include "ffx/t4.h"
+#include "ffx/menu_popup.h"
+#include "ffx/menu_layout.h"
+#include "ffx/menu_track.h"
 
 void *func_001F9378(void *list, int x, int y, int w, u8 r, u8 g, u8 b, u8 a);
 void *func_001F9548(void *list, int x, int y, int idx);

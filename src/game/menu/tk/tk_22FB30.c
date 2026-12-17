@@ -1,13 +1,13 @@
 /* tu_256 0x22fb30-0x2315e8: high; ~Tk (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/q5.h"
-#include "ffx/w7.h"
-#include "ffx/s5.h"
-#include "ffx/u3.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
-#include "ffx/q6.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/menu_popup.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
+#include "ffx/particle_entry.h"
 
 char *func_0014F1C0(int id);
 
@@ -165,7 +165,7 @@ loop:
             ((int (*)(int))SndSepPlaySimple)(0x80000001);
             func_002429E0(0);
             state = 6;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if ((s4 & 2) && s5 == 2 && row < maxrow - 1) {
             int lim = maxrow - t->extent;
@@ -183,7 +183,7 @@ loop:
             ((int (*)(int))SndSepPlaySimple)(0x80000001);
             func_002429E0(0);
             state = 10;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if ((s4 & 0x1000) && row > 0) {
             row--;
@@ -195,7 +195,7 @@ loop:
             }
             func_002429E0(0);
             state = 4;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if ((s4 & 0x4000) && row < maxrow - 1) {
             ((int (*)(int))SndSepPlaySimple)(0x80000001);
@@ -212,7 +212,7 @@ loop:
             }
             func_002429E0(0);
             state = 8;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     }
@@ -232,7 +232,7 @@ loop:
             func_002429E0(1);
             *statep = 3;
             state = 3;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 6:
@@ -249,7 +249,7 @@ loop:
             func_002429E0(1);
             *statep = 3;
             state = 3;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 8:
@@ -271,7 +271,7 @@ loop:
             func_002429E0(1);
             *statep = 3;
             state = 3;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10:
@@ -291,7 +291,7 @@ loop:
             func_002429E0(1);
             *statep = 3;
             state = 3;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 12:
@@ -588,13 +588,13 @@ loop:
     case 1:
         *statep = 3;
         state = 3;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 2:
         func_002377C8();
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002377C8. */
         *statep = 3;
         state = 3;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 3: {
         Task *m = D_00326030;
         s16 s2 = m->selection;
@@ -636,15 +636,15 @@ loop:
             switch (s2) {
             case 0:
                 state = 8;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             case 1:
                 state = 4;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         if (s7 < 0) {
             state = 10;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     }

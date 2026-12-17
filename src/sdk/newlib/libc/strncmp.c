@@ -18,12 +18,12 @@ int func_002F0A58(const char *left, const char *right, unsigned count)
     register const char *first __asm__("$7"); /* DEBT(REG): first in $7 holds the two read cursors used to compare corresponding bytes. */
     register const char *second __asm__("$8"); /* DEBT(REG): second in $8 holds the two read cursors used to compare corresponding bytes. */
     if (count)
-        goto compare;
+        goto compare; /* DEBT(GOTO): preserve ee-gcc CFG */
 equal:
     return 0;
 compare:
     if (alignment & 7)
-        goto scalar;
+        goto scalar; /* DEBT(GOTO): preserve ee-gcc CFG */
     {
         unsigned mod16 = alignment & 15;
         register unsigned tooShort __asm__("$7") = count < 16; /* DEBT(REG): tooShort in $7 holds the count check that selects scalar handling when a full block would overrun the bound. */
@@ -52,21 +52,21 @@ compare:
                     __asm__("" : "=r"(low), "+r"(second) : "0"(value), "r"(high)); /* DEBT(FAKE): Expose low from value without emitting a move. */
                     firstDiff = high | low;
                     if (firstDiff)
-                        goto scalar;
+                        goto scalar; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 do {
                     register u_long128 block __asm__("$2"); /* DEBT(REG): block in $2 holds the current 16-byte input to the packed-byte test. */
                     u_long128 inverse;
                     count -= 16;
                     if (!count)
-                        goto equal;
+                        goto equal; /* DEBT(GOTO): preserve ee-gcc CFG */
                     block = *(const u_long128 *)first;
                     MMI_OP2Z("pnor", inverse, block);
                     MMI_OP3V("psubb", block, block, quadOnes);
                     MMI_OP3V("pand", block, block, inverse);
                     MMI_OP3V("pand", value, block, quadSigns);
                     if (foldQuadword(value, left))
-                        goto equal;
+                        goto equal; /* DEBT(GOTO): preserve ee-gcc CFG */
                     first += 16;
                     second += 16;
                     value = *(const volatile u_long128 *)first;
@@ -81,7 +81,7 @@ compare:
                 second = right;
                 if (count >= 8) {
                     if (*(const unsigned long *)left != *(const unsigned long *)right)
-                        goto scalar;
+                        goto scalar; /* DEBT(GOTO): preserve ee-gcc CFG */
                     count -= 8;
                     __asm__("" : "+r"(count)); /* DEBT(ORDER): Retain the comparison bound while loading the repeated byte masks. */
                     signs = 0x8080808080808080UL;
@@ -89,12 +89,12 @@ compare:
                         unsigned long value;
                         unsigned long inverse;
                         if (!count)
-                            goto equal;
+                            goto equal; /* DEBT(GOTO): preserve ee-gcc CFG */
                         value = *(const volatile unsigned long *)first;
                         inverse = ~value;
                         value -= ones;
                         if (value & inverse & signs)
-                            goto equal;
+                            goto equal; /* DEBT(GOTO): preserve ee-gcc CFG */
                         first += 8;
                         second += 8;
                         if (count < 8)
@@ -117,17 +117,17 @@ scalar:
         register unsigned zeroByte __asm__("$7"); /* DEBT(REG): zeroByte in $7 holds the terminator test which ends the bounded comparison. */
         count--;
         if (previous) {
-            goto read_byte;
+            goto read_byte; /* DEBT(GOTO): preserve ee-gcc CFG */
             do {
                 if (!count)
-                    goto equal;
+                    goto equal; /* DEBT(GOTO): preserve ee-gcc CFG */
                 left++;
                 if (!zeroByte)
-                    goto equal;
+                    goto equal; /* DEBT(GOTO): preserve ee-gcc CFG */
                 right++;
                 lhs = *(const signed char *)left;
                 count--;
-                goto compare_bytes;
+                goto compare_bytes; /* DEBT(GOTO): preserve ee-gcc CFG */
             read_byte:
                 lhs = *(const signed char *)left;
             compare_bytes:

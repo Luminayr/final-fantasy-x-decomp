@@ -4,12 +4,12 @@
 #define func_001B0940 _hdr_func_001B0940
 #define MsBtlReadSetScene _hdr_MsBtlReadSetScene
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q4.h"
-#include "ffx/s2.h"
-#include "ffx/u2.h"
-#include "ffx/v2.h"
-#include "ffx/t2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/field_particle.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/yi_image.h"
 #undef MsBtlReadSetScene
 #undef func_001B0940
 #undef func_001B0528
@@ -110,7 +110,7 @@ void MsBtlReadManage(void)
     case 7:
         func_002F8660(0);
         if (MsBtlReadSetScene() == 10) {
-            goto state_10;
+            goto state_10; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     case 8:
         D_003172F0.battlePhase = 9;

@@ -1,11 +1,11 @@
 /* tu_151 0x194f80-0x195378: high; rcbgModel (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
-#include "ffx/t2.h"
-#include "ffx/g2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/yi_image.h"
+#include "ffx/battle_fx_ext.h"
 
 void *rcbgModelNew(void) {
     void *p = _rcAlloc(sizeof(S2Vt), D_0056D938, 0x1C);

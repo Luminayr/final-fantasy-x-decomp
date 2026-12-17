@@ -3,11 +3,11 @@
 #include "common.h"
 #include "ffx/dma_channel.h"
 #include "vu0.h"
-#include "ffx/u4.h"
-#include "ffx/w9.h"
-#include "ffx/r6.h"
-#include "ffx/t6.h"
-#include "ffx/v6.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_work_ext.h"
 #include "particle_trail.h"
 
 typedef u32 u128 __attribute__((mode(TI)));
@@ -268,13 +268,13 @@ void func_002889F0(ScriptWork *base, ParticleTrailKey *ev, T6_PrEnt *ctx)
         wk.shape.draw.packet = D_006A3BCC;
         D_006A3BCC = func_002CD590(shape, &wk.shape.draw);
         if (n == 0) {
-            goto done; /* DEBT(FAKE): a break here makes the compiler rotate the loop */
+            goto done; /* DEBT(FAKE): a break here makes the compiler rotate the loop */ /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         VU0_KE_SUB_XYZW(&wk.color, &wk.color, &wk.colorStep);
         step -= dstep;
         t -= dt;
         if (step <= 0.0f) {
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         for (;;) {
             if (step <= acc) {
@@ -288,7 +288,7 @@ void func_002889F0(ScriptWork *base, ParticleTrailKey *ev, T6_PrEnt *ctx)
                 idx = 0;
             }
             if (idx == idx0) {
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             VU0_KE_COPY_XYZW(&wk.previous, &wk.next);
             VU0_KE_COPY_XYZW(&wk.next, particleTrailPoint(pts, idx));
@@ -396,7 +396,7 @@ void func_00289160(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
     acc = KeVu0VecLen(&wk.delta);
     seg = acc;
     if (ev->drawFirst == 0) {
-        goto skip;
+        goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     for (;;) {
         VU0_KE_FTOI0_SB4(&wk.shape.draw.color.channel[0], &wk.color);
@@ -408,13 +408,13 @@ void func_00289160(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
         D_006A3BCC = func_002CD590(shape, &wk.shape.draw);
     skip:
         if (n == 0) {
-            goto done; /* DEBT(FAKE): a break here makes the compiler rotate the loop */
+            goto done; /* DEBT(FAKE): a break here makes the compiler rotate the loop */ /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         VU0_KE_SUB_XYZW(&wk.color, &wk.color, &wk.colorStep);
         step -= dstep;
         t -= dt;
         if (step <= 0.0f) {
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         for (;;) {
             if (step <= acc) {
@@ -428,7 +428,7 @@ void func_00289160(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
                 idx = 0;
             }
             if (idx == idx0) {
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             VU0_KE_COPY_XYZW(&wk.previous, &wk.next);
             VU0_KE_COPY_XYZW(&wk.next, particleTrailPoint(pts, idx));

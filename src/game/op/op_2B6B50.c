@@ -6,9 +6,9 @@
 #include "ffx/model_draw.h"
 #include "ffx/oef2.h"
 #include "vu0.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
-#include "ffx/r7.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/platform_cd.h"
 
 extern s32 D_004F4140[];
 
@@ -116,7 +116,7 @@ void op_md_tex0_change_limit(OmdH *a, u64 tex0, s32 c, s32 e)
         flag = (u8)p->ptype;
         switch (p->ptype) {
         case -1:
-            goto done1;
+            goto done1; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (flag & 2) {
             d = p->tex0.halves[0] & 0x3FFF;
@@ -448,6 +448,13 @@ void _b7590_func_002DCF48(volatile u_long128 *dst, const volatile u_long128 *src
 
 #define B7590_RAD(a) ((a) * 3.1415920257568359375f * 0.00048828125f)
 
+typedef struct {
+    u64 dma0;
+    u64 dma1;
+    u64 gif0;
+    u64 gif1;
+} B7590PktHdr;
+
 void func_002B7590(void *model, void *matrix, void *local, void *transform, void *packet)
 {
     u8 pad[0x80]; /* DEBT(FAKE): unused 0x80 bytes of frame below the request block */
@@ -499,8 +506,11 @@ void func_002B7590(void *model, void *matrix, void *local, void *transform, void
     m[14] = -v3[2];
     m[15] = 1.0f;
     m = (float *)D_00764230;
-    *(u64 *)((u8 *)m + 0x10) = 0x3003400000008004ULL;
-    *(u64 *)((u8 *)m + 0x18) = 0x441;
+    {
+        B7590PktHdr *hdr = (B7590PktHdr *)m;
+        hdr->gif0 = 0x3003400000008004ULL;
+        hdr->gif1 = 0x441;
+    }
     q = (u8 *)m + 0x20;
     func_002DD900((u8 *)m + 0x30, transform, v0, 0);
     func_002DD900((u8 *)m + 0x60, transform, v1, 0);
@@ -726,7 +736,7 @@ void func_002B7EA0(MdcHdr *model, void *view, float *min, float *max)
     n = model->count;
     part = model->entries;
     if (n <= 0)
-        goto end;
+        goto end; /* DEBT(GOTO): preserve ee-gcc CFG */
 next:
     mesh = (OmdH *)part->pkt;
     v = (Vec4 *)(mesh->va + (int)mesh);
@@ -741,7 +751,7 @@ loop:
      * decrement in the delay slot of the blez; gcc never puts an asm statement in a delay slot. */
     __asm__ volatile(".set noreorder");
     if (k <= 0)
-        goto done;
+        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
     __asm__ volatile("addi %0, %0, -1" : "+r"(k));
     __asm__ volatile(".set reorder");
     VU0_LQC2(24, 0, v);
@@ -752,7 +762,7 @@ loop:
     VU0_OP("vmini.xyz $vf16, $vf16, $vf24");
     VU0_OP("vmax.xyz $vf17, $vf17, $vf24");
     v++;
-    goto loop;
+    goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     /* DEBT(FAKE): an empty loop; its loop note gives the label below the 8-byte loop alignment (the nop before it). */
     do {
     } while (0);
@@ -761,7 +771,7 @@ done:
     n--;
     part++;
     if (n > 0)
-        goto next;
+        goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
 end:
     VU0_SQC2(16, 0, min);
     VU0_SQC2(17, 0, max);
@@ -1067,7 +1077,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
                                 nsrc += 6;
                                 ncnt--;
                             } while (ncnt > 0);
-                            goto gs_setup;
+                            goto gs_setup; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                     }
                 }
@@ -1076,7 +1086,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             vbOut = MODEL_RENDER(spr)->vertices;
             primOfs = omd->pa;
             blendVal = reqBuf->drawId;
-            goto gs_setup;
+            goto gs_setup; /* DEBT(GOTO): preserve ee-gcc CFG */
         } else {
             func_002D14D8(omd, reqBuf, spr);
         }
@@ -1157,13 +1167,13 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
                     pt = prim->ptype;
                     prim++;
                     if (pt == litVal) {
-                        goto lit_tri_untex;
+                        goto lit_tri_untex; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
                 OP_MD_DRAW_OT_TRI_UNTEX(prim, count, spr2, vtxBuf, normBuf);
                 __asm__ volatile("" : : "m"(D_004F3F80)); /* DEBT(ORDER): Weight the scratch index over the draw counters so its address stays in fp. */
                 ptByte = (u8)prim->ptype;
-                goto tail_0;
+                goto tail_0; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         case OMD_GT3:
         case OMD_GT3L:
@@ -1188,12 +1198,12 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
                 s32 pt = prim->ptype;
                 prim++;
                 if (pt == OMD_GT3L) {
-                    goto lit_tri_tex;
+                    goto lit_tri_tex; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             OP_MD_DRAW_OT_TRI_TEX(prim, count, spr2, vtxBuf, normBuf);
             ptByte = (u8)prim->ptype;
-            goto tail_2;
+            goto tail_2; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         case OMD_G4:
         case OMD_G4L:
@@ -1206,12 +1216,12 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
                 s32 pt = prim->ptype;
                 prim++;
                 if (pt == OMD_G4L) {
-                    goto lit_quad_untex;
+                    goto lit_quad_untex; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             OP_MD_DRAW_OT_QUAD_UNTEX(prim, count, spr2, vtxBuf, normBuf);
             ptByte = (u8)prim->ptype;
-            goto tail_4;
+            goto tail_4; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         case OMD_GT4:
         case OMD_GT4L:
@@ -1243,72 +1253,72 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
                 litVal = OMD_GT4L;
                 prim++;
                 if (pt == litVal) {
-                    goto lit_quad_tex;
+                    goto lit_quad_tex; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             OP_MD_DRAW_OT_QUAD_TEX(prim, count, spr2, vtxBuf, normBuf);
             ptByte = (u8)prim->ptype;
-            goto tail_6;
+            goto tail_6; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         tail_0:
             if (*(volatile u32 *)0x1000D000 & 0x100) {
-                goto tail_0;
+                goto tail_0; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             OP_MD_RESTORE_S012(spr2);
             OP_MD_KEEP_PTBYTE(ptByte);
-            goto next_prim;
+            goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         lit_tri_untex:
             OP_MD_DRAW_OT_TRI_UNTEX_LIT(prim, count, spr2, vtxBuf, normBuf);
             ptByte = (u8)prim->ptype;
             OP_MD_WAIT_SPR_DMA(ptByte);
             OP_MD_RESTORE_S012(spr2);
-            goto next_prim;
+            goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         tail_2:
             if (*(volatile u32 *)0x1000D000 & 0x100) {
-                goto tail_2;
+                goto tail_2; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             OP_MD_RESTORE_S012(spr2);
             OP_MD_KEEP_PTBYTE(ptByte);
-            goto next_prim;
+            goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         lit_tri_tex:
             OP_MD_DRAW_OT_TRI_TEX_LIT(prim, count, spr2, vtxBuf, normBuf);
             ptByte = (u8)prim->ptype;
             OP_MD_WAIT_SPR_DMA(ptByte);
             OP_MD_RESTORE_S012(spr2);
-            goto next_prim;
+            goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         tail_4:
             if (*(volatile u32 *)0x1000D000 & 0x100) {
-                goto tail_4;
+                goto tail_4; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             OP_MD_RESTORE_S012(spr2);
             OP_MD_KEEP_PTBYTE(ptByte);
-            goto next_prim;
+            goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         lit_quad_untex:
             OP_MD_DRAW_OT_QUAD_UNTEX_LIT(prim, count, spr2, vtxBuf, normBuf);
             ptByte = (u8)prim->ptype;
             OP_MD_WAIT_SPR_DMA(ptByte);
             OP_MD_RESTORE_S012(spr2);
-            goto next_prim;
+            goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         tail_6:
             if (*(volatile u32 *)0x1000D000 & 0x100) {
-                goto tail_6;
+                goto tail_6; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             OP_MD_RESTORE_S012(spr2);
             OP_MD_KEEP_PTBYTE(ptByte);
-            goto next_prim;
+            goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         lit_quad_tex:
             OP_MD_DRAW_OT_QUAD_TEX_LIT(prim, count, spr2, vtxBuf, normBuf);
             ptByte = (u8)prim->ptype;
             OP_MD_WAIT_SPR_DMA(ptByte);
             OP_MD_RESTORE_S012(spr2);
-            goto next_prim;
+            goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         default:
             break;
@@ -1461,21 +1471,21 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             __asm__("" : "+r"(two), "+r"(ptShift)); /* DEBT(ORDER): li $v1, 2 before sra $a0, $v0, 24 */
             ptype = ptShift >> 24;
             if (ptype == two) {
-                goto case_2;
+                goto case_2; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (ptype < 3) {
                 if (ptype == OMD_G3) {
-                    goto case_0;
+                    goto case_0; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
-                goto done_prim;
+                goto done_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (ptype == OMD_G4) {
-                goto case_4;
+                goto case_4; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (ptype == OMD_GT4) {
-                goto case_6;
+                goto case_6; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
-            goto done_prim;
+            goto done_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         case_0:
             MODEL_DRAW(spr)->dma[0] = 0x20000009ULL;
@@ -1490,7 +1500,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             prim++;
             OP_MD_DRAW_OT_FOG_TRI_UNTEX(prim, count, spr2, vtxBuf, fogBuf);
             ptByte = (u8)prim->ptype;
-            goto tail_0;
+            goto tail_0; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         case_2:
             MODEL_DRAW(spr)->dma[0] = 0x2000000DULL;
@@ -1514,7 +1524,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             prim++;
             OP_MD_DRAW_OT_FOG_TRI_TEX(prim, count, spr2, vtxBuf, fogBuf);
             ptByte = (u8)prim->ptype;
-            goto tail_2;
+            goto tail_2; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         case_4:
             MODEL_DRAW(spr)->dma[0] = 0x2000000BULL;
@@ -1528,7 +1538,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             }
             OP_MD_DRAW_OT_FOG_QUAD_UNTEX(prim, count, spr2, vtxBuf, fogBuf);
             ptByte = (u8)prim->ptype;
-            goto tail_4;
+            goto tail_4; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         case_6:
             MODEL_DRAW(spr)->dma[0] = 0x20000010ULL;
@@ -1556,7 +1566,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             prim++;
             OP_MD_DRAW_OT_FOG_QUAD_TEX(prim, count, spr2, vtxBuf, fogBuf);
             ptByte = (u8)prim->ptype;
-            goto tail_6;
+            goto tail_6; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         tail_0:
             do {
@@ -1564,7 +1574,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             OP_MD_RESTORE_S012(spr2);
             OP_MD_KEEP_PTBYTE(ptByte);
             ptShift = (s32)ptByte << 24;
-            goto next_prim;
+            goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         tail_2:
             do {
@@ -1572,7 +1582,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             OP_MD_RESTORE_S012(spr2);
             OP_MD_KEEP_PTBYTE(ptByte);
             ptShift = (s32)ptByte << 24;
-            goto next_prim;
+            goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         tail_4:
             do {
@@ -1580,7 +1590,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             OP_MD_RESTORE_S012(spr2);
             OP_MD_KEEP_PTBYTE(ptByte);
             ptShift = (s32)ptByte << 24;
-            goto next_prim;
+            goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         tail_6:
             do {
@@ -1588,7 +1598,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             OP_MD_RESTORE_S012(spr2);
             OP_MD_KEEP_PTBYTE(ptByte);
             ptShift = (s32)ptByte << 24;
-            goto next_prim;
+            goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         done_prim:;
     }
@@ -1686,7 +1696,7 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
                             } while (ncnt > 0);
                             __asm__("" : "+r"(spr), "+r"(omd), "+r"(primOfs) : "r"(nbOut), "r"(vbOut)); /* DEBT(ORDER): lw nbOut before lui $t2 and lw vbOut */
                             prim = (OmdPrimH *)((u8 *)omd + primOfs);
-                            goto after_prim;
+                            goto after_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                     }
                 } else {
@@ -1699,12 +1709,12 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
             u8 *vbT7 = vb;
             u32 chk400 = (flags | omd0) & 0x400;
             if (chk400 == 0) {
-                goto call_14d8;
+                goto call_14d8; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             {
                 u32 chk8 = omd0 & 8;
                 if (chk8 == 0) {
-                    goto call_17f0;
+                    goto call_17f0; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 OP_MD_SKIN_TRANSFORM_AND_LIGHT(reqBuf, omd, vcnt, nbS1, vbT7);
                 nbOut = nbS1;
@@ -1713,10 +1723,10 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
                 __asm__("" : "+r"(vbOut) : "r"(nbOut)); /* DEBT(ORDER): move a0 second */
                 primOfs = omd->pa;
                 prim = (OmdPrimH *)((u8 *)omd + primOfs);
-                goto after_prim;
+                goto after_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
             call_17f0:
                 func_002D17F0(omd, reqBuf, spr);
-                goto load_clip;
+                goto load_clip; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         call_14d8:
             func_002D14D8(omd, reqBuf, spr);
@@ -1759,11 +1769,11 @@ next_prim:
             pt = prim->ptype;
             prim++;
             if (pt == litVal) {
-                goto lit_tri_untex;
+                goto lit_tri_untex; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         OP_MD_DRAW_DIRECT_TRI_UNTEX(prim, count, spr2, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_GT3:
     case OMD_GT3L:
@@ -1808,11 +1818,11 @@ next_prim:
             pt = prim->ptype;
             prim++;
             if (pt == litVal) {
-                goto lit_tri_tex;
+                goto lit_tri_tex; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         OP_MD_DRAW_DIRECT_TRI_TEX(prim, count, spr2, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_G4:
     case OMD_G4L:
@@ -1835,11 +1845,11 @@ next_prim:
             pt = prim->ptype;
             prim++;
             if (pt == litVal) {
-                goto lit_quad_untex;
+                goto lit_quad_untex; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         OP_MD_DRAW_DIRECT_QUAD_UNTEX(prim, count, spr2, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_GT4:
     case OMD_GT4L:
@@ -1883,18 +1893,18 @@ next_prim:
             pt = prim->ptype;
             prim++;
             if (pt == litVal) {
-                goto lit_quad_tex;
+                goto lit_quad_tex; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         OP_MD_DRAW_DIRECT_QUAD_TEX(prim, count, spr2, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 0x20:
         {
             register s32 cnt20 __asm__("$9") = prim->pc; /* DEBT(REG): carry the extended group count over the empty-group branch in $9. */
             if (cnt20 == 0) {
                 prim += sizeof(OmdExtendedGroup) / sizeof(*prim);
-                goto next_prim;
+                goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             {
                 u64 tag0 = 0x6025C00000008001ULL;
@@ -1914,12 +1924,12 @@ next_prim:
             }
         }
         OP_MD_DRAW_DIRECT_TRI_UNTEX_20(prim, count, spr2, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 0x22:
         if (prim->pc == 0) {
             prim += sizeof(OmdExtendedGroup) / sizeof(*prim);
-            goto next_prim;
+            goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         {
             u64 reglist = 0x412412412ULL;
@@ -1967,23 +1977,23 @@ next_prim:
             st->submittedTriangles = c + count;
         }
         OP_MD_DRAW_DIRECT_TRI_TEX_22(prim, count, spr2, vtxBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     lit_tri_untex:
         OP_MD_DRAW_DIRECT_TRI_UNTEX_LIT(prim, count, spr2, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     lit_tri_tex:
         OP_MD_DRAW_DIRECT_TRI_TEX_LIT(prim, count, spr2, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     lit_quad_untex:
         OP_MD_DRAW_DIRECT_QUAD_UNTEX_LIT(prim, count, spr2, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     lit_quad_tex:
         OP_MD_DRAW_DIRECT_QUAD_TEX_LIT(prim, count, spr2, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     default:
         break;
@@ -2142,7 +2152,7 @@ next_prim:
         OP_MD_ADD_STAT_S8(submittedTriangles, count);
         prim++;
         OP_MD_DRAW_FOG_TRI_UNTEX(prim, count, spr2, vtxBuf, fogBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_GT3:
         MODEL_RENDER(spr)->primitiveTag.control = 0x903DC00000008001ULL;
@@ -2157,7 +2167,7 @@ next_prim:
         OP_MD_ADD_STAT_S8(submittedTriangles, count);
         prim++;
         OP_MD_DRAW_FOG_TRI_TEX(prim, count, spr2, vtxBuf, fogBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_G4:
         {
@@ -2175,7 +2185,7 @@ next_prim:
             D_006F2E60.submittedQuads = c + count;
         }
         OP_MD_DRAW_FOG_QUAD_UNTEX(prim, count, spr2, vtxBuf, fogBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_GT4:
         MODEL_RENDER(spr)->primitiveTag.control = 0xC03E400000008001ULL;
@@ -2193,7 +2203,7 @@ next_prim:
             D_006F2E60.submittedQuads = c + count;
         }
         OP_MD_DRAW_FOG_QUAD_TEX(prim, count, spr2, vtxBuf, fogBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     default:
         break;
@@ -2348,7 +2358,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
                 register u8 *dstRaw __asm__("$10") = rawBuf;
                 OP_MD_LOAD_CLIP_MTX(mvp, clipMtx, zBias);
                 if (vcnt <= 0) {
-                    goto f32_zero;
+                    goto f32_zero; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 {
                     s32 n = vcnt;
@@ -2364,7 +2374,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
                         dstClip += 0x10;
                         n--;
                     } while (n > 0);
-                    goto setup_gs;
+                    goto setup_gs; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             } else {
                 register float *clipMtx __asm__("$3") = mtx; /* DEBT(REG): Supply the clip transform in v1 to the VU block. */
@@ -2378,7 +2388,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
                 __asm__("" : "+r"(dstRaw)); /* DEBT(REG): keep dstRaw in $t2 */
                 rawOut = dstRaw;
                 if (n <= 0) {
-                    goto s16_zero;
+                    goto s16_zero; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 primOfs = omd->pa;
                 gsFlag = reqBuf->drawId;
@@ -2391,7 +2401,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
                     dstClip += 0x10;
                     n--;
                 } while (n > 0);
-                goto setup_gs;
+                goto setup_gs; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
 
@@ -2401,7 +2411,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
         __asm__("" : "+r"(primOfs) : "r"(rawOut)); /* DEBT(ORDER): keep move t6 before lw s0 */
         __asm__("" : "+r"(reqBuf) : "r"(primOfs)); /* DEBT(ORDER): schedule lhu t7 after lui s3/s2 so only lui fp cross-jumps */
         gsFlag = reqBuf->drawId;
-        goto setup_gs;
+        goto setup_gs; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     s16_zero:
         primOfs = omd->pa;
@@ -2483,7 +2493,7 @@ next_prim:
             st->submittedTriangles = c + count;
         }
         OP_MD_DRAW_CLIP_TRI_UNTEX(prim, count, spr2, rawVtxBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_GT3:
     case OMD_GT3L:
@@ -2523,7 +2533,7 @@ next_prim:
             st->submittedTriangles = c + count;
         }
         OP_MD_DRAW_CLIP_TRI_TEX(prim, count, spr2, rawVtxBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_G4:
     case OMD_G4L:
@@ -2544,7 +2554,7 @@ next_prim:
             D_006F2E60.submittedQuads = c + count;
         }
         OP_MD_DRAW_CLIP_QUAD_UNTEX(prim, count, spr2, rawVtxBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_GT4:
     case OMD_GT4L:
@@ -2583,7 +2593,7 @@ next_prim:
             D_006F2E60.submittedQuads = c + count;
         }
         OP_MD_DRAW_CLIP_QUAD_TEX(prim, count, spr2, rawVtxBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     default:
         break;
@@ -2676,12 +2686,12 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
         if (!(flags & 0x40)) {
             OP_MD_TRANSFORM_VERTS_ONE8(omd, reqPtr, spr2);
             if (omd->nc == 0) {
-                goto no_light;
+                goto no_light; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             {
                 u32 f20 = flags & 0x20;
                 if (f20 != 0) {
-                    goto no_light;
+                    goto no_light; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             {
@@ -2702,17 +2712,17 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
                             nsrc += 6;
                             ncnt--;
                         } while (ncnt > 0);
-                        goto gs_setup;
+                        goto gs_setup; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
-                goto reload_gs;
+                goto reload_gs; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else {
             if (reqBuf->secondMatrix == 0) {
                 reqBuf->secondMatrix = reqBuf->matrix;
             }
             func_002D14D8(omd, reqBuf, spr);
-            goto reload_gs;
+            goto reload_gs; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     no_light:
         vbOut = vb;
@@ -2720,7 +2730,7 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
         nbOut = nb;
         __asm__("" : "+r"(nbOut), "+r"(reqBuf)); /* DEBT(ORDER): schedule lui $t7/$t5 before lhu $t2 */
         blendVal = reqBuf->drawId;
-        goto gs_setup;
+        goto gs_setup; /* DEBT(GOTO): preserve ee-gcc CFG */
     reload_gs:
         vbOut = MODEL_RENDER(spr)->vertices;
         nbOut = MODEL_RENDER(spr)->normals;
@@ -2804,12 +2814,12 @@ next_prim:
         D_006F2E60.submittedTriangles += count;
         if (prim->ptype == OMD_G3L) {
             prim++;
-            goto prim_err;
+            goto prim_err; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         prim++;
         OP_MD_DRAW_ONE8_TRI_UNTEX(prim, count, spr2, vtxBuf, normBuf);
         __asm__ volatile("" : : "m"(D_004F3F80), "m"(D_004F3F80)); /* DEBT(ORDER): Weight the scratch index over the draw counters so its address stays in fp. */
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_GT3:
     case OMD_GT3L:
@@ -2830,11 +2840,11 @@ next_prim:
         }
         if (prim->ptype == OMD_GT3L) {
             prim++;
-            goto prim_err;
+            goto prim_err; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         prim++;
         OP_MD_DRAW_ONE8_TRI_TEX(prim, count, spr2, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_G4:
     case OMD_G4L:
@@ -2844,11 +2854,11 @@ next_prim:
         D_006F2E60.submittedQuads += count;
         if (prim->ptype == OMD_G4L) {
             prim++;
-            goto prim_err;
+            goto prim_err; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         prim++;
         OP_MD_DRAW_ONE8_QUAD_UNTEX(prim, count, spr2, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_GT4:
     case OMD_GT4L:
@@ -2866,11 +2876,11 @@ next_prim:
         D_006F2E60.submittedQuads += count;
         if (prim->ptype == OMD_GT4L) {
             prim++;
-            goto prim_err;
+            goto prim_err; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         prim++;
         OP_MD_DRAW_ONE8_QUAD_TEX(prim, count, spr2, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     prim_err:
         func_00120108(D_00575E00);
@@ -3042,7 +3052,7 @@ next_prim:
             st->submittedTriangles = c + count;
         }
         OP_MD_DRAW_ONE8_FOG_TRI_UNTEX(prim, count, spr2, vtxBuf, fogBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_GT3:
         {
@@ -3067,7 +3077,7 @@ next_prim:
             st->submittedTriangles = c + count;
         }
         OP_MD_DRAW_ONE8_FOG_TRI_TEX(prim, count, spr2, vtxBuf, fogBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_G4:
         MODEL_RENDER(spr)->primitiveTag.control = 0x8036400000008001ULL;
@@ -3080,7 +3090,7 @@ next_prim:
             __asm__("" : : "r"(reqPtr)); /* DEBT(REG): give reqPtr loop weight so it keeps $s0 and case 4 uses $a0 */
         }
         OP_MD_DRAW_ONE8_FOG_QUAD_UNTEX(prim, count, spr2, vtxBuf, fogBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_GT4:
         {
@@ -3107,7 +3117,7 @@ next_prim:
             __asm__("" :  : "r"(r3), "r"(r4), "r"(r5), "r"(r6), "r"(r7), "r"(r8), "r"(omd), "r"(reqPtr), "r"(keepS2)); /* DEBT(REG): keep $s1, $s0, $s2 live */
         }
         OP_MD_DRAW_ONE8_FOG_QUAD_TEX(prim, count, spr2, vtxBuf, fogBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_G3L:
     case OMD_GT3L:
@@ -3269,13 +3279,13 @@ next_prim:
     {
         s8 ptype = prim->ptype;
         if (ptype < 0) {
-            goto done_prims;
+            goto done_prims; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (ptype >= 2) {
             if (ptype == MDC_TRIANGLE_GROUP) {
-                goto case_10;
+                goto case_10; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
-            goto done_prims;
+            goto done_prims; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         MODEL_RENDER(spr)->primitiveTag.control = 0x6005C00000008001ULL;
         MODEL_RENDER(spr)->primitiveTag.registers = 0x414141ULL;
@@ -3305,7 +3315,7 @@ next_prim:
         } else {
             OP_MD_DRAW_TRI_LIT(prim, count, spr2, vtxBuf, normBuf);
         }
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 done_prims:
 
@@ -3389,7 +3399,7 @@ next_prim:
         OP_MD_ADD_STAT_S8(submittedTriangles, count);
         prim++;
         OP_MD_DRAW_ENV_TRI_VCOL(prim, count, spr, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_GT4L:
         MODEL_RENDER(spr)->primitiveTag.control = 0xC02E400000008001ULL;
@@ -3409,7 +3419,7 @@ next_prim:
         }
         prim++;
         OP_MD_DRAW_ENV_QUAD_VCOL(prim, count, spr, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 0x10:
         MODEL_RENDER(spr)->primitiveTag.control = 0x902DC00000008001ULL;
@@ -3426,7 +3436,7 @@ next_prim:
         OP_MD_ADD_STAT_S8(submittedTriangles, count);
         prim += sizeof(OmdExtendedGroup) / sizeof(*prim);
         OP_MD_DRAW_ENV_TRI_FLAT(prim, count, spr, vtxBuf, normBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     default:
         break;
@@ -3608,7 +3618,7 @@ next_prim:
         OP_MD_ADD_STAT_S8(submittedTriangles, count);
         prim++;
         OP_MD_DRAW_SHADOW_TRI_UNTEX(prim, count, spr2, vtxBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_GT3:
         MODEL_RENDER(spr)->primitiveTag.control = 0x902DC00000008001ULL;
@@ -3623,7 +3633,7 @@ next_prim:
         OP_MD_ADD_STAT_S8(submittedTriangles, count);
         prim++;
         OP_MD_DRAW_SHADOW_TRI_TEX(prim, count, spr2, vtxBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_G4:
         {
@@ -3644,7 +3654,7 @@ next_prim:
             __asm__("" : : "r"(r3), "r"(r4), "r"(r5), "r"(r6), "r"(r7));
         }
         OP_MD_DRAW_SHADOW_QUAD_UNTEX(prim, count, spr2, vtxBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_GT4:
         MODEL_RENDER(spr)->primitiveTag.control = 0xC02E400000008001ULL;
@@ -3667,7 +3677,7 @@ next_prim:
             __asm__("" :  : "r"(r3), "r"(r4), "r"(r5), "r"(r6), "r"(r7), "r"(normBuf), "r"(omd), "r"(alphaReg), "r"(zVal)); /* DEBT(REG): keep $s7, $s0, $s2, $s1 live */
         }
         OP_MD_DRAW_SHADOW_QUAD_TEX(prim, count, spr2, vtxBuf);
-        goto next_prim;
+        goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case OMD_G3L:
     case OMD_GT3L:

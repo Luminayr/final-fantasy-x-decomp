@@ -1,10 +1,10 @@
 /* tu_147 0x190e38-0x190f20: medium; rcbgAnime (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/s2.h"
-#include "ffx/t2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_image.h"
+#include "ffx/yi_snd_req.h"
 
 void func_00190E38(R2Anim *a) {
     func_002EF0D0(a, 0, sizeof(R2Anim));

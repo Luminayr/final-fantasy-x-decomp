@@ -1,9 +1,9 @@
 /* tu_364 0x2ef0d0-0x2f032c: high; ~dbg (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
-#include "ffx/v7.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/platform_libc_ext.h"
 
 /* Module: newlib libc (reent, stdio, strtod/strtol, rand) */
 
@@ -182,7 +182,7 @@ loop:
     if ((r = pd - pc) > es) {
         a = pn - r;
         n = r / es;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 }
 #undef QSORT_MIN

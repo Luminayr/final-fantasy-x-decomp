@@ -1,9 +1,9 @@
 /* tu_103 0x15b340-0x15bbf8: low; movie_cd (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/v1.h"
+#include "ffx/yi_map.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/movie_work.h"
 
 void *func_0015B340(void) {
     return D_0030DCE0;
@@ -206,7 +206,7 @@ int func_0015B9E8(int a0, S58FE54 *s)
     if (s->b5075D != 0) {
         stopped = 0;
         for (;;) {
-            func_002FD050(*(s32 *)((u8 *)s + 0x50544), 1, &st); /* DEBT(CAST): S58FE54 field at 0x50544 */
+            func_002FD050(s->w50544, 1, &st);
             if (st == 0) {
                 D_00591EB0 = 0;
                 return 1;

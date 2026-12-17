@@ -2,12 +2,12 @@
 #define func_00163FF0 _hdr_func_00163FF0
 #define func_001631F0 _hdr_func_001631F0
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/r1.h"
-#include "ffx/g1.h"
-#include "ffx/b0.h"
-#include "ffx/u1.h"
-#include "ffx/v1.h"
+#include "ffx/yi_map.h"
+#include "ffx/atel_movie.h"
+#include "ffx/tex_anim.h"
+#include "ffx/assert_funcs.h"
+#include "ffx/cd_hdd_install.h"
+#include "ffx/movie_work.h"
 #undef func_00163FF0
 #undef func_001631F0
 
@@ -452,11 +452,11 @@ int func_001632D8(void)
                     s = func_00163188(1, 1);
                     func_002F8660(0);
                     if (func_002E19C0(s, 1, (void *)_mscd_D_00595F50, (struct R7CdMode *)&_mscd_D_0030DE18) == 0) {
-                        goto next_outer;
+                        goto next_outer; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     while ((r = func_0015B850()) != 0) {
                         if (r != -1) {
-                            goto next_outer;
+                            goto next_outer; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                         func_0017135C(1);
                     }
@@ -468,9 +468,9 @@ int func_001632D8(void)
                     for (;;) {
                         if (func_002E1700(1) == 2) {
                             if (func_002E1F00() == 1) {
-                                goto next_outer;
+                                goto next_outer; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
-                            goto check_de25;
+                            goto check_de25; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                         func_0017135C(1);
                     }
@@ -685,7 +685,7 @@ void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
         func_002F0008(D_00595F70, D_0056BB68, hdd->name);
         func_001667B8(D_00595F70, vrec->buffer.dst, hdd->size, hdd->offset);
         if (get_hdd_err() == 0) {
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         _mscd_D_005661F4 = 0;
         TkRefreshHDDMode();
@@ -706,17 +706,17 @@ void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
                 Sa_CdRead_task(vrec->lsn + s4, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->file_type);
                 func_002F8660(0);
                 func_002EEF1C(vrec->buffer.dst + aligned, (void *)D_00595F50, len - 5);
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
-            goto read_rem;
+            goto read_rem; /* DEBT(GOTO): preserve ee-gcc CFG */
         } else {
             Sa_CdRead_task(vrec->lsn, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->file_type);
             func_002F8660(0);
             if (*(s8 *)D_00595F50 == 0) {
                 func_002EEF1C(vrec->buffer.dst, (u8 *)D_00595F50 + 5, len - 5);
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
-            goto copy_rem;
+            goto copy_rem; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     if (len / 2048 != 0) {
@@ -725,7 +725,7 @@ void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
         read_rem:
             if ((len & 0x7FF) != 0) {
                 Sa_CdRead_task(vrec->lsn + len / 2048, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->file_type);
-                goto copy_rem;
+                goto copy_rem; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } while (0);
         func_002F8660(0);

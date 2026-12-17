@@ -1,8 +1,8 @@
 /* tu_120 0x170bc4-0x171530: high; unk_170BC4 (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/r1.h"
-#include "ffx/g1.h"
+#include "ffx/atel_movie.h"
+#include "ffx/tex_anim.h"
 
 INCLUDE_HASM("game/sa/sa_170BC4", func_00170BC4);
 

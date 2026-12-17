@@ -1,9 +1,9 @@
 /* tu_367 0x2f2150-0x2f3a70: medium; newlib/vfprintf (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
-#include "ffx/v7.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/platform_libc_ext.h"
 
 int func_002F2150(W11File *fp, V7Uio *uio)
 {
@@ -105,7 +105,7 @@ int func_002F0840(const char *s);
     iovp++; \
     if (++uio.uio_iovcnt >= NIOV) { \
         if (func_002F2150(fp, &uio)) \
-            goto error; \
+            goto error; /* DEBT(GOTO): preserve ee-gcc CFG */ \
         iovp = iov; \
     } \
 }
@@ -120,7 +120,7 @@ int func_002F0840(const char *s);
 }
 #define FLUSH() { \
     if (uio.uio_resid && func_002F2150(fp, &uio)) \
-        goto error; \
+        goto error; /* DEBT(GOTO): preserve ee-gcc CFG */ \
     uio.uio_iovcnt = 0; \
     iovp = iov; \
 }
@@ -185,7 +185,7 @@ int func_002F22C8(W11Reent *data, W11File *fp, const char *fmt0, void *ap)
             ret += m;
         }
         if (n <= 0) {
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         fmt++;
 
@@ -203,27 +203,27 @@ reswitch:
             if (!sign) {
                 sign = ' ';
             }
-            goto rflag;
+            goto rflag; /* DEBT(GOTO): preserve ee-gcc CFG */
         case '#':
             flags |= ALT;
-            goto rflag;
+            goto rflag; /* DEBT(GOTO): preserve ee-gcc CFG */
         case '*':
             if ((width = VA_ARG(ap, int)) >= 0) {
-                goto rflag;
+                goto rflag; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             width = -width;
             /* FALLTHROUGH */
         case '-':
             flags |= LADJUST;
-            goto rflag;
+            goto rflag; /* DEBT(GOTO): preserve ee-gcc CFG */
         case '+':
             sign = '+';
-            goto rflag;
+            goto rflag; /* DEBT(GOTO): preserve ee-gcc CFG */
         case '.':
             if ((ch = *fmt++) == '*') {
                 n = VA_ARG(ap, int);
                 prec = n < 0 ? -1 : n;
-                goto rflag;
+                goto rflag; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             n = 0;
             while (is_digit(ch)) {
@@ -231,10 +231,10 @@ reswitch:
                 ch = *fmt++;
             }
             prec = n < 0 ? -1 : n;
-            goto reswitch;
+            goto reswitch; /* DEBT(GOTO): preserve ee-gcc CFG */
         case '0':
             flags |= ZEROPAD;
-            goto rflag;
+            goto rflag; /* DEBT(GOTO): preserve ee-gcc CFG */
         case '1': case '2': case '3': case '4':
         case '5': case '6': case '7': case '8': case '9':
             n = 0;
@@ -243,13 +243,13 @@ reswitch:
                 ch = *fmt++;
             } while (is_digit(ch));
             width = n;
-            goto reswitch;
+            goto reswitch; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 'L':
             flags |= LONGDBL;
-            goto rflag;
+            goto rflag; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 'h':
             flags |= SHORTINT;
-            goto rflag;
+            goto rflag; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 'l':
             if (*fmt == 'l') {
                 fmt++;
@@ -257,10 +257,10 @@ reswitch:
             } else {
                 flags |= LONGINT;
             }
-            goto rflag;
+            goto rflag; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 'q':
             flags |= QUADINT;
-            goto rflag;
+            goto rflag; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 'c':
             *(cp = buf) = VA_ARG(ap, int);
             size = 1;
@@ -277,7 +277,7 @@ reswitch:
                 sign = '-';
             }
             base = DEC;
-            goto number;
+            goto number; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 'e':
         case 'E':
         case 'f':
@@ -358,14 +358,14 @@ reswitch:
         case 'o':
             _uquad = UARG();
             base = OCT;
-            goto nosign;
+            goto nosign; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 'p':
             _uquad = (unsigned long)(int)VA_ARG(ap, void *);
             base = HEX;
             xdigs = D_005782E0;
             flags |= HEXPREFIX;
             ch = 'x';
-            goto nosign;
+            goto nosign; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 's':
             if ((cp = VA_ARG(ap, char *)) == 0) {
                 cp = (char *)D_005782F8;
@@ -391,10 +391,10 @@ reswitch:
         case 'u':
             _uquad = UARG();
             base = DEC;
-            goto nosign;
+            goto nosign; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 'X':
             xdigs = D_00578300;
-            goto hex;
+            goto hex; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 'x':
             xdigs = D_005782E0;
 hex:
@@ -437,7 +437,7 @@ number:
                 default:
                     cp = (char *)D_00578318;
                     size = func_002F0840(cp);
-                    goto skipsize;
+                    goto skipsize; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             size = buf + BUF - cp;
@@ -445,7 +445,7 @@ skipsize:
             break;
         default:
             if (ch == '\0') {
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             cp = buf;
             *cp = ch;

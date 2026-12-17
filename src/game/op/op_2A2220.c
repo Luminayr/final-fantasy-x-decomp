@@ -6,11 +6,11 @@
 #include "ffx/gs_env.h"
 #include "ffx/chr_shade.h"
 #include "vu0.h"
-#include "ffx/q7.h"
+#include "ffx/op_trail.h"
 #include "ffx/oef2_range.h"
-#include "ffx/w10.h"
-#include "ffx/t6.h"
-#include "ffx/v6.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_work_ext.h"
 
 void func_002A2558(Chr *a0, int a1, s32 a2);
 void func_002A26B0(Chr *a0, int a1, s32 a2);
@@ -59,7 +59,7 @@ u16 *func_002A2220(ScriptThread *th, u16 *instruction)
             /* DEBT(REG): Reuse v0 for the flag test before selecting the color path. */
             register u32 b800 __asm__("$2") = flags & 0x800;
             if (b800 == 0 && !is_hi) {
-                goto set_rgb10;
+                goto set_rgb10; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         {
@@ -84,7 +84,7 @@ u16 *func_002A2220(ScriptThread *th, u16 *instruction)
             /* DEBT(ORDER): Store the packed color before reloading the thread flag. */
             __asm__ volatile("" ::: "memory");
             a1 = th->inBattle;
-            goto call_rgb_set;
+            goto call_rgb_set; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     set_rgb10:
         {
@@ -119,11 +119,11 @@ u16 *func_002A2220(ScriptThread *th, u16 *instruction)
             p2 = OPUS_FLOAT_AT(sub, o2);
             f = *p2;
         }
-        goto set_alpha;
+        goto set_alpha; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x1000:
         f = (float)pc[2];
         a1 = pc[1];
-        goto set_alpha;
+        goto set_alpha; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x2000:
         {
             s32 o2 = pc[2];
@@ -396,11 +396,12 @@ u16 *opu_ffxlight(ScriptThread *o, u16 *instruction)
                     VU0_OP("vmulx.xyz $vf31, $vf31, $vf12x");
                     VU0_SQC2(31, 0x10, dst);
                 } else {
+                    SavedLight *dst_light = (SavedLight *)sp;
                     u_long128 qv;
                     qv = buf->direction.q;
-                    *(u_long128 *)((u8 *)sp + 0x00) = qv;
+                    dst_light->direction.q = qv;
                     qv = buf->color.q;
-                    *(u_long128 *)((u8 *)sp + 0x10) = qv;
+                    dst_light->color.q = qv;
                 }
                 func_002DCEC8(dst, dst);
                 {
@@ -520,7 +521,7 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
         }
         idx = func_00296390(src);
         if (idx < 0) {
-            goto err;
+            goto err; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (D_00703E20.textureMask.used[idx] != 0) {
             p += 2;
@@ -537,11 +538,11 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
             bit = D_00373680[arg];
             for (i = 0; i < 2; i++) {
                 if ((used_mask & bit) == 0) {
-                    goto found_slot;
+                    goto found_slot; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 bit <<= 1;
             }
-            goto err;
+            goto err; /* DEBT(GOTO): preserve ee-gcc CFG */
         found_slot:
             {
                 u8 *base = (u8 *)&D_00703E20;
@@ -595,11 +596,11 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
             s16 *p_next;
             if (D_00764990.mirror != 0 && (D_2008250.h40 & OP_TEST_MONSTER) && (u32)p <= 0x01FFFFFFU) {
                 p_next = p + 2;
-                goto adv2;
+                goto adv2; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             idx = func_00296390(src);
             if (idx < 0) {
-                goto err;
+                goto err; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if ((D_00703E20.textureMask.used[idx] & 0x80) == 0) {
                 int t0 = func_002963E0(idx);
@@ -608,11 +609,11 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
                 Oef2Clut *clut;
 
                 if (t0 == 0) {
-                    goto err;
+                    goto err; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 t1 = func_00296430(idx);
                 if (t1 == 0) {
-                    goto err;
+                    goto err; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 tex = op_oef2_a_get(src, 2, arg);
                 clut = op_oef2_a_get(src, 3, arg);
@@ -671,7 +672,7 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
             if (D_00764990.mirror != 0) {
                 func_00120108(D_005755E8);
                 p_next = p + 2;
-                goto adv2;
+                goto adv2; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 func_00120108(D_00575618);
                 func_002EA328(1);

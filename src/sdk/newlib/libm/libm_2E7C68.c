@@ -1,8 +1,8 @@
 /* tu_357 0x2e7c68-0x2e7e60: high; unk_2E7C68 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
 
 int func_002E7C68(double x)
 {

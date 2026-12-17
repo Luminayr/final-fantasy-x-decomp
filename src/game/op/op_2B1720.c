@@ -1,10 +1,10 @@
 /* tu_326 0x2b1720-0x2b1e08: low; ~op (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: wrappers (see w10.h). */
 #include "common.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
-#include "ffx/r6.h"
-#include "ffx/v6.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_work_ext.h"
 
 int func_002B1720(int unused)
 {
@@ -147,12 +147,12 @@ int func_002B1AB8(ScriptSub *o)
         if (D_006EA8B0[i] == key) {
             D_006A3924 = &D_006F2CB0;
             _pppAllFreePObject(&D_006EACB0[i]);
-            goto found;
+            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     for (i = 0; i < OP_PARTICLE_SLOTS; i++) {
         if (D_006EA8B0[i] == 0) {
-            goto found;
+            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     func_00120108(D_00575AF0);

@@ -4,14 +4,14 @@
 #include "common.h"
 #include "ffx/particle_sim.h"
 #include "vu0.h"
-#include "ffx/r6.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/s6.h"
-#include "ffx/t6.h"
-#include "ffx/w9.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/status_history.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
 
 extern void func_002DCF48(void *dst, void *src);
 
@@ -100,7 +100,7 @@ loop:
     if (f != 0) {
         MIPS_ADDI(n, -1);
         if (n > 0) {
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     return f;

@@ -1,11 +1,11 @@
 /* tu_057 0x12d498-0x12dd60: low; unk_12D498 (config/tu_map.tsv) */
 /* Field-script opcode handlers (module name unknown; no source-file string found). See ffx/w1.h. */
 #include "common.h"
-#include "ffx/q0.h"
-#include "ffx/w1.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/v0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_misc_ext.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
 
 int func_0012D498(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     s32 *w = &AtelGetCurCtrlWork()->flags.w;

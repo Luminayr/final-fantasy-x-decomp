@@ -1,7 +1,7 @@
 /* tu_141 0x18df18-0x18e228: medium; unk_18DF18 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/t2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_image.h"
+#include "ffx/yi_snd_req.h"
 
 int func_0018DF18(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     func_0019D038();

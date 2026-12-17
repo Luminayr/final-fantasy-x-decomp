@@ -1,10 +1,10 @@
 /* tu_135 0x188d98-0x18aa10: medium; unk_188D98 (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/dma_channel.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
 
 void func_00188D98(s32 arg0, s32 arg1) {
     DmaChannel *temp_2;

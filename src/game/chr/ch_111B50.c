@@ -1,10 +1,10 @@
 /* tu_018 0x111b50-0x1132b8: medium; ~Ch (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/s0.h"
-#include "ffx/v0.h"
-#include "ffx/u0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/chr_fx_slot.h"
+#include "ffx/chr_gs_packet.h"
+#include "ffx/atel_actor_table.h"
 
 s32 func_00111B50(Chr *chr)
 {
@@ -667,7 +667,7 @@ void func_00112F78(Chr *chr, s32 apply)
             if (D_003038B8 != 0) {
                 step /= 2;
             }
-            goto apply;
+            goto apply; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         step = chr->h760;
         if (D_003038B8 != 0) {

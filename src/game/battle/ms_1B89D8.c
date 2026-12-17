@@ -1,13 +1,13 @@
 /* tu_187 0x1b89d8-0x1ba7d0: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q4.h"
-#include "ffx/s2.h"
-#include "ffx/t2.h"
-#include "ffx/u2.h"
-#include "ffx/v2.h"
-#include "ffx/g2.h"
-#include "ffx/w4.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_image.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/battle_fx_ext.h"
+#include "ffx/battle_misc_ext.h"
 
 float func_001B89D8(int a, int b) {
     float va[4];

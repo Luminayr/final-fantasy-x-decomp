@@ -1,12 +1,12 @@
 /* tu_372 0x2fbbe8-0x2ff270: medium; ~sce (config/tu_map.tsv) */
 #define func_002EEF1C _hdr_func_002EEF1C
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
-#include "ffx/u5.h"
-#include "ffx/v7.h"
-#include "ffx/g4.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/sif_rpc.h"
+#include "ffx/platform_libc_ext.h"
+#include "ffx/op_sif_ext.h"
 #undef func_002EEF1C
 
 #ifndef NULL

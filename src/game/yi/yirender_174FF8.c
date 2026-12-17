@@ -1,12 +1,12 @@
 /* tu_124 0x174ff8-0x178648: low; ~yiRender (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/v1.h"
-#include "ffx/v2.h"
-#include "ffx/r2.h"
-#include "ffx/s2.h"
+#include "ffx/yi_map.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/movie_work.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/field_particle.h"
 #include "vu0.h"
 
 int func_00174FF8(float *out, int i)
@@ -813,7 +813,7 @@ void func_001766D0(Sys597F00 *s) {
     }
     {
         u32 *p = (u32 *)&pkt[1];
-        u64 v = (*(u32 *)((u8 *)s + 0x9F1F8) >> 11) | 0x1000000;
+        u64 v = (s->w9F1F8 >> 11) | 0x1000000;
         p[0] = v;
         p[1] = v >> 32;
         p[2] = 0x4F;

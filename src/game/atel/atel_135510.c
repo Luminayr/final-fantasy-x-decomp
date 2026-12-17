@@ -1,7 +1,7 @@
 /* tu_061 0x135510-0x135b90: low; unk_135510 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q1.h"
-#include "ffx/r0.h"
+#include "ffx/atel_expansion.h"
+#include "ffx/atel_chr_cmd.h"
 
 int func_00135510(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     AtelSetDolby(AtelPopStackInteger(a, ctx));

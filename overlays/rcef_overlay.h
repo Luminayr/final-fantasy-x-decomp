@@ -4,7 +4,7 @@
 #include "common.h"
 #include "ffx/rcef_obj.h"
 #include "ffx/oef2.h"
-#include "ffx/w3.h"
+#include "ffx/rc_bg_ext.h"
 
 extern RcefMainCtx D_00313CB0;
 extern s32 D_00313E50;

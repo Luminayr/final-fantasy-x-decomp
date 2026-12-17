@@ -1,9 +1,9 @@
 /* tu_202 0x1d8078-0x1d8c28: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/s3.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/v3.h"
+#include "ffx/battle_core_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_number_event.h"
 
 extern s8 D_0031FB70[];
 extern s8 D_0031FB78[];

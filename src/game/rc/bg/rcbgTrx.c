@@ -1,10 +1,10 @@
 /* tu_158 0x199e00-0x19a1a0: medium; rcbgTrx (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/w3.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/rc_bg_ext.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
 
 u8 *func_00199E00(W3Pool *p, int idx, int *w, int *h)
 {

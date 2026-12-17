@@ -1,9 +1,9 @@
 /* tu_111 0x16cd98-0x16dc58: low; unk_16CD98 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/g1.h"
+#include "ffx/yi_map.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/tex_anim.h"
 
 int func_0016CD98(int chr) {
     return MsGetSaveCommand(chr, 0x3000);

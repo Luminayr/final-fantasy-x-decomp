@@ -1,9 +1,9 @@
 /* tu_085 0x14d940-0x14f3e0: low; ~Atel (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q2.h"
-#include "ffx/r1.h"
-#include "ffx/s1.h"
-#include "ffx/u1.h"
+#include "ffx/atel_rumble.h"
+#include "ffx/atel_movie.h"
+#include "ffx/chr_atel_ext.h"
+#include "ffx/cd_hdd_install.h"
 
 void AtelRegistMusicNumber(s32 v)
 {

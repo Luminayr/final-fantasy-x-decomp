@@ -1,12 +1,12 @@
 /* tu_299 0x276e00-0x2781c8: medium; unk_276E00 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/t6.h"
-#include "ffx/w9.h"
-#include "ffx/u4.h"
-#include "ffx/r6.h"
-#include "ffx/v6.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_work_ext.h"
 
 int func_00276E00(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
 {

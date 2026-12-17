@@ -3,12 +3,12 @@
 #define func_001E2560 _hdr_func_001E2560
 #define MsLimitUp _hdr_MsLimitUp
 #include "common.h"
-#include "ffx/g3.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/u2.h"
-#include "ffx/v3.h"
-#include "ffx/w5.h"
+#include "ffx/battle_menu_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
+#include "ffx/battle_ui_ext.h"
 #undef msResetHeadTarget
 #undef func_001E2560
 #undef MsLimitUp

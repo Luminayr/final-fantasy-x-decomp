@@ -1,12 +1,12 @@
 /* tu_253 0x228b08-0x22b9f8: medium; ~Tk (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/q5.h"
-#include "ffx/w7.h"
-#include "ffx/s5.h"
-#include "ffx/u3.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/menu_popup.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
 
 Task *func_0022ADB0(void);
 
@@ -1002,7 +1002,7 @@ int TkMenuGetDispCommand(int a0, int a1, int a2, int chr, int *out)
         }
     } else if (a1 < 0x48) {
         if (a1 < 0x40) {
-            goto other_cmd;
+            goto other_cmd; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         MsGetSavePlayerPtr(chr);
         for (i = 0; i < n; i++) {

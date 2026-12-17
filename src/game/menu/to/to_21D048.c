@@ -8,14 +8,14 @@
 #define MsGetChrDist _hdr_MsGetChrDist
 #define MsGetChrCursorFlag _hdr_MsGetChrCursorFlag
 #include "common.h"
-#include "ffx/q5.h"
-#include "ffx/w6.h"
-#include "ffx/r4.h"
-#include "ffx/v4.h"
-#include "ffx/r5.h"
-#include "ffx/u3.h"
-#include "ffx/s4.h"
-#include "ffx/g2.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/menu_caption.h"
+#include "ffx/menu_layout.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_popup.h"
+#include "ffx/menu_panel.h"
+#include "ffx/battle_fx_ext.h"
 #undef func_0021D820
 #undef MsMenuBitStatus
 #undef MsMenuCountStatus

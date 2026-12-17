@@ -4,12 +4,12 @@
 #include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
 #include "ffx/model_draw.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
-#include "ffx/r6.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/particle_vector.h"
 #include "ffx/opus_operand.h"
-#include "ffx/v6.h"
-#include "ffx/g4.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/op_sif_ext.h"
 
 void func_002AF1D0(ScriptThread *o, OpusPool *b)
 {
@@ -805,7 +805,7 @@ static inline void opParallelLights(OpMdDrawReq *req, ScriptThread *thread, Opus
                 /* DEBT(FAKE): the original asm block has an explicit (dead) nop after its `b`; an always-taken
                  * branch on $zero (same encoding as `b`) keeps the nop reachable for the compiler */
                 if (zero == 0) {
-                    goto join;
+                    goto join; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 MIPS_NOP();
             }

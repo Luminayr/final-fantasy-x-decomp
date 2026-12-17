@@ -1,9 +1,9 @@
 /* tu_129 0x17db20-0x17dc98: low; yiMemory (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/v2.h"
-#include "ffx/r2.h"
-#include "ffx/s2.h"
+#include "ffx/yi_map.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/field_particle.h"
 
 void *func_0011D420(s32 size, s32 align, u8 *name, s32 line);
 

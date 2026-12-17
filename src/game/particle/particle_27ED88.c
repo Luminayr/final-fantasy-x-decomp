@@ -2,13 +2,13 @@
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/w6.h"
-#include "ffx/r6.h"
-#include "ffx/w9.h"
-#include "ffx/q6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
-#include "ffx/g4.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/op_sif_ext.h"
 
 void func_0027ED88(U4WrapKey *key, U4WrapPos *w) {
     w->key = key;
@@ -164,7 +164,7 @@ void func_0027F178(void *packet, void *unused) {
     func_00270C80(packet);
 }
 
-#include "ffx/t6.h"
+#include "ffx/particle_light.h"
 
 int func_0027F180(ScriptWork *base, const ParticlePointEvent *event, ParticlePointCallback cb, u16 *nextPoint, int groupIndex, int randomOrder, int burstCount)
 {

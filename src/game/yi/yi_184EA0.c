@@ -3,7 +3,7 @@
 #include "ffx/dma_channel.h"
 #include "ffx/model_work.h"
 #include "ffx/model_draw.h"
-#include "ffx/v2.h"
+#include "ffx/yi_snd_req.h"
 
 void Sg_MFIFOSync(void);
 int func_002DA610(int a, int b); /* DEBT(TYPE): asm reads (int a); C callers c_2203B8.c:36 pass 2 */

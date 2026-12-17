@@ -6,12 +6,12 @@
 #include "ffx/model_draw.h"
 #include "vu0.h"
 #include "ffx/particle_key.h"
-#include "ffx/r6.h"
-#include "ffx/w9.h"
-#include "ffx/q6.h"
-#include "ffx/u4.h"
-#include "ffx/t6.h"
-#include "ffx/v6.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_work_ext.h"
 
 /* DEBT(NAME): path and configuration field names are inferred from KeThBP_Update. */
 typedef struct KeThPath {
@@ -809,7 +809,7 @@ int func_00281010(KeThDrawArg *a)
                 MIPS_ADDI(n, -0x1);
             }
             if (n > 0) {
-                goto next;
+                goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             VU0_OP("vnop");
         }
@@ -1119,24 +1119,24 @@ int func_00281010(KeThDrawArg *a)
         if (st->left == 0) {
             st->cur = st->src1;
             st->left = st->count1;
-            goto second;
+            goto second; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         func_00280FD0();
         if (st->left == 0) {
             st->cur = st->src1;
             st->left = st->count1;
-            goto third;
+            goto third; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         func_002803F8();
         st->count0--;
         func_00280860();
         if (st->count1 == 0) {
             func_00280D28();
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         st->left = st->count1;
         st->cur = st->src1;
-        goto rest;
+        goto rest; /* DEBT(GOTO): preserve ee-gcc CFG */
     } else {
         st->cur = st->src1;
         st->left = st->count1;
