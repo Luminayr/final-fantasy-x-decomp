@@ -1,9 +1,6 @@
 #include "sifcmd.h"
 
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
 typedef struct {
     void *pktbuf;                          /* 0x00 command packets from the EE arrive here */

@@ -26,14 +26,7 @@ typedef struct {
     s32 offsets[1];
 } SebHdr;
 
-typedef struct {
-    u32 magic;
-    s16 id;
-    s16 bank_id;
-    u32 unk08;
-    u32 unk0C;
-    s32 size;
-} BgmHdr;
+#include "types/BgmHdr.h"
 
 typedef struct {
     s32 idx;

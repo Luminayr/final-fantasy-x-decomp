@@ -22,18 +22,9 @@ typedef struct {
     void *harg;
 } SifCmdHandlerData_t;
 
-typedef struct {
-    void *src;
-    void *dest;
-    int size;
-    int attr;
-} SifDmaTransfer_t;
+#include "../types/SifDmaTransfer_t.h"
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    u32 bits;
-} iop_event_t;
+#include "../types/iop_event_t.h"
 
 #define SIF_CMD_ID_SYSTEM 0x80000000
 #define SIF_CMD_CHANGE_SADDR (SIF_CMD_ID_SYSTEM | 0)

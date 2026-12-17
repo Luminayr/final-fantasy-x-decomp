@@ -4,10 +4,7 @@
 #define MBA_THPRI 1
 #define MBA_MSPRI 4
 
-typedef struct {
-    u32 attr;
-    u32 option;
-} iop_mbx_t;
+#include "../types/iop_mbx_t.h"
 
 typedef struct {
     u32 attr;

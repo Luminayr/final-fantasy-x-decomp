@@ -61,26 +61,11 @@ typedef struct {
     ModuleInfo_t *image_info;
 } lc_internals_t;
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    void *thread;
-    u32 stacksize;
-    u32 priority;
-} iop_thread_t;
+#include "../types/iop_thread_t.h"
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    int initial;
-    int max;
-} iop_sema_t;
+#include "../types/iop_sema_t.h"
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    u32 bits;
-} iop_event_t;
+#include "../types/iop_event_t.h"
 
 extern void *AllocSysMemory(int, u32, void *);          /* sysmem 4 */
 extern int FreeSysMemory(void *);                        /* sysmem 5 */

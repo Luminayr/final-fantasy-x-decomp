@@ -1,11 +1,6 @@
 #include "dev9.h"
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    int initial;
-    int max;
-} iop_sema_t;
+#include "../types/iop_sema_t.h"
 
 static int dma_lock_sem;
 static dev9_intr_cb_t dev9_intr_cbs[16];

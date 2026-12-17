@@ -2,16 +2,9 @@
 typedef unsigned char u8;
 typedef unsigned int u32;
 
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    u32 bits;
-} iop_event_t;
+#include "../types/iop_event_t.h"
 
 typedef struct {
     u32 attr;

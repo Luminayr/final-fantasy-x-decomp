@@ -9,10 +9,7 @@ typedef unsigned int u32;
 typedef unsigned long long u64;
 typedef long long s64;
 
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
 #define KE_OK 0
 #define KE_ILLEGAL_CONTEXT (-100)
@@ -72,10 +69,7 @@ typedef struct {
 #define TSW_VPL 6
 #define TSW_FPL 7
 
-typedef struct {
-    u32 lo;
-    u32 hi;
-} iop_sys_clock_t;
+#include "../types/iop_sys_clock_t.h"
 
 struct list_head {
     struct list_head *next, *prev;
@@ -263,11 +257,7 @@ struct waitobj {
 /* $gp of the module that runs: gcc has no way to read it */
 #define GetGP() ({ void *gp_; __asm__ __volatile__("move %0,$28" : "=r"(gp_)); gp_; })
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    u32 bits;
-} iop_event_t;
+#include "../types/iop_event_t.h"
 
 /* thevent.c */
 int CreateEventFlag(iop_event_t *params);

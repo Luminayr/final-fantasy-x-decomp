@@ -4,10 +4,7 @@
  * flag); calls made from the worker thread itself run directly. */
 #include "modload.h"
 
-typedef struct {
-    const char *name;
-    u16 version;
-} ModuleId;
+#include "../types/ModuleId.h"
 
 ModuleId Module = { "Moldule_File_loader", 0x0205 };
 
