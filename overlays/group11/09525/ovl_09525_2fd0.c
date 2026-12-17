@@ -107,16 +107,9 @@ void func_01B02FD0(void)
             w->p14 = w->pB4;
             w->pB4 = func_002CD590(entry, w, base);
             if (D_006A3BC4 == 0) {
-                register float py __asm__("$f1") = p->pos[1]; /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float vy __asm__("$f2") = p->vel[1]; /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float px __asm__("$f5") = p->pos[0]; /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float one __asm__("$f0"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                p->pos[1] = py + vy;
-                px += p->vel[0];
-                p->pos[0] = px;
-                one = 1.0f;
-                vy += one;
-                p->vel[1] = vy;
+                p->pos[0] += p->vel[0];
+                p->pos[1] += p->vel[1];
+                p->vel[1] += 1.0f;
                 p->pos[2] += p->vel[2];
                 p->h28--;
             }

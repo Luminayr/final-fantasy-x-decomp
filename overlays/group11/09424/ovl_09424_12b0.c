@@ -41,18 +41,14 @@ void ovl_09424_12e8(void)
     s32 c16 = 16;
     Obj8270 *o2;
     register s32 c10 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register s32 c80 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    s32 c80;
     float f0;
 
-    __asm__ volatile("" : "+r"(o1), "+r"(c16)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     o2 = &D_01B08270;
-    __asm__ volatile("" : "+r"(o2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     f0 = 0.1f;
     c10 = 10;
-    __asm__ volatile("" : "+r"(c10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     o1->w10 = c16;
-    o2->w28 = c10;
-    __asm__ volatile("" : : "r"(c10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__ volatile("" : "+r"(c10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     c80 = 80;
     o2->w28 = c10;
     *(volatile s32 *)&o1->w04 = c80;

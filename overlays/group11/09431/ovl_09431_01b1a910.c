@@ -57,7 +57,7 @@ typedef struct {
 
 void ovl_09431_01b1a910(EventA910 *ctx)
 {
-    register int prod __asm__("$2");
+    register int prod __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     float point[4];
     void *msg[4];
     void *c0, *c1, *c2, *c3, *c4, *c5, *c6, *c7, *c8;
@@ -76,7 +76,7 @@ again:
         if (obj->wait > 0)
             break;
         obj->state = 10;
-        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
+        goto again;
     case 10: {
         void **m;
         int stride48;
@@ -145,7 +145,7 @@ again:
         point[3] = 1.0f;
         {
             register int m336 __asm__("$5") = 0x150; /* DEBT(REG): pin to match ee-gcc register allocation */
-            register int prod __asm__("$2") = side * m336; /* DEBT(REG): pin to match ee-gcc register allocation */
+            prod = side * m336;
             func_002DCE08(point, (u8 *)prod + (int)obj + 0x66C0, point);
         }
         func_01B1A6C8(&obj->slots[i], strength, point, obj->target_mat[target],
@@ -158,16 +158,14 @@ again:
         obj->sequence++;
         if (obj->remaining <= 0) {
             obj->state = 10000;
-            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
+            goto again;
         }
         obj->wait = func_001ACEA0() % 6 + 2;
         break;
     case 10000: {
-        register int finished __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
         register u8 *cursor __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
         int word;
-        register int mask __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
-        finished = 4;
+        side = 4;
         cursor = (u8 *)&obj->model[0].state;
         for (i = 1; i >= 0; i--) {
             word = *(u32 *)cursor;

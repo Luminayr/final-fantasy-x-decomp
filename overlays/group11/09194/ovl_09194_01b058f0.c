@@ -216,28 +216,26 @@ retry:
         {
             float prod = invScale * -90000.0f;
             CamObj58F0 *cam = &D_01B00D10;
-            register unsigned int flags __asm__("$6") = cam->b264; /* DEBT(REG): pin to match ee-gcc register allocation */
+            unsigned int flags = cam->b264;
             register u32 hv1 __asm__("$3") = 0x01B00000; /* DEBT(REG): pin to match ee-gcc register allocation */
             float offset = -12.0f;
             float height;
-            register u32 ha1 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            u8 *resource;
             int state;
-            register u8 *resource __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
             int w200;
-            register int w204 __asm__("$8"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            int w204;
             u8 *p12e0;
             Msg2_58F0 *p;
-            register u32 ht1 __asm__("$9"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            u32 ht1;
             void *a0p;
-            __asm__ volatile("" : "+f"(prod), "+f"(offset), "+r"(hv1), "+r"(flags)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+f"(prod), "+f"(offset), "+r"(hv1), "+r"(flags) : "r"(cam) : "$4", "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             height = *(float *)(hv1 + 0x0670);
             resource = (u8 *)0x01B00000;
             state = D_01B01574;
-            __asm__ volatile("" : "+f"(height), "+r"(ha1), "+r"(state)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+f"(height), "+r"(resource), "+r"(state) : "r"(hv1) : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             flags &= 0xfc;
             resource += 0x0B60;
             w200 = 0x1c78;
-            __asm__ volatile("" : "+r"(w200)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             w204 = 0x400;
             {
                 register u32 hs1 __asm__("$17") = 0x01B00000; /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -246,19 +244,19 @@ retry:
                 p12e0 = (u8 *)(hs1 + 0x12E0);
             }
             cam->w200 = w200;
-            __asm__ volatile("" : : "m"(cam->w200)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : : "r"(resource), "r"(state), "m"(cam->w200) : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p = &u20.m2;
             cam->w204 = w204;
-            __asm__ volatile("" : : "m"(cam->w204)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : : "r"(resource), "m"(cam->w204)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             state++;
             cam->f1DC = height;
             ht1 = 0x01B00000;
-            __asm__ volatile("" : "+r"(ht1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(ht1) : : "$3", "$4", "$6", "$8"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             cam->p15C = resource;
             a0p = p;
             cam->f1A4 = offset;
             cam->f238 = prod;
-            __asm__ volatile("" : "+r"(a0p) : "m"(cam->f1A4), "m"(cam->f238)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(a0p) : "r"(state), "m"(cam->f1A4), "m"(cam->f238)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u20.m2.p0 = p12e0;
             *(s32 *)(ht1 + 0x1578) = 0;
             D_01B01574 = state;
@@ -292,7 +290,7 @@ retry:
         }
         if (D_01B011E0 == 1) {
             D_01B01574 = 100;
-            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
+            goto retry;
         }
         func_002DCEC8(u10.v, D_01B00FC0);
         {

@@ -27,7 +27,6 @@ void func_01B00E10(W3Task *t)
     float a;
     register float g __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register float dy __asm__("$f3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register float old __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     int i;
     int n;
     register int v __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */

@@ -162,7 +162,6 @@ void func_01B00938(W3Task *t)
     float d[4];
     int n;
     float k;
-    register int ki __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register int cn __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
     int tgt;
     float z = 0;

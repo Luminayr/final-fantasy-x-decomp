@@ -181,7 +181,7 @@ static inline void call_8e98_51(void *a0, void *a1, void *a3, ObjVec *pb, float 
     Call6_09387_20b8 c;
     register Call6_09387_20b8 *p __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     void *r2;
-    register void *r4 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    void *r4;
     float w = f2C;
     __asm__ __volatile__("" : "+f"(w)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r2 = g_820;
@@ -194,9 +194,8 @@ static inline void call_8e98_51(void *a0, void *a1, void *a3, ObjVec *pb, float 
     __asm__("" : : "r"(p) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r4 = g_7f0;
     p->a2 = r2;
-    __asm__("" : "+r"(r4) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__ volatile("" : "+r"(r4) : : "$3", "$4", "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     c.a3 = a3;
-    __asm__("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     {
         Call6_09387_20b8 *a0r = p;
         __asm__("" : "+r"(a0r) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
@@ -212,29 +211,27 @@ static inline void call_8e98_51(void *a0, void *a1, void *a3, ObjVec *pb, float 
 static inline void call_aff8_51(void *a0, void *a1, ObjFlag14C *a2, void *a4, void *a5) {
     Call6_09387_20b8 c;
     Call6_09387_20b8 *p = &c;
-    register void *r3 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    void *r3;
     void *r1;
-    register void *r4 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    void *r4;
     register u8 one_b __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     c.a0 = a0;
     {
         void **gp = &g_d3bc;
         r3 = *gp;
     }
-    __asm__("" : "+r"(r3) : "m"(c.a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__("" : "+r"(r3) : "m"(c.a0) : "$4", "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r1 = a1;
     one_b = 1;
     __asm__("" : "+r"(one_b) : "r"(r3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     __asm__("" : "+r"(r1) : "r"(one_b)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     a2->b14C = one_b;
     r4 = a4;
-    __asm__("" : "+r"(r1) : "m"(a2->b14C)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__("" : "+r"(r1) : "m"(a2->b14C) : "$2", "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     *(void * volatile *)&p->a1 = r1;
     c.a3 = r3;
-    __asm__ __volatile__("" : : "m"(c.a3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     {
         Call6_09387_20b8 *a0r = p;
-        __asm__("" : "+r"(r4) : "r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         *(void * volatile *)&p->a4 = r4;
         c.a2 = a2;
         p->a5 = a5;

@@ -72,13 +72,13 @@ void func_01B030F0(Work30F0 *w, void *a1, float *a2, int a3, float f12)
 
         {
             float f0 = f12 * 0.56f;
-            register float f1 __asm__("$f1") = 1.0f; /* DEBT(REG): pin to match ee-gcc register allocation */
+            float f1 = 1.0f;
             void **v0 = u.s.c4;
             u8 *d8a0 = D_01B008A0;
             register u8 *d8d0 __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
             void *ca0;
             u.s.c4[0] = sub180;
-            __asm__("" : "+f"(f1) : "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+f"(f0), "+f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             w->scale170[2] = f1;
             *(void *volatile *)&v0[4] = d8a0;
             __asm__("" : "+f"(f0) : : "$17", "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
