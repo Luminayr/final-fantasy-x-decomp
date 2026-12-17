@@ -97,7 +97,7 @@ void ovl_09124_1338(Ovl9124Eff_09124_1338 *eff)
         register float scale __asm__("$f1") = 1.1f;
         ComponentTransformInit *init;
         /* DEBT(ORDER): Load both scale values before filling the transform command. */
-        __asm__("" : "+f"(scale) : "f"(unit));
+        __asm__("" : "+f"(scale));
         init = &message.setup.transform;
         *(ComponentTransformNode *volatile *)&init->object = (ComponentTransformNode *)eff->b180;
         *(volatile float *)&eff->f148 = unit;

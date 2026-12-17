@@ -63,7 +63,7 @@ static inline void saExpandFields(u64 dst, u64 first, u64 count, u64 second, int
             if (separate) {
                 second += 64;
             }
-            __asm__ volatile("" : "+r"(dst), "+r"(back) : "r"(first)); /* DEBT(ORDER): Keep dst, first live here before the update of rows. */
+            __asm__("" : "+r"(dst), "+r"(back)); /* DEBT(ORDER): Keep dst, first live here before the update of rows. */
             rows--;
             dst += 128;
         } while (rows != 0);

@@ -174,7 +174,7 @@ case_21:
                     void **a0_1 = u.m0;
                     *(float *)(s0 + 0x24) -= 1.0f;
                     *(float *)(s0 + 0x2C) = 1.0f;
-                    __asm__("" : "+r"(one), "+r"(a0_1) : "m"(*(float *)(s0 + 0x2C))); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+r"(one) : "m"(*(float *)(s0 + 0x2C))); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     stride = 0x38;
 
                     u.m0[0] = s1;
@@ -190,22 +190,22 @@ case_21:
                     float inv60 = (1.0f / 60.0f);
                     u8 *d750;
                     Msg6A908 *a0_p;
-                    __asm__("" : "+f"(w), "+f"(inv60) : : "memory");
+                    __asm__("" : "+f"(inv60) :  : "memory");
                     r3 = &u.s.m1;
                     u.s.m1.w[0] = s2;
                     w = w * inv60;
                     {
                         u8 *ab0 = D_01B00AB0;
-                        __asm__("" : "+f"(w) : "r"(ab0) : "$6");
+                        __asm__("" : "+f"(w) :  : "$6");
                         r3->w[2] = ab0;
                     }
                     __asm__("" : "+f"(w) : "m"(r3->w[2]) : "$2", "$4", "$5");
                     u.s.m1.w[3] = s0;
                     d750 = D_01B07750;
-                    __asm__("" : "+r"(d750), "+r"(r3), "+f"(w) : "m"(u.s.m1.w[3]), "r"(s0));
+                    __asm__("" : "+r"(r3) : "m"(u.s.m1.w[3]));
                     *(float *)(s1 + 0x2C) = w;
                     a0_p = r3;
-                    __asm__("" : "+r"(d750), "+r"(a0_p), "+r"(r3) : "m"(*(float *)(s1 + 0x2C)), "r"(s0) : "memory");
+                    __asm__("" : "+r"(r3) : "m"(*(float *)(s1 + 0x2C)));
                     u.s.m1.w[5] = s1;
                     r3->w[1] = s4;
                     u.s.m1.w[4] = d750;

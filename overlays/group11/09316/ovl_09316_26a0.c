@@ -95,11 +95,11 @@ again:
             void *p908 = D_01B00908;
             Args *a0;
             void *p10;
-            r_4_1 = (u32)(*(volatile int *)&D_01B00530);
+            r_4_1 = (u32)(D_01B00530);
             *(void *volatile *)&args.node = p950;
             *(void *volatile *)&args.p8 = (void *)r_4_1;
             p1460 = &D_01B01460;
-            __asm__("" : "+r"(p908) : "m"(args.p8), "r"(p1460)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(p908) : "r"(p1460)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             a0 = &args;
             p10 = (void *)0x10;
             args.parent = p908;
@@ -130,7 +130,7 @@ again:
             a0 = &args;
             __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             args.pC = pff;
-            __asm__ volatile("" : : "m"(args.pC)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             args.p8 = p950;
             func_01B034C8(a0);
             args.p8 = st->node;
@@ -159,15 +159,15 @@ again:
                 register void *d528 __asm__("$6");
                 b530 = *(u8 *)&D_01B00530;
                 r_4_1 = 0x01B00000;
-                __asm__ volatile("" : "+r"(b530), "+r"(r_4_1));
+                __asm__ volatile("" : "+r"(r_4_1));
                 pea8 = r_4_1 + 0xEA8;
                 r_3_1 = 0x01B00000;
                 r_4_1 = 0x01B00000;
-                __asm__ volatile("" : "+r"(r_3_1), "+r"(r_4_1));
+                __asm__("" : "+r"(r_4_1) : "r"(r_3_1));
                 d528 = *(void **)(r_3_1 + 0x528);
                 r_3_1 = r_4_1 + 0x6E0;
                 r_4_1 = 0x01B00000;
-                __asm__ volatile("" : "+r"(r_4_1));
+                __asm__("" : "+r"(r_4_1));
                 r_4_1 += 0x1420;
                 *(u8 *)(r_4_1 + 0x34) = b530;
                 __asm__ volatile("" : : "m"(*(u8 *)(r_4_1 + 0x34)));
@@ -179,7 +179,7 @@ again:
                     args.p10 = (void *)pea8;
                     p10->p8 = (void *)r_3_1;
                     args.p20 = d528;
-                    __asm__ volatile("" : "+r"(a0) : "m"(args.p20));
+                    __asm__("" : "+r"(a0) : "m"(args.p20));
                     args.p1C = p1460;
                     args.p24 = 0;
                     func_01B0B528(a0);
@@ -192,9 +192,9 @@ again:
             p1420 = 0x01B00000;
             __asm__ volatile("" : "+r"(p1420)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p1420 += 0x1420;
-            __asm__ volatile("" : "+r"(p1420));
+            __asm__("" :  : "r"(p1420));
             func_01B024C0((void *)r_4_1, p1460, (void *)p1420);
-            __asm__("" : : "r"(st->sub40), "r"(st->sub40), "r"(st->sub40), "r"(&args.p10), "r"(&args.p10));
+            __asm__("" :  : "r"(st->sub40), "r"(st->sub40), "r"(&args.p10));
         }
         st->state = 10;
         goto again; /* DEBT(GOTO): preserve ee-gcc CFG */

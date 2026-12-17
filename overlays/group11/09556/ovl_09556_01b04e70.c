@@ -64,7 +64,7 @@ void ovl_09556_01b04e70(Obj4E70 *o, void *a1)
         sub20 = o->sub20;
         o->v1C0[2] = 1.0f;
         p1r = m + 4;
-        __asm__ volatile("" : "+r"(p1r) : "m"(o->v1C0[0])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__ volatile("" : "+r"(p1r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         *(volatile float *)&o->v1C0[0] = 1.0f;
         {
             void **a0r = p1r;

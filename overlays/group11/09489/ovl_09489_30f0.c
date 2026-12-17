@@ -89,7 +89,7 @@ void func_01B030F0(Work30F0 *w, void *a1, float *a2, int a3, float f12)
             __asm__("" : "+f"(f1) : "r"(d8d0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(float *)&w->scale170[1] = f1;
             w->scale170[0] = f1;
-            __asm__("" : "+r"(v0), "+r"(ca0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(v0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(void *volatile *)&v0[1] = s0;
             *(void *volatile *)&v0[2] = d8d0;
             u.s.c4[3] = sub120;

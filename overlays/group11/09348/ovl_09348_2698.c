@@ -25,7 +25,7 @@ void func_01B02698(void) {
     /* DEBT(ORDER): Copy the first height after loading the side offset. */
     offset = 47.0f;
     /* DEBT(ORDER): Materialize the center offset after the first height copy. */
-    __asm__ volatile("" : "+f"(first), "+f"(offset) : "f"(step) : "$f2", "$f4");
+    __asm__("" :  :  : "$f2", "$f4");
     height = base + f;
     /* DEBT(ORDER): Compute the shared height after loading the center offset. */
     second = first;
@@ -41,7 +41,7 @@ void func_01B02698(void) {
     /* DEBT(ORDER): Finish the second height before shifting the center. */
     step = 0.1f;
     /* DEBT(ORDER): Reuse the step register after computing the center. */
-    __asm__("" : "+f"(second), "+f"(base), "+f"(step), "+f"(first) : "f"(phase));
+    __asm__("" : "+f"(first) : "f"(phase), "f"(base), "f"(step));
     first = first + f;
     /* DEBT(ORDER): Load the phase increment before adjusting the first height. */
     /* DEBT(ORDER): Finish the first adjustment before storing the shared height. */

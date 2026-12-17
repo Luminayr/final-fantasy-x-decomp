@@ -75,11 +75,11 @@ retry:
             s32 next;
             __asm__("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             next = st + 1;
-            __asm__ volatile("" : "+r"(next)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             o->timer = 0x23;
-            __asm__ volatile("" : : "m"(o->timer)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             tmr = 0x23;
-            __asm__ volatile("" : "+r"(tmr)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             o->state = next;
         }
         goto done;
@@ -155,7 +155,7 @@ retry:
                 col[3] = 0.0f;
             }
             {
-                float f2 = *(volatile float *)&col[3];
+                float f2 = col[3];
                 o->h596 = (s16)(f2 * 4096.0f);
             }
         } else {
@@ -164,7 +164,7 @@ retry:
                 void *sub3c0;
                 u8 *s1cb0;
                 r3 = g_sym_0908;
-                __asm__ volatile("" : "+r"(ptr), "+r"(r3));
+                __asm__("");
                 sub3c0 = o->sub3C0;
                 m0[0] = sub3c0;
                 s1cb0 = g_sym_1cb0;

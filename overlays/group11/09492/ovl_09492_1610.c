@@ -152,7 +152,7 @@ void func_01B01610(TargetMotion *motion)
                 {
                     float *a0 = rotation;
                     /* DEBT(ORDER): Prepare rotation before storing the homogeneous coordinate. */
-                    __asm__ volatile("" : "+r"(offset), "+r"(a0) : "f"(one) : "memory");
+                    __asm__ volatile("" : "+r"(a0) : "r"(offset));
                     vectors.offset[3] = one;
                     /* DEBT(ORDER): Store W before preparing the position argument. */
                     {
@@ -160,7 +160,7 @@ void func_01B01610(TargetMotion *motion)
                         /* DEBT(ORDER): Prepare position before clearing Z. */
                         vectors.offset[2] = 0.0f;
                         /* DEBT(ORDER): Pass the offset after all its components are stored. */
-                        __asm__ volatile("" : "+r"(a1), "+r"(offset) :  : "memory");
+                        __asm__("" : "+r"(offset) :  : "memory");
                         func_01B06188(a0, a1, offset);
                     }
                 }
@@ -168,10 +168,10 @@ void func_01B01610(TargetMotion *motion)
         }
 
         /* DEBT(ORDER): Separate the transform from the flag reset. */
-        __asm__ volatile("");
+        __asm__("");
         flag = 0;
         /* DEBT(ORDER): Reset the flag before fetching the center. */
-        __asm__ volatile("" : "+r"(flag));
+        __asm__("");
         center = vectors.center;
         func_01B03DF0(center);
         {
@@ -189,7 +189,7 @@ void func_01B01610(TargetMotion *motion)
                     }
                     vectors.offset[0] = d;
                     /* DEBT(ORDER): Write the reversed X offset before clearing Y and Z. */
-                    __asm__ volatile("" : : : "memory");
+                    __asm__("");
                     f20 = 1.0f;
                     vectors.offset[1] = 0.0f;
                     vectors.offset[2] = 0.0f;
@@ -295,11 +295,11 @@ void func_01B01610(TargetMotion *motion)
                                 a0 = FRAME_VECTOR(rotation);
                                 f1 = vectors.intersection[2];
                                 /* DEBT(ORDER): Read projected Z before preparing the destination. */
-                                __asm__ volatile("" : "+f"(f1));
+                                __asm__("" :  : "f"(f1));
                                 a1 = destination;
                                 ten = 10.0f;
                                 /* DEBT(ORDER): Load the forward offset before preparing the third argument. */
-                                __asm__ volatile("" : "+f"(ten));
+                                __asm__("" :  : "f"(ten));
                                 a2 = offset;
                                 /* DEBT(ORDER): Prepare the offset pointer before storing projected coordinates. */
                                 __asm__ volatile("" : "+r"(a2));
@@ -316,10 +316,10 @@ void func_01B01610(TargetMotion *motion)
                                 ten = 10.0f;
                                 vectors.offset[3] = f20;
                                 /* DEBT(ORDER): Write W before preparing the destination. */
-                                __asm__ volatile("" : : : "memory");
+                                __asm__("");
                                 a1 = destination;
                                 /* DEBT(ORDER): Prepare the destination before storing Z. */
-                                __asm__ volatile("" : "+r"(a1) : : "memory");
+                                __asm__("" : "+r"(a1));
                                 vectors.offset[2] = ten;
                                 a2 = offset;
                             do_6188:

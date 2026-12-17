@@ -161,10 +161,10 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                 u32 uc8 = node->uC8;
                 void *p54 = ctx->p54;
                 obj_arg->u08 = 0;
-                __asm__ volatile("" : : : "memory");
+                __asm__("");
                 obj_arg->u04 = uc8;
                 obj_arg->p10 = m40_init;
-                __asm__ volatile("" : : : "memory");
+                __asm__("");
                 obj_arg->p14 = p54;
                 obj_arg->p1C = m40_init;
             }
@@ -203,7 +203,7 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                 float c4096 = (1.0f / 4096.0f);
                 u32 sc_bits;
                 register u32 r2 __asm__("$2");
-                __asm__ volatile("" : "+r"(m80), "+f"(sc), "+f"(c4096));
+                __asm__("" : "+r"(m80), "+f"(c4096));
                 sc *= c4096;
                 __asm__ volatile("mfc1 %0, %1" : "=r"(sc_bits) : "f"(sc));
                 r2 = 0x3F800000;
@@ -216,7 +216,7 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                                  : "memory");
                 m80[0] = sc_bits;
                 m80[5] = sc_bits;
-                __asm__ volatile("" : "+r"(obj_arg) : "r"(p40) : "memory");
+                __asm__("" : "+r"(obj_arg) : "r"(p40) : "memory");
                 m80[10] = sc_bits;
                 m80[15] = r2;
 

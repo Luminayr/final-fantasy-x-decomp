@@ -316,13 +316,13 @@ static __inline__ void call_b2a0_11(void *a0, void *a1, void *a2, void *a3, void
     __asm__("" : "+r"(r4) : : "$4", "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r2 = a2;
     mp = &m;
-    __asm__("" : "+r"(r3) : "r"(r1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__("" : "+r"(r3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     mp->a1 = r1;
     mp->a2 = r2;
     r5 = a5;
     __asm__("" : "+r"(r5) : "m"(mp->a1), "m"(mp->a2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     mp->a3 = r3;
-    __asm__("" : "+r"(r4) : "r"(r3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__("" : "+r"(r4)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     m.a4 = r4;
     mp->a5 = r5;
     m.a0 = a0;

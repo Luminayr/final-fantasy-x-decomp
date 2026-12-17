@@ -118,7 +118,7 @@ int MsBtlGetPos(int mode, BtlChr *chr, int formation, int type, int idx, float *
         __asm__("" : "+r"(src)); /* DEBT(ORDER): form the override address before the quadword load */
         tmp = *src;
         *(u_long128 *)out = tmp;
-        __asm__("" : : "m"(*(u_long128 *)out)); /* DEBT(ORDER): finish the override copy before returning */
+        __asm__(""); /* DEBT(ORDER): finish the override copy before returning */
         return 0;
     }
     switch (type) {

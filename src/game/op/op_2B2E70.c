@@ -269,7 +269,7 @@ void func_002B3168(int arg0)
                      : "r"(c));
     pkt.rgbaq = col;
     pkt.gif2_hi = 0xEEEEEEEEEEULL;
-    __asm__ volatile("" ::: "memory");
+    __asm__("");
     pkt.gif2_lo = 0x5000000000008001ULL;
     pkt.gs2 = gs->frame.quad;
     pkt.gs6 = gs->test.quad;

@@ -244,7 +244,7 @@ void func_0027F960(ParticleLineDraw *arg, int flags)
     }
     {
         ShapeAnimation **anim = s->anim;
-        __asm__ volatile("" : "+r"(anim) : "r"(m1)); /* DEBT(ORDER): Form matrix address before saving animation pointer. */
+        __asm__("" : "+r"(anim)); /* DEBT(ORDER): Form matrix address before saving animation pointer. */
         pl.anim = anim;
     }
     pl.draw.color.word = arg->color.word;
@@ -366,7 +366,7 @@ void func_0027FD60(ParticleAttachDraw *arg, int flags)
             u32 col = arg->color.word;
             ParticleFrameCursor *pos = &w->cursor;
             float alpha = lens->basis.offset.intensity;
-            __asm__ volatile("" : : "r"(lens)); /* DEBT(ORDER): Keep lens work live through the intensity load. */
+            __asm__(""); /* DEBT(ORDER): Keep lens work live through the intensity load. */
             pl.draw.color.word = col;
             pl.pos = pos;
             pl.draw.color.channel[3] = (u8)((float)pl.draw.color.channel[3] * alpha);
@@ -429,7 +429,7 @@ void func_0027FF18(ParticleTimedDraw *arg, int flags)
         u8 b = pl.draw.color.channel[3];
         ParticleFrameCursor *pos = &w->cursor;
         float alpha = lens->basis.offset.intensity;
-        __asm__ volatile("" : : "r"(lens)); /* DEBT(ORDER): Keep lens work live through the intensity load. */
+        __asm__("" : : "r"(lens)); /* DEBT(ORDER): Keep lens work live through the intensity load. */
         pl.pos = pos;
         pl.draw.color.channel[3] = (u8)((float)b * alpha * a);
     }
@@ -513,7 +513,7 @@ void func_00280180(ParticleTimedDraw *arg, int flags)
         u32 col = arg->color.word;
         ParticleFrameCursor *pos = &w->cursor;
         float alpha = lens->basis.offset.intensity;
-        __asm__ volatile("" : : "r"(lens)); /* DEBT(ORDER): Keep lens work live through the intensity load. */
+        __asm__(""); /* DEBT(ORDER): Keep lens work live through the intensity load. */
         pl.draw.color.word = col;
         pl.pos = pos;
         pl.draw.color.channel[3] = (u8)((float)pl.draw.color.channel[3] * alpha * inv);

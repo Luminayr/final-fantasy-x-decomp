@@ -1190,7 +1190,7 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
         if (s->flags & ATEL_MOVE_REACHED) {
             if ((u8)AtelMoveMode(s->flags)) {
                 func_0013BD70(a, -1);
-                __asm__ volatile("" ::: "$3"); /* DEBT(ORDER): keep the actor flag reload in v0. */
+                __asm__("" ::: "$3"); /* DEBT(ORDER): keep the actor flag reload in v0. */
                 s->flags &= ATEL_MOVE_SNAP_POSITION;
             }
         }
@@ -2080,7 +2080,7 @@ check_wait:
     }
 
     a->flags34.w = (a->flags34.w & ~0x1C00) | 0x400;
-    __asm__ volatile(""); /* DEBT(ORDER): finish the running flag update before starting the step counter */
+    __asm__(""); /* DEBT(ORDER): finish the running flag update before starting the step counter */
     steps = 1;
     while (1) {
         if (steps > 0x10000) {
@@ -2599,7 +2599,7 @@ check_wait:
         {
             /* DEBT(REG): the poll result is consumed in a0. */
             register int r4 __asm__("$4") = func_0014B9E0(arg, a, slot);
-            __asm__("" : "+r"(r4)); /* DEBT(ORDER): keep the move before testing the result. */
+            __asm__("" :  : "r"(r4)); /* DEBT(ORDER): keep the move before testing the result. */
             r = r4;
         }
         if (r & ATEL_POLL_CLEAR_FLAG_3) {

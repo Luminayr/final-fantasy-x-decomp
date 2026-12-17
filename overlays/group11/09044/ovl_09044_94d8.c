@@ -157,14 +157,14 @@ static inline void d2_kick_kseg(void *tag, u32 kseg)
     u32 dummy;
     u32 chcr;
     /* DEBT(ORDER): Materialize TADR before the uncached channel base. */
-    __asm__ volatile("" : "+r"(tadr) : "r"(tag));
+    __asm__("" :  : "r"(tag));
     dma = (DmaRegisterMap *)0x10008000;
     /* DEBT(ORDER): Materialize the DMA base before the control literals. */
     __asm__ volatile("" : "+r"(dma));
     dummy = 4;
     chcr = 0x105;
     /* DEBT(FAKE): Reproduce the unused literal 4 loaded alongside the DMA start command. */
-    __asm__ volatile("" : "+r"(dma), "+r"(dummy), "+r"(chcr));
+    __asm__("" : "+r"(dma), "+r"(dummy), "+r"(chcr));
     dma->gif.qwc = 0;
     dma->gif.tadr = tadr;
     dma->gif.chcr.word = chcr;
@@ -181,7 +181,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
     register u32 r_2_1 __asm__("$2");
     register u32 r4 __asm__("$4");
     register u32 r9 __asm__("$9");
-    register u32 r11 __asm__("$11");
+    u32 r11;
     register u32 r20 __asm__("$20");
     /* DEBT(REG): Preserve the pool across the randomization calls and bank submissions. */
     register F7Pool *pool __asm__("$23") = pool_arg;
@@ -230,7 +230,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
 
         r11 = 0;
         /* DEBT(ORDER): Initialize the emission index before testing the list count. */
-        __asm__ volatile("" : "+r"(r11));
+        __asm__("");
         if (em_cnt != 0) {
             F7EmitEntry *e = emit->ents;
             do {
@@ -263,7 +263,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                             pt->h1E = (s16)((float)(s16)(s32)(sub->f30 + func_002B3DB0(sub->f34)) * f256);
                             pt->v20 = node_arg->v90.q;
                             /* DEBT(ORDER): Initialize the origin before decrementing the emission accumulator. */
-                            __asm__ volatile("" : "+r"(acc), "+r"(next_e) : "r"(node_arg) : "memory");
+                            __asm__("" : "+r"(next_e) : "r"(acc) : "memory");
                             acc -= 256;
                             pool->cur_idx++;
                             pt->h00 = (u16)(s32)sub->f4C;
@@ -297,10 +297,10 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
         {
             buf->pkt_cur = (u32)&buf->pkt.setup.gif_lo;
             /* DEBT(ORDER): Publish the packet cursor before fetching the particle base. */
-            __asm__ volatile("" : : : "memory");
+            __asm__("");
             pr = pool->ents;
             /* DEBT(ORDER): Fetch the particle base before publishing the bank start. */
-            __asm__ volatile("" : "+r"(pr) : : "memory");
+            __asm__("");
             buf->pkt_start = (u32)&buf->pkt.setup.gif_lo;
         }
         nvert_r = 0;
@@ -314,7 +314,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
             u32 kseg;
             kseg = 0x80000000U;
             /* DEBT(ORDER): Prepare the DMA address and control constants before entering the loop. */
-            __asm__ volatile("" : "+r"(tag_hi), "+r"(d2_chcr), "+r"(kseg), "+r"(neg1), "+r"(c128));
+            __asm__ volatile("" : "+r"(d2_chcr), "+r"(kseg) : "r"(c128), "r"(neg1), "r"(tag_hi));
 
             do {
                 if (pr->h00 != 0) {
@@ -340,15 +340,15 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                     }
 
                     /* DEBT(ORDER): Finish particle updates before reading the scratch packet cursor. */
-                    __asm__ volatile("" : "+r"(nvert_r) : : "memory");
+                    __asm__("");
                     r9 = buf->pkt_cur;
                     buf->last_giftag = r9;
                     ang = pr->h1C;
                     /* DEBT(ORDER): Read the angle before copying the GIF tag. */
-                    __asm__ volatile("" : "+r"(ang) : : "memory");
+                    __asm__("");
                     *(u_long128 *)r9 = buf->tag0.q;
                     /* DEBT(ORDER): Write the template before advancing the packet cursor. */
-                    __asm__ volatile("" : "+r"(r9) : : "memory");
+                    __asm__("");
                     r9 += 0x10;
 
                     /* DEBT(FAKE): Select the retail 64-bit shift when converting an angle into a sine-table offset. */
@@ -386,7 +386,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                                      : "memory");
                     ((F7VertPkt *)r9)->xyz2.pad = 0;
                     /* DEBT(ORDER): Store XYZ and clear its last lane before emitting color. */
-                    __asm__ volatile("" : "+r"(nvert_r) : : "memory");
+                    __asm__("");
 
                     r_2_1 = 0x80808080;
                     __asm__ volatile("pextlb   %0, $0, %1\n"
@@ -398,11 +398,11 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                     ((F7VertPkt *)r9)->rgba.b.a = r_2_1;
                     r9 += 0x20;
                     /* DEBT(ORDER): Form the next packet address before updating the scratch cursor. */
-                    __asm__ volatile("" : "+r"(r9));
+                    __asm__("");
                     nvert_r++;
                     buf->pkt_cur = r9;
                     /* DEBT(ORDER): Publish the cursor before testing whether the bank is full. */
-                    __asm__ volatile("" : : : "memory");
+                    __asm__("");
 
                     {
                         r4 = ((s32)nvert_r < 32);
@@ -416,7 +416,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                             r_2_1 = buf->pkt_cur;
                             diff = (u8 *)r_2_1 - start;
                             /* DEBT(ORDER): Calculate the byte length before clearing the DMA header. */
-                            __asm__ volatile("" : "+r"(diff));
+                            __asm__("");
                             start -= 0x10;
                             __asm__ volatile("sq $0, 0(%0)" : : "r"(start) : "memory");
                             v1 = diff + 15;
@@ -454,7 +454,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                     r20 = r11 + 1;
                     next_p = pr + 1;
                     /* DEBT(ORDER): Advance the index and particle pointer together before the loop test. */
-                    __asm__ volatile("" : "+r"(r20), "+r"(next_p), "+r"(nvert_r));
+                    __asm__("" : "+r"(next_p), "+r"(nvert_r) : "r"(r20));
                     r11 = r20;
                     pr = next_p;
                 }

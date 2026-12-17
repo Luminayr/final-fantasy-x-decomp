@@ -191,10 +191,10 @@ again:
             register Word *a0 __asm__("$4");
             q = &scratch.words[4];
             /* DEBT(ORDER): Keep q, f02 live during pair creation. */
-            __asm__ volatile("" : "+r"(q) : "f"(f02));
+            __asm__ volatile("" : "+r"(q));
             p830 = (u8 *)0x01B00000;
             /* DEBT(ORDER): Keep p830 live during pair creation. */
-            __asm__ volatile("" : "+r"(p830));
+            __asm__("" : "+r"(p830));
             a0 = q;
             /* DEBT(ORDER): Keep a0 live during pair creation. */
             __asm__ volatile("" : "+r"(a0));
@@ -282,7 +282,7 @@ again:
                 scratch.words[4].p = c1;
                 q = &scratch.words[4];
                 /* DEBT(ORDER): Keep q, c1 live during orbit creation. */
-                __asm__ volatile("" : "+r"(q) : "r"(c1));
+                __asm__ volatile("" : "+r"(q));
                 scratch.words[5].p = scratch.words;
                 func_01B09270(q);
             }

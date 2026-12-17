@@ -134,7 +134,7 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
             u8 c80;
             ph->b00 = neg1;
             c1c = 0x1C;
-            __asm__ volatile("" : "+r"(c1c) : "r"(neg1)); /* DEBT(ORDER): materialize the flags between the two sentinel stores */
+            __asm__("" :  : "r"(c1c)); /* DEBT(ORDER): materialize the flags between the two sentinel stores */
             ph->type = neg1;
             sub = &o->drawState.setup;
             sub->w00 = c1c;
@@ -144,7 +144,7 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
             c44 = 0x44;
             o->data = hdr;
             c80 = 0x80;
-            __asm__ volatile("" : "+r"(p04), "+r"(c44), "+m"(o->data), "+r"(c80)); /* DEBT(ORDER): keep the packet and draw ID live across model publication */
+            __asm__ volatile("" : "+r"(c44), "+r"(c80)); /* DEBT(ORDER): keep the packet and draw ID live across model publication */
             sub->p30 = p30;
             sub->p04 = p04;
             sub->b08 = c44;
@@ -159,6 +159,6 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
         }
     }
     sub->c1C[0] = sub->c1C[1] = sub->c1C[2] = sub->c1C[3] = 0;
-    __asm__("" : : : "memory"); /* DEBT(ORDER): finish clearing the four bytes before clearing the pointer */
+    __asm__(""); /* DEBT(ORDER): finish clearing the four bytes before clearing the pointer */
     sub->w44 = 0;
 }

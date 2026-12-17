@@ -102,7 +102,7 @@ retry:
                 a0r = p0;
                 __asm__ volatile("" : "+r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p0[4] = s1cb0;
-                __asm__ volatile("" : "+r"(c3) : "m"(p0[4]), "r"(s0908), "r"(sub30), "r"(ptr));
+                __asm__("" : "+r"(c3) : "r"(sub30), "r"(ptr));
                 p0[5] = c3;
                 func_01B0F910(a0r);
             }

@@ -93,18 +93,18 @@ void ovl_09727_3bd8(void **arg)
                 f1 = 0.3f;
                 v0 = m0 + 4;
                 f2 = 0.8f;
-                __asm__("" : "+f"(f0), "+r"(v0), "+f"(f2) : "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                __asm__("" : "+f"(f0), "+f"(f1), "+f"(f2), "+r"(v0), "+r"(p9c0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(v0) : "f"(f1), "f"(f0), "f"(f2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+f"(f0), "+f"(f1), "+f"(f2), "+r"(v0) : "r"(p9c0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 f0 = f0 * f1;
-                __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" :  : "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 eff->f2D8 = 1.0f;
                 m0[4] = p1072;
-                __asm__ volatile("" : : "m"(m0[4])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p990 = g_ovl_dat_0990;
                 *(volatile float *)&eff->f2D0 = 1.0f;
                 f0 = f0 * f2;
                 *(volatile float *)&eff->f2D4 = 1.0f;
-                __asm__ volatile("" : "+r"(v0), "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 *(void *volatile *)&v0[1] = g_ovl_dat_0be8;
                 {
                     void **a0 = v0;

@@ -196,7 +196,7 @@ void func_01B04380(P6Iter *arg)
                     }
                     p->baseScale = (size * amplitude + amplitude) * sizeFactor;
                     /* DEBT(ORDER): retail stores the base scale before the growth and active flags. */
-                    __asm__("" : : "m"(p->baseScale), "f"(sizeFactor));
+                    __asm__("" :  : "f"(sizeFactor));
                     p->growth = 0.0f;
                     p->active = 1;
                     p->vy = (func_001ACED8() - center) * 0.5f;

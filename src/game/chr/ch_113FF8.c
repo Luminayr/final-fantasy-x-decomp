@@ -272,7 +272,7 @@ void Ch_ClothReset2(void *a)
 
     chr->flags.raw |= 0x800000;
     Ch_ClothResetRelation(chr);
-    __asm__ volatile("" : : "m"(pad)); /* DEBT(ORDER): prevent sibling tail-call and keep stack padding */
+    __asm__("" : : "m"(pad)); /* DEBT(ORDER): prevent sibling tail-call and keep stack padding */
 }
 
 s32 Ch_ClothReset(void *a) /* DEBT(TYPE): declared in funcs.h as returning s32, no value is produced */

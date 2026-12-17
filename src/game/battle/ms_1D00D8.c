@@ -835,18 +835,16 @@ int MsInsertChrCommand(int id, int target, int mode) {
     c->fAB2 = 0;
     e.actionCount = 1;
     /* DEBT(ORDER): store the entry count before forming the target mask. */
-    __asm__("" : : "m"(e.actionCount));
+    __asm__("");
     {
         int v1_mask = 1 << target;
         int v0_cmd;
         int a0_cmd;
         int a1_zero;
         /* DEBT(ORDER): compute the target mask before loading command IDs. */
-        __asm__ volatile("" : "+r"(v1_mask));
-        v0_cmd = 0x3100;
-        /* DEBT(ORDER): keep the stored ID separate from the call argument. */
-        __asm__ volatile("" : "+r"(v0_cmd));
+        __asm__("");
         a0_cmd = 0x3100;
+        v0_cmd = 0x3100;
         /* DEBT(ORDER): prepare the lookup argument before writing the command. */
         __asm__ volatile("" : "+r"(a0_cmd));
         e.actions[0].commandIds[0] = v0_cmd;
@@ -855,10 +853,10 @@ int MsInsertChrCommand(int id, int target, int mode) {
         e.actions[0].targets = v1_mask;
         e.actionIndex = 0;
         /* DEBT(ORDER): finish the entry index store before clearing flags. */
-        __asm__ volatile("" : "+r"(a1_zero) : "m"(e.actionIndex));
+        __asm__ volatile("" : "+r"(a1_zero));
         flag = 0;
         /* DEBT(ORDER): clear the cue flags before the command lookup. */
-        __asm__ volatile("" : "+r"(flag));
+        __asm__("");
         e.actions[0].commandIds[1] = 0;
         cmd = MsGetRomPlyCommand(a0_cmd, (void *)a1_zero);
     }

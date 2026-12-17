@@ -78,7 +78,7 @@ void ovl_09729_2ab8(Ovl9729Eff *eff, void *tgt, float scale) {
             void *v0 = g_ovl_dat_0740;
             *(ComponentTransformNode *volatile *)&message.setup.transform.object = (ComponentTransformNode *)p384;
             init = &message.setup.transform;
-            __asm__("" : "+r"(v0), "+f"(f0) : "r"(init));
+            __asm__("" : "+f"(f0) : "r"(init), "r"(v0));
             *(volatile float *)&eff->f17C = scale;
             *(volatile float *)&eff->f178 = f0;
             init->rotation = v0;

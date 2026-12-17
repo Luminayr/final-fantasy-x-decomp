@@ -290,7 +290,7 @@ void func_0015CB00(void)
         typedef struct { u8 pad[0x84]; void (*f84)(int); } Vt84;
         int dead_a, dead_b;
         Vt84 *vt = (Vt84 *)&D_0078E498;
-        __asm__("" : "=r"(dead_a), "=r"(dead_b) : "r"(_movm_D_0030DDF0), "r"(dead_b), "r"(dead_a));
+        __asm__("" : "=r"(dead_a), "=r"(dead_b) : "r"(_movm_D_0030DDF0), "r"(dead_a));
         vt->f84((s8)TkGetFFXCofingAdrs()[0xF]);
     }
     func_00158FE8();
@@ -844,7 +844,7 @@ int func_0015DE90(void *arg)
     register u32 bE __asm__("$7"); /* DEBT(REG): shift the frame control byte in a3 */
     register u32 ctrl_flags __asm__("$19"); /* DEBT(REG): retain IPU flags across macroblock transfers in s3 */
     u32 p9;
-    volatile u32 ipu_ctrl;
+    u32 ipu_ctrl;
     int idx;
     int mb;
 
@@ -868,10 +868,9 @@ int func_0015DE90(void *arg)
         register u32 v3 __asm__("$3"); /* DEBT(REG): combine control flags in v1 before the IPU store */
         __asm__("" : "+r"(hdr) : "r"(ctrl_flags)); /* DEBT(ORDER): finish control flags before loading command9 */
         b9 = hdr->command9;
-        __asm__("" : "+r"(ctrl_flags) : "r"(b9)); /* DEBT(ORDER): load command9 before adding the IPU mode */
+        __asm__("" : "+r"(ctrl_flags)); /* DEBT(ORDER): load command9 before adding the IPU mode */
         v6 = ctrl_flags + 0x01200000;
         *p5 = v6;
-        __asm__("" : "+r"(b9) : : "memory"); /* DEBT(ORDER): delay the command shift until after the control write */
         p9 = b9 << 16;
         r2_2_1 = *p5 | 0x40000000;
         v3 = r2_2_1 + ctrl_flags;
@@ -961,7 +960,7 @@ int func_0015E1D0(void *arg)
     int first = 1;
     int mvx;
     int mvy;
-    register int mb __asm__("$21"); /* DEBT(REG): preserve the macroblock index in s5 across DMA calls */
+    int mb;
     int idx;
     u32 val;
     int type;
@@ -995,7 +994,7 @@ int func_0015E1D0(void *arg)
     mvx = 0;
     mvy = 0;
     func_0015F198((int)(*(u8 **)(D_0030DDF0 + 0x5059C) += sizeof(MovieFrameHeader)), sz);
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): start macroblock processing after input DMA setup */
+    __asm__(""); /* DEBT(ORDER): start macroblock processing after input DMA setup */
     mb = 0;
     goto check_mb; /* DEBT(GOTO): preserve ee-gcc CFG */
 
@@ -1014,7 +1013,7 @@ int func_0015E1D0(void *arg)
             *(u32 *)0x10002000 = 0x38000000;
             {
                 volatile s32 *p6 = (volatile s32 *)0x10002010;
-                __asm__ volatile("" : "+r"(p6)); /* DEBT(ORDER): keep the control address separate from the command port */
+                __asm__("" : "+r"(p6)); /* DEBT(ORDER): keep the control address separate from the command port */
                 while (*p6 < 0)
                     ;
             }
@@ -1082,11 +1081,11 @@ int func_0015E1D0(void *arg)
                 r2_2_1 = b9;
                 p6 = (volatile u32 *)0x10000000;
                 r2_4_1 = 0x01200000;
-                __asm__ volatile("" : "+r"(r2_2_1), "+r"(p6), "+r"(r2_4_1)); /* DEBT(ORDER): stage the command and mode before combining flags */
+                __asm__("" : "+r"(p6)); /* DEBT(ORDER): stage the command and mode before combining flags */
                 r2_3_1 = first << 26;
                 v5 = r2_2_1 << 16;
                 r2_4_1 = ctrl_flags + r2_4_1;
-                __asm__ volatile("" : "+r"(r2_4_1), "+r"(r2_3_1), "+r"(v5)); /* DEBT(ORDER): keep the control write ordered against command assembly */
+                __asm__("" :  : "r"(r2_4_1), "r"(v5)); /* DEBT(ORDER): keep the control write ordered against command assembly */
                 p6 = (u32 *)((u32)p6 | 0x2010);
                 v5 |= 0x28000000;
                 *p6 = r2_4_1;
@@ -1094,7 +1093,7 @@ int func_0015E1D0(void *arg)
                 {
                     r2_2_1 = 0x10002000;
                     first = 0;
-                    __asm__ volatile("" : "+r"(first)); /* DEBT(ORDER): test the first block after forming the command address */
+                    __asm__(""); /* DEBT(ORDER): test the first block after forming the command address */
                     *(volatile u32 *)r2_2_1 = r2_3_1;
                 }
             }

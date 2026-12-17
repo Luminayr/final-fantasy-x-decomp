@@ -64,7 +64,7 @@ static __inline__ void centerMiddle(float *out, float *start, float *end, float 
 static __inline__ PathFrame *stackFrame(PathFrame *base)
 {
     /* DEBT(ORDER): Require base at this point to constrain instruction scheduling. */
-    __asm__("" : : "r"(base));
+    __asm__("");
     return base;
 }
 
@@ -199,7 +199,7 @@ void func_01B02D18(void)
             {
                 float y = end[1];
                 /* DEBT(ORDER): Keep y live across this point. */
-                __asm__("" : "+f"(y));
+                __asm__("");
                 end[1] = y - 3;
             }
             centerQuarter(quarter, spline->control[0], end, 0.25f);

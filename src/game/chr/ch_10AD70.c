@@ -580,7 +580,7 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                 {
                     s32 cur = D_0057EAD4;
                     ChrTextureUpload *tp;
-                    register u16 sz __asm__("$3"); /* DEBT(REG): retain the palette block count in v1 while loading its base. */
+                    u16 sz;
                     u16 tbp; /* DEBT(REG): keep the previous palette base in a1 for the upload record. */
                     tp = t;
                     sz = t->blocks;
@@ -632,21 +632,20 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     register s32 sz2 __asm__("$5"); /* DEBT(REG): copy the block count to a1 for the range end. */
                     register s32 nxt __asm__("$2"); /* DEBT(REG): reuse v0 for the next image allocation. */
                     s32 le; /* DEBT(REG): retain the range end in v1 separately from the next base. */
-                    __asm__("" : "+r"(neg1) : "r"(sz)); /* DEBT(ORDER): load the block count before testing the first allocation. */
+                    __asm__("" : "+r"(neg1)); /* DEBT(ORDER): load the block count before testing the first allocation. */
                     cond = first ^ neg1;
                     tbp = D_0057EAC0;
-                    __asm__("" : "+r"(tbp) : "r"(cond)); /* DEBT(ORDER): compute the sentinel comparison before copying the base. */
+                    __asm__("" : "+r"(tbp)); /* DEBT(ORDER): compute the sentinel comparison before copying the base. */
                     sz2 = sz;
                     nxt = cur + sz;
-                    __asm__("" : "+r"(cond) : "r"(nxt)); /* DEBT(ORDER): compute the next address before updating the first address. */
                     if (cond == 0) {
                         first = cur;
                     }
-                    __asm__("" : "+r"(tbp) : "r"(cond), "r"(i)); /* DEBT(ORDER): finish the first-address selection before writing the base. */
+                    __asm__("" :  : "r"(cond)); /* DEBT(ORDER): finish the first-address selection before writing the base. */
                     t->tbp = tbp;
-                    __asm__("" : "+r"(sz2), "+r"(t) : "m"(t->tbp)); /* DEBT(ORDER): keep the second block count live across the base store. */
+                    __asm__("" :  : "r"(sz2)); /* DEBT(ORDER): keep the second block count live across the base store. */
                     le = cur + sz2;
-                    __asm__("" : "+r"(le), "+r"(nxt)); /* DEBT(ORDER): retain the separate range-end calculation. */
+                    __asm__("" : "+r"(nxt) : "r"(le)); /* DEBT(ORDER): retain the separate range-end calculation. */
                     last_end = le;
                     D_0057EAC0 = nxt;
                     Sg_GsloadSetBase(t);
@@ -937,9 +936,7 @@ void func_0010C278(Chr *chr)
     func_0010EA70(func_0010AEA0());
     if (mode == 2 || mode == 3) {
         func_0010EA80(1);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010EA80. */
         func_0010EAC0(chr->param->b65);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010EAC0. */
         func_0010EAA0(D_0057EAEC, D_0057EAED, D_0057EAEE);
         func_0010EA90(D_0057EAEB);
     } else {

@@ -46,19 +46,19 @@ int func_01B014E8(void)
         f3 = -154.371979f;
         one = 1;
         /* DEBT(ORDER): Keep one, f3 live across this instruction boundary. */
-        __asm__("" : "+r"(one) : "f"(f3), "r"(bd0));
+        __asm__("" : "+r"(one) : "f"(f3));
         bd0[3] = f1;
         ret = 1;
         f2 = 16.6666718f;
         /* DEBT(ORDER): Keep f2, ret live across the preceding stores. */
-        __asm__("" : "+f"(f2), "+r"(ret) : "r"(one), "r"(bd0), "m"(bd0[3]));
+        __asm__("" : "+r"(ret) : "r"(one), "r"(bd0), "m"(bd0[3]));
         D_01B00530.pose.position.z = f3;
         D_01B00530.pose.scale[2] = f0;
         /* DEBT(ORDER): Keep f2, f1 live across the preceding stores. */
         __asm__("" : "+f"(f2), "+f"(f1), "+f"(f0) : "m"(D_01B00530.pose.position.z), "m"(D_01B00530.pose.scale[2]) : "$f4");
         f4 = -40.2568626f;
         /* DEBT(ORDER): Keep f4, f2 live across the preceding stores. */
-        __asm__("" : "+f"(f4) : "f"(f2), "m"(D_01B00530.pose.position.z), "m"(D_01B00530.pose.scale[2]));
+        __asm__("" : "+f"(f4) : "m"(D_01B00530.pose.position.z), "m"(D_01B00530.pose.scale[2]));
         D_01B00BD0[0] = f2;
         /* DEBT(ORDER): Keep f2, D_01B00BD0[0] live across the preceding stores. */
         __asm__("" : "+f"(f2), "+f"(f4) : "m"(D_01B00BD0[0]), "m"(D_01B00530.pose.position.x));
@@ -73,7 +73,7 @@ int func_01B014E8(void)
         D_01B00530.pose.scale[1] = f0;
         D_01B00530.pose.scale[3] = f1;
         /* DEBT(ORDER): Keep one, D_01B00530.pose.scale[1] live across the preceding stores. */
-        __asm__("" : "+r"(one) : "r"(bd0), "m"(D_01B00530.pose.scale[1]), "m"(D_01B00530.pose.scale[3]));
+        __asm__("" : "+r"(one) : "m"(D_01B00530.pose.scale[1]), "m"(D_01B00530.pose.scale[3]));
         D_01B00530.pose.angles[3] = one;
         D_01B00530.pose.angles[1] = 0;
         D_01B00530.pose.angles[2] = 0;

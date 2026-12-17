@@ -320,9 +320,9 @@ top:
         {
             float f0 = 1.0f;
             float f1 = 0.15f;
-            *(volatile float *)&s->f668 = f0;
-            *(volatile float *)&s->f66C = f1;
-            __asm__("" : "+f"(f0) : "f"(f1) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            s->f668 = f0;
+            s->f66C = f1;
+            __asm__("" : "+f"(f0) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             s->f664 = f0;
             s->f660 = f0;
         }

@@ -113,19 +113,19 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
             register Param6_09247 *q __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
             register u8 *p9B0 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
             pA10 = (u8 *)0x01B00000;
-            __asm__("" : "+r"(p050), "+r"(pA10) : "r"(r), "m"(u.s.q.fc) : "$3", "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(pA10) : "r"(r) : "$3", "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.s.q.fc = p050;
             q = &u.s.q;
-            __asm__("" : "+r"(q), "=m"(u.s.q.f0) : "m"(u.s.q.fc)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(q), "=m"(u.s.q.f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.s.q.f0 = obj->s230;
-            __asm__("" : "+r"(r), "+r"(pA10) : "m"(u.s.q.f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(pA10) : "m"(u.s.q.f0), "r"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             r += 1308;
             pA10 += 0xA10;
             *(volatile int *)&obj->w0D8 = r;
             q->f8 = pA10;
             __asm__("" : "+r"(q) : "m"(((volatile Param6_09247 *)q)->f8) : "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p9B0 = (u8 *)0x01B00000;
-            __asm__("" : "+r"(p9B0), "+r"(q) : "m"(u.s.q.f10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(p9B0), "+r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.s.q.f10 = obj->s0B0;
             p9B0 += 0x9B0;
             q->f4 = D_01B00C38;

@@ -378,7 +378,7 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
         pkt->q = 0;
         w2 = 0x10000000;
         pkt->w[3] = w3;
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): write the VIF direct command before the preceding word. */
+        __asm__(""); /* DEBT(ORDER): write the VIF direct command before the preceding word. */
         pkt->w[2] = w2;
     }
     {
@@ -396,14 +396,14 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
         v_3f = 0x3F;
         pkt->d[1] = v_eee;
         v_7 = 7;
-        __asm__ volatile("" : "+r"(v_3f), "+r"(v_7) :  : "memory", "$6"); /* DEBT(ORDER): load the flush register number before storing the GIF list. */
+        __asm__ volatile("" : "+r"(v_3f) : "r"(v_7) : "$6"); /* DEBT(ORDER): load the flush register number before storing the GIF list. */
         mode = D_0057EB70;
         pkt++;
         pkt->d[1] = v_3f;
         v_43 = 0x43;
         pkt++;
         two = 2;
-        __asm__ volatile("" : "+r"(two) : : "memory"); /* DEBT(ORDER): load the mode constant before copying the texture register. */
+        __asm__("" :  : "r"(two)); /* DEBT(ORDER): load the mode constant before copying the texture register. */
         pkt->d[0] = ent->tex0.value;
         pkt->d[1] = v_7;
         pkt++;

@@ -216,9 +216,9 @@ void func_002B1D88(ScriptSub *sub)
             HeapMgr *manager;
             Slot80 *arg;
 
-            __asm__ volatile("" : "+r"(hi)); /* DEBT(ORDER): load the store base first */
+            __asm__(""); /* DEBT(ORDER): load the store base first */
             manager = &D_006F2CB0;
-            __asm__ volatile("" : "+r"(manager)); /* DEBT(ORDER): complete the manager address before a0 */
+            __asm__(""); /* DEBT(ORDER): complete the manager address before a0 */
             arg = slot;
             __asm__ volatile("" : "+r"(arg)); /* DEBT(ORDER): keep the store in the call delay slot */
             *(HeapMgr **)(hi + 0x3924) = manager;

@@ -102,21 +102,20 @@ void ovl_09726_3bd8(void **arg) {
                 p9c0 = g_ovl_dat_09c0;
                 init = &message.setup.transform;
                 f3 = 0.8f;
-                __asm__("" : "+r"(init), "+f"(f3) : "f"(f2));
-                __asm__ volatile("" : "+f"(f0), "+f"(f2), "+f"(f3), "+r"(init), "+r"(p9c0));
+                __asm__("" : "+f"(f3) : "f"(f2), "r"(init));
+                __asm__("" :  : "f"(f2));
                 f0 = f0 * f2;
                 f1 = 1.0f;
                 message.setup.transform.object = (ComponentTransformNode *)p1072;
-                __asm__ volatile("" : : "m"(message.setup.transform.object));
+                __asm__("");
                 p990 = g_ovl_dat_0990;
                 eff->f2D8 = f1;
-                __asm__ volatile("" : "+r"(p990), "+f"(f0), "+f"(f3) : "m"(eff->f2D8));
+                __asm__("");
                 f0 = f0 * f3;
                 init->parent = g_ovl_dat_0be8;
                 init->componentData = p9c0;
                 {
                     ComponentTransformInit *argument = init;
-                    __asm__ volatile("" : "+r"(init), "+f"(f0) : "r"(argument));
                     eff->f2DC = f0;
                     message.setup.transform.position = p592;
                     init->rotation = p990;

@@ -421,7 +421,7 @@ void Sg_ControlPlayer(void)
         D_0057F670 = func_002E8C28(fy, ({
             double _b;
             _b = (double)fx;
-            __asm__ volatile("" : "+r"(_b) : "m"(D_0057F664));
+            __asm__("" :  : "m"(D_0057F664));
             fzero = 0.0f;
             __asm__ volatile("" : "+f"(fzero));
             _b;

@@ -372,7 +372,7 @@ void Ch_SetSysMotion(Chr *chr, int grp, int idx)
 {
     ChrParam *m;
 
-    __asm__("" : "+r"(idx));
+    __asm__("");
     m = chr->param;
 
     if (m->identity.flagsWord & 1) {

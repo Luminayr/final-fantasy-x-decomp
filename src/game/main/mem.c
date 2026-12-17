@@ -84,7 +84,7 @@ void func_0011BB08(void *p, u8 *name, s32 line)
         register int sep __asm__("$18") = ' '; /* DEBT(REG): Keep the name separator in s2 across line formatting. */
         int col = ':';
 
-        __asm__("" : "+r"(sep), "+r"(table)); /* DEBT(ORDER): Materialize the default space before testing the line number. */
+        __asm__("" : "+r"(table) : "r"(sep)); /* DEBT(ORDER): Materialize the default space before testing the line number. */
         if (line >= 1) {
             sep = col;
         }
@@ -130,7 +130,7 @@ void func_0011BB08(void *p, u8 *name, s32 line)
                 }
                 {
                     register char *t3 __asm__("$3") = slot; /* DEBT(REG): Advance the name slot via v1. */
-                    __asm__ volatile("" : "+r"(slot), "+r"(t3), "+r"(i), "+r"(cur)); /* DEBT(ORDER): Initialize the slot cursor before scanning names. */
+                    __asm__("" : "+r"(slot), "+r"(cur) : "r"(i)); /* DEBT(ORDER): Initialize the slot cursor before scanning names. */
                     i++;
                     slot = t3 + 0x20;
                 }
@@ -486,16 +486,16 @@ retry:
                     MemBlk *e = blk->end;
                     u32 mask;
                     s32 kmask;
-                    __asm__ volatile("" : "+r"(e)); /* DEBT(ORDER): Read the following block before preparing masks. */
+                    __asm__(""); /* DEBT(ORDER): Read the following block before preparing masks. */
                     mask = 0xE7FFFFFFU;
                     __asm__ volatile("" : "+r"(mask)); /* DEBT(ORDER): Prepare the heap ID mask before the kind mask. */
                     kmask = -16;
-                    __asm__ volatile("" : "+r"(kmask)); /* DEBT(ORDER): Finish both masks before relinking the split block. */
+                    __asm__("" :  : "r"(kmask)); /* DEBT(ORDER): Finish both masks before relinking the split block. */
                     e->next = new_blk;
                     new_blk->end = blk->end;
                     new_blk->next = blk;
                     blk->end = new_blk;
-                    __asm__("" : "+r"(new_blk) : "m"(blk->end)); /* DEBT(ORDER): Publish the new link before setting the block flags. */
+                    __asm__("" : "+r"(new_blk)); /* DEBT(ORDER): Publish the new link before setting the block flags. */
                     ((R0Blk *)new_blk)->flags = ((((R0Blk *)new_blk)->flags & mask) | ((heap_id & 3) << 27)) & kmask;
                 }
                 goto alloc_found; /* DEBT(GOTO): preserve ee-gcc CFG */
@@ -539,7 +539,7 @@ alloc_found:
         r_3_1 = -16; /* DEBT(REG): Clear the kind bits with the mask in v1. */
         f &= r_3_1;
         pc = D_00580910;
-        __asm__ volatile("" : "+r"(pc)); /* DEBT(ORDER): Load the saved PC before inserting the allocation kind. */
+        __asm__(""); /* DEBT(ORDER): Load the saved PC before inserting the allocation kind. */
         k = kind & 0xF;
         pc &= 0x3FFFFFU;
         f |= k;
@@ -553,20 +553,20 @@ alloc_found:
             v1 &= 0xE7FFFFFFU;
             hs = hid << 27;
             align = 0xFBFF0000U;
-            __asm__ volatile("" : "+r"(align)); /* DEBT(ORDER): Load the upper checksum mask before inserting the heap ID. */
+            __asm__("" :  : "r"(align)); /* DEBT(ORDER): Load the upper checksum mask before inserting the heap ID. */
             v1 |= hs;
             align |= 0xFFFFU;
             D_005808C0 = 0;
-            __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear the alignment request before committing flags. */
+            __asm__(""); /* DEBT(ORDER): Clear the alignment request before committing flags. */
             v1 &= align;
             ((R0Blk *)blk)->flags = v1;
         }
     }
     {
         void *ret;
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Store the header before computing the payload address. */
+        __asm__(""); /* DEBT(ORDER): Store the header before computing the payload address. */
         ret = blk + 1;
-        __asm__ volatile("" : "+r"(ret)); /* DEBT(ORDER): Compute the payload before clearing the retry flag. */
+        __asm__("" :  : "r"(ret)); /* DEBT(ORDER): Compute the payload before clearing the retry flag. */
         D_00307F58 = 0;
         return ret;
     }
@@ -1013,7 +1013,7 @@ void *func_0011D230(s32 size, u32 align, s32 heap, u8 *name, s32 line)
 
     {
         register void *t7 __asm__("$15"); /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
-        __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): prevent move t7,sp hoisting into prologue */
+        __asm__(""); /* DEBT(ORDER): prevent move t7,sp hoisting into prologue */
         t7 = &ra_save;
         __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     }
@@ -1047,12 +1047,12 @@ void *user_malloc(int size, int heap, const char *name, int line)
     {
         register void *rp __asm__("$2") = &ra_save; /* DEBT(REG): preserve addiu v0,sp,0x400 + move t7,v0 */
         register void *t7 __asm__("$15"); /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
-        __asm__ volatile("" : "+r"(rp)); /* DEBT(ORDER): Compute the stack slot address in v0 before copying it to t7. */
+        __asm__("" :  : "r"(rp)); /* DEBT(ORDER): Compute the stack slot address in v0 before copying it to t7. */
         t7 = rp;
         __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     }
     func_0011BFE0(ra_save);
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0011BFE0. */
+    __asm__("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0011BFE0. */
     func_002F0008(buf, D_00569D30, name != 0 ? (char *)name : D_00569D38, line);
     p = Sg_MemGet(0, 0, heap + 1, size, buf);
     func_0011BB08(p, (u8 *)name, line);
@@ -1086,12 +1086,12 @@ void *func_0011D4B8(s32 size, s32 heap, u8 *name, s32 line)
     {
         register void *rp __asm__("$2") = &ra_save; /* DEBT(REG): preserve addiu v0,sp,0x400 + move t7,v0 */
         register void *t7 __asm__("$15"); /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
-        __asm__ volatile("" : "+r"(rp)); /* DEBT(ORDER): Compute the stack slot address in v0 before copying it to t7. */
+        __asm__("" :  : "r"(rp)); /* DEBT(ORDER): Compute the stack slot address in v0 before copying it to t7. */
         t7 = rp;
         __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     }
     func_0011BFE0(ra_save);
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0011BFE0. */
+    __asm__("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0011BFE0. */
     func_002F0008(buf, D_00569D30, name != 0 ? (char *)name : D_00569D38, line);
     p = Sg_MemGet(1, 0, heap + 1, size, buf);
     func_0011BB08(p, name, line);

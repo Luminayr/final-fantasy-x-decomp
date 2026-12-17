@@ -161,12 +161,12 @@ again:
             f035 = 0.35f;
             __asm__("" : "+r"(p), "+f"(f035) : "f"(f10), "r"(c50)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             t8f0 = D_01B008F0;
-            __asm__ volatile("" : "+r"(t8f0), "+f"(f035)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(void * volatile *)&msg[4] = c50;
             t8c0 = D_01B008C0;
             *(volatile float *)&s5->fDF0[2] = f10;
             *(volatile float *)&s5->fDF0[3] = f035;
-            __asm__ volatile("" : "+r"(t8c0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
                 register void **a0p __asm__("$4") = p; /* DEBT(REG): pin to match ee-gcc register allocation */
                 __asm__ volatile("" : "+r"(a0p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */

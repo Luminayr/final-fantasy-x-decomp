@@ -15,7 +15,7 @@ u16 *func_002B0FC0(ScriptThread *thread, u16 *pc)
     register u32 scaleBits __asm__("$3"); /* DEBT(REG): scaleBits in $3 holds the 1/16 scalar transferred to the vector unit. */
     u16 *ret;
     base = thread->sub->params[0].xyz;
-    __asm__ volatile("" : "+r"(base)); /* DEBT(ORDER): Form the parameter address before the VU scale. */
+    __asm__(""); /* DEBT(ORDER): Form the parameter address before the VU scale. */
     scaleBits = 0x3D800000;
     /* DEBT(ORDER): Place the PC copy in the return delay slot. */
     __asm__ volatile("qmtc2.ni %1, $vf26\n"
@@ -67,22 +67,22 @@ static inline u16 *opfOrbit(ScriptThread *th, u16 *pc, int relativeHeight)
         float *sample = &sineTable[ang];
         radius = sub->params[1].xyz[0];
         scale = 0.0625f;
-        __asm__ volatile("" : "+r"(sample), "+f"(scale)); /* DEBT(ORDER): Materialize the scale before loading the sine. */
+        __asm__("" :  : "r"(sample)); /* DEBT(ORDER): Materialize the scale before loading the sine. */
         wave = *sample;
     }
-    __asm__ volatile("" : "+r"(origin), "+f"(wave)); /* DEBT(ORDER): Keep the origin live through the sine load. */
+    __asm__("" : "+r"(origin)); /* DEBT(ORDER): Keep the origin live through the sine load. */
     center = origin;
     originX = center->pos[0];
-    __asm__ volatile("" : "+f"(originX)); /* DEBT(ORDER): Fetch the origin X before advancing the angle. */
+    __asm__(""); /* DEBT(ORDER): Fetch the origin X before advancing the angle. */
     quarterTurn = ang + 0x400;
     component = wave * radius;
     ang = quarterTurn & 0xFFF;
     {
         u32 off = ang << 2;
         float *sample;
-        __asm__ volatile("" : "+r"(off)); /* DEBT(ORDER): Compute the cosine offset before loading the height. */
+        __asm__(""); /* DEBT(ORDER): Compute the cosine offset before loading the height. */
         height = sub->params[1].xyz[1];
-        __asm__ volatile("" : "+f"(height)); /* DEBT(ORDER): Load height before forming the cosine address. */
+        __asm__(""); /* DEBT(ORDER): Load height before forming the cosine address. */
         sample = (float *)((u8 *)sineTable + off);
         origin = (ScriptSub *)pc;
         __asm__ volatile("" : "+r"(origin)); /* DEBT(ORDER): Set the return register before the first position store. */
@@ -138,7 +138,7 @@ u16 *func_002B1170(ScriptThread *th, u16 *pc)
     ang &= 0xFFF;
     off = ang << 2;
     r = sub->params[1].xyz[0];
-    __asm__ volatile("" : "+f"(r)); /* DEBT(ORDER): Load the radius before computing the sine address. */
+    __asm__(""); /* DEBT(ORDER): Load the radius before computing the sine address. */
     p3 = (float *)((u8 *)sin_tbl + off);
     sc = 0.0625f;
     f0 = *p3;
@@ -164,10 +164,10 @@ u16 *func_002B1170(ScriptThread *th, u16 *pc)
     sub->pos[1] = f1;
     f2 = s2->pos[2];
     f3 = s1->pos[2];
-    __asm__ volatile("" : "+f"(f2), "+f"(f3)); /* DEBT(ORDER): Read both Z coordinates before either X coordinate. */
+    __asm__(""); /* DEBT(ORDER): Read both Z coordinates before either X coordinate. */
     f0 = s2->pos[0];
     f1 = s1->pos[0];
-    __asm__ volatile("" : "+f"(f0), "+f"(f1), "+f"(f2), "+f"(f3)); /* DEBT(ORDER): Finish all loads before subtracting the coordinates. */
+    __asm__(""); /* DEBT(ORDER): Finish all loads before subtracting the coordinates. */
     f2 -= f3;
     f0 -= f1;
     f2 *= f2;
@@ -275,29 +275,26 @@ u16 *func_002B1500(ScriptThread *th, u16 *pc)
     ScriptSub *second;
     float *factor;
     register float *dst __asm__("$5"); /* DEBT(REG): Use a1 for the output across the VU interpolation. */
-    register float *start __asm__("$18"); /* DEBT(REG): Reuse the first lookup result in s2 as the start pointer. */
+    float *start;
     register float *end __asm__("$4"); /* DEBT(REG): Pass the second endpoint to the VU load via a0. */
     u_long128 q;
 
     {
         s16 idx1 = sub->motion.id[0];
         ScriptSub *owner = sub;
-        __asm__("" : "+r"(owner) : "r"(idx1)); /* DEBT(ORDER): Fetch the first ID before preparing its slot argument. */
         first = opus_no_get(pool, owner, idx1);
     }
     {
         int idx2 = sub->motion.id[1];
         ScriptSub *owner;
         owner = sub;
-        __asm__("" : "+r"(first), "+r"(owner) : "r"(idx2)); /* DEBT(ORDER): Load the second ID while the first result is live. */
         second = opus_no_get(pool, owner, idx2);
     }
     dst = sub->pos;
-    __asm__ volatile("" : "+r"(dst)); /* DEBT(ORDER): Prepare the destination before either endpoint. */
     start = first->pos;
     end = second->pos;
     factor = sub->params[1].xyz;
-    __asm__ volatile("" : "+r"(start), "+r"(end), "+r"(factor)); /* DEBT(ORDER): Form both addresses before loading the scale. */
+    __asm__("" :  : "r"(factor)); /* DEBT(ORDER): Form both addresses before loading the scale. */
     q = opfLerp(factor, start, end);
     opfStorePosition(dst, q);
     return pc;
@@ -316,11 +313,11 @@ u16 *func_002B15B0(ScriptThread *th, u16 *pc)
     dst = sub->pos;
     end = target->pos;
     factor = sub->params[1].xyz;
-    __asm__ volatile("" : "+r"(end), "+r"(factor)); /* DEBT(ORDER): Prepare the factor and endpoint before staging XYZ. */
+    __asm__("" :  : "r"(factor)); /* DEBT(ORDER): Prepare the factor and endpoint before staging XYZ. */
     th->result.vectors[0].x = x;
     th->result.vectors[0].y = sub->params[1].xyz[1];
     th->result.vectors[0].z = sub->params[1].xyz[2];
-    __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): Publish all three components before the VU load. */
+    __asm__(""); /* DEBT(ORDER): Publish all three components before the VU load. */
     q = opfLerp(factor, th->result.values[0], end);
     opfStorePosition(dst, q);
     return pc;

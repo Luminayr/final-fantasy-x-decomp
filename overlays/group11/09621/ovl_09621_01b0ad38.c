@@ -76,14 +76,14 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
 
         if (n->flags & 1) {
             float *v30;
-            register float *vD0 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            float *vD0;
             register float *v60 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
             v20 = n->v20;
             v30 = n->v30;
             vD0 = n->vD0;
             v50 = n->v50;
             v60 = n->v60;
-            __asm__ volatile("" : "+r"(v20), "+r"(v30), "+r"(vD0), "+r"(v50), "+r"(v60)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" :  : "r"(vD0), "r"(v50)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             VU0_LQC2(31, 0x0, v20);
             VU0_LQC2(30, 0x0, v30);
             VU0_LQC2(29, 0x0, vD0);
@@ -114,7 +114,7 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
                 v30 = n->v30;
                 v50 = n->v50;
                 v60 = n->v60;
-                __asm__ volatile("" : "+r"(v20), "+r"(v30), "+r"(v50), "+r"(v60)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" :  : "r"(v20), "r"(v30), "r"(v50), "r"(v60)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 VU0_LQC2(31, 0x0, v30);
                 VU0_LQC2(30, 0x0, v60);
                 VU0_SQC2(31, 0x0, v20);
@@ -122,14 +122,14 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
                 __asm__ volatile("nop");
             } else {
                 float *v40;
-                register float *vD0 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                float *vD0;
                 register float *v70 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 v20 = n->v20;
                 v40 = n->v40;
                 vD0 = n->vD0;
                 v50 = n->v50;
                 v70 = n->v70;
-                __asm__ volatile("" : "+r"(v20), "+r"(v40), "+r"(vD0), "+r"(v50), "+r"(v70)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(vD0) : "r"(v20), "r"(v40)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 VU0_LQC2(31, 0x0, v20);
                 VU0_LQC2(30, 0x0, v40);
                 VU0_LQC2(29, 0x0, vD0);

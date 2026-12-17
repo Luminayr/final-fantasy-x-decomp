@@ -38,7 +38,7 @@ float func_001074D8(float a, float b, float step)
             diff -= *(float *)(gp - 0x7F60);
         } while (diff > c);
     }
-    __asm__ volatile("" : "+r"(gp));
+    __asm__("");
     c = *(float *)(gp - 0x7F5C);
     if (diff < c) {
         do {
@@ -65,7 +65,7 @@ float func_001074D8(float a, float b, float step)
             res -= *(float *)(gp - 0x7F50);
         } while (res > diff);
     }
-    __asm__ volatile("" : "+r"(gp));
+    __asm__("" : "+r"(gp));
     diff = *(float *)(gp - 0x7F4C);
     if (res < diff) {
         do {
@@ -395,7 +395,7 @@ void func_00108178(Chr *chr, float a, float b)
                 a -= *(float *)(gp - 0x7EE8);
             } while (a > c);
         }
-        __asm__ volatile("" : "+r"(gp));
+        __asm__("" : "+r"(gp));
         c = *(float *)(gp - 0x7EE4);
         if (a < c) {
             do {
@@ -407,14 +407,14 @@ void func_00108178(Chr *chr, float a, float b)
         chr->f16C = a;
         chr->f170 = b * c / 180.0f;
     } else {
-        __asm__ volatile("" : "+r"(gp));
+        __asm__("");
         c = *(float *)(gp - 0x7ED8);
         if (a > c) {
             do {
                 a -= *(float *)(gp - 0x7ED4);
             } while (a > c);
         }
-        __asm__ volatile("" : "+r"(gp));
+        __asm__("" : "+r"(gp));
         c = *(float *)(gp - 0x7ED0);
         if (a < c) {
             do {
@@ -1297,7 +1297,7 @@ void Ch_Mouth(Chr *chr)
                     a -= *(volatile float *)(gp - 0x7E88);
                 } while (a > pi);
             }
-            __asm__ volatile("" : "+r"(gp), "+r"(info));
+            __asm__("" : "+r"(gp));
             neg_pi = *(float *)(gp - 0x7E84);
             if (a < neg_pi) {
                 float two_pi = *(float *)(gp - 0x7E80);
@@ -1320,7 +1320,7 @@ void Ch_Mouth(Chr *chr)
             {
                 float tmp;
                 prod = f44 + ang2;
-                __asm__ volatile("" : "+r"(gp));
+                __asm__("");
                 pi = *(float *)(gp - 0x7E7C);
                 tmp = ang2;
                 elem->rotation[0] = prod;
@@ -1330,7 +1330,7 @@ void Ch_Mouth(Chr *chr)
                         tmp -= two_pi;
                     } while (tmp > pi);
                 }
-                __asm__ volatile("" : "+r"(gp));
+                __asm__("" : "+r"(gp));
                 neg_pi = *(float *)(gp - 0x7E74);
                 if (tmp < neg_pi) {
                     float two_pi = *(float *)(gp - 0x7E70);
@@ -1354,7 +1354,7 @@ void Ch_Mouth(Chr *chr)
                         tmp -= two_pi;
                     } while (tmp > pi);
                 }
-                __asm__ volatile("" : "+r"(gp));
+                __asm__("" : "+r"(gp));
                 neg_pi = *(float *)(gp - 0x7E64);
                 if (tmp < neg_pi) {
                     float two_pi = *(float *)(gp - 0x7E60);
@@ -1376,7 +1376,7 @@ void Ch_Mouth(Chr *chr)
                         a -= two_pi;
                     } while (a > pi);
                 }
-                __asm__ volatile("" : "+r"(gp));
+                __asm__("" : "+r"(gp));
                 neg_pi = *(float *)(gp - 0x7E54);
                 if (a < neg_pi) {
                     float two_pi = *(float *)(gp - 0x7E50);

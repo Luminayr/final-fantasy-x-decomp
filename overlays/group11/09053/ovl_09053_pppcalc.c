@@ -19,10 +19,10 @@ static __inline__ void copy_vec(P8Vec *dst, const P8Vec *src)
     const u_long128 *sp = &src->q;
     u_long128 *dp = &dst->q;
     /* DEBT(ORDER): preserve the SDK vector copy boundary. */
-    __asm__ volatile("" : "+r"(sp) : "r"(dp) : "memory");
+    __asm__ volatile("" : "+r"(sp) : "r"(dp));
     copyEffectVector(dp, sp);
     /* DEBT(ORDER): preserve the SDK vector copy boundary. */
-    __asm__ volatile("" : : : "memory");
+    __asm__("");
 }
 
 int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
@@ -44,7 +44,7 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
         P8Node *t0 = mgr->list.links.iter.head;
         count = 0;
         /* DEBT(ORDER): Keep the count reset between loading the head and storing the cursor. */
-        __asm__("" : : "r"(t0));
+        __asm__("");
         list->links.iter.cur = t0;
     }
     D_006A3924 = mgr;
@@ -86,7 +86,7 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
                     case 2:
                         copy_vec(&m.r[0], &node->basis.mtx[0]);
                         /* DEBT(ORDER): Keep row pointers distinct from set_m23. */
-                        __asm__ volatile("" : "+r"(m2), "+g"(m1), "+r"(m3) : "r"(mgr), "r"(list) : "memory");
+                        __asm__ volatile("" : "+r"(m2), "+g"(m1), "+r"(m3));
                         rm1 = m1;
                         copy_vec(rm1, &node->basis.mtx[1]);
                         rm2 = m2;

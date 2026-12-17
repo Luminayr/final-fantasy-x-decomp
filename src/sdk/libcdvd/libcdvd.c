@@ -47,7 +47,7 @@ void func_002E0790(volatile void *arg)
     if (D_005663D4 != 0 && D_0078D600 != 0) {
         func_002F8410(*(volatile int *)&D_005663E0);
     } else {
-        *(volatile int *)&D_005663F0 = 0;
+        D_005663F0 = 0;
     }
     D_00566414 = 0;
 }
@@ -71,7 +71,7 @@ void func_002E0830(void *arg)
                 D_0078D600(*(int *)&D_00566418);
             }
         }
-        __asm__ volatile("" : : : "memory");
+        __asm__("");
         D_005663F0 = 0;
     }
 }
@@ -122,12 +122,12 @@ void func_002E0A68(void)
 {
     SemaParam sema;
 
-    if (*(volatile int *)&D_005663E8 == -1 || *(volatile int *)&D_005663EC == -1) {
+    if (D_005663E8 == -1 || D_005663EC == -1) {
         sema.initCount = 1;
         sema.maxCount = 1;
         sema.option = 0;
         *(volatile int *)&D_005663E8 = func_002F83E0(&sema);
-        *(volatile int *)&D_005663EC = func_002F83E0(&sema);
+        D_005663EC = func_002F83E0(&sema);
         sema.initCount = 0;
         *(volatile int *)&D_005663E0 = func_002F83E0(&sema);
         *(volatile int *)&D_005663F0 = 0;
@@ -137,7 +137,7 @@ void func_002E0A68(void)
 void func_002E0B00(void) {
     if (D_005663D4 != 0) {
         D_00566414 = -1;
-        __asm__ volatile("" : : : "memory");
+        __asm__("");
         func_002F8400(D_005663E0);
     }
     func_002F83F0(D_005663E8);
@@ -229,13 +229,13 @@ int func_002E0C98(CdFileInfo *fp, const u8 *name)
 
     func_002E0A68();
     ret = func_002F8430(*(volatile int *)&D_005663E8);
-    if (*(volatile int *)&D_005663E8 != ret) {
+    if (D_005663E8 != ret) {
         return 0;
     }
     D_005663DC = 1;
     func_002F82E0(D_0078D610, &D_0078D618);
     if (func_002E11A0(1) != 0) {
-        func_002F8400(*(volatile int *)&D_005663E8);
+        func_002F8400(D_005663E8);
         return 0;
     }
     func_002FAC88(0);
@@ -287,7 +287,7 @@ int func_002E0C98(CdFileInfo *fp, const u8 *name)
         ((void (*)(const char *, ...))func_002FA4E0)(D_00576C48, fp->lsn);
     }
     ret = *(int *)UNCACHED(D_0078D7C0);
-    func_002F8400(*(volatile int *)&D_005663E8);
+    func_002F8400(D_005663E8);
     return ret;
 }
 
@@ -305,7 +305,7 @@ int func_002E0F98(int cmd)
 
     func_002E0A68();
     ret = func_002F8430(*(volatile int *)&D_005663E8);
-    if (*(volatile int *)&D_005663E8 != ret) {
+    if (D_005663E8 != ret) {
         if (D_005663D0 > 0) {
             func_002FA4E0(D_00576C60, cmd, D_005663DC);
         }
@@ -318,7 +318,7 @@ int func_002E0F98(int cmd)
         return 0;
     }
     func_002FAC88(0);
-    if (*(volatile int *)&D_005663F8 < 0) {
+    if (D_005663F8 < 0) {
         while (1) {
             if (func_002FB2F8(&D_00567590, 0x80000595, 0) < 0) {
                 if (D_005663D0 > 0) {
@@ -400,7 +400,7 @@ int func_002E12B0(int cmd)
 
     func_002E0A68();
     ret = func_002F8430(*(volatile int *)&D_005663EC);
-    if (*(volatile int *)&D_005663EC != ret) {
+    if (D_005663EC != ret) {
         if (D_005663D0 > 0) {
             func_002FA4E0(D_00576CC0, cmd, D_005663D8);
         }
@@ -413,7 +413,7 @@ int func_002E12B0(int cmd)
         return 0;
     }
     func_002FAC88(0);
-    if (*(volatile int *)&D_00566408 < 0) {
+    if (D_00566408 < 0) {
         while (1) {
             if (func_002FB2F8(&D_00567E08, 0x80000593, 0) < 0) {
                 if (D_005663D0 > 0) {
@@ -564,11 +564,11 @@ int func_002E1700(int mode)
     }
     func_002E0A68();
     ret = func_002F8430(*(volatile int *)&D_005663EC);
-    if (*(volatile int *)&D_005663EC != ret) {
+    if (D_005663EC != ret) {
         return 6;
     }
     if (func_002E1240(1) != 0) {
-        func_002F8400(*(volatile int *)&D_005663EC);
+        func_002F8400(D_005663EC);
         return (mode != 8) ? 6 : -1;
     }
     func_002FAC88(0);
@@ -603,7 +603,7 @@ int func_002E1700(int mode)
         func_002FA4E0(D_00576D60);
     }
     ret = *(int *)UNCACHED(recv);
-    func_002F8400(*(volatile int *)&D_005663EC);
+    func_002F8400(D_005663EC);
     return ret;
 }
 
@@ -682,7 +682,7 @@ int func_002E19C0(int lbn, int sectors, void *buf, R7CdMode *mode)
         void *p74c0 = D_005674C0;
         if (func_002FB4C8(&D_00567590, 1, 1, req, sizeof(D_005664C0), 0, 0, func_002E09C8, p74c0) < 0) {
             D_00566414 = 0;
-            __asm__ volatile("" : : : "$3");
+            __asm__("" : : : "$3");
             D_005663F0 = 0;
             func_002F8400(D_005663E8);
             return 0;
@@ -707,11 +707,11 @@ int func_002E1BA0(int lbn)
     req->lbn = lbn;
     func_002FABD8(req, 4);
     {
-        *(volatile s32 *)&D_00566414 = 4;
+        D_00566414 = 4;
         *(volatile s32 *)&D_005663F0 = 1;
         if (func_002FB4C8(&D_00567590, 5, 1, req, 4, 0, 0, func_002E0790, &D_00566414) < 0) {
             D_00566414 = 0;
-            __asm__ volatile("" : : : "$3");
+            __asm__("" : : : "$3");
             D_005663F0 = 0;
             func_002F8400(D_005663E8);
             return 0;
@@ -737,7 +737,7 @@ s32 func_002E1C70(void) {
             }
             D_00566414 = 0;
             /* DEBT(FAKE): Clobber v1 after resetting the command state. */
-            __asm__ volatile("" : : : "$3");
+            __asm__("" : : : "$3");
             D_005663F0 = 0;
             func_002F8400(D_005663E8);
             goto block_6; /* DEBT(GOTO): preserve ee-gcc CFG */
@@ -767,7 +767,7 @@ s32 func_002E1D20(void) {
             }
             D_00566414 = 0;
             /* DEBT(FAKE): Clobber v1 after resetting the command state. */
-            __asm__ volatile("" : : : "$3");
+            __asm__("" : : : "$3");
             D_005663F0 = 0;
             func_002F8400(D_005663E8);
             goto block_6; /* DEBT(GOTO): preserve ee-gcc CFG */

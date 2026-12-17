@@ -315,10 +315,10 @@ int TOBtlSetNextAction(int id, int cmd_arg)
     if (MsGetSaveConfigCursorSave() == 1
         && ((s8 *)D_006906A0)[D_003252A4] == 1
         && (u16)(D_003249C0[1].commandId + 2) >= 2) {
-        register int idx __asm__("$3") = D_00325020; /* DEBT(REG): index the saved cursor window through v1 */
+        int idx = D_00325020;
         {
             register BattleMenuWindow *r __asm__("$4") = &D_003249C0[idx]; /* DEBT(REG): test the window owner through a0 before restoring the cursor */
-            __asm__ volatile("" : "+r"(idx), "+r"(r)); /* DEBT(ORDER): materialize the index before computing the window address */
+            __asm__("" :  : "r"(idx), "r"(r)); /* DEBT(ORDER): materialize the index before computing the window address */
             if (r->owner < 0x12) {
                 TOBtlSetDefaultCursorPos();
             }
@@ -333,7 +333,7 @@ int TOBtlSetNextAction(int id, int cmd_arg)
                     toTarget.selectedId = D_00692010[i];
                     toTarget.activeGroups = toTarget.allyGroups;
                     toTarget.side = 0;
-                    __asm__ volatile("" : "+r"(i) : : "memory"); /* DEBT(ORDER): store the reset flag before the target index */
+                    __asm__(""); /* DEBT(ORDER): store the reset flag before the target index */
                     toTarget.cursor = i;
                     break;
                 }
@@ -522,7 +522,7 @@ int TOCheckBtlCommandUse(int owner, int item)
 s32 TOCheckBtlCommandTarget(s32 a, s32 b) {
     s32 temp_3;
 
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): keep setup calls after the entry barrier */
+    __asm__("" : : : "memory"); /* DEBT(ORDER): keep setup calls after the entry barrier */
     func_0021D7A0(a, b);
     func_0021D820();
     TOBtlMakeTargetGroupBit();
@@ -678,7 +678,7 @@ void TOBtlScanCommandWH(BattleMenuWindow *o)
     w0 = maxW;
     i = 0;
     if (o->nfields > 0) {
-        register int cond __asm__("$2"); /* DEBT(REG): reuse v0 for the field loop test */
+        int cond;
         do {
             u16 entry = o->fields[i];
             int param = entry & 0xFF;

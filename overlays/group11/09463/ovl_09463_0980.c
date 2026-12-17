@@ -102,12 +102,12 @@ s32 func_01B00980(void) {
         u8 c48;
         ColorTrack *a0;
         /* DEBT(ORDER): Keep s6510, cff live across this instruction boundary. */
-        __asm__("" : "+r"(s6510), "+r"(cff));
+        __asm__("" : "+r"(cff) : "r"(s6510));
         dur = n + 5;
         c80 = 0x80;
         c48 = 0x48;
         /* DEBT(ORDER): Keep dur, c80 live across this instruction boundary. */
-        __asm__("" : "+r"(dur), "+r"(c80), "+r"(c48) : "r"(cff));
+        __asm__("" : "+r"(c80), "+r"(c48) : "r"(cff), "r"(dur));
         s6510->start[0] = cff;
         a0 = s6510;
         /* DEBT(ORDER): Preserve the order of writes to the effect state. */
@@ -121,7 +121,7 @@ s32 func_01B00980(void) {
         s6510->end[1] = 0;
         s6510->end[0] = 0;
         /* DEBT(ORDER): Keep s6510, s6510->end[0] live across this instruction boundary. */
-        __asm__("" : "+r"(s6510) : "m"(s6510->end[0]), "r"(c80), "r"(c80), "r"(c48));
+        __asm__("" : "+r"(s6510) : "r"(c80), "r"(c80), "r"(c48));
         s6510->fix = 0;
         func_01B05AB0(a0, 0x14, dur);
         D_01B06630 = s6510->delay;

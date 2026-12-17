@@ -248,7 +248,7 @@ void func_002D0F50(void) {
 #include "vu0.h"
 
 /* DEBT(ORDER): empty asm statement that keeps the original statement order */
-#define ORD_0F58(x) __asm__ volatile("" : : "r"(x))
+#define ORD_0F58(x) __asm__("" : : "r"(x))
 
 void func_002D0F58(OmdH *a0, OpMdDrawReq *a1, OpRenderScratch *a2)
 {
@@ -349,7 +349,7 @@ extern u_long128 _func_002D10D8_env[] __asm__("D_00703FA0");
 
 /* DEBT(ORDER): empty asm statements that keep the original instruction order (ORD) and hide a register's value from
  * the optimizer (OPQ); they emit no code */
-#define ORD(x) __asm__ volatile("" : : "r"(x))
+#define ORD(x) __asm__("" : : "r"(x))
 #define OPQ(x) __asm__ volatile("" : "+r"(x))
 
 void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
@@ -380,7 +380,7 @@ void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     q1 = p1;
     q0 = p0;
     q2 = p2;
-    __asm__("" : "+r"(q1), "+r"(q0), "+r"(q2));
+    __asm__("" : "+r"(q0), "+r"(q2) : "r"(q1));
     s1 = (u32)q2->normals;
     s0 = s1 + 0xC0;
     func_002B7208((u8 *)(s1 + 0x80), (u8 *)s0, (u32 *)(s1 + 0x100));
@@ -609,7 +609,7 @@ L_002D14B4:
 
 /* DEBT(ORDER): empty asm statements that keep the original instruction order (ORD) and hide a register's value from
  * the optimizer (OPQ); they emit no code */
-#define ORD(x) __asm__ volatile("" : : "r"(x))
+#define ORD(x) __asm__("" : : "r"(x))
 #define OPQ(x) __asm__ volatile("" : "+r"(x))
 
 void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
@@ -632,7 +632,7 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
 
     t5 = p1;
     /* DEBT(REG): the original asm block clobbers the scratch registers, which moves the first argument to $s2 */
-    __asm__ volatile("" : : "r"(t5) : "$4", "$5", "$7", "$8", "$9", "$12", "$24", "$25");
+    __asm__("" : : "r"(t5) : "$4", "$5", "$7", "$8", "$9", "$12", "$24", "$25");
     v0 = (u32)t5->matrix; OPQ(v0);
     __asm__ volatile("lqc2     $vf16, 0x0(%0)\n"
                      "lqc2     $vf17, 0x10(%0)\n"
@@ -810,7 +810,7 @@ L_002D17D8:
 
 /* DEBT(ORDER): empty asm statements that keep the original instruction order (ORD) and hide a register's value from
  * the optimizer (OPQ); they emit no code */
-#define ORD(x) __asm__ volatile("" : : "r"(x))
+#define ORD(x) __asm__("" : : "r"(x))
 #define OPQ(x) __asm__ volatile("" : "+r"(x))
 
 void func_002D17F0(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
@@ -830,7 +830,7 @@ void func_002D17F0(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
 
     t5 = p1;
     /* DEBT(REG): the original asm block clobbers the scratch registers, which moves the first argument to $s2 */
-    __asm__ volatile("" : : "r"(t5) : "$4", "$5", "$7", "$8", "$9", "$12", "$24", "$25");
+    __asm__("" : : "r"(t5) : "$4", "$5", "$7", "$8", "$9", "$12", "$24", "$25");
     v0 = (u32)t5->matrix; OPQ(v0);
     __asm__ volatile("lqc2     $vf16, 0x0(%0)\n"
                      "lqc2     $vf17, 0x10(%0)\n"
@@ -999,7 +999,7 @@ void func_002B56D8(void *a, void *b, void *c);
 
 /* DEBT(ORDER): empty asm statements that keep the original instruction order (ORD) and hide a register's value from
  * the optimizer (OPQ); they emit no code */
-#define ORD(x) __asm__ volatile("" : : "r"(x))
+#define ORD(x) __asm__("" : : "r"(x))
 #define OPQ(x) __asm__ volatile("" : "+r"(x))
 
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for explicit nop padding. */
@@ -1026,7 +1026,7 @@ void func_002D1AB8(OmdH *p0, OpMdDrawReq *p1, u8 *p2, Vec4 *p3, int p4, u32 p5, 
         /* DEBT(REG)/DEBT(ORDER): the second argument is loaded first and the matrix pointer is formed last (in the
          * delay slot); the empty asm statements keep that order and the prologue order */
         void *a1;
-        __asm__ volatile("");
+        __asm__("");
         a1 = p1->localMatrix;
         s0 = (u32)&p3[4];
         func_002DCEC8(p3, a1);
@@ -1035,7 +1035,7 @@ void func_002D1AB8(OmdH *p0, OpMdDrawReq *p1, u8 *p2, Vec4 *p3, int p4, u32 p5, 
     func_002DCEC8(&p3[2], (Vec4 *)p1->localMatrix + 2);
     op_unit_m_scale((void *)s0, (float)p4 * 0.000244140625f);
     func_002B56D8((void *)s0, p3, (void *)s0);
-    __asm__ volatile(""); /* DEBT(ORDER): the copy below stays after the calls */
+    __asm__(""); /* DEBT(ORDER): the copy below stays after the calls */
     /* DEBT(REG): the asm block of the original works on its own copy of these arguments */
     s1 = p3;
     s1[7].x = 1048576.0f;

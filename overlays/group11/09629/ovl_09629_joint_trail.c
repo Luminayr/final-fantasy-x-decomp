@@ -146,10 +146,10 @@ again:
                 /* DEBT(ORDER): Keep slot live across this point. */
                 size = SPRITE_VELOCITY(slot)[3];
                 /* DEBT(ORDER): Keep angle live across this point with size available. */
-                __asm__("" : "+r"(angle), "+r"(offset16) : "f"(size), "r"(st), "r"(ap));
+                __asm__("" : "+r"(angle), "+r"(offset16) : "r"(ap));
                 sine_angle = angle;
                 /* DEBT(ORDER): Keep sine_angle live across this point with sines available. */
-                __asm__("" : "+r"(sine_angle) : "r"(sines), "r"(slot), "r"(angle));
+                __asm__("" : "+r"(sine_angle));
                 {
                     float sine = sines[sine_angle >> 4];
                     float cosine = sines[((angle + 0x4000) >> 4) & 0xFFF];

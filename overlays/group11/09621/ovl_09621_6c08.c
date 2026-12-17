@@ -57,7 +57,7 @@ void func_01B06C08(u8 *a0, void *a1, void *a2) {
         {
             float f0 = 10.5f;
             Args6 *q = &arg.u.q;
-            __asm__("" : "+r"(q), "+f"(f20) : "f"(f0) : "$3"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+f"(f20) : "f"(f0) : "$3"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(volatile float *)(a0 + 0x40) = f20;
             {
                 register u8 *e __asm__("$3") = (u8 *)0x01B00000; /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -68,7 +68,7 @@ void func_01B06C08(u8 *a0, void *a1, void *a2) {
                 __asm__("" : "+r"(q) : "m"(*(float *)(a0 + 0x48))); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 {
                     Args6 *a0q = q;
-                    __asm__("" : "+f"(f0), "+r"(q) : "r"(a0q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+f"(f0), "+r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     *(volatile float *)(a0 + 0x4C) = f0;
                     q->b = bb0;
                     arg.u.q.c = a1;

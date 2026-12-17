@@ -497,7 +497,7 @@ void MsClearStatus(s32 id, s32 dead) {
         *cursor-- = 0;
     }
     p->statusFlags2 = 0;
-    __asm__ volatile("" : "+r"(levels)); /* DEBT(ORDER): form the last stat address after clearing the second status mask. */
+    __asm__("" : "+r"(levels)); /* DEBT(ORDER): form the last stat address after clearing the second status mask. */
     cursor = levels + 5;
     for (i = 5; i >= 0; i--) {
         *cursor-- = 0;
@@ -606,10 +606,10 @@ void MsSetRamChr(int unused, int id)
             {
                 u16 w08 = m->h74;
                 c->f08 = w08;
-                __asm__("" : "+m"(c->f08), "+r"(m)); /* DEBT(ORDER): commit the model ID before reading status resistance. */
+                __asm__("" : "+r"(m) : "m"(c->f08)); /* DEBT(ORDER): commit the model ID before reading status resistance. */
             }
             m2F = m->statusResist;
-            __asm__("" : "+r"(m2F), "+r"(lang)); /* DEBT(ORDER): keep the name lookup after the resistance pointer is formed. */
+            __asm__("" : "+r"(lang) : "r"(m2F)); /* DEBT(ORDER): keep the name lookup after the resistance pointer is formed. */
             {
                 int loff = lang->name.offset;
                 mname = lang->text + loff;

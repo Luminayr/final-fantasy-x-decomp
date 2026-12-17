@@ -332,7 +332,7 @@ retry:
                 float f1 = -30.0f;
                 float f0 = 5.0f;
                 fp->sub130.w20 = 0;
-                __asm__("" : "+f"(f20), "+f"(f1), "+f"(f0) : "m"(fp->sub130.f2C)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+f"(f1), "+f"(f0) : "m"(fp->sub130.f2C)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 fp->sub130.f2C = f20;
                 fp->sub130.f24 = f1;
                 fp->sub130.f28 = f0;
@@ -352,14 +352,14 @@ retry:
                 float f0 = 8.0f;
                 void *v1p;
                 r_5_1 = D_01B00618;
-                __asm__("" : "+f"(f0), "+r"(r_5_1));
+                __asm__("" : "+r"(r_5_1) : "f"(f0));
                 v1p = D_01B00780;
                 s0[2] = s2p;
                 __asm__("" : "+f"(f20) : "r"(r_5_1), "m"(s0[2]));
                 fp->sub160.f28 = f20;
                 fp->sub160.f20 = f20;
                 fp->sub160.f24 = f20;
-                __asm__("" : "+f"(f20), "+f"(f0), "+r"(r_5_1) : "m"(fp->sub160.f20), "m"(fp->sub160.f24));
+                __asm__("" : "+f"(f20), "+f"(f0));
                 fp->sub160.f2C = f0;
                 __asm__("" : "+r"(v1p) : "m"(fp->sub160.f2C)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 s0[3] = v1p;

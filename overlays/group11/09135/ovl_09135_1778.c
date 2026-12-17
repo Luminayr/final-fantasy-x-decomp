@@ -115,7 +115,7 @@ void ovl_09135_1778(Ovl9135Eff *eff) {
         __asm__("" : "+r"(p690), "+r"(p940), "+f"(unit) : "r"(init), "m"(message.setup.transform.object));
         eff->f178 = unit;
         /* DEBT(ORDER): Store the third scale component before passing the command pointer. */
-        __asm__("" : "+r"(init) : "m"(eff->f178));
+        __asm__("" : "+r"(init));
         {
             ComponentTransformInit *argument = init;
             /* DEBT(ORDER): Keep the fourth component live through the argument copy. */

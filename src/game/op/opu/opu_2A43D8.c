@@ -87,7 +87,7 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
                          : "r"(s1), "r"(a0), "r"(s2)
                          : "memory");
         s2->result.bits[3] = one;
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the update of flag. */
+        __asm__(""); /* DEBT(ORDER): Keep memory accesses on their original side of the update of flag. */
     }
     flag = s2->flags & 0x400;
     if (flag) {
@@ -534,7 +534,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
             } else {
                 cq = (u_long128 *)th->m2C0;
                 cp = (u_long128 *)D_006A3A70;
-                __asm__ volatile("" : "+r"(cq) : "r"(cp)); /* DEBT(ORDER): compute both addresses before the quad loads */
+                __asm__("" : "+r"(cq)); /* DEBT(ORDER): compute both addresses before the quad loads */
                 OPU_PART_M_COPY(cp, cq);
             }
         }
@@ -825,7 +825,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
     }
     case 4: {
         r2_2_1 = sub->params[0].xyz; /* DEBT(REG): address the operand vector through v0 */
-        __asm__("" : "+r"(r2_2_1)); /* DEBT(ORDER): materialize the vector base before indexing by bone */
+        __asm__("" :  : "r"(r2_2_1)); /* DEBT(ORDER): materialize the vector base before indexing by bone */
         p30 = r2_2_1;
         f = p30[bone];
         bone = (u16)(int)f;
@@ -1069,10 +1069,10 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
         slot = th->m80[0];
         mC0 = th->mC0[0];
         m100 = &th->scratch.draw;
-        __asm__ volatile(""); /* DEBT(ORDER): compute request address before copying rotation */
+        __asm__(""); /* DEBT(ORDER): compute request address before copying rotation */
         *(u_long128 *)th = OPUS_PARAM_QUAD(sub->params[0]);
         *(u32 *)th = 0;
-        __asm__ volatile(""); /* DEBT(ORDER): clear the first component before preparing arguments */
+        __asm__(""); /* DEBT(ORDER): clear the first component before preparing arguments */
         {
             register void *_a0 __asm__("$4") = slot; /* DEBT(REG): pass the actor matrix in a0 */
             int _t0 = th->inBattle;
@@ -1080,7 +1080,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             int _a1;
             void *_a3;
             float _f12;
-            __asm__ volatile("" : "+r"(_a0), "+r"(_t0), "+r"(_a2)); /* DEBT(ORDER): prepare matrix and rotation before character fields */
+            __asm__ volatile("" : "+r"(_a2)); /* DEBT(ORDER): prepare matrix and rotation before character fields */
             _a1 = sub->characterId;
             _a3 = sub->pos;
             _f12 = sub->params[0].w;
@@ -1118,10 +1118,10 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             slot = th->m80[0];
             mC0 = th->mC0[0];
             m100 = &th->scratch.draw;
-            __asm__ volatile(""); /* DEBT(ORDER): form request address before loading rotation */
+            __asm__(""); /* DEBT(ORDER): form request address before loading rotation */
             tmp = OPUS_PARAM_QUAD(sub->params[0]);
             *(u_long128 *)th = tmp;
-            __asm__ volatile("" : : "r"(tmp)); /* DEBT(ORDER): finish the rotation copy before testing flags */
+            __asm__("" : : "r"(tmp)); /* DEBT(ORDER): finish the rotation copy before testing flags */
             if ((th->flags & 0x200) == 0) {
                 *(u32 *)th = 0;
             } else {
@@ -1151,13 +1151,13 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
                 float *fp_v1 = OPUS_FLOAT_AT(sub, (s16)pc[6]);
                 float fv, fv2;
                 m100->matrix = mC0;
-                __asm__("" : "+r"(m100) : "r"(fp_v1)); /* DEBT(ORDER): load the index address between matrix stores */
+                __asm__("" : "+r"(m100)); /* DEBT(ORDER): load the index address between matrix stores */
                 m100->localMatrix = slot;
                 fv = *fp_v1;
                 __asm__("" : "+r"(pc) : "f"(fv)); /* DEBT(ORDER): read the index before advancing pc */
                 pc += 7;
                 fv2 = fv;
-                __asm__("" : "+f"(fv2) : "r"(pc)); /* DEBT(ORDER): advance pc before converting the index */
+                __asm__("" : "+f"(fv2)); /* DEBT(ORDER): advance pc before converting the index */
                 entryIndex = (int)fv2;
             }
             ent = &mdc->entries[entryIndex];

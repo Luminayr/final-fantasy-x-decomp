@@ -85,7 +85,7 @@ extern void func_01B06018(PathTask *);
     y = (control)[1]; \
     x = (control)[0]; \
     /* DEBT(ORDER): Keep x, y live across this point. The memory clobber also constrains loads and stores. */ \
-    __asm__("" : "+f"(x), "+f"(y) : : "$f0", "memory"); \
+    __asm__("" :  :  : "$f0"); \
     y -= 10.0f; \
     z = (control)[2]; \
     (control)[1] = y; \
@@ -172,7 +172,7 @@ void func_01B02280(void)
                 r3 = 1;
                 spline->mode = 0;
                 /* DEBT(ORDER): Require spline->mode at this point to constrain instruction scheduling. */
-                __asm__("" : : "m"(spline->mode));
+                __asm__("");
                 spline->center = r3;
             }
             break;
@@ -206,7 +206,7 @@ void func_01B02280(void)
         writeMode:
             spline->center = 0;
             /* DEBT(ORDER): Require spline->center at this point to constrain instruction scheduling. */
-            __asm__("" : : "m"(spline->center));
+            __asm__("");
             spline->mode = mode;
             break;
         }

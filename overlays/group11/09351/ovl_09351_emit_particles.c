@@ -36,7 +36,7 @@ void func_01B04F20(void) {
     func_002DD270(matrix, matrix, -0.122173056f);
     func_002DCE38(effect->emitter.matrix, effect->emitter.matrix, matrix);
     /* DEBT(ORDER): Keep effect and emitter live across the countdown check. */
-    __asm__ volatile("" : "+r"(effect), "+r"(emitter));
+    __asm__ volatile("" : "+r"(effect));
     if (--emitter->countdown != 0)
         return;
 
@@ -70,7 +70,7 @@ void func_01B04F20(void) {
         model->mode = (u8)a0_tmp;
         model->update = (ParticleModelUpdate)v1_tmp;
         /* DEBT(ORDER): Keep model->update store before model->position address setup. */
-        __asm__ volatile("" ::: "memory");
+        __asm__("");
         position = model->position;
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"

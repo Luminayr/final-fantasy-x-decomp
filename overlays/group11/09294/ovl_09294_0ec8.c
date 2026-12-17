@@ -126,7 +126,7 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
             register float f10_b __asm__("$f21") = f10;
             /* DEBT(REG): Keep the frame count in s5 across allocator calls. */
             /* DEBT(ORDER): Keep floating constants live across the burst loop. */
-            __asm__ volatile("" : "+f"(f2_b), "+f"(f1_b), "+f"(f10_b), "+r"(i));
+            __asm__("" : "+f"(f2_b), "+r"(i) : "f"(f1_b));
             i = 0;
             /* DEBT(ORDER): Keep the loop index live across particle initialization. */
             six = 6;
@@ -146,7 +146,7 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
                     float x10 = v10[0];
                     float f4 = 4.0f;
                     /* DEBT(ORDER): Delay the constant until the particle allocation. */
-                    __asm__("" : "+f"(f10), "+f"(f4), "+f"(x10) : "r"(p));
+                    __asm__("" : "+f"(f4), "+f"(x10) : "f"(f10));
                     p->position[0] = x10;
                     p->position[1] = v00[1] - f4;
                 }

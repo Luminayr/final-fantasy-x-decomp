@@ -200,7 +200,7 @@ void Ch_Neck(Chr *chr)
             {
                 double a0 = func_002E8C28(p13[2], p13[0]);
                 double hd;
-                __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 __asm__("" : : "r"(neck->m60)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 {
                     float half = NECK_PI / 2.0f;

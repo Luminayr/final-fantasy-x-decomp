@@ -144,7 +144,7 @@ void func_002B39C0(int n);
 void func_002B2788(void);
 
 /* DEBT(ORDER): empty asm statement that keeps the original statement order */
-#define ORD(x) __asm__ volatile("" : : "r"(x))
+#define ORD(x) __asm__("" : : "r"(x))
 
 /* Each 16x16 palette reuses the template BITBLTBUF and IMAGE tag. */
 typedef struct OpClutTransfer {
@@ -178,7 +178,7 @@ void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
         }
         p = (OpClutTransfer *)&buf[16];
         /* DEBT(ORDER): Keep p live here to preserve the original instruction order. */
-        __asm__ volatile("" : "+r"(p));
+        __asm__("" : "+r"(p));
         k = 0x30000005;
         p->count.tag = k;
         k = 0x80000000;
@@ -186,7 +186,7 @@ void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
         p->count.next = (void *)k;
         p = (OpClutTransfer *)&buf[17];
         /* DEBT(ORDER): Keep p live here to preserve the original instruction order. */
-        __asm__ volatile("" : "+r"(p));
+        __asm__("");
         func_002DA610(0, 0);
         {
             int i;
@@ -417,12 +417,12 @@ s32 func_002CF8D0(Oef2Clut *clut, s32 arg1)
     register u16 address __asm__("$5");
 
     /* DEBT(ORDER): Keep the flag store ahead of the header halfword update. */
-    __asm__ volatile("" : : : "memory");
+    __asm__("");
     clut->relocated = 1;
     address = (arg1 & 0x3FFF) + (clut->address & 0x3C);
     result = address;
     /* DEBT(ORDER): Keep result live here to preserve the original instruction order. */
-    __asm__ volatile("" : "+r"(result));
+    __asm__("" : "+r"(result));
     clut->address = address;
     return result;
 }
@@ -482,7 +482,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         k58 = 0x14;
         k68 = 8;
         k78 = 0x42;
-        __asm__ volatile("" : : "r"(k10), "r"(k18), "r"(k28), "r"(k38), "r"(k48), "r"(k50), "r"(k58), "r"(k68), "r"(k78));
+        __asm__("" : : "r"(k10), "r"(k18), "r"(k28), "r"(k38), "r"(k48), "r"(k50), "r"(k58), "r"(k68), "r"(k78));
         *(u64 *)(pkt + 0x10) = k10;
         *(u64 *)(pkt + 0x18) = k18;
         __asm__ volatile("por %0, $0, %1" : "=r"(q) : "r"(r));
@@ -520,15 +520,15 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         *(u_long128 *)(pkt + 0xA0) = cc;
     }
     /* DEBT(ORDER): x is brought back from its save slot before the next constant is formed */
-    __asm__ volatile("" : : "r"(x));
+    __asm__("" : : "r"(x));
     km = 0xFFFFFFFE;
     *(u64 *)(pkt + 0xB8) = km;
     /* DEBT(ORDER): Store the mask before the two coordinates. */
-    __asm__ volatile("");
+    __asm__("");
     *(int *)(pkt + 0xB0) = x;
     *(int *)(pkt + 0xB4) = y;
     /* DEBT(ORDER): Write the coordinates before expanding the vector constant. */
-    __asm__ volatile("");
+    __asm__("");
     one = 0x3F800000;
     __asm__ volatile("pextlw %0, %1, %2" : "=r"(one) : "r"(one), "r"(one));
     __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(q));

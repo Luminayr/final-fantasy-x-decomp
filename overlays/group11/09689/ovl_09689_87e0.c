@@ -44,7 +44,7 @@ void func_01B087E0(u8 *a0, void *a1) {
         float f1;
         void *a0p;
         f0 = 1.0f;
-        __asm__ volatile("" : "+r"(sp_), "+f"(f0) : "r"(i)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__ volatile("" : "+r"(sp_), "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         f1 = *(float *)(v0 + 0x2CF0);
         a0p = sp_ + 80;
         *(void * volatile *)(sp_ + 80) = a1;

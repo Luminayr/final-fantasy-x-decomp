@@ -68,9 +68,8 @@ static __inline__ void call_fn_01b14ac8_x(Obj6638 *s0, void *a, void *b, void *c
     void **a0;
     s32 c1000 = 0x1000;
     s32 cm1000 = -0x1000;
-    __asm__("" : "+r"(cm1000), "=m"(s0->f158), "+r"(c1000)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     s0->f158 = 0;
-    __asm__("" : "+r"(c1000) : "m"(s0->f158) : "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__("" : "+r"(c1000) :  : "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     p = m;
     s0->f150 = c1000;
     a0 = p;

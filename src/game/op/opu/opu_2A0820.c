@@ -297,9 +297,9 @@ u16 *opu_unit_etc(ScriptThread *th, u16 *pc)
             u32 nv;
             s = task & (OPUS_TASK_COUNT - 1);
             v1_ptr = &base->tasks.tagged[s];
-            __asm__("" : "+r"(v1_ptr)); /* DEBT(ORDER): Compute the command address before the counter address. */
+            __asm__(""); /* DEBT(ORDER): Compute the command address before the counter address. */
             bp = (u8 *)base + s;
-            __asm__ volatile("" : "+r"(v1_ptr), "+r"(bp), "+r"(mask), "+r"(off)); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
+            __asm__ volatile("" : "+r"(v1_ptr) : "r"(bp)); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
             old = *(int *)v1_ptr;
             one = 1;
             nv = old & mask;
@@ -787,7 +787,7 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
                         register u32 d __asm__("$3") = ((u32)orig_sub - (u32)th->pool.slots.subs) / sizeof(ScriptSub); /* DEBT(REG): Compute the source slot in v1 before storing its low half. */
                         entry->subIndex = d;
                     }
-                    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Commit the slot index before loading the motion vectors. */
+                    __asm__(""); /* DEBT(ORDER): Commit the slot index before loading the motion vectors. */
                     {
                         u_long128 q;
                         q = OPUS_PARAM_QUAD(orig_sub->velocity[1]);
@@ -980,7 +980,7 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
     }
     {
         register u32 r2 __asm__("$2"); /* DEBT(REG): feed the VU clamp constant through v0. */
-        __asm__ volatile("" : : : "$2", "$3"); /* DEBT(ORDER): keep both VU constants out of the branch delay slot. */
+        __asm__("" : : : "$2", "$3"); /* DEBT(ORDER): keep both VU constants out of the branch delay slot. */
         r2 = 0x3F800000;
         __asm__ volatile("ctc2.ni  %0, $vi21\n"
                          "qmtc2.ni %1, $vf29\n"

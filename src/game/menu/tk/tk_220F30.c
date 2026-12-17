@@ -136,7 +136,7 @@ void func_00221238(s32 id, s32 pos, s32 c)
     if (!cmp) {
         s32 r = func_00221108(id);
         s32 diff = next - cur;
-        __asm__("" : "+r"(diff));
+        __asm__("");
         if (r == 0x62) {
             pos = diff;
         }

@@ -163,7 +163,7 @@ case_21:
                         u8 *d560;
                         Msg6C780 *a0_p;
                         /* DEBT(ORDER): Keep the returned width and 1/60 in FPRs before writing the new message. */
-                        __asm__("" : "+f"(w), "+f"(inv60) : : "memory");
+                        __asm__("" : "+f"(inv60) :  : "memory");
                         p = &u.s.m1;
                         u.s.m1.w[0] = s2;
                         w = w * inv60;

@@ -955,9 +955,9 @@ void func_00102288(Chr *dst, Chr *src)
     COPY_FLAG_HI(dst, src, 35);
     COPY_FLAG_HI(dst, src, 39);
     COPY_FLAG_HI(dst, src, 40);
-    *(volatile s64 *)&dst->flags.raw = (dst->flags.raw & ~(1ULL << 41)) | ((s64)(((s32)((u64)src->flags.raw >> 41)) & 1) << 41);
+    dst->flags.raw = (dst->flags.raw & ~(1ULL << 41)) | ((s64)(((s32)((u64)src->flags.raw >> 41)) & 1) << 41);
 
-    dst->w1AC = *(volatile s32 *)&src->w1AC;
+    dst->w1AC = src->w1AC;
     *(ChrVec16 *)dst->v1B0 = *(ChrVec16 *)src->v1B0;
     dst->w1C4 = src->w1C4;
     dst->f1C0 = src->f1C0;
@@ -1474,7 +1474,7 @@ void func_00103878(s32 *a0)
 
     {
         register void *t7 __asm__("$15"); /* DEBT(REG): Pass the return-address slot in t7 to MIPS_STORE_RA. */
-        __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): prevent move t7,sp hoisting into prologue */
+        __asm__(""); /* DEBT(ORDER): prevent move t7,sp hoisting into prologue */
         t7 = &ra_save;
         __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     }

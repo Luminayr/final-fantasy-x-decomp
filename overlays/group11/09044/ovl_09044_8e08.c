@@ -146,14 +146,14 @@ static inline void d2_kick(void *tag)
     u32 dummy;
     u32 chcr;
     /* DEBT(ORDER): Form the DMA tag address before materializing the channel base. */
-    __asm__ volatile("" : "+r"(tadr) : "r"(tag));
+    __asm__("" :  : "r"(tag));
     dma = (DmaRegisterMap *)0x10008000;
     /* DEBT(ORDER): Materialize the DMA channel base before the control word. */
     __asm__ volatile("" : "+r"(dma));
     dummy = 4;
     chcr = 0x105;
     /* DEBT(FAKE): Retain the unused literal 4 emitted alongside the DMA control word. */
-    __asm__ volatile("" : "+r"(dma), "+r"(dummy), "+r"(chcr));
+    __asm__("" : "+r"(dma), "+r"(dummy), "+r"(chcr));
     dma->gif.qwc = 0;
     dma->gif.tadr = tadr;
     dma->gif.chcr.word = chcr;
@@ -269,7 +269,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                 /* DEBT(REG): Retail clears a0 at triangle entry even though its value is unused. */
                 register u32 a0_z __asm__("$4") = 0;
                 /* DEBT(FAKE): Reproduce the unused zero assigned at each triangle entry. */
-                __asm__ volatile("" : "+r"(a0_z));
+                __asm__("" :  : "r"(a0_z));
 
                 __asm__ volatile("lqc2     $vf24, 0x40(%0)\n"
                                  "vsub.xyz $vf24xyz, $vf24xyz, $vf21xyz\n"
@@ -378,10 +378,10 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                     r9 = buf->pkt_cur;
                     buf->last_giftag = r9;
                     /* DEBT(ORDER): Publish the last GIF tag address before filling that tag. */
-                    __asm__ volatile("" : : : "memory");
+                    __asm__("");
                     *(u_long128 *)r9 = buf->tags.tag0.q;
                     /* DEBT(ORDER): Write the tag template before advancing the output cursor. */
-                    __asm__ volatile("" : "+r"(r9) : : "memory");
+                    __asm__("");
                     r9 += 0x10;
 
                     __asm__ volatile("lqc2     $vf24, 0x40(%0)\n"
@@ -446,17 +446,17 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
 
                     ((F4bTriPkt *)r9)->tex0_val = tr->tag00;
                     /* DEBT(ORDER): Write the texture data before its register selector. */
-                    __asm__ volatile("" : : : "memory");
+                    __asm__("");
                     ((F4bTriPkt *)r9)->tex0_reg = 6;
                     /* DEBT(ORDER): Write the register selector before the secondary tag. */
-                    __asm__ volatile("" : : : "memory");
+                    __asm__("");
                     {
                         /* DEBT(REG): Copy the secondary packet tag through v1. */
                         register u_long128 q2 __asm__("$3") = buf->tags.tag2;
                         ((F4bTriPkt *)r9)->tag2 = q2;
                     }
                     /* DEBT(ORDER): Finish the secondary tag before the vertex color stores. */
-                    __asm__ volatile("" : : : "memory");
+                    __asm__("");
 
                     r2 = 0x80808080;
                     __asm__ volatile("pextlb   %0, $0, %1\n"
@@ -475,11 +475,11 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                     ((F4bTriPkt *)r9)->v[2].rgba.b.a = b2;
                     r9 += 0xB0;
                     /* DEBT(ORDER): Compute the advanced packet cursor before storing it in scratch. */
-                    __asm__ volatile("" : "+r"(r9));
+                    __asm__("");
                     nvert_r++;
                     buf->pkt_cur = r9;
                     /* DEBT(ORDER): Publish the packet cursor before checking the batch limit. */
-                    __asm__ volatile("" : : : "memory");
+                    __asm__("");
 
                     {
                         /* DEBT(REG): Branch on the eight-triangle bank limit using t3. */
@@ -494,7 +494,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                             r2 = buf->pkt_cur;
                             r6 = (u8 *)r2 - r8;
                             /* DEBT(ORDER): Compute the byte count before clearing the DMA header. */
-                            __asm__ volatile("" : "+r"(r6));
+                            __asm__("");
                             r8 -= 0x10;
                             __asm__ volatile("sq $0, 0(%0)" : : "r"(r8) : "memory");
                             {

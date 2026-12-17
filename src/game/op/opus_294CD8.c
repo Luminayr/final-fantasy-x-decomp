@@ -67,7 +67,7 @@ void func_00294CD8(int id_, int chr_)
         slot = &((OpusPool **)r2_2_1)[id];
         s = (u8 *)D_004F3FD0;
         /* DEBT(ORDER): Keep the pointer independent of its base at this use. */
-        __asm__ volatile("" : "+r"(th));
+        __asm__("");
         res = *slot;
         d = (u8 *)th->localMatrix;
         O4_M_COPY(d, 0, s, 0);
@@ -124,12 +124,12 @@ inner:
     }
     n = (u16)th->taskIndex;
     /* DEBT(ORDER): keeps the task index in its own register (no merged sign-extending reload) */
-    __asm__ volatile("" : "+r"(flag), "+r"(n));
+    __asm__("" : "+r"(flag) : "r"(n));
     pc = sub->tasks.pc[(s16)n];
     if (pc != 0) {
         n0 = n;
         /* DEBT(FAKE): the task index copy stays a plain copy (not a shared shifted value) */
-        __asm__ volatile("" : "+r"(n0));
+        __asm__("" : "+r"(n0));
         if ((s8)flag == 0) {
             if ((s32)pc <= 0) {
                 goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
@@ -169,7 +169,7 @@ vu:
         a3 = (u8 *)sub->params[0].xyz;
         pb = &sub->flags.mode;
         /* DEBT(ORDER): Materialize the vector and flag addresses before the VU block. */
-        __asm__ volatile("" : "+r"(a3), "+r"(pb));
+        __asm__ volatile("" : "+r"(pb));
         b = *pb;
         r2_2_1 = 0x3D800000;
         __asm__ volatile("lqc2     $vf20, 0x0(%0)\n"
@@ -200,7 +200,7 @@ vu:
             }
         }
         /* DEBT(ORDER): keeps the compiler from pulling the next load into the delay slots of the branches above */
-        __asm__ volatile("");
+        __asm__("");
         c = sub->flags.mode;
         c &= OPUS_SKIP_POSITION_UPDATE;
         if (c == 0) {
@@ -211,18 +211,18 @@ vu:
                              : "memory");
             c = sub->updateSelector;
             /* DEBT(ORDER): Separate command decoding from the table lookup. */
-            __asm__ volatile("" : "+r"(c));
+            __asm__("" : "+r"(c));
             i = c;
             if (c != 0) {
                 OpusUpdateHandler *tab = jtbl_00373518;
                 OpusUpdateHandler *entry;
                 /* DEBT(ORDER): materializes the table address here */
-                __asm__ volatile("" : "+r"(tab));
+                __asm__("");
                 i *= sizeof(*tab);
                 /* DEBT(CAST): direct indexing reverses the address operands and changes the call register. */
                 entry = (OpusUpdateHandler *)(i + (u32)tab);
                 /* DEBT(ORDER): Scale the index after forming the table address. */
-                __asm__ volatile("" : "+r"(entry));
+                __asm__("");
                 {
                     ScriptThread *a0 = th;
                     __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): prepare the thread argument after the callback address. */
@@ -280,7 +280,7 @@ op_loop:
     }
     n = (u16)th->taskIndex;
     /* DEBT(ORDER): keeps the reloaded task index in its own register (no merged sign-extending reload) */
-    __asm__ volatile("" : "+r"(n));
+    __asm__("" :  : "r"(n));
     sub->tasks.pc[(s16)n] = pc;
     flag = th->secondPass;
     goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
@@ -467,7 +467,7 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         op1 &= 0xFF;
         op1 = (s32)OPUS_FLOAT_AT(sub, op1);
         v = *source;
-        __asm__("" : "+r"(pc) : "f"(v)); /* DEBT(ORDER): Load the target value before advancing the cursor. */
+        __asm__(""); /* DEBT(ORDER): Load the target value before advancing the cursor. */
         pc += 2;
         goto storeValue; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
@@ -477,7 +477,7 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         hi = raw >> 24;
         src = OPUS_FLOAT_AT(sub, op1);
         pc += 2;
-        __asm__("" : "+r"(hi), "+r"(src) : "r"(op1), "r"(pc)); /* DEBT(ORDER): Mask the local offset before using the target offset. */
+        __asm__("" :  : "r"(op1)); /* DEBT(ORDER): Mask the local offset before using the target offset. */
         v = *src;
         op1 = (s32)OPUS_FLOAT_AT(tgt, hi);
         goto storeValue;
@@ -587,7 +587,7 @@ u16 *func_00295890(ScriptThread *th, u16 *instruction)
     if (flags & 0x400) {
         s32 no;
         void *_a0;
-        __asm__("" : "+r"(p), "+r"(th) : "r"(no), "r"(_a0));
+        __asm__("" : "+r"(p), "+r"(th));
         no = *(s16 *)(p + 4);
         _a0 = &th->pool;
         sub = opus_no_get(_a0, th->sub, no);
@@ -620,7 +620,7 @@ u16 *func_00295890(ScriptThread *th, u16 *instruction)
         if (a == b) {
             break;
         }
-        __asm__ volatile("");
+        __asm__("");
         return (u16 *)(p + step);
     case 0x2000:
         __asm__(".set mips3");
@@ -711,7 +711,7 @@ u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
         float lo = (float)lo_i;
         s32 hi_i;
         register float hi __asm__("$f0"); /* DEBT(REG): Compare the upper bound in f0. */
-        __asm__ volatile("" : "+f"(lo), "+f"(cur)); /* DEBT(ORDER): Read the current value and lower bound before the upper bound. */
+        __asm__(""); /* DEBT(ORDER): Read the current value and lower bound before the upper bound. */
         hi_i = (s16)pc[3];
         hi = (float)hi_i;
         __asm__(".set mips3"); /* DEBT(ORDER): Keep the original MIPS III floating point comparisons. */

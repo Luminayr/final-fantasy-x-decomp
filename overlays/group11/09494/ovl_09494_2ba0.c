@@ -69,7 +69,7 @@ void func_01B02BA0(void)
     __asm__ volatile("" : "+r"(s5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     _q = *(u_long128 *)v00;
     *(u_long128 *)s5 = _q;
-    __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     v00[1] = s0->f1BA4;
     v10[0] = 0.0f;
     v10[1] = s0->f1F10;
@@ -84,7 +84,7 @@ void func_01B02BA0(void)
     __asm__ volatile("" : "+r"(s4)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     _q = *(u_long128 *)v00;
     *(u_long128 *)s4 = _q;
-    __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     s0->vec1BF0[0] = 0.0f;
     s0->vec1BF0[1] = s0->f1F10;
     s0->vec1BF0[2] = 0.0f;

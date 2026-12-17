@@ -109,7 +109,7 @@ static __inline__ DrawFrame_09470_4bb0 *draw_frame(DrawFrame_09470_4bb0 *frame)
 #define NEGATE_ROW(stack, index)                                                                   \
     {                                                                                              \
         float *row = draw_frame(stack)->mtx[index];                         \
-        __asm__("" : "+r"(row) : : "$f12");                                                        /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+        __asm__("" :  :  : "$f12");                                                        /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
         {                                                                                          \
             register float factor __asm__("$f12") = -1.0f;                                         /* DEBT(REG): pin to match ee-gcc register allocation */ \
                                                       \
@@ -121,7 +121,7 @@ static __inline__ DrawFrame_09470_4bb0 *draw_frame(DrawFrame_09470_4bb0 *frame)
     {                                                                                              \
         float *row = draw_frame(stack)->light_dir[index];                   \
         DrawFrame_09470_4bb0 *fm = (stack);                                           \
-        __asm__("" : "+r"(row) : "r"(fm) : "$5");                                                  /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+        __asm__("" :  :  : "$5");                                                  /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
         func_002DCE08(row, fm->mtx, row);                                                          \
     }
 

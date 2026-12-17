@@ -62,14 +62,14 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
     TrailPrim *group;
     QuadPair *faces;
     /* DEBT(REG): Keep the shared vertex index in s1 for both face strips. */
-    register int vi asm("$17");
+    int vi;
     /* DEBT(REG): Keep the sample cursor in s2 across the vector copies. */
-    register Vec *cursor asm("$18");
+    Vec *cursor;
     register Vec *out0 asm("$19");
     /* DEBT(REG): Keep the remaining sample count in s4 through the span switch. */
     register int left asm("$20");
     /* DEBT(REG): Reuse the opacity-adjusted center color in s6 across spans. */
-    register u32 centerColor asm("$22");
+    u32 centerColor;
     /* DEBT(REG): Preserve the edge color in s7 across both quad writes. */
     register u32 edgeColor asm("$23");
     /* Pinning out1 to fp also put the previous sample in fp, corrupting the strip. */
@@ -78,7 +78,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
     Vec *worldPtr, *viewPtr, *prevPtr;
     register int c0 asm("$4");
     /* DEBT(REG): Retain the next sample address in s5 across vector copies. */
-    register Vec *nextPtr asm("$21");
+    Vec *nextPtr;
     trail = &e->trail->ring;
     if (trail->count < 2)
         return;
@@ -112,7 +112,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
             register TrailPrim *g0 asm("$2");
             s8 pt;
             volatile OmdH *h2;
-            register TrailPrim *g1 asm("$3");
+            TrailPrim *g1;
             mask = ~15u;
             fp_raw = (u32)h0 + offsetof(OmdH, prim) + 15;
             vc = cnt << 1;
@@ -120,20 +120,20 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
             firstPoint = (Vec *)(fp_raw & mask);
             vc += cnt;
             verts = firstPoint;
-            asm volatile("" : "+r"(firstPoint), "+r"(vc) : "m"(verts));
+            asm("" :  : "m"(verts));
             {
                 s32 off = ((s32)(s16)vc) << 4;
-                asm volatile("" : "+r"(off));
+                asm("");
                 h1 = (OmdH *)GAP_TRAIL_HEADER;
                 g_v0 = (TrailPrim *)((u8 *)firstPoint + off);
-                asm volatile("" : "+r"(g_v0), "+r"(h1), "+r"(vc) : : "$6");
+                asm("" :  : "r"(h1) : "$6");
             }
             group = g_v0;
             pa = (u32)g_v0 - (u32)h1;
             alpha_v = 0x44;
-            asm volatile("" : "+r"(pa), "+r"(alpha_v));
+            asm("");
             va = (u32)firstPoint - (u32)h1;
-            asm volatile("" : "+r"(pa), "+r"(va), "+r"(alpha_v));
+            asm("");
             h1->blend.bytes.alpha = alpha_v;
             pc1 = 1;
             g0 = group;
@@ -141,7 +141,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
             *((s32 *)&((OmdH *)GAP_TRAIL_HEADER)->flag) = 0;
             faces = (QuadPair *)(g0 + 1);
             f100 = 100.0f;
-            asm volatile("" : "+r"(pc1), "+r"(g0), "+r"(pt), "+r"(faces), "+f"(f100));
+            asm volatile("" : "+r"(pc1) : "f"(f100), "r"(pt), "r"(g0));
             h2 = (OmdH *)GAP_TRAIL_HEADER;
             f1_0 = 1.0f;
             h2->blend.bytes.alphafix = 0;
@@ -153,41 +153,40 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
             h2->nc = 0;
             h2->pa = pa;
             g1 = group;
-            asm volatile("" : "+r"(g1));
             *((s8 *)&g1->ptype) = pt;
             *((s8 *)&g1->flag) = 0;
             {
                 register TrailEffect *e0 asm("$4");
                 float op;
                 register TrailEffect *e2 asm("$6");
-                register int c1 asm("$3");
-                register u32 rgb asm("$5");
+                int c1;
+                u32 rgb;
                 register u32 alpha asm("$2");
                 TrailPrim *g2;
-                asm volatile("" : : "m"(g1->flag));
+                asm("");
                 e0 = e;
-                asm volatile("" : "+r"(e0));
+                asm("" : "+r"(e0));
                 *((s16 *)&g1->pc) = 0;
                 op = e0->gapOpacity;
                 e2 = e;
-                asm volatile("" : "+r"(e2));
+                asm("" : "+r"(e2));
                 op = op * f100;
                 c1 = q.count[1];
                           rgb = e2->center;
                 edgeColor = e0->edge;
-                asm volatile("" : "+r"(rgb), "+r"(edgeColor));
+                asm volatile("" : "+r"(edgeColor) : "r"(rgb));
                 alpha = (u32)(s32)op;
-                asm volatile("" : "+r"(alpha));
+                asm("" : "+r"(alpha));
                 *((int *)&counts[1]) = c1;
                 g2 = group;
                 asm volatile("" : "+r"(g2));
                 c0 = q.count[0];
-                asm volatile("" : "+r"(c0));
+                asm("");
                 *((float *)&edge.w) = f1_0;
                 alpha <<= 24;
                 *((unsigned long *)&g2->tex0) = 0;
                 c0 -= 1;
-                asm volatile("" : "+r"(c0), "+r"(alpha));
+                asm("" :  : "r"(c0));
                 centerColor = rgb | alpha;
                 *((int *)&counts[0]) = c0;
             }
@@ -218,9 +217,9 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
                 asm volatile("" : "+r"(sp_), "+r"(dp), "+r"(ep));
                 sizes = sz;
                 sidePtr = sp_;
-                asm volatile("" : : "r"(sp_));
+                asm("");
                 left = c0;
-                asm volatile("" : "+r"(left));
+                asm("");
                 deltaPtr = dp;
                 {
                     register Vec *op asm("$6") = &older;
@@ -233,17 +232,17 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
                     z0 = 0;
                     o2 = vp + 2;
                     spn = 1;
-                    asm volatile("" : "+r"(op), "+r"(drp), "+r"(z0), "+r"(o2), "+r"(spn));
+                    asm volatile("" : "+r"(op), "+r"(drp), "+r"(z0), "+r"(spn) : "r"(o2));
                     olderPtr = op;
                     drawPtr = drp;
-                    asm volatile("" : : "r"(drp));
+                    asm("");
                     nextPtr = &next;
-                    asm volatile("" : "+r"(nextPtr));
+                    asm("");
                     *((u_long128 *)&delta) = z0;
                     cursor++;
                       out2 = o2;
                          out1 = vp + 1;
-                    asm volatile("" : "+r"(out1));
+                    asm("");
                     span = spn;
                     out0 = vp + 3;
                     vi = 3;
@@ -261,7 +260,7 @@ spin:
                 {
                     register Vec *o2m asm("$6") = out0 + 2;
                     out1 = out0 + 1;
-                    asm volatile("" : "+r"(o2m), "+r"(out1));
+                    asm("" :  : "r"(o2m));
                     out2 = o2m;
                 }
 main:
@@ -270,7 +269,7 @@ main:
                     register Vec *sp_ asm("$7") = sidePtr;
                     register Vec *dp_ asm("$3") = deltaPtr;
                     register Vec *pp_ asm("$4") = prevPtr;
-                    asm volatile("" : "+r"(sp_), "+r"(dp_), "+r"(pp_));
+                    asm("" : "+r"(pp_) : "r"(sp_), "r"(dp_));
                     section(dp_, sp_, nextPtr, pp_);
                 }
                 if (older.w <= 0.98f && prev.w <= 0.98f) {
@@ -280,8 +279,8 @@ main:
                     register u16 i_p2 asm("$6") = vi + 2;
                     register u16 i_m3 asm("$4");
                     register TrailPrim *gp asm("$4");
-                    register u16 pc asm("$2");
-                    asm volatile("" : "+r"(i_m2), "+r"(i_p1), "+r"(i_m1), "+r"(i_p2));
+                    u16 pc;
+                    asm("");
                     *((volatile u16 *)&faces->index[1]) = i_m2;
                     i_m3 = vi - 3;
                     *((volatile u16 *)&faces->index[3]) = i_p1;
@@ -293,10 +292,10 @@ main:
                     *((volatile u16 *)&faces->secondIndex[0]) = i_m3;
                     *((volatile u16 *)&faces->index[0]) = i_m3;
                     gp = group;
-                    asm volatile("" : "+r"(gp) : "m"(faces->index[0]));
+                    asm("" : "+r"(gp));
                     *((u32 *)&faces->secondColors[0]) = centerColor;
                     pc = gp->pc;
-                    asm volatile("" : "+r"(pc) : "m"(faces->secondColors[0]));
+                    asm("");
                     *((volatile u32 *)&faces->colors[2]) = centerColor;
                     pc += 2;
                     *((volatile u32 *)&faces->colors[0]) = centerColor;
@@ -314,7 +313,7 @@ first:
                     register Vec *sp_ asm("$5") = sidePtr;
                     register Vec *dp_ asm("$6") = deltaPtr;
                     register Vec *pp_ asm("$7") = prevPtr;
-                    asm volatile("" : "+r"(sp_), "+r"(dp_), "+r"(pp_));
+                    asm("" : "+r"(pp_) : "r"(sp_), "r"(dp_));
                     section(dp_, sp_, nextPtr, pp_);
                 }
                 center.x = prev.x;
@@ -332,21 +331,20 @@ first:
                 goto tail;
 bottom:
                 {
-                    register float py asm("$f3") = prev.y;
+                    float py = prev.y;
                     Vec *a0_o = out0;
-                    register float c01 asm("$f1") = 0.1f;
+                    float c01 = 0.1f;
                     float px = prev.x;
                     float pz;
                     Vec *a1_c;
-                    asm volatile("" : "+f"(py), "+r"(a0_o), "+f"(c01), "+f"(px));
+                    asm("" :  : "f"(c01), "f"(px));
                     out0 += 3;
-                    asm volatile("" : "+r"(out0));
+                    asm("");
                     py -= c01;
                     pz = prev.z;
                     a1_c = centerPtr;
-                    asm volatile("" : "+f"(py), "+f"(pz), "+r"(a1_c), "+r"(out0));
+                    asm("" : "+f"(pz), "+r"(a1_c));
                     vi += 3;
-                    asm volatile("" : "+r"(vi));
                     *((float *)&center.x) = px;
                     *((float *)&center.z) = pz;
                     *((float *)&center.w) = prev.w;
@@ -406,8 +404,8 @@ last:
             register u16 i_p1 asm("$3") = vi + 1;
             register u16 i_m1 asm("$4") = vi - 1;
             register TrailPrim *gp asm("$7");
-            register u16 pc asm("$2");
-            asm volatile("" : "+r"(i_m3), "+r"(i_m2), "+r"(i_p2), "+r"(i_p1), "+r"(i_m1));
+            u16 pc;
+            asm("");
             *((volatile u16 *)&faces->index[1]) = i_m2;
             *((volatile u16 *)&faces->index[3]) = i_p1;
             *((volatile u16 *)&faces->secondIndex[0]) = i_m3;
@@ -417,11 +415,11 @@ last:
             *((volatile u16 *)&faces->index[2]) = vi;
             *((u16 *)&faces->secondIndex[2]) = vi;
             *((volatile u32 *)&faces->colors[0]) = centerColor;
-            asm volatile("" : : "m"(faces->colors[0]) : "$7");
+            asm("" :  :  : "$7");
             gp = group;
             *((u32 *)&faces->colors[1]) = edgeColor;
             pc = gp->pc;
-            asm volatile("" : "+r"(gp), "+r"(pc) : "m"(faces->colors[1]));
+            asm("" :  : "r"(gp));
             *((volatile u32 *)&faces->secondColors[2]) = centerColor;
             pc += 2;
             *((volatile u32 *)&faces->secondColors[0]) = centerColor;
@@ -447,34 +445,34 @@ last:
 
         ((TrailPrim *)faces)->ptype = -1;
         {
-            register u32 fl asm("$5") = 0x404;
+            u32 fl = 0x404;
             register u8 mat asm("$6") = 0x44;
             u32 ctx;
-            register u32 col asm("$3");
+            u32 col;
             register u32 proj asm("$7");
-            asm("" : "+r"(fl), "+r"(mat));
+            asm("");
             ctx = D_00303550;
             col = 0x80808080;
-            asm volatile("" : "+r"(col), "+r"(ctx) : "r"(fl), "r"(mat));
+            asm("" :  : "r"(mat));
             proj = e->projected;
-            asm("" : "+r"(fl), "+r"(mat) : "r"(proj), "r"(col));
+            asm("");
             draw.flags = fl;
             draw.material = mat;
             {
                 register Vec *vp asm("$5") = verts;
                 register void *wp asm("$6") = (Matrix *)worldPtr;
-                asm("" : "+r"(vp), "+r"(wp) : "m"(draw.flags), "m"(draw.material));
+                asm("" : "+r"(vp) : "m"(draw.flags), "m"(draw.material));
                 draw.vertices = vp;
-                asm("" : "+r"(ctx), "+r"(col) : "m"(draw.vertices));
+                asm("" : "+r"(col) : "m"(draw.vertices));
                 draw.context = ctx;
                 draw.color = col;
-                asm volatile("" : "+r"(wp) : "m"(draw.context), "m"(draw.color) : "memory");
+                asm("");
                 draw.zero1C = 0;
                 draw.normals = 0;
                 draw.zeroC = 0;
                 draw.offset = 0;
                 draw.zero40 = 0;
-                asm("" : "+r"(wp) : "m"(draw.zero1C), "m"(draw.normals), "m"(draw.zeroC), "m"(draw.offset), "m"(draw.zero40));
+                asm("" :  : "m"(draw.zero40));
                 draw.projection[0] = wp;
             }
             if (proj) {
@@ -494,14 +492,14 @@ last:
             register OmdH *hp asm("$4");
             TrailDraw *dp;
             u32 d3, d4 asm("$4"), d5 asm("$5");
-            asm volatile("" : "=r"(d3), "=r"(d4), "=r"(d5) : "m"(draw.override));
+            asm volatile("" : "=r"(d3), "=r"(d4), "=r"(d5));
             wp = (Matrix *)worldPtr;
             pkt = D_01B00048;
-            asm volatile("" : "+r"(pkt), "+r"(wp) : "r"(d3), "r"(d4), "r"(d5));
+            asm("" :  : "r"(d3), "r"(d4), "r"(d5));
             hp = h;
             vp = (Matrix *)viewPtr;
             dp = drawPtr;
-            asm volatile("" : "+r"(hp), "+r"(vp), "+r"(dp));
+            asm volatile("" : "+r"(vp), "+r"(dp));
             *((void * volatile *)&draw.light) = vp;
             *((void * volatile *)&draw.projection[3]) = wp;
             *((void * volatile *)&draw.packet) = pkt;
@@ -510,9 +508,9 @@ last:
             {
                 void *ret = op1_md_draw(hp, dp);
                 u32 e3, e4 asm("$4"), e5 asm("$5"), e6 asm("$6");
-                asm volatile("" : "=r"(e3), "=r"(e4), "=r"(e5), "=r"(e6) : "r"(ret));
+                asm volatile("" : "=r"(e3), "=r"(e4), "=r"(e5), "=r"(e6));
                 D_01B00048 = ret;
-                asm volatile("" : : "r"(e3), "r"(e4), "r"(e5), "r"(e6));
+                asm("" : : "r"(e3), "r"(e4), "r"(e5), "r"(e6));
             }
         }
     }

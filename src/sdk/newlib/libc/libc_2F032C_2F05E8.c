@@ -83,7 +83,7 @@ byte_tail:
     do {
         byte = *src++;
         *tail = byte;
-        __asm__("" : "+r"(tail), "+r"(src) : "m"(*tail)); /* DEBT(ORDER): Keep both input and output cursors available at the start of the copy loop. */
+        __asm__("" : "+r"(src) : "m"(*tail)); /* DEBT(ORDER): Keep both input and output cursors available at the start of the copy loop. */
         tail++;
         nonzero = (unsigned)byte << 24;
         __asm__("" : "+r"(nonzero)); /* DEBT(ORDER): Keep the last copied byte live through the return path. */

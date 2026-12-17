@@ -101,10 +101,10 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
             s32 y0;
             s32 x1;
             s32 y1;
-            __asm__ volatile("" : : : "memory");
+            __asm__("");
             x0 = p->a.w[0];
             c80 = 0x80;
-            __asm__ volatile("" : "+r"(x0), "+r"(c80));
+            __asm__ volatile("" : "+r"(c80));
             y0 = p->a.w[1];
             cc = c80 - c;
             x1 = p->b.w[0];
@@ -112,19 +112,19 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
             y1 = p->b.w[1];
             y0 -= 8;
             x1 += 8;
-            __asm__ volatile("" : "+r"(x1));
+            __asm__("" :  : "r"(x1));
             p->a.w[0] = x0;
             y1 += 8;
             p->b.w[0] = x1;
             p->a.w[1] = y0;
-            __asm__ volatile("" : "+r"(y1) :  : "memory");
+            __asm__("" :  : "r"(y1));
             p->b.w[1] = y1;
             more = i < 0x32;
             p->rgba[2] = cc;
-            __asm__ volatile("" : "+r"(y0), "+r"(cc) :  : "memory");
+            __asm__("" : "+r"(cc) :  : "memory");
             p->rgba[3] = c80;
             p->rgba[0] = cc;
-            __asm__ volatile("" : : : "memory");
+            __asm__("");
             p->rgba[1] = cc;
             p++;
             if (!more) {
@@ -160,7 +160,7 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
                 s32 y0;
                 s32 x1;
                 s32 y1;
-                __asm__ volatile("" : : : "memory");
+                __asm__("");
                 x0 = p->a.w[0];
                 pv += 4;
                 y0 = p->a.w[1];
@@ -289,9 +289,9 @@ void *func_002B3888(s32 a) {
         }
     }
     *(s32 *)0x70003FE0 = a;
-    __asm__ volatile(""); /* DEBT(ORDER): preserve diagnostic store order. */
+    __asm__(""); /* DEBT(ORDER): preserve diagnostic store order. */
     *(volatile s32 *)0x70003FF0 = ra;
-    __asm__ volatile(""); /* DEBT(ORDER): preserve diagnostic store order. */
+    __asm__(""); /* DEBT(ORDER): preserve diagnostic store order. */
     func_00120108(D_00575B50);
     func_002EA328(1);
 }
@@ -329,7 +329,7 @@ void func_002B39C0(s32 n) {
     *(s32 *)0x70003FE0 = n;
     __asm__ volatile("" : "=r"(ra)); /* DEBT(FAKE): Capture the caller in ra after storing the failed release size. */
     *(volatile s32 *)0x70003FF0 = ra;
-    __asm__ volatile(""); /* DEBT(ORDER): Finish the diagnostic stores before printing the error. */
+    __asm__(""); /* DEBT(ORDER): Finish the diagnostic stores before printing the error. */
     func_00120108(D_00575B88);
     func_002EA328(1);
 }
@@ -427,10 +427,10 @@ static inline void advanceOpRandom(int signedRange, enum OpRandomScale scale, u3
     register u32 unit __asm__("$3") = signedRange ? 0x40000000 : 0x3f800000; /* DEBT(REG): unit in $3 holds the float bit pattern fed to the VU random-number conversion. */
     register u32 bias __asm__("$4"); /* DEBT(REG): bias in $4 holds the float bit pattern fed to the VU random-number conversion. */
     register u32 step __asm__("$5"); /* DEBT(REG): step in $5 holds the float bit pattern fed to the VU random-number conversion. */
-    __asm__ volatile("" : "+r"(unit)); /* DEBT(ORDER): Keep unit live here before the signedRange test. */
+    __asm__(""); /* DEBT(ORDER): Keep unit live here before the signedRange test. */
     if (signedRange) {
         bias = 0x40400000;
-        __asm__ volatile("" : "+r"(bias)); /* DEBT(ORDER): Keep bias live here before the update of step. */
+        __asm__(""); /* DEBT(ORDER): Keep bias live here before the update of step. */
     }
     step = 0x3ff19120;
     __asm__ volatile("vrnext.xyzw $vf31, R");
@@ -473,7 +473,7 @@ static inline int opRandomInteger(int range, int signedRange)
     if (signedRange) {
         result = (s32)result;
     }
-    __asm__ volatile("" : "=r"(integer) : "r"(result)); /* DEBT(FAKE): Expose integer from result without emitting a move. */
+    __asm__("" : "=r"(integer) : "r"(result)); /* DEBT(FAKE): Expose integer from result without emitting a move. */
     return integer;
 }
 
@@ -570,14 +570,12 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
             r2_2_1 = fifo->head;
             if (!shortUsed) {
                 r2_4_1 = 0;
-                __asm__("" : "+r"(r2_2_1), "+r"(r2_4_1)); /* DEBT(ORDER): Keep head, off live here before the store to fifo->head. */
+                __asm__(""); /* DEBT(ORDER): Keep head, off live here before the store to fifo->head. */
                 fifo->head = r2_2_1 + 1;
             } else {
                 unsigned cap = ((volatile OpPointFifo *)fifo)->capacity;
-                __asm__ volatile("" : "+r"(cap)); /* DEBT(ORDER): Keep cap live here before the update of off. */
-                r2_4_1 = (u16)(r2_2_1 - used);
                 __asm__("" : "+r"(cap) : "r"(r2_4_1)); /* DEBT(ORDER): Keep cap, off live here before the update of slot. */
-                __asm__("" : "+r"(r2_4_1)); /* DEBT(ORDER): Keep off live here before the update of slot. */
+                r2_4_1 = (u16)(r2_2_1 - used);
                 r2_2_1 = r2_4_1 % cap;
                 r2_2_1 *= sizeof(OpFifoPoint);
                 __asm__("" : "+r"(r2_2_1)); /* DEBT(ORDER): Keep slot live here before the update of off. */
@@ -607,7 +605,7 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
             more = remaining < length;
             offset = slot * sizeof(OpFifoPoint);
             r2_2_1 = (u32)(points + offset);
-            __asm__("" : "+r"(slot), "+r"(r2_2_1)); /* DEBT(ORDER): Keep slot live here before the update of offset. */
+            __asm__("" :  : "r"(slot), "r"(r2_2_1)); /* DEBT(ORDER): Keep slot live here before the update of offset. */
             ((OpFifoPoint *)r2_2_1)->point.distance.bits = 0;
             if (more) {
                 remaining = length - 1;
@@ -618,7 +616,7 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
                     register u32 previousOffset __asm__("$11"); /* DEBT(REG): previousOffset in $11 holds the byte displacement of a point in the ring. */
                     u32 distance;
                     offset = currentSlot * sizeof(OpFifoPoint);
-                    __asm__("" : "+r"(currentSlot), "+r"(previousSlot)); /* DEBT(ORDER): Keep currentSlot live here before the update of currentOffset. */
+                    __asm__("" :  : "r"(currentSlot)); /* DEBT(ORDER): Keep currentSlot live here before the update of currentOffset. */
                     previousOffset = previousSlot * sizeof(OpFifoPoint);
                     __asm__ volatile("add %0, %1, %2" : "=r"(r2_2_1) : "r"(points), "r"(offset));
                     __asm__ volatile("add %0, %1, %2" : "=r"(r2_3_1) : "r"(points), "r"(previousOffset));

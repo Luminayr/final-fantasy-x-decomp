@@ -165,7 +165,7 @@ void op_unit_m_scale(float *m, float a)
     m[10] = a;
     m[0] = a;
     /* DEBT(ORDER): Store the three scale components before the homogeneous coordinate. */
-    __asm__ volatile("" : : : "memory");
+    __asm__("");
     ((int *)m)[15] = one;
 }
 
@@ -182,7 +182,7 @@ void op_unit_m_scale2(int *m, int *s)
     s2 = s[2];
     s0 = s[0];
     /* DEBT(ORDER): Read all scale components before the first matrix clear. */
-    __asm__ volatile("" : "+r"(s0), "+r"(s1), "+r"(s2));
+    __asm__("" :  : "r"(s0), "r"(s1), "r"(s2));
     __asm__ volatile("sq       $0, 0x0(%0)\n"
                      "sq       $0, 0x10(%0)\n"
                      "sq       $0, 0x20(%0)\n"
@@ -531,7 +531,7 @@ int func_002B6278(float *a, void *b, float *c)
     x0 = ((int *)c)[0];
     x2 = ((int *)c)[2];
     /* DEBT(ORDER): Clear the counter only after both loads. */
-    __asm__ volatile("");
+    __asm__("");
     nz = 0;
     if (x0 | x2) {
         /* DEBT(FAKE): The two nops and the opaque counter keep the original's explicit flag test. */
@@ -642,7 +642,7 @@ void func_002B6440(void *a, void *b, float angle)
     diagonal[2][2] = one;
     diagonal[3][3] = one;
     /* Complete the identity matrix before passing it to the rotation routine. */
-    __asm__ volatile("" : : "r"(m) : "memory"); /* DEBT(ORDER): Keep m live here before func_002B50E0. */
+    __asm__(""); /* DEBT(ORDER): Keep m live here before func_002B50E0. */
     func_002B50E0(m, m, angle);
     func_002B5880((Vec4 *)a, (Vec4 *)m, (Vec4 *)b);
 }

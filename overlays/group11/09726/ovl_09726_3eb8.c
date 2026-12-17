@@ -85,12 +85,12 @@ void ovl_09726_3eb8(Ovl9726Eff_09726_3eb8 *eff, OvlTarget_09726_3eb8 *tgt, float
         __asm__("" : "+f"(f0));
         message.setup.transform.object = (ComponentTransformNode *)p736;
         init = &message.setup.transform;
-        __asm__("" : "+r"(p990), "+r"(p9c0), "+f"(f0) : "r"(init), "m"(message.setup.transform.object));
+        __asm__("" : "+r"(p990) : "r"(init), "m"(message.setup.transform.object), "f"(f0));
         eff->f2A8 = f0;
-        __asm__("" : "+r"(init) : "m"(eff->f2A8));
+        __asm__("" : "+r"(init));
         {
             ComponentTransformInit *argument = init;
-            __asm__("" : "+r"(init) : "r"(argument));
+            __asm__("" : "+r"(init));
             *(void *volatile *)&init->parent = pbe8;
             *(void *volatile *)&init->componentData = p9c0;
             init->rotation = p990;

@@ -98,7 +98,7 @@ retry:
             u8 *s2e0a8;
             register void *c1 __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
             p1 = u.m0;
-            __asm__ volatile("" : "+r"(ptr), "+r"(sub5c0), "+r"(s0b28), "+r"(p1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(s0b28), "+r"(p1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.m0[0] = sub5c0;
             s0b28 += 0xB28;
             sub470 = o->sub470;
@@ -111,9 +111,9 @@ retry:
             c1 = (void *)1;
             {
                 void **a0r = p1;
-                __asm__ volatile("" : "+r"(a0r), "+r"(c1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__ volatile("" : "+r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p1[4] = s2e0a8;
-                __asm__ volatile("" : "+r"(c1) : "m"(p1[4])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(c1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p1[5] = c1;
                 func_01B2BC98(a0r);
             }

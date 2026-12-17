@@ -14,7 +14,7 @@ void func_01B01548(short *src, float *dst, int unused, int count) {
         /* DEBT(REG): Keep z in $9 for the assignment from src[2]. */
         register int z __asm__("$9");
         /* DEBT(ORDER): Keep src live across this point. */
-        __asm__ volatile("" : "+r"(src));
+        __asm__("");
         x = src[0];
         y = src[1];
         z = src[2];

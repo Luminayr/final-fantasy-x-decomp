@@ -947,7 +947,7 @@ void MsGetChrPredictPos(int id, float *out)
                 float dist = 0.0f;
                 float spd = chr->moveSpeed;
                 float accel;
-                __asm__ volatile("" : "+f"(spd), "+f"(max_spd), "+f"(dist));
+                __asm__("");
                 accel = chr->moveAccel;
                 if (n > 0) {
                     do {

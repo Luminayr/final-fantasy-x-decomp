@@ -560,7 +560,7 @@ enum { FIO_ASYNC = 0x8000, FIO_SKIP_CACHE_SYNC = 0x20000000 };
 #define FIO_TRACK_ASYNC(header, index) { \
     func_002F8420(D_00568E84); \
     index = 0; \
-    __asm__ volatile("" :: "r"(index), "m"(D_00568DF8[0])); \
+    __asm__("" :  : "m"(D_00568DF8[0])); \
     for (; index < FIO_SLOT_COUNT; index++) { \
         if (D_00568DF8[index] == -1) { \
             D_00568DF8[index] = (header).sema; \
@@ -791,7 +791,7 @@ s32 func_002FD050(s32 fd, s32 cmd, void *arg) {
         q = D_00568DF8;
         /* DEBT(FAKE): subtract identical pointers to produce zero with the original register allocation. */
         i = p - q;
-        __asm__ volatile("" :: "r"(i)); /* DEBT(ORDER): initialize the scan index before the first load. */
+        __asm__(""); /* DEBT(ORDER): initialize the scan index before the first load. */
         for (; i < FIO_SLOT_COUNT; i++) {
             if (D_00568DF8[i] != -1) {
                 break;

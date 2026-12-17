@@ -17,18 +17,18 @@ void func_01B02228(void)
     register float f5 __asm__("$f5");
     float f4;
     /* DEBT(REG): Keep phase in f1 between the height updates. */
-    register float f1 __asm__("$f1");
+    float f1;
 
     f3 = s->vec1510[1];
     f2 = 65.0f;
     f6 = 47.0f;
     f5 = f3;
     /* DEBT(ORDER): Load the center offset before copying its base height. */
-    __asm__("" : "+f"(f5) : "f"(f6));
+    __asm__("" :  : "f"(f5));
     f4 = f3;
     f5 += f2;
     /* DEBT(ORDER): Preserve the center height before shifting the first side. */
-    __asm__("" : "+f"(f3), "+f"(f4) : "f"(f5), "f"(f1) : "$f1");
+    __asm__("" : "+f"(f3), "+f"(f4) :  : "$f1");
     f3 += f2;
     /* DEBT(ORDER): Release f1 before loading phase. */
     f1 = s->phase;
@@ -37,15 +37,15 @@ void func_01B02228(void)
     /* DEBT(ORDER): Release f2 for the phase increment. */
     f2 = 0.1f;
     /* DEBT(ORDER): Load the phase increment before adding the second displacement. */
-    __asm__ volatile("" : "+f"(f4), "+f"(f5) : "f"(f2) : "$f2");
+    __asm__("" :  : "f"(f2) : "$f2");
     f5 += d;
     f4 += d;
     f3 += d;
     f1 += f2;
     /* DEBT(ORDER): Finish the displacements before storing the results. */
-    __asm__("" : "+f"(f4), "+f"(f3), "+f"(f1) : "f"(f5));
-    *(volatile float *)&s->parts.objects[5].trans.v.y = f5;
+    __asm__("" : "+f"(f4), "+f"(f3) : "f"(f5));
+    s->parts.objects[5].trans.v.y = f5;
     *(volatile float *)&s->parts.objects[3].trans.v.y = f3;
-    *(volatile float *)&s->phase = f1;
+    s->phase = f1;
     *(volatile float *)&s->vec1500[1] = f4;
 }
