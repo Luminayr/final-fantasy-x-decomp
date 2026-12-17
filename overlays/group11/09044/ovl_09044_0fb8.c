@@ -191,7 +191,7 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
                              : "r"(pts), "r"(matC0), "r"(pos)
                              : "memory");
 
-            if (*(float *)((u8 *)obj_arg + 0xB4) > node->f94) {
+            if (obj_arg->mat80[3][1] > node->f94) {
                 node->hB0 |= 0x1000;
                 node2->hB0 |= 0x1000;
                 goto after_loop; /* DEBT(GOTO): preserve ee-gcc CFG */

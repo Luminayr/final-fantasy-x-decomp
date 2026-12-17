@@ -217,7 +217,7 @@ again:
             u8 *p908;
             int r = func_001CE050(D_01B00530, 0xB9);
             float f1 = 1.0f;
-            func_001D41D8(D_01B00530, 2, *(int *)((u8 *)st->node + 0x54),
+            func_001D41D8(D_01B00530, 2, st->node->actor,
                           r, 0, 0, 0.0f, 0.0f, f1, 0.0f, 0.0f);
             p14e0 = p1510 - 0x30;
             p908 = D_01B00908;

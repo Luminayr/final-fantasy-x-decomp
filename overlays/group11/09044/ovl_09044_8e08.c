@@ -45,8 +45,57 @@ typedef struct F4bNode {
     u_long128 v90;
 } F4bNode;
 
+typedef struct F4bSetupPkt {
+    u_long64 dma_lo;
+    u_long64 dma_hi;
+    u_long64 gif_lo;
+    u_long64 gif_hi;
+    u32 alpha_lo;
+    u32 alpha_hi;
+    u_long64 alpha_reg;
+} F4bSetupPkt;
+
+typedef struct F4bTags {
+    union {
+        u_long128 q;
+        struct {
+            u_long64 lo;
+            u_long64 hi;
+        } u64;
+    } tag0;
+    u_long128 tag1;
+    u_long128 tag2;
+} F4bTags;
+
+typedef struct F4bVert {
+    u_long128 st;
+    union {
+        u_long128 q;
+        struct {
+            u8 pad[12];
+            s8 a;
+            u8 pad2[3];
+        } b;
+    } rgba;
+    struct {
+        u32 xyz[3];
+        u32 pad;
+    } xyz2;
+} F4bVert; /* size 0x30 */
+
+typedef struct F4bTriPkt {
+    u_long64 tex0_val;
+    u_long64 tex0_reg;
+    u_long128 tag2;
+    F4bVert v[3];
+} F4bTriPkt; /* size 0xB0 */
+
 typedef struct F4bBuf {
-    u8 data[0x1020];
+    union {
+        F4bSetupPkt setup;
+        u8 bank[2][0x800];
+        u8 data[0x1020];
+    } pkt;
     u32 u1020;
     u32 total_verts;
     u32 u1028;
@@ -59,9 +108,7 @@ typedef struct F4bBuf {
     u32 pkt_cur;
     u32 last_giftag;
     u8 pad104C[0xB4];
-    u_long128 tag0;
-    u_long128 tag1;
-    u_long128 tag2;
+    F4bTags tags;
     u8 pad1130[0xD0];
     float f1200;
     float f1204;
@@ -131,17 +178,20 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
     register F4bBuf *buf2 __asm__("$19");
 
     buf = (F4bBuf *)func_002B3888(0x1300);
-    *(u_long64 *)((u8 *)buf + 0x00) = 0x70000002ULL;
-    *(u_long64 *)((u8 *)buf + 0x08) = 0;
-    *(u_long64 *)((u8 *)buf + 0x10) = 0x1000000000008001ULL;
-    *(u_long64 *)((u8 *)buf + 0x18) = 0xEEEEEEEEULL;
-    t_ce0 = D_006F2CE0;
-    t_d90 = D_006F2D90;
-    /* DEBT(ORDER): Keep a separate scratch pointer live across the matrix call. */
-    __asm__("" : "=r"(buf2) : "0"(buf));
-    *(u32 *)((u8 *)buf + 0x20) = sub->bC2;
-    *(u32 *)((u8 *)buf + 0x24) = sub->bC3;
-    *(u_long64 *)((u8 *)buf + 0x28) = 0x42ULL;
+    {
+        F4bSetupPkt *setup = &buf->pkt.setup;
+        setup->dma_lo = 0x70000002ULL;
+        setup->dma_hi = 0;
+        setup->gif_lo = 0x1000000000008001ULL;
+        setup->gif_hi = 0xEEEEEEEEULL;
+        t_ce0 = D_006F2CE0;
+        t_d90 = D_006F2D90;
+        /* DEBT(ORDER): Keep a separate scratch pointer live across the matrix call. */
+        __asm__("" : "=r"(buf2) : "0"(buf));
+        setup->alpha_lo = sub->bC2;
+        setup->alpha_hi = sub->bC3;
+        setup->alpha_reg = 0x42ULL;
+    }
     func_002DA610(0, 0);
     {
         u32 a1_hi = 0x80000000;
@@ -152,11 +202,11 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
 
     {
         u_long128 q3 = t_ce0[3];
-        u8 *p1100 = (u8 *)buf + 0x1100;
+        u8 *p1100 = (u8 *)&buf->tags;
         u_long64 tag_lo = 0xB02DC00000000001ULL;
         register u_long64 tag_hi __asm__("$7") = 0x0412412412EEULL;
         *(u_long128 *)(p1100 + 0x10) = q3;
-        *(u_long64 *)((u8 *)buf + 0x1100) = tag_lo;
+        *(u_long64 *)&buf->tags.tag0.u64.lo = tag_lo;
         *(u_long64 *)(p1100 + 0x08) = tag_hi;
         *(u_long128 *)(p1100 + 0x20) = t_d90[3];
     }
@@ -206,7 +256,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
         register F4bTri *tr __asm__("$12");
         u32 nvert_r;
         F4bTris *tp = tris;
-        u32 p10 = (u32)((u8 *)buf + 0x10);
+        u32 p10 = (u32)&buf->pkt.setup.gif_lo;
         u32 cnt0;
 
         *(volatile u32 *)&buf->pkt_cur = p10;
@@ -329,7 +379,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                     buf->last_giftag = r9;
                     /* DEBT(ORDER): Publish the last GIF tag address before filling that tag. */
                     __asm__ volatile("" : : : "memory");
-                    *(u_long128 *)r9 = buf->tag0;
+                    *(u_long128 *)r9 = buf->tags.tag0.q;
                     /* DEBT(ORDER): Write the tag template before advancing the output cursor. */
                     __asm__ volatile("" : "+r"(r9) : : "memory");
                     r9 += 0x10;
@@ -377,9 +427,9 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                                      :
                                      : "r"((u8 *)r9)
                                      : "memory");
-                    *(u32 *)((u8 *)r9 + 0x4C) = 0;
-                    *(u32 *)((u8 *)r9 + 0x7C) = 0;
-                    *(u32 *)((u8 *)r9 + 0xAC) = 0;
+                    ((F4bTriPkt *)r9)->v[0].xyz2.pad = 0;
+                    ((F4bTriPkt *)r9)->v[1].xyz2.pad = 0;
+                    ((F4bTriPkt *)r9)->v[2].xyz2.pad = 0;
 
                     __asm__ volatile("lqc2     $vf28, 0x10(%0)\n"
                                      "lqc2     $vf29, 0x20(%0)\n"
@@ -394,16 +444,16 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                                      : "r"(tr), "r"((u8 *)r9)
                                      : "memory");
 
-                    *(u_long64 *)((u8 *)r9 + 0x00) = tr->tag00;
+                    ((F4bTriPkt *)r9)->tex0_val = tr->tag00;
                     /* DEBT(ORDER): Write the texture data before its register selector. */
                     __asm__ volatile("" : : : "memory");
-                    *(u_long64 *)((u8 *)r9 + 0x08) = 6;
+                    ((F4bTriPkt *)r9)->tex0_reg = 6;
                     /* DEBT(ORDER): Write the register selector before the secondary tag. */
                     __asm__ volatile("" : : : "memory");
                     {
                         /* DEBT(REG): Copy the secondary packet tag through v1. */
-                        register u_long128 q2 __asm__("$3") = buf->tag2;
-                        *(u_long128 *)((u8 *)r9 + 0x10) = q2;
+                        register u_long128 q2 __asm__("$3") = buf->tags.tag2;
+                        ((F4bTriPkt *)r9)->tag2 = q2;
                     }
                     /* DEBT(ORDER): Finish the secondary tag before the vertex color stores. */
                     __asm__ volatile("" : : : "memory");
@@ -413,16 +463,16 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                                      "pextlh   %0, $0, %0"
                                      : "=r"(qcol)
                                      : "r"((u32)r2));
-                    *(u_long128 *)((u8 *)r9 + 0x60) = qcol;
-                    *(u_long128 *)((u8 *)r9 + 0x90) = qcol;
-                    *(u_long128 *)((u8 *)r9 + 0x30) = qcol;
+                    ((F4bTriPkt *)r9)->v[1].rgba.q = qcol;
+                    ((F4bTriPkt *)r9)->v[2].rgba.q = qcol;
+                    ((F4bTriPkt *)r9)->v[0].rgba.q = qcol;
 
                     b0 = tr->a0;
                     b1 = tr->a1;
                     b2 = tr->a2;
-                    ((u8 *)r9)[0x3C] = b0;
-                    ((u8 *)r9)[0x6C] = b1;
-                    ((u8 *)r9)[0x9C] = b2;
+                    ((F4bTriPkt *)r9)->v[0].rgba.b.a = b0;
+                    ((F4bTriPkt *)r9)->v[1].rgba.b.a = b1;
+                    ((F4bTriPkt *)r9)->v[2].rgba.b.a = b2;
                     r9 += 0xB0;
                     /* DEBT(ORDER): Compute the advanced packet cursor before storing it in scratch. */
                     __asm__ volatile("" : "+r"(r9));
@@ -477,7 +527,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                             }
                             buf->buf_idx = (u32)r6;
                             {
-                                u32 next = (u32)((u8 *)buf + ((u32)r6 << 11));
+                                u32 next = (u32)buf->pkt.bank[(u32)r6];
                                 nvert_r = 0;
                                 buf->pkt_cur = next;
                                 /* DEBT(ORDER): Publish the new bank start before its current cursor. */

@@ -419,8 +419,8 @@ void func_00175468(Sys597F00 *s0, int a1, int a2, int a3)
     s->f68250[0] = s->f68250[1] = s->f68250[2] = 0.0f;
     s->f68250[3] = 1.0f;
     ((int (*)(YiAnimInfo *))yiAnimInfo_init)(&s->anim9F1FC);
-    *(u32 *)((u8 *)s + 0xA0108) = 0;
-    *(u32 *)((u8 *)s + 0x67F34) = 0;
+    s->wA0108 = 0;
+    s->w67F34 = 0;
     yiImage_GSSInit(0, 0);
     if (a1 != 0) {
         s->pBCB10 = (u8 *)func_0017DBA0(a1 << 4);
