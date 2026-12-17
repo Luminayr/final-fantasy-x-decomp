@@ -1,12 +1,6 @@
 #include "iopsound.h"
 
-typedef struct Track {
-    u8 *ptr;            /* 0x000 */
-    u8 pad004[0x24];    /* 0x004 */
-    s32 unk028;         /* 0x028 */
-    s32 unk02c;         /* 0x02C */
-    s32 unk030;         /* 0x030 */
-} Track;
+#include "types/Track.h"
 
 extern u32 D_0193A0;
 

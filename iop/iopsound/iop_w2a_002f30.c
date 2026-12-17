@@ -1,9 +1,6 @@
 #include "iopsound.h"
 
-typedef struct Track {
-    u8 pad000[0xe8];
-    u32 unk0e8;         /* 0x0e8 */
-} Track;
+#include "types/Track.h"
 
 typedef struct Voice {
     Track *trk;         /* 0x00 */
@@ -21,7 +18,7 @@ extern DriverState D_01931C;
 
 void func_002F30(Track *trk) {
     Voice *v = D_0192F0;
-    u32 mask = trk->unk0e8 & ~3;
+    u32 mask = trk->flags & ~3;
 
     do {
         if (v->trk == trk) {

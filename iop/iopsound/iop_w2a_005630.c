@@ -1,16 +1,6 @@
 #include "iopsound.h"
 
-typedef struct Track {
-    u8 *ptr;            /* 0x000 */
-    u8 pad004[0xc8];
-    s32 rand_pitch;     /* 0x0cc */
-    s32 rand_vol;       /* 0x0d0 */
-    s32 rand_pan;       /* 0x0d4 */
-    s32 unk0d8;         /* 0x0d8 */
-    s32 rand_ar;        /* 0x0dc */
-    u8 pad0e0[0x08];
-    u32 flags;          /* 0x0e8 */
-} Track;
+#include "types/Track.h"
 
 void func_005630(void *seq, void *q, Track *trk) {
     s32 cmd = *trk->ptr++;

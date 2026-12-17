@@ -2,15 +2,7 @@
 
 #include "types/Seq.h"
 
-typedef struct Track {
-    u8 *ptr;            /* 0x000 */
-    u8 pad004[0x54];
-    s32 unk58;          /* 0x058 */
-    u8 pad05C[0xCE];
-    s16 unk12A;         /* 0x12A */
-    u8 pad12C[0x04];
-    s8 unk130;          /* 0x130 */
-} Track;
+#include "types/Track.h"
 
 #include "types/VoiceInst.h"
 
@@ -48,7 +40,7 @@ void func_0051DC(Track *trk, s32 pitch) {
         if (v->trk == trk) {
             s32 base;
             if ((v->unk16 & 3) != 0) {
-                base = v->unk54 + trk->unk58;
+                base = v->unk54 + trk->pitch;
             } else {
                 base = v->unk54 + D_122440;
             }

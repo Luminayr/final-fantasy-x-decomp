@@ -2,14 +2,7 @@
 
 #include "types/Seq.h"
 
-typedef struct Track {
-    u8 *ptr;            /* 0x000 */
-    u8 pad004[0xE4];
-    u32 flags;          /* 0x0E8 */
-    u8 pad0EC[0x34];
-    s16 unk120;         /* 0x120 */
-    s16 unk122;         /* 0x122 */
-} Track;
+#include "types/Track.h"
 
 extern s32 D_01933C;
 extern u32 D_01931C[];

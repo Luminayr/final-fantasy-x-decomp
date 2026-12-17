@@ -2,24 +2,7 @@
 
 #include "types/VoiceInst.h"
 
-typedef struct Track {
-    u8 *ptr;            /* 0x000 */
-    u8 pad004[0x54];
-    s32 pitch;          /* 0x058 */
-    s32 pitch_step;     /* 0x05C */
-    s32 pitch_cnt;      /* 0x060 */
-    u8 pad064[0x7C];
-    s32 se_id;          /* 0x0E0 */
-    u8 pad0E4[0x42];
-    s16 unk126;         /* 0x126 */
-    u8 pad128[0x02];
-    s16 unk12A;         /* 0x12A */
-    u8 pad12C[0x04];
-    s8 unk130;          /* 0x130 */
-    u8 pad131[0x06];
-    u8 voice_idx;       /* 0x137 */
-    u8 pad138[0x04];
-} Track; /* size 0x13C = 316 */
+#include "types/Track.h" /* size 0x13C = 316 */
 
 typedef struct Voice {
     Track *trk;         /* 0x00 */
