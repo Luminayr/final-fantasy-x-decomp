@@ -51,8 +51,8 @@ void ovl_09341_29e8(Arg29E8_09341 *a)
 {
     Ovl09341Obj_29b8 *v1 = a->obj;
     float d = (float)a->w04;
-    register float f0 __asm__("$f0"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register u16 v0 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    float f0;
+    u16 v0;
     u16 h08;
 
     f0 = 1.0f;

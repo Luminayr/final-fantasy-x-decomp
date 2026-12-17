@@ -151,7 +151,7 @@ loop:
 
         {
             void **p5 = &args[P6_SECOND];
-            *(volatile void **)&args[P6_SECOND] = &w->transform;
+            args[P6_SECOND] = &w->transform;
             p5[2] = D_01B00750;
             *(volatile void **)&p5[1] = D_01B00978;
             args[P6_SECOND + 3] = &w->position;

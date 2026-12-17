@@ -124,8 +124,8 @@ retry:
                 *(volatile float *)(s + 0x66AC) = 128.0f;
                 *(volatile float *)(s + 0x6698) = 255.0f;
                 *(volatile float *)(s + 0x6694) = 255.0f;
-                *(volatile float *)(s + 0x669C) = 128.0f;
-                *(volatile float *)(s + 0x66A8) = fz;
+                *(float *)(s + 0x669C) = 128.0f;
+                *(float *)(s + 0x66A8) = fz;
                 *(float *)(s + 0x66A4) = fz;
                 *(float *)(s + 0x66A0) = fz;
 

@@ -110,8 +110,8 @@ void func_01B06C08(u8 *a0, void *a1, void *a2) {
             __asm__("" : "+f"(f2) : "r"(a0p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(volatile float *)(v0 + 0x64) = f2;
             *(void * volatile *)(v0 + 0x70) = v1;
-            *(volatile float *)&arg.pf.d = f20;
-            *(void * volatile *)&arg.pf.a = v0;
+            arg.pf.d = f20;
+            arg.pf.a = v0;
             *(float *)&arg.pf.c = f1;
             *(volatile s32 *)(v0 + 0x2C) = 0;
             *(volatile float *)(v0 + 0x60) = f2;

@@ -201,7 +201,7 @@ void func_01B09360(void *node, void *unused)
     ((volatile TrailHeader *)pkt_v0)->va = vertexOffset;
     ((volatile TrailHeader *)pkt_v0)->na = 0;
     ((TrailHeader *)pkt_v0)->vna = 0;
-    ((volatile TrailPrim *)prim_v1)->ptype = t1_4;
+    ((TrailPrim *)prim_v1)->ptype = t1_4;
     ((TrailPrim *)prim_v1)->flag = 0;
     ((volatile TrailPrim *)prim_v1)->tex0 = 0;
     f1_255 = 255.0f;
@@ -405,8 +405,8 @@ void func_01B09360(void *node, void *unused)
         ((volatile TrailDraw *)&draw)->zero1C = 0;
         ((volatile TrailDraw *)&draw)->normals = 0;
         ((volatile TrailDraw *)&draw)->zeroC = 0;
-        ((volatile TrailDraw *)&draw)->offset = 0;
-        ((volatile TrailDraw *)&draw)->zero40 = 0;
+        ((TrailDraw *)&draw)->offset = 0;
+        ((TrailDraw *)&draw)->zero40 = 0;
         ((TrailDraw *)&draw)->projection[0] = v1_m60;
         ((TrailDraw *)&draw)->override = v1_m60;
         /* DEBT(ORDER): Complete the override store before the final two matrix stores. */

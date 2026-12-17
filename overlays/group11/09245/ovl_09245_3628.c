@@ -506,7 +506,7 @@ retry:
                         cmd[2] = p820;
                         *(void *volatile *)&st.s10.u10.p[3] = p1320;
                         *(void *volatile *)&st.s10.u10.p[4] = p1090;
-                        *(void *volatile *)&st.s10.u10.p[5] = p1350;
+                        st.s10.u10.p[5] = p1350;
                         p1350->v20[0] = f1;
                         *(float volatile *)&p1350->v20[1] = f1;
                         __asm__ volatile("" : "+f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */

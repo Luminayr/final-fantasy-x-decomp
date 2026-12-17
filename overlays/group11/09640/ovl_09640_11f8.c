@@ -89,10 +89,10 @@ void ovl_09640_1250(void)
         f0 = f0 - f2;
         f9 = 9.0f;
         s0 = &s1->sub4D8;
-        *(volatile float *)&s2->fC4 = f3;
+        *(float *)&s2->fC4 = f3;
         s1->sub48C.onFinish = 0;
-        *(volatile float *)&s2->vD0.y = f0;
-        *(s32 volatile *)&a48c->start = n40;
+        *(float *)&s2->vD0.y = f0;
+        a48c->start = n40;
         y = s1->v450.y;
         a48c->delay = n50;
         s1->v440.y = y;

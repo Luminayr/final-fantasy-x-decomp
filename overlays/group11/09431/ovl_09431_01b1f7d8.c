@@ -201,7 +201,7 @@ void func_01B1F7D8(TrailEffect_09431 *e)
         h2->na = 0;
         h2->nc = 0;
         h2->vna = 0;
-        *((volatile s8 *)&g1->ptype) = pt;
+        *((s8 *)&g1->ptype) = pt;
         *((s8 *)&g1->flag) = 0;
         *((s16 *)&g1->pc) = 0;
         __asm__ volatile("" : : "m"(g1->pc));
@@ -221,8 +221,8 @@ void func_01B1F7D8(TrailEffect_09431 *e)
                 edgeColor = ec;
                 __asm__ volatile("" : : "r"(ec));
             }
-            *((volatile float *)&edge.w) = f1_0;
-            *((volatile int *)&counts[0]) = c0;
+            *((float *)&edge.w) = f1_0;
+            *((int *)&counts[0]) = c0;
             *((int *)&counts[1]) = c1;
             *((unsigned long *)&g2->tex0) = 0;
         }
@@ -556,8 +556,8 @@ last:
             *((volatile u32 *)&draw.zero1C) = 0;
             *((void * volatile *)&draw.normals) = 0;
             *((volatile u32 *)&draw.zeroC) = 0;
-            *((volatile unsigned long *)&draw.offset) = 0;
-            *((volatile u32 *)&draw.zero40) = 0;
+            *((unsigned long *)&draw.offset) = 0;
+            *((u32 *)&draw.zero40) = 0;
             *((void **)&draw.projection[0]) = wp;
             *((void **)&draw.override) = 0;
             __asm__ volatile("" : "+r"(wp) : "m"(draw.override));

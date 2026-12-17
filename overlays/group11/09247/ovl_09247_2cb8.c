@@ -177,7 +177,7 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
             }
             *(void * volatile *)&u.p.f8 = p230;
             *(void * volatile *)&u.p.fc = p020;
-            *(volatile float *)&obj->f0AC = f0;
+            obj->f0AC = f0;
             *(void * volatile *)&u.p.f14 = p080;
             u.p.f0 = obj->s0E0;
             u.p.f10 = p9E0;

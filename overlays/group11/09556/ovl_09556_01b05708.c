@@ -88,11 +88,11 @@ void ovl_09556_01b05708(Obj5708 *s0, void *s3, void *s2, u32 a3)
     {
         register float f = s0->v320[3];
         void **p1r;
-        *(void * volatile *)&u.m[4] = s0->sub30;
+        *(void **)&u.m[4] = s0->sub30;
 
         s6c0 = g_sym_06c0;
         f *= 0.08400001f;
-        *(void * volatile *)&u.m[7] = sub2d0;
+        *(void **)&u.m[7] = sub2d0;
         u.m[9] = s0->sub300;
 
         p1r = u.m + 4;

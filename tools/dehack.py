@@ -31,6 +31,8 @@ BAR = re.compile(r'__asm__\s*(?:__volatile__|volatile)?\s*\(\s*""\s*(?::[^;]*)?\
 LV = r'(?:\(\s*\(\s*[\w\s]+\*\s*\)\s*\w+\s*\)|[A-Za-z_]\w*)(?:\s*(?:->|\.)\s*[A-Za-z_]\w*|\[[^\]\[]+\])*'
 VOLCAST = re.compile(r'\*\s*\(\s*[\w\s\*]*?\bvolatile\b[\w\s\*]*?\*\s*\)\s*&\s*(?:\(\s*(?P<p>' + LV + r')\s*\)|(?P<q>' + LV + r'))(?![\w\[(]|\s*(?:->|\.))')
 VOL = re.compile(r'\bvolatile\b')
+STRICT_VOL = False  # src/: only `*(volatile T *)&object` casts and non-pointer locals (never MMIO pointers)
+NONPTR_DECL = re.compile(r'^\s*volatile\s+[A-Za-z_][\w ]*?\s+[A-Za-z_]\w*\s*(=|;)')
 HW = re.compile(r'0x1[0-9A-Fa-f]{7}|0x7000|D_1[0-9A-Fa-f]{7}')
 DEBT_INLINE = re.compile(r'\s*/\*\s*DEBT\((?:REG|FAKE|ORDER|CSE|CODEGEN)\)(?:[^*]|\*(?!/))*\*/')
 DEBT_LINE = re.compile(r'^\s*/\*\s*DEBT\((?:REG|FAKE|ORDER|CSE|CODEGEN)\)(?:[^*]|\*(?!/))*\*/\s*$')
@@ -58,6 +60,10 @@ def candidates(lines):
             for c in VOLCAST.finditer(code):
                 if c.start() <= m.start() < c.end():
                     full = (c.start(), c.end(), c.group('p') or c.group('q'))
+            if STRICT_VOL and full is None and not NONPTR_DECL.match(code):
+                continue
+            if STRICT_VOL and full is not None:
+                pass
             a, b = m.start(), m.end()
             while b < len(code) and code[b] == " ":
                 b += 1
@@ -156,6 +162,34 @@ def check(unit_list, path_text, src, workdir):
         tmp.unlink(missing_ok=True)
 
 
+def _func_ranges(lines):
+    import degoto
+    dep = degoto.depths(lines)
+    return degoto.functions(lines, dep)
+
+
+def _var(lines, c):
+    l = lines[c[0]]
+    seg = l[c[2]:c[3]]
+    if c[1] == "pin":
+        m = re.search(r"([A-Za-z_]\w*)\s*$", c[4])
+        return m.group(1) if m else None
+    if c[1] == "bar":
+        v = re.findall(r'"[+=]?[rfl]"\s*\(\s*([A-Za-z_]\w*)', seg)
+        return v[0] if v else None
+    m = re.search(r"&\s*\(?\s*([A-Za-z_]\w*)", l[c[2]:])
+    return m.group(1) if m else None
+
+
+def _apply_group(cur, orig, group):
+    trial = list(cur)
+    for c in sorted(group, key=lambda c: (c[0], -c[2])):
+        if trial[c[0]] is None or trial[c[0]][c[2]:c[3]] != orig[c[0]][c[2]:c[3]]:
+            return None
+        trial = apply(trial, c)
+    return trial
+
+
 def work(job):
     src, unit_list, dry = job
     src = Path(src)
@@ -180,8 +214,33 @@ def work(job):
             for c in cands:
                 removed[c[1]] += 1
         else:
-            # one by one, right to left inside a line so earlier offsets stay valid
+            # groups first: every workaround of a function, then those naming one variable
+            gone = set()
+            groups = []
+            for fs, fe in _func_ranges(orig):
+                g = [c for c in cands if fs <= c[0] <= fe]
+                if len(g) > 1:
+                    groups.append(g)
+                byvar = {}
+                for c in g:
+                    v = _var(orig, c)
+                    if v:
+                        byvar.setdefault(v, []).append(c)
+                groups += [x for x in byvar.values() if len(x) > 1]
+            for g in groups:
+                g = [c for c in g if id(c) not in gone]
+                if len(g) < 2:
+                    continue
+                trial = _apply_group(cur, orig, g)
+                if trial is not None and check(unit_list, "\n".join(tidy(orig, trial)), src, wd):
+                    cur = trial
+                    for c in g:
+                        gone.add(id(c))
+                        removed[c[1]] += 1
+            # then one by one, right to left inside a line so earlier offsets stay valid
             for c in sorted(cands, key=lambda c: (c[0], -c[2])):
+                if id(c) in gone:
+                    continue
                 if cur[c[0]] is None:
                     continue
                 l = cur[c[0]]

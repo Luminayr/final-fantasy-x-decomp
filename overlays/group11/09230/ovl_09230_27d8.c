@@ -240,7 +240,7 @@ void func_01B027D8(Ctx27D8 *ctx)
         {
           Pkt27D8 *a0r = &p;
           asm("" : "+r"(a0r) : "r"(a2_6a0) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-          *((void * volatile *) (&p.w[0].p)) = p_1c40;
+          *((void **) (&p.w[0].p)) = p_1c40;
           *((void **) (&p.w[1].p)) = a1_9f8;
           *((void **) (&p.w[3].p)) = a3_cc;
           p.w[2].p = p_1780;
@@ -497,7 +497,7 @@ void func_01B027D8(Ctx27D8 *ctx)
           asm("" : "+r"(v1_2) : "r"(v0_18e0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
           a0r = &p;
           asm("" : "+r"(a0r) : "r"(v1_2) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-          *((void * volatile *) (&p.w[2].p)) = v0_18e0;
+          *((void **) (&p.w[2].p)) = v0_18e0;
           *((void **) (&p.w[3].p)) = s2_720;
           *((s32 *) (&p.w[5].i)) = v1_2;
           p.w[0].p = s0_a18;
@@ -568,7 +568,7 @@ void func_01B027D8(Ctx27D8 *ctx)
           p_9d8 = D_01B009D8;
           v1_99 = 0x63;
           asm __volatile__("" : "+r"(p_9d8), "+r"(v1_99)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-          *((volatile s32 *) (&p.w[2].i)) = r;
+          *((s32 *) (&p.w[2].i)) = r;
           {
             Pkt27D8 *a0r = &p;
             *((s32 *) (&p.w[3].i)) = v1_99;
@@ -645,7 +645,7 @@ void func_01B027D8(Ctx27D8 *ctx)
           {
             Pkt27D8 *a0r = &p;
             asm("" : "+r"(a0r) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            *((void * volatile *) (&p.w[0].p)) = v0_1f40;
+            *((void **) (&p.w[0].p)) = v0_1f40;
             *((void **) (&p.w[1].p)) = v1_9f8;
             *((void **) (&p.w[2].p)) = p_14e0;
             p.w[3].p = a3_cc;
@@ -730,7 +730,7 @@ void func_01B027D8(Ctx27D8 *ctx)
         register s32 id;
         asm("" : "+f"(f0), "+f"(f1), "+f"(f2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         id = D_01B005F8;
-        *((volatile float *) (&p_1160->v[0])) = f0;
+        *((float *) (&p_1160->v[0])) = f0;
         *((float *) (&p_1160->v[2])) = f1;
         *((float *) (&p_1160->v[3])) = f2;
         asm("" : "+r"(id) : "m"(p_1160->v[3]) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
