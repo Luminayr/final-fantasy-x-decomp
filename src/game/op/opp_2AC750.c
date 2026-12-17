@@ -145,7 +145,7 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
     s32 c;
     float rot;
     register u8 *m80 __asm__("$19"); /* DEBT(REG): Keep the scale matrix in s3 across local transform calls. */
-    register u8 *m80b __asm__("$22"); /* DEBT(REG): Preserve the matrix argument in s6 for the projection call. */
+    u8 *m80b;
     register u8 *p __asm__("$16"); /* DEBT(REG): Reuse s0 for the two output matrices. */
     u8 *m2C0;
 
@@ -192,10 +192,10 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
     MMI_ASM_SQ(2, 0x40, thread);
     {
         void *l = opus_local_get(thread, sub);
-        __asm__ volatile("" : "+r"(l)); /* DEBT(ORDER): Prepare the local transform before the destination vector. */
+        __asm__("" :  : "r"(l)); /* DEBT(ORDER): Prepare the local transform before the destination vector. */
         func_002B5880((Vec4 *)thread->m80[3], l, (Vec4 *)thread->m40);
     }
-    __asm__ volatile(""); /* DEBT(ORDER): Finish the transform before preparing the projection matrix. */
+    __asm__(""); /* DEBT(ORDER): Finish the transform before preparing the projection matrix. */
     p = (u8 *)thread->mC0;
     if (sub->data.draw.flags & 0x100) {
         float k = 0.0625f;
@@ -209,7 +209,7 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
     m2C0 = (u8 *)thread->m2C0;
     {
         u8 *a2 = m80b;
-        __asm__ volatile("" : "+r"(a2)); /* DEBT(ORDER): Set the third matrix argument before the other two. */
+        __asm__("" : "+r"(a2)); /* DEBT(ORDER): Set the third matrix argument before the other two. */
         func_002B56D8(p, m2C0, a2);
     }
     {
@@ -257,7 +257,7 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
                 }
             }
             e = n + a->frames;
-            __asm__ volatile("" : "+r"(e)); /* DEBT(ORDER): Compute the frame address before storing it in the slot. */
+            __asm__("" : "+r"(e)); /* DEBT(ORDER): Compute the frame address before storing it in the slot. */
             sub->data.draw.playback.anim.current = e;
             sub->data.draw.playback.anim.packet = (OpShapePacket *)(e->offset + (s32)a);
             {
@@ -306,7 +306,7 @@ typedef struct {
         tbl = (sub)->data.draw.playback.yodare.packets; \
         md = tbl[r]; \
     } \
-    __asm__ volatile(""); /* DEBT(ORDER): Select the frame before reloading the draw buffer. */ \
+    __asm__(""); /* DEBT(ORDER): Select the frame before reloading the draw buffer. */ \
     dst = (*(u8**)&(buffer)); /* DEBT(ORDER): Reload the saved draw pointer at the color transfer. */ \
     VU0_LQC2_OFF_IN3(31, 0x10, 0, w, dst, md); \
     VU0_LQC2(30, 0x20, w); \
@@ -361,11 +361,11 @@ typedef struct {
     s32 n;
 } AcdSpill;
 /* DEBT(FAKE): empty asm statement that makes the compiler forget the spill-slot contents (forces the reload) */
-#define ACD_MEM() __asm__ volatile("" : : : "memory")
+#define ACD_MEM() __asm__("" : : : "memory")
 /* DEBT(FAKE): read of a spill slot (reload at this use) */
 #define ACD_V(T, x) (*(T volatile *)&(x))
 /* DEBT(ORDER): empty asm statement, a scheduling barrier */
-#define ACD_SEQ() __asm__ volatile("")
+#define ACD_SEQ() __asm__("")
 /* DEBT(FAKE): assembler directives only (no instruction). The original asm block was written in noreorder mode and
  * its `b` has the `vdiv` of the other path in the delay slot, so the vdiv ALSO EXECUTES on the zero path, which the
  * C below does not say (harmless: Q is not read on that path). That single vdiv is both the delay slot of `b` and the
@@ -517,7 +517,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         sp.l = l;
         {
             u8 *m40 = (u8 *)th->m40;
-            __asm__ volatile("" : "+r"(m40)); /* DEBT(ORDER): Prepare the matrix destination before the copy. */
+            __asm__("" :  : "r"(m40)); /* DEBT(ORDER): Prepare the matrix destination before the copy. */
             sp.i = 0;
             ACD_SEQ();
             sp.j = 0;
@@ -622,7 +622,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
                     s32 h;
                     float f1v;
                     k16 = 0.0625f;
-                    __asm__ volatile("" : "+r"(s7), "+r"(a0m), "+f"(k16)); /* DEBT(ORDER): Materialize the previous index before masking it. */
+                    __asm__ volatile("" : "+r"(s7), "+r"(a0m) : "f"(k16)); /* DEBT(ORDER): Materialize the previous index before masking it. */
                     a1m = m2C0;
                     ACD_SEQ();
                     h = sub->data.draw.params.half[1];
@@ -729,9 +729,9 @@ typedef struct OppTrailStep {
 /* DEBT(FAKE): read of a spill slot (reload at this use) */
 #define YOD_V(T, x) (*(T volatile *)&(x))
 /* DEBT(ORDER): empty asm statement, a scheduling barrier */
-#define YOD_SEQ() __asm__ volatile("")
+#define YOD_SEQ() __asm__("")
 /* DEBT(FAKE): empty asm statement that makes the compiler forget the spill-slot contents (forces the reload) */
-#define YOD_MEM() __asm__ volatile("" : : : "memory")
+#define YOD_MEM() __asm__("" : : : "memory")
 /* DEBT(FAKE): assembler directives only (no instruction). The original asm blocks were written in noreorder mode:
  * no nop between an FPU compare and its branch (gas inserts one in reorder mode), and a `b` with the `vdiv` of the
  * other path in its delay slot, so the vdiv ALSO EXECUTES on the zero path, which the C does not say (harmless: Q
@@ -757,7 +757,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     u32 idx;
     s32 i; /* not pinned: $30 liveness is not tracked for explicit register variables */
     float lim;
-    register float t __asm__("$f21"); /* DEBT(REG): Accumulate the sampling distance in f21. */
+    float t;
     float dt;
     float f3;
     u32 a2;
@@ -787,9 +787,9 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     }
     {
         s32 h = (s16)sub->a8.operands[1];
-        __asm__ volatile("" : "+r"(h)); /* DEBT(ORDER): Load the height before the threshold constant. */
+        __asm__(""); /* DEBT(ORDER): Load the height before the threshold constant. */
         big = 10000.0f;
-        __asm__ volatile("" : "+f"(big)); /* DEBT(ORDER): Materialize the threshold before converting the height. */
+        __asm__(""); /* DEBT(ORDER): Materialize the threshold before converting the height. */
         lim = (float)h;
     }
     res = sub->work.fifo;
@@ -821,7 +821,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         YOD_SEQ();
         o = YOD_V(ScriptSub *, sp.other);
         s3 = &res->points[2 * c - 1];
-        __asm__ volatile("" : "+r"(s3)); /* DEBT(ORDER): Set the end pointer before dividing the distance. */
+        __asm__(""); /* DEBT(ORDER): Set the end pointer before dividing the distance. */
         f0 /= f1;
         f12 = 0.00390625f;
         idx = res->head;
@@ -830,7 +830,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         YOD_SEQ();
         base = res->points;
         t = 0.0f;
-        __asm__ volatile("" : "+f"(t)); /* DEBT(ORDER): Zero the sample distance before scaling the vector. */
+        __asm__("" :  : "f"(t)); /* DEBT(ORDER): Zero the sample distance before scaling the vector. */
         dt = f0 * f2;
         func_002B5978((float *)a0, (Vec4 *)o40, f12);
     }
@@ -842,10 +842,10 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         register u32 ro __asm__("$5"); /* DEBT(REG): Form the byte offset in a1 for the point lookup. */
         register OpFifoPoint *pp __asm__("$3"); /* DEBT(REG): Use v1 for the aligned point address. */
         r = idx % a2;
-        __asm__("" : "+r"(r)); /* DEBT(ORDER): Keep the remainder separate from the shifted byte offset. */
+        __asm__("" :  : "r"(r)); /* DEBT(ORDER): Keep the remainder separate from the shifted byte offset. */
         ro = r * sizeof(OpFifoPoint);
         pp = TRAIL_POINT_AT(base, ro);
-        __asm__("" : "+r"(pp)); /* DEBT(ORDER): Complete the point address before loading the quadword. */
+        __asm__("" :  : "r"(pp)); /* DEBT(ORDER): Complete the point address before loading the quadword. */
         s3->quad = pp->quad;
     }
     YOD_MEM();
@@ -960,12 +960,12 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             YOD_SEQ();
             x = a2 * sizeof(*s3);
             k = 0.0625f;
-            __asm__ volatile("" : "+f"(k)); /* DEBT(ORDER): Prepare the unit conversion before the point lookup. */
+            __asm__("" : "+f"(k)); /* DEBT(ORDER): Prepare the unit conversion before the point lookup. */
             s3 = TRAIL_POINT_AT(base, x);
             f0 = o->params[0].xyz[1];
             w = (OppTrailDrawState *)(th->scratch.bytes + 0x40);
             zero = 0.0f;
-            __asm__ volatile("" : "+f"(zero)); /* DEBT(ORDER): Prepare zero before dividing the distance. */
+            __asm__("" :  : "f"(zero)); /* DEBT(ORDER): Prepare zero before dividing the distance. */
             f0 /= f3;
             lim2 = s3->point.distance.value;
             dt = f0 * k;
@@ -1016,11 +1016,10 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         }
         c80 = 0x80;
         th->result.shape.field18 = 0;
-        th->result.shape.flags = c80;
-        m80 = (u8 *)th->m80;
-        __asm__ volatile("" : "+r"(m80)); /* DEBT(ORDER): Set the matrix address before the next draw setup. */
-        *(u8 **)&th->result.shape.matrix = m80;
         YOD_SEQ();
+        m80 = (u8 *)th->m80;
+        *(u8 **)&th->result.shape.matrix = m80;
+        th->result.shape.flags = c80;
         c4 = res->capacity;
         th->result.words[2] = 0;
         a2 = c4 & 0xFFFF;
@@ -1074,7 +1073,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 long z;
                 kk = 0x70003F00;
                 r = idx % a2;
-                __asm__("" : "+r"(r)); /* DEBT(ORDER): Keep the remainder separate from the shifted byte offset. */
+                __asm__("" :  : "r"(r)); /* DEBT(ORDER): Keep the remainder separate from the shifted byte offset. */
                 ro = r * sizeof(OpFifoPoint);
                 p = TRAIL_POINT_AT(s3, ro);
                 VU0_LQC2_IN3(31, 0, p, q, kk);
@@ -1238,7 +1237,7 @@ void op_unit_m(float *m);
 void func_002B2AD8(OpChain10 *pkt, int qwc, int prio, int unused);
 
 /* DEBT(ORDER): empty asm statement, a scheduling barrier */
-#define DTT_SEQ() __asm__ volatile("")
+#define DTT_SEQ() __asm__("")
 
 void opp_dtt(ScriptThread *th, OpusPool *b)
 {
@@ -1324,11 +1323,10 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
         f0 = th->result.vectors[0].y;
         v0q &= 0x1FF;
         v1 = tp[0];
-        w->offset[1] = f0;
         DTT_SEQ();
+        w->offset[1] = f0;
         f1 *= k;
         fl = (s32)v0q;
-        __asm__ volatile("" : "+r"(fl)); /* DEBT(ORDER): Mask the framebuffer index before reading the Z offset. */
         f3 = th->result.vectors[0].z;
         w->offset[3] = 0.0f;
         w->offset[2] = f3;
@@ -1403,7 +1401,7 @@ typedef struct {
 } AmmSpill;
 #define AMM_V(T, x) (*(T volatile *)&(x))
 /* DEBT(ORDER): empty asm statement, a scheduling barrier */
-#define AMM_SEQ() __asm__ volatile("")
+#define AMM_SEQ() __asm__("")
 
 /* Convert radius, height and angle into vf16. Leave 1/16 in vf31.x for
  * the caller to apply after adding the optional finish position. */
@@ -1482,7 +1480,7 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
         e = hd->entries;
         {
             void *lm = opus_local_get(th_, sub);
-            __asm__ volatile("" : "+r"(lm)); /* DEBT(ORDER): Finish the local transform lookup before setting the copy destination. */
+            __asm__("" :  : "r"(lm)); /* DEBT(ORDER): Finish the local transform lookup before setting the copy destination. */
             op_m_copy(th->m40, lm);
         }
     }
@@ -1501,7 +1499,7 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
         m80 = (u8 *)th->m80;
         h4 = hd->drawParams.word;
         n = 0;
-        __asm__ volatile("" : "+r"(n)); /* DEBT(ORDER): Initialize the counter before storing the draw pointers. */
+        __asm__(""); /* DEBT(ORDER): Initialize the counter before storing the draw pointers. */
         draw->field18 = 0;
         draw->secondMatrix = m80;
         AMM_SEQ(); /* DEBT(ORDER): Write the secondary matrix pointer first. */
@@ -1567,12 +1565,11 @@ top:
                 a0v = th;
                 __asm__ volatile("" : "+r"(a0v)); /* DEBT(ORDER): prepare the thread argument before decoding the opcode. */
                 index = op & 0xFF;
-                AMM_SEQ(); /* DEBT(ORDER): Decode the handler index before writing the opcode. */
+                index *= sizeof(*tbl);
                 th->flags = op;
                 AMM_SEQ(); /* DEBT(ORDER): Store the opcode before computing the handler address. */
-                index *= sizeof(*tbl);
+                AMM_SEQ(); /* DEBT(ORDER): Decode the handler index before writing the opcode. */
                 slot = (OppAnimHandler *)(index + (u32)tbl);
-                __asm__ volatile("" : "+r"(slot)); /* DEBT(ORDER): finish the slot address before loading the pool argument. */
                 bb = AMM_V(OpusPool *, sp.b);
                 pc = (*slot)(a0v, bb, pc, e);
             }
@@ -1652,7 +1649,7 @@ dispatch:
         {
             register u32 k7 __asm__("$8") = 0x70000000; /* DEBT(REG): Use t0 for the otherwise unused 0x70000000 load. */
             register u32 k __asm__("$2") = 0x3D800000; /* DEBT(REG): Transfer the scale factor from v0 to vf27. */
-            __asm__ volatile("" : "+r"(k7)); /* DEBT(FAKE): Preserve the unused constant load before the VU interpolation. */
+            __asm__("" :  : "r"(k7)); /* DEBT(FAKE): Preserve the unused constant load before the VU interpolation. */
             VU0_QMTC2_NI(27, k);
             VU0_OP("vmulx.xyzw $vf16, $vf16, $vf27x");
             AMM_LOAD(29, e, finishArgs);
@@ -1817,7 +1814,7 @@ dispatch:
                                 goto zero; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
                             /* DEBT(FAKE): keeps the known-zero register from being reused as the constant 0 below */
-                            __asm__ volatile("" : "+r"(t));
+                            __asm__("" : "+r"(t));
                             e->pc = 0;
                             goto cont_reload; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
@@ -1843,7 +1840,7 @@ dispatch:
             OpShapePacket *packet;
             u8 *pk;
             offset = (e->control.state.frame + an->frames)->offset;
-            __asm__ volatile("" : "+r"(offset)); /* DEBT(ORDER): Load the frame offset before reloading the packet cursor. */
+            __asm__(""); /* DEBT(ORDER): Load the frame offset before reloading the packet cursor. */
             pk = AMM_V(u8 *, sp.pkt);
             packet = (OpShapePacket *)(offset + (s32)an);
             th->result.shape.packet = pk;
@@ -1868,7 +1865,7 @@ out:
     {
         u8 *pk = AMM_V(u8 *, sp.pkt);
         OpusPool *bb;
-        __asm__ volatile("" : "+r"(pk)); /* DEBT(ORDER): Reload the packet cursor before the pool pointer. */
+        __asm__("" : "+r"(pk)); /* DEBT(ORDER): Reload the packet cursor before the pool pointer. */
         bb = AMM_V(OpusPool *, sp.b);
         bb->packetCursor = pk;
     }
@@ -1908,7 +1905,7 @@ u8 *func_002AE238(ScriptThread *o, OpusPool *b, u8 *p, AnimWork *w)
 
     __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(v) : "$2", "$4");
     one = 0x3f800000;
-    __asm__ volatile("" : "+r"(one)); /* DEBT(ORDER): Prepare 1.0 before materializing the seed offset. */
+    __asm__(""); /* DEBT(ORDER): Prepare 1.0 before materializing the seed offset. */
     seedOffset = 0x3FF19120;
     VU0_OP("vrnext.xyzw $vf31, R");
     VU0_OP("vitof0.x $vf30, $vf30");

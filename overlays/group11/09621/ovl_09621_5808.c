@@ -155,10 +155,10 @@ extern void func_01B15B38(void *);
 extern void func_01B15C40(void *);
 extern void func_01B16B40(void *);
 
-#define BARRIER() __asm__ volatile("")
+#define BARRIER() __asm__("") /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 /* DEBT(ORDER): hides where the argument pointer points, so its stores stay ordered against the stores to D_01B00C60
  * and the work block, as in the original */
-#define HIDE(x) __asm__("" : "+r"(x))
+#define HIDE(x) __asm__("" : "+r"(x)) /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 #define INIT(objectPtr, fn) { \
     a.attach.init.object = objectPtr; \
     p->attach.init.parent = D_01B00BD0; \
@@ -214,7 +214,7 @@ again:
         func_01B116C0(p);
         {
             void *comp;
-            register s32 ang1 __asm__("$3");
+            s32 ang1;
             sc910 = D_01B00910;
             
             q = &a.attach.command;
@@ -226,7 +226,7 @@ again:
             q->parent = D_01B00BD0;
             ang1 = 0x10000;
             q->scale = sc910;
-            __asm__("" : "+r"(comp), "+r"(ang1) : : "memory");
+            __asm__("" : "+r"(comp) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             w->bodyRotation.angles[1] = ang1;
             q->componentData = comp;
             a.attach.command.rotation = &w->bodyRotation;
@@ -283,42 +283,42 @@ again:
             float f4;
             Blur_09621_5808 *b;
             float f2;
-            register float f1 __asm__("$f1");
-            register s32 a1v __asm__("$5");
-            register float f0 __asm__("$f0");
-            register void *a3v __asm__("$7");
+            register float f1 __asm__("$f1"); /* DEBT(REG): pin to match ee-gcc allocation */
+            register s32 a1v __asm__("$5"); /* DEBT(REG): pin to match ee-gcc allocation */
+            register float f0 __asm__("$f0"); /* DEBT(REG): pin to match ee-gcc allocation */
+            register void *a3v __asm__("$7"); /* DEBT(REG): pin to match ee-gcc allocation */
             float f8;
-            register Args *p100 __asm__("$3");
+            register Args *p100 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc allocation */
             float f7;
             Args *a0p;
-            register float f6 __asm__("$f6");
-            register float f9 __asm__("$f9");
-            register float f10 __asm__("$f10");
+            register float f6 __asm__("$f6"); /* DEBT(REG): pin to match ee-gcc allocation */
+            register float f9 __asm__("$f9"); /* DEBT(REG): pin to match ee-gcc allocation */
+            register float f10 __asm__("$f10"); /* DEBT(REG): pin to match ee-gcc allocation */
             f3 = D_01B17E80;
             f5 = -25.0f;
             a2v = 0x3400;
             f4 = -12.0f;
-            __asm__("" : "+f"(f3), "+f"(f5), "+r"(a2v), "+f"(f4));
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             f2 = -40.0f;
             b = &D_01B00C60;
-            __asm__("" : "+f"(f2) : "r"(a2v)); __asm__("" : "+r"(b), "+f"(f2), "=f"(f1), "=r"(a1v));
+            __asm__("" : "+f"(f2) : "r"(a2v)); __asm__("" : "+r"(b), "+f"(f2), "=f"(f1), "=r"(a1v)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 
             f1 = -30.0f;
             a1v = -0x1000;
-            __asm__("" : "+f"(f1), "+r"(a1v), "=f"(f0), "=r"(a3v));
+            __asm__("" : "+f"(f1), "=f"(f0), "=r"(a3v)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             f0 = 2048.0f;
             a3v = &w->eye;
-            __asm__("" : "+f"(f0), "+r"(a3v), "=f"(f8));
+            __asm__("" : "+f"(f0), "=f"(f8)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             f8 = 70.0f;
-            __asm__("" : "+f"(f8), "=r"(p100));
+            __asm__("" : "+f"(f8), "=r"(p100)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p100 = &a;
-            __asm__("" : "+r"(p100), "=f"(f7));
+            __asm__("" : "+r"(p100), "=f"(f7)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             f7 = 0.8f;
-            __asm__("" : "+f"(f7), "=r"(a0p));
+            __asm__("" : "+f"(f7), "=r"(a0p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             a0p = p100;
-            __asm__("" : "+r"(a0p), "=f"(f6));
+            __asm__("" : "+r"(a0p), "=f"(f6)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             f6 = 0.9f;
-            __asm__("" : "+f"(f6) : : "memory");
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 
             *(volatile float *)&w->eye.offset[0] = f3;
             *(volatile float *)&w->eye.offset[1] = f5;
@@ -339,10 +339,10 @@ again:
             *(volatile s32 *)&w->cameraRotation.angles[1] = a1v;
             *(volatile s32 *)&w->cameraRotation.angles[2] = 0;
             b->source = a3v;
-            __asm__("" : "=f"(f9), "=f"(f10), "=m"(((u8 *)&a.fade.object)[0]) : "m"(b->source));
+            __asm__("" : "=m"(((u8 *)&a.fade.object)[0]));
             f9 = 0.1f;
             f10 = 1.0f;
-            __asm__("" : "+f"(f9), "+f"(f10) : : "memory");
+            __asm__("" : "+f"(f9), "+f"(f10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(Blur_09621_5808 *volatile *)&a.fade.object = b;
             *(volatile float *)&p100->fade.colorRate = f9;
             *(volatile float *)&p100->fade.scalarRate = f10;
@@ -388,7 +388,7 @@ again:
         func_00118098(0, 0x5000);
         func_00118098(1, 0x1D000);
         {
-            register int val __asm__("$2") = 0x600;
+            register int val __asm__("$2") = 0x600; /* DEBT(REG): pin to match ee-gcc allocation */
             a.word.object = &w->camera;
             p->word.value = val;
             func_01B0BFE0(p);
@@ -410,20 +410,20 @@ again:
         func_00118058(0);
         {
             u32 st = w->stage;
-            register s32 a0v __asm__("$2") = -0x400;
+            register s32 a0v __asm__("$2") = -0x400; /* DEBT(REG): pin to match ee-gcc allocation */
             float f5 = 5.0f;
             s32 dly = 180;
-            register float fm30 __asm__("$f2") = -30.0f;
+            float fm30 = -30.0f;
             float fm3;
-            register float fm20 __asm__("$f4");
+            register float fm20 __asm__("$f4"); /* DEBT(REG): pin to match ee-gcc allocation */
             float fm80;
-            __asm__("" : "+r"(st), "+r"(a0v), "+f"(f5), "+r"(dly) : : "memory");
-            __asm__("" : "+f"(fm30) : : "memory");
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             st++;
             fm3 = -3.0f;
             fm20 = -20.0f;
             fm80 = -80.0f;
-            __asm__("" : "+r"(st), "+f"(fm3), "+f"(fm20), "+f"(fm80) : : "memory");
+            __asm__("" : "+f"(fm3), "+f"(fm20), "+f"(fm80) : "r"(st) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(volatile float *)&w->eye.offset[0] = f5;
             *(volatile float *)&w->eye.offset[1] = fm30;
             *(volatile float *)&w->eye.offset[2] = fm3;
@@ -473,15 +473,15 @@ again:
         func_01B0C1C0(p);
         {
             float f60;
-            register Blur_09621_5808 *b __asm__("$2");
+            register Blur_09621_5808 *b __asm__("$2"); /* DEBT(REG): pin to match ee-gcc allocation */
             Args *a0p;
             f60 = 60.0f;
             b = &D_01B00C60;
             a.fade.mode = 0;
             b->alpha = f60;
-            __asm__("" : "=r"(a0p), "=m"(((u8 *)&a.fade.object)[0]) : "m"(b->alpha));
+            __asm__("" : "=m"(((u8 *)&a.fade.object)[0]));
             a0p = p;
-            __asm__("" : "+r"(a0p), "=m"(((u8 *)&a.fade.object)[1]));
+            __asm__("" : "+r"(a0p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             a.fade.object = b;
             *(volatile float *)&b->targetAlpha = 0.0f;
             *(volatile float *)&b->scalar = 1.0f;
@@ -497,9 +497,9 @@ again:
             float f1 = -50.0f;
             float f0 = 500.0f;
             Args *a0p;
-            __asm__("" : "+f"(f2), "+r"(a0), "+f"(f1), "+f"(f0) : : "memory");
+            __asm__("" : "+f"(f0) : "f"(f2), "f"(f1) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             w->cameraRotation.angles[1] = 0;
-            __asm__("" : "=r"(a0p), "=m"(((u8 *)&w->cameraRotation.angles[2])[0]) : "m"(w->cameraRotation.angles[1]));
+            __asm__("" : "=r"(a0p), "=m"(((u8 *)&w->cameraRotation.angles[2])[0]));
             a0p = p;
             __asm__("" : "+r"(a0p), "=m"(((u8 *)&w->cameraRotation.angles[2])[1]));
             *(volatile s32 *)&w->cameraRotation.angles[2] = 0;
@@ -521,7 +521,7 @@ again:
         w->flareScale.value[3] = 0.28f;
         INIT(&w->flareScale, func_01B10B58);
         {
-            register void *comp __asm__("$2") = D_01B00970;
+            register void *comp __asm__("$2") = D_01B00970; /* DEBT(REG): pin to match ee-gcc allocation */
             *(volatile float *)&w->flareScale.value[2] = 1.0f;
             w->flareScale.value[3] = 0.28f;
             a.transform.object = &w->flareTransform;
@@ -545,22 +545,22 @@ again:
             Args *p = &a;
             {
                 float f4 = 4.0f;
-                register float f8 __asm__("$f0") = 8.0f;
+                register float f8 __asm__("$f0") = 8.0f; /* DEBT(REG): pin to match ee-gcc allocation */
                 void *tgt_p;
                 float f1;
-                register float f35 __asm__("$f0");
+                register float f35 __asm__("$f0"); /* DEBT(REG): pin to match ee-gcc allocation */
                 *(volatile float *)&p->pulse.initialY = f4;
                 *(volatile float *)&p->pulse.finalY = f8;
                 *(volatile float *)&p->pulse.initialX = f4;
                 *(volatile float *)&p->pulse.finalX = f8;
                 tgt_p = w->pulseTarget;
                 f1 = 1.0f;
-                __asm__("" : "+f"(f1) : "r"(tgt_p));
+                __asm__("" : "+f"(f1) : "r"(tgt_p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 f35 = 35.0f;
-                __asm__("" : "+f"(f35) : "f"(f1));
-                __asm__("" : "=m"(*(u8 *)&a.pulse.initialGain) : "f"(f35) : "memory");
+                __asm__("" : "+f"(f35) : "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "=m"(*(u8 *)&a.pulse.initialGain) : "f"(f35));
                 a.pulse.initialGain = 0.0f;
-                __asm__("" : "+r"(tgt_p) : "m"(a.pulse.initialGain));
+                __asm__("" : "+r"(tgt_p) : "m"(a.pulse.initialGain)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 a.pulse.target = tgt_p;
                 p->pulse.finalGain = f1;
                 *(volatile float *)&p->pulse.duration = f35;
@@ -581,24 +581,24 @@ again:
         if (w->delay < 41) {
             Args *p = &a;
             {
-                register float f1 __asm__("$f0") = 1.0f;
+                register float f1 __asm__("$f0") = 1.0f; /* DEBT(REG): pin to match ee-gcc allocation */
                 float f4 = 4.0f;
-                register float f8 __asm__("$f1") = 8.0f;
+                register float f8 __asm__("$f1") = 8.0f; /* DEBT(REG): pin to match ee-gcc allocation */
                 void *tgt_p;
-                register float f30 __asm__("$f0");
-                __asm__("" : "+f"(f1), "+f"(f4), "+f"(f8) : : "memory");
+                register float f30 __asm__("$f0"); /* DEBT(REG): pin to match ee-gcc allocation */
+                __asm__("" : "+f"(f1), "+f"(f4)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p->pulse.initialGain = f1;
                 tgt_p = w->pulseTarget;
-                __asm__("" : "+f"(f4) : "r"(tgt_p), "m"(p->pulse.initialGain));
+                __asm__("" : "+f"(f4) : "r"(tgt_p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 *(volatile float *)&p->pulse.initialY = f4;
                 *(volatile float *)&p->pulse.finalY = f8;
                 p->pulse.initialX = f4;
                 *(volatile float *)&p->pulse.finalX = f8;
-                __asm__("" : "=m"(*(u8 *)&a.pulse.finalGain) : "f"(f1), "m"(p->pulse.finalX) : "memory");
+                __asm__("" : "=m"(*(u8 *)&a.pulse.finalGain) : "f"(f1));
                 f30 = 30.0f;
-                __asm__("" : "+f"(f30) : : "memory");
+                __asm__("" : "+f"(f30) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 a.pulse.finalGain = 0.0f;
-                __asm__("" : "+r"(tgt_p) : "m"(a.pulse.finalGain));
+                __asm__("" : "+r"(tgt_p) : "m"(a.pulse.finalGain)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 a.pulse.target = tgt_p;
                 p->pulse.duration = f30;
                 a.pulse.flags = 0;
@@ -631,16 +631,16 @@ again:
         {
             struct Oef2Hdr *res;
             u8 *par;
-            register u32 st __asm__("$3");
+            register u32 st __asm__("$3"); /* DEBT(REG): pin to match ee-gcc allocation */
             u8 *srcp;
             float z;
             u8 *tgtp;
             float fm250;
-            register s32 ang __asm__("$7");
+            register s32 ang __asm__("$7"); /* DEBT(REG): pin to match ee-gcc allocation */
             float fm50;
             float fm3;
-            register s32 dly __asm__("$4");
-            register s32 idx __asm__("$3");
+            register s32 dly __asm__("$4"); /* DEBT(REG): pin to match ee-gcc allocation */
+            register s32 idx __asm__("$3"); /* DEBT(REG): pin to match ee-gcc allocation */
             w->focus.value[0] = 0.0f;
             res = D_01B0070C;
             par = D_01B00BB0;
@@ -648,20 +648,20 @@ again:
             srcp = D_01B00970;
             z = w->focus.value[0];
             tgtp = D_01B008E0;
-            __asm__("" : "+f"(z), "=r"(ang) : "r"(st) : "memory");
+            __asm__("" : "+f"(z), "=r"(ang) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             fm250 = -250.0f;
-            __asm__("" : "+f"(fm250) : "f"(z));
+            __asm__("" : "+f"(fm250)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             ang = 0x1000;
-            __asm__("" : "+r"(ang), "=r"(dly) : "f"(fm250));
+            __asm__("" : "+r"(ang), "=r"(dly) : "f"(fm250)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             fm50 = -50.0f;
-            __asm__("" : "+f"(fm50) : "r"(ang));
+            __asm__("" : "+f"(fm50) : "r"(ang)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             st++;
-            __asm__("" : "+r"(st) : "f"(fm50));
+            __asm__("" : "+r"(st) : "f"(fm50)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             fm3 = -3.0f;
-            __asm__("" : "+f"(fm3) : "r"(st));
+            __asm__("" : "+f"(fm3) : "r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             dly = 40;
-            __asm__("" : "+r"(dly) : "f"(fm3));
-            __asm__("" : "+r"(par), "+r"(srcp), "+r"(tgtp) : "r"(dly) : "memory");
+            __asm__("" : "+r"(dly) : "f"(fm3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(tgtp) : "r"(dly), "r"(par), "r"(srcp) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(volatile s32 *)&w->delay = dly;
             *(volatile u32 *)&w->stage = st;
             *(volatile s32 *)&w->cameraRotation.angles[1] = ang;
@@ -704,10 +704,10 @@ again:
         w->target.offset[2] = w->base;
         w->speed *= 0.98f;
         if (w->delay <= 0) {
-            register float f600 __asm__("$f1") = 600.0f;
-            register void *cam __asm__("$2") = &w->camera;
+            register float f600 __asm__("$f1") = 600.0f; /* DEBT(REG): pin to match ee-gcc allocation */
+            register void *cam __asm__("$2") = &w->camera; /* DEBT(REG): pin to match ee-gcc allocation */
             float f95 = 0.95f;
-            register Args *p __asm__("$3") = &a;
+            register Args *p __asm__("$3") = &a; /* DEBT(REG): pin to match ee-gcc allocation */
             a.depth.object = cam;
             p->depth.depth = f600;
             p->depth.rate = f95;
@@ -755,7 +755,7 @@ again:
         break;
     case 500: {
         Args *p;
-        register float *center __asm__("$22");
+        register float *center __asm__("$22"); /* DEBT(REG): pin to match ee-gcc allocation */
         float inverse;
 
         v[0] = 0.0f;
@@ -768,10 +768,10 @@ again:
         center = w->center;
         func_002DD020(w->eye.offset, w->eye.offset, v);
         w->target.offset[2] -= -280.0f;
-        { void *d900 = D_01B00900; p = &a; { float *o = a.center.origin; __asm__("" : "+r"(o) : "r"(p), "r"(d900)); func_002DD0B0(o, d900); } }
+        { void *d900 = D_01B00900; p = &a; { float *o = a.center.origin; __asm__("" : "+r"(o) : "r"(p), "r"(d900)); func_002DD0B0(o, d900); } } /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             float f1 = 1.0f;
-            __asm__("" : "+f"(f1) : : "memory");
+            __asm__("" : "+f"(f1) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             a.center.sum[0] = 0.0f;
             a.center.sum[1] = 0.0f;
             a.center.sum[2] = 0.0f;
@@ -779,7 +779,7 @@ again:
         }
         for (i = 0; i < D_01B007C0; i++) {
             if (func_001CE920(D_01B007C8[i])) {
-                { register u8 *sp_r __asm__("$29"); func_001B72F0(D_01B007C8[i], (float *)(sp_r + 16)); }
+                { register u8 *sp_r __asm__("$29"); func_001B72F0(D_01B007C8[i], (float *)(sp_r + 16)); } /* DEBT(REG): pin to match ee-gcc allocation */
                 OVL_VEC3_OP("vsub", p->center.position, p->center.position, p->center.origin);
                 { float *sm = a.center.sum; OVL_VEC3_OP("vadd", sm, sm, p->center.position); }
                 count++;
@@ -788,7 +788,7 @@ again:
         inverse = 1.0f / count;
         VU0_LQC2(31, 0, a.center.sum);
         VU0_LQC2(29, 0, p->center.position);
-        { register float inv_v0 __asm__("$2") = inverse; VU0_QMTC2(30, inv_v0); }
+        { register float inv_v0 __asm__("$2") = inverse; VU0_QMTC2(30, inv_v0); } /* DEBT(REG): pin to match ee-gcc allocation */
         VU0_OP("vmulx.xyz $vf29, $vf31, $vf30x");
         VU0_SQC2(29, 0, p->center.position);
         { register float *orig_p = p->center.origin; OVL_VEC3_OP("vadd", center, orig_p, p->center.position); }
@@ -808,7 +808,7 @@ again:
             w->stage++;
         }
         func_002DD068(v, w->direction, w->base);
-        __asm__("" : : "r"(w->direction));
+        __asm__("" : : "r"(w->direction)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         func_002DD020(w->focus.value, w->center, v);
         func_002DD0B0(w->eye.offset, w->focus.value);
     case 502:
@@ -836,24 +836,24 @@ again:
         {
             s32 a1v;
             float fm80;
-            register s32 a2v __asm__("$2");
-            register float z __asm__("$f0");
-            register float fm200 __asm__("$f1");
+            register s32 a2v __asm__("$2"); /* DEBT(REG): pin to match ee-gcc allocation */
+            float z;
+            register float fm200 __asm__("$f1"); /* DEBT(REG): pin to match ee-gcc allocation */
             void *act;
-            register Args *a0p __asm__("$4");
+            register Args *a0p __asm__("$4"); /* DEBT(REG): pin to match ee-gcc allocation */
             w->focus.value[0] = 0.0f;
             a1v = 0x3600;
             fm80 = -80.0f;
-            __asm__("" : "+r"(a1v), "+f"(fm80) : : "memory");
+            __asm__("" : "+f"(fm80) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             a2v = -0x2400;
             z = w->focus.value[0];
-            __asm__ volatile("" : "=r"(a0p) : "f"(z));
+            __asm__("" :  : "f"(z)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             a0p = p;
-            __asm__ volatile("" : "=f"(fm200) : "r"(a0p));
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             fm200 = -200.0f;
-            __asm__ volatile("" : "=r"(act) : "f"(fm200));
+            __asm__ volatile("" : "=r"(act)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             act = w->actor;
-            __asm__("" : "+r"(act) : : "memory");
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(volatile s32 *)&w->cameraRotation.angles[1] = a1v;
             *(volatile s32 *)&w->cameraRotation.angles[2] = a2v;
             *(volatile s32 *)&w->cameraRotation.angles[0] = 0;
@@ -882,42 +882,42 @@ again:
         w->delay = 0;
         w->stage = 10001;
         /* DEBT(ORDER): pad RTL INSN_UIDs so reload1.c allocates stack spill slots at original offsets. */
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
-        __asm__("");
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 
     case 10001:
         if (w->delay <= 0) {
@@ -925,7 +925,7 @@ again:
             func_01B0C938(&release2);
             release3 = &w->camera;
             func_01B0C378(&release3);
-            { register Task_09621_5808 *tv __asm__("$3") = task; __asm__("" : "+r"(tv)); release4 = tv->task; }
+            { register Task_09621_5808 *tv __asm__("$3") = task; __asm__("" : "+r"(tv)); release4 = tv->task; } /* DEBT(REG): pin to match ee-gcc allocation */
             func_01B16B40(&release4);
         }
         break;

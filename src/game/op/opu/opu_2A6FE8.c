@@ -363,7 +363,7 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
                     w0 = t->uv[0];
                     w1 = t->uv[1];
                     w2 = t->uv[2];
-                    __asm__ volatile("" : : "r"(w0), "r"(w1), "r"(w2)); /* DEBT(ORDER): load all three UV pairs before unpacking */
+                    __asm__("" : : "r"(w0), "r"(w1), "r"(w2)); /* DEBT(ORDER): load all three UV pairs before unpacking */
                     MMI_OP2Z("pextlh", w0, w0);
                     MMI_OP2Z("pextlh", w1, w1);
                     MMI_OP2Z("pextlh", w2, w2);
@@ -550,7 +550,7 @@ void func_002B5348(void *dst, void *src, void *rot, void *pos);
 void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera, int paused)
 {
     register MdcBreakScratch *spr __asm__("$19"); /* DEBT(REG): keep spr in $s3 and ctx in $s4 */
-    register MdcBreakContext *ctx __asm__("$20"); /* DEBT(REG): VU0 block uses $s4 for context */
+    MdcBreakContext *ctx;
     int alive;
     int i;
     MdcBreakPiece *e;
@@ -582,7 +582,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
                 }
                 e->framesLeft = frames;
                 i++;
-                __asm__("" : "+r"(i) : "r"(z0)); /* DEBT(ORDER): keep the hoisted zero live across the loop increment */
+                __asm__("" :  : "r"(z0), "r"(i)); /* DEBT(ORDER): keep the hoisted zero live across the loop increment */
                 frames <<= 3;
                 if (frames >= 0x80) {
                     frames = 0x80;
@@ -625,7 +625,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
             ctx->base = spr;
             ctx->cursor = cursor;
             e = work->pieces;
-            __asm__ volatile("" : "+r"(work), "+r"(e)); /* DEBT(ORDER): place addiu $s0, $s5, 0x30 between 0x244 and 0x248 stores */
+            __asm__(""); /* DEBT(ORDER): place addiu $s0, $s5, 0x30 between 0x244 and 0x248 stores */
             ctx->bufferIndex = 0;
         }
 
@@ -770,7 +770,7 @@ void func_002A8460(OpWeaponTrail *l, int history, int subdivisions, int segments
     if (et > 0) { \
         do { \
             int sc; /* DEBT(REG): reuse a0 for the signed ring size and loop test. */ \
-            __asm__ volatile("" : "+r"(cnt)); /* DEBT(ORDER): narrow the history capacity inside each iteration. */ \
+            __asm__("" : "+r"(cnt)); /* DEBT(ORDER): narrow the history capacity inside each iteration. */ \
             sc = (s16)cnt; \
             { \
                 int t2 = (idx % sc) << 16; \
@@ -852,24 +852,22 @@ void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
             u32 cnt = u2;
             register int prod __asm__("$4"); /* DEBT(REG): form the first pair index in a0. */
             int tt; /* DEBT(REG): sign extend the starting sample in v0. */
-            register int pos __asm__("$3"); /* DEBT(REG): keep the minimum index test in v1. */
+            int pos;
             int et; /* DEBT(REG): test the shifted history size in a1. */
             prod = ((s16)s->subdivisions);
             tt = u0 - cnt;
             pos = -1;
-            __asm__ volatile("" : "+r"(pos), "+r"(prod), "+r"(tt)); /* DEBT(ORDER): prepare the clamp and sample difference before the product. */
             prod = k * prod;
-            __asm__ volatile("" : "+r"(prod)); /* DEBT(ORDER): finish the first pair product before narrowing the sample difference. */
+            __asm__("" : "+r"(prod)); /* DEBT(ORDER): finish the first pair product before narrowing the sample difference. */
             tt += 1;
             tt <<= 16;
-            __asm__ volatile("" : "+r"(tt)); /* DEBT(ORDER): shift the sample difference before setting the destination. */
             dst = buf;
-            __asm__ volatile("" : "+r"(dst)); /* DEBT(ORDER): set the destination before sign extension. */
+            __asm__(""); /* DEBT(ORDER): set the destination before sign extension. */
             idx = tt >> 16;
             et = cnt << 16;
             pos = pos < idx;
             i = 0;
-            __asm__ volatile("" : "+r"(pos), "+r"(i)); /* DEBT(ORDER): set up the copy loop before publishing the first pair. */
+            __asm__ volatile("" : "+r"(i)); /* DEBT(ORDER): set up the copy loop before publishing the first pair. */
             s->firstPair = prod;
             if (!pos) {
                 idx = 0;
@@ -1003,10 +1001,10 @@ void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
                     kk = x0;
                     if (!lt) {
                         kk = x6;
-                        __asm__ volatile("" : "+r"(kk)); /* DEBT(ORDER): retain the branch when clamping to segment capacity. */
+                        __asm__(""); /* DEBT(ORDER): retain the branch when clamping to segment capacity. */
                     }
                 }
-                __asm__ volatile(""); /* DEBT(ORDER): finish clamping before narrowing subdivisions. */
+                __asm__(""); /* DEBT(ORDER): finish clamping before narrowing subdivisions. */
                 {
                     register int x4 __asm__("$2") = w4 << 16; /* DEBT(REG): form the final visible pair count in v0. */
                     x4 >>= 16;
@@ -1700,13 +1698,13 @@ u16 *opu_encount(ScriptThread *th, u16 *instruction)
         int c12 = ENC_GRID_SIDE;
         register Oef2Hdr *a0 __asm__("$4"); /* DEBT(REG): prepare the resource base in a0 before storing dimensions */
         int a1;
-        __asm__ volatile("" : "+r"(p0), "+r"(c12)); /* DEBT(ORDER): keep the allocation and grid size live before publishing the pointer */
+        __asm__ volatile("" : "+r"(p0)); /* DEBT(ORDER): keep the allocation and grid size live before publishing the pointer */
         sub->work.grid = p0;
         a0 = res;
         p->depth = c12;
         a1 = 4;
         p->width = c12;
-        __asm__ volatile("" : "+r"(a1), "+r"(c12)); /* DEBT(ORDER): prepare the model type before storing grid width */
+        __asm__ volatile("" : "+r"(a1)); /* DEBT(ORDER): prepare the model type before storing grid width */
         p->height = c12;
         p->model = op_oef2_a_get(a0, a1, pc[2]);
         pc += 3;
@@ -1752,7 +1750,7 @@ u16 *opu_encount(ScriptThread *th, u16 *instruction)
         EncModels *p = op_malloc(th->pool.heap, func_002AA6C8(res, pc[2], pc[3]));
         EncModelInitCommand *old_pc = (EncModelInitCommand *)pc;
         OpusPool *p324;
-        __asm__("" : "+r"(old_pc)); /* DEBT(ORDER): preserve the command start before advancing past the operands */
+        __asm__(""); /* DEBT(ORDER): preserve the command start before advancing past the operands */
         p324 = th->pool.slots.owner;
         sub->work.models = p;
         pc += 5;
@@ -1802,7 +1800,7 @@ u16 *opu_encount(ScriptThread *th, u16 *instruction)
         a2 = (EncRayWork *)ENC_RAY_ADDRESS;
         th->result.vectors[0].y = f;
         a3 = a1->pos;
-        __asm__ volatile("" : "+r"(a0), "+r"(a1), "+r"(a2), "+f"(f), "+r"(a3)); /* DEBT(ORDER): prepare the buffer before initializing the center */
+        __asm__ volatile("" : "+r"(a2) : "r"(a3), "r"(a0)); /* DEBT(ORDER): prepare the buffer before initializing the center */
         th->result.vectors[0].x = f;
         pc += 1;
         func_002AB678(a0, a1, a2, a3, a0->pool.slots.workBuffer);
@@ -1911,8 +1909,8 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         }
         op_unit_m_scale(m40, sc);
     }
-    *(volatile float *)&th->m40[1][1] *= sub->params[1].w * (1.0f / 256.0f);
-    __asm__("" : "+r"(grid) : "m"(*(volatile float *)&th->m40[1][1])); /* DEBT(ORDER): finish scaling before loading grid dimensions */
+    th->m40[1][1] *= sub->params[1].w * (1.0f / 256.0f);
+    __asm__("" : "+r"(grid) : "m"(th->m40[1][1])); /* DEBT(ORDER): finish scaling before loading grid dimensions */
 
     span = grid->width << 6;
     halfSpan = (u32)span >> 1;
@@ -2003,7 +2001,7 @@ void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
         EncWork *_t0 = w;
         Oef2TextureHeader *_a2 = &buf.packed;
         EncSurface *m = surface;
-        __asm__("" : "+r"(_a1) : "r"(surface), "r"(target)); /* DEBT(ORDER): prepare the target after loading the model */
+        __asm__("" : "+r"(_a1) : "r"(surface)); /* DEBT(ORDER): prepare the target after loading the model */
         __asm__("" : "+r"(_a0) : "r"(_a1)); /* DEBT(ORDER): prepare the source script after the target */
         __asm__("" : "+r"(_t0) : "r"(_a0)); /* DEBT(ORDER): pass the work record after the source */
         __asm__("" : "+r"(_a2) : "r"(_t0)); /* DEBT(ORDER): set the texture descriptor after the work record */
@@ -2014,11 +2012,11 @@ void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
     {
         u32 c44c = 0x44C;
         u32 c1f8 = 0x01F80000;
-        __asm__("" : : "r"(pool), "r"(pool), "r"(pool), "r"(request), "r"(request), "r"(projected), "r"(projected), "r"(projected)); /* DEBT(ORDER): keep pool, request and transform pointers live across setup */
-        *(volatile u32 *)&mem->scratch.draw.flags = c44c;
+        __asm__("" :  : "r"(pool), "r"(pool), "r"(pool), "r"(projected)); /* DEBT(ORDER): keep pool, request and transform pointers live across setup */
+        mem->scratch.draw.flags = c44c;
         *(volatile u32 *)&request->specular = 0;
         *(void *volatile *)&request->workBuffer = (void *)c1f8;
-        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "r"(w), "r"(w), "m"(request->workBuffer)); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
+        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "m"(request->workBuffer)); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
         __asm__("" : "+r"(source) : "r"(mem)); /* DEBT(ORDER): prepare the script slot after the thread */
         func_002B0400(request, mem, pool, source, command->lights);
     }
@@ -2026,7 +2024,7 @@ void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
         s16 c511 = 0x1FF;
         register s16 c1 __asm__("$6") = 1; /* DEBT(REG): reuse a2 for the minimum X and Y coordinates */
         float f4C;
-        *(volatile u8 *)&request->baseLevel = (s32)(source->params[0].w * 0.5f);
+        request->baseLevel = (s32)(source->params[0].w * 0.5f);
         f4C = *(volatile float *)&source->params[1].w;
         *(volatile s16 *)&request->right = c511;
         f4C *= 0.5f;
@@ -2112,13 +2110,13 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         register float *pc __asm__("$2"); /* DEBT(REG): load the cosine through v0. */
         po = i << 10;
         t = a8 + 0x400;
-        __asm__ volatile("" : "+r"(t));
+        __asm__("" : "+r"(t));
         f9 = 0.0f;
-        __asm__ volatile("" : "+f"(f9));
+        __asm__("");
         a4 = t & 0xFFF;
         f8 = A->params[0].xyz[0];
         a4 <<= 2;
-        __asm__ volatile("" : "+r"(a4));
+        __asm__("");
         ps = (float *)((u8 *)eff_sin_t + po);
         pc = (float *)((u8 *)eff_sin_t + a4);
         for (j = ENC_SEGMENTS; j >= 0; j--) {
@@ -2151,9 +2149,9 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         MIPS_LUI_HI(hi, eff_sin_t);
         f9 = B->params[1].xyz[0];
         f8 = B->params[1].xyz[1];
-        __asm__ volatile("" : "+f"(f8));
+        __asm__("");
         MIPS_ADDIU_LO(sinb, hi, eff_sin_t);
-        __asm__ volatile("" : "+r"(sinb), "+r"(vertexOffset)); /* DEBT(FAKE): keeps out + vertexOffset from being shared across the sections */
+        __asm__("" : "+r"(vertexOffset) : "r"(sinb)); /* DEBT(FAKE): keeps out + vertexOffset from being shared across the sections */
         g3 = B->params[0].xyz[0];
         i = 0;
         g4 = B->params[0].xyz[1];
@@ -2175,7 +2173,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 n = n / 2;
             }
             n += 0x200;
-            __asm__ volatile("" : "+r"(n), "+r"(vertexOffset), "+r"(q)); /* DEBT(ORDER): finish the angle before reading the sine table. */
+            __asm__("" : "+r"(n), "+r"(vertexOffset)); /* DEBT(ORDER): finish the angle before reading the sine table. */
             c = sinb[n];
             c2 = c * c;
             MIPS_MFC1(bits, c2);
@@ -2223,7 +2221,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
             s32 sum;
             /* DEBT(FAKE): one extra (code-free) statement keeps this loop above the loop pass's size threshold, so
              * the constant 0x18 stays inside the loop as in the original */
-            __asm__("" : : "r"(i)); /* DEBT(ORDER): keep the segment limit in the loop. */
+            __asm__(""); /* DEBT(ORDER): keep the segment limit in the loop. */
             if (i == 0) {
                 cur = prev;
                 off = 0;
@@ -2346,16 +2344,16 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 /* DEBT(ORDER): empty asm statements keep the statement order of the original */
                 po = i << 10;
                 t = a8 + 0x400;
-                __asm__ volatile("" : "+r"(t));
+                __asm__("");
                 n = i * ringStride;
-                __asm__ volatile("" : "+r"(n));
+                __asm__("" :  : "r"(n));
                 ia = t & 0xFFF;
                 ib = a8 + 0x100;
                 ic = ia + 0x100;
                 ib &= 0xFFF;
                 ic &= 0xFFF;
                 ib <<= 2;
-                __asm__ volatile("" : "+r"(ib));
+                __asm__("");
                 ia <<= 2;
                 ic <<= 2;
                 pc0 = (float *)((u8 *)eff_sin_t + ia);
@@ -2365,7 +2363,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 ps1 = (float *)((u8 *)eff_sin_t + ib);
                 c0 = *pc0;
                 inext = i + 1;
-                __asm__ volatile("" : "+r"(inext));
+                __asm__("");
                 s0 = *ps0;
                 f8 = s;
                 c1 = *pc1;
@@ -2405,13 +2403,13 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                         register s32 dd __asm__("$6") = 0x80 - fade; /* DEBT(REG): prepare the alpha byte in a2. */
                         /* DEBT(FAKE): tex0 is named as an output of this empty statement (no instruction writes
                          * it, and it is not read afterwards); see the header copy at the top */
-                        __asm__ volatile("" : "+r"(dd), "=r"(tex0)); /* DEBT(ORDER) */
+                        __asm__ volatile("" : "=r"(tex0)); /* DEBT(ORDER) */
                         dd &= 0xFF;
                         al = (u64)dd << 24;
                     }
-                    __asm__ volatile("" : "+r"(al)); /* DEBT(ORDER) */
+                    __asm__(""); /* DEBT(ORDER) */
                     col = 0x808080;
-                    __asm__ volatile("" : "+r"(col)); /* DEBT(ORDER) */
+                    __asm__("" : "+r"(col)); /* DEBT(ORDER) */
                     col |= al;
                     /* DEBT(FAKE): stored with one-instruction macros: plain C narrows col once (dsll32/dsra32) first */
                     MIPS_ASM_SW(col, 0, p);
@@ -2536,7 +2534,7 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
                     tmp = vp->x;
                     j++;
                     lim = nv1_sh >> 16;
-                    __asm__("" : "+r"(tmp), "+r"(j), "+r"(nv1_sh), "+r"(lim), "+r"(nv1_u)); /* DEBT(ORDER): load X before incrementing the index */
+                    __asm__("" : "+r"(tmp), "+r"(nv1_sh), "+r"(nv1_u) : "r"(j), "r"(lim)); /* DEBT(ORDER): load X before incrementing the index */
                     f0 = (float)tmp;
                     cond = (j < lim);
                     tmp = vp->y;
@@ -2618,7 +2616,7 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
                     j++;
                     f0 = 1.0f;
                     lim = nv2_sh >> 16;
-                    __asm__ volatile("" : "+r"(j), "+f"(f0), "+r"(nv2_sh), "+r"(lim), "+r"(tmp)); /* DEBT(ORDER): increment before computing the vertex limit */
+                    __asm__("" : "+r"(nv2_sh), "+r"(tmp) : "r"(j), "f"(f0), "r"(lim)); /* DEBT(ORDER): increment before computing the vertex limit */
                     fx = (float)tmp;
                     cond = (j < lim);
                     tmp = vp->y;
@@ -2652,14 +2650,14 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
                 dst = vbuf;
                 nn_s = nn_sh >> 16;
                 p->normals = dst;
-                __asm__("" : "+r"(nn_s) : : "memory"); /* DEBT(ORDER): finish the count before publishing the normal buffer */
+                __asm__(""); /* DEBT(ORDER): finish the count before publishing the normal buffer */
                 if (nn_s > 0) {
                     T6_LtPt *vp3 = (T6_LtPt *)((u8 *)mdl + noff);
                     float scale = 1.0f / 4096.0f;
                     register s32 cnt __asm__("$7"); /* DEBT(REG): count down normals in a3 */
                     float one;
                     cnt = nn_s;
-                    __asm__ volatile("" : "+r"(vp3), "+f"(scale), "+r"(nn_s), "+r"(cnt)); /* DEBT(ORDER): prepare source and scale before the normal loop */
+                    __asm__("" : "+f"(scale), "+r"(nn_s) : "r"(vp3)); /* DEBT(ORDER): prepare source and scale before the normal loop */
                     one = 1.0f;
                     do {
                         register s32 tmp __asm__("$5"); /* DEBT(REG): convert each normal component through a1 */
@@ -2798,7 +2796,7 @@ int opus_encount4_calc(EncModels *p_arg, ScriptThread *th, OpusPool *obj300, Scr
             c20000 = 20000.0f;
             f2 = f9 * f2;
             f2 = f2 * sc;
-            *(volatile float *)&p->position[0] = f2;
+            p->position[0] = f2;
             f6 = f2 + f6;
             {
                 float c1 = eff_sin_t[(ang + 0x400) & 0xFFF];
@@ -3463,12 +3461,12 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
         register volatile OpCharacterStatus *h1 __asm__("$3") = w->dstEntry; /* DEBT(REG): read the destination in v1 after saving the source */
         register void *c0 __asm__("$2"); /* DEBT(REG): reuse v0 for the source character */
         register void *c1 __asm__("$3"); /* DEBT(REG): reuse v1 for the destination character */
-        register void *a0v __asm__("$4"); /* DEBT(REG): stage the motion speed argument in a0 */
+        void *a0v;
         c0 = h0->chr;
         chr = c0;
         a0v = c0;
         c1 = h1->chr;
-        __asm__ volatile("" : "+r"(c1)); /* DEBT(ORDER): load the destination character before saving its pointer */
+        __asm__("" : "+r"(c1)); /* DEBT(ORDER): load the destination character before saving its pointer */
         chr2 = c1;
         spd = Ch_GetMotionSpeed(a0v);
     }
@@ -3497,14 +3495,14 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
                 int a2v;
                 a0v = m80;
                 a2v = p->boneIdx;
-                __asm__ volatile("" : "+r"(a0v), "+r"(a2v)); /* DEBT(ORDER): prepare output and bone index before the character argument */
+                __asm__("" :  : "r"(a2v)); /* DEBT(ORDER): prepare output and bone index before the character argument */
                 a1v = h->chr;
                 opus_get_bone_matrix(a0v, a1v, a2v);
             }
             *(volatile u_long128 *)thread->m40[3] = *(u_long128 *)thread->m80[3];
             op_unit_m(m80);
             *(volatile u_long128 *)thread->m80[3] = *(u_long128 *)thread->m40[3];
-            __asm__ volatile("" :  : "r"(i)); /* DEBT(ORDER): restore translation before computing rotation */
+            __asm__("" :  : "r"(i)); /* DEBT(ORDER): restore translation before computing rotation */
             func_002B5978((float *)m40, p->pos, p->pos[3]);
             MMI_SQ_ZERO(0x50, thread);
             i++;
@@ -3562,9 +3560,9 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
     {
         u8 *md = w->mdcBuf;
         register u8 *r __asm__("$3"); /* DEBT(REG): use v1 for the root matrix address */
-        __asm__ volatile("" : "+r"(md)); /* DEBT(ORDER): read the MDC address before preparing the root matrix */
+        __asm__(""); /* DEBT(ORDER): read the MDC address before preparing the root matrix */
         r = root;
-        __asm__ volatile("" : "+r"(r)); /* DEBT(ORDER): finish the root address before saving it */
+        __asm__(""); /* DEBT(ORDER): finish the root address before saving it */
         rootp = r;
         k = 15;
         mdc = md;
@@ -3587,11 +3585,11 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
         {
             s32 d = func_00110C18(chr2, k) - (s32)e;
             int kk;
-            __asm__ volatile("" : "+r"(d)); /* DEBT(ORDER): finish the position offset before advancing the index */
+            __asm__(""); /* DEBT(ORDER): finish the position offset before advancing the index */
             kk = k;
             e->va = d;
             k++;
-            __asm__ volatile(""); /* DEBT(ORDER): store the position offset before requesting normals */
+            __asm__(""); /* DEBT(ORDER): store the position offset before requesting normals */
             e->na = func_00110C00(chr2, kk) - (s32)e;
         }
     }
@@ -3616,30 +3614,30 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
                 u8 *rp;
                 register u8 *a0v __asm__("$4"); /* DEBT(REG): prepare the output matrix in a0 before loading colour */
                 req->flags = c0;
-                __asm__ volatile(""); /* DEBT(ORDER): set flags before computing the part matrix address */
+                __asm__(""); /* DEBT(ORDER): set flags before computing the part matrix address */
                 q = p->mat;
                 a0v = mC0;
                 {
                     ScriptSub *s = sub;
                     register s32 col __asm__("$3"); /* DEBT(REG): carry the packed colour in v1 */
-                    __asm__ volatile(""); /* DEBT(ORDER): read the script slot before the root matrix */
+                    __asm__(""); /* DEBT(ORDER): read the script slot before the root matrix */
                     rp = rootp;
-                    __asm__ volatile(""); /* DEBT(ORDER): load the root matrix before reading colour */
+                    __asm__(""); /* DEBT(ORDER): load the root matrix before reading colour */
                     col = s->data.draw.color.word;
                     req->baseLevel = c1;
                     req->lightLevel = 0;
                     req->specular = 0;
                     req->matrix = mC0;
-                    __asm__ volatile(""); /* DEBT(ORDER): set the matrix before loading the model index */
+                    __asm__(""); /* DEBT(ORDER): set the matrix before loading the model index */
                     {
                         u32 n = p->modelIdx;
                         u8 *m = m80;
                         register MdcModelEntry *sl __asm__("$18"); /* DEBT(REG): keep the entry in s2 across matrix calls */
                         p++;
                         req->color.packed = col;
-                        __asm__ volatile(""); /* DEBT(ORDER): write the colour before scaling the entry index */
+                        __asm__(""); /* DEBT(ORDER): write the colour before scaling the entry index */
                         n *= sizeof(MdcModelEntry);
-                        __asm__ volatile(""); /* DEBT(ORDER): scale the index before storing the local matrix */
+                        __asm__(""); /* DEBT(ORDER): scale the index before storing the local matrix */
                         *(u8 **)&req->localMatrix = m;
                         n += sizeof(MdcHdr);
                         {
