@@ -68,7 +68,7 @@ void func_01B0A900(MsgA900 *a0)
     base = s5->f1C;
 
     frame.base = base;
-    __asm__ volatile("" : : "m"(frame.base) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     p16E0 = base + 0x16E0;
     state = s5->state;
     if (state == k21) {
@@ -120,7 +120,7 @@ case_20:
         b = frame.base;
 
         frame.u.m0[0] = b;
-        __asm__ volatile("" : "+r"(a0_c20) : "m"(frame.u.m0[0])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__ volatile("" : "+r"(a0_c20)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         frame.u.m0[1] = 0;
         func_01B0D5F8(a0_c20);
     }
@@ -131,7 +131,7 @@ case_21:
     {
         int i;
         int limit;
-        __asm__ volatile("" : : : "$2", "$3", "$4", "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : : : "$2", "$3", "$4", "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         limit = *(int *)(frame.base + 0x1710);
         for (i = 0; i < limit; i++) {
             register u8 *walk __asm__("$6") = frame.base; /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -173,20 +173,20 @@ case_21:
                     register u8 *ac0 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
                     w = MsGetChrWidth(*(int *)(s7 + 0x54));
                     inv60 = (1.0f / 60.0f);
-                    __asm__("" : "+r"(stride), "+f"(w), "+f"(inv60) : "r"(s7) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+f"(w), "+f"(inv60) : "r"(s7) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     frame.u.s.m1.w[0] = s2;
                     ac0 = D_01B00AC0;
                     __asm__("" : "+r"(ac0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     p = &frame.u.s.m1;
                     __asm__("" : "+f"(inv60), "+r"(p) : "m"(frame.u.s.m1.w[0]) : "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     w = w * inv60;
-                    __asm__("" : "+f"(w), "+r"(p) : "r"(ac0) : "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+r"(p) : "r"(ac0), "f"(w) : "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     p->w[2] = ac0;
                     a0_p = p;
 
                     frame.u.s.m1.w[3] = s0;
                     d760 = (u8 *)0x01B00000;
-                    __asm__("" : "+r"(a0_p), "+r"(p), "+f"(w), "+r"(d760) : "m"(frame.u.s.m1.w[3]), "r"(s0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+r"(d760) : "m"(frame.u.s.m1.w[3])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     *(float *)(s1 + 0x2C) = w;
                     d760 += 0x7760;
                     __asm__(""
@@ -206,10 +206,10 @@ case_21:
                     register void **a0_0;
                     register void *one __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
                     frame.u.m0[1] = d40;
-                    __asm__("" : "+r"(d71c) : "m"(frame.u.m0[1])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+r"(d71c)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     d6f0 = D_01B1B6F0;
                     one = (void *)1;
-                    __asm__("" : "+r"(d6f0), "+r"(d71c), "+r"(one)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+r"(d6f0), "+r"(d71c) : "r"(one)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     frame.u.m0[0] = s6;
                     a0_0 = frame.u.m0;
 
@@ -262,7 +262,7 @@ case_21:
                     register int m __asm__("$3") = 1 << i; /* DEBT(REG): pin to match ee-gcc register allocation */
                     int nm;
                     frame.saved_mask = m;
-                    __asm__("" : "+r"(m) : "m"(frame.saved_mask) : "$2", "$4", "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+r"(m) :  : "$2", "$4", "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     nm = ~m;
                     __asm__("" : "+r"(nm) : : "memory", "$3"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {

@@ -530,18 +530,18 @@ retry:
             command = &m60.h;
             p4e20 = &D_01B04DC0[2];
             /* DEBT(ORDER): Form the command address after the position address. */
-            asm("" : "+r"(command) : "r"(p4e20));
+            asm("" : "+r"(command));
             /* DEBT(ORDER): Finish the parent address before storing the position. */
             (&m60.h.p)->p0 = p4e20;
             /* DEBT(ORDER): Keep the position store ahead of the state update. */
-            asm("" : : : "memory");
+            asm("");
             *(u32 *)&D_01B0ACA8.state = 160;
             initial = command;
             component = &D_01B05210[1];
             /* DEBT(ORDER): Reserve v0 while forming the component address and first argument. */
             (&command->vectorNode)->parent = parent;
             /* DEBT(ORDER): Leave the next position calculation in the call delay slot. */
-            asm("" : : "m"((&command->vectorNode)->parent));
+            asm("");
             p4e50 = p4e20 + 1;
             func_01B16A10(initial);
             /* DEBT(ORDER): Load the unit scale before the position query. */
@@ -603,7 +603,7 @@ retry:
             }
             func_01B1B208(&command->particle);
             /* DEBT(ORDER): Keep the controller's saved slot live across animation setup. */
-            asm("" : : "r"(p62d0));
+            asm("");
             {
                 struct Oef2Hdr *resource = D_01B00960;
                 command->a9.parent = parent;
@@ -776,7 +776,7 @@ retry:
 
                     xf->state = active;
                     /* DEBT(ORDER): Keep the activation byte live through the state store. */
-                    asm("" : : "r"(active));
+                    asm("");
                     m60.h.particle.resource = programs;
                     /* DEBT(ORDER): Form the data pointer before storing the transform. */
                     asm("" : : "r"(D_01B1D5C0));
@@ -968,7 +968,7 @@ retry:
                 /* DEBT(ORDER): Form the first call argument directly in a0. */
                 m60.h.p.p0 = p62d0;
                 /* DEBT(ORDER): Store slot 1 before forming the call argument. */
-                asm("" : "+r"(first), "+m"(m60.h.p.p0));
+                asm("" : "+r"(first) : "m"(m60.h.p.p0));
                 m60.h.p.p4 = NULL;
                 func_01B1B160(first);
             }
@@ -1015,7 +1015,7 @@ retry:
             out = vec40;
             /* DEBT(ORDER): Set up the matrix and output arguments before storing W and X.
              * Direct dispatch into state 101 leaves Y untouched. */
-            asm("" : : "r"(matrix), "r"(out));
+            asm("" :  : "r"(out));
             vec40[3] = w;
             vec40[0] = 0.0f;
             func_002DCE08(out, matrix, vec40);
@@ -1218,7 +1218,7 @@ retry:
             asm("" : "+r"(actor) : "r"(n), "f"(z));
             rotation = &D_01B051B0;
             /* DEBT(ORDER): Reuse v1 for the rotation after the ID load and before the vector stores. */
-            asm("" : "+r"(actor), "+r"(rotation) :  : "memory");
+            asm("" : "+r"(actor) : "r"(rotation) : "memory");
             n->vector[0] = x;
             n->vector[1] = 0.0f;
             n->vector[2] = z;

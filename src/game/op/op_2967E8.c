@@ -244,7 +244,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         *p++ = 0;
     }
     /* DEBT(ORDER): keeps the table pointer arithmetic after the clear loop (gcse would hoist it) */
-    __asm__ volatile("" : "+r"(q0), "+r"(half), "+r"(sh) : : "$12"); /* DEBT(ORDER): Reserve the fill register until after the list address calculations. */
+    __asm__ volatile("" : "+r"(half), "+r"(sh) :  : "$12"); /* DEBT(ORDER): Reserve the fill register until after the list address calculations. */
     q1 = q0 + half;
     cnt = sh & 0xFFFF;
     q2 = q1 + half;
@@ -286,14 +286,14 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         m = -0x8000;
         obj->slots.count = n;
         k = 0x3F8000003F8000003F8000003F800000;
-        __asm__ volatile("" : "+r"(one), "+r"(m), "+r"(k)); /* DEBT(ORDER): prepare both initial counters before storing the capacity. */
+        __asm__ volatile("" : "+r"(one), "+r"(k) : "r"(m)); /* DEBT(ORDER): prepare both initial counters before storing the capacity. */
         obj->slots.owner = obj;
         c0 = obj;
         obj->slots.kind = kind;
         c2 = 1;
-        __asm__ volatile("" : "+r"(c0), "+r"(c2)); /* DEBT(ORDER): copy the pool argument before writing the kind. */
+        __asm__ volatile("" : "+r"(c2) : "r"(c0)); /* DEBT(ORDER): copy the pool argument before writing the kind. */
         obj->slots.max_used = one;
-        __asm__ volatile(""); /* DEBT(ORDER): separate the max-used and serial stores. */
+        __asm__(""); /* DEBT(ORDER): separate the max-used and serial stores. */
         obj->slots.serial = m;
         obj->slots.entryPc = entryPc;
         header->clear[offsetof(OpusPool, initialVector) / sizeof(u_long128)] = k;
@@ -315,7 +315,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         /* DEBT(FAKE): D_00551F00 = sub, with the load of obj->slots.entryPc between the two halves of the store */
         MIPS_LUI_HI(hi, D_00551F00);
         w = obj->slots.entryPc;
-        __asm__ volatile("" : "+r"(w)); /* DEBT(ORDER): load the task between the two halves of the global store. */
+        __asm__("" :  : "r"(w)); /* DEBT(ORDER): load the task between the two halves of the global store. */
         MIPS_SW_LO(sub, hi, D_00551F00);
         {
             int c1;
@@ -612,7 +612,7 @@ found:
                 int res = func_00297A10(e->effect);
                 /* DEBT(FAKE): occupy $v0..$a0 in local-alloc so res gets $a1 */
                 __asm__("" : "=r"(d1), "=r"(d2), "=r"(d3));
-                __asm__("" : : "r"(d1), "r"(d2), "r"(d3), "r"(d1), "r"(d2), "r"(d3));
+                __asm__("" :  : "r"(d1), "r"(d2), "r"(d3));
 
                 switch (res) {
                 case 1:
@@ -836,7 +836,7 @@ void op_ovl_effect_init(void)
     op_oef2_sep_free_all(0xFFFF);
     op_mdc_mem_transfer_cue_free_all();
     opus_clip_off_all_in_battle();
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after opus_clip_off_all_in_battle. */
+    __asm__("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after opus_clip_off_all_in_battle. */
     D_00703FF0.bA = 1;
     D_00703FF0.hC = 0;
     D_00703FF0.b23 = 0;
@@ -886,7 +886,7 @@ void op_event_effect_free(void)
 {
     func_00120108((char *)D_00574DA8);
     func_00299AD8();
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_00299AD8. */
+    __asm__("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_00299AD8. */
     D_00703FFB = 0;
 }
 
@@ -1107,7 +1107,7 @@ int func_002984F8(Chr *key) {
 int func_00298518(Chr *key, int off)
 {
     int i = opus_get_chr_status_index(key, 0, 0);
-    register OpCharacterStatus *e __asm__("$2"); /* DEBT(REG): form the character status address in v0. */
+    OpCharacterStatus *e;
     int characterIndex;
     u8 *p;
     u8 old;
@@ -1122,15 +1122,14 @@ int func_00298518(Chr *key, int off)
     p = &owu_chr_drawoff[characterIndex];
     old = *p;
     if (off == 0) {
-        register int clearIndex __asm__("$4") = characterIndex; /* DEBT(REG): keep a second character index in a0 for clearing the backup. */
+        int clearIndex = characterIndex;
         register u8 *back __asm__("$3") = owu_chr_drawoff_back; /* DEBT(REG): keep the backup table base in v1. */
         u8 *restore;
-        register u8 *clear __asm__("$4"); /* DEBT(REG): reuse a0 as the destination of the clear. */
-        register u8 bval __asm__("$2"); /* DEBT(REG): load the backup byte into v0 before restoring visibility. */
-        __asm__ volatile("" : "+r"(clearIndex), "+r"(back)); /* DEBT(ORDER): keep the two character indices distinct until address calculation. */
+        u8 *clear;
+        u8 bval;
+        __asm__("" : "+r"(clearIndex), "+r"(back)); /* DEBT(ORDER): keep the two character indices distinct until address calculation. */
         restore = (u8 *)(characterIndex + (int)back);
         clear = (u8 *)(clearIndex + (int)back);
-        __asm__ volatile("" : "+r"(restore), "+r"(clear)); /* DEBT(ORDER): retain separate read and clear addresses for the backup byte. */
         bval = *restore;
         *clear = 0;
         *p = bval | 0x80;
@@ -2219,7 +2218,7 @@ int opus_end_all_sub(int a)
         n = *(u16 *)(o + 0x34);
         i = 0;
         ones = -1;
-        __asm__ volatile("" : "+r"(ones));
+        __asm__("" :  : "r"(ones));
         n >>= 3;
         if (i < n) {
             u8 *p3 = *(u8 **)(o + 0x1C);

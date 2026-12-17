@@ -696,7 +696,7 @@ retry:
                 ((volatile ColorTransitionMessage *)&m60.color)->transition = p4a30;
                 black = 0.0f;
                 /* DEBT(ORDER): Keep the fade rate live while forming black. */
-                asm("" : "+f"(black) : "f"(rate));
+                asm("" : "+f"(black));
                 /* DEBT(ORDER): The four empty dependencies delay the zero value until the target stores. */
                 asm("" : "+f"(black));
                 asm("" : "+f"(black));
@@ -806,14 +806,14 @@ retry:
                     register s32 idx2 asm("$3") = 2;
                     float f025 = 0.025f;
                     /* DEBT(ORDER): Load the scale and program table before setting the transform position. */
-                    asm("" : "+f"(f025), "+r"(pr2));
+                    asm("" : "+f"(f025) : "r"(pr2));
                     *(void *volatile *)&transform->position = target;
                     /* DEBT(ORDER): The five dependencies keep the index in v1 across scale and message setup. */
                     asm("" : "+r"(idx2));
                     asm("" : "+r"(idx2));
-                    asm("" : "+r"(idx2) : "r"(transform), "r"(particle));
+                    asm("" : "+r"(idx2) : "r"(particle));
                     asm("" : "+r"(idx2));
-                    asm("" : "+r"(idx2) : "r"(transform), "r"(particle));
+                    asm("" : "+r"(idx2) : "r"(transform));
                     *(volatile float *)&scale->v.w = f025;
                     ((volatile AnimationNodeInit *)&m60.particle)->object = particle;
                     ((volatile AnimationNodeInit *)&m->particle)->parent = &D_01B00FB0;
@@ -886,7 +886,7 @@ retry:
             {
                 Msg60 *arg7a = m;
                 /* DEBT(ORDER): Keep the parent live while forming the scale address. */
-                asm("" : "+r"(scale) : "r"(f70));
+                asm("" : "+r"(scale));
                 /* DEBT(ORDER): Prepare the vector argument after the scale factor. */
                 asm("" : "+r"(arg7a) : "f"(f06));
                 m->p.p4 = f70;
@@ -1007,11 +1007,11 @@ retry:
             {
                 float five = 5.0f;
                 /* DEBT(REG): Hold the position in v1 for the four vector stores. */
-                register P6Node30 *pos asm("$3") = position;
+                P6Node30 *pos = position;
                 P6RotNode30 *angle;
                 Msg60 *arg981;
                 /* DEBT(ORDER): Keep the offset and position live while reserving v0 for rotation setup. */
-                asm("" : "+f"(five), "+r"(pos) : : "$2");
+                asm("" : "+r"(pos) : "f"(five) : "$2");
                 *(volatile float *)&pos->v.x = 0.0f;
                 angle = &D_01B05150_c52;
                 *(volatile float *)&pos->v.z = five;
@@ -1632,7 +1632,7 @@ retry:
                 /* DEBT(ORDER): Prepare the message base before consuming the table pointer. */
                 asm("" : "+r"(resource) : "r"(message));
                 /* DEBT(ORDER): Prepare parent and source together after the resource load. */
-                asm("" : "+r"(parent), "+r"(source) : "r"(resource));
+                asm("" : "+r"(parent) : "r"(resource), "r"(source));
                 message->parent = parent;
                 m60.resource.source = source;
                 message->target = p0ca0_93;

@@ -93,7 +93,7 @@ static inline int load_next_vertex(float *v, Vertex *verts, unsigned index, int 
     /* DEBT(REG): Keep z in $4 for the assignment from y. */
     register int z __asm__("$4");
     /* DEBT(REG): Keep vertex_stride in $7 for the assignment from stride. */
-    register int vertex_stride __asm__("$7");
+    int vertex_stride;
     /* DEBT(REG): Keep px in $5 for the assignment from (Vertex *)((u8 *)verts + offset). */
     register Vertex *px __asm__("$5");
     Vertex *py;
@@ -104,7 +104,7 @@ static inline int load_next_vertex(float *v, Vertex *verts, unsigned index, int 
     register int vertex_y_raw __asm__("$6");
     int vertex_z_raw;
     /* DEBT(REG): Keep sum_x in $f0 for the assignment from sum[0]. */
-    register float sum_x __asm__("$f0");
+    float sum_x;
     /* DEBT(REG): Keep sum_y in $f1 for the assignment from sum[1]. */
     register float sum_y __asm__("$f1");
     float sum_z;
@@ -112,7 +112,7 @@ static inline int load_next_vertex(float *v, Vertex *verts, unsigned index, int 
     x = index;
     vertex_stride = stride;
     /* DEBT(ORDER): Reserve v1 and f1 until the index and first centroid load are ready. */
-    __asm__("" : "+r"(vertex_stride) : "r"(x), "f"(sum_x) : "$3", "$f1");
+    __asm__("" :  : "f"(sum_x) : "$3", "$f1");
     /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to sum_y. */
     sum_y = ((volatile float *)sum)[1];
     /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to sum_z. */
@@ -129,7 +129,7 @@ static inline int load_next_vertex(float *v, Vertex *verts, unsigned index, int 
     sum_z += previous[2];
     px = (Vertex *)((u8 *)verts + offset);
     /* DEBT(ORDER): Keep px live across this point with sum_y available. */
-    __asm__("" : "+r"(px) : "f"(sum_y));
+    __asm__("" : "+r"(px));
     py = (Vertex *)((u8 *)verts + y * vertex_stride);
     sum[0] = sum_x;
     sum[1] = sum_y;

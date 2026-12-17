@@ -85,12 +85,12 @@ void func_01B09360(void *node, void *unused)
         register float *a0_v50 asm("$4");
         float *a1_d0;
         /* DEBT(ORDER): Load the tip before converting the sample count. */
-        asm volatile("" : "+r"(tip));
+        asm("");
         sample = (float) n0;
         nm1 = n0 - 1;
         a0_v50 = tipPosition;
         /* DEBT(ORDER): Form the destination before taking the translation address. */
-        asm volatile("" : "+r"(a0_v50));
+        asm("" :  : "r"(a0_v50));
         a1_d0 = tip->world[3];
         n = nm1;
         /* DEBT(FAKE): Separate the two live ranges of the segment counter. */
@@ -110,14 +110,14 @@ void func_01B09360(void *node, void *unused)
       register void *a0_mA0 asm("$4");
       void *a1_980;
       /* DEBT(FAKE): Occupy temporary registers between matrix calls. */
-      asm volatile("" : "=r"(d2), "=r"(d4));
+      asm volatile("" : "=r"(d2));
       view = viewMatrix;
       /* DEBT(FAKE): Carry the artificial dependency to the second transform. */
       asm("" : "=r"(d7) : "r"(d2), "r"(d4));
       a1_980 = D_01B00980;
       a0_mA0 = view;
       /* DEBT(ORDER): Keep both matrix arguments live until the second transform. */
-      asm("" : "+r"(a0_mA0), "+r"(a1_980) : "r"(d7) : "memory");
+      asm("" : "+r"(a1_980) : "r"(d7), "r"(a0_mA0) : "memory");
       func_002DCE38(a0_mA0, a1_980, trailWorldMatrix(effect));
     }
   }
@@ -158,17 +158,17 @@ void func_01B09360(void *node, void *unused)
     {
       u8 b16_v = 0x48;
       /* DEBT(ORDER): Materialize alpha before the vertex count. */
-      asm volatile("" : "+r"(b16_v));
+      asm("" :  : "r"(b16_v));
       ((volatile TrailHeader *)pkt_t1)->blend.b.alpha = b16_v;
     }
     vtx_a2 = vtx_tmp;
     pkt_v0 = header;
     vertexOffset = ((u32) vtx_a2) - ((u32) pkt_a0);
     /* DEBT(ORDER): Compute the vertex offset before the color slope. */
-    asm volatile("" : "+r"(vertexOffset), "+r"(pkt_v0));
+    asm("" : "+r"(vertexOffset), "+r"(pkt_v0));
     f2_div = 64.0f;
     /* DEBT(ORDER): Keep the slope numerator separate from the division. */
-    asm volatile("" : "+f"(f2_div));
+    asm("");
     ((volatile TrailHeader *)pkt_v0)->vc = vertexCount;
     {
       /* DEBT(REG): Use a0 for the single primitive group. */
@@ -177,11 +177,9 @@ void func_01B09360(void *node, void *unused)
     }
     prim_v1 = (TrailPrim *) (((u8 *) vtx_a2) + 0x110);
     /* DEBT(ORDER): Set the primitive address before dividing the slope. */
-    asm volatile("" : "+r"(prim_v1));
+    asm("" : "+r"(prim_v1));
     f2_div = f2_div / sample;
     a0_vtx = *((float * volatile *) (&vtx_base));
-    /* DEBT(ORDER): Reload the vertex pointer before clearing the model flags. */
-    asm volatile("" : "+r"(a0_vtx));
     ((volatile TrailHeader *)&D_01B17B90)->flag = 0;
     {
       /* DEBT(REG): Reserve t0 during primitive offset calculation. */
@@ -195,7 +193,7 @@ void func_01B09360(void *node, void *unused)
     ((volatile TrailHeader *)pkt_v0)->nc = 0;
     a1_v50 = tipPosition;
     /* DEBT(ORDER): Form the tip argument before writing packet offsets. */
-    asm volatile("" : "+r"(a1_v50));
+    asm("" :  : "r"(a1_v50));
     ((volatile TrailHeader *)pkt_v0)->pa = primitiveOffset;
     strip = (TrailQuad *)(prim_v1 + 1);
     ((volatile TrailHeader *)pkt_v0)->va = vertexOffset;
@@ -208,10 +206,10 @@ void func_01B09360(void *node, void *unused)
     /* DEBT(ORDER): Keep the blue scale live through color setup. */
     f0_1 = 1.0f;
     /* DEBT(ORDER): Separate the unit scale load from the segment count reload. */
-    asm volatile("" : "+f"(f1_255), "+f"(f0_1) :  : "$17");
+    asm volatile("" : "+f"(f0_1) : "f"(f1_255) : "$17");
     n_a2 = n;
     /* DEBT(ORDER): Load the primitive count before storing colors. */
-    asm volatile("" : "+r"(n_a2));
+    asm("");
     *((volatile float *) (&c1[2])) = f1_255;
     *((volatile float *) (&dc1[3])) = f2_div;
     *((volatile float *) (&v40[3])) = f0_1;
@@ -242,12 +240,10 @@ void func_01B09360(void *node, void *unused)
       /* DEBT(REG): Hold the draw request in v0 before spilling it. */
       register TrailDraw *r_pf0 asm("$2") = &draw;
       /* DEBT(REG): Take the span count address in t1 before spilling it. */
-      register u16 *r_cnts asm("$9") = query.count;
-      /* DEBT(ORDER): Finish both stack addresses before loading the spans. */
-      asm volatile("" : "+r"(r_pf0), "+r"(r_cnts));
-      request = r_pf0;
-      r_ptrs = query.points;
+      u16 *r_cnts = query.count;
       cnts = r_cnts;
+      r_ptrs = query.points;
+      request = r_pf0;
     }
     ptr_p = &query.points[1];
     cnt_p = &query.count[1];
@@ -271,9 +267,9 @@ void func_01B09360(void *node, void *unused)
     {
       {
         /* DEBT(REG): Address the count table through a0. */
-        register u16 *p_cnts asm("$4") = cnts;
+        u16 *p_cnts = cnts;
         /* DEBT(REG): Keep the selected count address in v0. */
-        register u16 *c_ptr asm("$2");
+        u16 *c_ptr;
         /* DEBT(REG): Keep the selected point address in v1. */
         register u8 **pp asm("$3");
         s32 c;
@@ -285,11 +281,11 @@ void func_01B09360(void *node, void *unused)
           /* DEBT(REG): Use a1 for the point table while indexing the count. */
           register u8 **p_a1 asm("$5") = ptrs;
           /* DEBT(ORDER): Keep the point table separate from its indexed address. */
-          asm("" : "+r"(p_cnts), "+r"(p_a1));
+          asm("" : "+r"(p_a1));
           pp = &p_a1[i];
         }
         /* DEBT(ORDER): Compute both addresses before loading the span. */
-        asm("" : "+r"(c_ptr), "+r"(pp));
+        asm("" : "+r"(pp));
         c = *c_ptr;
         base_a0 = (float (*)[4])*pp;
         {
@@ -338,7 +334,7 @@ void func_01B09360(void *node, void *unused)
             }
             n_a2 = n;
             /* DEBT(ORDER): Test the remaining count separately from the span length. */
-            asm("" : "+r"(n_a2));
+            asm("" :  : "r"(n_a2));
           }
           while (n_a2 > 0);
         }
@@ -369,7 +365,7 @@ void func_01B09360(void *node, void *unused)
       /* DEBT(REG): Reserve a3 before the packet cursor load. */
       register u32 d7 asm("$7");
       /* DEBT(FAKE): Occupy argument registers during packet cursor setup. */
-      asm volatile("" : "=r"(d4), "=r"(d5), "=r"(d7));
+      asm volatile("" : "=r"(d4), "=r"(d5));
       packet = D_01B00048;
       /* DEBT(FAKE): Tie the cursor load to the temporary argument registers. */
       asm volatile("" : "+r"(packet) : "r"(d4), "r"(d5), "r"(d7));
@@ -392,10 +388,10 @@ void func_01B09360(void *node, void *unused)
         a2_vtx = vtx_base;
         t1_mA0 = view;
         /* DEBT(ORDER): Form the lighting matrix address before the request pointer. */
-        asm volatile("" : "+r"(t1_mA0));
+        asm("" :  : "r"(t1_mA0));
         a1_pf0 = request;
         /* DEBT(ORDER): Set the request argument before writing material and vertices. */
-        asm volatile("" : "+r"(a1_pf0));
+        asm("");
         ((volatile TrailDraw *)&draw)->material = a3_48;
         ((volatile TrailDraw *)&draw)->vertices = a2_vtx;
         ((volatile TrailDraw *)&draw)->context = t0_3550;
@@ -408,11 +404,9 @@ void func_01B09360(void *node, void *unused)
         ((volatile TrailDraw *)&draw)->offset = 0;
         ((volatile TrailDraw *)&draw)->zero40 = 0;
         ((volatile TrailDraw *)&draw)->projection[0] = v1_m60;
-        ((volatile TrailDraw *)&draw)->override = v1_m60;
-        /* DEBT(ORDER): Complete the override store before the final two matrix stores. */
-        asm volatile("" : : "m"(draw.override));
-        draw.projection[2] = v1_m60;
         draw.projection[1] = v1_m60;
+        draw.projection[2] = v1_m60;
+        ((volatile TrailDraw *)&draw)->override = v1_m60;
         {
           void *ret = func_002B7B20(a0_pkt, a1_pf0);
           u32 d3;
@@ -420,7 +414,7 @@ void func_01B09360(void *node, void *unused)
           asm volatile("" : "=r"(d3));
           D_01B00048 = ret;
           /* DEBT(FAKE): Keep the temporary live through the packet cursor store. */
-          asm volatile("" : : "r"(d3));
+          asm("" : : "r"(d3));
         }
       }
     }

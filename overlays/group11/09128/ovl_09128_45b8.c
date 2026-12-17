@@ -29,16 +29,16 @@ static inline s32 div_alpha(s32 x, s32 d)
     register s32 a3 __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */ \
     register s32 t0 __asm__("$8"); /* DEBT(REG): pin to match ee-gcc register allocation */ \
     register s32 t1 __asm__("$9"); /* DEBT(REG): pin to match ee-gcc register allocation */ \
-    __asm__ volatile("" : "+r"(_d)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
     _off = (idx) * stride6; \
     _p = (s16 *)(fp + _off); \
-    __asm__ volatile("" : "+r"(_p), "+r"(_d)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
     t2 = 1; \
      \
     a3 = _p[0]; \
-    __asm__("" : "+r"(a3) : "r"(t2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
     t0 = _p[1]; \
-    __asm__("" : "+r"(t0) : "r"(a3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
     t1 = _p[2]; \
      \
     MMI_OP3("pextlw", a3, t1, a3); \
@@ -67,13 +67,13 @@ static inline s32 div_alpha(s32 x, s32 d)
     register s32 t1 __asm__("$9"); /* DEBT(REG): pin to match ee-gcc register allocation */ \
      \
     _d = (dst_out); \
-    __asm__ volatile("" : "+r"(_p), "+r"(_d)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+    __asm__ volatile("" : "+r"(_p) : "r"(_d)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
     t2 = 1; \
      \
     a3 = _p[0]; \
-    __asm__("" : "+r"(a3) : "r"(t2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+    \
     t0 = _p[1]; \
-    __asm__("" : "+r"(t0) : "r"(a3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
     t1 = _p[2]; \
      \
     MMI_OP3("pextlw", a3, t1, a3); \
@@ -97,7 +97,7 @@ static inline s32 div_alpha(s32 x, s32 d)
     register s32 t1 __asm__("$9") = 0x1000; /* DEBT(REG): pin to match ee-gcc register allocation */ \
     register s32 a3 __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */ \
     register s32 t0 __asm__("$8"); /* DEBT(REG): pin to match ee-gcc register allocation */ \
-    __asm__("" : "+r"(_p), "+r"(t1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+    __asm__("" : "+r"(_p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
     a3 = _p[0]; \
      \
     t0 = _p[1]; \
@@ -117,13 +117,13 @@ static inline s32 div_alpha(s32 x, s32 d)
     register s32 a3 __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */ \
     register s32 t0 __asm__("$8"); /* DEBT(REG): pin to match ee-gcc register allocation */ \
     register s32 t1 __asm__("$9"); /* DEBT(REG): pin to match ee-gcc register allocation */ \
-    __asm__ volatile("" : "+r"(_p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+    __asm__("" :  : "r"(_p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
     t2 = 0x1000; \
      \
     a3 = _p[0]; \
-    __asm__("" : "+r"(a3) : "r"(t2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+    \
     t0 = _p[1]; \
-    __asm__("" : "+r"(t0) : "r"(a3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
     t1 = _p[2]; \
      \
     MMI_OP3("pextlw", a3, t1, a3); \
@@ -186,7 +186,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
 
     {
         register u32 c_i __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         c_i = 0x437F0000;
         VU0_CTC2_NI(21, c_i);
     }
@@ -241,11 +241,10 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         s2 += 0x10;
                         *(u_long64 *)(s2 + 0) = 0x8000000044ULL;
                         *(u_long64 *)(s2 + 8) = 0x42ULL;
-                        stride6 = 6;
                         __asm__("" : "+r"(stride6)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        stride6 = 6;
                         s2 += 0x10;
                         s5 = 0;
-                        __asm__("" : "+r"(stride6) : "r"(s5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         *(u_long64 *)(s2 + 0) = tex_mode;
                         s2 += 0x10;
                         *(u_long64 *)(s2 + 0) = ((u_long64)*(u32 *)(s3 + 0xC) << 32) | *(u32 *)(s3 + 0x8);
@@ -261,7 +260,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         t3 += 0x10;
                         *(u_long64 *)(t3 + 0) = arg2;
                         t3 += 0x10;
-                        __asm__ volatile("" : "+r"(t3) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 
                         /* Vertex 0 */
                         LOAD_VTX_POS0(*(u16 *)(s0 + 0x0C), 22, p_v0);

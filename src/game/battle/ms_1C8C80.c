@@ -457,9 +457,8 @@ void func_001C9920(void)
                 if (ff == 1) {
                     fade = 0xC;
                     bgm = 0x8A;
-                    __asm__("" : "+r"(fade), "+r"(bgm)); /* DEBT(ORDER): load both fanfare constants before setting the flag. */
+                    __asm__(""); /* DEBT(ORDER): store the fanfare flag before loading the wait interval. */
                     g->ending.bytes.fanfare = ff;
-                    __asm__("" : : "m"(g->ending.bytes.fanfare)); /* DEBT(ORDER): store the fanfare flag before loading the wait interval. */
                     wait = 0xA;
                     goto set_bgm; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
@@ -469,13 +468,13 @@ void func_001C9920(void)
                 if (AtelGetPlayStatusGameOver() != 0) {
                     fade = 0x14;
                     bgm = 0x8C;
-                    __asm__("" : "+r"(fade), "+r"(bgm)); /* DEBT(ORDER): load both game over constants before setting the flag. */
+                    __asm__(""); /* DEBT(ORDER): load both game over constants before setting the flag. */
                     g->ending.bytes.gameOver = 1;
                     wait = 0x1E;
                 set_bgm:
                     g->musicFadeFrames = fade;
                     next = 0x19;
-                    __asm__("" : "+r"(bgm) : "m"(g->musicFadeFrames), "r"(next)); /* DEBT(ORDER): set the fade duration and next phase before storing the music ID. */
+                    __asm__(""); /* DEBT(ORDER): set the fade duration and next phase before storing the music ID. */
                     g->endMusic = bgm;
                 }
                 break;
@@ -483,9 +482,8 @@ void func_001C9920(void)
                 wait = 0x1E;
                 break;
             }
-            D_003172F0.phaseDelay = wait;
-            __asm__("" : : "m"(D_003172F0.phaseDelay)); /* DEBT(ORDER): store the delay before switching phases. */
             D_003172F0.battlePhase = next;
+            D_003172F0.phaseDelay = wait;
         }
         break;
     }
@@ -589,10 +587,8 @@ void func_001C9920(void)
                 int p1 = 1;
                 int m1;
                 m1 = -1;
-                __asm__("" : "+r"(m1) : "r"(p1)); /* DEBT(ORDER): prepare the input mask and game over state together. */
-                D_003172F0.previousPadButtons = m1;
-                __asm__("" : : "m"(D_003172F0.previousPadButtons)); /* DEBT(ORDER): write the previous input mask before the game over state. */
                 D_003172F0.gameOverPhase = p1;
+                D_003172F0.previousPadButtons = m1;
             }
         }
     }
@@ -704,7 +700,7 @@ int func_001CA248(void) {
     MsOrderInit();
     for (i = 0; i < 31; i++) {
         register BtlChr *c __asm__("$4") = MsGetChr(i);
-        __asm__ volatile("" : "+r"(c));
+        __asm__("" : "+r"(c));
         if (c->fAA6 == 0 && c->participation.bytes.active != 0 && c->condition.bytes.death == 0 && !((c->params.statusFlags >> 2) & 1) && c->params.f31C == 0 && c->fA96 != 0) {
             MsOrderRegist(i);
         }
@@ -1703,9 +1699,8 @@ int MsSetChrMimic(int id, BtlChr *c, BattleCommand *ent) {
             ret = one;
             __asm__("" : "+r"(ret) : : "memory"); /* DEBT(ORDER): initialize the return value before reading the copied count */
             actionCount = ent->actionCount;
-            __asm__("" : "+r"(id) : "r"(actionCount)); /* DEBT(ORDER): read the action count before preparing the caster argument */
+            __asm__(""); /* DEBT(ORDER): read the action count before preparing the caster argument */
             a0_id = id;
-            __asm__("" : : "r"(a0_id) : "memory"); /* DEBT(ORDER): prepare a0 before storing the new owner */
             ent->id = id;
             a1_ent = ent;
             __asm__("" : : "r"(a1_ent)); /* DEBT(ORDER): prepare a1 before testing the copied count */

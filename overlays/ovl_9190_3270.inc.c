@@ -110,8 +110,8 @@ void OVL_9190_FUNC(UpdateCtx *ctx)
 #define OVL_9190_DO_ROT() \
         OVL_9190_ROT_FN(mat, n->p48->f20); \
         { \
-            register u8 *mptr __asm__("$29") = (u8 *)mat; \
-            __asm__("" : "+r"(mptr)); \
+            register u8 *mptr __asm__("$29") = (u8 *)mat; /* DEBT(REG): pin to match ee-gcc allocation */ \
+            __asm__("" : "+r"(mptr)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
             func_002DCE08(mptr + 0x40, mptr, mptr + 0x40); \
         }
 
@@ -124,14 +124,14 @@ void OVL_9190_FUNC(UpdateCtx *ctx)
             OvlNodeB *p44;
             float *pos;
             p44 = n->p44;
-            __asm__("" : : "r"(dir.v));
+            __asm__("" : : "r"(dir.v)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             h.node = n;
-            __asm__("" : "+r"(p44) : "m"(h.node));
+            __asm__("" : "+r"(p44) : "m"(h.node)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             pos = p44->f20;
-            __asm__("" : "+r"(hp) : "r"(pos));
+            __asm__("" : "+r"(hp) : "r"(pos)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
                 HelperArg *a0 = hp;
-                __asm__("" : "+r"(pos), "+r"(hp) : "r"(a0));
+                __asm__("" : "+r"(pos), "+r"(hp) : "r"(a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 h.pos = pos;
                 hp->dir = dir.v;
                 OVL_9190_HELPER(a0);

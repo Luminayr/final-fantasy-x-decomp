@@ -316,12 +316,12 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
             int c1;
             int cond2;
             register int c2 __asm__("$5");
-            __asm__ volatile("" : "+r"(cond1));
+            __asm__("" :  : "r"(cond1));
             c1 = 5;
             tw = 1;
             __asm__ volatile("" : "+r"(tw));
             cond2 = (w <= 0x20);
-            __asm__ volatile("" : "+r"(cond2));
+            __asm__("" : "+r"(cond2));
             if (!cond1) tw = c1;
             c2 = 6;
             if (!cond2) tw = c2;
@@ -553,7 +553,7 @@ int func_00158868(void)
         result = 0;
         break;
     }
-    __asm__("" : "+r"(result));
+    __asm__("");
     return result;
 }
 
@@ -877,7 +877,7 @@ void func_00159148(char *a0, char *a1, int arg2)
         __asm__("" : "+r"(f10) : "r"(a2)); /* DEBT(ORDER): load the group selector before writing the task group. */
         s0 += 0x1B00000;
         *(SaTaskGroup *volatile *)&D_0030D418 = t;
-        __asm__("" : "+r"(s0) : "r"(f10), "r"(t)); /* DEBT(ORDER): keep the work address calculation after the callback load. */
+        __asm__("" : "+r"(s0) : "r"(f10)); /* DEBT(ORDER): keep the work address calculation after the callback load. */
         p68 = (u8 *)0x590000;
         p6c = (u8 *)0x590000;
         __asm__("" : "+r"(p68), "+r"(p6c) : "r"(s0)); /* DEBT(ORDER): materialize separate bases for both playback counters. */

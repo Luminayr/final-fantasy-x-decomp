@@ -108,7 +108,7 @@ void func_001FA7D0(int x, int y, int w, int h)
         register int a1 __asm__("$5");
         c1 = 0x80800000;
         c2 = 0x80800000;
-        __asm__("" : "+r"(c1), "+r"(c2));
+        __asm__("" : "+r"(c2) : "r"(c1));
         a1 = x_r;
         __asm__("" : "+r"(a1));
         func_001FE298(0x190, a1, y, 0, 0, c1 | 0x8080, c2 | 0x8080);
@@ -118,7 +118,7 @@ void func_001FA7D0(int x, int y, int w, int h)
         register int a1 __asm__("$5");
         c1 = 0x80800000;
         c2 = 0x80800000;
-        __asm__("" : "+r"(c1), "+r"(c2));
+        __asm__("" : "+r"(c2) : "r"(c1));
         a1 = x_r;
         __asm__("" : "+r"(a1));
         func_001FE298(0x191, a1, y, 0, h, c1 | 0x8080, c2 | 0x8080);

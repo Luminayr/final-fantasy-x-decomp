@@ -19,7 +19,7 @@ typedef struct Vu0RegisterState {
 
 void func_002DC110(volatile u32 *p)
 {
-    register u32 res __asm__("$3");
+    register u32 res __asm__("$3"); /* DEBT(REG): pin to match ee-gcc allocation */
 
     if (*(volatile u32 *)0x1000F520 == 0) {
         *(volatile u32 *)0x1000F590 = 0x1000;

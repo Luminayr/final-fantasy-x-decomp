@@ -232,11 +232,11 @@ retry:
             u8 *s6c0;
             void *t640;
             /* DEBT(ORDER): Keep sub730 live across the next packet setup step. */
-            __asm__ volatile("" : "+r"(sub730));
+            __asm__("");
             *(void *volatile *)&u.m1[5] = sub670;
             *(void *volatile *)&u.m1[0] = sub730;
             /* DEBT(ORDER): Complete the u.m1[0] store before preparing the next argument. */
-            __asm__ volatile("" : : "m"(u.m1[0]));
+            __asm__("");
             a0r = p1;
             /* DEBT(ORDER): Keep a0r live across the next packet setup step. */
             __asm__ volatile("" : "+r"(a0r));
@@ -259,15 +259,15 @@ retry:
             void **a0r;
             p1[1] = s08e8;
             /* DEBT(ORDER): Complete the p1[1] store before preparing the next argument. */
-            __asm__ volatile("" : : "m"(p1[1]));
+            __asm__("");
             s630 = (u8 *)0x01B00000;
             s690 = (u8 *)0x01B00000;
             s660 = (u8 *)0x01B00000;
             /* DEBT(ORDER): Keep s630 and s690 and s660 live across the next packet setup step. */
-            __asm__ volatile("" : "+r"(s630), "+r"(s690), "+r"(s660));
+            __asm__("" : "+r"(s630), "+r"(s690), "+r"(s660));
             s630 += 0x630;
             /* DEBT(ORDER): Keep s630 live across the next packet setup step. */
-            __asm__ volatile("" : "+r"(s630));
+            __asm__("");
             u.m1[0] = sub9d0;
             s690 += 0x690;
             s660 += 0x660;
@@ -281,15 +281,15 @@ retry:
         }
         {
             /* DEBT(REG): Keep w5f8 in $3 to carry the source value through the timer store. */
-            register s32 w5f8 __asm__("$3") = o->w5F8;
+            s32 w5f8 = o->w5F8;
             /* DEBT(REG): Keep subb30 in $5 to prepare the next packet argument. */
             register void *subb30 __asm__("$5");
             /* DEBT(ORDER): Keep w5f8 live across the next packet setup step. */
-            __asm__("" : "+r"(w5f8));
+            __asm__("");
             o->wB24 = 0x58;
             subb30 = o->subB30;
             /* DEBT(ORDER): Keep subb30 live across the next packet setup step. */
-            __asm__("" : "+r"(subb30));
+            __asm__("");
             o->wB20 = w5f8;
             u.m1[0] = subb30;
             p1[2] = s630;
@@ -337,7 +337,7 @@ retry:
             register void *t6d0 __asm__("$2");
             sub880 = o->sub880;
             /* DEBT(ORDER): Keep sub880 live across the next packet setup step. */
-            __asm__ volatile("" : "+r"(sub880));
+            __asm__("" :  : "r"(sub880));
             u.m1[0] = sub880;
             a0r = p1;
             /* DEBT(ORDER): Keep a0r live across the next packet setup step. */
@@ -351,7 +351,7 @@ retry:
             u.m1[5] = t6d0;
             p1[1] = s08e8;
             /* DEBT(ORDER): Complete the p1[1] store before preparing the next argument. */
-            __asm__ volatile("" : : "m"(p1[1]));
+            __asm__("");
             p1[2] = s6c0;
             func_01B0C938(a0r);
         }
@@ -460,7 +460,7 @@ retry:
             void **p1;
             u.m1[0] = obj;
             /* DEBT(ORDER): Complete the u.m1[0] store before preparing the next argument. */
-            __asm__ volatile("" : : "m"(u.m1[0]));
+            __asm__("");
             p1 = u.m1;
             *(volatile float *)&((float *)p1)[2] = f02;
             *(volatile float *)&((float *)p1)[3] = f1;

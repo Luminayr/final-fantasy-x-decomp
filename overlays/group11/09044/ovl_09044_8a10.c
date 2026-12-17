@@ -41,7 +41,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
     void *p30;
 
     buf = (u8 *)func_002B3888(0x100);
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     dst = out->data;
     ent = list->ents;
     i = 0;
@@ -99,7 +99,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             register u32 a0 __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
                             register u32 c4096 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
                             u_long64 hdr;
-                            register u8 *outp __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                            u8 *outp;
 
                             VU0_LQC2(16, 0, p0);
                             VU0_LQC2(17, 0, p1);
@@ -169,7 +169,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
 
                             hdr = *(u_long64 *)buf;
                             outp = dst;
-                            __asm__ volatile("" : "+r"(hdr), "+r"(outp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                            __asm__("" : "+r"(outp) : "r"(hdr)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 
                             VU0_SQC2(19, 0x40, outp);
                             VU0_SQC2(16, 0x50, outp);
@@ -184,7 +184,6 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
-                            __asm__ volatile("" : "+r"(outp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 
                             VU0_SQC2(19, 0x40, outp);
                             VU0_SQC2(20, 0x50, outp);
@@ -199,7 +198,6 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
-                            __asm__ volatile("" : "+r"(outp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 
                             VU0_SQC2(19, 0x40, outp);
                             VU0_SQC2(17, 0x50, outp);
@@ -214,7 +212,6 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
-                            __asm__ volatile("" : "+r"(outp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 
                             VU0_SQC2(19, 0x40, outp);
                             VU0_SQC2(21, 0x50, outp);
@@ -229,7 +226,6 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
-                            __asm__ volatile("" : "+r"(outp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 
                             VU0_SQC2(19, 0x40, outp);
                             VU0_SQC2(18, 0x50, outp);
@@ -244,7 +240,6 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
                             outp += 0x80;
-                            __asm__ volatile("" : "+r"(outp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 
                             VU0_SQC2(19, 0x40, outp);
                             VU0_SQC2(22, 0x50, outp);
@@ -258,7 +253,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                             VU0_SQC2(31, 0x70, outp);
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
-                            __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 
                             dst += 0x300;
                             total += 6;
@@ -270,7 +265,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                     {
                         s32 neg1_2 = -1;
                         s32 tag2 = *(s8 *)(cur + 1);
-                        __asm__ volatile("" : "+r"(neg1_2), "+r"(tag2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__("" : "+r"(neg1_2) : "r"(tag2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         if (tag2 != neg1_2) {
                             continue;
                         }
@@ -297,7 +292,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
     } else {
         p20 = out->v20;
         p30 = out->v30;
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         out->count = total;
     }
 

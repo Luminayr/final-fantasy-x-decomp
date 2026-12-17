@@ -123,7 +123,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
           mp = msg.w;
           *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
           /* DEBT(ORDER): Form the actor address before filling the next message field. */
-          asm volatile("" : : "r"(&obj->actors[0]));
+          asm("" : : "r"(&obj->actors[0]));
           t = 0x10AE;
           *((volatile u32 *) (&msg.w[2])) = id;
           a0p = mp;
@@ -131,9 +131,9 @@ void func_01B0C098(OvlCtxC098 *ctx)
           *((volatile u32 *) (&msg.w[0])) = (u32) &obj->actors[0];
           *((volatile u8 *) (&msg.b[12])) = 0;
           /* DEBT(ORDER): Commit the mode byte before computing the other actor address. */
-          asm volatile("" : : "m"(msg.b[12]));
+          asm("");
           /* DEBT(ORDER): Form the actor address before filling the next message field. */
-          asm volatile("" : : "r"(&obj->actors[1]));
+          asm("" : : "r"(&obj->actors[1]));
           st.target_id = t;
           func_01B0EFC8(a0p);
         }
@@ -147,9 +147,9 @@ void func_01B0C098(OvlCtxC098 *ctx)
           mp = msg.w;
           *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
           /* DEBT(ORDER): Keep the parent store and a1 live through actor selection. */
-          asm volatile("" : : "m"(mp[1]), "r"(d5));
+          asm("" :  : "r"(d5));
           /* DEBT(ORDER): Form the actor address before filling the next message field. */
-          asm volatile("" : : "r"(&obj->actors[1]));
+          asm("" : : "r"(&obj->actors[1]));
           t = 0x10AD;
           *((volatile u32 *) (&msg.w[2])) = id;
           a0p = mp;
@@ -157,25 +157,25 @@ void func_01B0C098(OvlCtxC098 *ctx)
           *((volatile u32 *) (&msg.w[0])) = (u32) &obj->actors[1];
           *((volatile s32 *) (&st.target_id)) = t;
           /* DEBT(ORDER): Store the target ID before computing the other actor address. */
-          asm volatile("" : : "m"(st.target_id));
+          asm("");
           /* DEBT(ORDER): Form the actor address before filling the next message field. */
-          asm volatile("" : : "r"(&obj->actors[0]));
+          asm("" : : "r"(&obj->actors[0]));
           msg.b[12] = 0;
           func_01B0EFC8(a0p);
         }
       }
       {
         /* DEBT(REG): Hold the node parent in v1 during lead setup. */
-        register u32 d978 asm("$3");
+        u32 d978;
         u32 id;
         {
           /* DEBT(REG): Reserve a1 during actor selection. */
           register u32 d5 asm("$5");
           /* DEBT(FAKE): Dummy a1 output delays the actor setup stores. */
-          asm volatile("" : "=r"(d5) : "m"(D_01B005A8));
+          asm("" :  : "m"(D_01B005A8));
           d978 = (u32) D_01B00978;
           /* DEBT(ORDER): Delay the parent address until the lead ID is read. */
-          asm volatile("" : "+r"(d978) : "r"(d5), "m"(D_01B005A8));
+          asm("" :  : "r"(d5));
         }
         id = D_01B005A8;
         *((volatile u32 *) (&mp[1])) = d978;
@@ -183,15 +183,15 @@ void func_01B0C098(OvlCtxC098 *ctx)
         {
           void *a0p = mp;
           /* DEBT(ORDER): Form the actor address before filling the next message field. */
-          asm volatile("" : : "r"(&obj->lead));
+          asm("" : : "r"(&obj->lead));
           PREPARE_MESSAGE(a0p);
           *((volatile u32 *) (&msg.w[2])) = id;
           *((volatile u32 *) (&msg.w[0])) = (u32) &obj->lead;
           /* DEBT(ORDER): Write the lead address before resetting the search index. */
-          asm volatile("" : : "m"(msg.w[0]));
+          asm("");
           i = 0;
           /* DEBT(ORDER): Reset the search index before dispatching the lead message. */
-          asm volatile("" : "+r"(i));
+          asm("");
           msg.b[12] = 0;
           func_01B0EFC8(a0p);
         }
@@ -208,7 +208,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
         r3 = &obj->leadRotation;
         r4 = &obj->leadRotation.v;
         /* DEBT(ORDER): Keep all four node addresses live until the first cache stores. */
-        asm("" : "+r"(r5), "+r"(r2), "+r"(r3), "+r"(r4));
+        asm("" : "+r"(r2), "+r"(r3), "+r"(r4) : "r"(r5));
         *((void * volatile *) (&st.slots[LEAD_POSITION])) = r5;
         *((void * volatile *) (&st.slots[LEAD_POSITION_V])) = r2;
         *((void * volatile *) (&st.slots[LEAD_ROTATION])) = r3;
@@ -254,11 +254,11 @@ void func_01B0C098(OvlCtxC098 *ctx)
         r3 = &obj->sequences[0];
         r4 = &obj->sequences[1];
         /* DEBT(ORDER): Keep the last sequence pointer live across cache setup. */
-        asm volatile("" : "+r"(r4));
+        asm("");
         leadScale = &obj->leadScale;
         mp2 = msg.s.link;
         /* DEBT(ORDER): Compute the scale and link message addresses together. */
-        asm volatile("" : "+r"(leadScale), "+r"(mp2));
+        asm("" :  : "r"(mp2));
         st.slots[FIRST_ORIGIN] = r5;
         st.slots[SECOND_ORIGIN] = r2;
         st.slots[FIRST_SEQUENCE] = r3;
@@ -287,7 +287,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
         id = *p;
         *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
         /* DEBT(ORDER): Keep the parent store and a1 live through actor selection. */
-        asm volatile("" : : "m"(mp[1]), "r"(d5));
+        asm("" :  : "r"(d5));
         {
           void *a0p = mp;
           PREPARE_MESSAGE(a0p);
@@ -320,7 +320,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
         u32 t5;
         t3 = (u32) st.slots[LEAD_POSITION];
         /* DEBT(FAKE): Dummy output preserves the order of the two parent loads. */
-        asm volatile("" : "=r"(t5));
+        asm("");
         /* DEBT(ORDER): Load the parent address before initializing the lead nodes. */
         asm("" : : "r"(D_01B00978));
         /* DEBT(FAKE): Dummy output preserves the order of the two parent loads. */
@@ -454,9 +454,8 @@ void func_01B0C098(OvlCtxC098 *ctx)
           func_01B13B48(a0p);
         }
         /* DEBT(FAKE): Repeated operands preserve the parent register allocation across origin setup. */
-        asm("" : : "r"(D_01B00750), "r"(D_01B00750), "r"(D_01B00750));
         /* DEBT(FAKE): Repeated operands preserve the parent register allocation across origin setup. */
-        asm("" : : "r"(D_01B00750), "r"(D_01B00750), "r"(D_01B00750), "r"(D_01B00750), "r"(D_01B00750), "r"(D_01B00750), "r"(D_01B00750), "r"(D_01B00750), "r"(leadScale));
+        asm("" :  : "r"(leadScale));
         *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
         t2 = (u32) st.slots[FIRST_ORIGIN];
         LOAD_AFTER_PARENT(t2, mp);
@@ -474,7 +473,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
           *((volatile float *) (&obj->origins[0].v.x)) = f12;
           t3 = (u32) st.slots[SECOND_ORIGIN];
           /* DEBT(ORDER): Write the first origin before issuing the second origin request. */
-          asm("" : "+r"(t3) : "m"(obj->origins[0].v.x));
+          asm("");
           msg.w[0] = t3;
           func_01B11D68(a0p);
         }
@@ -496,9 +495,9 @@ void func_01B0C098(OvlCtxC098 *ctx)
           *(float *)&obj->origins[1].v.z = 0.0f;
           transform = st.slots[FIRST_TRANSFORM];
           /* DEBT(ORDER): Form the transform argument before the last position store. */
-          asm volatile("" : "+r"(side), "+r"(transform));
+          asm volatile("" : "+r"(side) : "r"(transform));
           /* DEBT(FAKE): Repeated actor operands preserve its allocation through sequence setup. */
-          asm("" : : "r"(&obj->actors[0]), "r"(&obj->actors[0]), "r"(&obj->actors[0]), "r"(&obj->actors[0]), "r"(&obj->actors[0]));
+          asm("" :  : "r"(&obj->actors[0]));
           obj->origins[1].v.x = fm12;
           func_01B0B430(sequence, actor, side, origin, transform);
         }
@@ -518,13 +517,11 @@ void func_01B0C098(OvlCtxC098 *ctx)
           *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
           {
             /* DEBT(REG): Keep the attachment offset in s0 across both setup calls. */
-            register u32 attachmentAddress asm("$16") = offsetof(OvlObjC098, attachment);
-            /* DEBT(ORDER): Materialize the large offset before adding the scene base. */
-            asm volatile("" : "+r"(attachmentAddress));
+            u32 attachmentAddress = offsetof(OvlObjC098, attachment);
             attachmentAddress = (u32) (((u8 *) obj) + attachmentAddress);
             a0p = mp;
-            PREPARE_MESSAGE(a0p);
             t5 = (u32) st.slots[ROOT];
+            PREPARE_MESSAGE(a0p);
             *((volatile u32 *) (&msg.w[2])) = t5;
             *((volatile u32 *) (&mp[3])) = t2;
             *((volatile u32 *) (&msg.w[4])) = t3;
@@ -565,27 +562,23 @@ void func_01B0C098(OvlCtxC098 *ctx)
         f255 = 255.0f;
         f64 = 64.0f;
         /* DEBT(ORDER): Schedule the color_09693_c098 message address and both constants together. */
-        asm volatile("" : "+r"(a0p), "+f"(f255), "+f"(f64));
+        asm volatile("" : "+r"(a0p), "+f"(f64));
         obj->color_09693_c098.rgba[0] = f255;
         obj->color_09693_c098.rgba[3] = f64;
         /* DEBT(ORDER): Keep the color_09693_c098 stores in the original channel order. */
-        asm volatile("" : : "m"(obj->color_09693_c098.rgba[3]));
+        asm("");
         obj->color_09693_c098.secondary[3] = fz;
         obj->color_09693_c098.rgba[2] = f255;
         /* DEBT(ORDER): Keep the color_09693_c098 stores in the original channel order. */
-        asm volatile("" : : "m"(obj->color_09693_c098.rgba[2]));
+        asm("");
         obj->color_09693_c098.rgba[1] = f255;
-        obj->color_09693_c098.secondary[2] = fz;
-        obj->color_09693_c098.secondary[1] = fz;
-        /* DEBT(ORDER): Keep the color_09693_c098 stores in the original channel order. */
-        asm volatile("" : : "m"(obj->color_09693_c098.secondary[1]));
-        obj->color_09693_c098.secondary[0] = fz;
         f05 = 0.05f;
+        obj->color_09693_c098.secondary[1] = fz;
+        obj->color_09693_c098.secondary[0] = fz;
+        obj->color_09693_c098.secondary[2] = fz;
         msg.w[0] = (u32) &obj->color_09693_c098;
-        ((float *) mp)[1] = f05;
-        /* DEBT(ORDER): Store the step before writing the mode word. */
-        asm volatile("" : : "m"(((float *) mp)[1]));
         mp[2] = 1;
+        ((float *) mp)[1] = f05;
         func_01B0CDF0(a0p);
       }
       obj->state = 10;

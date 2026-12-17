@@ -729,7 +729,7 @@ retry:
     case 51: {
         func_0014D3F0(7, 1, func_002B49A0(D_01B00848, 5, 0));
         /* DEBT(FAKE): Reserve s1 for resource setup so the header base stays in s2. */
-        asm volatile("" ::: "$17");
+        asm("" ::: "$17");
         {
             void **stop;
             /* DEBT(ORDER): The single iteration keeps the scale node in s6 across the restart. */
@@ -774,7 +774,7 @@ retry:
                 /* DEBT(FAKE): End the dummy range with the index ready at the target store. */
                 /* DEBT(ORDER): Keep the header live until the target is stored so its
                    store separates the two halves of the node address. */
-                asm("" : "+m"(m50.resource.target), "+r"(resource) : "r"(hold), "r"(index));
+                asm("" : "+r"(resource) : "r"(hold), "r"(index), "m"(m50.resource.target));
                 m50.resource.resource = resource;
                 message->index = index;
                 {

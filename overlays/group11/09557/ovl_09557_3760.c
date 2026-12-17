@@ -128,7 +128,7 @@ loop:
             }
             {
                 register u8 *t6c0 __asm__("$3") = fp + 0x6C0; /* DEBT(REG): pin to match ee-gcc register allocation */
-                __asm__("" : "+r"(t6c0) : "m"(a10.p[0])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(t6c0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p6c0 = t6c0;
             }
 
@@ -151,10 +151,10 @@ loop:
                 __asm__("" : "+r"(t730), "+r"(t20) : "m"(a10.p[0])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p730 = t730;
                 *(float *)(fp + 0x66C) = 1.0f;
-                __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p20 = t20;
             }
-            __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             func_002DD0B0(p40, p660);
 
             {
@@ -193,19 +193,18 @@ loop:
                     register u8 *d800 __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
                     __asm__("" : "+r"(v0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     d800 = D_01B00800;
-                    __asm__ volatile("" : "+r"(d800)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+r"(d800)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     *(void *volatile *)&a10.p[5] = s7;
                     *(void *volatile *)&a10.p[0] = v0;
-                    __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     p_arg = p;
                     __asm__ volatile("" : "+r"(p_arg)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     p[2] = d800;
                     p[1] = s2;
                     a10.p[4] = s3;
-                    __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {
                         register void *v1 __asm__("$3") = p640; /* DEBT(REG): pin to match ee-gcc register allocation */
-                        __asm__("" : "+r"(v1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__("" :  : "r"(v1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         a10.p[3] = v1;
                     }
                     func_01B0C038(p_arg);
@@ -234,7 +233,7 @@ loop:
                     p_arg = p;
                     {
                         void *v0 = p6c0;
-                        __asm__ volatile("" : "+r"(v0) : "r"(p_arg)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__("" :  : "r"(p_arg)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         a10.p[1] = v0;
                     }
                     func_01B059A8(p_arg);
@@ -266,8 +265,7 @@ loop:
             }
 
             {
-                register void *v1 __asm__("$3") = p730; /* DEBT(REG): pin to match ee-gcc register allocation */
-                __asm__("" : "+r"(v1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                void *v1 = p730;
                 a10.p[0] = v1;
                 a10.p[1] = p640;
                 func_01B0A5E0(&a10);
@@ -314,7 +312,7 @@ loop:
                     float f03;
                     void **p_arg = p;
                     f03 = 0.03f;
-                    __asm__ volatile("" : "+f"(f5), "+r"(p_arg), "+r"(s0), "+f"(f03)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+r"(p_arg), "+r"(s0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     *(float *)(s0 + 0x30) = f5;
                     a10.m8b.p00 = s0;
                     *(float *)&p[2] = f03;
@@ -406,7 +404,7 @@ loop:
                 void *d800 = D_01B00800;
                 void *k1 = (void *)1;
                 void **p_arg;
-                __asm__ volatile("" : "+r"(d640), "+r"(d800), "+r"(k1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p[1] = s1;
                 p_arg = p;
                 *(volatile void **)&p[2] = d800;
@@ -443,7 +441,7 @@ loop:
         {
             u8 *s2;
             u8 *s1;
-            register u8 *s3 __asm__("$19"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            u8 *s3;
             void **p = a10.p;
             void **p_arg;
 
@@ -453,27 +451,26 @@ loop:
                 register float f5 __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 register float f1 __asm__("$f1"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 *(volatile float *)(fp + 0x754) = 0.0f;
-                __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p00 = D_01B00A68;
                 *(float *)(fp + 0x794) = 0.0f;
                 f12 = 12.0f;
                 p_arg = p;
-                __asm__ volatile("" : "+f"(f12), "+r"(p_arg)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__ volatile("" : "+r"(p_arg) : "f"(f12)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 *(void *volatile *)&a10.m4328.p04 = 0;
                 s2 = fp + 0x640;
                 *(void *volatile *)&a10.m4328.p08 = 0;
                 s1 = fp + 0x80;
+                __asm__("" :  : "r"(s1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 f5 = 5.0f;
-                __asm__ volatile("" : "+r"(s1), "+f"(f5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 s3 = fp + 0xAB0;
                 f1 = 1.0f;
-                __asm__ volatile("" : "+r"(s3), "+f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 *(float *)&((float *)p)[4] = f12;
                 *(float *)&((float *)p)[3] = f5;
                 *(float *)&((float *)p)[5] = f1;
                 {
                     float f20 = 20.0f;
-                    __asm__ volatile("" : "+f"(f20)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" :  : "f"(f20)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     *(void *volatile *)&a10.m4328.p18 = 0;
                     *(void *volatile *)&a10.m4328.p00 = p00;
                     *(volatile float *)&((float *)p)[7] = f20;
@@ -523,10 +520,10 @@ loop:
         {
             u8 *v0 = D_01B00AB0;
             float f1 = 1.0f;
-            register float f02 __asm__("$f1"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            float f02;
             float *p;
             f02 = 0.02f;
-            __asm__ volatile("" : "+f"(f02)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             a10.m8b.p00 = v0;
             p = (float *)a10.p;
             *(volatile float *)&p[2] = f02;

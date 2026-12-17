@@ -139,7 +139,7 @@ void OVL_9617_FUNC(Msg *msg)
     }
 
     {
-        register u32 re __asm__("$3") = node->reattach;
+        register u32 re __asm__("$3") = node->reattach; /* DEBT(REG): pin to match ee-gcc allocation */
         if (re != 0) {
             node->f1B4 = node->f1B8;
             m3.node = node->newParent;
@@ -148,15 +148,15 @@ void OVL_9617_FUNC(Msg *msg)
 
             func_002DCF48(&mat0[0][0], &node->newParent->mA0[0][0]);
             {
-                register float *a1 __asm__("$5") = &parent->mE0[0][0];
+                register float *a1 __asm__("$5") = &parent->mE0[0][0]; /* DEBT(REG): pin to match ee-gcc allocation */
                 float *p;
                 p = &mat1[0][0];
-                __asm__ volatile("" : "+r"(p));
+                __asm__ volatile("" : "+r"(p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 func_002DCE38(p, a1, &node->m160[0][0]);
             }
             {
                 float *p = &mat1[0][0];
-                __asm__("" : "+r"(p));
+                __asm__("" : "+r"(p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 func_002DCE38(p, p, &mat0[0][0]);
             }
             func_002DCEC8(node->m160[0], mat1[0]);

@@ -88,38 +88,38 @@ void rcbgSceneChkSortLayer(W3Pool *t) {
 
     for (i = 0; i < n; i++, e++) {
         if (e->flags & 0x10) {
-            register int w0 __asm__("$4");
-            register int neg1 __asm__("$6");
+            register int w0 __asm__("$4"); /* DEBT(REG): pin to match ee-gcc allocation */
+            register int neg1 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc allocation */
             int w;
             int h;
             int sz;
             int tmp;
-            register int cond __asm__("$5");
+            register int cond __asm__("$5"); /* DEBT(REG): pin to match ee-gcc allocation */
             w0 = e->i04;
-            __asm__ volatile("" : "+r"(w0));
+            __asm__ volatile("" : "+r"(w0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             neg1 = -1;
             h = e->i08;
             tmp = addr + 63;
             cond = (addr > neg1);
-            __asm__ volatile("" : "+r"(h), "+r"(neg1), "+r"(w0) : "r"(tmp), "r"(cond));
+            __asm__ volatile("" : "+r"(h), "+r"(neg1), "+r"(w0) : "r"(tmp), "r"(cond)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             w0 += 0x7F;
             h += 0x3F;
-            __asm__("" : "+r"(h), "+r"(cond) : "r"(w0));
+            __asm__("" : "+r"(h), "+r"(cond) : "r"(w0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             if (cond) {
                 tmp = addr;
             }
-            __asm__("" : "+r"(w0) : "r"(tmp));
+            __asm__("" : "+r"(w0) : "r"(tmp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             w = w0 & ~0x7F;
-            __asm__("" : "+r"(h) : "r"(w));
+            __asm__("" : "+r"(h) : "r"(w)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             h &= ~0x3F;
-            __asm__("" : "+r"(tmp) : "r"(h));
+            __asm__("" : "+r"(tmp) : "r"(h)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             tmp >>= 6;
-            __asm__("" : "+r"(w) : "r"(tmp));
+            __asm__("" : "+r"(w) : "r"(tmp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             sz = w * h;
-            __asm__("" : "+r"(tmp) : "r"(sz));
+            __asm__("" : "+r"(tmp) : "r"(sz)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             e->tbp0 = tmp;
             if (overflow != 0) {
-                __asm__("");
+                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 sz >>= 2;
             }
             addr += sz;

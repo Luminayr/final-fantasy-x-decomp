@@ -33,7 +33,7 @@ static __inline__ void submit(PacketWord *buffer, int count)
     /* DEBT(REG): Keep busy in $3 for the assignment from channel->chcr.word. */
     register u32 busy __asm__("$3");
     /* DEBT(ORDER): Keep channel live across this point. */
-    __asm__ volatile("" : "+r"(channel));
+    __asm__("" :  : "r"(channel));
     channel = (DmaChannel *)((u32)channel | 0xa000);
     do {
         busy = channel->chcr.word;
@@ -146,14 +146,14 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
         work[1].d[1] = gifReg;
     }
     /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-    __asm__ volatile("" : : : "memory");
+    __asm__("");
     work[128].q = work[0].q;
     /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-    __asm__ volatile("" : : : "memory");
+    __asm__("");
     work[129].q = work[1].q;
 
     /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-    __asm__ volatile("" : : : "memory");
+    __asm__("");
     particle = ring->particles;
     VU0_LQC2(16, 0, transform);
     VU0_LQC2(17, 16, transform);
@@ -226,7 +226,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
             alpha_ready:
                 /* DEBT(ORDER): Keep the age increment at the join so GCC
                  * does not duplicate it in the rising-ramp branch slot. */
-                __asm__ volatile("" : "+r"(frame));
+                __asm__("");
                 particle->velocity.frame = frame + 1;
                 VU0_LQC2(24, 0, particle);
                 VU0_LQC2(31, 16, particle);
@@ -249,7 +249,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
                 out->b[12] = alpha;
                 out += 2;
                 /* DEBT(ORDER): Keep count, out live across this point. */
-                __asm__("" : "+r"(count), "+r"(out));
+                __asm__("");
                 count++;
                 if (count >= 16) goto full; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
@@ -258,12 +258,12 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
         }
     full:
         /* DEBT(ORDER): Keep remaining, particle live across this point. */
-        __asm__ volatile("" : "+r"(remaining), "+r"(particle));
+        __asm__("");
         remaining--;
         particle++;
         submit(buffer, count);
         /* DEBT(ORDER): Keep batch live across this point. The memory clobber also constrains loads and stores. */
-        __asm__ volatile("" : "+r"(batch) : : "memory");
+        __asm__("");
         batch++;
         goto next_batch; /* DEBT(GOTO): preserve ee-gcc CFG */
     partial:

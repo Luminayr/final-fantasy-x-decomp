@@ -53,7 +53,7 @@ void ovl_09251_3868(register void *dst, register s32 *rot)
     {
         void *p1 = m1;
         func_01B03DA8(p1, p1, m0);
-        __asm__("" : "+r"(p1));
+        __asm__("" : "+r"(p1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     }
 
     s = D_004F4610[(s32)(rot[0] & 0xFFFF) >> 4];
@@ -125,7 +125,7 @@ void ovl_09251_3a08(register void *dst, register s32 *rot)
     {
         void *p1 = m1;
         func_01B03DA8(p1, p1, m0);
-        __asm__("" : "+r"(p1));
+        __asm__("" : "+r"(p1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     }
 
     s = D_004F4610[(s32)(rot[2] & 0xFFFF) >> 4];

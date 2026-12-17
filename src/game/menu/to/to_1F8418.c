@@ -398,7 +398,7 @@ void *TOAddPktMenuIconRGBA(void *list, int x, int y, u8 icon, u8 r, u8 g, u8 b, 
     func_001FB678(x, y);
     u = (icon % 17U) * 0xF;
     v = (icon / 17U) * 0x12;
-    __asm__("" : : "r"(u), "r"(v));
+    __asm__("" : : "r"(u), "r"(v)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     func_001FB550(u + 0xF, v + 0x12);
     func_001FB678(x + 0xF, y + 0x12);
     return InvokedFromSelectCursor;

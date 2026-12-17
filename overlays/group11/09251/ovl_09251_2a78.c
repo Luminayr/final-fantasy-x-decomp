@@ -252,7 +252,7 @@ retry:
         float f1_20;
         float fm2000;
         /* DEBT(ORDER): Keep hs2 live across this scheduling point. */
-        __asm__ volatile("" : "+r"(hs2));
+        __asm__("" : "+r"(hs2));
         hs0 = 0x01B00000;
         hs3 = 0x01B00000;
         /* DEBT(ORDER): Keep hs0, hs3 live across this scheduling point. */
@@ -262,7 +262,7 @@ retry:
         s3 = (P6RotNode30 *)(hs3 + 0x1010);
         s2 = (CharacterTransform *)(hs2 + 0x19B0);
         /* DEBT(ORDER): Keep s2 live across this scheduling point. */
-        __asm__ volatile("" : "+r"(s0), "+r"(s2));
+        __asm__ volatile("" : "+r"(s0) : "r"(s2));
         s4 = &s0[1];
 
         msg.w[0] = pv0;
@@ -332,7 +332,7 @@ retry:
             /* DEBT(ORDER): Keep ha1 live across this scheduling point. */
             s5->v.x = fm2000;
             /* DEBT(ORDER): Complete the store to s5->v.x before continuing setup. */
-            __asm__ volatile("" : "+r"(s4), "+r"(ha1) : "m"(s5->v.x));
+            __asm__("" : "+r"(ha1) : "r"(s4));
             p0 = (CharacterTransform *)(ha1 + 0x1B10);
             s5->v.z = fm1200;
             a0p = &msg;
@@ -342,7 +342,7 @@ retry:
             msg.bind.parent = s1;
             msg.bind.position = s5;
             /* DEBT(ORDER): Complete the store to msg.bind.position before continuing setup. */
-            __asm__ volatile("" : : "m"(msg.bind.position));
+            __asm__("");
             msg.bind.rotation = s3;
             msg.bind.scale = s0;
             s5->v.y = 0.0f;
@@ -370,7 +370,7 @@ retry:
             one = 1;
             p1 = (CharacterTransform *)(hv1_1 + 0x1B10);
             /* DEBT(ORDER): Keep p1 live across this scheduling point. */
-            __asm__ volatile("" : "+r"(p1));
+            __asm__("" :  : "r"(p1));
             p1->transform.order = one;
             h = MsGetChrHandle(arg1);
             {
@@ -384,11 +384,11 @@ retry:
                 c36 = 0x36;
                 p2->w154 = c36;
                 /* DEBT(ORDER): Complete the store to p2->w154 before continuing setup. */
-                __asm__ volatile("" : : "m"(p2->w154));
+                __asm__("" : : "m"(p2->w154));
                 p3 = &D_01B01B10_d;
                 cb3 = 0xB3;
                 /* DEBT(ORDER): Keep cb3 live across this scheduling point. */
-                __asm__ volatile("" : "+r"(cb3));
+                __asm__("" :  : "r"(cb3));
                 p3->character = h;
                 func_001CE050(arg2, cb3);
             }
@@ -416,10 +416,10 @@ retry:
                 register u32 hs1 __asm__("$17");
                 void *a0p;
                 /* DEBT(ORDER): Keep ha1_0 live across this scheduling point. */
-                __asm__ volatile("" : "+r"(ha1_0));
+                __asm__("");
                 s0 = D_01B01D70;
                 /* DEBT(ORDER): Keep s0 live across this scheduling point. */
-                __asm__ volatile("" : "+r"(s0));
+                __asm__("" :  : "r"(s0));
                 v0_0 = *(void **)(ha1_0 + 0x065C);
                 hs1 = 0x01B00000;
                 /* DEBT(ORDER): Keep hs1 live across this scheduling point. */
@@ -434,11 +434,9 @@ retry:
                 s2 = &D_01B01710;
                 s0 = &s0[3];
                 /* DEBT(ORDER): Keep s0 live across this scheduling point. */
-                __asm__ volatile("" : "+r"(s0));
+                __asm__("" : "+r"(s0));
                 msg.part.res = v0_0;
                 msg.part.parent = s4;
-                /* DEBT(ORDER): Complete the store to msg.part.parent before continuing setup. */
-                __asm__ volatile("" : : "m"(msg.part.parent));
                 a0p = &msg;
                 /* DEBT(ORDER): Keep a0p live across this scheduling point. */
                 __asm__ volatile("" : "+r"(a0p));
@@ -473,7 +471,7 @@ retry:
                 msg.part.parent = s4;
                 msg.part.heap = s5;
                 /* DEBT(ORDER): Complete the store to msg.part.heap before continuing setup. */
-                __asm__ volatile("" : "+r"(a1) : "m"(msg.part.heap));
+                __asm__ volatile("" : "+r"(a1));
                 msg.part.idx = a1;
                 func_01B0E298(a0p);
             }
@@ -492,7 +490,7 @@ retry:
                 a1 = (P6PartObj *)(ha1 + 0x1E70);
                 a0p = &msg;
                 /* DEBT(ORDER): Keep a0p live across this scheduling point. */
-                __asm__ volatile("" : "+r"(a0p));
+                __asm__("" : "+r"(a0p));
                 msg.part.obj = a1;
                 msg.part.res = v0;
                 msg.part.parent = s4;
@@ -507,14 +505,14 @@ retry:
                 P6Obj150 *p1860;
                 TransformCopy *a0p;
                 /* DEBT(ORDER): Keep hv0 live across this scheduling point. */
-                __asm__ volatile("" : "+r"(hv0));
+                __asm__("" : "+r"(hv0));
                 msg.copy.parent = s3;
                 /* DEBT(ORDER): Complete the store to msg.copy.parent before continuing setup. */
-                __asm__ volatile("" : : "m"(msg.copy.parent));
+                __asm__("");
                 p1860 = (P6Obj150 *)(hv0 + 0x1860);
                 a0p = &msg.copy;
                 /* DEBT(ORDER): Keep a0p live across this scheduling point. */
-                __asm__ volatile("" : "+r"(a0p));
+                __asm__("" : "+r"(a0p));
                 msg.copy.source = &s7->transform;
                 msg.copy.target = p1860;
                 func_01B03BA8(a0p);
@@ -538,10 +536,10 @@ retry:
                 __asm__ volatile("" : "+r"(a0p));
                 msg.part.obj = s0;
                 /* DEBT(ORDER): Complete the store to msg.part.obj before continuing setup. */
-                __asm__ volatile("" : : "m"(msg.part.obj));
+                __asm__("");
                 msg.part.res = v0;
                 /* DEBT(ORDER): Complete the store to msg.part.res before continuing setup. */
-                __asm__ volatile("" : : "m"(msg.part.res));
+                __asm__("");
                 c3 = 3;
                 msg.part.parent = s4;
                 msg.part.transform = p1860;
@@ -558,7 +556,7 @@ retry:
         /* DEBT(REG): Hold the high half in $3 until the overlay offset is added. */
         register u32 hv1_chk __asm__("$3") = 0x01B00000;
         /* DEBT(ORDER): Keep hv1_chk live across this scheduling point. */
-        __asm__ volatile("" : "+r"(hv1_chk));
+        __asm__("" :  : "r"(hv1_chk));
         if (MsEffectCheckMotion(*(s32 *)(hv1_chk + 0x0580)) != 0) {
             CharacterTransform *s4;
             P6RotNode30 *s1;
@@ -591,11 +589,11 @@ retry:
                 p9a0->f6C = f0;
                 hs0 = 0x01B00000;
                 /* DEBT(ORDER): Complete the store to p9a0->f6C before continuing setup. */
-                __asm__ volatile("" : "+r"(hs4), "+r"(hs1), "+r"(hs0) : "m"(p9a0->f30), "m"(msg.w[0]), "m"(p9a0->f6C));
+                __asm__ volatile("" : "+r"(hs4), "+r"(hs1), "+r"(hs0));
                 p9a0->f68 = f0;
                 hs5 = 0x01B00000;
                 /* DEBT(ORDER): Complete the store to p9a0->f68 before continuing setup. */
-                __asm__ volatile("" : "+r"(hs5) : "m"(p9a0->f68));
+                __asm__ volatile("" : "+r"(hs5));
                 p9a0->f64 = f0;
                 s0 = (P6Node30 *)(hs0 + 0x1290);
                 /* DEBT(ORDER): Complete the store to p9a0->f64 before continuing setup. */
@@ -605,7 +603,7 @@ retry:
                 p9a0->f38 = f0;
                 s5 = (P6Obj150 *)(hs5 + 0x1470);
                 /* DEBT(ORDER): Complete the store to p9a0->f38 before continuing setup. */
-                __asm__ volatile("" : "+r"(s0), "+r"(s1), "+r"(s5) : "m"(p9a0->f64), "m"(p9a0->f60), "m"(p9a0->f38));
+                __asm__ volatile("" : "+r"(s0) : "r"(s1), "r"(s5));
                 p9a0->f34 = f0;
                 s4 = (CharacterTransform *)(hs4 + 0x19B0);
 
@@ -615,14 +613,14 @@ retry:
                 msg.w[1] = 0;
                 msg.f[2] = f21;
                 /* DEBT(ORDER): Complete the store to msg.f[2] before continuing setup. */
-                __asm__ volatile("" : : "m"(msg.f[2]));
+                __asm__("");
                 func_01B082D8(a0p);
             }
 
             s3 = &s0[2];
             f20 = 1.0f;
             /* DEBT(ORDER): Keep f20 live across this scheduling point. */
-            __asm__ volatile("" : "+f"(f20));
+            __asm__("");
             s2 = &D_01B00958;
             msg.w[0] = s3;
             msg.w[1] = s2;
@@ -656,13 +654,13 @@ retry:
                 s0->v.x = fm15;
                 msg.w[3] = s0;
                 /* DEBT(ORDER): Complete the store to msg.w[3] before continuing setup. */
-                __asm__ volatile("" : "+r"(a0p) : "m"(msg.w[3]));
+                __asm__("" : "+r"(a0p) : "m"(msg.w[3]));
                 msg.w[4] = s1;
                 s0->v.y = f20;
                 s0->v.z = 0.0f;
                 s0->v.w = f20;
                 /* DEBT(ORDER): Complete the store to s0->v.w before continuing setup. */
-                __asm__ volatile("" : : "m"(s0->v.w));
+                __asm__("" : : "m"(s0->v.w));
                 msg.w[0] = s5;
                 msg.w[1] = s2;
                 msg.w[5] = s3;
@@ -698,14 +696,12 @@ retry:
                     v1 = (P6PartObj *)(hv1 + 0x2170);
                     a1 = 1;
                     /* DEBT(ORDER): Keep v1, a1 live across this scheduling point. */
-                    __asm__ volatile("" : "+r"(v1), "+r"(a1));
+                    __asm__("");
                     msg.part.obj = v1;
-                    msg.part.transform = s5;
-                    /* DEBT(ORDER): Complete the store to msg.part.transform before continuing setup. */
-                    __asm__ volatile("" : : "m"(msg.part.transform));
                     a0p = &msg;
-                    /* DEBT(ORDER): Keep a0p live across this scheduling point. */
-                    __asm__ volatile("" : "+r"(a0p));
+                    /* DEBT(ORDER): Complete the store to msg.part.transform before continuing setup. */
+                    __asm__("");
+                    msg.part.transform = s5;
                     msg.part.res = v0;
                     msg.part.parent = s0b;
                     msg.part.heap = s1b;
@@ -738,22 +734,22 @@ retry:
                     register P6Node30 *p12c0 __asm__("$5");
                     void *a0p;
                     /* DEBT(ORDER): Keep hv1, v0_m3000 live across this scheduling point. */
-                    __asm__ volatile("" : "+r"(hv1), "+r"(v0_m3000));
+                    __asm__ volatile("" : "+r"(hv1) : "r"(v0_m3000));
                     p1070 = (P6RotNode30 *)(hv1 + 0x1070);
                     ha1 = 0x01B00000;
                     /* DEBT(ORDER): Keep p1070, ha1 live across this scheduling point. */
-                    __asm__ volatile("" : "+r"(p1070), "+r"(ha1));
+                    __asm__("" : "+r"(p1070), "+r"(ha1));
                     p1070->v.x = 0;
                     p12c0 = (P6Node30 *)(ha1 + 0x12C0);
                     /* DEBT(ORDER): Complete the store to p1070->v.x before continuing setup. */
-                    __asm__ volatile("" : "+r"(p12c0) : "m"(p1070->v.x));
+                    __asm__("" :  : "r"(p12c0));
                     p1070->v.z = v0_m3000;
                     a0p = &msg;
                     /* DEBT(ORDER): Complete the store to p1070->v.z before continuing setup. */
                     p1070->v.y = 0;
                     msg.w[0] = p12c0;
                     /* DEBT(ORDER): Complete the store to msg.w[0] before continuing setup. */
-                    __asm__ volatile("" : "+r"(a0p) : "m"(p1070->v.z), "m"(msg.w[0]));
+                    __asm__("" : "+r"(a0p) : "m"(msg.w[0]));
                     msg.w[1] = s2;
                     func_01B08E60(a0p);
                 }
@@ -770,14 +766,14 @@ retry:
                     P6RotNode30 *p1070;
                     void *a0p;
                     /* DEBT(REG): Keep the node address in $2 while filling the message. */
-                    register P6Obj150 *p15c0 __asm__("$2");
+                    P6Obj150 *p15c0;
                     /* DEBT(ORDER): Keep hv0, f0 live across this scheduling point. */
-                    __asm__ volatile("" : "+r"(hv0), "+f"(f0));
+                    __asm__ volatile("" : "+r"(hv0) : "f"(f0));
                     p12c0 = (P6Node30 *)(hv0 + 0x12C0);
                     hv1 = 0x01B00000;
                     ha1 = 0x01B00000;
                     /* DEBT(ORDER): Keep p12c0, hv1, ha1 live across this scheduling point. */
-                    __asm__ volatile("" : "+r"(p12c0), "+r"(hv1), "+r"(ha1));
+                    __asm__ volatile("" : "+r"(hv1), "+r"(ha1));
                     p12c0->v.x = f1;
                     p1b10 = (CharacterTransform *)(hv1 + 0x1B10);
                     /* DEBT(ORDER): Complete the store to p12c0->v.x before continuing setup. */
@@ -789,13 +785,13 @@ retry:
                     msg.w[3] = p12c0;
                     msg.w[1] = s2;
                     /* DEBT(ORDER): Complete the store to msg.w[1] before continuing setup. */
-                    __asm__ volatile("" : "+r"(p1b10), "+r"(a0p) : "m"(p12c0->v.x), "m"(p12c0->v.w), "m"(msg.w[1]));
+                    __asm__ volatile("" : "+r"(a0p));
                     msg.w[2] = p1b10;
                     msg.w[4] = p1070;
                     msg.w[5] = s3;
                     p12c0->v.z = 0.0f;
                     /* DEBT(ORDER): Complete the store to p12c0->v.z before continuing setup. */
-                    __asm__ volatile("" : : "m"(p12c0->v.z));
+                    __asm__("");
                     p15c0 = &D_01B015C0;
                     msg.w[0] = p15c0;
                     func_01B0B2C0(a0p);
@@ -847,7 +843,7 @@ retry:
             /* DEBT(REG): Hold the high half in $19 until the overlay offset is added. */
             register u32 hs3 __asm__("$19") = 0x01B00000;
             /* DEBT(REG): Hold the high half in $16 until the overlay offset is added. */
-            register u32 hs0 __asm__("$16") = 0x01B00000;
+            u32 hs0 = 0x01B00000;
             /* DEBT(REG): Hold the high half in $21 until the overlay offset is added. */
             register u32 hs5 __asm__("$21") = 0x01B00000;
             P6Node30 *s0;
@@ -857,16 +853,16 @@ retry:
             /* DEBT(REG): Use $23 for s7_hi during argument setup. */
             register u32 s7_hi __asm__("$23");
             /* DEBT(ORDER): Keep s2, s1, hs4 live across this scheduling point. */
-            __asm__ volatile("" : "+r"(s2), "+r"(s1), "+r"(hs4));
+            __asm__("" : "+r"(s1), "+r"(hs4) : "r"(s2));
             /* DEBT(ORDER): Keep hs3, hs0, hs5 live across this scheduling point. */
-            __asm__ volatile("" : "+r"(hs3), "+r"(hs0), "+r"(hs5));
+            __asm__("" : "+r"(hs3), "+r"(hs0), "+r"(hs5));
             s0 = (P6Node30 *)(hs0 + 0x11D0);
             s4 = (P6Obj150 *)(hs4 + 0x1320);
             /* DEBT(ORDER): Keep s4 live across this scheduling point. */
             s3 = (Sub10E0 *)(hs3 + 0x10E0);
             s5 = (P6PartObj *)(hs5 + 0x1C70);
             /* DEBT(ORDER): Keep s5 live across this scheduling point. */
-            __asm__ volatile("" : "+r"(s4), "+r"(s5));
+            __asm__("");
 
             msg.w[0] = s2;
             msg.w[1] = s1;
@@ -887,7 +883,7 @@ retry:
                 float f0 = 1.0f;
                 u32 hv0;
                 /* DEBT(REG): Use $f1 for f1 during argument setup. */
-                register float f1 __asm__("$f1");
+                float f1;
                 u8 *p730;
                 void *a0p;
                 hv0 = 0x01B00000;
@@ -901,16 +897,12 @@ retry:
                 /* DEBT(ORDER): Complete the store to s0->v.z before continuing setup. */
                 s0->v.w = f1;
                 msg.w[1] = s1;
-                /* DEBT(ORDER): Complete the store to msg.w[1] before continuing setup. */
-                __asm__ volatile("" : "+r"(p730), "+r"(a0p) : "m"(s0->v.z), "m"(msg.w[1]));
                 msg.w[2] = p730;
                 msg.w[3] = s3;
                 msg.w[4] = s2;
                 msg.w[5] = s0;
-                s0->v.x = f0;
-                /* DEBT(ORDER): Complete the store to s0->v.x before continuing setup. */
-                __asm__ volatile("" : : "m"(s0->v.x));
                 s0->v.y = f0;
+                s0->v.x = f0;
                 msg.w[0] = s4;
                 func_01B0B2C0(a0p);
             }
@@ -932,7 +924,7 @@ retry:
                 a3 = *(void **)(hv0 + 0x065C);
                 ha1 = 0x01B10000;
                 /* DEBT(ORDER): Keep ha1 live across this scheduling point. */
-                __asm__ volatile("" : "+r"(ha1));
+                __asm__("" : "+r"(ha1));
                 c1 = 1;
                 p978 = (P6Node *)(hv1 + 0x0978);
                 s4->order = c1;

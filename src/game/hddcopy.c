@@ -282,7 +282,7 @@ int func_001664D8(u32 sector, u8 *buf, int size, int i)
     }
     if (offset > 0x7FFFFFFF) {
         r = func_002FEA60(fd, offset, 0) << 32;
-        __asm__("" : "+r"(r));
+        __asm__("" :  : "r"(r));
         r >>= 32;
     } else {
         r = func_002FC8E8(fd, offset, 0);
@@ -372,7 +372,7 @@ void hd_file_read_th_main(void)
     }
     if (offset > 0x7FFFFFFF) {
         r = func_002FEA60(fd, offset, 0) << 32;
-        __asm__("" : "+r"(r));
+        __asm__("" :  : "r"(r));
         r >>= 32;
     } else {
         r = func_002FC8E8(fd, offset, 0);
@@ -729,7 +729,7 @@ int func_00167488(void)
                 s64 sum;
                 prod = i * k24;
                 base = (u8 *)D_00597490;
-                __asm__("" : "+r"(base) : "r"(prod));
+                __asm__("" : "+r"(base));
                 sum = D_00597978;
                 base = (u8 *)((u32)base + (u32)prod);
                 sum += ((Rec597490 *)base)->q08;
@@ -770,7 +770,7 @@ int func_00167488(void)
         {
             Rec597490 *rp = (Rec597490 *)(off + (u32)rec_base);
             lba = rp->q00;
-            __asm__("" : "+r"(fd) : "r"(off), "r"(rec_base), "r"(lba));
+            __asm__("" : "+r"(fd) : "r"(off), "r"(lba));
         }
         prog = 0;
         write_retry = 0;
@@ -814,7 +814,7 @@ int func_00167488(void)
                 }
             }
             func_002FC768(fd);
-            __asm__("" : : "r"(ret), "r"(prog));
+            __asm__("");
             goto unlink_and_retry; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         big_chunk:
@@ -854,7 +854,7 @@ int func_00167488(void)
             }
             {
                 register int wr __asm__("$2") = write_retry;
-                __asm__("" : "+r"(wr) : "r"(chunk2));
+                __asm__("" :  : "r"(chunk2));
                 wr = wr + 1;
                 write_retry = wr;
                 if (wr < 4) {
@@ -1284,7 +1284,7 @@ int func_00168090(int fd)
             {
                 void *r = (void *)func_002EEF1C(buf, D_0030DEB8, sz);
                 *(HddPatch31 *)(buf + 0xE) = D_0030DE98;
-                __asm__ volatile("" : : "r"(r));
+                __asm__("" : : "r"(r));
                 goto sw_done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         case2:
@@ -1522,14 +1522,14 @@ void func_00168A60(void)
                 register s8 *p __asm__("$2"); /* DEBT(REG): load the completion byte through v0 */
                 register int dummy __asm__("$4"); /* DEBT(REG): retain the signed status load in a0 */
                 register u32 off __asm__("$3"); /* DEBT(REG): compute the verification record offset in v1 */
-                __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): reload the shared verification table for each file */
+                __asm__(""); /* DEBT(ORDER): reload the shared verification table for each file */
                 p = &D_005979E8->complete;
                 off = i * (int)sizeof(HddVerifyEnt);
                 p = (s8 *)(off + (u32)p);
                 dummy = *p;
-                __asm__ volatile("" : : "r"(dummy)); /* DEBT(ORDER): retain the status read even though its result is discarded */
+                __asm__("" : : "r"(dummy)); /* DEBT(ORDER): retain the status read even though its result is discarded */
             } while (++i < cnt);
-            __asm__ volatile(""); /* DEBT(ORDER): keep the message check after the status loop */
+            __asm__(""); /* DEBT(ORDER): keep the message check after the status loop */
         }
         if (*D_005979EC != 0) {
             int n = D_005979F0;
@@ -1666,7 +1666,7 @@ int func_00168B88(void)
                 {
                     SysVt *ops1 = &D_0078E498;
                     int dummy_ret = ops1->readSectors(lba_cur, buf_dvd, 0x100000, 0, 0);
-                    __asm__("" : "+r"(lba) : "r"(dummy_ret)); /* DEBT(ORDER): advance the sector after submitting the DVD read */
+                    __asm__("" :  : "r"(lba)); /* DEBT(ORDER): advance the sector after submitting the DVD read */
                 }
                 lba += 0x200;
                 while (({

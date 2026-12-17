@@ -242,12 +242,11 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         register u32 hv0_b __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
                         u32 v0_8060;
                         register void *a0p __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                        __asm__("" : "+f"(f2), "+r"(hv0_a), "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__("" : "+r"(hv0_a) : "f"(f2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         v0_8190 = hv0_a - 0x7E70;
-                        __asm__ volatile("" : "+r"(v0_8190)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         f1 = 6.0f;
                         hv1 = 0x01B00000;
-                        __asm__ volatile("" : "+f"(f1), "+r"(hv1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__ volatile("" : "+r"(hv1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         *(float *)(p7a30 + 0x30) = f2;
                         v1_6a0 = hv1 + 0x06A0;
                         *(float *)(p7a30 + 0x34) = f0;
@@ -255,15 +254,15 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         *(float *)(p7a30 + 0x38) = f1;
                         msg.w[3] = v0_8190;
                         hv0_b = 0x01B10000;
-                        __asm__("" : "+r"(hv0_b) : "m"(msg.w[3])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__("" : "+r"(hv0_b)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         v0_8060 = hv0_b - 0x7FA0;
                         msg.w[0] = (u32)p7910;
-                        __asm__ volatile("" : "+f"(f0), "+f"(f1) : "r"(v1_6a0), "m"(*(float *)(p7a30 + 0x30)), "m"(*(float *)(p7a30 + 0x34)), "r"(a0p), "m"(msg.w[0])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__ volatile("" : "+f"(f0), "+f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         msg.w[2] = (u32)p7a30;
                         msg.w[1] = (u32)D_01B00AD8;
                         p7a30 += 0x50;
                         msg.w[4] = (u32)p0b20;
-                        __asm__ volatile("" : "+r"(v1_6a0), "+r"(v0_8060) : "m"(msg.w[1]), "m"(msg.w[4]), "m"(msg.w[5])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         msg.w[5] = v1_6a0;
                         msg.w[6] = v0_8060;
                         func_01B0A598(a0p);
@@ -294,7 +293,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                 ad8 = (u32)D_01B00AD8;
                 p90e8 = (u8 *)(ha0 - 0x6F18);
                 msg.w[1] = ad8;
-                __asm__ volatile("" : : "m"(msg.w[1])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 {
                     u32 ha0_2 = 0x01B00000;
                     u32 hv0_2 = 0x01B10000;
@@ -302,18 +301,17 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                     u32 a1c;
                     u32 v0_8190;
                     void *a0p;
-                    __asm__ volatile("" : "+r"(ha0_2), "+r"(hv0_2), "+r"(v1_8b0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__ volatile("" : "+r"(ha0_2), "+r"(hv0_2) : "r"(v1_8b0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     v1_8b0 = ha0_2 + 0x08B0;
                     a1c = 1;
-                    __asm__ volatile("" : "+r"(a1c)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     v0_8190 = hv0_2 - 0x7E70;
                     msg.w[2] = v1_8b0;
-                    __asm__ volatile("" : "+r"(v1_8b0), "+r"(v0_8190) : "m"(msg.w[2])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     a0p = &msg;
-                    __asm__("" : "+r"(a0p), "+r"(v0_8190), "+r"(d690), "+r"(a1c)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+r"(v0_8190), "+r"(d690), "+r"(a1c)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     msg.w[3] = v0_8190;
                     msg.w[4] = d690;
-                    __asm__("" : "+r"(d690), "+r"(a1c), "+r"(p90e8) : "m"(msg.w[3]), "m"(msg.w[4]), "m"(msg.w[5])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+r"(p90e8) : "m"(msg.w[3])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     msg.w[5] = a1c;
                     msg.w[0] = (u32)p90e8;
                     func_01B12F58(a0p);
@@ -342,7 +340,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
             u32 hv1 = 0x01B00000;
             register u32 hv0 __asm__("$2") = 0x01B00000; /* DEBT(REG): pin to match ee-gcc register allocation */
             List7B20 *l0;
-            __asm__ volatile("" : "+r"(hv1), "+r"(hv0) : "r"(cnt)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(hv1), "+r"(hv0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             l0 = (List7B20 *)(hv1 + 0x7B20);
             p6f0 = (u8 *)(hv0 + 0x06F0);
             cnt = l0->count;
@@ -354,9 +352,9 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
             u8 *p8db0;
             u32 *p1;
             register u32 *p2 __asm__("$21"); /* DEBT(REG): pin to match ee-gcc register allocation */
-            __asm__("" : "+r"(ha1), "+f"(f20)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(ha1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p8db0 = (u8 *)(ha1 - 0x7250);
-            __asm__ volatile("" : : "r"(p8db0), "f"(f20), "r"(j)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" :  : "r"(j)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p1 = msg.s.m1;
             p2 = msg.s.m2;
             do {
@@ -377,34 +375,33 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
 
                         {
                             float f0 = 1.3f;
-                            register u32 hv1 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                            register u32 v1_ad8 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                            u32 hv1;
+                            u32 v1_ad8;
                             u32 hv0;
                             register u32 v0_8b0 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
                             void *a0p;
                             register u32 hv1_2 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
                             register u32 v1_880 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
                             hv1 = 0x01B00000;
-                            __asm__ volatile("" : "+f"(f0), "+r"(hv1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                            __asm__("" : "+f"(f0), "+r"(hv1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             msg.s.m2[0] = (u32)s1;
                             v1_ad8 = hv1 + 0x0AD8;
-                            __asm__ volatile("" : "+r"(v1_ad8) : "m"(msg.s.m2[0])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             *(float *)(s0 + 0x2C) = f0;
                             hv0 = 0x01B00000;
-                            __asm__ volatile("" : "+r"(hv0) : "m"(*(float *)(s0 + 0x2C))); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                            __asm__ volatile("" : "+r"(hv0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             msg.s.m2[5] = (u32)s0;
                             v0_8b0 = hv0 + 0x08B0;
                             p2[1] = v1_ad8;
                             a0p = p2;
                             *(float *)(s0 + 0x20) = f20;
                             hv1_2 = 0x01B00000;
-                            __asm__ volatile("" : "+r"(a0p), "+r"(hv1_2) : "m"(p2[1]), "m"(*(float *)(s0 + 0x20))); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                            __asm__ volatile("" : "+r"(a0p), "+r"(hv1_2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             *(float *)(s0 + 0x24) = f20;
                             v1_880 = hv1_2 + 0x0880;
-                            __asm__ volatile("" : "+r"(v1_880) : "m"(*(float *)(s0 + 0x24))); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                            __asm__("" :  : "r"(v1_880)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             *(float *)(s0 + 0x28) = f20;
                             p2[2] = v0_8b0;
-                            __asm__ volatile("" :  : "m"(p2[2]), "m"(s1[0x14C])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                            __asm__("" :  : "m"(s1[0x14C])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             msg.s.m2[3] = (u32)s2;
                             p2[4] = v1_880;
                             func_01B11668(a0p);
@@ -426,15 +423,15 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                             __asm__ volatile("" : "+r"(hv0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             msg.s.m1[2] = (u32)s1;
                             v0_af8 = hv0 + 0x0AF8;
-                            __asm__ volatile("" : "+r"(v0_af8) : "m"(msg.s.m1[2])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                            __asm__("" : "+r"(v0_af8) : "m"(msg.s.m1[2])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             msg.s.m1[3] = d5ba4;
                             hv1 = 0x01B10000;
-                            __asm__ volatile("" : "+r"(hv1) : "m"(msg.s.m1[3])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                            __asm__("" : "+r"(hv1) : "m"(msg.s.m1[3])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             msg.s.m1[0] = (u32)p8db0;
                             v1_5b78 = hv1 + 0x5B78;
                             p1[1] = v0_af8;
                             k1_b = 1;
-                            __asm__("" : "+r"(v1_5b78), "+r"(k1_b) : "m"(p1[1])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                            __asm__("" : "+r"(k1_b) : "m"(p1[1]), "r"(v1_5b78)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             p1[4] = v1_5b78;
                             p1[5] = k1_b;
                             func_01B137C8(a0p);
@@ -445,7 +442,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                             register u32 k1_c __asm__("$4") = 1; /* DEBT(REG): pin to match ee-gcc register allocation */
                             u32 hv0_1 = 0x01B00000;
                             List7B20 *l1;
-                            __asm__("" : "+r"(k1_c), "+r"(hv0_1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                            __asm__("" : "+r"(hv0_1) : "r"(k1_c)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             *p6f0 = (u8)k1_c;
                             l1 = (List7B20 *)(hv0_1 + 0x7B20);
                             cnt = l1->count;
@@ -483,7 +480,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
         float f1 = 1.0f;
         Data6A0 *p6a0;
         s32 st31;
-        __asm__ volatile("" : "+r"(ha1), "+f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__ volatile("" : "+r"(ha1) : "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p6a0 = (Data6A0 *)(ha1 + 0x06A0);
         st31 = 31;
         obj->f1C = (float)p6a0->b03;
@@ -496,14 +493,13 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
         ha1 = 0x01B00000;
     case31_body: {
         Data6A0 *p6a0_31;
-        __asm__ volatile("" : "+r"(ha1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : "+r"(ha1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p6a0_31 = (Data6A0 *)(ha1 + 0x06A0);
         if (obj->f24 != 0.0f) {
             obj->f24 -= 0.15f;
             if (obj->f24 < 0.0f) {
                 obj->f24 = 0.0f;
             }
-            __asm__("" : "+r"(p6a0_31)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p6a0_31->b03 = (s32)(obj->f1C * obj->f24);
             p6a0_31->b07 = (s32)(obj->f20 * obj->f24);
         } else {

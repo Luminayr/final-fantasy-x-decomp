@@ -313,7 +313,7 @@ retry:
             m50.scaleInit.node = &p7280->node;
             m->scaleInit.parent = (P6Node *)D_01B00D00;
             /* DEBT(ORDER): Keep the node store out of the call delay slot so it holds the argument move. */
-            asm("" : : "m"(m50.scaleInit.node));
+            asm("");
             func_01B14B40(&m->scaleInit);
             m->transform.parent = D_01B00D00;
             m50.transform.object = firstComponent;
@@ -391,7 +391,7 @@ retry:
                 c13 = &D_01B00AC0;
                 obj13 = (u8 *)0x01B00000;
                 asm("" : "+r"(obj13));
-                asm volatile("" : "+r"(c13));
+                asm("" :  : "r"(c13));
                 f13 = 1.0f;
                 obj13 += 0x7BB0;
                 pos13 = (u8 *)0x01B00000;
@@ -515,7 +515,7 @@ retry:
                 pos = (u8 *)0x01B00000;
                 asm volatile("" : "+r"(pos));
                 pos += 0x7140;
-                asm volatile("" : "+r"(pos));
+                asm("");
                 (*(volatile float *)&p73d0->v.z) = 1.0f;
                 st = (s4->state);
                 (*(volatile float *)&p73d0->v.w) = w;
@@ -613,10 +613,9 @@ retry:
                 asm volatile("" : "+r"(obj40b), "+r"(tr40b));
                 message->data = dat40;
                 obj40b += -28224;
-                asm volatile("" : "+r"(obj40b));
                 tr40b += 0x7E50;
                 arg40 = message;
-                asm volatile("" : "+r"(arg40));
+                asm("" : "+r"(arg40));
                 *(void *volatile *)&m50.animation.object = obj40b;
                 m50.animation.transform = (ComponentTransformNode *)tr40b;
                 func_01B19338(arg40);
@@ -647,7 +646,7 @@ retry:
         case 51: {
             func_0014D3F0(7, 1, (s32)op_oef2_a_get(D_01B00848, 5, 0));
             /* DEBT(FAKE): Reserve s1 for the resource node so the header base stays in s2. */
-            asm volatile("" ::: "$17");
+            asm("" ::: "$17");
             p7280->v.x = 1.0f;
             p7280->v.y = 1.0f;
             p7280->v.z = 1.0f;

@@ -248,45 +248,44 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
             {
                 float f28 = s5->f28;
                 float d;
-                register u8 *p180 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float d90 __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                u8 *p180;
+                float d90;
                 register u8 c55 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float c20 __asm__("$f4"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float cm40 __asm__("$f3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float c80 __asm__("$f0"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float c85 __asm__("$f4"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                float c20;
+                float cm40;
+                float c80;
+                float c85;
                 CamObj5EC8 *cam = &g_sym_0b70;
-                __asm__("" : "+f"(f28), "+r"(cam) : : "$2", "$3"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+f"(f28) :  : "$2", "$3"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 d = 1.0f;
                 p180 = s5->f180;
                 d90 = 90.0f;
                 c55 = 0x55;
-                __asm__("" : "+f"(d90), "+f"(d), "+r"(c55) : "r"(p180) : "$2", "$f4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" :  : "r"(c55) : "$2", "$f4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 d = d - f28;
                 c20 = 20.0f;
-                __asm__("" : "+f"(c20), "+f"(d) : "r"(c55), "r"(p180) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+f"(d) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 cam->f164 = p180;
                 s5->f3AC = c55;
-                __asm__("" : "+f"(d), "+f"(d90), "+f"(c20) : "m"(s5->f3AC) : "$f3", "$f0"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" :  :  : "$f3", "$f0"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 d90 = d * d90;
                 cm40 = -40.0f;
                 d = d * c20;
                 c80 = 80.0f;
                 c85 = 0.85f;
-                __asm__("" : "+f"(c85) : "f"(c80), "f"(d), "f"(d90), "f"(cm40) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 {
                     s32 st = g_sym_0b18;
                     d90 = d90 + c80;
-                    __asm__("" : "+f"(d90) : "r"(st), "f"(cm40), "f"(d)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+f"(d90) : "r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     cm40 = cm40 - d;
-                    __asm__("" : "+f"(cm40) : "f"(d90), "f"(f28), "f"(c85)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     f28 = f28 * c85;
-                    __asm__("" : "+f"(f28), "+r"(st) : "f"(cm40), "f"(d90)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     g_sym_0b18 = st + 1;
-                    __asm__("" : : "m"(g_sym_0b18) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     s5->f354 = cm40;
                     s5->f358 = d90;
-                    __asm__("" : "+f"(f28) : "m"(s5->f358) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     s5->f28 = f28;
                 }
             }

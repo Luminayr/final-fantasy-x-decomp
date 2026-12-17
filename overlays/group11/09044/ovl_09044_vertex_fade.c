@@ -19,7 +19,7 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x394];
-    volatile u32 field394;
+    u32 field394;
     u8 pad398[0x68];
     float (*output)[4];
     volatile u32 field404;
@@ -71,7 +71,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
     state = stateArg;
     mesh = meshArg;
     /* DEBT(ORDER): Keep mesh, part, state live across this point. */
-    __asm__("" : "+r"(mesh), "+r"(part), "+r"(state));
+    __asm__("");
     scratch = 0x70003f00;
     output = state->output;
     /* DEBT(ORDER): Require scratch at this point to constrain instruction scheduling. */
@@ -103,7 +103,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
     MIPS_MTC1(scale, bits);
     part->activeSource = part->source;
     /* DEBT(ORDER): Keep count live across this point. The memory clobber also constrains loads and stores. */
-    __asm__ volatile("" : "+r"(count) : "r"(wordMask) : "memory");
+    __asm__("" :  : "r"(wordMask));
     while (count > 0) {
         unsigned long transformed;
         union { u32 bits; float y; } coordinate;
@@ -127,25 +127,25 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
                 MIPS_ASM_MTC1_ZERO(weight);
             }
             /* DEBT(ORDER): Keep weight live across this point. */
-            __asm__("" : "+f"(weight));
+            __asm__("");
             scaled = weight * scale;
             /* DEBT(ORDER): Keep scaled live across this point. */
-            __asm__ volatile("" : "+f"(scaled));
+            __asm__("");
         } else {
             /* DEBT(ORDER): Keep weight live across this point. */
-            __asm__ volatile("" : "+f"(weight));
+            __asm__("");
             weight = one + (center - weight) * slope;
             if (weight <= zero) {
                 /* DEBT(FAKE): MIPS_ASM_MTC1_ZERO explicitly selects the instruction for weight. */
                 MIPS_ASM_MTC1_ZERO(weight);
             }
             /* DEBT(ORDER): Keep weight live across this point. */
-            __asm__("" : "+f"(weight));
+            __asm__("");
             scaled = weight * scale;
             weight = zero + one;
         }
         /* DEBT(ORDER): Keep weight, scaled live across this point. The memory clobber also constrains loads and stores. */
-        __asm__ volatile("" : "+f"(weight), "+f"(scaled) : : "memory");
+        __asm__("");
         (*output)[0] = weight;
         (*output)[1] = scaled;
         /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for count, -1. */
@@ -153,8 +153,8 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
         vertex++;
         output++;
         /* DEBT(ORDER): Keep output, vertex, count live across this point. */
-        __asm__ volatile("" : "+r"(output), "+r"(vertex), "+r"(count));
+        __asm__("");
     }
     /* DEBT(ORDER): Require mesh at this point to constrain instruction scheduling. The memory clobber also constrains loads and stores. */
-    __asm__ volatile("" : : "r"(mesh) : "memory");
+    __asm__("" :  : "r"(mesh));
 }

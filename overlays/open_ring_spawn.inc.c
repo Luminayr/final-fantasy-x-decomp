@@ -41,7 +41,7 @@ void OPEN_RING_SPAWN_FN(RcefObj *o, float ang, int idx, int count)
     float sc_v;
     float *vel_p;
 #ifdef OPEN_RING_USE_POS_P
-    register float *pos_p __asm__("$16");
+    register float *pos_p __asm__("$16"); /* DEBT(REG): pin to match ee-gcc allocation */
 #endif
     int inv_i;
     int t_i;
@@ -61,9 +61,9 @@ void OPEN_RING_SPAWN_FN(RcefObj *o, float ang, int idx, int count)
         c = -c;
         vel_p = vel;
         f_inv = one_f / f_inv;
-        __asm__("" : "+f"(c) : "f"(f_inv));
+        __asm__("" : "+f"(c) : "f"(f_inv)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         vel[2] = c * dist;
-        __asm__("" : "+f"(f_inv) : "m"(vel[2]));
+        __asm__("" : "+f"(f_inv) : "m"(vel[2])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         MFC1_NV(inv_i, f_inv);
     }
     VEC3_SCALE(vel_p, vel_p, inv_i);
@@ -87,26 +87,26 @@ void OPEN_RING_SPAWN_FN(RcefObj *o, float ang, int idx, int count)
     sc = (float)func_002EFD78();
     {
         float k02 = 0.2f;
-        register float k014 __asm__("$f5") = 0.14f;
+        register float k014 __asm__("$f5") = 0.14f; /* DEBT(REG): pin to match ee-gcc allocation */
         float f_cnt = (float)count;
-        register float k15 __asm__("$f4") = 1.5f;
-        register float f_idx __asm__("$f1") = (float)idx;
-        register float k05 __asm__("$f2");
-        register float f_dur __asm__("$f6");
-        register float *tmp_p __asm__("$2");
-        __asm__("" : "+f"(k02), "+f"(k014) : "f"(sc));
-        __asm__("" : "+f"(f_cnt), "+f"(k15) : "f"(k014));
+        register float k15 __asm__("$f4") = 1.5f; /* DEBT(REG): pin to match ee-gcc allocation */
+        register float f_idx __asm__("$f1") = (float)idx; /* DEBT(REG): pin to match ee-gcc allocation */
+        register float k05 __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc allocation */
+        register float f_dur __asm__("$f6"); /* DEBT(REG): pin to match ee-gcc allocation */
+        register float *tmp_p __asm__("$2"); /* DEBT(REG): pin to match ee-gcc allocation */
+        __asm__("" : "+f"(k02), "+f"(k014) : "f"(sc)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : "+f"(f_cnt), "+f"(k15) : "f"(k014)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         sc = sc * rng_k;
-        __asm__("" : "+f"(f_idx), "+f"(sc) : "f"(k15) : "$f2", "$f6", "$2");
+        __asm__("" : "+f"(f_idx), "+f"(sc) : "f"(k15) : "$f2", "$f6", "$2"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         k05 = 0.5f;
         f_dur = (float)OPEN_RING_DUR;
         tmp_p = tmp;
-        __asm__("" : "+f"(f_dur), "+r"(tmp_p), "+f"(f_idx) : "f"(k05));
+        __asm__("" : "+f"(f_dur), "+r"(tmp_p), "+f"(f_idx) : "f"(k05)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         f_idx = f_idx / f_cnt;
-        __asm__("" : "+f"(sc) : "f"(f_idx));
+        __asm__("" : "+f"(sc) : "f"(f_idx)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         sc *= k02;
         sc += k014;
-        __asm__("" : "+f"(f_idx) : "f"(sc));
+        __asm__("" : "+f"(f_idx) : "f"(sc)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         MFC1_NV(t_i, f_idx);
         sc_v = sc * k15;
         sc = sc * k05;

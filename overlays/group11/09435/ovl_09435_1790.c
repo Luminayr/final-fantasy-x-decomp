@@ -144,21 +144,21 @@ void func_01B01790(State9435_1790 *s1)
                 vec6[1] = 0.0f;
                 {
                     float *a0 = pvec4;
-                    __asm__ volatile("" : "+r"(pvec6), "+r"(a0) : "f"(one) : "memory");
+                    __asm__ volatile("" : "+r"(pvec6), "+r"(a0));
                     vec6[3] = one;
                     {
                         float *a1 = pvec2;
                         vec6[2] = 0.0f;
-                        __asm__ volatile("" : "+r"(a1), "+r"(pvec6) :  : "memory");
+                        __asm__("" : "+r"(pvec6) :  : "memory");
                         func_01B06330(a0, a1, pvec6);
                     }
                 }
             }
         }
 
-        __asm__ volatile("");
+        __asm__("");
         flag = 0;
-        __asm__ volatile("" : "+r"(flag));
+        __asm__("");
         pvec7 = vec7;
         func_01B03F98(pvec7);
         {
@@ -174,13 +174,13 @@ void func_01B01790(State9435_1790 *s1)
                         d = -d;
                     }
                     vec6[0] = d;
-                    __asm__ volatile("" : : : "memory");
+                    __asm__("");
                     f20 = 1.0f;
                     {
                         float *a0 = pvec4;
                         float *a1;
                         float *a2;
-                        __asm__ volatile("" : "+r"(a0) : "f"(f20));
+                        __asm__ volatile("" : "+r"(a0));
                         *(volatile float *)&vec6[1] = 0.0f;
                         a1 = pvec2;
                         *(volatile float *)&vec6[2] = 0.0f;
@@ -199,12 +199,11 @@ void func_01B01790(State9435_1790 *s1)
                         {
                             float r = func_01B02F48(a0_s2);
                             float s7 = 7.0f;
-                            register float *a0 __asm__("$4") = SP_OFF(0x40);
-                            __asm__("" : "+f"(s7), "+r"(a0) : "f"(r));
+                            float *a0 = SP_OFF(0x40);
+                            __asm__("" : "+r"(a0) : "f"(r));
                             vec6[3] = f20;
                             {
                                 float *a1 = pvec2_0;
-                                __asm__("" : "+r"(a1) : "f"(s7) : "memory");
                                 r = r + s7;
                                 vec6[2] = r;
                                 func_01B06330(a0, a1, pvec6);
@@ -215,7 +214,7 @@ void func_01B01790(State9435_1790 *s1)
                         float *a0 = SP_OFF(0x70);
                         float r;
                         float rad;
-                        __asm__("" : "+r"(pvec2_0) : "r"(a0));
+                        __asm__("");
                         r = func_01B06410(a0, pvec2_0);
                         rad = s1->f950;
                         dist = r;
@@ -223,7 +222,7 @@ void func_01B01790(State9435_1790 *s1)
                             {
                                 float *a0 = vec8;
                                 float *a1 = vec0;
-                                __asm__("" : "+r"(pvec2_0) : "r"(a0), "r"(a1));
+                                __asm__("" : "+r"(pvec2_0) : "r"(a0));
                                 func_01B010F8(a0, a1, pvec2_0, rad);
                             }
                             vec2[0] = vec8[0];
@@ -233,7 +232,7 @@ void func_01B01790(State9435_1790 *s1)
                             vec6[2] = 10.0f;
                             vec6[3] = f20;
                             func_01B06330(pvec4, pvec2_0, pvec6);
-                            __asm__ volatile("");
+                            __asm__("");
                             flag = 1;
                         } else {
                             float ten = 10.0f;
@@ -245,7 +244,7 @@ void func_01B01790(State9435_1790 *s1)
                                 vec6[3] = f20;
                                 func_01B06330(pvec4, pvec2_0, pvec6);
                             }
-                            __asm__ volatile("");
+                            __asm__("");
                             flag = 1;
                         }
                     }
@@ -275,7 +274,7 @@ void func_01B01790(State9435_1790 *s1)
                     float m32 = -32.0f;
                     {
                         float *a2 = SP_OFF(0x60);
-                        __asm__ volatile("" : "+r"(a2));
+                        __asm__("" :  : "r"(a2));
                         *(volatile float *)&vec6[3] = f20;
                         {
                             float *a0 = pvec4;
@@ -309,12 +308,12 @@ void func_01B01790(State9435_1790 *s1)
                                 float ten;
                                 a0 = SP_OFF(0x40);
                                 f1 = vec8[2];
-                                __asm__ volatile("" : "+f"(f1));
+                                __asm__("" :  : "f"(f1));
                                 a1 = p750;
                                 ten = 10.0f;
-                                __asm__ volatile("" : "+f"(ten), "+r"(a1) :  : "memory");
+                                __asm__("" : "+f"(ten), "+r"(a1) :  : "memory");
                                 a2 = pvec6;
-                                __asm__ volatile("" : "+r"(a2));
+                                __asm__("" : "+r"(a2));
                                 s1->v750[0] = f2;
                                 s1->v750[2] = f1;
                                 vec6[2] = ten;
@@ -329,7 +328,7 @@ void func_01B01790(State9435_1790 *s1)
                                 if (dist > tmp) {
                                 vec6[2] = ten;
                                 vec6[3] = f20;
-                                __asm__ volatile("" : : : "memory");
+                                __asm__("");
                                 a1 = p750;
                                 a2 = pvec6;
                             do_6188:
@@ -349,11 +348,11 @@ void func_01B01790(State9435_1790 *s1)
 
     s1->v720[0] = 0.0f;
     s1->v720[1] = func_01B02AB0(-1);
-    __asm__ volatile("" : : : "memory");
+    __asm__("");
     {
         float *p730 = s1->v730;
         s1->v720[2] = 0.0f;
-        __asm__ volatile("" : : : "memory");
+        __asm__("");
         s1->v720[3] = 0.0f;
         COPY_VEC4_B(p730, pvec4);
     }

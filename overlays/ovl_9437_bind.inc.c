@@ -32,17 +32,17 @@ void OVL_9437_FUNC(void)
     void *s0;
 
     if (s3->w1F1C != -1) {
-        register void *t __asm__("$16") = OVL_9437_GET_ELEM(s3->w1F1C);
-        register int a1 __asm__("$5") = 0;
+        register void *t __asm__("$16") = OVL_9437_GET_ELEM(s3->w1F1C); /* DEBT(REG): pin to match ee-gcc allocation */
+        register int a1 __asm__("$5") = 0; /* DEBT(REG): pin to match ee-gcc allocation */
         u8 b21;
         void *a0;
-        __asm__("" : "+r"(t), "+r"(a1));
+        __asm__("" : "+r"(t), "+r"(a1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         b21 = 0x21;
         a0 = t;
         s1->b16 = b21;
-        __asm__("" : "+r"(b21), "+r"(t) :  : "memory");
+        __asm__("" : "+r"(b21), "+r"(t) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         s2 = t;
-        __asm__("" : "+r"(t));
+        __asm__("" : "+r"(t)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         s1->pC8 = t;
         func_00110648(a0, a1);
         s1->cnt++;
@@ -52,7 +52,7 @@ void OVL_9437_FUNC(void)
     s1->pC4 = s0;
     func_00110648(s0, 0);
     {
-        register int c __asm__("$3") = s1->cnt + 1;
+        register int c __asm__("$3") = s1->cnt + 1; /* DEBT(REG): pin to match ee-gcc allocation */
         s1->cnt = c;
     }
     if (s2 != 0) {

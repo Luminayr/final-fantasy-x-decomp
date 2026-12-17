@@ -57,18 +57,18 @@ int TOIntToMes(int val, u8 *dst_arg, int width_arg, int mode_arg)
         func_002F0008(buf, D_00570350, val);
         len = func_002F0840(buf);
         if (len > width) {
-            register int off __asm__("$3") = width << 2;
-            register int div __asm__("$3") = *(s32 *)((u8 *)D_003236E0 + off);
+            register int off __asm__("$3") = width << 2; /* DEBT(REG): pin to match ee-gcc allocation */
+            register int div __asm__("$3") = *(s32 *)((u8 *)D_003236E0 + off); /* DEBT(REG): pin to match ee-gcc allocation */
             int rem;
-            __asm__("" : "+r"(mode));
+            __asm__("" : "+r"(mode)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             rem = val % div;
             val = rem;
             func_002F0008(buf, D_00570350, val);
             len = func_002F0840(buf);
         }
         if (len < width) {
-            register int c5d __asm__("$21") = 0x5D;
-            register int cfe __asm__("$20") = 0xFE;
+            register int c5d __asm__("$21") = 0x5D; /* DEBT(REG): pin to match ee-gcc allocation */
+            register int cfe __asm__("$20") = 0xFE; /* DEBT(REG): pin to match ee-gcc allocation */
             len = width - len;
             do {
                 if (func_0020B850() == 0) {
@@ -91,8 +91,8 @@ int TOIntToMes(int val, u8 *dst_arg, int width_arg, int mode_arg)
     }
     if (mode == 1) {
         s32 *tp = &D_003236E0[width];
-        register int raw __asm__("$4") = *tp;
-        register int max __asm__("$3") = raw - 1;
+        register int raw __asm__("$4") = *tp; /* DEBT(REG): pin to match ee-gcc allocation */
+        register int max __asm__("$3") = raw - 1; /* DEBT(REG): pin to match ee-gcc allocation */
         val = val > max ? max : val < 0 ? 0 : val;
         func_002F0008(buf, D_00570350, val);
         len = func_002F0840(buf);

@@ -150,7 +150,7 @@ static __inline__ void start_effect(SceneAnimationInit *f, SceneAnimationInit *e
     (node).value[1] = 1.0f; \
     (node).value[2] = 1.0f; \
     (node).value[3] = (factor); \
-    asm("" : "+m"((node).value[0]), "=m"((message).scale) : "f"(factor)); \
+    asm("" : "=m"((message).scale) : "f"(factor)); \
 }
 
 void func_01B07890(Task_09621_scene *task)
@@ -288,16 +288,14 @@ again:
 
         {
             /* DEBT(REG): Pass the ramp in a0 while s0 remains the base for the duration store. */
-            register Args *rampArgs asm("$4");
+            Args *rampArgs;
             /* DEBT(ORDER): Form the actor address before storing the initial ramp value. */
-            asm volatile("" : : "r"(&w->actor));
+            asm("" : : "r"(&w->actor));
             p->ramp.value = 1.0f;
-            a.ramp.object = &w->actor;
-            /* DEBT(ORDER): Finish the object store before copying the argument pointer. */
-            asm volatile("" : : "m"(a.ramp.object));
             rampArgs = p;
-            /* DEBT(ORDER): Set up a0 before the duration store in the call delay slot. */
-            asm volatile("" : "+r"(rampArgs));
+            /* DEBT(ORDER): Finish the object store before copying the argument pointer. */
+            asm("");
+            a.ramp.object = &w->actor;
             p->ramp.duration = 10;
             func_01B0D840(rampArgs);
         }
@@ -477,7 +475,7 @@ again:
         /* DEBT(REG): Accumulate the accepted actor count in s4 across calls. */
         register int count asm("$20");
         /* DEBT(REG): Keep the actor index in s2 across calls in the center loop. */
-        register int i asm("$18");
+        int i;
         float *start;
         float *center;
         /* DEBT(REG): Reload the center pointer in v0 for the final VU0 store. */
@@ -494,7 +492,7 @@ again:
         asm("" : : "r"(initial));
         p = initial;
         /* DEBT(ORDER): Materialize both the message and parent addresses before the stores. */
-        asm("" : : "r"(p), "r"(D_01B00970));
+        asm("" :  : "r"(D_01B00970));
         tracking = &w->tracking;
         p->reparent.parent = D_01B00970;
         a.reparent.object = tracking;
@@ -527,7 +525,7 @@ again:
         center = v;
         func_002DD0B0(a.v[2], D_01B00900);
         /* DEBT(ORDER): Read the actor count before setting the accumulator's W component. */
-        limit = *(volatile int *)&D_01B007C0;
+        limit = D_01B007C0;
         p->v[1][3] = 1.0f;
         a.v[1][0] = 0.0f;
         a.v[1][1] = 0.0f;
@@ -619,7 +617,7 @@ again:
             asm("" : "+m"(p->pulse.initialGain) : : "$f0");
             duration = 20.0f;
             /* DEBT(FAKE): Keep the duration load ahead of clearing the final gain. */
-            asm("" : "=m"(a.pulse.finalGain) : "f"(duration));
+            asm("" : "=m"(a.pulse.finalGain));
             *(volatile float *)&a.pulse.finalGain = 0.0f;
             *(void *volatile *)&a.pulse.target = target;
             p->pulse.duration = duration;

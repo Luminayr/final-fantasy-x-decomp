@@ -107,7 +107,7 @@ void func_01B021B0(Work09464 *work)
         hv0 = 0x01B00000;
         v1c = 11;
         /* DEBT(ORDER): Keep hv0, v1c separate from the following address calculation. */
-        __asm__ volatile("" : "+r"(hv0), "+r"(v1c));
+        __asm__ volatile("" : "+r"(hv0) : "r"(v1c));
         v0p = (void *)(hv0 + 0x0CA0);
         a1p = (u8 *)&work->position.value;
         u.s10.u10.p[0] = v0p;
@@ -118,19 +118,17 @@ void func_01B021B0(Work09464 *work)
 
     {
         /* DEBT(REG): Build the node table address in the same register as its low half. */
-        register u32 hv1 __asm__("$3");
+        u32 hv1;
         /* DEBT(REG): Reuse the base register when passing the node table. */
         register void *v1 __asm__("$3");
         Param *a0m;
         work->position.value.f[3] = f20;
         hv1 = 0x01B00000;
         /* DEBT(ORDER): Keep hv1 separate from the following address calculation. */
-        __asm__ volatile("" : "+r"(hv1));
         u.s10.u10.p[0] = scale;
+        __asm__ volatile("" : "+r"(hv1));
         v1 = (void *)(hv1 + 0x07F8);
         a0m = p;
-        /* DEBT(ORDER): Keep v1, a0m live across the adjacent argument stores. */
-        __asm__ volatile("" : "+r"(v1), "+r"(a0m));
         p->p[1] = v1;
         func_01B06E18(a0m);
     }
@@ -162,7 +160,7 @@ void func_01B021B0(Work09464 *work)
         f0 = 0.6f;
         hs2 = 0x01B00000;
         /* DEBT(ORDER): Keep a1, f0, hs2 separate from the following address calculation. */
-        __asm__ volatile("" : "+r"(a1), "+f"(f0), "+r"(hs2));
+        __asm__ volatile("" : "+r"(a1), "+r"(hs2) : "f"(f0));
         link = a1;
         d5d0 = (u8 *)(hs2 + 0x05D0);
         work->scale.value.f[3] = f0;
@@ -174,12 +172,10 @@ void func_01B021B0(Work09464 *work)
             v0->p[4] = v1;
             hv1 = 0x01B00000;
             /* DEBT(ORDER): Keep hv1 separate from the following address calculation. */
-            __asm__ volatile("" : "+r"(hv1));
             u.s20.u20.p[5] = scale;
+            __asm__ volatile("" : "+r"(hv1));
             v1 = (void *)(hv1 + 0x07F8);
             v0->p[2] = d5d0;
-            /* DEBT(ORDER): Keep v0 live across the adjacent argument stores. */
-            __asm__ volatile("" : "+r"(v0));
             v0->p[1] = v1;
             func_01B0AB38(a0m);
         }
@@ -252,11 +248,11 @@ void func_01B021B0(Work09464 *work)
         __asm__ volatile("" : "+r"(a0m));
         work->secondaryScale.value.f[1] = f20;
         /* DEBT(ORDER): Keep f0 live across the adjacent argument stores. */
-        __asm__ volatile("" : "+f"(f0));
+        __asm__("");
         work->secondaryScale.value.f[3] = f0;
         u.s10.u10.p[0] = rotationInput;
         /* DEBT(ORDER): Keep a1 live across the adjacent argument stores. */
-        __asm__ volatile("" : "+r"(a1));
+        __asm__("");
         p->p[1] = a1;
         func_01B08E80(a0m);
     }
@@ -300,7 +296,7 @@ void func_01B021B0(Work09464 *work)
         u.s10.u10.p[4] = rotationInput;
         u.s10.u10.p[5] = secondaryScale;
         /* DEBT(ORDER): Keep v1d live across the adjacent argument stores. */
-        __asm__ volatile("" : "+r"(v1d));
+        __asm__("" :  : "r"(v1d));
         p->p[1] = v1d;
         u.s10.u10.p[3] = secondaryPosition;
         func_01B0AB38(a0m);
@@ -322,7 +318,7 @@ void func_01B021B0(Work09464 *work)
         f2 = 0.63f;
         v1p = work->callbackData;
         /* DEBT(ORDER): Keep v0p, v1p live across the adjacent argument stores. */
-        __asm__ volatile("" : "+r"(v0p), "+r"(v1p));
+        __asm__("" :  : "r"(v1p), "r"(v0p));
         f1 = 3.0f;
         a0m = p;
         u.s10.u10.p[1] = secondaryPosition;
@@ -381,7 +377,7 @@ void func_01B021B0(Work09464 *work)
         u.s10.u10.p[2] = work->primary;
         v0p = (void *)(hv0 + 0x1F00);
         /* DEBT(ORDER): Keep v0p live across the adjacent argument stores. */
-        __asm__ volatile("" : "+r"(v0p));
+        __asm__("" :  : "r"(v0p));
         u.s10.u10.p[0] = a0b;
         p->p[1] = v0p;
         a0m = p;
@@ -394,16 +390,16 @@ void func_01B021B0(Work09464 *work)
         void *v0p;
         Param *a0m;
         /* DEBT(ORDER): Keep a1b live across the adjacent argument stores. */
-        __asm__ volatile("" : "+r"(a1b));
+        __asm__("" :  : "r"(a1b));
         v0p = D_01B007E0;
         /* DEBT(ORDER): Keep v0p live across the adjacent argument stores. */
-        __asm__ volatile("" : "+r"(v0p));
+        __asm__("");
         a0m = p;
         /* DEBT(ORDER): Keep a0m live across the adjacent argument stores. */
-        __asm__ volatile("" : "+r"(a0m));
+        __asm__("" : "+r"(a0m));
         u.s10.u10.p[1] = a1b;
         /* DEBT(ORDER): Keep a0m live across the adjacent argument stores. */
-        __asm__ volatile("" : "+r"(a0m));
+        __asm__("" :  : "r"(a0m));
         u.s10.u10.p[0] = v0p;
         func_01B0E778(a0m);
     }
@@ -417,7 +413,7 @@ void func_01B021B0(Work09464 *work)
         /* DEBT(REG): Reuse the base register for the resolved effect address. */
         register void *v0p __asm__("$2");
         /* DEBT(REG): Retain the shared resource table across the two setup calls. */
-        register u32 hs3 __asm__("$19");
+        u32 hs3;
         Param *a0m;
         u32 hv1;
         /* DEBT(REG): Keep the table address separate from the descriptor cursor. */
@@ -438,7 +434,7 @@ void func_01B021B0(Work09464 *work)
         v0p = (void *)(hv0 + 0x0B20);
         hs3 = 0x01B00000;
         /* DEBT(ORDER): Keep v0p, hs3 separate from the following address calculation. */
-        __asm__ volatile("" : "+r"(v0p), "+r"(hs3));
+        __asm__ volatile("" : "+r"(hs3) : "r"(v0p));
         p->p[2] = v0p;
         d540 = (u8 *)(hs3 + 0x0540);
         u.s10.u10.p[4] = v1p;
@@ -474,7 +470,7 @@ void func_01B021B0(Work09464 *work)
             v0c = *(void **)(ha0 + 0x0410);
             a1f = (void *)(ha1 + 0x07F8);
             /* DEBT(ORDER): Keep v0c, a1f live across the adjacent argument stores. */
-            __asm__ volatile("" : "+r"(v0c), "+r"(a1f));
+            __asm__ volatile("" : "+r"(v0c) : "r"(a1f));
             p->p[1] = a1f;
             v1c = 2;
             u.s10.u10.p[2] = primaryModel;

@@ -189,11 +189,11 @@ static inline void initialize_target_group(TargetGroup *group, void *parent, s32
     TargetGroupInit *command;
 
     /* DEBT(ORDER): Keep the D728 scalar and character-ID setup before the command address. */
-    __asm__ volatile("");
+    __asm__("");
     /* DEBT(ORDER): Set up a0 before the resource and ID stores. */
     command = &message; __asm__("" : "+r"(command));
     /* DEBT(ORDER): Scheduling fence. Set up a0 before the resource and ID stores. */
-    __asm__ volatile("");
+    __asm__("");
     message.parent = parent;
     message.sourceId = sourceId;
     /* DEBT(ORDER): Schedule the byte flag before the scalar store at offset 0x14. */
@@ -363,16 +363,16 @@ void func_01B0B008(ArgB008 *s0)
         {
             /* DEBT(FAKE): Reserve v0 as a dummy output to reproduce register pressure before loading the character ID. */
             /* DEBT(REG): Reserve v0 as a dummy output to reproduce register pressure before loading the character ID. */
-            register s32 dv0 __asm__("$2");
+            s32 dv0;
             /* DEBT(FAKE): Reserve v1 as a second dummy output before loading the character ID. */
             /* DEBT(REG): Reserve v1 as a second dummy output before loading the character ID. */
-            register s32 dv1 __asm__("$3");
+            s32 dv1;
             u8 *base90c;
             /* DEBT(FAKE): These empty outputs manufacture the v0/v1 dependencies for the ID-base expression. */
-            __asm__ volatile("" : "=r"(dv0), "=r"(dv1));
+            __asm__("" : "=r"(dv0), "=r"(dv1));
             base90c = (u8 *)0x01B00000;
             /* DEBT(FAKE): Consume the dummy outputs while forming the base used to load D_01B0090C. */
-            __asm__ volatile("" : "+r"(base90c) : "r"(dv0), "r"(dv1));
+            __asm__("" :  : "r"(dv0), "r"(dv1));
             initCharacterNode(p70a0, &D_01B00D20, base90c, 0);
         }
         f1_0 = 1.0f;
@@ -407,7 +407,7 @@ void func_01B0B008(ArgB008 *s0)
             float f1 = -10.0f;
             float f0 = -18.0f;
             /* DEBT(ORDER): Prepare all three spatial components before writing the four-component vector. */
-            __asm__("" : "+f"(f1), "+f"(f0), "+f"(f28));
+            __asm__("" : "+f"(f0) : "f"(f28));
             /* DEBT(ORDER): Write the 7430 vector starting with the first spatial component. */
             *(volatile float *)&p7430->vector[0] = f1;
             /* DEBT(ORDER): Write the second component between the first and third. */

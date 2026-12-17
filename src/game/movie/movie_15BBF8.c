@@ -43,13 +43,13 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
     {
         register int bw_adj __asm__("$3") = (bw >= 0) ? bw : (bw + 63);
         u32 st;
-        __asm__ volatile("" : "+r"(bw_adj));
+        __asm__("");
         st = stride;
         tbw = bw_adj >> 6;
         __asm__("" : "+r"(tbw));
         qwc = st >> 4;
     }
-    __asm__("" : "=g"(pad));
+    __asm__("");
     if (psm_mode == 0) {
         if (flag == 0) {
             psm = 1;
@@ -74,16 +74,16 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
         a0_p = (int *)p;
         __asm__ volatile("" : "+r"(a0_p));
         a1_t = tbp;
-        __asm__ volatile("" : "+r"(a1_t));
+        __asm__("");
         a2_w = tbw;
-        __asm__ volatile("" : "+r"(a2_w));
+        __asm__("");
         a3_m = psm;
         __asm__ volatile("" : "+r"(a3_m));
         func_0015BFD0(a0_p, a1_t, a2_w, a3_m, t0_f);
     }
     p += 0x10;
     y = 0;
-    __asm__ volatile("" : "+r"(y));
+    __asm__("" :  : "r"(y));
     func_0015C040((int *)p, 16, 16);
     p += 0x10;
     p2 = p + 0x10;
@@ -110,16 +110,16 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
                     register u32 a3_z __asm__("$7");
                     register u32 t0_3 __asm__("$8");
                     register u32 t1_z __asm__("$9");
-                    __asm__("" : "+r"(a2_d), "+r"(t2_q), "+r"(a0_p));
+                    __asm__("" : "+r"(a0_p) : "r"(a2_d), "r"(t2_q));
                     a1_z = 0;
                     a3_z = 0;
                     t0_3 = 3;
                     t1_z = 0;
-                    __asm__("" : "+r"(a1_z), "+r"(a3_z), "+r"(t0_3), "+r"(t1_z));
+                    __asm__("" : "+r"(a3_z), "+r"(t0_3), "+r"(t1_z) : "r"(a1_z));
                     func_0015BF00(a0_p, a1_z, a2_d, a3_z, t0_3, t1_z, t2_q);
                     data += stride;
                 }
-                __asm__ volatile("" : "+r"(p2));
+                __asm__("" :  : "r"(p2));
                 p2 += 0x60;
             }
             {
@@ -130,7 +130,7 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
                 }
                 y++;
                 cond = (y < mbh);
-                __asm__("" : "+r"(cond));
+                __asm__("");
             }
         } while (cond);
     }
@@ -248,9 +248,9 @@ void func_0015C098(u32 tag, u32 data, int stride, int w, int h, int tbp, int psm
                     __asm__ volatile("" : "+r"(z5));
                     func_0015C020(a4, z5, xx, y << 4);
                 }
-                __asm__ volatile("" : : : "memory");
+                __asm__("");
                 x++;
-                __asm__ volatile("" : "+r"(x));
+                __asm__("");
                 func_0015C058((int *)(p2 + 0x20), 0);
                 {
                     int qw = qwc;
@@ -265,21 +265,21 @@ void func_0015C098(u32 tag, u32 data, int stride, int w, int h, int tbp, int psm
                     u64 *a4;
                     int a5;
                     register int a7 __asm__("$7");
-                    register int a8 __asm__("$8");
-                    register int a9 __asm__("$9");
+                    int a8;
+                    int a9;
                     a10 = qwc;
-                    __asm__ volatile("" : "+r"(d), "+r"(a10));
+                    __asm__ volatile("" : "+r"(a10));
                     a4 = (u64 *)(p2 + 0x40);
                     a5 = 0;
                     a7 = 0;
                     a8 = 3;
                     a9 = 0;
-                    __asm__ volatile("" : "+r"(a4), "+r"(a5), "+r"(a7));
-                    __asm__ volatile("" : "+r"(a8), "+r"(a9), "+r"(st));
+                    __asm__("" : "+r"(a5) : "r"(a4));
+                    __asm__ volatile("" : "+r"(a8), "+r"(a9));
                     data += st;
                     func_0015BF00(a4, a5, d, a7, a8, a9, a10);
                 }
-                __asm__ volatile("" : "+r"(p2));
+                __asm__("");
             }
         }
     }

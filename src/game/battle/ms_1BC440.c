@@ -197,7 +197,7 @@ void func_001BCE30(void) {
     register int dummy_a1 __asm__("$5");
     int i = 0;
     SaveData *s = &D_003194D0;
-    register int c99 __asm__("$11") = 99;
+    int c99 = 99;
     u8 *b_arr = s->itemCounts;
     register u16 *h_arr __asm__("$24") = s->itemIds;
     register SaveData *s2 __asm__("$15") = s;
@@ -214,26 +214,26 @@ void func_001BCE30(void) {
             u16 *h_arr2;
             j = 0;
             next_i = i + 1;
-            __asm__("" : "+r"(next_i), "+r"(j), "+r"(s2));
+            __asm__("" : "+r"(j), "+r"(s2));
             j++;
             h_arr2 = s2->itemIds;
             {
 inner_loop:
                 {
-                    register int tmp __asm__("$2") = j << 1;
+                    int tmp = j << 1;
                     register int off __asm__("$7");
-                    register int cond __asm__("$2");
+                    int cond;
                     register u16 *p __asm__("$3");
                     u32 val;
-                    __asm__("" : "+r"(i), "+r"(s), "+r"(c99), "+r"(tmp) : "r"(dummy_a1));
+                    __asm__("" : "+r"(c99) : "r"(dummy_a1), "r"(tmp));
                     off = tmp;
-                    __asm__("" : "+r"(h_arr2), "+r"(off));
+                    __asm__("" : "+r"(h_arr2));
                     cond = (j < 0x70);
                     if (!cond) {
                         goto after_inner; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     p = (u16 *)((u8 *)off + (u32)h_arr2);
-                    __asm__("" : "+r"(p));
+                    __asm__("" :  : "r"(p));
                     val = *p;
                     if (val != (u32)id) {
                         goto inner_cont; /* DEBT(GOTO): preserve ee-gcc CFG */
@@ -241,7 +241,7 @@ inner_loop:
                 }
                 {
                     register u8 *q __asm__("$2") = (u8 *)j + (u32)b_arr;
-                    __asm__("" : "+r"(q));
+                    __asm__("" :  : "r"(q));
                     *q = c99;
                     goto after_inner; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }

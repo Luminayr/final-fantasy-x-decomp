@@ -538,7 +538,7 @@ int func_0017B480(YiLoadCtx *ctx, u8 *data);
 void func_0017B360(void *a, R2Mat40 *b) {
     if (b->w4 != 0x100) {
         /* DEBT(ORDER): separate the two format comparisons. */
-        __asm__ volatile("");
+        __asm__("");
         if (b->w4 == 0x110) {
             func_0017B480(a, (u8 *)b);
         } else {

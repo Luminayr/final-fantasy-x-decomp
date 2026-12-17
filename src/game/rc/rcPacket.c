@@ -178,7 +178,7 @@ void func_00190120(R2Pkt *pkt, float *col, float x0, float y0, float x1, float y
     R2Qw *cur = pkt->cur;
     float ftmp[4];
     s32 itmp[4];
-    register s32 *ip __asm__("$8");
+    register s32 *ip __asm__("$8"); /* DEBT(REG): pin to match ee-gcc allocation */
     u64 prim;
 
     cur->d.lo = 0x1000000000000001UL;

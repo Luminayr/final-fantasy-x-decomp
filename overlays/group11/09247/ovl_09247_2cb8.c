@@ -64,7 +64,7 @@ extern void func_01B0D3B0(void *);
 
 void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
 {
-    register u8 *p050 __asm__("$23") = obj->s050; /* DEBT(REG): pin to match ee-gcc register allocation */
+    u8 *p050 = obj->s050;
     register u8 *p0B0 __asm__("$22") = obj->s0B0; /* DEBT(REG): pin to match ee-gcc register allocation */
     register u8 *p230 __asm__("$30") = obj->s230; /* DEBT(REG): pin to match ee-gcc register allocation */
     float f20;
@@ -115,21 +115,20 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
             register Param6_09247_2cb8 *q __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
             register u8 *p9B0 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
             pA10 = (u8 *)0x01B00000;
-            __asm__("" : "+r"(p050), "+r"(pA10) : "r"(r), "m"(u.s.q.fc) : "$3"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(pA10) : "r"(r) : "$3"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.s.q.fc = p050;
             q = &u.s.q;
-            __asm__("" : "+r"(q), "+r"(p230) : "m"(u.s.q.fc)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(p230) : "r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.s.q.f0 = p230;
             __asm__("" : "+r"(r) : "m"(u.s.q.f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            r += 1308;
             __asm__("" : "+r"(pA10) : "r"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            r += 1308;
             pA10 += 0xA10;
-            __asm__("" : "+r"(r) : "r"(pA10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(volatile int *)&obj->w0D8 = r;
             ((volatile Param6_09247_2cb8 *)q)->f8 = pA10;
-            __asm__("" : "+r"(q) : "m"(((volatile Param6_09247_2cb8 *)q)->f8) : "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(q) :  : "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p9B0 = (u8 *)0x01B00000;
-            __asm__("" : "+r"(p9B0), "+r"(p0B0), "+r"(q) : "m"(u.s.q.f10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(p9B0), "+r"(q) : "m"(u.s.q.f10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.s.q.f10 = p0B0;
             p9B0 += 0x9B0;
             ((volatile Param6_09247_2cb8 *)q)->f4 = D_01B00C38;
@@ -158,21 +157,16 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
             u8 *p9E0 = D_01B009E0;
             float f1 = 1.5f;
             float f2 = 0.5f;
-            register Param6_09247_2cb8 *pp __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
-            __asm__("" : "+f"(f1) : "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            __asm__("" : "+f"(f2) : "r"(p9E0), "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            pp = &u.p;
-            __asm__("" : "+r"(pp), "+f"(f0) : "f"(f2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            Param6_09247_2cb8 *pp;
             f0 *= f1;
-            __asm__("" : "+f"(f20) : "f"(f0), "r"(pp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            *(volatile float *)&obj->f0A0 = f20;
-            *(volatile float *)&obj->f0A4 = f20;
-            *(volatile float *)&obj->f0A8 = f20;
-            __asm__("" : "+f"(f0) : "m"(obj->f0A8)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            pp = &u.p;
+            obj->f0A0 = f20;
+            obj->f0A4 = f20;
+            obj->f0A8 = f20;
             f0 += f2;
             {
                 void *pC38 = D_01B00C38;
-                __asm__("" : "+r"(pC38), "+r"(p9E0) : "f"(f0), "m"(u.p.f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(pC38), "+r"(p9E0) : "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 *(void * volatile *)&u.p.f4 = pC38;
             }
             *(void * volatile *)&u.p.f8 = p230;

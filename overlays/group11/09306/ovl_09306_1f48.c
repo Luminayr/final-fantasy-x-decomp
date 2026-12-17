@@ -200,11 +200,11 @@ void func_01B01F48(Arg1F48 *a0)
             {
                 float f0 = 0.001f;
                 /* DEBT(REG): Keep d760 in $3 to match the original register allocation. */
-                register void *d760 __asm__("$3");
+                void *d760;
                 /* DEBT(REG): Keep f1 in $f1 to match the original register allocation. */
                 register float f1 __asm__("$f1");
                 /* DEBT(REG): Keep q in $2 to match the original register allocation. */
-                register void **q __asm__("$2");
+                void **q;
                 f1 = 1.0f;
                 init_particle_msg(D_01B00760, msg1, 1.0f, s3);
                 d760 = D_01B00760;
@@ -216,13 +216,13 @@ void func_01B01F48(Arg1F48 *a0)
                     __asm__ volatile("" : "+r"(a0m), "+f"(f1));
                     s0->f2C = f1;
                     /* DEBT(ORDER): Keep a0m, q live at this point to preserve instruction scheduling. */
-                    __asm__ volatile("" : "+r"(a0m), "+r"(q), "+r"(d760) : : "memory");
+                    __asm__("");
                     q[2] = d760;
                     q[1] = s2;
                     msg1[4] = s4;
                     msg1[5] = s0;
                     /* DEBT(ORDER): Keep a0m, f0 live at this point to preserve instruction scheduling. */
-                    __asm__ volatile("" : "+r"(a0m), "+f"(f0) : : "memory");
+                    __asm__("");
                     s0->f24 = f0;
                     s0->f20 = f0;
                     msg1[3] = s1;
@@ -237,7 +237,7 @@ void func_01B01F48(Arg1F48 *a0)
                 s3->b14C = one;
                 a0m = msg0;
                 /* DEBT(ORDER): Keep a0m live at this point to preserve instruction scheduling. */
-                __asm__ volatile("" : "+r"(a0m) : : "memory");
+                __asm__ volatile("" : "+r"(a0m));
                 msg0[0] = &D_01B009F0_b;
                 func_01B041A8(a0m);
             }
@@ -353,17 +353,17 @@ void func_01B01F48(Arg1F48 *a0)
                 {
                     void *v0;
                     /* DEBT(REG): Keep s2r in $18 to match the original register allocation. */
-                    register s32 s2r __asm__("$18") = one - r;
+                    s32 s2r = one - r;
                     void *v1 = (void *)0x10;
                     void **a0m3;
                     /* DEBT(ORDER): Keep s2r, v1 live at this point to preserve instruction scheduling. */
-                    __asm__ volatile("" : "+r"(s2r), "+r"(v1));
+                    __asm__("" :  : "r"(v1));
                     v0 = &D_01B009F0;
                     s2r <<= 14;
                     a0m3 = msg0;
                     msg0[0] = v0;
                     /* DEBT(ORDER): Keep s2r, a0m3 live at this point to preserve instruction scheduling. */
-                    __asm__ volatile("" : "+r"(s2r), "+r"(a0m3) : : "memory");
+                    __asm__ volatile("" : "+r"(a0m3));
                     s1->w44 = s2r;
                     msg0[1] = v1;
                     func_01B04480(a0m3);
@@ -416,7 +416,7 @@ case_10000:
         c = 15;
         a = D_01B005B8;
         /* DEBT(ORDER): Keep a live at this point to preserve instruction scheduling. */
-        __asm__ volatile("" : "+r"(a));
+        __asm__("" :  : "r"(a));
         p = (u8 *)&D_01B009F0;
         s0 = p - 0x20;
         b = *src;

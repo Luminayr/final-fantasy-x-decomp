@@ -495,7 +495,7 @@ int func_00281010(KeThDrawArg *a)
         s->clip = clip;
         s->cur = src;
         s->pkt = (KeQw *)pkt;
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): the count is read after the stores */
+        __asm__(""); /* DEBT(ORDER): the count is read after the stores */
         n = s->left;
         n--;
         s->left = n;
@@ -974,7 +974,7 @@ int func_00281010(KeThDrawArg *a)
         VU0_SQC2(31, 0xC0, pkt);
         s->cur = src;
         s->pkt = (KeQw *)pkt;
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): the packet pointer is read back after the stores */
+        __asm__("" : : : "memory"); /* DEBT(ORDER): the packet pointer is read back after the stores */
         end = (u8 *)s->pkt;
         end += 0xD0;
         s->pkt = (KeQw *)end;
@@ -1673,9 +1673,8 @@ void func_00282128(KeThCp *cp, Pool *pool, void *a2, void *a3)
         cp->head->pprev = &o->next;
     }
     o->next = cp->head;
-    cp->head = o;
-    __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): keep pprev store after head store */
     o->pprev = &cp->head;
+    cp->head = o;
 }
 
 void KeThCp_Update(KeThCpUpdateArg *a)
@@ -2219,7 +2218,7 @@ void func_00282E68(ScriptWork *base, s32 mdl_idx, ParticleColor16 *col_src, s32 
 
     (void)colorScale; /* The draw uses the active manager scale. */
     {
-        register u16 *scale __asm__("$4") = ppvMng->scale; /* DEBT(REG): keep the scale address in a0 for the packed color loads. */
+        u16 *scale = ppvMng->scale;
         MMI_MUL_COLOR(draw.color.channel, col_src, scale);
     }
     if (draw.color.channel[3] == 0) {

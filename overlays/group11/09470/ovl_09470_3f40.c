@@ -24,7 +24,7 @@ void func_01B03F40(void *ctxArg)
 
         {
             unsigned long c6 = 6UL; /* DEBT(REG): keep constant 6 in $a2 */
-            register u_long128 *t __asm__("$8");
+            u_long128 *t;
             register u8 *buf0 __asm__("$5");
             unsigned long q08;
             u8 *buf_end;
@@ -32,26 +32,24 @@ void func_01B03F40(void *ctxArg)
             spr->tex0_reg = c6;
             __asm__ volatile("" : "=r"(ctx) : "0"(ctxArg)); /* DEBT(ORDER): emit sd a2, 24(t2) before tbl load */
             t = D_01B02E30;
-            __asm__("" : "+r"(spr) : "r"(t));
+            __asm__("");
             buf0 = spr->dma_buf[0];
-            __asm__("" : "+r"(ctx) : "r"(buf0));
             q08 = ctx->q08;
-            __asm__("" : "+r"(spr) : "r"(q08));
+            __asm__("" :  : "r"(q08));
             buf_end = spr->dma_buf[1];
-            __asm__("" : "+r"(t) : "r"(buf_end));
+            __asm__("");
             q = *(volatile u_long128 *)t;
             *(u8 *volatile *)&spr->cur = buf0;
             t--;
             *(volatile unsigned long *)&spr->fog_reg = c6;
             *(u8 *volatile *)&spr->buf_start = buf0;
             *(u8 *volatile *)&spr->buf_end = buf_end;
-            *(volatile u_long128 *)&spr->gif_tag = q;
+            spr->gif_tag = q;
             *(volatile unsigned long *)&spr->fog_tex0 = q08;
-            *(volatile u32 *)&spr->buf_toggle = 0;
+            spr->buf_toggle = 0;
             tbl = t;
         }
 
-        __asm__("" : "+r"(ctx) : : "memory");
         {
             void *mtx = ctx->mtx;
             void *col = ctx->col;
@@ -106,9 +104,9 @@ void func_01B03F40(void *ctxArg)
                     tri_loop_entry:
                         {
                             u8 *lim = spr->buf_end - 0x10;
-                            register u8 *vtx_base __asm__("$6");
+                            u8 *vtx_base;
                             register u32 i0 __asm__("$17");
-                            register u32 i1 __asm__("$11");
+                            u32 i1;
                             u32 i2;
                             u32 u0;
                             u32 v0;
@@ -139,9 +137,9 @@ void func_01B03F40(void *ctxArg)
                                 v2 = tri->v2;
                                 while (*(volatile u32 *)0x1000A000 & 0x100) {
                                 }
-                                __asm__("" : "+r"(buf_start), "+r"(i0), "+r"(i1), "+r"(i2), "+r"(vtx_base) :  : "memory"); /* DEBT(ORDER): compute buf_start-0x10 after wait */
+                                __asm__("" : "+r"(buf_start), "+r"(i0), "+r"(i1), "+r"(i2), "+r"(vtx_base)); /* DEBT(ORDER): compute buf_start-0x10 after wait */
                                 end_adj = buf_start - 0x10;
-                                __asm__ volatile("" : "+r"(end_adj));
+                                __asm__("");
                                 {
                                     u32 madr = 0x80000000U;
                                     u32 qwc;
@@ -155,16 +153,15 @@ void func_01B03F40(void *ctxArg)
                                     c256 = 0x100;
                                     *d2_qwc = qwc;
                                     c7168 = 0x1C00;
-                                    __asm__ volatile("" : "+r"(qwc), "+r"(c256) : "r"(c7168));
+                                    __asm__ volatile("" : "+r"(c256) : "r"(c7168), "r"(qwc));
                                     *d2_chcr = c256;
                                     toggle = spr->buf_toggle + 1;
                                     spr->buf_toggle = toggle;
                                     new_buf = (u8 *)spr + ((toggle & 1) * c7168 + 0x1E0);
                                 }
-                                spr->cur = new_buf;
-                                spr->buf_end = new_buf + 0x1C00;
-                                __asm__("" : "+r"(new_buf));
                                 spr->buf_start = new_buf;
+                                spr->buf_end = new_buf + 0x1C00;
+                                spr->cur = new_buf;
                             } else {
                                 i0 = tri->i0;
                                 next_tri = tri + 1;
@@ -180,19 +177,19 @@ void func_01B03F40(void *ctxArg)
                             }
                             {
                                 register u32 o0 __asm__("$2") = i0 << 4;
-                                register u32 o1 __asm__("$4") = i1 << 4;
-                                register u32 o2 __asm__("$3");
+                                u32 o1 = i1 << 4;
+                                u32 o2;
                                 float f0;
                                 register float f1 __asm__("$f1");
                                 vp0 = (ChrVtx *)(vtx_base + o0);
                                 vp1 = (ChrVtx *)(vtx_base + o1);
                                 f0 = vp0->x;
-                                __asm__("" : "+r"(i2) : "r"(vp1), "f"(f0));
+                                __asm__("");
                                 o2 = i2 << 4;
                                 vp2 = (ChrVtx *)(vtx_base + o2);
-                                __asm__("" : "+r"(u0) : "r"(vp2));
+                                __asm__("");
                                 *(volatile u32 *)&spr->st[0].u = u0;
-                                *(volatile float *)&spr->vtx[0].x = f0;
+                                spr->vtx[0].x = f0;
                                 *(volatile u32 *)&spr->st[0].v = v0;
                                 f0 = vp0->y;
                                 *(volatile u32 *)&spr->st[1].u = u1;
@@ -263,5 +260,5 @@ flush_cur_live:
         }
     }
     func_002B39C0(sizeof(ChrSpr));
-    __asm__ volatile(""); /* DEBT(ORDER): prevent tail-call optimization */
+    __asm__(""); /* DEBT(ORDER): prevent tail-call optimization */
 }
