@@ -1,7 +1,7 @@
 #include "ffx/model_work.h"
 #include "three_pass_mesh_state.h"
 
-
+#include "ovl_resident.h"
 extern int D_01B0BF40;
 extern P8PppMgr D_01B0BF48;
 extern int D_01B0BF8C;
@@ -9,9 +9,6 @@ extern MeshEffect09630 *D_01B0C0B0;
 extern int D_01B0C0B8;
 extern int D_01B0C0BC;
 
-extern s32 func_0010D380(int, int, int);
-extern int func_0010D3A8(int, int, int);
-extern void func_001CDDD8(int);
 struct Chr;
 extern int func_01B04BF0(int);
 extern int func_01B077A8(void *, int);

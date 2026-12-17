@@ -10,12 +10,12 @@ typedef struct {
     u8 pad1c[0xc];
     s32 frames;
     s32 ticks;
-} SceneWork;
+} SceneWork_09115_01b06060;
 
 typedef struct {
     P6TaskObj *self;
-    SceneWork *work;
-} SceneTask;
+    SceneWork_09115_01b06060 *work;
+} SceneTask_09115_01b06060;
 
 typedef struct {
     u8 pad00[0x58];
@@ -55,7 +55,7 @@ typedef struct {
     float f64;
     float f68;
     float f6C;
-} Fade;
+} Fade_09115_01b06060;
 
 typedef struct {
     u8 pad00[0x150];
@@ -71,7 +71,7 @@ extern u8 D_01B00830[];
 extern u8 D_01B00860[];
 extern u8 D_01B00A88[];
 extern P6Node D_01B00AA8;
-extern Fade D_01B00AD0;
+extern Fade_09115_01b06060 D_01B00AD0;
 extern SpriteEmitter D_01B00B90;
 extern ObjA0 D_01B02C00[2];
 extern Obj50 D_01B02D40;
@@ -106,7 +106,7 @@ extern void func_01B096F0(void *);
 extern void func_01B079B0(void *);
 extern s32 MsEffectCheckMotion(s32);
 
-void func_01B06060(SceneTask *task)
+void func_01B06060(SceneTask_09115_01b06060 *task)
 {
     /* The position query writes the first four words as the starting point. */
     union {
@@ -120,7 +120,7 @@ void func_01B06060(SceneTask *task)
     void *t0;
     void *t1;
     void *t2;
-    SceneWork *work;
+    SceneWork_09115_01b06060 *work;
     P6Node30 *o0;
     P6Node30 *o1;
     P6Node30 *o2;

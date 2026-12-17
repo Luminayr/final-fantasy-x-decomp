@@ -9,7 +9,7 @@ typedef struct {
     u8 pad00[0x18];
     u32 state18;
     u8 pad1C[0x2B4];
-} OvlSub2D0;
+} OvlSub2D0_09689_01b086c8;
 
 typedef struct {
     u8 pad00[0x28];
@@ -18,7 +18,7 @@ typedef struct {
     int cnt30;
     void *p34;
     u8 pad38[0x08];
-    OvlSub2D0 sub[2];
+    OvlSub2D0_09689_01b086c8 sub[2];
 } OvlMid;
 
 extern void func_01B08560(void *, void *, float);

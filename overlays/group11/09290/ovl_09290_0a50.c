@@ -10,7 +10,7 @@ typedef struct {
     float f20;
     int w24;
     int w28;
-} OvlArc;
+} OvlArc_09290_0a50;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -20,7 +20,7 @@ extern u8 g_ovl_dat_05d8[];
 extern const P8MotCmd g_ovl_dat_0600[];
 extern u8 g_ovl_dat_42e8[];
 extern P8Motion g_ovl_50e8;
-extern OvlArc g_ovl_5110;
+extern OvlArc_09290_0a50 g_ovl_5110;
 extern int g_ovl_5f9c;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_5fe0[];
@@ -53,7 +53,7 @@ int ovl_09290_0a50(void)
     u8 *res;
     P8PppMgr *mgr;
     P8PObj *ctx;
-    OvlArc *arc;
+    OvlArc_09290_0a50 *arc;
     /* DEBT(REG): Keep arc_p1 in $22 to avoid an extra move. */
     register float *arc_p1 __asm__("$22");
     u8 *sub;

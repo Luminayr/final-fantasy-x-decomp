@@ -1,6 +1,7 @@
 #include "ffx/model_work.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 extern int D_01B00788;
 extern int D_01B00978;
 extern int D_01B009AC;
@@ -11,10 +12,7 @@ extern int D_01B01324;
 
 extern void *D_00303550;
 
-extern s32 func_00107BE8(int, int);
-extern int func_002A7120(int, int, int);
 struct Chr;
-extern int func_002DA610(int, int);
 
 void func_01B01358(void)
 {

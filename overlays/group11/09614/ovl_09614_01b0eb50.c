@@ -35,11 +35,9 @@ extern void g_fn_1c508(void *);
 extern void g_fn_12188(void *);
 extern void func_002678E0(P8PppCfg *, void *);
 extern void func_00267A68(struct HeapMgr *, P8PppCfg *, void *, int);
-extern int func_00294468(void *, int, int);
 extern int func_001B57F0(int, int);
 extern void g_fn_eaf0(void *);
 extern void g_fn_d1e8(void *);
-extern void func_0010C790(int, int);
 
 int func_01B0EB50(void)
 {

@@ -15,10 +15,10 @@ typedef struct {
     u8 padEC[0x2C];
     s32 w118;
     u8 pad11C[0x14];
-} Obj130;
+} Obj130_09287_11d0;
 
 extern Hdr618 D_01B00618;
-extern Obj130 D_01B06010[];
+extern Obj130_09287_11d0 D_01B06010[];
 
 extern float func_01B01598(s32);
 extern void func_01B01B60(s32, s32, s32, void *);
@@ -26,7 +26,7 @@ extern void func_01B01B60(s32, s32, s32, void *);
 void ovl_09287_11d0(void)
 {
     s32 i;
-    Obj130 *s1 = D_01B06010;
+    Obj130_09287_11d0 *s1 = D_01B06010;
 
     for (i = 0; i < D_01B00618.count; i++, s1++) {
         float ang = func_01B01598(-1) + 3.1415927f;
@@ -39,7 +39,7 @@ void ovl_09287_11d0(void)
     }
 }
 
-void ovl_09287_12a8(Obj130 *s0)
+void ovl_09287_12a8(Obj130_09287_11d0 *s0)
 {
     if (s0->w118 == 0) {
         func_01B01B60(-1, 6, 0, s0->vecD0);

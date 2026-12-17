@@ -1,9 +1,8 @@
 /* Overlay 09559: rank 352 actor matrix update helpers (0x01B04FC8..0x01B050E8). */
 #include "scene_objects.h"
 
-void func_0026BE48(void *, int);
+#include "ovl_resident.h"
 void func_01B049B8(void *, void *, float);
-void func_00110830(struct Chr *, void *);
 
 void func_01B04FC8(SceneActor *a0) {
     u_long128 m[4];

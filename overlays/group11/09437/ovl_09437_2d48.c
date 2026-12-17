@@ -31,13 +31,13 @@ typedef struct {
     u8 pad124[0x02];
     u8 b126;
     u8 pad127[0x09];
-} SubObj;
+} SubObj_09437_2d48;
 
 typedef struct {
     u8 pad00[0x5F0];
-    SubObj s5F0;    /* 0x5F0 */
+    SubObj_09437_2d48 s5F0;    /* 0x5F0 */
     u8 pad720[0x130];
-    SubObj s850;    /* 0x850 */
+    SubObj_09437_2d48 s850;    /* 0x850 */
     u8 pad980[0x11D0];
     u8 f1B50[0x40]; /* 0x1B50 */
     Vec4 v1B90;     /* 0x1B90 */
@@ -75,8 +75,8 @@ extern int func_01B06108(void *, void *, int, int, int, int, float);
 extern void func_01B06578(void *, void *);
 extern float func_01B08320(void);
 
-void func_01B028B8(SubObj *o);
-void func_01B02A88(SubObj *o);
+void func_01B028B8(SubObj_09437_2d48 *o);
+void func_01B02A88(SubObj_09437_2d48 *o);
 
 void func_01B02B40(void)
 {

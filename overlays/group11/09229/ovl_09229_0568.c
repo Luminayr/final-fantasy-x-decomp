@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     unsigned long q[2];
     unsigned long gif0;
@@ -26,8 +27,6 @@ typedef struct {
 } Pkt1930;
 
 extern Pkt1930 D_01B01930;
-extern void *func_0011A538(s32 *);
-extern void func_002B2A80(void *, s32, s32, s32);
 extern void func_01B004F8(void);
 
 void ovl_09229_0568(u32 alpha)

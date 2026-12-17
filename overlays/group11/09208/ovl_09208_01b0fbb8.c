@@ -7,16 +7,16 @@ typedef struct {
     u32 pad10 : 31;
     u32 pad14;
     u16 f18;
-} NodeTick;
+} NodeTick_09208_01b0fbb8;
 
 extern int D_01B00044;
 extern u8 D_01B1E340[];
 extern void *D_006A3924;
 extern u8 D_01B00CEC;
 extern u8 D_01B00AB0[];
-extern NodeTick D_01B00CD8;
+extern NodeTick_09208_01b0fbb8 D_01B00CD8;
 extern u8 D_01B00CF0[];
-extern NodeTick D_01B00D30;
+extern NodeTick_09208_01b0fbb8 D_01B00D30;
 extern u32 D_01B00CD0;
 extern void *D_01B00900;
 

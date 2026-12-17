@@ -31,7 +31,7 @@ typedef struct {
     s32 w108;
     s32 w10C;
     s32 w110;
-} Work09319;
+} Work09319_09319_0b50;
 
 extern u8 D_01B00040[];
 extern u8 D_01B006A8[];
@@ -40,7 +40,7 @@ extern void D_01B00DF0(P8Task *);
 extern void D_01B00E80(P8Task *);
 extern P8Motion D_01B056C8;
 extern u8 *D_01B056E8;
-extern Work09319 *D_01B056EC;
+extern Work09319_09319_0b50 *D_01B056EC;
 extern u8 *D_01B056F0;
 extern P8PppMgr D_01B056F8;
 extern ObjEff D_01B059A0;
@@ -66,7 +66,7 @@ int ovl_09319_0b50(void)
     Vec4 v40;
     u8 *heap = D_01B93040;
     P8PppMgr *mgr = &D_01B056F8;
-    Work09319 *w;
+    Work09319_09319_0b50 *w;
     ObjEff *eff;
     P8Task *t;
     /* DEBT(REG): Keep ang in $f20 to avoid an extra move. */
@@ -76,7 +76,7 @@ int ovl_09319_0b50(void)
     D_01B05C04 = heap + 0x40000;
     D_01B056E8 = heap + 0x140000;
     D_01B056F0 = heap + 0x190000;
-    D_01B056EC = (Work09319 *)(heap + 0x194000);
+    D_01B056EC = (Work09319_09319_0b50 *)(heap + 0x194000);
     mgr->cfg = op_oef2_a_get(&D_01B0B310, 8, 0);
     func_01B040F8(mgr, D_01B00040, D_01B05C00, 0x40000);
     w = D_01B056EC;

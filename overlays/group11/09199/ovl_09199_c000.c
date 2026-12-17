@@ -79,7 +79,6 @@ extern void *D_01B1C15C;
 
 struct AtelRumbleBank;
 extern s32 MsGetSummonerNum(s32);
-extern void func_00282060(struct Pool *, u8, u8);
 
 extern void func_01B0AFE8(void *, void *, void *, void *, void *, void *);
 extern void func_01B0DC20(ParticleTrackerInit *);
@@ -103,9 +102,9 @@ typedef struct {
     P5Chr *object;
     s32 bone;
     float *position;
-} BonePositionMessage;
+} BonePositionMessage_09199_c000;
 
-extern void func_01B11618(BonePositionMessage *);
+extern void func_01B11618(BonePositionMessage_09199_c000 *);
 extern void func_01B11B20(CharacterNodeInit *);
 extern void func_01B11BC0(P5Chr **);
 extern void func_01B11CC8(P5Chr **);
@@ -141,7 +140,7 @@ typedef union {
         void *p18;
     } p;
     CharacterNodeInit character;
-    BonePositionMessage bonePosition;
+    BonePositionMessage_09199_c000 bonePosition;
     ColorTransitionMessage color;
     BlurNodeInit blur;
     ColorAndScalarFade colorFade;

@@ -20,7 +20,6 @@ int func_01B07388(P9Vm *);
 extern int func_01B03608(P8Motion *);
 void func_01B041A8(void *a0);
 int func_01B04568(void *a0, void *a1);
-void func_001CDDD8(int a0);
 float func_01B01A40(int a0);
 void func_01B01B68(int a0, void *a1, int a2);
 u8 *func_01B04A08(void *a0, int a1);

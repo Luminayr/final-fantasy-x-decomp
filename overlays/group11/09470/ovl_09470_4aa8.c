@@ -1,13 +1,13 @@
 #include "common.h"
 
-typedef struct Node Node;
-struct Node {
+typedef struct Node_09470_4aa8 Node_09470_4aa8;
+struct Node_09470_4aa8 {
     void *vtable;
-    Node *prev;
-    Node *next;
-    Node *tail;
-    Node *head;
-    Node *parent;
+    Node_09470_4aa8 *prev;
+    Node_09470_4aa8 *next;
+    Node_09470_4aa8 *tail;
+    Node_09470_4aa8 *head;
+    Node_09470_4aa8 *parent;
     u16 h18;
     u8 b1A;
     u8 b1B;
@@ -25,8 +25,8 @@ struct Node {
 };
 
 typedef struct {
-    Node *obj;
-    Node *parent;
+    Node_09470_4aa8 *obj;
+    Node_09470_4aa8 *parent;
     void *p08;
     u32 p0C;
 } Arg4AA8;
@@ -34,18 +34,18 @@ typedef struct {
 typedef struct {
     void *p00;
     s32 w04;
-} Call5C58;
+} Call5C58_09470_4aa8;
 
 extern u32 D_01B02E00;
-extern void func_1B05C58(Call5C58 *);
+extern void func_1B05C58(Call5C58_09470_4aa8 *);
 
 void ovl_09470_4aa8(Arg4AA8 *a)
 {
-    Node *a3 = a->obj;
-    Node *a1 = a->parent;
+    Node_09470_4aa8 *a3 = a->obj;
+    Node_09470_4aa8 *a1 = a->parent;
     void *p08;
     u32 p0C;
-    Call5C58 c;
+    Call5C58_09470_4aa8 c;
 
     a3->vtable = &D_01B02E00;
     a3->b1A = 0xFF;
@@ -70,7 +70,7 @@ void ovl_09470_4aa8(Arg4AA8 *a)
         float f0 = 20000.0f;
         register u16 r3 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
         void *r6;
-        Call5C58 *ca0;
+        Call5C58_09470_4aa8 *ca0;
         __asm__ __volatile__("" : "+r"(r5), "+r"(r2), "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         r3 = 1;
         __asm__ __volatile__("" : "+r"(r3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */

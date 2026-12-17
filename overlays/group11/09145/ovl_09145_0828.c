@@ -7,7 +7,7 @@ typedef struct {
     float r1, g1, b1;
     int t0, d0, t1, d1, id, d2;
     unsigned short flags;
-} OvlColorFade;
+} OvlColorFade_09145_0828;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -15,7 +15,7 @@ extern u8 g_ovl_dat_0040[];
 extern u8 g_ovl_dat_03d8[];
 extern u8 g_ovl_dat_3cf0[];
 extern P8Fade g_ovl_fade[];
-extern OvlColorFade g_ovl_cfade;
+extern OvlColorFade_09145_0828 g_ovl_cfade;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx;
 extern void *g_ovl_ptr_4830;

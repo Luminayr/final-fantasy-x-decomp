@@ -45,10 +45,8 @@ extern float D_01B00480;
 extern float D_01B00484;
 extern float D_01B00700[4];
 extern char D_01B01390[], D_01B013A8[], D_01B013B8[], D_01B013D0[], D_01B013E8[], D_01B01418[], D_01B01428[], D_01B01438[];
-void func_0010D720(void);
 void Sg_PLightAllocate(int);
 void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
-void func_0010DC38(void *, int);
 void func_00107428(void *, int, void *, void *);
 int func_00117F58(int,int,int,int);
 

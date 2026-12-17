@@ -5,13 +5,13 @@ typedef struct {
     float x;
     float y;
     float z;
-} OvlVec3;
+} OvlVec3_09369_0d18;
 
 typedef struct {
     unsigned char pad0[0xC4];
     float fC4;
     unsigned char padC8[0x08];
-    OvlVec3 pos;
+    OvlVec3_09369_0d18 pos;
     unsigned char padDC[0x04];
     float fE0;
     float fE4;
@@ -54,7 +54,7 @@ extern unsigned char g_ovl_res[];
 
 extern void fn_ovl_0fb0(P8Task *);
 extern float fn_ovl_12f0(int);
-extern void fn_ovl_1418(int, OvlVec3 *, int);
+extern void fn_ovl_1418(int, OvlVec3_09369_0d18 *, int);
 extern void fn_ovl_2e00(int, P8Motion *, const P8MotCmd *);
 extern void fn_ovl_3d38(void *, OvlObj_09369_0d18 *, int, float, int, int, void *);
 extern void fn_ovl_50c0(OvlColor *, int);

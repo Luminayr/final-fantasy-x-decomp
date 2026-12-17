@@ -5,11 +5,11 @@ typedef struct {
     u8 pad00[0x54];
     int w54;
     u8 pad58[0x48];
-} OvlItem;
+} OvlItem_09455_4050;
 
 typedef struct {
     u8 pad00[0x20];
-    OvlItem items[8];
+    OvlItem_09455_4050 items[8];
     int count;
 } OvlG9D0;
 
@@ -29,7 +29,7 @@ typedef struct {
     u8 pad00[0x58C];
     int w58C;
     u8 pad590[0x40];
-} OvlSlot;
+} OvlSlot_09455_4050;
 
 typedef struct {
     u8 pad00[0x18];
@@ -40,13 +40,13 @@ typedef struct {
     int w44;
     int arr48[8];
     u8 pad68[0x08];
-    OvlSlot slots[6];
+    OvlSlot_09455_4050 slots[6];
 } OvlState_09455_4050;
 
 typedef struct {
     int w00;
     OvlState_09455_4050 *p04;
-} OvlTask;
+} OvlTask_09455_4050;
 
 typedef union {
     struct {
@@ -75,13 +75,11 @@ extern void func_01B04860(void *);
 extern void func_01B08BB0(void *);
 extern void func_01B08CE0(void *);
 extern void func_01B08DC0(void *);
-extern int func_001BB3F0(int, int, void *, void *, void *);
 extern void func_01B03CC8(void *, void *, float);
-extern int func_001CE1A8(int);
 extern void func_001CE2F0(int, int);
 extern void func_01B0DBA8(void *);
 
-void ovl_09455_4050(OvlTask *task)
+void ovl_09455_4050(OvlTask_09455_4050 *task)
 {
     OvlArgs args;
     int tmp;
@@ -126,7 +124,7 @@ void ovl_09455_4050(OvlTask *task)
     case 10:
         st->w44 = 0;
         for (i = 0; i < g9d0->count; i++) {
-            r = func_001BB3F0(g_4f4, *(int *)((u8 *)g9d0 + i * sizeof(OvlItem) + 0x74), &tmp, &tmp, &tmp);
+            r = func_001BB3F0(g_4f4, *(int *)((u8 *)g9d0 + i * sizeof(OvlItem_09455_4050) + 0x74), &tmp, &tmp, &tmp);
             st->arr48[i] = r;
             st->w44 += r;
         }
@@ -135,7 +133,7 @@ void ovl_09455_4050(OvlTask *task)
             st->farr1C[i] = (float)st->arr48[i] / inv;
         }
         for (i = 0; i < 6; i++) {
-            *(int *)((u8 *)st + i * sizeof(OvlSlot) + 0x5FC) = 0xFF;
+            *(int *)((u8 *)st + i * sizeof(OvlSlot_09455_4050) + 0x5FC) = 0xFF;
         }
         st->w3C = 0;
         st->state++;
@@ -143,7 +141,7 @@ void ovl_09455_4050(OvlTask *task)
     case 11:
         if (st->w3C-- <= 0) {
             i = st->w44 % 5;
-            if (*(int *)((u8 *)st + i * sizeof(OvlSlot) + 0x5FC) == 0xFF) {
+            if (*(int *)((u8 *)st + i * sizeof(OvlSlot_09455_4050) + 0x5FC) == 0xFF) {
                 rnd = func_001ACED8() - 0.99f;
                 for (tmp = 0; tmp < g9d0->count - 1 && !(rnd < st->farr1C[tmp]); tmp++) {
                     rnd -= st->farr1C[tmp];

@@ -1,7 +1,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
-typedef struct SpawnParticle {
+typedef struct SpawnParticle_09420_u24d0 {
     int active;         /* 0x00 */
     u8 pad04[0xC];
     float pos[3];       /* 0x10 */
@@ -18,13 +18,13 @@ typedef struct SpawnParticle {
     int c80;            /* 0x80 */
     float f84;          /* 0x84 */
     u8 pad88[0x38];     /* total 0xC0 */
-} SpawnParticle;
+} SpawnParticle_09420_u24d0;
 
-typedef struct PPool {
+typedef struct PPool_09420_u24d0 {
     int count;          /* 0x00 */
-    SpawnParticle *items;    /* 0x04 */
+    SpawnParticle_09420_u24d0 *items;    /* 0x04 */
     u8 pad08[0x68];
-} PPool;
+} PPool_09420_u24d0;
 
 extern float D_01B007D0[];
 extern void *D_01B00868;
@@ -35,8 +35,8 @@ extern u8 D_01B01130[];
 extern int D_01B01164;
 extern void *D_01B01168;
 extern void *D_01B0116C;
-extern PPool D_01B01170;
-extern PPool D_01B011E0;
+extern PPool_09420_u24d0 D_01B01170;
+extern PPool_09420_u24d0 D_01B011E0;
 extern int D_01B01250;
 extern int D_01B01254;
 extern int D_01B01258;
@@ -54,15 +54,15 @@ int func_01B03858(char *, ...);
 void func_01B03888(char *, ...);
 void func_01B03DE8(void *, void *, int);
 void func_01B03E60(void *);
-SpawnParticle *func_01B03F98(void *, void *);
+SpawnParticle_09420_u24d0 *func_01B03F98(void *, void *);
 void *func_01B03FF8(void *, void *, void *, float);
 void func_01B040D0(void *, int, float, float);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 
-SpawnParticle *func_01B024D0(void *a0, int a1, float *a2)
+SpawnParticle_09420_u24d0 *func_01B024D0(void *a0, int a1, float *a2)
 {
-    SpawnParticle *p = func_01B03F98(a0, (void *)a1);
+    SpawnParticle_09420_u24d0 *p = func_01B03F98(a0, (void *)a1);
 
     if (p == 0) {
         func_01B03858(D_01B04580);
@@ -91,11 +91,11 @@ int func_01B026D8(void)
     return 1;
 }
 
-int func_01B02758(PPool *pool)
+int func_01B02758(PPool_09420_u24d0 *pool)
 {
     float pos[4];
     int i;
-    SpawnParticle *p;
+    SpawnParticle_09420_u24d0 *p;
 
     func_00107428((struct Chr *)D_01B01250, 0x85, 0, (struct Vec4 *)pos);
     if (D_01B01590 < 100) {
@@ -134,11 +134,11 @@ int func_01B02978(void)
     return 1;
 }
 
-int func_01B029F8(PPool *pool)
+int func_01B029F8(PPool_09420_u24d0 *pool)
 {
     float pos[4];
     int i;
-    SpawnParticle *p;
+    SpawnParticle_09420_u24d0 *p;
 
     func_00107428((struct Chr *)D_01B01254, 0xA, 0, (struct Vec4 *)pos);
     if (D_01B01260 < 0x235 && D_01B01260 % 5 == 0) {

@@ -13,7 +13,7 @@ typedef union {
 } PacketWord;
 
 typedef struct {
-    struct { float xyz[3]; u32 color; } position;
+    struct { float xyz[3]; u32 color; } position_09044_draw_ring;
     struct { float xyz[3]; s16 frame; s16 pad0E; } velocity;
 } RingParticle;
 
@@ -37,13 +37,13 @@ static __inline__ void submit(PacketWord *buffer, int count)
     channel = (DmaChannel *)((u32)channel | 0xa000);
     do {
         busy = channel->chcr.word;
-        /* DEBT(FAKE): MIPS_NOP explicitly selects the instruction at this position. */
+        /* DEBT(FAKE): MIPS_NOP explicitly selects the instruction at this position_09044_draw_ring. */
         MIPS_NOP();
-        /* DEBT(FAKE): MIPS_NOP explicitly selects the instruction at this position. */
+        /* DEBT(FAKE): MIPS_NOP explicitly selects the instruction at this position_09044_draw_ring. */
         MIPS_NOP();
-        /* DEBT(FAKE): MIPS_NOP explicitly selects the instruction at this position. */
+        /* DEBT(FAKE): MIPS_NOP explicitly selects the instruction at this position_09044_draw_ring. */
         MIPS_NOP();
-        /* DEBT(FAKE): MIPS_NOP explicitly selects the instruction at this position. */
+        /* DEBT(FAKE): MIPS_NOP explicitly selects the instruction at this position_09044_draw_ring. */
         MIPS_NOP();
         busy &= 0x100;
         buffer[1].b[0] = count;
@@ -243,7 +243,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
                 VU0_OP("vftoi4.xyz $vf31, $vf31");
                 VU0_SQC2(31, 16, out);
                 out[1].w[3] = 0;
-                MMI_OP2Z("pextlb", color, particle->position.color);
+                MMI_OP2Z("pextlb", color, particle->position_09044_draw_ring.color);
                 MMI_OP2Z("pextlh", color, color);
                 out->q = color;
                 out->b[12] = alpha;
@@ -269,7 +269,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
     partial:
         if (count) submit(buffer, count);
     }
-    /* DEBT(FAKE): MIPS_NOP explicitly selects the instruction at this position. */
+    /* DEBT(FAKE): MIPS_NOP explicitly selects the instruction at this position_09044_draw_ring. */
     MIPS_NOP();
     func_002DA610(0, 0);
     func_002B39C0(0x1100);

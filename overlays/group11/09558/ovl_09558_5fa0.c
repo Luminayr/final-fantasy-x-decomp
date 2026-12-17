@@ -6,7 +6,6 @@ extern u8 *D_01B00048;
 extern u8 D_01B00B40[];
 extern u8 *func_002B7BE8(MdcHdr *, OpMdDrawReq *, void *, void *, void *);
 
-extern void func_0010D4A0(struct Chr *, s32);
 extern void func_0010D4D8(struct Chr *, s32);
 extern void func_01B06250(void *);
 
@@ -14,10 +13,10 @@ typedef struct {
     float matrix[16];
     float colors[4][4];
     float positions[20];
-} DrawFrame;
+} DrawFrame_09558_5fa0;
 
 void func_01B05FA0(P6Iter *visit) {
-    DrawFrame frame;
+    DrawFrame_09558_5fa0 frame;
     NodeDrawRequest pkt;
     P6Iter transformVisit;
     P6Iter lightVisit;
@@ -40,7 +39,7 @@ void func_01B05FA0(P6Iter *visit) {
                 func_0010D4A0(draw->source->character, -1);
                 {
                     /* DEBT(REG): Address the light buffer through sp without an extra saved register. */
-                    register DrawFrame *base __asm__("$29") = &frame;
+                    register DrawFrame_09558_5fa0 *base __asm__("$29") = &frame;
                     /* DEBT(FAKE): Keep the stack base live across the character call so the positions address is recomputed. */
                     __asm__("" : "+r"(base));
                     func_0010D4D8(draw->source->character, -1);

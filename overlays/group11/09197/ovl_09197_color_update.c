@@ -8,10 +8,10 @@ typedef struct {
     float step;
     float progress;
     int smooth;
-} ColorEffect;
+} ColorEffect_09197_color_update;
 
 typedef struct {
-    ColorEffect *effect;
+    ColorEffect_09197_color_update *effect;
     u8 flags;
 } ColorCommand;
 
@@ -45,7 +45,7 @@ extern void func_00173740(int *);
 void func_01B0C458(ColorCommand *command)
 {
     int packed[4] __attribute__((aligned(16)));
-    ColorEffect *effect;
+    ColorEffect_09197_color_update *effect;
     func_01B0C810(command);
     if (!(u8)(command->flags & 1)) return;
     effect = command->effect;

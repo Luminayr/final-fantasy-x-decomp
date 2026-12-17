@@ -71,7 +71,6 @@ extern float g_f_15a0;
 extern Vec4 g_vec_15b0;
 
 extern void func_01B07C80(void *msg);
-extern void func_001A81E8(s32 id, float val);
 extern void func_00110830(s32 a0, void *a1);
 extern void func_01B0FC38(void *msg);
 extern void func_001A8128(s32 id, float val);

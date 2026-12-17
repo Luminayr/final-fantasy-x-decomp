@@ -66,7 +66,6 @@ extern u8 D_01B1B6F0[];
 extern void *D_01B1B71C;
 
 extern int MsGetSummonerNum(int);
-extern void func_00282060(struct Pool *, u8, u8);
 
 extern void func_01B0AEF0(void *, void *, void *, void *, void *, void *);
 extern void func_01B0D1B0(ParticleTrackerInit *);
@@ -88,9 +87,9 @@ typedef struct {
     P5Chr *object;
     s32 bone;
     float *position;
-} BonePositionMessage;
+} BonePositionMessage_09653_01b0b938;
 
-extern void func_01B10BE0(BonePositionMessage *);
+extern void func_01B10BE0(BonePositionMessage_09653_01b0b938 *);
 extern void func_01B110E8(CharacterNodeInit *);
 extern void func_01B11188(void *);
 extern void func_01B11290(void *);
@@ -117,7 +116,7 @@ typedef union {
     ParticleTrackerInit tracker;
     BlurNodeInit blur;
     SceneTranslationInit translation;
-    BonePositionMessage bonePosition;
+    BonePositionMessage_09653_01b0b938 bonePosition;
     P6Iter visit;
     ColorTransitionMessage color;
     ColorAndScalarFade colorFade;
@@ -344,7 +343,7 @@ retry:
             m->scaleInit.node = &p73a0->node;
             func_01B14B40(&m->scaleInit);
             {
-                BonePositionMessage *message = &m50.bonePosition;
+                BonePositionMessage_09653_01b0b938 *message = &m50.bonePosition;
                 m50.bonePosition.position = &p73a0->v.x;
                 m50.bonePosition.bone = D_01B00850[1];
                 message->object = p70a0;

@@ -41,7 +41,7 @@ typedef struct {
 typedef struct {
     void *p00;
     void *p04;
-} Cmd2;
+} Cmd2_09245_2e70;
 
 typedef struct {
     void *p00;
@@ -50,7 +50,7 @@ typedef struct {
     void *p0C;
     void *p10;
     void *p14;
-} Cmd6;
+} Cmd6_09245_2e70;
 
 typedef struct {
     void *p00;
@@ -92,12 +92,12 @@ extern void func_01B0BFD0(void *);
 extern void func_01B0D028(void *);
 
 typedef union {
-    Cmd2 c2;
-    Cmd6 c6;
+    Cmd2_09245_2e70 c2;
+    Cmd6_09245_2e70 c6;
     Cmd44D0 c44d0;
     struct {
         u8 pad00[0x10];
-        Cmd6 c6_10;
+        Cmd6_09245_2e70 c6_10;
         u8 pad28[0x08];
     } s;
 } StackCmd;
@@ -148,7 +148,7 @@ retry:
             func_01B091B8(&sc.c2);
 
             {
-                Cmd6 *c = &sc.s.c6_10;
+                Cmd6_09245_2e70 *c = &sc.s.c6_10;
                 D_01B01000.v20[0] = 0;
                 D_01B01000.v20[1] = 0;
                 D_01B01000.v20[2] = 0;

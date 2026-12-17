@@ -10,29 +10,29 @@ typedef struct {
     int timer;
     int duration;
     u8 pad38[0x8];
-} LightSlot9524;
+} LightSlot9524_09524_0ba0;
 
 typedef struct {
-    LightSlot9524 dir[3];
-    LightSlot9524 col[4];
-} Light9524;
+    LightSlot9524_09524_0ba0 dir[3];
+    LightSlot9524_09524_0ba0 col[4];
+} Light9524_09524_0ba0;
 
-extern Light9524 g_75d0;
-extern void ovl_6bc8(Light9524 *, int, float *, int);
-extern void ovl_6bf8(Light9524 *, int, float *, int);
+extern Light9524_09524_0ba0 g_75d0;
+extern void ovl_6bc8(Light9524_09524_0ba0 *, int, float *, int);
+extern void ovl_6bf8(Light9524_09524_0ba0 *, int, float *, int);
 
 void ovl_09524_0ba0(void)
 {
     Vec4 v0;
     Vec4 v1;
     float zero = 0.0f;
-    Light9524 *l = &g_75d0;
+    Light9524_09524_0ba0 *l = &g_75d0;
     float *vp;
     float two;
 
     {
         float f = -2.3911011f;
-        Light9524 *a0_ = l;
+        Light9524_09524_0ba0 *a0_ = l;
         v0.x = zero;
         v0.y = f;
         ovl_6bc8(a0_, 1, &v0.x, 1);
@@ -44,10 +44,10 @@ void ovl_09524_0ba0(void)
 
     two = 2.0f;
     {
-        LightSlot9524 *s = &l->col[1];
+        LightSlot9524_09524_0ba0 *s = &l->col[1];
         vp = &v1.x;
         {
-            Light9524 *a0_ = l;
+            Light9524_09524_0ba0 *a0_ = l;
             l->col[1].cur[0] = two;
             {
                 float *a2_ = vp;

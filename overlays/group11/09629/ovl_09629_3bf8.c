@@ -1,24 +1,26 @@
 /* PAL 0x01B03BF8..0x01B04398 (1,952 B), MATCHED. Antigravity effect dispatcher. */
 #include "common.h"
 
+#include "ovl_resident.h"
+extern s32 MsEffectCheckMotion(s32 a0);
 typedef struct Sub0D0 {
     u8 pad00[0x20];
     u8 sub20[0xC];
     float f2C;
 } Sub0D0; /* size 0x30 */
 
-typedef struct Sub100 {
+typedef struct Sub100_09629_3bf8 {
     u8 pad00[0x20];
     u8 sub20[0x10];
-} Sub100; /* size 0x30 */
+} Sub100_09629_3bf8; /* size 0x30 */
 
-typedef struct Sub130 {
+typedef struct Sub130_09629_3bf8 {
     u8 pad00[0x20];
     s32 w20;
     float f24;
     float f28;
     float f2C;
-} Sub130; /* size 0x30 */
+} Sub130_09629_3bf8; /* size 0x30 */
 
 typedef struct Sub160 {
     u8 pad00[0x20];
@@ -59,8 +61,8 @@ typedef struct Obj3BF8 {
     u8 pad24[0xC];
     u8 sub030[0xA0];  /* 0x30 */
     Sub0D0 sub0D0;    /* 0xD0 */
-    Sub100 sub100;    /* 0x100 */
-    Sub130 sub130;    /* 0x130 */
+    Sub100_09629_3bf8 sub100;    /* 0x100 */
+    Sub130_09629_3bf8 sub130;    /* 0x130 */
     Sub160 sub160;    /* 0x160 */
     Sub190 sub190;    /* 0x190 */
     Sub1C0 sub1C0;    /* 0x1C0 */
@@ -103,10 +105,7 @@ extern u8 D_01B0E4A0[];
 
 struct Chr;
 extern s32 Ch_SetCalcNorm(struct Chr *chr, s32 v);
-extern void *MsGetChrHandle(int arg);
 extern s32 MsSetChrVisible(s32 a0, s32 a1);
-extern s32 func_001CE050(s32 a0, s32 a1);
-extern s32 MsEffectCheckMotion(s32 a0);
 extern u8 *MsGetBattleList(s32 a0, s32 *a1);
 
 extern void func_01B03020(void *a0, void *a1);

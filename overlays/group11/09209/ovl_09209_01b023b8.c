@@ -10,12 +10,12 @@ typedef struct Ovl09209Work {
     float f6278;        /* 0x6278 */
 } Ovl09209Work;
 
-typedef struct Ovl09209E48 {
+typedef struct Ovl09209E48_09209_01b023b8 {
     int w00;
     int count;          /* 0x04 */
-} Ovl09209E48;
+} Ovl09209E48_09209_01b023b8;
 
-extern Ovl09209E48 D_01B00E48;
+extern Ovl09209E48_09209_01b023b8 D_01B00E48;
 extern Ovl09209Work *D_01B0BD58;
 
 void func_01B05750(int a0, int a1);

@@ -8,8 +8,6 @@ extern char D_01B04600[];
 extern char D_01B04620[];
 extern char D_01B04628[];
 
-extern int func_002EF240(const char *, ...);
-
 void func_01B01E68(void *res)
 {
     func_002B4980(res);

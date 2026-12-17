@@ -9,21 +9,21 @@ typedef struct {
     u8 pad1c[0x10];
     s32 frame;
     u16 hidden[32], hiddenCount;
-} Controller;
+} Controller_09150_1e68;
 typedef struct {
     void *node;
-    Controller *controller;
-} Update;
+    Controller_09150_1e68 *controller;
+} Update_09150_1e68;
 typedef struct {
     u8 pad00[0x74];
     int actor;
     u8 pad78[0x28];
-} Target;
+} Target_09150_1e68;
 typedef struct {
-    Target targets[8];
+    Target_09150_1e68 targets[8];
     u8 pad500[0x20];
     int count;
-} TargetGroup;
+} TargetGroup_09150_1e68;
 typedef struct {
     u8 pad[0x20];
     float value[4];
@@ -31,18 +31,18 @@ typedef struct {
 typedef struct {
     u8 pad[0x30];
     float offset[3];
-} PositionNode;
+} PositionNode_09150_1e68;
 typedef struct {
     u8 pad[0x20];
     float currentColor[4], targetColor[4];
     u8 gap[0x20];
     float targetAmbient[4];
-} Fade;
+} Fade_09150_1e68;
 typedef struct {
     u8 pad[0x2c];
     u32 flags;
     u8 pad30[8];
-} Emitter;
+} Emitter_09150_1e68;
 
 extern struct Oef2Hdr *D_01B00708;
 extern int D_01B0070C;
@@ -50,11 +50,11 @@ extern int D_01B00710, D_01B00714;
 extern void *D_01B0DBFC;
 extern u8 D_01B00720[], D_01B00830[], D_01B00890[], D_01B00AE8[], D_01B00B08[], D_01B0DBD0[];
 extern float D_01B00850[4];
-extern Emitter D_01B00B28[4];
-extern TargetGroup D_01B00C10;
+extern Emitter_09150_1e68 D_01B00B28[4];
+extern TargetGroup_09150_1e68 D_01B00C10;
 extern ColorTransition D_01B01150;
-extern Fade D_01B011B0;
-extern PositionNode D_01B01270;
+extern Fade_09150_1e68 D_01B011B0;
+extern PositionNode_09150_1e68 D_01B01270;
 extern VectorNode_09150_1e68 D_01B012B0[2];
 extern ComponentTransformNode D_01B008C0, D_01B01310;
 extern AnimationNode D_01B01460[3];
@@ -142,7 +142,7 @@ static __inline__ void start_transform(void *node, void *parent, void *data, voi
     func_01B096D0(m);
 }
 
-static __inline__ void fade_light(Fade *fade, int mode, float rate)
+static __inline__ void fade_light(Fade_09150_1e68 *fade, int mode, float rate)
 {
     Word m[4];
     m[0].p = fade;
@@ -151,7 +151,7 @@ static __inline__ void fade_light(Fade *fade, int mode, float rate)
     func_01B072F0(m);
 }
 
-static __inline__ void restore_light(Fade *fade, int mode, float rate, float threshold)
+static __inline__ void restore_light(Fade_09150_1e68 *fade, int mode, float rate, float threshold)
 {
     Word m[4];
     m[0].p = fade;
@@ -200,9 +200,9 @@ static __inline__ void calc_center(float *dst)
     dst[3] = 1.0f;
 }
 
-void func_01B01E68(Update *u)
+void func_01B01E68(Update_09150_1e68 *u)
 {
-    Controller *s = u->controller;
+    Controller_09150_1e68 *s = u->controller;
     int i, j;
 again:
     switch (s->state) {
@@ -232,10 +232,10 @@ again:
         D_01B011B0.targetColor[0] = D_01B011B0.targetColor[1] = D_01B011B0.targetColor[2] = D_01B011B0.targetAmbient[0] = D_01B011B0.targetAmbient[1] = D_01B011B0.targetAmbient[2] = D_01B011B0.targetAmbient[3] = 0;
         fade_light(&D_01B011B0, 0, 0.05f);
         {
-            TargetGroup *group = &D_01B00C10;
+            TargetGroup_09150_1e68 *group = &D_01B00C10;
             int listCount;
             u8 *list;
-            Target *targets;
+            Target_09150_1e68 *targets;
             int k;
             s->hiddenCount = 0;
             list = MsGetBattleList(16, &listCount);
@@ -265,7 +265,7 @@ again:
         goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 20: {
         VectorNode_09150_1e68 *scale = &D_01B012B0[1];
-        PositionNode *position = &D_01B01270;
+        PositionNode_09150_1e68 *position = &D_01B01270;
         ComponentTransformNode *transform = &D_01B01310;
         AnimationNode *particles = &D_01B01460[1];
         call_func_01B08348(&D_01B01270, D_01B00AE8, &D_01B012B0[0]);

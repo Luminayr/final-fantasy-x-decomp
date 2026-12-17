@@ -17,7 +17,7 @@ typedef struct {
     float fC4;
     u8 padC8[0x08];
     float vecD0[4];
-} Sub720;
+} Sub720_09209_01b03780;
 
 typedef struct {
     u8 pad00[0xF0];
@@ -39,7 +39,7 @@ typedef struct {
 
 typedef struct {
     Item130 items[6];
-    Sub720 sub720;
+    Sub720_09209_01b03780 sub720;
     u8 pad800[0x5560];
     u8 sub5D60[0x60];
     Sub5DC0 sub5DC0;

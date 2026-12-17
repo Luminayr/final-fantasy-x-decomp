@@ -13,22 +13,22 @@ typedef struct {
     float f14;
     int w18;
     int w1C;
-} SpawnTbl;
+} SpawnTbl_09682_0be0;
 
 typedef struct {
     u8 pad00[0x2C];
     int idx;
-} OvlArg;
+} OvlArg_09682_0be0;
 
 extern P8PObj *g_ovl_work;
-extern SpawnTbl g_ovl_tbl[];
+extern SpawnTbl_09682_0be0 g_ovl_tbl[];
 extern u8 g_ovl_mgr[];
 
 extern void fn_ovl_3950(void *, void *, int, int, float, int, int);
 
 P8PObj *ovl_09682_0be0(int idx)
 {
-    SpawnTbl *e = &g_ovl_tbl[idx];
+    SpawnTbl_09682_0be0 *e = &g_ovl_tbl[idx];
     P8PObj *ctx = &g_ovl_work[idx];
     /* DEBT(REG): pin dst to v1 to match register allocation */
     register P8Vec *dst __asm__("$3");
@@ -41,7 +41,7 @@ P8PObj *ovl_09682_0be0(int idx)
     return ctx;
 }
 
-void ovl_09682_0c68(OvlArg *arg)
+void ovl_09682_0c68(OvlArg_09682_0be0 *arg)
 {
     ovl_09682_0be0(arg->idx);
 }

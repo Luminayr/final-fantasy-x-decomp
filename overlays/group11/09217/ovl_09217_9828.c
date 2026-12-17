@@ -63,7 +63,6 @@ struct Chr;
 extern void *MsGetChrHandle(int arg);
 extern s32 MsEffectCheckMotion(u32);
 extern void MsEffectEndMotion(u32, s32);
-extern void func_00282060(void *, unsigned char, unsigned char);
 
 extern void func_01B0A318(void *);
 extern void func_01B0A550(void *);

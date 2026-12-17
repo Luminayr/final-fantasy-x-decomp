@@ -7,10 +7,10 @@ typedef struct {
     float endColor[4];
     u8 pad40[0x18];
     int active;
-} ColorEffect;
+} ColorEffect_09197_color_init;
 
 extern u8 D_01B08CF0[];
-extern void func_01B0C720(ColorEffect **);
+extern void func_01B0C720(ColorEffect_09197_color_init **);
 extern void func_00173740(int *);
 extern void yiRenderEnable(int);
 
@@ -29,9 +29,9 @@ extern void yiRenderEnable(int);
         "sqc2 $vf28, 0(%2)" \
         : : "r"(start), "r"(end), "r"(packed) : "$2", "memory")
 
-void func_01B0C320(ColorEffect **command)
+void func_01B0C320(ColorEffect_09197_color_init **command)
 {
-    ColorEffect *effect;
+    ColorEffect_09197_color_init *effect;
     int packed[4] __attribute__((aligned(16)));
 
     (*command)->descriptor = D_01B08CF0;

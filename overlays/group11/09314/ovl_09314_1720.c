@@ -20,11 +20,11 @@ typedef struct {
 typedef struct {
     s32 w00;
     s32 w04;
-} Pair8;
+} Pair8_09314_1720;
 
 extern u8 D_01B01578[];
 extern u8 D_01B01368[];
-extern Pair8 D_01B085B0[];
+extern Pair8_09314_1720 D_01B085B0[];
 
 extern float func_01B01AB0(s32);
 extern Node14 *func_01B04198(void *);
@@ -48,12 +48,12 @@ void ovl_09314_1750(Arg2C *s0)
 void ovl_09314_1788(Arg2C *s2)
 {
     s32 s1 = s2->w2C;
-    Pair8 *s0;
+    Pair8_09314_1720 *s0;
     Node14 *n;
 
     func_01B02F38(func_01B01988(s1), 0);
     {
-        register Pair8 *tbl __asm__("$3") = D_01B085B0; /* DEBT(REG): pin to match ee-gcc register allocation */
+        register Pair8_09314_1720 *tbl __asm__("$3") = D_01B085B0; /* DEBT(REG): pin to match ee-gcc register allocation */
         s0 = &tbl[s1];
     }
     s0->w00 = s1;

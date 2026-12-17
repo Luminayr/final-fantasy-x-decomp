@@ -9,7 +9,7 @@
 typedef struct {
     int pad00;
     int count;
-} OvlCount;
+} OvlCount_09343_0988;
 
 typedef struct {
     float f00;
@@ -27,7 +27,7 @@ extern u8 g_ovl_dat_04f0[];
 extern u8 g_ovl_dat_0508[];
 extern u8 g_ovl_dat_0520[];
 extern const P8MotCmd g_ovl_dat_0538[];
-extern OvlCount g_ovl_dat_0590;
+extern OvlCount_09343_0988 g_ovl_dat_0590;
 extern u8 g_ovl_dat_4040[];
 extern P8Motion g_ovl_5308;
 extern P8PObj g_ovl_5330[];

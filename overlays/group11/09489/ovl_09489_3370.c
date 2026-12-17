@@ -8,12 +8,12 @@ typedef struct {
     u8 pad00[0x74];
     int actor;
     u8 pad78[0x28];
-} Target;
+} Target_09489_3370;
 typedef struct {
-    Target targets[8];
+    Target_09489_3370 targets[8];
     u8 pad500[0x20];
     int count;
-} TargetGroup;
+} TargetGroup_09489_3370;
 typedef struct {
     u8 pad[0x20];
     float value[4];
@@ -23,12 +23,12 @@ typedef struct {
     float currentColor[4], targetColor[4];
     u8 gap[0x20];
     float targetAmbient[4];
-} Fade;
+} Fade_09489_3370;
 typedef struct {
     u8 pad[0x2c];
     u32 flags;
     u8 pad30[8];
-} Emitter;
+} Emitter_09489_3370;
 /* Constructor 030F0 starts one hit's particle, transform and sound; update 02F78 releases them and
  * writes state 255 when the slot is reusable. */
 typedef struct {
@@ -43,11 +43,11 @@ typedef struct {
     u8 pad2c[4];
     DamageEffect effects[6];
     u16 hidden[32], hiddenCount;
-} Controller;
+} Controller_09489_3370;
 typedef struct {
     void *node;
-    Controller *controller;
-} Update;
+    Controller_09489_3370 *controller;
+} Update_09489_3370;
 
 extern struct Oef2Hdr *D_01B00708;
 extern int D_01B00720, D_01B00724, D_01B00728;
@@ -55,10 +55,10 @@ extern void *D_01B0EA8C;
 extern u8 D_01B00730[], D_01B008A0[], D_01B00AF8[], D_01B00B18[], D_01B0EA60[];
 extern float D_01B00860[4];
 extern VectorNode_09489_3370 D_01B00840;
-extern Emitter D_01B011A0[2];
-extern TargetGroup D_01B00C00;
+extern Emitter_09489_3370 D_01B011A0[2];
+extern TargetGroup_09489_3370 D_01B00C00;
 extern ColorTransition D_01B01210;
-extern Fade D_01B00B40;
+extern Fade_09489_3370 D_01B00B40;
 extern VectorNode_09489_3370 D_01B01140[2];
 extern ComponentTransformNode D_01B008D0, D_01B01270;
 extern AnimationNode D_01B013C0[2];
@@ -69,7 +69,7 @@ extern void func_01B043D0(void *), func_01B093D8(void *), func_01B0BE50(void *),
 extern int MsSetChrTransparent(int id, float f, int b), MsSetChrVisible(int a, int b);
 extern int MsGetDamageInfo(int, int, int *, int *, int *), MsEffectCheckMotion(int v);
 extern void MsEffectEndMotion(int id, int value), func_001CDD38(int);
-extern void func_01B030F0(DamageEffect *, TargetGroup *, float *, int, float);
+extern void func_01B030F0(DamageEffect *, TargetGroup_09489_3370 *, float *, int, float);
 extern s8 MsEffectGetTargetFlag(u8 id);
 extern u8 *MsGetBattleList(int, int *);
 
@@ -148,7 +148,7 @@ static __inline__ void start_transform(void *node, void *parent, void *data, voi
     func_01B0A560(m);
 }
 
-static __inline__ void fade_light(Fade *fade, int mode, float rate)
+static __inline__ void fade_light(Fade_09489_3370 *fade, int mode, float rate)
 {
     Word m[4];
     m[0].p = fade;
@@ -157,7 +157,7 @@ static __inline__ void fade_light(Fade *fade, int mode, float rate)
     func_01B08850(m);
 }
 
-static __inline__ void restore_light(Fade *fade, int mode, float rate, float threshold)
+static __inline__ void restore_light(Fade_09489_3370 *fade, int mode, float rate, float threshold)
 {
     Word m[4];
     m[0].p = fade;
@@ -206,10 +206,10 @@ static __inline__ void calc_center(float *dst)
     dst[3] = 1.0f;
 }
 
-void func_01B03370(Update *u)
+void func_01B03370(Update_09489_3370 *u)
 {
-    Controller *s = u->controller;
-    TargetGroup *targets = &D_01B00C00;
+    Controller_09489_3370 *s = u->controller;
+    TargetGroup_09489_3370 *targets = &D_01B00C00;
     int i, j;
 again:
     switch (s->state) {
@@ -239,7 +239,7 @@ again:
         {
             int listCount;
             u8 *list;
-            Target *entries;
+            Target_09489_3370 *entries;
             int k;
             s->hiddenCount = 0;
             list = MsGetBattleList(16, &listCount);

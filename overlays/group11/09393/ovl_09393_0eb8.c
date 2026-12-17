@@ -9,7 +9,7 @@ typedef struct Sub20 {
     u8 pad18[0x08];
 } Sub20;
 
-typedef struct Work09393 {
+typedef struct Work09393_09393_0eb8 {
     u8 pad0000[0x18F0];
     u8 unk18F0[3][0x40]; /* 0x18F0 */
     float unk19B0[3][4]; /* 0x19B0 */
@@ -20,23 +20,23 @@ typedef struct Work09393 {
     int unk1A1C;         /* 0x1A1C */
     u8 unk1A20[0x240];   /* 0x1A20 */
     int unk1C60;         /* 0x1C60 */
-} Work09393;
+} Work09393_09393_0eb8;
 
-typedef struct Cfg09393 {
+typedef struct Cfg09393_09393_0eb8 {
     int unk00;
     int count;
     u8 pad08[0x0C];
     u8 ids[0xB0];
     void *chrs[3];
-} Cfg09393;
+} Cfg09393_09393_0eb8;
 
-extern Cfg09393 D_01B00740;
+extern Cfg09393_09393_0eb8 D_01B00740;
 extern int D_01B07AE0;
 extern u8 D_01B07AE8[];
 extern void *D_01B07B2C;
 extern int D_01B07BA4;
 extern Sub20 D_01B07BB0[3];
-extern Work09393 *D_01B07C10;
+extern Work09393_09393_0eb8 *D_01B07C10;
 
 void Ch_Dispose(s32 v);
 int Ch_EnClip(void *chr, int enable);
@@ -53,7 +53,7 @@ int func_01B046A0(void *a0, void *a1);
 
 void func_01B00EB8(void)
 {
-    Work09393 *w = D_01B07C10;
+    Work09393_09393_0eb8 *w = D_01B07C10;
 
     if (func_01B046A0(D_01B07AE8, D_01B07B2C) == 1 && w->unk1C60 == 1) {
         MsEffectTerminate(D_01B07AE0);
@@ -62,7 +62,7 @@ void func_01B00EB8(void)
 
 void func_01B00F20(void)
 {
-    Work09393 *w = D_01B07C10;
+    Work09393_09393_0eb8 *w = D_01B07C10;
     int i;
 
     w->unk1A10 = 0;
@@ -90,8 +90,8 @@ void func_01B00FB0(void)
 
 void func_01B01020(void)
 {
-    Work09393 *w = D_01B07C10;
-    Cfg09393 *p = &D_01B00740;
+    Work09393_09393_0eb8 *w = D_01B07C10;
+    Cfg09393_09393_0eb8 *p = &D_01B00740;
     void *c;
     int i;
 

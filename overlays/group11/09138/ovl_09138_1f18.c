@@ -12,7 +12,7 @@ typedef struct {
     float f64;
     float f68;
     float f6C;
-} ObjF80;
+} ObjF80_09138_1f18;
 
 typedef struct {
     u8 pad00[0x20];
@@ -37,11 +37,11 @@ typedef struct {
     float f830;
     float f834;
     u16 state;
-} Work9138;
+} Work9138_09138_1f18;
 
 typedef struct {
     void *w00;
-    Work9138 *work;
+    Work9138_09138_1f18 *work;
 } Task9138;
 
 extern s32 D_01B00820;
@@ -55,7 +55,7 @@ extern u8 D_01B00C28[];
 extern u8 D_01B00C90[];
 extern u8 D_01B00E70[];
 extern u8 D_01B00EE0[];
-extern ObjF80 D_01B00F80;
+extern ObjF80_09138_1f18 D_01B00F80;
 extern u8 D_01B0E3D0[];
 extern s32 D_01B0E3FC;
 
@@ -76,7 +76,7 @@ extern void func_01B0D3E8(void *);
 
 void ovl_09138_1f18(Task9138 *a0)
 {
-    Work9138 *w = a0->work;
+    Work9138_09138_1f18 *w = a0->work;
     float t;
     void *p[13];
 

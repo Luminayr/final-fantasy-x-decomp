@@ -2,11 +2,11 @@
 #include "vu0.h"
 
 struct Ovl09086Cam;
-struct Ovl09086Ctx;
+struct Ovl09086Ctx_09086_01b0a330;
 
 typedef struct Ovl09086Vtbl {
     u8 pad0[0x1C];
-    void (*update)(struct Ovl09086Ctx *);
+    void (*update)(struct Ovl09086Ctx_09086_01b0a330 *);
 } Ovl09086Vtbl;
 
 typedef struct Ovl09086VecNode {
@@ -57,12 +57,12 @@ typedef struct Ovl09086Cam {
     u8 unk17C;                  /* 0x17C */
 } Ovl09086Cam;
 
-typedef struct Ovl09086Ctx {
+typedef struct Ovl09086Ctx_09086_01b0a330 {
     void *node;
     u8 dirty;
     u8 tick;
     u8 pad[10];
-} Ovl09086Ctx;
+} Ovl09086Ctx_09086_01b0a330;
 
 extern void (*D_01B059B0[])(float (*)[4], float *);
 
@@ -73,14 +73,14 @@ void func_002DD0B0(float dst[4], float src[4]);
 void func_002DD0C0(float dst[4][4], float src[4][4]);
 void func_001A7840(void *cam, int idx, float v[4]);
 
-static inline void call_update(Ovl09086Ctx *sub, void *node, u8 tick)
+static inline void call_update(Ovl09086Ctx_09086_01b0a330 *sub, void *node, u8 tick)
 {
     sub->tick = tick;
     sub->node = node;
     ((Ovl09086Cam *)node)->vtbl->update(sub);
 }
 
-static inline void update_base(Ovl09086Ctx *ctx)
+static inline void update_base(Ovl09086Ctx_09086_01b0a330 *ctx)
 {
     Ovl09086Cam *node = (Ovl09086Cam *)ctx->node;
     Ovl09086Cam *parent = node->parent;
@@ -101,10 +101,10 @@ static inline void update_base(Ovl09086Ctx *ctx)
 
     if (ctx->dirty & 1) {
         float tmp20[4];
-        Ovl09086Ctx sub30;
-        Ovl09086Ctx sub40;
-        Ovl09086Ctx sub50;
-        Ovl09086Ctx sub60;
+        Ovl09086Ctx_09086_01b0a330 sub30;
+        Ovl09086Ctx_09086_01b0a330 sub40;
+        Ovl09086Ctx_09086_01b0a330 sub50;
+        Ovl09086Ctx_09086_01b0a330 sub60;
 
         call_update(&sub30, node->unk140, ctx->tick);
         call_update(&sub40, node->unk148, ctx->tick);
@@ -142,7 +142,7 @@ static inline void update_base(Ovl09086Ctx *ctx)
     }
 }
 
-void func_01B0A330(Ovl09086Ctx *ctx)
+void func_01B0A330(Ovl09086Ctx_09086_01b0a330 *ctx)
 {
     float v0[4];
     float v10[4];
@@ -150,8 +150,8 @@ void func_01B0A330(Ovl09086Ctx *ctx)
     update_base(ctx);
 
     if (ctx->dirty & 1) {
-        Ovl09086Ctx sub20;
-        Ovl09086Ctx sub30;
+        Ovl09086Ctx_09086_01b0a330 sub20;
+        Ovl09086Ctx_09086_01b0a330 sub30;
         Ovl09086Cam *n = (Ovl09086Cam *)ctx->node;
 
         sub20.tick = ctx->tick;

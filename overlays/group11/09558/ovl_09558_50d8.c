@@ -4,7 +4,7 @@
 typedef struct {
     void *task;
     EffectScene *work;
-} SceneTask;
+} SceneTask_09558_50d8;
 
 extern struct Oef2Hdr *D_01B007A8;
 extern s32 D_01B007BC;
@@ -17,9 +17,9 @@ typedef struct {
     float f30, f34, f38;
     u8 pad3C[0x24];
     float f60, f64, f68, f6C;
-} FadeState;
+} FadeState_09558_50d8;
 
-extern FadeState D_01B00BE0;
+extern FadeState_09558_50d8 D_01B00BE0;
 extern u8 D_01B00CA0[];
 extern u8 D_01B11100[];
 
@@ -45,7 +45,7 @@ extern void func_01B07A10(void *);
 extern void func_01B07908(void *);
 extern void func_01B0FC98(void *);
 
-void func_01B050D8(SceneTask *a0) {
+void func_01B050D8(SceneTask_09558_50d8 *a0) {
     /* DEBT(PADDING): Keep the message union at sp + 0x10. */
     u8 pad00[0x10];
     union {
@@ -94,7 +94,7 @@ loop:
             u8 *context = fp->context;
             u8 *parent = D_01B00B98;
             u8 *root;
-            volatile FadeState *fade;
+            volatile FadeState_09558_50d8 *fade;
             u8 *model;
 
             *(volatile void **)&p[1] = parent;
@@ -262,7 +262,7 @@ loop:
             break;
         }
         {
-            volatile FadeState *fade = &D_01B00BE0;
+            volatile FadeState_09558_50d8 *fade = &D_01B00BE0;
             float f1 = 1.0f;
             float f2;
             /* DEBT(REG): Keep the fade message address in v1 across float stores. */

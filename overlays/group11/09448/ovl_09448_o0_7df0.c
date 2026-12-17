@@ -2,13 +2,10 @@
 #include "p6_overlay.h"
 #include "model_light_fade.h"
 
+#include "ovl_resident.h"
 extern void func_01B08398(void *);
 extern void func_01B084B8(void *);
-extern void func_00173650(int *);
-extern void func_00173720(float *);
 extern void func_00173A38(int *);
-extern void func_00173A70(int);
-extern void func_00173A90(int);
 
 void func_01B07DF0(register P6Iter *it)
 {

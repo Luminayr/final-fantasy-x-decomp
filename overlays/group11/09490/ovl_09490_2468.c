@@ -5,7 +5,7 @@ extern s32 D_01B00A40[];
 extern float D_01B00A50[];
 extern void D_01B07978(P8PObj *);
 
-extern s32 func_00116068(void);
+extern int func_00116068(void);
 
 static inline void copy_vec(void *dst, void *src) {
     MMI_COPY_LQ_A3(dst, src);

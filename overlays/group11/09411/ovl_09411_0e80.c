@@ -10,10 +10,10 @@ typedef struct {
     float fE0;
     float fE4;
     float fE8;
-} EffSlot;
+} EffSlot_09411_0e80;
 
 extern u8 g_mgr_7f50[];
-extern EffSlot g_slot_7a30;
+extern EffSlot_09411_0e80 g_slot_7a30;
 
 extern void func_01B03F08(void *, void *, int, int, int, int, float);
 extern void func_01B015E8(int, void *, int);
@@ -21,7 +21,7 @@ extern float func_01B014C0(int);
 
 void ovl_09411_0e80(void)
 {
-    EffSlot *s = &g_slot_7a30;
+    EffSlot_09411_0e80 *s = &g_slot_7a30;
 
     func_01B03F08(g_mgr_7f50, s, 0, 0, 0, 0, 0.1f);
     func_01B015E8(-1, s->posD0, 3);

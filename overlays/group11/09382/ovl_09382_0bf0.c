@@ -3,7 +3,7 @@ typedef struct {
     float x;
     float y;
     float z;
-} OvlVec3;
+} OvlVec3_09382_0bf0;
 
 typedef struct {
     unsigned char pad0[0x60];
@@ -11,9 +11,9 @@ typedef struct {
     float f64;
     float f68;
     unsigned char pad6C[0x54];
-    OvlVec3 rot;
+    OvlVec3_09382_0bf0 rot;
     unsigned char padCC[0x04];
-    OvlVec3 pos;
+    OvlVec3_09382_0bf0 pos;
     unsigned char padDC[0x54];
 } OvlObj_09382_0bf0;
 
@@ -21,26 +21,26 @@ typedef struct {
     unsigned char pad0[0x0C];
     unsigned int w0C;
     unsigned char pad10[0xC0];
-    OvlVec3 vD0;
+    OvlVec3_09382_0bf0 vD0;
     unsigned char padDC[0x24];
-    OvlVec3 v100;
-} OvlPart;
+    OvlVec3_09382_0bf0 v100;
+} OvlPart_09382_0bf0;
 
 extern float g_ovl_floor_y;
 extern unsigned char g_ovl_mgr[];
 extern OvlObj_09382_0bf0 g_ovl_objs[];
 
-extern void func_002DD3C0(float *, float *, OvlVec3 *);
-extern void func_002DD948(float *, OvlVec3 *);
+extern void func_002DD3C0(float *, float *, OvlVec3_09382_0bf0 *);
+extern void func_002DD948(float *, OvlVec3_09382_0bf0 *);
 extern OvlObj_09382_0bf0 *fn_ovl_4580(void);
 extern void fn_ovl_3a48(void *, OvlObj_09382_0bf0 *, int, int, int, void *, float);
 
-void ovl_09382_0bf0(OvlPart *part) {
+void ovl_09382_0bf0(OvlPart_09382_0bf0 *part) {
     float mat[16];
     float pos[4];
     OvlObj_09382_0bf0 *base = &g_ovl_objs[0];
-    OvlVec3 *v2 = &part->v100;
-    OvlVec3 *v1 = &part->vD0;
+    OvlVec3_09382_0bf0 *v2 = &part->v100;
+    OvlVec3_09382_0bf0 *v1 = &part->vD0;
 
     func_002DD128(mat);
     mat[0] = base->f60;

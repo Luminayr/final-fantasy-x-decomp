@@ -5,6 +5,7 @@
 #include "ffx/dma_channel.h"
 
 #include "ovl_qword.h"
+#include "ovl_resident.h"
 typedef unsigned long u64;
 
 extern int D_01B081AC;
@@ -12,9 +13,7 @@ extern int D_01B081B8;
 extern u64 D_006F2D40;
 
 void func_01B00B18(void);
-void func_0011ABA8(signed char);
 void func_01B00D38(void);
-int func_002DA610(int, int);
 
 void func_01B00FF8(void *arg0, void *arg1)
 {

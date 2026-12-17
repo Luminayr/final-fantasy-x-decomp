@@ -18,7 +18,6 @@ extern u8 D_01B02068[];
 extern void func_01B02650(void);
 extern void func_01B0F608(void *);
 extern void func_01B055B8(void *);
-extern int func_00294468(void *, int, int);
 extern void func_01B03208(void *);
 
 static __inline__ void call_f608(void *a) { void *m[1]; m[0] = a; func_01B0F608(m); }

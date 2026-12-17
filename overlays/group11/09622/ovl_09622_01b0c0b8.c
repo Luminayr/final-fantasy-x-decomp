@@ -26,7 +26,7 @@ typedef struct WorkC0B8 {
         u8 pad00[0x20];
         float rgba[4], secondary[4];
         u8 pad40[0x20];
-    } color;
+    } color_09622_01b0c0b8;
     P6Pair9622 sequences[2];
     PairedEffect effects[2];
     P6FadeModel fade;
@@ -46,7 +46,7 @@ extern void *D_01B004D8;
 extern u8 D_01B00998[];
 extern u8 D_01B18A70[];
 
-extern s32 func_001B4E18(s32);
+extern int func_001B4E18(s32);
 extern void func_01B0EF90(void *);
 extern void func_01B11D30(void *);
 extern void func_01B0EBD8(void *);
@@ -57,13 +57,11 @@ extern void func_01B13550(void *);
 extern void func_01B0B1F0(P6Pair9622 *, P6PairActor *, s32, P6Node30 *);
 extern void func_01B15CB8(void *);
 extern void func_01B15C80(void *);
-extern u8 *func_001E4F58(s32, s32 *);
-extern s32 func_001B5D38(s32, s32, float);
+extern int func_001B5D38(s32, s32, float);
 extern void func_01B0CB60(void *);
 extern void func_01B0CDB8(void *);
-extern s32 func_001D3A70(void *);
+extern int func_001D3A70(void *);
 extern void func_01B0BF88(P6FadeModel *, P6PairActor *, P6Obj150 *, void *, s32);
-extern s32 func_001CE1A8(void *);
 extern void func_001CE2F0(void *, s32);
 extern void func_01B0F138(void *);
 extern void func_01B0F030(void *);
@@ -92,7 +90,7 @@ static inline void call_01B17580(void *p)
 
 void func_01B0C0B8(TaskArgC0B8 *arg)
 {
-    /* DEBT(PADDING): Reserve the quadword before the color message. */
+    /* DEBT(PADDING): Reserve the quadword before the color_09622_01b0c0b8 message. */
     u8 pad00[16];
     s32 k;
     WorkC0B8 *w = arg->work;
@@ -218,13 +216,13 @@ loop:
         if (w->timer <= 0) {
             void *m10[3];
             void **mp = m10;
-            m10[0] = &w->color;
+            m10[0] = &w->color_09622_01b0c0b8;
             *(volatile void **)&mp[1] = D_01B00998;
             func_01B0CB60(mp);
-            w->color.rgba[0] = w->color.rgba[1] = w->color.rgba[2] = 255.0f;
-            w->color.rgba[3] = 64.0f;
-            w->color.secondary[3] = w->color.secondary[0] = w->color.secondary[1] = w->color.secondary[2] = 0.0f;
-            m10[0] = &w->color;
+            w->color_09622_01b0c0b8.rgba[0] = w->color_09622_01b0c0b8.rgba[1] = w->color_09622_01b0c0b8.rgba[2] = 255.0f;
+            w->color_09622_01b0c0b8.rgba[3] = 64.0f;
+            w->color_09622_01b0c0b8.secondary[3] = w->color_09622_01b0c0b8.secondary[0] = w->color_09622_01b0c0b8.secondary[1] = w->color_09622_01b0c0b8.secondary[2] = 0.0f;
+            m10[0] = &w->color_09622_01b0c0b8;
             *(float *)&mp[1] = 0.05f;
             *(volatile void **)&mp[2] = (void *)1;
             func_01B0CDB8(mp);

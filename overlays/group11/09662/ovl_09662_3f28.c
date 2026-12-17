@@ -2,6 +2,7 @@
 
 #include "common.h"
 
+#include "ovl_resident.h"
 extern u8 g_9d0[];
 extern u8 g_910[];
 extern u8 g_8c8[];
@@ -14,8 +15,6 @@ extern void fn_8a78(void *msg);
 extern void fn_8ba8(void *msg);
 extern void fn_8c88(void *msg);
 extern void fn_da70(void *msg);
-extern int func_001BB3F0(void *a0, void *a1, int *a2, int *a3, int *a4);
-extern float func_001ACED8(void);
 extern void fn_3cc8(void *a0, void *a1, float farg);
 
 typedef struct {

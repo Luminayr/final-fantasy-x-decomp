@@ -123,7 +123,6 @@ extern void func_01B06610(void);
 extern int func_01B08838(P9Vm *);
 extern void func_01B04FA8(void *);
 extern int func_01B05368(void *, void *);
-extern void func_001CDDD8(int);
 extern void func_01B05758(void *);
 extern AnimatedParticleSlot *func_01B08EE0(void);
 extern void func_01B06650(ShapePlayer *, ShapeAnimation *);

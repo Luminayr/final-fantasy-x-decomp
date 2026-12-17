@@ -4,7 +4,7 @@
 typedef struct {
     u8 pad00[0x18];
     u8 prio;
-} OvlTask;
+} OvlTask_09491_0c48;
 
 extern u8 g_heap_buf[];
 extern void *g_ptr1;
@@ -20,8 +20,8 @@ extern void ovl_init_mgr(void *, void *, void *, int);
 extern void ovl_setup(void);
 extern void ovl_init_seq(P9Vm *, P9Word *);
 extern void ovl_set_mode(int);
-extern OvlTask *ovl_alloc_task(void (*)(void));
-extern void ovl_add_task(OvlTask *);
+extern OvlTask_09491_0c48 *ovl_alloc_task(void (*)(void));
+extern void ovl_add_task(OvlTask_09491_0c48 *);
 extern void ovl_task1(void);
 extern void ovl_task2(void);
 
@@ -29,7 +29,7 @@ int ovl_09491_0c48(void)
 {
     u8 *heap = g_heap_buf;
     P8PppMgr *mgr = &g_mgr;
-    OvlTask *t;
+    OvlTask_09491_0c48 *t;
 
     g_ptr1 = heap + 0x40000;
     g_work = heap + 0x140000;

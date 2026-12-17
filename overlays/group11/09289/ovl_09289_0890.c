@@ -4,12 +4,12 @@
 typedef struct {
     int w00;
     int count;
-} OvlHdr;
+} OvlHdr_09289_0890;
 
 typedef struct {
     u8 pad00[0x64];
     float f64;
-} OvlNode;
+} OvlNode_09289_0890;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -22,12 +22,12 @@ extern int g_ovl_obj_4df0[];
 extern int g_ovl_arr_4e50[];
 extern void *g_ovl_ptr_4fe0;
 extern void *g_ovl_ptr_4fe4;
-extern OvlHdr g_ovl_hdr;
+extern OvlHdr_09289_0890 g_ovl_hdr;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx;
 
 extern void fn_ovl_37f0(void *, void *, void *, int);
-extern OvlNode *fn_ovl_38c8(void *, void *, int, int, float, int, int);
+extern OvlNode_09289_0890 *fn_ovl_38c8(void *, void *, int, int, float, int, int);
 extern void fn_ovl_0fa8(int, void *, int);
 extern float fn_ovl_0e80(int);
 extern void fn_ovl_2990(int, P8Motion *, const P8MotCmd *);
@@ -41,7 +41,7 @@ int ovl_09289_0890(void) {
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr = &g_ovl_mgr;
     P8PObj *ctx;
-    OvlNode *node;
+    OvlNode_09289_0890 *node;
     int i;
 
     g_ovl_ptr_4fe4 = p + 0x50000;

@@ -2,14 +2,13 @@
 
 #include "common.h"
 
+#include "ovl_resident.h"
+extern int func_001CDAF8(int);
 extern void *g_hdr[];
 extern int g_53f0;
 extern int g_53f4;
 
-extern int func_0029B830(int);
 extern int fn_0590(void);
-extern void func_001CDC58(int, int);
-extern int func_001CDAF8(int);
 extern void fn_05d0(void);
 extern void fn_04a0(void);
 extern void fn_04f0(void);

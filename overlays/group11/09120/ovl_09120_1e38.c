@@ -5,7 +5,6 @@
 extern void fn_ovl_1870(void);
 extern void fn_ovl_a868(void *msg);
 extern void fn_ovl_26b0(void *msg);
-extern int func_00294468(void *, int, int);
 extern void fn_ovl_1cc8(void *);
 
 extern void *g_ovl_ptr_004c;

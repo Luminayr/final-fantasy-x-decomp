@@ -1,6 +1,7 @@
 /* Shared 09522-family frame tick (256 B, 11 containers). */
 #include "common.h"
 
+#include "ovl_resident.h"
 extern int g_ovl_44;
 extern int g_ovl_48;
 extern int g_ovl_4c;
@@ -13,12 +14,10 @@ extern u8 g_ovl_b58[];
 extern u8 g_ovl_d1d0[];
 extern void *D_006A3924;
 
-extern void func_002B37A0(void);
 extern void fn_ovl_1e98(void);
 extern void fn_ovl_c288(void *);
 extern void fn_ovl_8d58(void *);
 extern void fn_ovl_3338(void *);
-extern void MsEffectTerminate(int);
 
 int ovl_09522_2a28(void)
 {

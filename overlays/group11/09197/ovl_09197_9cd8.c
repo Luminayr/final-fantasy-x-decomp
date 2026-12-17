@@ -25,7 +25,6 @@ extern HeapCfg *D_01B1488C;
 extern u8 D_01B9CAE0[];
 extern u8 D_01C9CAE0[];
 
-extern int func_00294468(void *, int, int);
 extern void func_01B09180(void);
 extern void func_01B09C70(void *);
 extern void func_01B0BE58(PairPtr *);

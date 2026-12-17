@@ -17,11 +17,11 @@ typedef struct {
     s32 w108;
     s32 w10C;
     s32 w110;
-} Work09319;
+} Work09319_09319_0e80;
 
 extern u8 D_01B006C0[];
 extern u8 D_01B04770[];
-extern Work09319 *D_01B056EC;
+extern Work09319_09319_0e80 *D_01B056EC;
 extern u8 D_01B056F8[];
 extern P8PObj D_01B05740[];
 extern u8 D_01B0B310[];
@@ -32,7 +32,7 @@ extern void func_01B01360(P8Vec *, int);
 extern int func_01B016F8(int);
 extern float func_01B01788(int);
 extern void func_01B018B0(int, P8Vec *, int);
-extern void func_01B030A0(int, P8Vec *, Work09319 *);
+extern void func_01B030A0(int, P8Vec *, Work09319_09319_0e80 *);
 extern void func_01B03958(void *, void *, void *);
 extern void func_01B03EF0(void *);
 extern void func_01B041D0(void *, P8PObj *, int, float, int, int, void *);
@@ -42,7 +42,7 @@ void ovl_09319_0e80(void *task)
     P8Vec mat[4];
     float scale[4];
     int alpha = 128;
-    Work09319 *w = D_01B056EC;
+    Work09319_09319_0e80 *w = D_01B056EC;
     P8PObj *eff;
     float s = w->f104;
     s32 cnt;

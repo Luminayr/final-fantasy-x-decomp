@@ -6,10 +6,10 @@ typedef struct {
     void *p20;
     void *p24;
     int flags;
-} Obj4DB0;
+} Obj4DB0_09247_4db0;
 
 typedef struct {
-    Obj4DB0 *obj;
+    Obj4DB0_09247_4db0 *obj;
 } Arg4DB0;
 
 void func_01B04DB0(Arg4DB0 *a)

@@ -19,9 +19,9 @@ typedef struct {
     u8 pad30[4];
     float f34;
     u32 flags;
-} MotionNode;
+} MotionNode_09657_01b0aa28;
 
-extern MotionNode D_01B052D0;
+extern MotionNode_09657_01b0aa28 D_01B052D0;
 extern u8 D_01B05310[];
 extern u8 D_01B06BF0[];
 extern u8 D_01B06E10[];
@@ -50,7 +50,6 @@ extern u8 D_01B071A0_b[];
 extern float D_01B1B3F8;
 
 extern int func_001B4E18(int);
-extern u8 *func_001E4F58(int, int *);
 
 extern void func_01B0CF90(void *);
 extern void func_01B0D438(void *);
@@ -99,7 +98,7 @@ void func_01B0AA28(ControllerTask *a0)
     P6Node30 *position = &D_01B07440;
     ModelLight *light = &D_01B06D50;
     u8 *camera = D_01B05310;
-    MotionNode *motion = &D_01B052D0;
+    MotionNode_09657_01b0aa28 *motion = &D_01B052D0;
     TargetGroup *group = &D_01B05450;
     SceneController *obj = a0->obj;
     SceneTranslation *second = &D_01B071F0[1];

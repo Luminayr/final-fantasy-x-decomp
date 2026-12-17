@@ -1,9 +1,8 @@
 #include "ffx/model_work.h"
 #include "triangle_scene.h"
 
+#include "ovl_resident.h"
 extern void *func_01B037F0(s32);
-extern s32 func_0010D380(void *, s32, s32);
-extern s32 func_0010D3A8(void *, s32, s32);
 struct Chr;
 extern void func_01B04A98(s32, s32);
 

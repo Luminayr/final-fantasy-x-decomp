@@ -11,7 +11,7 @@ typedef struct {
     float t;
     int delay;
     int idx;
-} OvlArc;
+} OvlArc_09285_0928;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -23,7 +23,7 @@ extern u8 g_ovl_dat_04b0[];
 extern const P8MotCmd g_ovl_dat_04e8[];
 extern OvlHdr g_ovl_hdr;
 extern P8Motion g_ovl_dat_4e38;
-extern OvlArc g_ovl_arc;
+extern OvlArc_09285_0928 g_ovl_arc;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx[];
 extern void *g_ovl_ptr_5130;
@@ -48,7 +48,7 @@ int ovl_09285_0928(void)
     u8 *p = g_ovl_buf;
     u8 *res;
     P8PppMgr *mgr;
-    OvlArc *arc;
+    OvlArc_09285_0928 *arc;
     P8PObj *ctx;
     u128 *pos_p;
     /* DEBT(REG): pin q to s0 ($16) to match original callee-saved reg allocation. */

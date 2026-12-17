@@ -1,8 +1,7 @@
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern void func_01B0B138(void *);
-extern void func_00173650(void *);
-extern void func_00173720(void *);
 extern void yiRenderDisable(int);
 extern void yiRenderEnable(int);
 extern void func_00173A38(void *);

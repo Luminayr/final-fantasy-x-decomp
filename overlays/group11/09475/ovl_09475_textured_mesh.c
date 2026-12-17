@@ -11,14 +11,13 @@ typedef Vec Matrix[4];
 
 #include "../../textured_mesh_geometry.h"
 
-extern void *func_001038F8(void);
-extern int func_002DA610(int, int);
 extern void func_01B05078(Matrix, Matrix);
 extern void func_01B00CA8(Vec *, Vec *, int);
 
 #include "../../textured_mesh_matrix.h"
 
 #include "ovl_qword.h"
+#include "ovl_resident.h"
 /* Tier 1.5: texture matrix rows into vf5..vf8. */
 #define LOAD_TEXTURE_ROWS(m)                                                                       \
     __asm__ volatile("lqc2 $vf5, 0(%0)\n\tlqc2 $vf6, 16(%0)\n\tlqc2 $vf7, 32(%0)\n\tlqc2 $vf8, 48(%0)" \

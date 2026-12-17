@@ -9,11 +9,11 @@ typedef struct {
     u8 flags;
     u8 mark;
     u8 pad06[10];
-} Visit;
+} Visit_09431_01b200d8;
 
 typedef struct {
     void *unused[7];
-    void (*visit)(Visit *);
+    void (*visit)(Visit_09431_01b200d8 *);
 } NodeVtable;
 
 struct Node200D8 {
@@ -44,20 +44,20 @@ typedef struct {
     u8 pad06[2];
     Vec4 *samples;
     u32 pad0C;
-} SampleRequest;
+} SampleRequest_09431_01b200d8;
 
 extern int D_01B00040;
 extern void *D_01B00048;
 extern float D_01B00A30[16];
 extern float D_01B00A70[16];
 
-extern void func_01B1F340(Visit *);
+extern void func_01B1F340(Visit_09431_01b200d8 *);
 extern void func_01B1F7D8(Node200D8 *, int);
-extern void func_01B1F758(SampleRequest *);
+extern void func_01B1F758(SampleRequest_09431_01b200d8 *);
 
-static __inline__ void update_particles(Visit *ctx)
+static __inline__ void update_particles(Visit_09431_01b200d8 *ctx)
 {
-    SampleRequest req;
+    SampleRequest_09431_01b200d8 req;
     float mat[4][4];
     float dst_mat[4][4];
     float pad_mat[8];
@@ -66,7 +66,7 @@ static __inline__ void update_particles(Visit *ctx)
     Vec4 pad_vec;
     Vec4 dir;
     SpriteDraw sprite;
-    Visit visit;
+    Visit_09431_01b200d8 visit;
     Node200D8 *n = ctx->node;
 
     if (n->mark == ctx->mark) {
@@ -199,7 +199,7 @@ static __inline__ void update_particles(Visit *ctx)
     }
 }
 
-void ovl_09431_01b200d8(Visit *ctx)
+void ovl_09431_01b200d8(Visit_09431_01b200d8 *ctx)
 {
     update_particles(ctx);
 }

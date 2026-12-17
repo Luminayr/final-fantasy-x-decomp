@@ -1,8 +1,8 @@
 #include "common.h"
 
 #include "ovl_msg_types.h"
-extern int func_002D02E8(void *, unsigned short, unsigned short, s32);
-extern s32 func_002D0570(s32);
+#include "ovl_resident.h"
+extern int func_002D0570(s32);
 extern void func_01B10B58(void *);
 extern void func_01B12B10(void *);
 extern void func_01B15AE8(void *);

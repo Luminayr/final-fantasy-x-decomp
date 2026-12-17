@@ -6,18 +6,18 @@ typedef struct {
     int timer;
     u8 pad20[0x2C8];
     int flags;
-} Obj9557;
+} Obj9557_09557_3250;
 
 typedef struct {
     void *p0;
-    Obj9557 *o;
-} TaskArg;
+    Obj9557_09557_3250 *o;
+} TaskArg_09557_3250;
 
 extern void func_01B0F1F0(void *);
 
-void func_01B03250(TaskArg *a)
+void func_01B03250(TaskArg_09557_3250 *a)
 {
-    Obj9557 *o = a->o;
+    Obj9557_09557_3250 *o = a->o;
 retry:
     switch (o->state) {
     case 0:

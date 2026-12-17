@@ -14,11 +14,11 @@ typedef struct {
     float fE0;
     float fE4;
     float fE8;
-} OvlSub;
+} OvlSub_09476_1590;
 
 typedef struct {
     u8 pad00[0x390];
-    OvlSub sub;
+    OvlSub_09476_1590 sub;
     u8 pad47C[0xAF4];
     u_long128 vF70;
     u8 fF80[0x2400];
@@ -37,7 +37,7 @@ extern void func_01B04790(void *, void *, int, int, float, int, int);
 void ovl_09476_1590(void)
 {
     OvlWork_09476_1590 *s1 = D_01B08868;
-    OvlSub *s0 = &s1->sub;
+    OvlSub_09476_1590 *s0 = &s1->sub;
     float ang;
 
     func_01B04790(D_01B087A0, s0, 3, 4, 0.025f, 0, 0);

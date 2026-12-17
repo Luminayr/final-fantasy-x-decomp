@@ -35,11 +35,11 @@ typedef struct {
     void *d;
     void *e;
     s32 f;
-} Args6;
+} Args6_09223_4768;
 
 void func_01B04768(Arg4768 *a0) {
     float vec[4];
-    Args6 p;
+    Args6_09223_4768 p;
     void *p2;
     Sub4768 *s0 = a0->unk04;
 
@@ -47,7 +47,7 @@ void func_01B04768(Arg4768 *a0) {
     if (s0->unk18 >= s0->unk1C) {
         register u32 idx __asm__("$3") = s0->unk20; /* DEBT(REG): pin to match ee-gcc register allocation */
         void *d = D_01B0D1F4;
-        Args6 *q = &p;
+        Args6_09223_4768 *q = &p;
         void *c = s0->unk890;
         register void *e __asm__("$5") = D_01B0D1C8; /* DEBT(REG): pin to match ee-gcc register allocation */
         register s32 f __asm__("$7") = 1; /* DEBT(REG): pin to match ee-gcc register allocation */

@@ -10,10 +10,10 @@ static inline void copy_vec(void *dst, void *src) {
 typedef struct {
     s32 unk0;
     s32 count;
-} Cnt2258;
+} Cnt2258_09436_2258;
 
 extern u8 *D_01B09358;
-extern Cnt2258 D_01B008F8;
+extern Cnt2258_09436_2258 D_01B008F8;
 
 extern void func_01B03E98(s32, s32);
 extern s32 func_01B029D8(s32);
@@ -48,7 +48,7 @@ typedef struct {
     s32 unkD4;
     s32 unkD8;
     s32 unkDC;
-} Item2258;
+} Item2258_09436_2258;
 
 static inline float lerp_ang(float a, float b, float t) {
     float r = a * (1.0f - t) + b * t;
@@ -62,7 +62,7 @@ static inline float lerp_ang(float a, float b, float t) {
 
 void func_01B02258(void) {
     float mat[16];
-    Item2258 *it = (Item2258 *)(D_01B09358 + 0x4D20);
+    Item2258_09436_2258 *it = (Item2258_09436_2258 *)(D_01B09358 + 0x4D20);
     s32 i;
 
     for (i = 0; i < D_01B008F8.count; i++, it++) {

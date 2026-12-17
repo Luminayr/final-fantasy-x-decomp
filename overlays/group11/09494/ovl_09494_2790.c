@@ -31,13 +31,13 @@ typedef struct {
     u8 pad124[0x02];
     u8 b126;
     u8 pad127[0x09];
-} SubObj;
+} SubObj_09494_2790;
 
 typedef struct {
     u8 pad00[0x5F0];
-    SubObj s5F0;    /* 0x5F0 */
+    SubObj_09494_2790 s5F0;    /* 0x5F0 */
     u8 pad720[0x130];
-    SubObj s850;    /* 0x850 */
+    SubObj_09494_2790 s850;    /* 0x850 */
     u8 pad980[0x11D0];
     u8 f1B50[0x40]; /* 0x1B50 */
     Vec4 v1B90;     /* 0x1B90 */
@@ -75,8 +75,8 @@ extern int func_01B06108(void *, void *, int, int, int, int, float);
 extern void func_01B06578(void *, void *);
 extern float func_01B08320(void);
 
-void func_01B028B8(SubObj *o);
-void func_01B02A88(SubObj *o);
+void func_01B028B8(SubObj_09494_2790 *o);
+void func_01B02A88(SubObj_09494_2790 *o);
 
 void func_01B02790(void)
 {
@@ -107,7 +107,7 @@ void func_01B027A0(void)
     func_00110310(h, b);
 }
 
-void func_01B028B8(SubObj *o)
+void func_01B028B8(SubObj_09494_2790 *o)
 {
     float m0[16];
     float m1[16];
@@ -143,7 +143,7 @@ void func_01B028B8(SubObj *o)
 void func_01B029B0(void)
 {
     Ovl09494Work_09494_2790 *w = D_01B0A310;
-    SubObj *s;
+    SubObj_09494_2790 *s;
     int h;
 
     copy_vec(&w->v1BA0, &w->v1C10);
@@ -164,7 +164,7 @@ int func_01B02A78(void)
     return D_01B0A328 == 0;
 }
 
-void func_01B02A88(SubObj *o)
+void func_01B02A88(SubObj_09494_2790 *o)
 {
     func_01B03CE8(1, 6, &o->vD0);
     o->p104 = 0;
@@ -173,7 +173,7 @@ void func_01B02A88(SubObj *o)
 void func_01B02AC0(void)
 {
     Ovl09494Work_09494_2790 *w = D_01B0A310;
-    SubObj *s = &w->s5F0;
+    SubObj_09494_2790 *s = &w->s5F0;
 
     func_01B06108(D_01B0A228, s, 5, 12, 0, 0, 0.00700000022f);
     s->fC0 = 0.785398185f;

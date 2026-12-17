@@ -1,14 +1,14 @@
 #include "../../camera_commands.h"
 #include "vu0.h"
 
-typedef struct Node1168 Node1168;
-struct Node1168 {
+typedef struct Node1168_09114_01b110d8 Node1168_09114_01b110d8;
+struct Node1168_09114_01b110d8 {
     void *vtbl;
-    Node1168 *prev;
-    Node1168 *next;
-    Node1168 *tail;
-    Node1168 *head;
-    Node1168 *parent;
+    Node1168_09114_01b110d8 *prev;
+    Node1168_09114_01b110d8 *next;
+    Node1168_09114_01b110d8 *tail;
+    Node1168_09114_01b110d8 *head;
+    Node1168_09114_01b110d8 *parent;
     u16 count;
     u8 b1A;
     u8 b1B;
@@ -70,8 +70,8 @@ void func_01B11120(CameraFlag *a)
 
 void func_01B11168(CameraInit *a)
 {
-    Node1168 *n = a->object;
-    Node1168 *p = a->parent;
+    Node1168_09114_01b110d8 *n = a->object;
+    Node1168_09114_01b110d8 *p = a->parent;
     u8 *v;
     float f;
 

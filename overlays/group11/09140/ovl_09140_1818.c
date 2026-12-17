@@ -29,10 +29,10 @@ typedef struct {
     float f6c;
 } Obj09140;
 
-typedef struct { void *a; void *b; void *c; } Args3;
-typedef struct { void *a; void *b; } Args2;
+typedef struct { void *a; void *b; void *c; } Args3_09140_1818;
+typedef struct { void *a; void *b; } Args2_09140_1818;
 typedef struct { void *a; void *b; int c; u8 d; } Args3B;
-typedef struct { void *a; void *b; void *c; void *d; void *e; void *f; } Args6P;
+typedef struct { void *a; void *b; void *c; void *d; void *e; void *f; } Args6P_09140_1818;
 typedef struct { void *a; void *b; int c; } Args2I;
 typedef struct { void *a; void *b; void *c; int d; void *e; int f; } ArgsB590;
 typedef struct { void *a; void *b; void *c; void *d; int e; int f; } ArgsAD20;
@@ -71,15 +71,15 @@ void ovl_09140_1818(Arg09140 *arg0)
 {
     union {
         void *m0[10];
-        Args3 c540;
-        Args2 c948;
+        Args3_09140_1818 c540;
+        Args2_09140_1818 c948;
         Args3B c3268;
-        Args2 c6cc0;
+        Args2_09140_1818 c6cc0;
         Args2I c2fc8;
         ArgsB590 cb590;
         ArgsAD20 cad20;
         ArgsPI cace8;
-        Args2 c6008;
+        Args2_09140_1818 c6008;
         ArgsPIF c6138;
     } a;
 

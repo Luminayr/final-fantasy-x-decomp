@@ -6,13 +6,13 @@ typedef struct {
     void *p20;
     void *p24;
     int flags;
-} Obj4DB0;
+} Obj4DB0_09247_4e40;
 
 typedef struct {
     P6Node *obj;
     u8 flag;
     u8 mark;
-} Arg4E48;
+} Arg4E48_09247_4e40;
 
 extern void func_00103788(int mode);
 extern void func_01B04C08(void **);
@@ -26,7 +26,7 @@ void func_01B04E40(void **a)
     (void)a;
 }
 
-void func_01B04E48(Arg4E48 *a)
+void func_01B04E48(Arg4E48_09247_4e40 *a)
 {
     P6Node *o = a->obj;
 
@@ -37,7 +37,7 @@ void func_01B04E48(Arg4E48 *a)
         while (c != o) {
             a->obj = c;
             c = c->prev;
-            ((void (**)(Arg4E48 *))a->obj->vt)[7](a);
+            ((void (**)(Arg4E48_09247_4e40 *))a->obj->vt)[7](a);
         }
         a->obj = o;
         o->mark = a->mark;
@@ -45,7 +45,7 @@ void func_01B04E48(Arg4E48 *a)
     }
 
     if (a->flag & 1) {
-        Obj4DB0 *obj = (Obj4DB0 *)a->obj;
+        Obj4DB0_09247_4e40 *obj = (Obj4DB0_09247_4e40 *)a->obj;
         func_00103788((int)obj->p24);
         if (obj->flags & 1) {
             void *t0 = obj->p1C;

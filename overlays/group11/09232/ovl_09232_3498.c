@@ -13,7 +13,6 @@ extern void func_01B03198(void);
 extern void func_01B031B8(u32 x0, u32 y0, u32 z0, u32 x1, u32 y1, u32 z1, u64 rgba);
 extern void func_01B03480(s32 *dst, float *src);
 extern void func_002DCFD8(float *, float *, float);
-extern int func_002DD9B0(float *);
 
 void func_01B03498(void *mtx, float *p0, float *p1, u64 rgba)
 {

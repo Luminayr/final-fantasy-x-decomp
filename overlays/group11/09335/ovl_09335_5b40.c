@@ -1,13 +1,14 @@
 #include "common.h"
 #include "ffx/mdc_model.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u_long64;
 
-typedef struct F3aMat {
+typedef struct F3aMat_09335_5b40 {
     float m[4][4];
-} F3aMat;
+} F3aMat_09335_5b40;
 
-typedef struct F3aWork {
+typedef struct F3aWork_09335_5b40 {
     u8 pad00[0x10];
     u_long64 u10;
     u32 u18;
@@ -17,9 +18,9 @@ typedef struct F3aWork {
     u8 pad30[0x1C];
     u8 b4C;
     s8 b4D;
-} F3aWork;
+} F3aWork_09335_5b40;
 
-typedef struct F3aSub {
+typedef struct F3aSub_09335_5b40 {
     u8 pad00[0x18];
     u8 b18;
     u8 pad19[5];
@@ -29,13 +30,13 @@ typedef struct F3aSub {
     u8 m90[0x18];
     u16 hA8;
     u16 hAA;
-} F3aSub;
+} F3aSub_09335_5b40;
 
-typedef struct F3aCtx {
+typedef struct F3aCtx_09335_5b40 {
     u8 pad00[0x80];
-    F3aMat m80;
-    F3aMat mC0;
-    F3aWork work;
+    F3aMat_09335_5b40 m80;
+    F3aMat_09335_5b40 mC0;
+    F3aWork_09335_5b40 work;
     u8 pad150[0xC2];
     s16 h212;
     u8 pad214[6];
@@ -43,34 +44,32 @@ typedef struct F3aCtx {
     u8 pad21C[2];
     s8 b21E;
     u8 pad21F;
-    F3aSub *sub;
+    F3aSub_09335_5b40 *sub;
     u8 pad224[0x9C];
-    F3aMat m2C0;
+    F3aMat_09335_5b40 m2C0;
     u8 m300[0x60];
     void *ptrs[1];
-} F3aCtx;
+} F3aCtx_09335_5b40;
 
 void *func_002960D0(void *a0, void *a1, s32 a2);
 MdcHdr *func_002B09F8(void *a0, void *a1, void *a2, void *a3, s32 a4);
 void func_002B0DC8(void *a0, void *a1, void *a2, void *a3, void *a4);
 void *func_002A48D8(void *a0, void *a1);
-void func_002B56D8(void *dst, void *a, void *b);
 void func_002A6EB8(void *dst, u32 a1, float f0, void *a2, void *a3, s32 a4);
 s32 func_01B05E50(void *a0, void *a1, void *a2, void *a3);
 struct T6_Blk;
 struct T6_BlkPool;
 struct T6_Blk *func_002A0820(struct T6_BlkPool *p, int arg, int w, int key);
-MdcHdr *func_002B49A0(void *a0, s32 a1, s32 a2);
 void func_002B5880(void *dst, void *a, void *b);
 void func_002B5978(void *dst, void *src, float f0);
 
-u8 *func_01B05B40(F3aCtx *ctx, u8 *cmd)
+u8 *func_01B05B40(F3aCtx_09335_5b40 *ctx, u8 *cmd)
 {
     u8 pad[0x20];
-    F3aMat m0;
-    F3aMat m1;
-    F3aMat m2;
-    F3aSub *sub = ctx->sub;
+    F3aMat_09335_5b40 m0;
+    F3aMat_09335_5b40 m1;
+    F3aMat_09335_5b40 m2;
+    F3aSub_09335_5b40 *sub = ctx->sub;
     u8 *p300 = ctx->m300;
     void *p0 = ctx->ptrs[sub->b1E];
     u8 *obj;
@@ -79,9 +78,9 @@ u8 *func_01B05B40(F3aCtx *ctx, u8 *cmd)
 
     switch (ctx->h21A & 0xF000) {
     case 0x1000: {
-        F3aWork *work = &ctx->work;
-        F3aMat *pC0;
-        F3aMat *p80;
+        F3aWork_09335_5b40 *work = &ctx->work;
+        F3aMat_09335_5b40 *pC0;
+        F3aMat_09335_5b40 *p80;
         s32 i;
         u8 *sub90 = sub->m90;
         void *tmp;

@@ -8,7 +8,7 @@
 #include "clip_vert.h"
 typedef unsigned long u64;
 
-typedef struct DbgPkt {
+typedef struct DbgPkt_09541_shared_1958 {
     u_long128 dma;
     u64 q10;
     u64 q18;
@@ -30,19 +30,18 @@ typedef struct DbgPkt {
     u64 q78;
     u64 q80;
     u64 q88;
-} DbgPkt;
+} DbgPkt_09541_shared_1958;
 
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
 extern u64 D_006F2CE0[];
 extern int D_01B005C8;
 extern float D_01B005D0[3];
-extern DbgPkt *D_01B03460[2];
+extern DbgPkt_09541_shared_1958 *D_01B03460[2];
 
 extern void *func_002B3888(int);
 extern void func_002B39C0(int);
 extern void func_002DCFD8(void *dst, const void *src, float divisor);
-extern int func_002DD9B0(float *);
 
 void func_01B01958(void *p)
 {
@@ -53,8 +52,8 @@ void func_01B01958(void *p)
 
 void func_01B019B8(void)
 {
-    D_01B03460[0] = (DbgPkt *)func_002B3888(0x90);
-    D_01B03460[1] = (DbgPkt *)func_002B3888(0x90);
+    D_01B03460[0] = (DbgPkt_09541_shared_1958 *)func_002B3888(0x90);
+    D_01B03460[1] = (DbgPkt_09541_shared_1958 *)func_002B3888(0x90);
 }
 
 void func_01B019F8(void)
@@ -65,7 +64,7 @@ void func_01B019F8(void)
 
 void func_01B01A18(u32 x0, u32 y0, u32 z0, u32 x1, u32 y1, u32 z1, u64 rgba)
 {
-    DbgPkt *pkt;
+    DbgPkt_09541_shared_1958 *pkt;
 
     D_01B005C8 ^= 1;
     pkt = D_01B03460[D_01B005C8];
@@ -95,7 +94,7 @@ void func_01B01A18(u32 x0, u32 y0, u32 z0, u32 x1, u32 y1, u32 z1, u64 rgba)
 
 void func_01B01B28(u32 x0, u32 y0, u32 x1, u32 y1, u64 rgba)
 {
-    DbgPkt *pkt;
+    DbgPkt_09541_shared_1958 *pkt;
 
     D_01B005C8 ^= 1;
     pkt = D_01B03460[D_01B005C8];

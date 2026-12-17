@@ -16,7 +16,7 @@ typedef struct P52Part {
     union {
         float f[4];
         u_long128 q;
-    } position;        /* 0x40 */
+    } position_09752;        /* 0x40 */
     int rotation[3];   /* 0x50 */
     int flag5C;        /* 0x5C */
     float scale[4];    /* 0x60 */
@@ -72,7 +72,7 @@ typedef struct Mdl {
     MdlEnt e[1];       /* 0x10 */
 } Mdl;
 
-typedef struct DrawCtx {
+typedef struct DrawCtx_09752 {
     int f00;
     int f04;
     short f08;
@@ -98,7 +98,7 @@ typedef struct DrawCtx {
     u8 b4C;
     u8 b4D;
     u8 pad4E[0x22];
-} DrawCtx;
+} DrawCtx_09752;
 
 extern T6_PrOps D_01B00040[];
 extern s32 D_00303550;
@@ -439,7 +439,7 @@ void func_01B00B40(Mdl *m, float *mtx, float *ref, float *out_, float k0, float 
     func_002B39C0(0x80);
 }
 
-void func_01B00D78(Mdl *m, DrawCtx *c, int base)
+void func_01B00D78(Mdl *m, DrawCtx_09752 *c, int base)
 {
     MdlEnt *e = m->e;
     int i = m->cnt;
@@ -485,14 +485,14 @@ void func_01B00E78(P52Part *o, int id,
     _pppStartPart((struct PppMngFull *)o, 0x1000, D_01E024A0.parts[id], 1);
     o->rotation[0] = (int)rx;
     o->rotation[1] = (int)ry;
-    o->position.f[0] = x;
+    o->position_09752.f[0] = x;
     o->rotation[2] = (int)rz;
-    o->position.f[1] = y;
-    o->position.f[2] = z;
+    o->position_09752.f[1] = y;
+    o->position_09752.f[2] = z;
     o->scale[0] = sx;
     o->scale[1] = sy;
     o->scale[2] = sz;
-    o->position.f[3] = 1.0f;
+    o->position_09752.f[3] = 1.0f;
     o->enabled = 1;
     o->flag5C = 1;
     o->scale[3] = 1.0f;
@@ -645,7 +645,7 @@ int func_01B010C8(void)
 
 int func_01B01650(void)
 {
-    DrawCtx c;
+    DrawCtx_09752 c;
     float mi[16];
     float mv[16];
     float m1[16];

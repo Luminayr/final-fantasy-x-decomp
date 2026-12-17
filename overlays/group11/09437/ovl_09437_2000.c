@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "vector_ops.h"
+#include "ovl_resident.h"
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
@@ -10,11 +11,11 @@ typedef struct {
     float fC4;
     u8 padC8[0x08];
     Vec4 vD0;
-} Sub260;
+} Sub260_09437_2000;
 
 typedef struct {
     u8 pad00[0x260];
-    Sub260 s260;    /* 0x260..0x340 */
+    Sub260_09437_2000 s260;    /* 0x260..0x340 */
     u8 pad340[0x1810];
     u8 f1B50[0x30]; /* 0x1B50 */
     Vec4 v1B80;     /* 0x1B80 */
@@ -32,9 +33,7 @@ typedef struct {
 extern u8 D_01B0A228[];
 extern Ovl09494Work_09437_2000 *D_01B0A310;
 
-extern int func_00297C28(int, int, int, int, int, int, int);
 struct Chr;
-extern void func_00297CE8(struct Chr *key);
 
 extern int func_01B03630(int);
 extern void func_01B037E8(int, void *, int);

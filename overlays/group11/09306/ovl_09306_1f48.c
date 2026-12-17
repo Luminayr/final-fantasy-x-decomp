@@ -46,12 +46,12 @@ typedef struct Sub0FF0 {
     s32 w44; /* 0x44 */
 } Sub0FF0;
 
-typedef struct Sub1040 {
+typedef struct Sub1040_09306_1f48 {
     u8 pad00[0x20];
     s32 w20; /* 0x20 */
     s32 w24; /* 0x24 */
     s32 w28; /* 0x28 */
-} Sub1040;
+} Sub1040_09306_1f48;
 
 extern s32 D_01B005A8;
 extern u8 D_01B005B8;
@@ -65,7 +65,7 @@ extern P5Chr D_01B009F0_e;
 extern void *D_01B00F68;
 extern u8 D_01B00FB0[];
 extern Sub0FF0 D_01B00FF0;
-extern Sub1040 D_01B01040;
+extern Sub1040_09306_1f48 D_01B01040;
 extern u8 D_01B011E0[];
 extern u8 D_01B01230[];
 extern u8 D_01B01270[];
@@ -295,7 +295,7 @@ void func_01B01F48(Arg1F48 *a0)
             u8 *s3;
             Sub14F0 *s7;
             Sub0FF0 *s1;
-            Sub1040 *s5;
+            Sub1040_09306_1f48 *s5;
             s32 one;
 
             s4 = D_01B01230;

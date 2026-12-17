@@ -8,35 +8,35 @@ typedef struct {
     s32 vtx_off;
     u8 padC[4];
     s16 count;
-} ModelHdr;
+} ModelHdr_09206_1320;
 
 typedef struct {
     u8 b0;
     s8 type;
     u16 n;
-} SubHdr;
+} SubHdr_09206_1320;
 
 typedef struct {
     s16 x;
     s16 y;
     s16 z;
-} Vtx3;
+} Vtx3_09206_1320;
 
 typedef struct {
     float u;
     float v;
     float p2;
     float p3;
-} UvOut;
+} UvOut_09206_1320;
 
-void func_01B01320(u8 *base, UvOut *out) {
+void func_01B01320(u8 *base, UvOut_09206_1320 *out) {
     float v0[4];
     float v1[4];
     float v2[4];
     float v3[4];
     float dx, dy, scale;
-    SubHdr *p;
-    Vtx3 *verts;
+    SubHdr_09206_1320 *p;
+    Vtx3_09206_1320 *verts;
     s32 count;
 
     func_01B01550(base, v0, v1, v2, v3);
@@ -50,17 +50,17 @@ void func_01B01320(u8 *base, UvOut *out) {
         scale = dy * 1.2337349653244019f;
     }
 
-    p = (SubHdr *)(base + ((ModelHdr *)base)->sub_off);
-    verts = (Vtx3 *)(base + ((ModelHdr *)base)->vtx_off);
-    count = ((ModelHdr *)base)->count;
+    p = (SubHdr_09206_1320 *)(base + ((ModelHdr_09206_1320 *)base)->sub_off);
+    verts = (Vtx3_09206_1320 *)(base + ((ModelHdr_09206_1320 *)base)->vtx_off);
+    count = ((ModelHdr_09206_1320 *)base)->count;
     while (count > 0) {
         u8 *t = (u8 *)p + 0x10;
         if (p->type == 3) {
             s32 i;
             for (i = 0; i < (s16)p->n; i++) {
-                Vtx3 *va = &verts[*(u16 *)(t + 0xC)];
-                Vtx3 *vb = &verts[*(u16 *)(t + 0xE)];
-                Vtx3 *vc = &verts[*(u16 *)(t + 0x10)];
+                Vtx3_09206_1320 *va = &verts[*(u16 *)(t + 0xC)];
+                Vtx3_09206_1320 *vb = &verts[*(u16 *)(t + 0xE)];
+                Vtx3_09206_1320 *vc = &verts[*(u16 *)(t + 0x10)];
                 s16 x, y;
                 t += 0x28;
                 x = va->x;
@@ -81,6 +81,6 @@ void func_01B01320(u8 *base, UvOut *out) {
             }
         }
         count -= (s16)p->n;
-        p = (SubHdr *)t;
+        p = (SubHdr_09206_1320 *)t;
     }
 }

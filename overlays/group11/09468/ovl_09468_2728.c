@@ -14,7 +14,6 @@ extern int D_006A3BC4;
 extern int D_006A3BCC;
 extern int g_ovl_w_48;
 
-extern void func_002B2730(int);
 extern void func_002DD050(float *, float *, float *);
 extern void fn_ovl_2ce0(void *);
 

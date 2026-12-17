@@ -51,7 +51,6 @@ struct Chr;
 extern struct Chr *MsGetChrHandle(int arg);
 extern void func_001D41D8(int, int, int, int, int, int, float, float, float, float, float);
 extern int func_001B7178(int, int, int, int, int, int);
-extern int func_001CE1A8(int);
 extern void MsEffectEndMotion(int, int);
 
 extern void fn_ovl_2d20(void *);

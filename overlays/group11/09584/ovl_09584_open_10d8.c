@@ -26,11 +26,6 @@ extern char D_01B027E0[];
 
 int func_01B023F0(char *, ...);
 void func_01B02558(void *);
-void func_00173A90(int);
-void func_00173A70(int);
-void func_0010C790(int, int);
-void func_002B2730(int);
-void func_00103788(int);
 
 void func_01B010D8(struct Chr **p)
 {

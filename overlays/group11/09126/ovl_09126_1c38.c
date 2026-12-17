@@ -11,7 +11,7 @@ typedef struct {
     float f64;
     float f68;
     float f6C;
-} ObjC30;
+} ObjC30_09126_1c38;
 
 typedef struct {
     u8 pad00[0x20];
@@ -29,7 +29,7 @@ typedef struct {
     u8 sub430[0x150];
     float f580;
     u16 state;
-} Work9126;
+} Work9126_09126_1c38;
 
 typedef struct {
     void *p00;
@@ -38,7 +38,7 @@ typedef struct {
     void *p0C;
     void *p10;
     void *p14;
-} Args6P;
+} Args6P_09126_1c38;
 
 extern s32 D_01B004D8;
 extern u8 D_01B004F0;
@@ -51,7 +51,7 @@ extern u8 D_01B00940[];
 extern u8 D_01B009D0[];
 extern u8 D_01B00B20[];
 extern u8 D_01B00B90[];
-extern ObjC30 D_01B00C30;
+extern ObjC30_09126_1c38 D_01B00C30;
 extern u8 D_01B0DDF0[];
 extern s32 D_01B0DE1C;
 
@@ -70,7 +70,7 @@ extern void func_01B0BA58(void *);
 extern void func_01B0CA08(void *);
 extern void func_01B0CE10(void *);
 
-void ovl_09126_1c38(Work9126 *w)
+void ovl_09126_1c38(Work9126_09126_1c38 *w)
 {
     union {
         void *m0[10];
@@ -80,9 +80,9 @@ void ovl_09126_1c38(Work9126 *w)
         struct { void *a, *b, *c; s32 d; void *e; int f; } cba58;
         struct { void *a, *b, *c, *d; s32 e; int f; } cb1e8;
         struct { void *a; int b; float c; } c6600;
-        Args6P c98f8;
+        Args6P_09126_1c38 c98f8;
     } a;
-    ObjC30 *o = &D_01B00C30;
+    ObjC30_09126_1c38 *o = &D_01B00C30;
 
     a.c3730.a = D_01B00B90;
     a.c3730.b = D_01B008B8;

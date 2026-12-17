@@ -7,12 +7,12 @@
 typedef struct {
     u8 pad00[0x04];
     s32 w04;
-} Cfg578;
+} Cfg578_09218_0970;
 
 typedef struct {
     u8 pad00[0x68];
     float f68;
-} PartObj;
+} PartObj_09218_0970;
 
 typedef struct {
     u8 pad00[0x80];
@@ -57,7 +57,7 @@ typedef struct {
 extern u8 D_01B00040[];
 extern u8 D_01B00518[];
 extern const P8MotCmd D_01B00530[];
-extern Cfg578 D_01B00578;
+extern Cfg578_09218_0970 D_01B00578;
 extern void D_01B00950(P8Task *);
 extern u8 D_01B043C0[];
 extern P8Motion D_01B048F8;
@@ -84,7 +84,7 @@ extern void func_01B03588(void *, void *, void *);
 extern P8Task *func_01B03AA0(P8TaskFn);
 extern void func_01B03C68(P8Task *);
 extern void func_01B03D28(void *, void *, void *, int);
-extern PartObj *func_01B03E00(void *, void *, float, int, int, int, void *);
+extern PartObj_09218_0970 *func_01B03E00(void *, void *, float, int, int, int, void *);
 extern int func_01B03EE0(void *, void *);
 
 void ovl_09218_0c00(P8Task *a0);
@@ -104,7 +104,7 @@ int ovl_09218_0970(void)
     u8 *res = D_01B0AE00;
     P8PppMgr *mgr = &D_01B05420;
     OvlCtxSmall *ctx;
-    PartObj *obj;
+    PartObj_09218_0970 *obj;
     Vec4 tmp;
     Vec4 vec10;
     int i;

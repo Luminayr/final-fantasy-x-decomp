@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+extern int func_002D0570(int);
 typedef struct {
     u8 pad00[0x18];
     u32 phase;          /* 0x18 */
@@ -52,14 +53,14 @@ typedef struct {
     void *a1;
     void *a2;
     u8 a3;
-} Call4B;
+} Call4B_09387_20b8;
 
 typedef struct {
     void *a0;
     void *a1;
     float a2;
     float a3;
-} Call4F;
+} Call4F_09387_20b8;
 
 typedef struct {
     void *a0;
@@ -68,18 +69,18 @@ typedef struct {
     void *a3;
     void *a4;
     void *a5;
-} Call6;
+} Call6_09387_20b8;
 
 typedef struct {
     void *a0;
     void *a1;
     u32 a2;
-} Call3;
+} Call3_09387_20b8;
 
 typedef struct {
     void *a0;
     void *a1;
-} Call2;
+} Call2_09387_20b8;
 
 extern void *g_668;
 extern void *g_66c;
@@ -118,7 +119,6 @@ extern void func_1B08E98(void *);
 extern void func_1B0AFF8(void *);
 extern void func_1B0A788(void *);
 extern void func_1B0A750(void *);
-extern int func_002D0570(int);
 extern void func_1B03C60(void *);
 extern void func_1B04130(void *);
 extern void func_1B07268(void *);
@@ -131,40 +131,40 @@ static inline void call_2d08(void *a0, void *a1, void *a2, void *a3, u8 a4) {
     Call5B c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; c.a4 = a4; func_1B02D08(&c);
 }
 static inline void call_42b8(void *a0, void *a1, void *a2, u8 a3) {
-    Call4B c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; func_1B042B8(&c);
+    Call4B_09387_20b8 c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; func_1B042B8(&c);
 }
 static inline void call_7058(void *a0, void *a1) {
-    Call2 c; c.a0 = a0; c.a1 = a1; func_1B07058(&c);
+    Call2_09387_20b8 c; c.a0 = a0; c.a1 = a1; func_1B07058(&c);
 }
 static inline void call_3e90(void *a0, void *a1) {
-    Call2 c; c.a0 = a0; c.a1 = a1; func_1B03E90(&c);
+    Call2_09387_20b8 c; c.a0 = a0; c.a1 = a1; func_1B03E90(&c);
 }
 static inline void call_7188(void *a0, void *a1, float a2) {
-    Call4F c; c.a0 = a0; c.a1 = a1; c.a2 = a2; func_1B07188(&c);
+    Call4F_09387_20b8 c; c.a0 = a0; c.a1 = a1; c.a2 = a2; func_1B07188(&c);
 }
 static inline void call_7d10(void *a0, void *a1) {
-    Call2 c; c.a0 = a0; c.a1 = a1; func_1B07D10(&c);
+    Call2_09387_20b8 c; c.a0 = a0; c.a1 = a1; func_1B07D10(&c);
 }
 static inline void call_3db0(void *a0, void *a1, void *a2) {
-    Call3 c; c.a0 = a0; c.a1 = a1; c.a2 = (u32)a2; func_1B03DB0(&c);
+    Call3_09387_20b8 c; c.a0 = a0; c.a1 = a1; c.a2 = (u32)a2; func_1B03DB0(&c);
 }
 static inline void call_8e98(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
-    Call6 c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; c.a4 = a4; c.a5 = a5; func_1B08E98(&c);
+    Call6_09387_20b8 c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; c.a4 = a4; c.a5 = a5; func_1B08E98(&c);
 }
 static inline void call_7d10_v(void *a0, void *a1) {
-    Call2 c;
-    Call2 *p = &c;
+    Call2_09387_20b8 c;
+    Call2_09387_20b8 *p = &c;
     c.a0 = a0;
     *(void * volatile *)&p->a1 = a1;
     func_1B07D10(p);
 }
 static inline void call_7d10_pb(ObjVec *pb, void *a1, ObjVec *pa, float one) {
-    Call2 c;
-    Call2 *p = &c;
+    Call2_09387_20b8 c;
+    Call2_09387_20b8 *p = &c;
     float f0 = pa->f24;
     float f1;
     void *two;
-    Call2 *a0r = p;
+    Call2_09387_20b8 *a0r = p;
     __asm__ __volatile__("" : "+r"(a0r) : "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     f1 = 4.0f;
     __asm__ __volatile__("" : "+f"(f1) : "r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
@@ -181,8 +181,8 @@ static inline void call_7d10_pb(ObjVec *pb, void *a1, ObjVec *pa, float one) {
     func_1B07D10(a0r);
 }
 static inline void call_8e98_51(void *a0, void *a1, void *a3, ObjVec *pb, float one, float f2C) {
-    Call6 c;
-    register Call6 *p __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    Call6_09387_20b8 c;
+    register Call6_09387_20b8 *p __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     void *r2;
     register void *r4 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
     float w = f2C;
@@ -201,7 +201,7 @@ static inline void call_8e98_51(void *a0, void *a1, void *a3, ObjVec *pb, float 
     c.a3 = a3;
     __asm__("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     {
-        Call6 *a0r = p;
+        Call6_09387_20b8 *a0r = p;
         __asm__("" : "+r"(a0r) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p->a4 = r4;
         c.a5 = pb;
@@ -213,8 +213,8 @@ static inline void call_8e98_51(void *a0, void *a1, void *a3, ObjVec *pb, float 
     }
 }
 static inline void call_aff8_51(void *a0, void *a1, ObjFlag14C *a2, void *a4, void *a5) {
-    Call6 c;
-    Call6 *p = &c;
+    Call6_09387_20b8 c;
+    Call6_09387_20b8 *p = &c;
     register void *r3 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
     void *r1;
     register void *r4 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -236,7 +236,7 @@ static inline void call_aff8_51(void *a0, void *a1, ObjFlag14C *a2, void *a4, vo
     c.a3 = r3;
     __asm__ __volatile__("" : : "m"(c.a3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     {
-        Call6 *a0r = p;
+        Call6_09387_20b8 *a0r = p;
         __asm__("" : "+r"(r4) : "r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         *(void * volatile *)&p->a4 = r4;
         c.a2 = a2;
@@ -245,8 +245,8 @@ static inline void call_aff8_51(void *a0, void *a1, ObjFlag14C *a2, void *a4, vo
     }
 }
 static inline void call_a788_51(void *a1, void *a2, void *a5) {
-    Call6 c;
-    Call6 *p = &c;
+    Call6_09387_20b8 c;
+    Call6_09387_20b8 *p = &c;
     void *r4 = g_668;
     register void *r3 __asm__("$2") = g_790; /* DEBT(REG): pin to match ee-gcc register allocation */
     void *a0;
@@ -260,7 +260,7 @@ static inline void call_a788_51(void *a1, void *a2, void *a5) {
     *(void * volatile *)&p->a3 = r3;
     __asm__ __volatile__("" : : "m"(p->a3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     {
-        Call6 *a0r = p;
+        Call6_09387_20b8 *a0r = p;
         __asm__("" : "+r"(r4) : "r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         c.a4 = r4;
         p->a5 = a5;
@@ -269,25 +269,25 @@ static inline void call_a788_51(void *a1, void *a2, void *a5) {
     }
 }
 static inline void call_aff8(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
-    Call6 c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; c.a4 = a4; c.a5 = a5; func_1B0AFF8(&c);
+    Call6_09387_20b8 c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; c.a4 = a4; c.a5 = a5; func_1B0AFF8(&c);
 }
 static inline void call_a788(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
-    Call6 c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; c.a4 = a4; c.a5 = a5; func_1B0A788(&c);
+    Call6_09387_20b8 c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; c.a4 = a4; c.a5 = a5; func_1B0A788(&c);
 }
 static inline void call_a750(void *a0, void *a1) {
-    Call2 c; c.a0 = a0; c.a1 = a1; func_1B0A750(&c);
+    Call2_09387_20b8 c; c.a0 = a0; c.a1 = a1; func_1B0A750(&c);
 }
 static inline void call_3c60(void *a0, void *a1, float a2) {
-    Call4F c; c.a0 = a0; c.a1 = a1; c.a2 = a2; func_1B03C60(&c);
+    Call4F_09387_20b8 c; c.a0 = a0; c.a1 = a1; c.a2 = a2; func_1B03C60(&c);
 }
 static inline void call_4130(void *a0, void *a1) {
-    Call2 c; c.a0 = a0; c.a1 = a1; func_1B04130(&c);
+    Call2_09387_20b8 c; c.a0 = a0; c.a1 = a1; func_1B04130(&c);
 }
 static inline void call_7268(void *a0, void *a1, float a2, float a3) {
-    Call4F c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; func_1B07268(&c);
+    Call4F_09387_20b8 c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; func_1B07268(&c);
 }
 static inline void call_3d40(void *a0, void *a1, u32 a2) {
-    Call3 c; c.a0 = a0; c.a1 = a1; c.a2 = a2; func_1B03D40(&c);
+    Call3_09387_20b8 c; c.a0 = a0; c.a1 = a1; c.a2 = a2; func_1B03D40(&c);
 }
 static inline void call_4460(void *a0) { void *p = a0; func_1B04460(&p); }
 static inline void call_4358(void *a0) { void *p = a0; func_1B04358(&p); }

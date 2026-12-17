@@ -3,11 +3,11 @@
 #include "ovl_resident.h"
 typedef struct {
     float x, y, z, w;
-} VecF;
+} VecF_09206_4de8;
 
 typedef struct {
     u8 pad00[0x9C0];
-    VecF v960;
+    VecF_09206_4de8 v960;
     u8 pad970[0x7C38];
     float fD48;
     u8 padD4C[0x18];
@@ -25,9 +25,9 @@ extern AnimatedParticleSlot *func_01B0BD58(void);
 
 void func_01B04DE8(void)
 {
-    VecF v0;
-    VecF v1;
-    VecF v2;
+    VecF_09206_4de8 v0;
+    VecF_09206_4de8 v1;
+    VecF_09206_4de8 v2;
     Work1970 *w = D_01B0C870;
 
     v0.x = 0.0f;

@@ -21,7 +21,6 @@ extern char D_01B037B0[];
 
 extern int func_01B02BC0(char *, ...);
 extern PtObj2 *func_01B03300(void *, void *);
-extern float func_002D56C0(float);
 
 void func_01B01850(void *pool, void *tex, float *pos, float *dir)
 {

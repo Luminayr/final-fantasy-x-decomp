@@ -1,9 +1,9 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-typedef struct PPool {
+typedef struct PPool_09521_main3 {
     u8 data[0x70];
-} PPool;
+} PPool_09521_main3;
 
 extern void *D_006A3BCC;
 
@@ -14,7 +14,7 @@ extern void *D_01B00500;
 extern int D_01B00504;
 extern u8 D_01B009D0[];
 
-extern PPool D_01B18100[2];
+extern PPool_09521_main3 D_01B18100[2];
 extern int D_01B181E8;
 extern u8 D_01B181F0[];
 extern u8 D_01B18300[];
@@ -29,7 +29,6 @@ void func_01B1A950(void *);
 void *func_01B1AAE8(void *, void *, void *, float);
 int func_01B1AD18(void *);
 int func_01B1AE70(void *);
-void func_001CDDD8(int);
 
 void func_01B1A008(void)
 {

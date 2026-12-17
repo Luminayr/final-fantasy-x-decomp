@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0xC4];
     float fc4;
@@ -29,9 +30,9 @@ typedef struct {
     int f7fc;
     int f800;
     int done;
-} Work9491;
+} Work9491_09491_0ed8;
 
-extern Work9491 *g_work;
+extern Work9491_09491_0ed8 *g_work;
 extern u8 g_mgr[];
 extern u8 g_res_data[];
 extern u8 g_698[];
@@ -43,7 +44,6 @@ extern float ovl_get_scale(int);
 extern float ovl_get_dist(int);
 extern void ovl_cam_set(void *, void *, void *);
 extern int ovl_get_se(int);
-extern int func_00297C28(int, int, int, int, int, int, int);
 extern void ovl_fade(void *, int, int, float, float);
 extern float ovl_bezier(float, float, float, float, float, float);
 extern void ovl_set_pos(int, void *);
@@ -51,13 +51,12 @@ extern void ovl_spawn(void *, void *, int, int, int, void *, float);
 extern void ovl_init_7b0(void *, void *, void *);
 extern void ovl_6f68(void *, int);
 struct Chr;
-extern void func_00297CE8(struct Chr *key);
 
 void ovl_09491_0ed8(void)
 {
     float v0[4];
     float v1[4];
-    Work9491 *w = g_work;
+    Work9491_09491_0ed8 *w = g_work;
 
     ovl_get_pos(0, &w->pos600, 0);
     v0[0] = 0.0f;
@@ -89,7 +88,7 @@ void ovl_09491_0ed8(void)
 void ovl_09491_0fd0(void)
 {
     float pos[4];
-    Work9491 *w = g_work;
+    Work9491_09491_0ed8 *w = g_work;
     float t;
     float *p610;
     float *p620;
@@ -110,7 +109,7 @@ void ovl_09491_0fd0(void)
 
 void ovl_09491_10e8(void)
 {
-    Work9491 *w = g_work;
+    Work9491_09491_0ed8 *w = g_work;
     int idx;
     void *tbl;
     SubObj9491 *obj;
@@ -143,7 +142,7 @@ void ovl_09491_10e8(void)
 
 void ovl_09491_1218(void)
 {
-    Work9491 *w = g_work;
+    Work9491_09491_0ed8 *w = g_work;
 
     {
         void *d1 = &w->pos610;
@@ -165,7 +164,7 @@ void ovl_09491_1218(void)
 
 void ovl_09491_1250(void)
 {
-    Work9491 *w = g_work;
+    Work9491_09491_0ed8 *w = g_work;
 
     func_00297CE8((struct Chr *)w->f7fc);
     w->f7fc = -1;

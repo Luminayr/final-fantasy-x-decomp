@@ -1,8 +1,7 @@
 #include "p8_effects.h"
+#include "ovl_resident.h"
 /* Shared 09116-family fade task tick (448 B, 91 containers). */
 
-extern void func_00173720(float *);
-extern void func_00173740(int *);
 extern void fn_ovl_free(P8Task *);
 
 void ovl_09116_6110(P8Task *t)

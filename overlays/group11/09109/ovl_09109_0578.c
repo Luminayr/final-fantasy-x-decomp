@@ -12,7 +12,7 @@ typedef struct {
     int w20;
     int w24;
     int w28;
-} OvlParam;
+} OvlParam_09109_0578;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -22,7 +22,7 @@ extern int g_ovl_dat_0088[];
 extern const P8MotCmd g_ovl_dat_00b0[];
 extern int g_ovl_210;
 extern P8Motion g_ovl_52d8;
-extern OvlParam g_ovl_52f8;
+extern OvlParam_09109_0578 g_ovl_52f8;
 extern P8SoundFollower g_ovl_5330;
 extern void *g_ovl_5390;
 extern int g_ovl_5394;
@@ -37,7 +37,7 @@ extern void fn_ovl_2800(int, P8Motion *, const P8MotCmd *);
 extern P8Task *fn_ovl_33d8(P8TaskFn);
 extern void fn_ovl_35a0(P8Task *);
 extern void *fn_ovl_4aa8(void *, int);
-extern void fn_ovl_5040(OvlParam *);
+extern void fn_ovl_5040(OvlParam_09109_0578 *);
 extern void fn_ovl_5168(P8SoundFollower *, void *, int *, int);
 
 int ovl_09109_0578(void)
@@ -60,7 +60,7 @@ int ovl_09109_0578(void)
     val = g_ovl_tab_0040[idx];
     g_ovl_5398 = val;
     if (flag == 1) {
-        OvlParam *q = &g_ovl_52f8;
+        OvlParam_09109_0578 *q = &g_ovl_52f8;
         q->f00 = 1.5f;
         q->f04 = 0.5f;
         q->f08 = 0.5f;

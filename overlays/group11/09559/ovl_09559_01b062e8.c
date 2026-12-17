@@ -1,12 +1,12 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-typedef struct ChrMin {
+typedef struct ChrMin_09559_01b062e8 {
     int id;
     void *hnd;
-} ChrMin;
+} ChrMin_09559_01b062e8;
 
-typedef struct PartEnt {
+typedef struct PartEnt_09559_01b062e8 {
     float pos[4];      /* 0x00 */
     u8 pad10[0x18];
     int a28;           /* 0x28 */
@@ -19,19 +19,19 @@ typedef struct PartEnt {
     int col;           /* 0x44 */
     s16 s48;           /* 0x48 */
     s16 s4a;           /* 0x4A */
-} PartEnt;
+} PartEnt_09559_01b062e8;
 
 unsigned short func_0010B948(void *);
 struct Chr;
 struct Vec4;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
-PartEnt *func_01B062B0(void);
+PartEnt_09559_01b062e8 *func_01B062B0(void);
 void func_01B05F18(void);
 
-void func_01B062E8(ChrMin *c, int a1, int n, float scale)
+void func_01B062E8(ChrMin_09559_01b062e8 *c, int a1, int n, float scale)
 {
     int nbones;
-    PartEnt *p;
+    PartEnt_09559_01b062e8 *p;
     float r;
 
     nbones = func_0010B948(c->hnd);

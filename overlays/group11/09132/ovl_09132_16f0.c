@@ -35,7 +35,7 @@ typedef struct {
     int c;
     u8 d;
     u8 pad[3];
-} Msg2c88;
+} Msg2c88_09132_16f0;
 
 typedef struct { void *a; void *b; float c; } Msg5fc0;
 
@@ -55,9 +55,9 @@ typedef struct {
     u8 b180[0x150];     /* 0x180 = 384 */
     int w2D0;           /* 0x2D0 = 720 */
     u16 h2D4;           /* 0x2D4 = 724 */
-} Ovl9124Eff;
+} Ovl9124Eff_09132_16f0;
 
-void ovl_09132_16f0(Ovl9124Eff *eff)
+void ovl_09132_16f0(Ovl9124Eff_09132_16f0 *eff)
 {
     void *m0[10];
     void **m16;
@@ -83,10 +83,10 @@ void ovl_09132_16f0(Ovl9124Eff *eff)
     eff->h2D4 = 0;
 
     p920 = g_ovl_dat_920;
-    ((Msg2c88 *)m0)->a = p920;
-    ((Msg2c88 *)m0)->b = p868;
-    ((Msg2c88 *)m0)->c = g_ovl_b_4a0;
-    ((Msg2c88 *)m0)->d = 0;
+    ((Msg2c88_09132_16f0 *)m0)->a = p920;
+    ((Msg2c88_09132_16f0 *)m0)->b = p868;
+    ((Msg2c88_09132_16f0 *)m0)->c = g_ovl_b_4a0;
+    ((Msg2c88_09132_16f0 *)m0)->d = 0;
     fn_ovl_2c88(m0);
 
     m0[0] = p336;

@@ -12,19 +12,19 @@ typedef struct {
     unsigned char pad28[0x0C];
     int w34;
     unsigned char pad38[0x08];
-} OvlFade;
+} OvlFade_09369_0b80;
 
 typedef struct {
     unsigned char pad0[0x14];
     int w14;
     unsigned char b18;
-} OvlTask;
+} OvlTask_09369_0b80;
 
 extern unsigned char g_ovl_buf[];
 extern unsigned char g_ovl_dat_0040[];
 extern int g_ovl_cfg[];
 extern int g_ovl_5620;
-extern OvlFade g_ovl_fades[];
+extern OvlFade_09369_0b80 g_ovl_fades[];
 extern P8PppMgr g_ovl_mgr;
 extern unsigned char *g_ovl_ptr_62d0;
 extern unsigned char *g_ovl_ptr_62d4;
@@ -33,16 +33,16 @@ extern unsigned char g_ovl_res[];
 extern void fn_ovl_0d18(void);
 extern void fn_ovl_10c8(int);
 extern void fn_ovl_3248(int);
-extern OvlTask *fn_ovl_39d8(void (*)(void));
-extern void fn_ovl_3ba0(OvlTask *);
+extern OvlTask_09369_0b80 *fn_ovl_39d8(void (*)(void));
+extern void fn_ovl_3ba0(OvlTask_09369_0b80 *);
 extern void fn_ovl_3c60(P8PppMgr *, void *, void *, int);
-extern void fn_ovl_5278(OvlFade *, float, float, int, int);
+extern void fn_ovl_5278(OvlFade_09369_0b80 *, float, float, int, int);
 
 int ovl_09369_0b80(void) {
     unsigned char *p;
     P8PppMgr *mgr;
-    OvlFade *f;
-    OvlTask *t;
+    OvlFade_09369_0b80 *f;
+    OvlTask_09369_0b80 *t;
 
     p = g_ovl_buf;
     g_ovl_ptr_62d0 = p;

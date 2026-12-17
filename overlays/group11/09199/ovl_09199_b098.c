@@ -70,8 +70,7 @@ extern u8 D_01B09BC8[];
 extern u8 D_01B09DC0[];
 extern float D_01B1C128;
 
-extern s32 func_001B4E18(s32);
-extern u8 *func_001E4F58(s32, s32 *);
+extern int func_001B4E18(s32);
 
 extern void func_01B0A898(void *, void *);
 extern void func_01B0AD98(void *, void *);
@@ -122,9 +121,9 @@ extern void func_01B116C0(EffectWordMessage *);
 typedef struct {
     Obj7750Elem *object;
     void *parent;
-} EffectInitMessage;
+} EffectInitMessage_09199_b098;
 
-extern void func_01B160E0(EffectInitMessage *);
+extern void func_01B160E0(EffectInitMessage_09199_b098 *);
 
 typedef union {
     SceneTranslationInit translation;
@@ -133,7 +132,7 @@ typedef union {
     CameraAngle cameraAngle;
     CameraPosition cameraPosition;
     CameraTarget setTarget;
-    EffectInitMessage init;
+    EffectInitMessage_09199_b098 init;
     CharacterPositionMessage characterPosition;
     EffectLinkMessage p;
     EffectWordMessage w1;
@@ -212,7 +211,7 @@ void func_01B0B098(ArgB098 *s0)
         m70.characterPosition.position = p7330->coord;
         func_01B11998(&m->characterPosition);
         {
-            EffectInitMessage *init = &m70.init;
+            EffectInitMessage_09199_b098 *init = &m70.init;
             init->parent = d10;
             p7330->coord[3] = 1.0f;
             init->object = p7750;

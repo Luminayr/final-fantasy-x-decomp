@@ -8,7 +8,7 @@ extern Vec3_4798 g_sym_0a5c;
 extern Vec3_4798 g_sym_0a74;
 
 extern void func_01B04610(Vec3_4798 *out);
-extern s32 func_001AF358(void);
+extern int func_001AF358(void);
 
 void ovl_09209_01b04798(void)
 {

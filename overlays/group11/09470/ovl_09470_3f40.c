@@ -1,8 +1,7 @@
 #include "common.h"
 #include "chr_vu0.h"
 
-extern void *func_002B3888(s32 size);
-extern void func_002B39C0(s32 size);
+#include "ovl_resident.h"
 extern u_long128 D_01B02E30[];
 
 void func_01B03F40(void *ctxArg)

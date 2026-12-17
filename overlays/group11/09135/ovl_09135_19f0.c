@@ -9,7 +9,6 @@ extern void fn_ovl_7068(void *);
 extern void fn_ovl_83a0(void *);
 extern void fn_ovl_7710(void *);
 extern void fn_ovl_9308(void *);
-extern int func_00294468(void *, int, int);
 extern void fn_ovl_1778(void *);
 
 extern void *g_ovl_p4c;

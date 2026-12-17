@@ -1,10 +1,11 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 
-typedef struct Vec4 {
+typedef struct Vec4_09232_3858 {
     float x, y, z, w;
-} __attribute__((aligned(16))) Vec4;
+} __attribute__((aligned(16))) Vec4_09232_3858;
 
 extern u16 D_01B00BF0;
 extern u16 D_01B00BF4;
@@ -18,14 +19,12 @@ extern u8 D_006A3A70[];
 extern void func_01B02D18(void *, void *, void *);
 extern void func_01B03658(void);
 extern void func_01B03788(void *, int);
-extern void func_002DCE38(void *, void *, void *);
-extern void func_002B5C18(void *, void *, int);
 extern void func_002B33F8(void *, void *, int, void *, void *);
 
-void func_01B03858(void *a0, Vec4 *pts, int count)
+void func_01B03858(void *a0, Vec4_09232_3858 *pts, int count)
 {
     float mtx[16];
-    Vec4 *p;
+    Vec4_09232_3858 *p;
 
     p = &pts[D_01B00BFC];
     D_01B00C00 = *(u_long128 *)p;

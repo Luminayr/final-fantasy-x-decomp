@@ -4,18 +4,18 @@ typedef struct Ovl09245Entry {
     u8 data[0xA0];
 } Ovl09245Entry;
 
-typedef struct Ovl09245Table {
+typedef struct Ovl09245Table_09245_01b03308 {
     u8 pad00[0x20];
     Ovl09245Entry entries[8];
     s32 count;
-} Ovl09245Table;
+} Ovl09245Table_09245_01b03308;
 
 typedef struct Ovl09245Task {
     u8 pad00[0x18];
     s32 w18;
     P5Chr *p1C;
     s32 w20;
-    Ovl09245Table *p24;
+    Ovl09245Table_09245_01b03308 *p24;
     float f28;
     float f2C;
     float f30;
@@ -44,10 +44,10 @@ typedef struct Ovl09245Sub1260 {
     u8 f80[0x10];
 } Ovl09245Sub1260;
 
-typedef struct Ovl09245Node {
+typedef struct Ovl09245Node_09245_01b03308 {
     u8 pad00[0x14C];
     u8 b14C;
-} Ovl09245Node;
+} Ovl09245Node_09245_01b03308;
 
 typedef struct Ovl09245A30 {
     u8 f00[0x18];
@@ -61,7 +61,7 @@ extern Ovl09245A30 D_01B00A30;
 extern u8 D_01B00A68[];
 extern Ovl09245Sub1000 D_01B01000;
 extern Ovl09245Sub1260 D_01B01260;
-extern Ovl09245Node D_01B015C0;
+extern Ovl09245Node_09245_01b03308 D_01B015C0;
 extern u8 D_01B01710[];
 extern u8 D_01B02050[];
 
@@ -112,7 +112,7 @@ static __inline__ void call_func_01B05768(void *a, u8 b)
     func_01B05768(&m);
 }
 
-void func_01B03308(Ovl09245Task *a0, P5Chr *a1, Ovl09245Table *a2, s32 a3)
+void func_01B03308(Ovl09245Task *a0, P5Chr *a1, Ovl09245Table_09245_01b03308 *a2, s32 a3)
 {
     s32 i;
 

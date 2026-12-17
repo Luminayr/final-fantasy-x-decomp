@@ -2,11 +2,11 @@
 
 /* F2 TU rank 117: unlink a P6Link from its ring. Compiled with -O0. */
 
-typedef struct P6LinkArg1 {
+typedef struct P6LinkArg1_09047_unlink {
     P6Link *link;
-} P6LinkArg1;
+} P6LinkArg1_09047_unlink;
 
-void func_01B0B6A8(P6LinkArg1 *a)
+void func_01B0B6A8(P6LinkArg1_09047_unlink *a)
 {
     P6Link *link = a->link;
     P6Link *next = link->next;

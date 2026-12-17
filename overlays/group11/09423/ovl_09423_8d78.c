@@ -9,10 +9,10 @@ typedef struct {
     Ovl9423Obj *obj;
     void *p04;
     void *p08;
-} Ovl9423Msg;
+} Ovl9423Msg_09423_8d78;
 extern u8 g_ovl_vtbl_18a0[];
-extern void fn_ovl_8fe8(Ovl9423Msg *msg);
-void ovl_09423_8d78(Ovl9423Msg *msg) {
+extern void fn_ovl_8fe8(Ovl9423Msg_09423_8d78 *msg);
+void ovl_09423_8d78(Ovl9423Msg_09423_8d78 *msg) {
     msg->obj->vtbl = g_ovl_vtbl_18a0;
     fn_ovl_8fe8(msg);
     msg->obj->p40 = msg->p08;

@@ -1,8 +1,6 @@
 #include "scene.h"
 
-extern s32 func_001CE1A8(s32);
-extern int func_001CE050(s32, u32);
-
+#include "ovl_resident.h"
 s32 ovl_09088_18a8(MotionSequence *seq)
 {
     s32 ready;

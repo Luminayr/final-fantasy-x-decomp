@@ -27,7 +27,7 @@ typedef struct {
     void *p04;
     void *p08;
     u8 b0C;
-} Arg4;
+} Arg4_09418_4120;
 
 typedef struct {
     void *p00;
@@ -36,7 +36,7 @@ typedef struct {
     void *p0C;
     void *p10;
     void *p14;
-} Arg6P;
+} Arg6P_09418_4120;
 
 typedef struct {
     void *p00;
@@ -45,7 +45,7 @@ typedef struct {
     int w0C;
     void *p10;
     int w14;
-} Arg6I;
+} Arg6I_09418_4120;
 
 extern u32 D_01B005D8;
 extern u32 D_01B005DC;
@@ -81,11 +81,11 @@ void func_01B04120(Arg4120 *a0)
 {
     union {
         struct {
-            Arg4 a0;
-            Arg6P a1;
+            Arg4_09418_4120 a0;
+            Arg6P_09418_4120 a1;
         } s;
-        Arg6P p;
-        Arg6I c;
+        Arg6P_09418_4120 p;
+        Arg6I_09418_4120 c;
     } u;
     void *p30;
     void *p34;
@@ -98,7 +98,7 @@ void func_01B04120(Arg4120 *a0)
     case 0:
         s7->state = 10;
     case 10: {
-        Arg6P *p;
+        Arg6P_09418_4120 *p;
         u.s.a0.p00 = &D_01B016F0;
         u.s.a0.p04 = D_01B00B58;
         func_01B08AB8(&u.s.a0);

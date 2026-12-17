@@ -26,7 +26,7 @@ typedef struct {
     void *a;
     void *b;
     s16 c;
-} MsgBC28;
+} MsgBC28_09431_01b1cd50;
 
 extern void func_01B20DF0(void *);
 extern void func_01B2BC28(void *);
@@ -50,7 +50,7 @@ void func_01B1CD50(MsgCD50 *a0)
     ObjCD50 *s4 = a0->obj;
     void *m0[4];
     float col[4];
-    MsgBC28 m1;
+    MsgBC28_09431_01b1cd50 m1;
     void *d[14];
 
 loop:
@@ -79,7 +79,7 @@ loop:
         s4->timer = 8;
         {
             register u8 *a __asm__("$3") = s4->f3380; /* DEBT(REG): pin to match ee-gcc register allocation */
-            MsgBC28 *p = &m1;
+            MsgBC28_09431_01b1cd50 *p = &m1;
             int t;
             col[0] = 1.0f;
             col[1] = 1.0f;

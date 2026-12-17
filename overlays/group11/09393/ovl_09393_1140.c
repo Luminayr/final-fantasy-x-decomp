@@ -20,7 +20,7 @@ typedef struct Sub1A60 {
     float f14;
 } Sub1A60;
 
-typedef struct Work09393 {
+typedef struct Work09393_09393_1140 {
     u8 pad0000[0x4C0];
     OvlCtx_09393_1140 ctx[5];       /* 0x4C0 */
     u8 pad0AB0[0xF64];
@@ -29,12 +29,12 @@ typedef struct Work09393 {
     Vec4 unk1A20;        /* 0x1A20 */
     ParticleShake unk1A30;       /* 0x1A30 */
     Sub1A60 unk1A60;     /* 0x1A60 */
-} Work09393;
+} Work09393_09393_1140;
 
 extern Vec4 D_01B00590[5];
 extern int D_01B005E0[5];
 extern u8 D_01B07AE8[];
-extern Work09393 *D_01B07C10;
+extern Work09393_09393_1140 *D_01B07C10;
 
 float func_002B3DF8(float);
 void func_01B045C0(void *, void *, int, int, float, int, void *);
@@ -43,7 +43,7 @@ void func_01B078A0(void *, int, int, float, float);
 
 void func_01B01140(void)
 {
-    Work09393 *w = D_01B07C10;
+    Work09393_09393_1140 *w = D_01B07C10;
     OvlCtx_09393_1140 *ctx = w->ctx;
     Vec4 *vpos = &w->unk1A20;
     ParticleShake *sub = &w->unk1A30;

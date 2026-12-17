@@ -70,7 +70,7 @@ typedef struct {
     void *object;
     void *parent;
     s32 value;
-} EffectInitMessage;
+} EffectInitMessage_09614_d248;
 
 typedef struct {
     Obj4B90 *object;
@@ -81,9 +81,9 @@ extern ResourceNode D_01B0AB50[6];
 extern void Ch_MotionSetHokan(struct Chr *, s32);
 extern s32 MsEffectCheckMotion(s32);
 extern void op_et_bindeff(struct Chr *);
-extern s32 func_002D0570(s32);
+extern int func_002D0570(s32);
 
-extern void func_01B0F038(EffectInitMessage *);
+extern void func_01B0F038(EffectInitMessage_09614_d248 *);
 extern void func_01B0F0A0(void *);
 extern void func_01B0F188(void *);
 extern void func_01B0F720(DirectionalSpriteEmitterInit *);
@@ -170,7 +170,7 @@ extern AnimationPrograms *D_01B1D5EC;
 typedef struct {
     SceneRotationNode *object;
     void *parent;
-} RotationNodeInit;
+} RotationNodeInit_09614_d248;
 
 typedef struct {
     Obj4B90 *object;
@@ -184,7 +184,7 @@ typedef struct {
     void *pC;
     void *p10;
     void *p14;
-} Msg_p;
+} Msg_p_09614_d248;
 typedef struct {
     void *p0;
     s32 w4;
@@ -214,8 +214,8 @@ typedef union {
     LightFadeWithThreshold lightThreshold;
     SceneTranslationInit translation;
     VectorNodeInit vectorNode;
-    Msg_p p;
-    EffectInitMessage init;
+    Msg_p_09614_d248 p;
+    EffectInitMessage_09614_d248 init;
     TransformLinkMessage link;
     AnimationNodeInit particle;
     AnimationDataCommand animationData;
@@ -231,7 +231,7 @@ typedef union {
         void *p0;
         u8 b4;
     } b;
-    RotationNodeInit rotationNode;
+    RotationNodeInit_09614_d248 rotationNode;
     CharacterVectorQuery characterVector;
     CharacterNodeInit characterInit;
     EffectFlagMessage flag;
@@ -557,7 +557,7 @@ retry:
             /* DEBT(ORDER): Finish the position vector before storing the scale node's parent. */
             *(volatile float *)&p4e20->vector[3] = 1.0f;
             m60.h.p.p0 = p4e50;
-            ((volatile Msg_p *)&command->p)->p4 = parent;
+            ((volatile Msg_p_09614_d248 *)&command->p)->p4 = parent;
             func_01B16A10(command);
             {
                 /* DEBT(REG): Load the width into f0 while f20 holds the unit scale. */
@@ -724,7 +724,7 @@ retry:
             /* DEBT(ORDER): Keep Y live while reloading the parent in v1.
              * Exclude a1 to match the register used by the parent store in the delay slot. */
             asm("" : "+m"(p4cd0->translation[1]) : "r"(D_01B00FB0) : "$5");
-            ((volatile EffectInitMessage *)&command->init)->object = p44f0;
+            ((volatile EffectInitMessage_09614_d248 *)&command->init)->object = p44f0;
             (&command->init)->value = 0xFF;
             (&command->init)->parent = D_01B00FB0;
             func_01B0F038(&command->init);
@@ -744,7 +744,7 @@ retry:
                 *(volatile float *)&pos->vector[0] = 0.0f;
                 *(volatile float *)&pos->vector[1] = 0.0f;
                 *(volatile float *)&pos->vector[3] = 1.0f;
-                ((volatile Msg_p *)&m60.h.p)->p0 = rot;
+                ((volatile Msg_p_09614_d248 *)&m60.h.p)->p0 = rot;
                 command->p.p4 = &D_01B00F70;
                 func_01B17578(command);
                 rot->angles[0] = 0x4000;
@@ -1430,7 +1430,7 @@ retry:
         mC4 = &D_01B042B0;
         func_01B11260(&mC4);
         {
-            Msg_p *msg = (Msg_p *)&m60.h;
+            Msg_p_09614_d248 *msg = (Msg_p_09614_d248 *)&m60.h;
             position = vec40;
             m60.h.p.p0 = p4af0;
             msg->p4 = position;

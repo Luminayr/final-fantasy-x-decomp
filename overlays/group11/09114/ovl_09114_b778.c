@@ -30,7 +30,7 @@ typedef struct {
     u8 pad1D[3];
     float f20;      /* 0x20 */
     s32 w24;        /* 0x24 */
-} Obj4280;
+} Obj4280_09114_b778;
 
 typedef struct {
     P5Chr *character;
@@ -129,7 +129,7 @@ extern SceneVectorNode D_01B00FF0;
 extern SceneVectorNode D_01B01020;
 extern SceneRotationNode D_01B01050;
 extern ComponentTransformNode D_01B01080;
-extern Obj4280 D_01B04280;
+extern Obj4280_09114_b778 D_01B04280;
 extern BlurNode D_01B04330;
 extern CameraTargetState D_01B043B0;
 extern ColorTransition D_01B04A90;
@@ -185,7 +185,7 @@ extern void func_01B197B8(ComponentTransformInit *);
 extern void func_01B19840(void *);
 extern void func_01B1D7E8(void *);
 
-typedef struct { void *obj; } PtrMsg;
+typedef struct { void *obj; } PtrMsg_09114_b778;
 
 void ovl_09114_b778(ArgB778 *update)
 {
@@ -207,7 +207,7 @@ void ovl_09114_b778(ArgB778 *update)
     SceneRotationNode *p51e0 = &D_01B05120[4];
     SceneTranslation *p4d70 = &D_01B04C80[3];
     ComponentTransformNode *p5b40 = &D_01B05210[7];
-    Obj4280 *p4280 = &D_01B04280;
+    Obj4280_09114_b778 *p4280 = &D_01B04280;
     ColorTransition *p4a90 = &D_01B04A90;
     SceneVectorNode *p5060 = &D_01B04EB0[9];
     SceneTranslation *baseNode = p4d70 - 2;
@@ -1147,7 +1147,7 @@ void ovl_09114_b778(ArgB778 *update)
 
     case 10000: {
         /* Each cleanup callback gets its own one-pointer message. */
-        PtrMsg m0, m1, m2, m3, m4;
+        PtrMsg_09114_b778 m0, m1, m2, m3, m4;
         m0.obj = p4330;
         func_01B12828(&m0);
         m1.obj = &D_01B04280;

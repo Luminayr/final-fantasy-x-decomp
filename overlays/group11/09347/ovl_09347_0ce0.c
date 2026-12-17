@@ -23,7 +23,7 @@ typedef struct {
     float f60;
     float f64;
     float f68;
-} CamObj;
+} CamObj_09347_0ce0;
 
 extern s32 D_01B07D10;
 extern Pair7E8 D_01B007E8;
@@ -55,7 +55,7 @@ extern void func_01B03058(int, P8Motion *, const P8MotCmd *);
 extern void func_01B064A8(P9Vm *, P9Word *);
 extern void func_01B065C8(s32);
 extern void func_01B068B0(s32);
-extern CamObj *func_01B068F8(s32);
+extern CamObj_09347_0ce0 *func_01B068F8(s32);
 extern void func_01B07BA0(P8SoundFollower *, void *, void *, s32);
 extern P8Task *func_01B03C30(P8TaskFn);
 extern void func_01B03DF8(P8Task *);
@@ -67,7 +67,7 @@ s32 ovl_09347_0ce0(void)
     u8 *s3 = D_01B92C00;
     u8 *s2;
     P8PppMgr *s1;
-    CamObj *cam;
+    CamObj_09347_0ce0 *cam;
     P8Task *n;
 
     D_01B08130 = s3;

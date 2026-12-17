@@ -25,15 +25,15 @@ typedef struct {
     float fA94;    /* 0xA94 */
     u8 padA98[0x3E8];
     ModelTrailSet set;
-} Ovl09631Work;
+} Ovl09631Work_09631_2c88;
 
-extern Ovl09631Work *D_01B0A1E0;
+extern Ovl09631Work_09631_2c88 *D_01B0A1E0;
 
 extern void func_01B05138(s32, void *, void *);
 extern void func_01B01AE0(void);
 
 void func_01B02C88(void) {
-    Ovl09631Work *w = D_01B0A1E0;
+    Ovl09631Work_09631_2c88 *w = D_01B0A1E0;
     s32 i;
 
     w->fA84 -= w->fA94;
@@ -53,7 +53,7 @@ void func_01B02C88(void) {
 }
 
 void func_01B02D70(void) {
-    Ovl09631Work *w = D_01B0A1E0;
+    Ovl09631Work_09631_2c88 *w = D_01B0A1E0;
 
     if (w->set.fadeFrames > 0) {
         w->set.fadeFrames--;

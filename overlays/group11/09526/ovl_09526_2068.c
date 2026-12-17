@@ -1,3 +1,4 @@
+#include "ovl_resident.h"
 typedef unsigned char u8;
 
 typedef struct {
@@ -10,16 +11,14 @@ typedef struct {
 typedef struct {
     int w00;
     OvlState_09526_2068 *p04;
-} OvlTask;
+} OvlTask_09526_2068;
 
 extern int g_ovl_6c0;
 
 extern int func_001D3A70(int);
-extern int func_001CE050(int, int);
-extern int func_001CE1A8(int);
 extern void func_01B0D6D0(void *);
 
-void ovl_09526_2068(OvlTask *task)
+void ovl_09526_2068(OvlTask_09526_2068 *task)
 {
     int x;
     OvlState_09526_2068 *st;

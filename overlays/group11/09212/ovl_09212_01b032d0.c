@@ -11,7 +11,7 @@ typedef struct Ovl09212SubAF {
     u8 padD8[0x58];
 } Ovl09212SubAF;
 
-typedef struct Ovl09212Work {
+typedef struct Ovl09212Work_09212_01b032d0 {
     u8 pad00[0x720];
     Ovl09212SubAF s720;
     Ovl09212SubAF s850;
@@ -25,16 +25,16 @@ typedef struct Ovl09212Work {
     float fAB0[4];
     u8 padAC0[0x270C];
     s32 w31CC;
-} Ovl09212Work;
+} Ovl09212Work_09212_01b032d0;
 
-extern Ovl09212Work *D_01B0A8E8;
+extern Ovl09212Work_09212_01b032d0 *D_01B0A8E8;
 
 void func_01B05388(s32, void *, void *);
 float func_01B06FA0(float, float, float, float);
 
 void func_01B032D0(void)
 {
-    Ovl09212Work *w = D_01B0A8E8;
+    Ovl09212Work_09212_01b032d0 *w = D_01B0A8E8;
     float mtx[4][4];
     float vec[4];
     float t;

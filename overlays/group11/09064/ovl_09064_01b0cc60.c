@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
 
@@ -29,9 +30,6 @@ typedef struct PktCC60 {
 } PktCC60;
 
 extern u128 D_006F2CE0[];
-
-extern void *func_0011A538(s32 *out);
-extern void func_002B2A80(void *pkt, s32 qwc, s32 a2, s32 a3);
 
 void ovl_09064_01b0cc60(PktCC60 *pkt, float u0, float v0, float u1, float v1, float x0, float y0, float x1, float y1)
 {

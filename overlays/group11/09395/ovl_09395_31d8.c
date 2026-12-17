@@ -7,21 +7,21 @@ typedef struct {
     int first;
     void **second;
     char *third;
-} ParticleData;
+} ParticleData_09395_31d8;
 
 typedef struct {
     u8 pad00[0x20];
     int first;
     void **second;
     char *third;
-} ParticleEnvironment;
+} ParticleEnvironment_09395_31d8;
 
 extern u8 D_01BCB380[], D_01B079B0[], D_01B00040[], D_01B00790[];
 extern u8 *D_01B009A0, *D_01B009A4, *D_01B009A8, *D_01B009AC, *D_01B009B0, *D_01B009B8;
 extern int D_01B009BC;
 extern void *D_01B009C0, *D_01B009CC, *D_01B009C8, *D_01B009C4, *D_01B00ED0;
-extern ParticleData *D_01B009D0;
-extern ParticleEnvironment D_01B009D8;
+extern ParticleData_09395_31d8 *D_01B009D0;
+extern ParticleEnvironment_09395_31d8 D_01B009D8;
 extern u8 *D_01B00F54;
 extern int D_01B00F58, D_01B00F60[3], D_01B00F6C, D_01B011EC, D_01B011F8;
 extern float D_01B00F70[4];
@@ -31,7 +31,6 @@ extern void pppInitEnv(void *, void *, void *, int);
 extern int Ch_DataRead(int);
 extern void ChN_ReadSystemMGRPstart(int, int);
 extern u8 *MsGetTargetSortList(int, int *, int);
-extern int func_001BB930(int, int, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *);
 extern void func_01B04608(void *, void *, int);
 extern void func_001E4C30(int, float);
 

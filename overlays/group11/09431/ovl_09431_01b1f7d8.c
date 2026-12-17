@@ -1,4 +1,4 @@
-/* Draw a trail as a three-vertex cross-section per sample (9431:0x01B1F7D8).
+/* Draw_09431_01b1f7d8 a trail as a three-vertex cross-section per sample (9431:0x01B1F7D8).
  * Same control-flow skeleton as the 9194/9647 gap trail (overlays/draw_gap_trail.inc.c):
  * a spin reloading counts[0] while it is <= 0, a first-sample copy of the body (placed before the
  * main loop here) joining the loop tail, out1/out2 recomputed at the loop head and on loop exit, and
@@ -19,7 +19,7 @@ typedef struct {
     float opacity;
     u8 pad3EC[8];
     u32 center, edge;
-} TrailEffect;
+} TrailEffect_09431_01b1f7d8;
 typedef struct {
     s8 flag, ptype;
     s16 pc;
@@ -46,7 +46,7 @@ typedef struct {
     u32 zero40;
     Matrix *override;
     u8 reserved48[0x28]; /* the request block ends 0x70 bytes in: spills follow it at 0x1C0/0x1D0 */
-} Draw;
+} Draw_09431_01b1f7d8;
 extern u8 D_01B2E100[];
 extern void *D_01B00048;
 extern Matrix D_01B00980, D_01B00AB0, D_01B00A30;
@@ -83,13 +83,13 @@ static inline void section(Vec *delta, Vec *side, const Vec *next, const Vec *pr
         : "=&r"(tmp) : "r"(side), "r"(delta), "r"(prev), "r"(next) : "memory");
 }
 
-void func_01B1F7D8(TrailEffect *e)
+void func_01B1F7D8(TrailEffect_09431_01b1f7d8 *e)
 {
     Vec prev, next, delta, side, center, edge, older;
     TrailQuery q;
     Matrix world, view, spare;
     int counts[2];
-    Draw draw;
+    Draw_09431_01b1f7d8 draw;
     TrailRing *trail;
     OmdH *h;
     Vec *volatile cursor;
@@ -206,7 +206,7 @@ void func_01B1F7D8(TrailEffect *e)
         *((volatile s16 *)&g1->pc) = 0;
         __asm__ volatile("" : : "m"(g1->pc));
         {
-            register TrailEffect *e0 asm("$4") = e;
+            register TrailEffect_09431_01b1f7d8 *e0 asm("$4") = e;
             int c0;
             int c1;
             Prim *g2;
@@ -237,7 +237,7 @@ void func_01B1F7D8(TrailEffect *e)
     {
         Vec *out1, *out2;
         int *sizes;
-        Draw *drawPtr;
+        Draw_09431_01b1f7d8 *drawPtr;
         QuadPair *faces1;
         Vec *nextPtr, *deltaPtr, *sidePtr, *centerPtr, *edgePtr;
         int span;
@@ -246,7 +246,7 @@ void func_01B1F7D8(TrailEffect *e)
             register Vec *dp __asm__("$2") = &delta;
             register Vec *np __asm__("$7") = &next;
             register int *sz __asm__("$4");
-            Draw *drp;
+            Draw_09431_01b1f7d8 *drp;
             register Vec *ep __asm__("$3");
             register Vec *sp_ __asm__("$5");
             register Vec *cp __asm__("$6");
@@ -352,7 +352,7 @@ main:
             func_002DD0B0(nextPtr, CUR);
             section(deltaPtr, sidePtr, nextPtr, &prev);
             {
-                register TrailEffect *e_op asm("$5") = e;
+                register TrailEffect_09431_01b1f7d8 *e_op asm("$5") = e;
                 Vec *a0_o0 = out0;
                 register float c100 asm("$f1") = 100.0f;
                 __asm__ volatile("" : "+r"(e_op), "+r"(a0_o0), "+f"(c100));
@@ -458,7 +458,7 @@ last:
         section(dp_, sp_, np_, &prev);
     }
     {
-        register TrailEffect *e_op asm("$2") = e;
+        register TrailEffect_09431_01b1f7d8 *e_op asm("$2") = e;
         register Vec *a0_o0 asm("$4");
         register float c100 asm("$f1");
         u32 alpha;
@@ -529,7 +529,7 @@ last:
         void *pkt;
         register Vec *vp asm("$6");
         register void *lp asm("$7");
-        Draw *dp;
+        Draw_09431_01b1f7d8 *dp;
         *((volatile s8 *)&((Prim *)faces)->ptype) = m1;
         col |= 0x8080;
         fl = 0x404;

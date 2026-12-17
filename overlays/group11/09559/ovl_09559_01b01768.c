@@ -1,6 +1,7 @@
 /* Overlay 09559: rank 141 debug error display and pause loop (0x01B01768..0x01B019A8). */
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct DBuff {
     u8 pad0[0x100];
     unsigned long clear0;
@@ -23,9 +24,7 @@ void func_002B4390(int, int);
 void func_002B41B0(const char *, ...);
 int func_002F0008(char *, const char *, ...);
 void func_002B4340(void);
-int func_002DA610(int, int);
 int func_002D3FF0(int);
-void func_002F8660(int);
 int func_002DA518(DBuff *, int);
 void func_01B022A8(void);
 int func_01B023D8(int);

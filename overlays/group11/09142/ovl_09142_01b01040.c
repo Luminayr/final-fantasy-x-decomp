@@ -11,9 +11,6 @@ extern float D_01B00C20[4];
 extern float D_01B00C30[4];
 extern float D_01B00C40;
 
-extern void *func_00107378(int, void *);
-extern void func_00108910(int, int, void *);
-extern float func_001109B0(int);
 extern float func_002DCEA0(void *, void *);
 extern double atan(double);
 extern double sqrt(double);

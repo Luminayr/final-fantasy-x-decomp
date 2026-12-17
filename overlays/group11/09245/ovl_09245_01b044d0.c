@@ -27,7 +27,7 @@ typedef struct {
     float f10;
     float f14;
     int f18;
-} Msg44D0;
+} Msg44D0_09245_01b044d0;
 
 typedef struct {
     Node44D0 *node;
@@ -36,7 +36,7 @@ typedef struct {
 
 extern u8 D_01B025B0[];
 
-void func_01B044D0(Msg44D0 *a0)
+void func_01B044D0(Msg44D0_09245_01b044d0 *a0)
 {
     Node44D0 *n = a0->node;
 

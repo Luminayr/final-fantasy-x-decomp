@@ -48,10 +48,10 @@ typedef struct {
 
 typedef struct {
     float v[2];
-} Vec2F;
+} Vec2F_09114_01b11aa0;
 
 extern const Vec4F D_01B1FBE0;
-extern const Vec2F D_01B1FBF0;
+extern const Vec2F_09114_01b11aa0 D_01B1FBF0;
 extern u8 g_sym_0f00[];
 extern u8 g_sym_0048[];
 
@@ -85,7 +85,7 @@ void func_01B11AA0(Visit11AA0 *ctx)
     u8 unused[0x40];
     Vec4F vec = D_01B1FBE0;
     Params11AA0 params;
-    Vec2F scale = D_01B1FBF0;
+    Vec2F_09114_01b11aa0 scale = D_01B1FBF0;
     Msg11AA0 msg;
     (void)unused;
 

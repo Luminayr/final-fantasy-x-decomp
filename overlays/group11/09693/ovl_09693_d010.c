@@ -7,17 +7,17 @@ typedef struct {
     u8 pad68[0x3C];
     u16 fA4;
     u16 fA6;
-} Obj5D38;
+} Obj5D38_09693_d010;
 
 typedef struct {
-    Obj5D38 *obj;
+    Obj5D38_09693_d010 *obj;
     int mode;
     int *pair;
-} Arg5D38;
+} Arg5D38_09693_d010;
 
-void func_01B05D38(Arg5D38 *a0)
+void func_01B05D38(Arg5D38_09693_d010 *a0)
 {
-    Obj5D38 *o = a0->obj;
+    Obj5D38_09693_d010 *o = a0->obj;
     int mode = a0->mode;
 
     o->fA4 &= ~2;

@@ -4,7 +4,7 @@
 #include "common.h"
 #include "vu0.h"
 
-typedef struct Work09393 {
+typedef struct Work09393_09393_17a0 {
     u8 pad0000[0x4C0];
     u8 unk4C0[5][0x130];  /* 0x04C0 */
     u8 pad0AB0[0xF64];
@@ -14,12 +14,12 @@ typedef struct Work09393 {
     u8 pad1A30[0x30];
     u8 unk1A60[4];        /* 0x1A60 */
     float unk1A64;        /* 0x1A64 */
-} Work09393;
+} Work09393_09393_17a0;
 
 extern u8 D_01B00610[5][0x10];
 extern int D_01B00660[5];
 extern u8 D_01B07AE8[];
-extern Work09393 *D_01B07C10;
+extern Work09393_09393_17a0 *D_01B07C10;
 
 float func_002B3DF8(float a0);
 void func_01B045C0(void *a0, void *a1, int a2, int a3, float f0, int t0, void *t1);
@@ -27,7 +27,7 @@ void func_01B078A0(void *a0, int a1, int a2, float f0, float f1);
 
 void func_01B017A0(void)
 {
-    Work09393 *w = D_01B07C10;
+    Work09393_09393_17a0 *w = D_01B07C10;
     u8 *p = w->unk4C0[0];
     u8 *q = w->unk1A60;
     int i;

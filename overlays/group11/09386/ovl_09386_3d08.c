@@ -1,6 +1,6 @@
 typedef unsigned char u8;
 typedef unsigned short u16;
-typedef struct { void *a; } Msg1;
+typedef struct { void *a; } Msg1_09386_3d08;
 typedef struct { void *a; u8 b04; u8 b05; u8 pad[2]; } MsgStep;
 
 extern int g_ovl_state_44;
@@ -19,7 +19,7 @@ extern void fn_ovl_96d8(void *);
 extern void fn_ovl_43c0(void *);
 extern void fn_sys_1cddd8(void *);
 
-static __inline__ void call_cc08(void *a) { void *pad[4]; Msg1 m; m.a = a; fn_ovl_cc08(&m); }
+static __inline__ void call_cc08(void *a) { void *pad[4]; Msg1_09386_3d08 m; m.a = a; fn_ovl_cc08(&m); }
 static __inline__ void call_96d8(void *a, u8 b5) { MsgStep m; m.a = a; m.b05 = b5; fn_ovl_96d8(&m); }
 static __inline__ void call_43c0(void *a, u8 b5) { MsgStep m; m.a = a; m.b05 = b5; fn_ovl_43c0(&m); }
 

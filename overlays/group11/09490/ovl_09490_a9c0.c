@@ -2,7 +2,7 @@
 
 extern P9Opcode D_01B00F50[];
 
-extern s32 func_00116068(void);
+extern int func_00116068(void);
 
 s32 func_01B0A9C0(P9Vm *arg0) {
     P9Word *p;

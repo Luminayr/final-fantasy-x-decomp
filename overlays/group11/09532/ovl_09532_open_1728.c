@@ -17,11 +17,11 @@ typedef struct {
     int c1[4];
     float s0;
     float s1;
-} PartObj;
+} PartObj_09532_open_1728;
 
 extern void func_002DD020(void *, void *, void *);
 
-int func_01B01728(PartObj *p)
+int func_01B01728(PartObj_09532_open_1728 *p)
 {
     if (!(p->flags & 1)) {
         if (--p->life <= 0) {

@@ -3,22 +3,17 @@
 typedef MeshEffect09630 MeshSceneWork;
 #include "mesh_blend.inc.c"
 
-
+#include "ovl_resident.h"
 extern MeshEffect09630 *D_01B0C0B0;
 extern void *D_01B0C0B8;
 extern void *D_01B0C0BC;
 
 void func_01B09430(s32);
-void func_002DD128(void *);
 void func_01B08620(void *, void *);
 void func_01B06478(void *, void *);
 void func_01B06658(void *);
 void func_01B02710(void);
 void *func_01B04BF0(s32);
-s32 func_0010D380(void *, s32, s32);
-s32 func_0010D3A8(void *, s32, s32);
-void func_0010D4A0(void *, s32);
-void func_0010D4D8(void *, s32);
 void func_01B028E0(void *, void *, void *, void *, void *, void *, s32, s32, s32);
 void func_01B027F0(void);
 

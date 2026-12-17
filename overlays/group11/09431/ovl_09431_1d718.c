@@ -6,7 +6,6 @@ extern float D_01B00720[];
 extern u8 D_01B008B0[], D_01B00B28[], D_01B2E0A8[];
 extern void *D_01B2E0D4, *D_01B00730;
 extern void *D_01B00640;
-extern void func_001C69C8(void *, int, int);
 extern void func_01B261F0(void *);
 extern void func_01B28CC0(void *);
 extern void func_01B2BC98(void *);
@@ -31,9 +30,9 @@ typedef struct {
     u8 pad[0x74];
     void *handle;
     u8 tail[0x28];
-} Actor;
+} Actor_09431_1d718;
 typedef struct {
-    Actor actors[8];
+    Actor_09431_1d718 actors[8];
     u8 pad[0x20];
     int count;
 } Actors;
@@ -43,22 +42,22 @@ typedef struct {
     int timer, index;
     void *source;
     Actors *actors;
-} Effect;
+} Effect_09431_1d718;
 typedef struct {
     void *node;
-    Effect *object;
-} Update;
+    Effect_09431_1d718 *object;
+} Update_09431_1d718;
 typedef union {
     void *p[12];
     float f[12];
     int i[12];
 } Work;
-void ovl_09431_1d718(Update *ctx)
+void ovl_09431_1d718(Update_09431_1d718 *ctx)
 {
     float point[4], unused[4];
     Work msg;
     void *drop[12];
-    Effect *obj = ctx->object;
+    Effect_09431_1d718 *obj = ctx->object;
     u8 *effect = (u8 *)obj;
     register int next __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
     int i;
@@ -240,7 +239,7 @@ again:
                 obj->state++;
             } else {
                 {
-                    Actor *actor;
+                    Actor_09431_1d718 *actor;
                     int *effects;
                     Actors *list;
                     int bits;

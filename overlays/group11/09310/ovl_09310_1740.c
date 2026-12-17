@@ -4,9 +4,9 @@
 typedef struct {
     int w00;
     int count;
-} Info510;
+} Info510_09310_1740;
 
-extern Info510 D_01B00510;
+extern Info510_09310_1740 D_01B00510;
 extern int D_01B06C40;
 extern P8Motion D_01B06C48;
 extern u8 D_01B07110[];

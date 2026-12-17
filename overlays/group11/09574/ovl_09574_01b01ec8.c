@@ -14,7 +14,6 @@ extern char D_01B02E40[];
 extern u8 D_006A3970[];
 
 extern int TkGetControlerHist(int, int, int);
-extern int func_002EF240(const char *, ...);
 
 typedef unsigned int u128_t __attribute__((mode(TI)));
 

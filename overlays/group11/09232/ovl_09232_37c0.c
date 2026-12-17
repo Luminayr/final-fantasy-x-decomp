@@ -1,7 +1,7 @@
+#include "ovl_resident.h"
+extern int func_002EF240(char *, ...);
 /* Shared 09142 (0x01B04158..0x01B042AC) & 09395 (0x01B05460..0x01B055B4). */
 extern char D_01B047A8[];
-extern int func_002EF240(char *, ...);
-extern void func_002B5C18(void *, float (*)[4], int);
 
 void func_01B04218(void *a0, float (*dst)[4], int n, float x0, float y0, float z0, float x1, float y1, float z1)
 {

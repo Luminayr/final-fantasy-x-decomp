@@ -17,18 +17,18 @@ typedef struct PObj9685 {
     float fb0, fb4;
 } PObj9685;
 
-typedef struct DrawCtx {
+typedef struct DrawCtx_09685_open_11e8 {
     u16 h00;
     u16 h02;
     u32 w04;
     u8 pad08[0x28];
-} DrawCtx;
+} DrawCtx_09685_open_11e8;
 
 extern u8 *D_01B00460;
 extern u8 *D_01B00464;
 extern void *D_01B00470;
 extern void *D_01B00DB0;
-extern DrawCtx D_01B00DC0;
+extern DrawCtx_09685_open_11e8 D_01B00DC0;
 extern void *D_01B00DF0;
 extern u8 D_01B00E00[];
 extern void *D_01B00E78;
@@ -57,8 +57,6 @@ struct Chr;
 struct Vec4;
 extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern void *func_0013B150(int);
-extern void func_002B2730(int);
-extern float func_002D56C0(float);
 
 void func_01B011E8(void *a0, void *a1, float *pos)
 {

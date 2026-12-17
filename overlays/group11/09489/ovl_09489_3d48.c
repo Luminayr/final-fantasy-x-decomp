@@ -7,8 +7,6 @@ extern void func_01B02DF0(void);
 extern void func_01B0D9C0(void *);
 extern void func_01B04B50(void *);
 extern void func_01B03CF0(void *);
-extern int func_001BB3F0(void *, int, void *, void *, void *);
-extern void func_001E4C80(int, int);
 extern void func_0029A878(void);
 
 extern void *D_01B0004C;

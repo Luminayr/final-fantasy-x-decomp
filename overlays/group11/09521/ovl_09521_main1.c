@@ -2,9 +2,9 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
-typedef struct SceneVector {
+typedef struct SceneVector_09521_main1 {
     float x, y, z, w;
-} __attribute__((aligned(8))) SceneVector;
+} __attribute__((aligned(8))) SceneVector_09521_main1;
 
 extern u8 D_006A3930[];
 extern u8 D_006A3970[];
@@ -25,14 +25,13 @@ extern float D_01B187A0[4];
 extern char D_01B1B060[];
 extern char D_01B1B078[];
 extern char D_01B1B090[];
-extern SceneVector D_01B1B0B0;
+extern SceneVector_09521_main1 D_01B1B0B0;
 extern char D_01B1B0C0[];
 
 void func_01B187C0(void *, void *, float *);
 int func_01B1A348(char *, ...);
 struct Chr;
-void func_00107428(struct Chr *chr, int bone, struct SceneVector *in, struct SceneVector *out);
-void func_00108910(int, int, float *);
+void func_00107428(struct Chr *chr, int bone, struct SceneVector_09521_main1 *in, struct SceneVector_09521_main1 *out);
 
 int func_01B197F8(void)
 {
@@ -61,7 +60,7 @@ int func_01B19868(void)
     D_01B00840.pose.angles[3] = 1;
     D_01B00840.pose.scale[2] = D_01B00840.pose.scale[1] = D_01B00840.pose.scale[0] = 0.0625f;
     D_01B00840.pose.scale[3] = 1.0f;
-    func_00107428((struct Chr *)D_01B181E0, 0x55, 0, (struct SceneVector *)D_01B187A0);
+    func_00107428((struct Chr *)D_01B181E0, 0x55, 0, (struct SceneVector_09521_main1 *)D_01B187A0);
     return 1;
 }
 
@@ -109,7 +108,7 @@ int func_01B19A58(void)
 
 int func_01B19B08(void)
 {
-    SceneVector v = D_01B1B0B0;
+    SceneVector_09521_main1 v = D_01B1B0B0;
 
     D_006A3924 = &D_01B00510;
     func_001AACA0(D_006A3A70);

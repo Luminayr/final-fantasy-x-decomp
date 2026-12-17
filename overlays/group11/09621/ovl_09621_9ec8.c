@@ -23,10 +23,10 @@ typedef struct {
     void *a;
     u8 pad04;
     u8 b;
-} Args2B;
+} Args2B_09621_9ec8;
 
 s32 func_01B09EC8(void) {
-    Args2B arg;
+    Args2B_09621_9ec8 arg;
     void *p;
 
     if (D_01B00044 < 4) {

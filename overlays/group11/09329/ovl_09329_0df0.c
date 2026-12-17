@@ -6,7 +6,7 @@ typedef struct {
     u8 pad00[0xD0];
     Vec4 vecD0;
     u8 padE0[0x50];
-} Obj130;
+} Obj130_09329_0df0;
 
 typedef struct {
     u8 pad00[0x10];
@@ -23,18 +23,18 @@ typedef struct {
     s32 idx294;
     u16 flags298;
     u8 pad29A[0x6];
-} Work2A0;
+} Work2A0_09329_0df0;
 
 extern u8 D_01B07358[];
-extern Obj130 D_01B062E0[];
+extern Obj130_09329_0df0 D_01B062E0[];
 
 extern void func_01B03F88(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B010B8(void *);
 
-void ovl_09329_0df0(Work2A0 *s2)
+void ovl_09329_0df0(Work2A0_09329_0df0 *s2)
 {
     if (s2->pos.x > -55.0f && s2->pos.x < 55.0f && s2->pos.z > -91.0f && s2->pos.y >= 0.0f) {
-        Obj130 *obj;
+        Obj130_09329_0df0 *obj;
 
         s2->flags298 |= 2;
         if (s2->vy != 0.0f) {

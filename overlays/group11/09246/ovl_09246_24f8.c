@@ -9,11 +9,11 @@ typedef struct {
     u8 pad1C[0x0C];
     int frame, timer;
     int pending[8];
-} Effect;
+} Effect_09246_24f8;
 typedef struct {
     P6TaskObj *node;
-    Effect *effect;
-} Task;
+    Effect_09246_24f8 *effect;
+} Task_09246_24f8;
 #define TARGET_OFFSET ((int)&((P6ChrGroup *)0)->slots)
 
 extern int D_01B005C8, D_01B005CC, D_01B005D0;
@@ -68,16 +68,16 @@ typedef struct {
     int pendingOffset;        /* 0x50 (80) */
     int *pend_ptr;      /* 0x54 (84) */
     float *ref_ptr;     /* 0x58 (88) */
-} Frame;
+} Frame_09246_24f8;
 
 /* DEBT(FAKE): This C reconstruction reproduces split overlay addresses,
  * stack-relative message setup and the original LO-to-v0 transfer by hand. */
-void func_01B024F8(Task *task)
+void func_01B024F8(Task_09246_24f8 *task)
 {
-    Frame stk;
+    Frame_09246_24f8 stk;
     /* DEBT(REG): Hold the overlay high half in $18 until the low offset is added. */
     register u32 s2_hi __asm__("$18") = 0x01B00000;
-    Effect *effect = task->effect;
+    Effect_09246_24f8 *effect = task->effect;
 
 retry:
     switch (effect->state) {
@@ -544,7 +544,7 @@ retry:
                     targetStride = sizeof(P6ChrSlot);
                     tptr = poolBytes + i * targetStride;
                     stk.u.pair.arg = stk.direction;
-                    a0 = sp_reg + (int)&((Frame *)0)->u;
+                    a0 = sp_reg + (int)&((Frame_09246_24f8 *)0)->u;
                     /* DEBT(ORDER): Finish storing a0, stk.u.pair.arg before continuing setup. */
                     __asm__ volatile("" : "+r"(a0) : "m"(stk.u.pair.arg));
                 }
@@ -604,7 +604,7 @@ retry:
                                 u32 s3_h;
                                 rotationStride = sizeof(P6RotNode30);
                                 s3_h = 0x01B00000;
-                                s0 = (MsgBuf *)(sp_reg + (int)&((Frame *)0)->u);
+                                s0 = (MsgBuf *)(sp_reg + (int)&((Frame_09246_24f8 *)0)->u);
                                 rv0 = rotationBytes + i * rotationStride;
                                 /* DEBT(ORDER): Keep s0, s3_h live at this instruction boundary. */
                                 __asm__ volatile("" : "+r"(s0), "+r"(s3_h));

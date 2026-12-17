@@ -1,8 +1,6 @@
 #include "scene.h"
 
-extern void func_002678E0(void *, void *);
-extern void func_00267A68(void *, void *, void *, int);
-
+#include "ovl_resident.h"
 void func_01B01FE0(ParticleManager *o, void *a1, void *a2, int a3)
 {
     func_002678E0(o->cfg, a1);

@@ -4,14 +4,14 @@
 typedef struct {
     u8 pad00[0x1C];
     void (*fn1C)(void *);
-} VTable;
+} VTable_09431_20740;
 
-typedef struct Node {
-    VTable *vtable;
+typedef struct Node_09431_20740 {
+    VTable_09431_20740 *vtable;
     u8 pad04[0x4];
-    struct Node *next;
+    struct Node_09431_20740 *next;
     u8 pad0C[0x4];
-    struct Node *child;
+    struct Node_09431_20740 *child;
     u8 pad14[0x6];
     u8 b1A;
     u8 pad1B[0x5];
@@ -24,22 +24,22 @@ typedef struct Node {
     u8 padE0[0x50];
     float v130[3];
     float f13C;
-    struct Node *p140;
-    struct Node *p144;
+    struct Node_09431_20740 *p140;
+    struct Node_09431_20740 *p144;
     u8 pad148[0x8];
     float f150;
-    struct Node *p154;
-} Node;
+    struct Node_09431_20740 *p154;
+} Node_09431_20740;
 
 typedef struct {
-    Node *node;
+    Node_09431_20740 *node;
     u8 flag4;
     u8 b05;
 } Traversal;
 
 extern void func_002DCFF8(void *, void *, void *, float);
 
-static inline void call_dep(Traversal *tmp, Node *dep, u8 b05)
+static inline void call_dep(Traversal *tmp, Node_09431_20740 *dep, u8 b05)
 {
     tmp->b05 = b05;
     tmp->node = dep;
@@ -49,12 +49,12 @@ static inline void call_dep(Traversal *tmp, Node *dep, u8 b05)
 void ovl_09431_20740(Traversal *ctx)
 {
     float v00[4];
-    Node *n = ctx->node;
+    Node_09431_20740 *n = ctx->node;
 
     if (n->b1A == ctx->b05) {
         ctx->flag4 = 0;
     } else {
-        Node *c = n->child;
+        Node_09431_20740 *c = n->child;
         while (c != n) {
             ctx->node = c;
             c = c->next;

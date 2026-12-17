@@ -21,8 +21,6 @@ typedef struct S6DA8Ctx {
 extern void *D_01B007B8;
 extern u8 D_01B00B80[];
 
-extern s32 func_001CE1A8(s32 a0);
-extern void func_001C69C8(s32 a0, s32 a1, s32 a2);
 extern void func_001CE2F0(s32 a0, s32 a1);
 extern void func_01B16B40(void *a0);
 extern void func_01B16A98(void *a0);

@@ -27,13 +27,13 @@ typedef struct {
 typedef struct {
     void *p00;
     void *p04;
-} Call2;
+} Call2_09470_34e8;
 
 typedef struct {
     void *p00;
     void *p04;
     void *p08;
-} Call3;
+} Call3_09470_34e8;
 
 typedef struct {
     void *p00;
@@ -49,7 +49,7 @@ typedef struct {
     void *p0C;
     void *p10;
     void *p14;
-} Call6;
+} Call6_09470_34e8;
 
 typedef struct {
     void *p00;
@@ -71,13 +71,13 @@ extern void func_1B0A080(Call1 *);
 extern void func_1B09F88(Call1 *);
 extern void func_1B0EE50(Call1 *);
 
-extern void func_1B0EDA8(Call3 *);
-extern void func_1B0F1B0(Call2 *);
-extern void func_1B09F38(Call2 *);
-extern void func_1B06128(Call2 *);
-extern void func_1B0A408(Call2 *);
-extern void func_1B06470(Call2 *);
-extern void func_1B0AF80(Call6 *);
+extern void func_1B0EDA8(Call3_09470_34e8 *);
+extern void func_1B0F1B0(Call2_09470_34e8 *);
+extern void func_1B09F38(Call2_09470_34e8 *);
+extern void func_1B06128(Call2_09470_34e8 *);
+extern void func_1B0A408(Call2_09470_34e8 *);
+extern void func_1B06470(Call2_09470_34e8 *);
+extern void func_1B0AF80(Call6_09470_34e8 *);
 extern void func_1B04AA8(Call4 *);
 extern void func_1B048E0(Call8 *);
 extern void func_1B04A90(Call1 *);
@@ -162,13 +162,13 @@ void ovl_09470_3628(Obj34E8 *s0, void *s2, void *s7, void *fp)
     u8 *s4 = s0->subE0;
     u8 *s3 = s0->sub20;
     union {
-        Call3 c3;
-        Call2 c2;
+        Call3_09470_34e8 c3;
+        Call2_09470_34e8 c2;
         Call4 c4;
         Call8 c8;
         struct {
             u8 pad[0x10];
-            Call6 c6;
+            Call6_09470_34e8 c6;
         } s6;
     } u;
     Call1 c1;
@@ -202,7 +202,7 @@ void ovl_09470_3628(Obj34E8 *s0, void *s2, void *s7, void *fp)
     func_1B06470(&u.c2);
 
     {
-        Call6 *p;
+        Call6_09470_34e8 *p;
         void *r8 = &D_01B00670;
         register void *r14 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
         u.s6.c6.p0C = s4;

@@ -28,7 +28,7 @@ typedef struct {
     float f740;
     u8 pad744[0x08];
     s32 w74C;
-} Work09640;
+} Work09640_09640_0db0;
 
 extern u8 D_01B00040[];
 extern P9Word D_01B005B8[];
@@ -44,7 +44,7 @@ extern P8Motion D_01B08900;
 extern s32 D_01B08914;
 extern P8Motion D_01B08920;
 extern s32 D_01B08934;
-extern Work09640 *D_01B08940;
+extern Work09640_09640_0db0 *D_01B08940;
 extern u8 *D_01B08944;
 extern Oef2Hdr D_01B0E0A0;
 extern u8 D_01B89D80[];
@@ -86,7 +86,7 @@ int ovl_09640_0db0(void)
     D_01B0883C = heap + 0x80000;
     D_01B08838 = 0;
     D_01B08944 = heap + 0x160000;
-    D_01B08940 = (Work09640 *)(heap + 0x1C0000);
+    D_01B08940 = (Work09640_09640_0db0 *)(heap + 0x1C0000);
     mgr->cfg = op_oef2_a_get(&D_01B0E0A0, 8, 0);
     func_01B04010(mgr, D_01B00040, heap + 0x60000, 0x20000);
     ovl_09640_1008();
@@ -106,7 +106,7 @@ int ovl_09640_0db0(void)
 
 void ovl_09640_0ee0(P8Task *a0)
 {
-    Work09640 *s1 = D_01B08940;
+    Work09640_09640_0db0 *s1 = D_01B08940;
     int s0;
 
     func_01B05470();
@@ -127,7 +127,7 @@ void ovl_09640_0ee0(P8Task *a0)
 
 void ovl_09640_0fa0(P8Task *task)
 {
-    Work09640 *s0 = D_01B08940;
+    Work09640_09640_0db0 *s0 = D_01B08940;
 
     if (func_01B041C8(&D_01B087F8, D_01B0883C) == 1 && s0->w74C == 1) {
         MsEffectTerminate((int)D_01B087F0);
@@ -139,7 +139,7 @@ void ovl_09640_1008(void)
     Vec4 v0;
     Vec4 v1;
     Vec4 v2;
-    Work09640 *s1 = D_01B08940;
+    Work09640_09640_0db0 *s1 = D_01B08940;
     /* DEBT(REG): Keep pv1 in $18 to avoid an extra move. */
     register Vec4 *pv1 __asm__("$18");
     Vec4 *p420;
@@ -206,7 +206,7 @@ void ovl_09640_1008(void)
 
 void ovl_09640_1180(void)
 {
-    Work09640 *s1 = D_01B08940;
+    Work09640_09640_0db0 *s1 = D_01B08940;
     P9Camera *s0;
 
     func_01B05B20(0);

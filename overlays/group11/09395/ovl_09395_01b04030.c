@@ -1,6 +1,6 @@
 #include "common.h"
 
-typedef struct Obj4030 {
+typedef struct Obj4030_09395_01b04030 {
     u8 pad00[0x10];
     float pos[4];       /* 0x10 */
     float vel[4];       /* 0x20 */
@@ -25,11 +25,11 @@ typedef struct Obj4030 {
     int a1;             /* 0xAC */
     float scale0;       /* 0xB0 */
     float scale1;       /* 0xB4 */
-} Obj4030;
+} Obj4030_09395_01b04030;
 
 extern void func_002DD020(void *, void *, void *);
 
-int func_01B04030(Obj4030 *t0)
+int func_01B04030(Obj4030_09395_01b04030 *t0)
 {
     u32 flags = t0->flags;
 

@@ -1,15 +1,14 @@
 /* Overlay 09559: rank 88 ramp/curve update helpers (0x01B04288..0x01B045B0). */
 #include "scene_camera.h"
 
+#include "ovl_resident.h"
 extern char D_01B0B4D0[];
 extern char D_01B0B6F0[];
 extern double D_01B0B718;
 
-int func_002EF240(const char *, ...);
 void func_01B01768(int, const char *, int);
 float func_01B01A98(float, float, float, float, float, float);
 float func_01B01B00(float, float *, int, int);
-float func_002B3DB0(float);
 
 void func_01B04338(CameraDepth *a0, float *a1);
 void func_01B043B8(CameraDepth *a0, float *a1);

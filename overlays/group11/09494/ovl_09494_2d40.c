@@ -6,7 +6,7 @@ typedef struct {
     float rot[3];
     u8 padCC[4];
     float pos[4];
-} Ctx2D40;
+} Ctx2D40_09494_2d40;
 
 typedef struct {
     u8 pad00[0x1C00];
@@ -15,9 +15,9 @@ typedef struct {
     float vec1C50[4];
     u8 pad1C60[0x2C4];
     int w1F24;
-} Work2D40;
+} Work2D40_09494_2d40;
 
-extern Work2D40 *D_01B0A310;
+extern Work2D40_09494_2d40 *D_01B0A310;
 extern u8 D_01B0A228[];
 
 extern float func_002B3DB0(float);
@@ -25,7 +25,7 @@ extern void func_01B06108(void *, void *, float, int, int, int, void *);
 extern ShapeAnimation **func_01B06698(void *, int);
 extern void func_01B074D0(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B09C40(void);
-extern Ctx2D40 *func_01B0A190(void);
+extern Ctx2D40_09494_2d40 *func_01B0A190(void);
 
 static inline void copy_vec(float *dst, float *src)
 {
@@ -35,11 +35,11 @@ static inline void copy_vec(float *dst, float *src)
 
 void func_01B02D40(void)
 {
-    Work2D40 *s0 = D_01B0A310;
+    Work2D40_09494_2d40 *s0 = D_01B0A310;
     int i;
 
     if (--s0->w1F24 == 0) {
-        Ctx2D40 *s1 = func_01B0A190();
+        Ctx2D40_09494_2d40 *s1 = func_01B0A190();
         if (s1 != 0) {
             float s = (func_002B3DB0(0.2f) + 1.0f) * 0.02f;
             func_01B06108(D_01B0A228, s1, s, 11, 0, 0, 0);

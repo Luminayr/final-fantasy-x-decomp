@@ -1,8 +1,6 @@
 #include "common.h"
 
-void func_0026BE48(void *mtx, int angle);
-void func_002DCE08(void *out, void *m, void *in);
-
+#include "ovl_resident.h"
 void func_01B04AB0(float *out, float len, int angle)
 {
     float m[16];

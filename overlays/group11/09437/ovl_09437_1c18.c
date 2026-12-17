@@ -10,7 +10,7 @@ extern P8Motion D_01B0A5D0;
 extern u8 *D_01B0A5F0;
 extern u8 *D_01B0A5F8;
 
-extern s32 func_0011ABB8(void);
+extern int func_0011ABB8(void);
 extern void func_01B01E58(void);
 extern int func_01B05568(P8Motion *);
 extern void func_01B06108(void *);

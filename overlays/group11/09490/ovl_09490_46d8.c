@@ -12,7 +12,7 @@ typedef struct {
 
 extern Unk46D8 D_01B00D28;
 
-extern s32 func_001CE048(void);
+extern int func_001CE048(void);
 extern s32 func_001E53D0(s32, s32 *);
 extern s32 func_01B06D28(s32);
 extern void func_01B06D60(s32, Unk46D8 *, s32);

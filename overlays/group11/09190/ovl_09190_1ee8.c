@@ -20,7 +20,7 @@ typedef struct {
 typedef struct {
     int w00;
     void *p04;
-} OvlTask;
+} OvlTask_09190_1ee8;
 
 typedef struct {
     void *p00;
@@ -47,7 +47,6 @@ extern u8 D_01B01180[];
 extern u8 D_01B0E280[];
 extern void *D_01B0E2AC;
 
-extern void func_00282060(void *, unsigned char, unsigned char);
 extern void func_01B090B0(void *);
 extern void func_01B03518(void *);
 extern void func_01B031A8(void *);
@@ -57,10 +56,9 @@ extern void func_00282798(void *, void *);
 extern void func_01B09D68(void *);
 extern void func_01B0BEC8(void *);
 extern void func_001CE2F0(int, int);
-extern void func_001C69C8(int, int, int);
 extern void func_01B0CF20(void *);
 
-void ovl_09190_1ee8(OvlTask *task)
+void ovl_09190_1ee8(OvlTask_09190_1ee8 *task)
 {
     void *sp00[4];
     OvlArgs28 args;

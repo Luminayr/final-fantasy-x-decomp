@@ -14,18 +14,18 @@ typedef struct {
     u8 b50;
     u8 b51;
     u8 b52;
-} ObjA000;
+} ObjA000_09197_a000;
 
 typedef struct {
-    ObjA000 *obj;
+    ObjA000_09197_a000 *obj;
     P6Node *parent;
     void *p08;
     void *p0C;
-} ArgA000;
+} ArgA000_09197_a000;
 
-void func_01B0A000(ArgA000 *a)
+void func_01B0A000(ArgA000_09197_a000 *a)
 {
-    ObjA000 *o = a->obj;
+    ObjA000_09197_a000 *o = a->obj;
     P6Node *p = a->parent;
 
     o->node.mark = 0xFF;

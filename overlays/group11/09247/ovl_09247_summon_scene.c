@@ -16,7 +16,7 @@ typedef struct {
     u8 node[0x20];
     Actor actors[8];
     int count;
-} Group;
+} Group_09247_summon_scene;
 typedef struct {
     u8 node[0x20];
     float value[4];
@@ -35,7 +35,7 @@ typedef struct {
 typedef struct {
     u8 data[1196];
     int state;
-} Child;
+} Child_09247_summon_scene;
 /* The scene uses the light-modulated particle constructed by 01B04128 and updated by 01B04280. */
 typedef struct {
     u8 pad00[0xf8];
@@ -58,11 +58,11 @@ typedef struct {
     ResourceNode sound;
     u8 actorMotionTask[40];
     u8 effect[0x1c0]; /* func_01B02720 reads the matrix at +0x180. */
-} Scene;
+} Scene_09247_summon_scene;
 typedef struct {
     void *node;
-    Scene *scene;
-} Update;
+    Scene_09247_summon_scene *scene;
+} Update_09247_summon_scene;
 
 extern struct Oef2Hdr *D_01B00848;
 extern void *D_01B0F77C;
@@ -73,10 +73,10 @@ extern u8 D_01B00868[], D_01B00980[], D_01B009B0[], D_01B009E0[], D_01B00A10[], 
 extern ComponentTransformNode D_01B014A0[3];
 extern AnimationNode D_01B01890;
 extern ResourceNode D_01B01990[3];
-extern Group D_01B00DA0;
+extern Group_09247_summon_scene D_01B00DA0;
 extern Actor D_01B01370;
 extern Rotation D_01B01340;
-extern Child D_01B0F790[16];
+extern Child_09247_summon_scene D_01B0F790[16];
 extern VectorNode_09247_summon_scene D_01B01410[3];
 extern Light D_01B00CE0;
 extern ColorTransition D_01B00C80;
@@ -87,7 +87,7 @@ extern void func_01B04B00(void *), func_01B06670(void *), func_01B0A0C8(void *),
     func_01B04128(void *), func_01B04680(void *), func_01B04888(void *), func_01B048D8(void *),
     func_01B09620(void *), func_01B04DB0(void *), func_01B0E408(void *);
 extern void func_01B02970(void *, Actor *);
-extern void func_01B02CB8(Child *, float *, int, Actor **, int);
+extern void func_01B02CB8(Child_09247_summon_scene *, float *, int, Actor **, int);
 extern void func_01B02720(void *, VectorNode_09247_summon_scene *, Rotation *);
 extern s8 MsEffectGetTargetFlag(u8 id);
 extern int MsGetSaveChrSummon(int a);
@@ -110,7 +110,7 @@ DEF_CALL2(func_01B05058)
 DEF_CALL2(func_01B09410)
 DEF_CALL2(func_01B04680)
 
-static __inline__ void start_group(Group *group, void *parent, int actor, int mode)
+static __inline__ void start_group(Group_09247_summon_scene *group, void *parent, int actor, int mode)
 {
     Word m[4];
     m[0].p = group;
@@ -223,7 +223,7 @@ static __inline__ void restore_light(Light *light, int mode, float rate, float t
     func_01B09620(m);
 }
 
-static __inline__ void start_actor_group(void *node, void *parent, Actor *actor, Group *group, int alpha)
+static __inline__ void start_actor_group(void *node, void *parent, Actor *actor, Group_09247_summon_scene *group, int alpha)
 {
     Word m[5];
     m[0].p = node;
@@ -308,10 +308,10 @@ static __inline__ void calc_center(float *dst)
     dst[3] = 1.0f;
 }
 
-void func_01B02F90(Update *update)
+void func_01B02F90(Update_09247_summon_scene *update)
 {
-    Scene *s = update->scene;
-    Group *group = &D_01B00DA0;
+    Scene_09247_summon_scene *s = update->scene;
+    Group_09247_summon_scene *group = &D_01B00DA0;
     ColorTransition *flash = &D_01B00C80;
     int i, j;
     int *angle;

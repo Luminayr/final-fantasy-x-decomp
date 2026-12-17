@@ -4,11 +4,11 @@
 typedef struct {
     u8 pad00[0x110];
     s32 w110;
-} State9319;
+} State9319_09319_0df0;
 
 extern void D_01B00B30(P8Task *);
 extern P8Motion D_01B056C8;
-extern State9319 *D_01B056EC;
+extern State9319_09319_0df0 *D_01B056EC;
 extern u8 D_01B056F8[];
 extern u8 *D_01B05C04;
 

@@ -93,7 +93,6 @@ typedef struct {
 } Table7240;
 
 extern int func_001B4E18(int);
-extern u8 *func_001E4F58(int, int *);
 
 extern void func_01B0C710(void *, void *);
 extern void func_01B10380(void *);

@@ -94,7 +94,6 @@ extern u8 D_01BEC260[];
 extern u8 D_01C510C0[];
 
 void *memcpy(void *, const void *, u32);
-void func_001CDDD8(s32);
 
 void func_01B01D08(void);
 s32 func_01B03A10(s32);

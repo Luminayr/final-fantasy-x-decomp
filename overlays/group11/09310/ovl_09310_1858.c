@@ -4,7 +4,7 @@
 typedef struct {
     int w00;
     int count;
-} Info510;
+} Info510_09310_1858;
 
 typedef struct {
     u8 pad00[0x30];
@@ -16,10 +16,10 @@ typedef struct {
     float speed;
     int timer;
     u8 pad88[0x08];
-} Elem90;
+} Elem90_09310_1858;
 
-extern Info510 D_01B00510;
-extern Elem90 D_01B06C70[];
+extern Info510_09310_1858 D_01B00510;
+extern Elem90_09310_1858 D_01B06C70[];
 extern int D_01B0715C;
 extern int D_01B07160;
 
@@ -41,7 +41,7 @@ int func_01B01858(void)
     float m0[16];
     float m1[16];
     float tmp[4];
-    Elem90 *e;
+    Elem90_09310_1858 *e;
     int i;
 
     if (D_01B0715C > 0) {

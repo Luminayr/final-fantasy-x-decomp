@@ -3,17 +3,17 @@
 #include "ovl_resident.h"
 typedef struct {
     float v[4];
-} Vec4;
+} Vec4_09435_1e48;
 
 typedef struct {
     u8 pad0[0x750];
-    Vec4 v750;           /* 0x750 */
-    Vec4 v760;           /* 0x760 */
-    Vec4 v770;           /* 0x770 */
-    Vec4 v780;           /* 0x780 */
+    Vec4_09435_1e48 v750;           /* 0x750 */
+    Vec4_09435_1e48 v760;           /* 0x760 */
+    Vec4_09435_1e48 v770;           /* 0x770 */
+    Vec4_09435_1e48 v780;           /* 0x780 */
     u8 pad790[0x20];
-    Vec4 v7B0;           /* 0x7B0 */
-    Vec4 v7C0;           /* 0x7C0 */
+    Vec4_09435_1e48 v7B0;           /* 0x7B0 */
+    Vec4_09435_1e48 v7C0;           /* 0x7C0 */
     u8 pad7D0[0x180];
     float f950;          /* 0x950 */
     int w954;            /* 0x954 */
@@ -34,27 +34,27 @@ typedef struct {
 typedef struct {
     u8 pad0[0x280];
     Sub9435 sub;         /* 0x280 */
-} Work9435;
+} Work9435_09435_1e48;
 
-extern Work9435 *D_01B09248;
+extern Work9435_09435_1e48 *D_01B09248;
 extern u8 D_01B0ED00[];
 
 extern void func_001B60A8(int);
 extern void func_001CE540(int);
 
-extern void func_01B02BD8(int, Vec4 *, int);
-extern void func_01B02D08(int, Vec4 *);
+extern void func_01B02BD8(int, Vec4_09435_1e48 *, int);
+extern void func_01B02D08(int, Vec4_09435_1e48 *);
 extern void func_01B03700(int, int);
-extern void func_01B03F98(Vec4 *);
+extern void func_01B03F98(Vec4_09435_1e48 *);
 extern int func_01B03FC8(u8 *);
 extern float func_01B06070(float, float, float, float, float, float);
-extern float func_01B06410(Vec4 *, Vec4 *);
+extern float func_01B06410(Vec4_09435_1e48 *, Vec4_09435_1e48 *);
 extern void func_01B068C0(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B08C40(void);
 
 int func_01B01E48(Sub9435 *sub)
 {
-    Vec4 pos;
+    Vec4_09435_1e48 pos;
 
     func_01B02BD8(-1, &pos, 0);
     return func_01B06410(&pos, &sub->v770) < 30.0f;
@@ -62,7 +62,7 @@ int func_01B01E48(Sub9435 *sub)
 
 int func_01B01EA0(Sub9435 *sub)
 {
-    Vec4 pos;
+    Vec4_09435_1e48 pos;
 
     func_01B02BD8(-1, &pos, 0);
     return func_01B06410(&pos, &sub->v750) < 30.0f;
@@ -70,7 +70,7 @@ int func_01B01EA0(Sub9435 *sub)
 
 void func_01B01EF8(void)
 {
-    Work9435 *w = D_01B09248;
+    Work9435_09435_1e48 *w = D_01B09248;
     Sub9435 *sub = &w->sub;
 
     sub->w95C = func_01B03FC8(sub->targets);
@@ -86,12 +86,12 @@ void func_01B01EF8(void)
     func_01B03700(-1, 1);
 }
 
-void func_01B01F68(Vec4 *pos)
+void func_01B01F68(Vec4_09435_1e48 *pos)
 {
     Sub9435 *sub = &D_01B09248->sub;
 
     if (sub->w978 == 1) {
-        Vec4 center;
+        Vec4_09435_1e48 center;
         func_01B03F98(&center);
         if (func_01B06410(&center, pos) >= sub->f950 - 2.0f) {
             return;
@@ -102,7 +102,7 @@ void func_01B01F68(Vec4 *pos)
 
 int func_01B01FF0(Sub9435 *sub)
 {
-    Vec4 pos;
+    Vec4_09435_1e48 pos;
 
     if (sub->w964 == 0 || sub->w960 <= 0) {
         return 1;
@@ -117,7 +117,7 @@ int func_01B01FF0(Sub9435 *sub)
 
 void func_01B02078(void)
 {
-    Vec4 pos;
+    Vec4_09435_1e48 pos;
     ShapeAnimation *tex;
     int i;
 
@@ -150,7 +150,7 @@ void func_01B02078(void)
 
 int func_01B02220(Sub9435 *sub)
 {
-    Vec4 pos;
+    Vec4_09435_1e48 pos;
     float t;
     int i;
 

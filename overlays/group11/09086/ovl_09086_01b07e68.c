@@ -14,26 +14,26 @@ typedef struct Ovl09086VecObj {
         float f[4];
         s32 w[4];
         u_long128 q;
-    } v20;
+    } v20_09086_01b07e68;
 } Ovl09086VecObj;
 
-typedef struct Ovl09086Node {
+typedef struct Ovl09086Node_09086_01b07e68 {
     u8 pad00[0x14C];
     u8 b14C;
-} Ovl09086Node;
+} Ovl09086Node_09086_01b07e68;
 
 typedef struct Ovl09086Actor {
     u8 pad00[0x58];
     void *p58;
 } Ovl09086Actor;
 
-typedef struct MsgBB48 {
+typedef struct MsgBB48_09086_01b07e68 {
     void *a;
     void *b;
     s32 c;
     u8 d;
     u8 pad[3];
-} MsgBB48;
+} MsgBB48_09086_01b07e68;
 
 extern void *D_01B0004C;
 extern T6_PrOps D_01B00050;
@@ -58,11 +58,11 @@ extern u8 D_01B01EF0[];
 extern Ovl09086VecObj D_01B01F30;
 extern Ovl09086VecObj D_01B01F60;
 extern Ovl09086VecObj D_01B01F90;
-extern Ovl09086Node D_01B01FC0;
+extern Ovl09086Node_09086_01b07e68 D_01B01FC0;
 extern Ovl09086VecObj D_01B02110;
 extern Ovl09086VecObj D_01B02140;
 extern Ovl09086VecObj D_01B02170;
-extern Ovl09086Node D_01B021A0;
+extern Ovl09086Node_09086_01b07e68 D_01B021A0;
 extern u8 D_01B022F0[];
 extern Ovl09086Actor D_01B02440;
 extern u8 D_01B027A0[];
@@ -123,7 +123,7 @@ static __inline__ void call_func_01B12760_a(void *a, void *b, void *c, void *d, 
 
 static __inline__ void call_func_01B0BB48(void *a, void *b, s32 c, u8 d)
 {
-    MsgBB48 m;
+    MsgBB48_09086_01b07e68 m;
     m.c = c;
     m.a = a;
     m.b = b;
@@ -157,23 +157,23 @@ s32 ovl_09086_01b07e68(void)
     D_01B00B60.f[3] = 1.0f;
 
     call_func_01B0F5A0(&D_01B00D80, &D_01B00B20);
-    func_002DD0B0(D_01B00D80.v20.f, &D_01B00B60);
-    D_01B00D80.v20.f[1] -= 600.0f;
+    func_002DD0B0(D_01B00D80.v20_09086_01b07e68.f, &D_01B00B60);
+    D_01B00D80.v20_09086_01b07e68.f[1] -= 600.0f;
 
     call_func_01B0F5A0(&D_01B00DB0, &D_01B00B20);
-    call_func_01B0B790(&D_01B02440, D_01B00DB0.v20.f);
-    call_func_01B12760_a(D_01B00DE0, &D_01B00B20, D_01B008F0, &D_01B00DB0, D_01B008C0, D_01B00890, &D_01B00DB0.v20.f[3]);
+    call_func_01B0B790(&D_01B02440, D_01B00DB0.v20_09086_01b07e68.f);
+    call_func_01B12760_a(D_01B00DE0, &D_01B00B20, D_01B008F0, &D_01B00DB0, D_01B008C0, D_01B00890, &D_01B00DB0.v20_09086_01b07e68.f[3]);
 
     call_func_01B0B330(&D_01B02440, 0);
 
     call_func_01B0F5A0(&D_01B02140, &D_01B00B20);
-    D_01B02140.v20.q = D_01B00B60.q;
+    D_01B02140.v20_09086_01b07e68.q = D_01B00B60.q;
 
     call_func_01B0F5A0(&D_01B02110, &D_01B00B20);
-    call_func_01B0B250(&D_01B02440, D_01B02110.v20.f);
+    call_func_01B0B250(&D_01B02440, D_01B02110.v20_09086_01b07e68.f);
 
     call_func_01B11310(&D_01B02170, &D_01B00B20);
-    call_func_01B0BAD8(&D_01B02440, D_01B02170.v20.f);
+    call_func_01B0BAD8(&D_01B02440, D_01B02170.v20_09086_01b07e68.f);
 
     call_func_01B12760(&D_01B021A0, &D_01B00B20, D_01B008F0, &D_01B02140, &D_01B02170, &D_01B02110);
     D_01B021A0.b14C = 1;
@@ -181,25 +181,25 @@ s32 ovl_09086_01b07e68(void)
     call_func_01B0FA70(D_01B022F0, &D_01B00B20, D_01B02440.p58, (void *)0x6B);
 
     call_func_01B11310(&D_01B01C70, &D_01B00B20);
-    D_01B01C70.v20.w[0] = D_01B02170.v20.w[0];
-    D_01B01C70.v20.w[1] = D_01B02170.v20.w[1];
-    D_01B01C70.v20.w[2] = D_01B02170.v20.w[2];
+    D_01B01C70.v20_09086_01b07e68.w[0] = D_01B02170.v20_09086_01b07e68.w[0];
+    D_01B01C70.v20_09086_01b07e68.w[1] = D_01B02170.v20_09086_01b07e68.w[1];
+    D_01B01C70.v20_09086_01b07e68.w[2] = D_01B02170.v20_09086_01b07e68.w[2];
 
     call_func_01B12760(D_01B01D00, &D_01B00B20, D_01B008F0, &D_01B00DB0, &D_01B01C70, D_01B00890);
 
     call_func_01B11310(&D_01B01F90, &D_01B00B20);
-    D_01B01F90.v20.w[0] = 0;
-    D_01B01F90.v20.w[1] = 0;
-    D_01B01F90.v20.w[2] = 0;
+    D_01B01F90.v20_09086_01b07e68.w[0] = 0;
+    D_01B01F90.v20_09086_01b07e68.w[1] = 0;
+    D_01B01F90.v20_09086_01b07e68.w[2] = 0;
 
     call_func_01B0F5A0(&D_01B01F60, &D_01B00B20);
-    func_002DD0B0(D_01B01F60.v20.f, D_01B02110.v20.f);
+    func_002DD0B0(D_01B01F60.v20_09086_01b07e68.f, D_01B02110.v20_09086_01b07e68.f);
 
     call_func_01B0F5A0(&D_01B01F30, &D_01B00B20);
-    D_01B01F30.v20.w[0] = 0;
-    D_01B01F30.v20.w[2] = 0;
-    D_01B01F30.v20.f[1] = D_01B02110.v20.f[1] * -350.0f;
-    D_01B01F30.v20.w[3] = 0;
+    D_01B01F30.v20_09086_01b07e68.w[0] = 0;
+    D_01B01F30.v20_09086_01b07e68.w[2] = 0;
+    D_01B01F30.v20_09086_01b07e68.f[1] = D_01B02110.v20_09086_01b07e68.f[1] * -350.0f;
+    D_01B01F30.v20_09086_01b07e68.w[3] = 0;
 
     call_func_01B10588(D_01B01EF0, &D_01B00B20, &D_01B01F30, &D_01B00D80);
 

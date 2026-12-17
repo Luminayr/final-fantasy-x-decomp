@@ -1,55 +1,55 @@
 #include "vu0.h"
 
 typedef float Vector[4];
-typedef struct Node Node;
-typedef struct Update Update;
+typedef struct Node_09230_target_motion Node_09230_target_motion;
+typedef struct Update_09230_target_motion Update_09230_target_motion;
 typedef struct {
     void *unused[7];
-    void (*update)(Update *);
-} Methods;
+    void (*update)(Update_09230_target_motion *);
+} Methods_09230_target_motion;
 
-struct Node {
-    Methods *methods;
-    Node *prev, *next, *tail, *head, *parent;
+struct Node_09230_target_motion {
+    Methods_09230_target_motion *methods;
+    Node_09230_target_motion *prev, *next, *tail, *head, *parent;
     u16 count;
     u8 stamp, flags;
     u32 pad1C;
     Vector pos;
 };
-struct Update {
-    Node *node;
+struct Update_09230_target_motion {
+    Node_09230_target_motion *node;
     u8 dirty, stamp;
     u8 pad06[10];
 };
 
 typedef struct {
-    Node base;
+    Node_09230_target_motion base;
     Vector origin;
     Vector direction;
     float speed;
     float acceleration;
-    Node *source;
+    Node_09230_target_motion *source;
     int index;
     u8 mode;
     u8 finished;
-} Motion;
+} Motion_09230_target_motion;
 
 typedef struct {
-    Node *source;
+    Node_09230_target_motion *source;
     float *result;
-} Query;
+} Query_09230_target_motion;
 
 typedef struct {
-    Node *source;
+    Node_09230_target_motion *source;
     int index;
     float *result;
 } IndexedQuery;
 
-extern void func_01B06030(Query *);
-extern void func_01B06068(Query *);
+extern void func_01B06030(Query_09230_target_motion *);
+extern void func_01B06068(Query_09230_target_motion *);
 extern void func_01B060A0(IndexedQuery *);
-extern void func_01B060D8(Query *);
-extern void func_01B06180(Query *);
+extern void func_01B060D8(Query_09230_target_motion *);
+extern void func_01B06180(Query_09230_target_motion *);
 
 /* Project the target direction to the current travel distance. Return its original length in target.x. */
 #define PROJECT_TO_DISTANCE(result, target, origin, distance) \
@@ -70,20 +70,20 @@ extern void func_01B06180(Query *);
         "vadd.xyz $vf27, $vf30, $vf27\n\t" \
         "sqc2 $vf27, 0(%3)" : : "r"(target), "r"(origin), "r"(distance), "r"(result) : "memory")
 
-void func_01B04B98(Update *ctx)
+void func_01B04B98(Update_09230_target_motion *ctx)
 {
     Vector target;
-    Update sub;
+    Update_09230_target_motion sub;
     union {
-        Query basic;
+        Query_09230_target_motion basic;
         IndexedQuery indexed;
     } args;
     float traveled;
-    Node *self = ctx->node;
+    Node_09230_target_motion *self = ctx->node;
     if (self->stamp == ctx->stamp) {
         ctx->dirty = 0;
     } else {
-        Node *child = self->head;
+        Node_09230_target_motion *child = self->head;
         while (child != self) {
             ctx->node = child;
             child = child->next;
@@ -95,7 +95,7 @@ void func_01B04B98(Update *ctx)
     }
 
     if (ctx->dirty & 1) {
-        Motion *m = (Motion *)ctx->node;
+        Motion_09230_target_motion *m = (Motion_09230_target_motion *)ctx->node;
         sub.node = m->source;
         sub.stamp = ctx->stamp;
         sub.node->methods->update(&sub);
@@ -111,7 +111,7 @@ void func_01B04B98(Update *ctx)
             func_01B06068(&args.basic);
             break;
         case 2: {
-            Node *source = m->source;
+            Node_09230_target_motion *source = m->source;
             int index = m->index;
             args.indexed.source = source;
             args.indexed.index = index;

@@ -12,19 +12,19 @@ typedef struct Mat40 {
     Vec4 pos;
 } Mat40;
 
-typedef struct Work09393 {
+typedef struct Work09393_09393_0db8 {
     u8 pad0000[0x18F0];
     Mat40 unk18F0[3];    /* 0x18F0 */
     Vec4 unk19B0[3];     /* 0x19B0 */
     Vec4 unk19E0[3];     /* 0x19E0 */
     u8 pad1A10[0x250];
     int unk1C60;         /* 0x1C60 */
-} Work09393;
+} Work09393_09393_0db8;
 
 extern P9Vm D_01B07B30;
 extern P8Motion D_01B07B90;
 extern P8Motion D_01B07BB0[3];
-extern Work09393 *D_01B07C10;
+extern Work09393_09393_0db8 *D_01B07C10;
 
 int func_01B074C0(P9Vm *);
 extern int func_01B03740(P8Motion *);
@@ -33,7 +33,7 @@ void func_01B042E0(void *a0);
 
 void func_01B00DB8(void *a0)
 {
-    Work09393 *w = D_01B07C10;
+    Work09393_09393_0db8 *w = D_01B07C10;
     /* DEBT(REG): Keep the VM result in s4 across motion updates. */
     register int r1 __asm__("$20");
     /* DEBT(REG): Preserve the first motion result in s3 until the completion test. */

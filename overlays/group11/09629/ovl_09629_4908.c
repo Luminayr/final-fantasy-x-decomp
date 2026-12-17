@@ -13,30 +13,30 @@ typedef struct {
     u16 hA8;
     u16 hAA;
     u8 bAC;
-} Obj4908;
+} Obj4908_09629_4908;
 
 typedef struct {
     u16 h00;
     u16 h02;
     int w04;
     u8 b08;
-} Src4908;
+} Src4908_09629_4908;
 
 typedef struct {
-    Obj4908 *dst;
-    Src4908 *src;
-} Arg4908;
+    Obj4908_09629_4908 *dst;
+    Src4908_09629_4908 *src;
+} Arg4908_09629_4908;
 
 typedef struct {
-    Obj4908 *dst;
+    Obj4908_09629_4908 *dst;
     int w04;
     u16 h08;
-} Arg4938;
+} Arg4938_09629_4908;
 
-void func_01B04908(Arg4908 *a)
+void func_01B04908(Arg4908_09629_4908 *a)
 {
-    Src4908 *s = a->src;
-    Obj4908 *d = a->dst;
+    Src4908_09629_4908 *s = a->src;
+    Obj4908_09629_4908 *d = a->dst;
     d->hA0 = s->h00;
     d->w94 = s->w04;
     d->hA2 = s->h02;

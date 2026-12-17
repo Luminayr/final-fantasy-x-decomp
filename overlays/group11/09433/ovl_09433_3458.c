@@ -43,21 +43,21 @@ typedef struct {
 typedef struct {
     void *a0;
     void *a1;
-} Call2;
+} Call2_09433_3458;
 
 typedef struct {
     void *a0;
     void *a1;
     u32 a2;
     u8 a3;
-} Call4B;
+} Call4B_09433_3458;
 
 typedef struct {
     void *a0;
     void *a1;
     float a2;
     float a3;
-} Call4F;
+} Call4F_09433_3458;
 
 typedef struct {
     void *a0;
@@ -66,7 +66,7 @@ typedef struct {
     void *a3;
     void *a4;
     void *a5;
-} Call6;
+} Call6_09433_3458;
 
 typedef struct {
     void *a0;
@@ -113,7 +113,7 @@ extern void func_1B0D590(void *);
 
 static inline void call_8d60(void *a0, void *a1)
 {
-    Call2 c;
+    Call2_09433_3458 c;
     c.a0 = a0;
     c.a1 = a1;
     func_1B08D60(&c);
@@ -121,7 +121,7 @@ static inline void call_8d60(void *a0, void *a1)
 
 static inline void call_5fc0(void *a0, void *a1, u32 a2, u8 a3)
 {
-    Call4B c;
+    Call4B_09433_3458 c;
     c.a0 = a0;
     c.a1 = a1;
     c.a2 = a2;
@@ -131,7 +131,7 @@ static inline void call_5fc0(void *a0, void *a1, u32 a2, u8 a3)
 
 static inline void call_8e90(void *a0, void *a1, float a2)
 {
-    Call4F c;
+    Call4F_09433_3458 c;
     c.a0 = a0;
     c.a1 = a1;
     c.a2 = a2;
@@ -140,7 +140,7 @@ static inline void call_8e90(void *a0, void *a1, float a2)
 
 static inline void call_5b60(void *a0, void *a1)
 {
-    Call2 c;
+    Call2_09433_3458 c;
     c.a0 = a0;
     c.a1 = a1;
     func_1B05B60(&c);
@@ -148,7 +148,7 @@ static inline void call_5b60(void *a0, void *a1)
 
 static inline void call_9a18(void *a0, void *a1)
 {
-    Call2 c;
+    Call2_09433_3458 c;
     c.a0 = a0;
     c.a1 = a1;
     func_1B09A18(&c);
@@ -156,7 +156,7 @@ static inline void call_9a18(void *a0, void *a1)
 
 static inline void call_5e38(void *a0, void *a1)
 {
-    Call2 c;
+    Call2_09433_3458 c;
     c.a0 = a0;
     c.a1 = a1;
     func_1B05E38(&c);
@@ -164,8 +164,8 @@ static inline void call_5e38(void *a0, void *a1)
 
 static inline void call_aba0(void *a0, void *a1, void *a3, Obj2A40 *pb, float f2C)
 {
-    Call6 c;
-    register Call6 *p __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    Call6_09433_3458 c;
+    register Call6_09433_3458 *p __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register void *r2 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
     void *r4;
     float half = f2C;
@@ -182,7 +182,7 @@ static inline void call_aba0(void *a0, void *a1, void *a3, Obj2A40 *pb, float f2
     __asm__ __volatile__("" : "+r"(r2), "+r"(r4) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     p->a2 = r2;
     {
-        Call6 *a0r = p;
+        Call6_09433_3458 *a0r = p;
         __asm__ __volatile__("" : "+r"(a0r) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         c.a3 = a3;
         p->a4 = r4;
@@ -196,7 +196,7 @@ static inline void call_aba0(void *a0, void *a1, void *a3, Obj2A40 *pb, float f2
 
 static inline void call_c538(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5)
 {
-    Call6 c;
+    Call6_09433_3458 c;
     c.a0 = a0;
     c.a1 = a1;
     c.a2 = a2;
@@ -222,7 +222,7 @@ static inline void call_4110(void *a0, void *a5, void *a2, u16 a3, u16 a4, void 
 
 static inline void call_8f70(void *a0, void *a1, float a2, float a3)
 {
-    Call4F c;
+    Call4F_09433_3458 c;
     c.a0 = a0;
     c.a1 = a1;
     c.a2 = a2;

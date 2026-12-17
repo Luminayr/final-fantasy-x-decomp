@@ -30,7 +30,7 @@ typedef struct {
     OvlObj_09341_29b8 *obj;
     s32 w04;
     u16 h08;
-} Arg29E8;
+} Arg29E8_09341_29b8;
 
 typedef struct {
     OvlObj_09341_29b8 *obj;
@@ -47,7 +47,7 @@ void ovl_09341_29b8(Arg29B8 *a)
     a2->bBC = a1->b08;
 }
 
-void ovl_09341_29e8(Arg29E8 *a)
+void ovl_09341_29e8(Arg29E8_09341_29b8 *a)
 {
     OvlObj_09341_29b8 *v1 = a->obj;
     float d = (float)a->w04;

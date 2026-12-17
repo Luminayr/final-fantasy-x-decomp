@@ -46,12 +46,12 @@ typedef struct {
     void *b;
     void *c;
     u8 d;
-} Args4B;
+} Args4B_09617_3900;
 
 typedef struct {
     void *a;
     u8 b;
-} Args2B;
+} Args2B_09617_3900;
 
 typedef struct {
     void *a;
@@ -63,8 +63,8 @@ void func_01B03900(Ctx3900 *a0) {
     float vec[4];
     union {
         Args6 p;
-        Args4B pb;
-        Args2B p2b;
+        Args4B_09617_3900 pb;
+        Args2B_09617_3900 p2b;
         Args3H ph;
         struct {
             u8 pad[0x10];

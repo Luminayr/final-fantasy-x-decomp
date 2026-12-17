@@ -5,7 +5,6 @@ extern ParticleScene9351 *D_01B0E828;
 extern struct YiMesh1854D8 *D_01B0E82C;
 extern void func_01B09950(float *, float *, float *);
 extern void func_002DD3C0(float *, float *, float *);
-extern int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug);
 
 void ovl_09351_01b01c18(void)
 {

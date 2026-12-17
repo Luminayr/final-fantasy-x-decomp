@@ -2,7 +2,6 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
-extern void *func_001038F8(void);
 extern void func_01B03EF8(int, void *);
 extern void func_01B039A8(int, void *, int);
 extern void func_01B06FF8(void *, void *, void *);

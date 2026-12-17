@@ -10,7 +10,6 @@ extern s32 D_01B0A198;
 extern s32 D_01B0A19C;
 extern ShapeDrawParams D_01B002F0;
 
-s32 func_0011ABB8(void);
 void func_01B02600(Mtx44 m1, Mtx44 m2);
 void *func_002CD590(void *p, ShapeDrawParams *ctx);
 

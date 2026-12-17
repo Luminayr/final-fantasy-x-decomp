@@ -8,15 +8,15 @@ typedef struct {
     u32 unk28;
     u16 unk2C;
     u16 unk2E;
-} UnkFD40Inner;
+} UnkFD40Inner_09115_7248;
 
 typedef struct {
-    UnkFD40Inner *unk00;
+    UnkFD40Inner_09115_7248 *unk00;
     u16 unk04;
-} UnkFD40Arg;
+} UnkFD40Arg_09115_7248;
 
-void func_01B0FD40(UnkFD40Arg *arg) {
-    UnkFD40Inner *p = arg->unk00;
+void func_01B0FD40(UnkFD40Arg_09115_7248 *arg) {
+    UnkFD40Inner_09115_7248 *p = arg->unk00;
     s32 cnt = arg->unk04;
 
     if (cnt < p->unk2C) {

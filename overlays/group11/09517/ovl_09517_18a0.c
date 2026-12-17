@@ -1,11 +1,10 @@
 #include "ffx/model_work.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 extern void *D_ovl_buf;
 
 extern int fn_ovl_get(int);
-extern s32 func_0010D380(int, int, int);
-extern s32 func_0010D3A8(int, int, int);
 struct Chr;
 
 void func_01B018A0(void)

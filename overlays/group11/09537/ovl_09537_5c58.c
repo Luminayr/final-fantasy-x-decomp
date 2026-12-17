@@ -5,11 +5,11 @@ typedef struct {
     u8 pad00[0x54];
     int w54;
     u8 pad58[0x48];
-} OvlItem;
+} OvlItem_09537_5c58;
 
 typedef struct {
     u8 pad00[0x20];
-    OvlItem items[8];
+    OvlItem_09537_5c58 items[8];
     int count;
 } OvlG7B0;
 
@@ -23,9 +23,9 @@ typedef struct {
     float fB14;
     int idx;
     int state;
-    OvlItem *pB20;
+    OvlItem_09537_5c58 *pB20;
     u8 sB24[0x3C];
-} OvlSlot;
+} OvlSlot_09537_5c58;
 
 typedef struct {
     u8 pad00[0x18];
@@ -35,13 +35,13 @@ typedef struct {
     int w40;
     int arr44[8];
     u8 pad64[0x0C];
-    OvlSlot slots[6];
+    OvlSlot_09537_5c58 slots[6];
 } OvlMainState;
 
 typedef struct {
     int w00;
     void *p04;
-} OvlTask;
+} OvlTask_09537_5c58;
 
 typedef struct {
     void *p00;
@@ -83,12 +83,10 @@ extern void func_01B07770(void *);
 extern void func_01B0D260(void *);
 extern void func_01B0D228(void *);
 extern void func_01B06498(void *);
-extern int func_001BB3F0(int, int, void *, void *, void *);
-extern int func_001CE1A8(int);
 extern void func_001CE2F0(int, int);
 extern void func_01B0EB28(void *);
 
-void ovl_09537_5c58(OvlSlot *st, OvlItem *item, float scale)
+void ovl_09537_5c58(OvlSlot_09537_5c58 *st, OvlItem_09537_5c58 *item, float scale)
 {
     OvlArgs16 args;
     OvlArgs10 args10;
@@ -134,7 +132,7 @@ void ovl_09537_5c58(OvlSlot *st, OvlItem *item, float scale)
     st->state = 0;
 }
 
-void ovl_09537_5d78(OvlTask *task)
+void ovl_09537_5d78(OvlTask_09537_5c58 *task)
 {
     OvlArgs5d78 args;
     int tmp;
@@ -161,7 +159,7 @@ void ovl_09537_5d78(OvlTask *task)
     case 10:
         st->w40 = 0;
         for (i = 0; i < g7b0->count; i++) {
-            r = func_001BB3F0(g_38c, *(int *)((u8 *)g7b0 + i * sizeof(OvlItem) + 0x74), &tmp, &tmp, &tmp);
+            r = func_001BB3F0(g_38c, *(int *)((u8 *)g7b0 + i * sizeof(OvlItem_09537_5c58) + 0x74), &tmp, &tmp, &tmp);
             st->arr44[i] = r;
             st->w40 += r;
         }
@@ -170,7 +168,7 @@ void ovl_09537_5d78(OvlTask *task)
             st->farr1C[i] = (float)st->arr44[i] / inv;
         }
         for (i = 0; i < 6; i++) {
-            *(int *)((u8 *)st + i * sizeof(OvlSlot) + 0xB8C) = 0xFF;
+            *(int *)((u8 *)st + i * sizeof(OvlSlot_09537_5c58) + 0xB8C) = 0xFF;
         }
         st->w3C = 0;
         st->state++;
@@ -178,7 +176,7 @@ void ovl_09537_5d78(OvlTask *task)
     case 11:
         if (st->w3C-- <= 0) {
             i = st->w40 % 5;
-            if (*(int *)((u8 *)st + i * sizeof(OvlSlot) + 0xB8C) == 0xFF) {
+            if (*(int *)((u8 *)st + i * sizeof(OvlSlot_09537_5c58) + 0xB8C) == 0xFF) {
                 rnd = func_001ACED8() - 0.99f;
                 for (tmp = 0; tmp < g7b0->count - 1 && !(rnd < st->farr1C[tmp]); tmp++) {
                     rnd -= st->farr1C[tmp];

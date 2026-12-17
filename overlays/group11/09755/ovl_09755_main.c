@@ -48,8 +48,6 @@ extern int func_01B01460(void *);
 extern int func_001CDAF8(void *);
 extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
-extern void func_002B2730(int);
-extern void func_002B2C50(int);
 extern void func_002D05F0(int);
 extern void func_002D0698(int);
 extern void func_002D0750(int);

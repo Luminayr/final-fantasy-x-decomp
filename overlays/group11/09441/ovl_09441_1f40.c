@@ -1,7 +1,6 @@
 #include "scene.h"
 
 #include "ovl_resident.h"
-extern s32 func_0011ABB8(void);
 
 static inline void add_angle(float *dst, float delta) {
     float a = *dst + delta;

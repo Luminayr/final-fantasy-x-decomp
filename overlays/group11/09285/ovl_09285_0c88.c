@@ -7,9 +7,9 @@ typedef struct {
     float t;
     int delay;
     int idx;
-} OvlArc;
+} OvlArc_09285_0c88;
 
-extern OvlArc g_ovl_arc;
+extern OvlArc_09285_0c88 g_ovl_arc;
 extern P8PObj g_ovl_ctx[];
 extern u8 g_ovl_mgr[];
 
@@ -21,7 +21,7 @@ extern void fn_ovl_37c0(void *);
 
 void ovl_09285_0c88(void *task)
 {
-    OvlArc *arc = &g_ovl_arc;
+    OvlArc_09285_0c88 *arc = &g_ovl_arc;
     P8PObj *ctx;
 
     if (arc->delay > 0) {

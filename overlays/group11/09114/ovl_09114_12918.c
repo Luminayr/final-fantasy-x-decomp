@@ -1,12 +1,12 @@
 typedef unsigned char u8;
 typedef unsigned short u16;
-typedef struct Node {
+typedef struct Node_09114_12918 {
     void *vtbl;          /* 0 */
-    struct Node *prev;   /* 4 */
-    struct Node *next;   /* 8 */
-    struct Node *first;  /* 12 */
-    struct Node *last;   /* 16 */
-    struct Node *parent; /* 20 */
+    struct Node_09114_12918 *prev;   /* 4 */
+    struct Node_09114_12918 *next;   /* 8 */
+    struct Node_09114_12918 *first;  /* 12 */
+    struct Node_09114_12918 *last;   /* 16 */
+    struct Node_09114_12918 *parent; /* 20 */
     u16 nchild;          /* 24 */
     u8 f1a;              /* 26 */
     u8 f1b;              /* 27 */
@@ -16,11 +16,11 @@ typedef struct Node {
     int f58;             /* 88 */
     u16 f5c;             /* 92 */
     u16 f5e;             /* 94 */
-} Node;
+} Node_09114_12918;
 extern u8 g_ovl_vtbl[];
-void ovl_09114_12918(Node **arg) {
-    Node *a0 = arg[0];
-    Node *a1 = arg[1];
+void ovl_09114_12918(Node_09114_12918 **arg) {
+    Node_09114_12918 *a0 = arg[0];
+    Node_09114_12918 *a1 = arg[1];
     a0->vtbl = g_ovl_vtbl;
     a0->f1a = 255;
     a0->last = a0;

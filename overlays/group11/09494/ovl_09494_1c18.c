@@ -3,6 +3,7 @@
 #include "common.h"
 
 #include "vector_ops.h"
+#include "ovl_resident.h"
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
@@ -37,11 +38,6 @@ extern P8Motion D_01B0A2F0;
 extern int D_01B0A304;
 extern Ovl09494Work_09494_1c18 *D_01B0A310;
 extern void *D_01B0A318;
-
-extern void func_00103208(int);
-extern void func_0011ABA8(signed char);
-extern int func_0011ABB8(void);
-extern void func_001CDDD8(int);
 
 extern void func_01B00FD0(void);
 extern int func_01B03630(int);

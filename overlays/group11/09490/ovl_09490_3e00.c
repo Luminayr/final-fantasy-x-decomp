@@ -1,8 +1,7 @@
 #include "trail_scene.h"
 
+#include "ovl_resident.h"
 struct Vec4;
-extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
-extern int func_00110718(s32, s32);
 
 void func_01B03E00(float *arg0) {
     func_00107428(func_01B03CD8(), 0, 0, (struct Vec4 *)arg0);

@@ -21,9 +21,6 @@ extern float D_01B01010[4];
 extern void *D_01B011F4;
 extern u8 D_01B01308[];
 
-extern void func_00267530(void *);
-extern void *func_00102B98(s32);
-extern void func_00105050(s32, s32);
 extern void func_00110550(void *, s32);
 extern void func_00110558(void *, s32);
 extern void func_00110810(void *, s32);

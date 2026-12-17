@@ -21,7 +21,7 @@ typedef struct {
     int id;
     int d2;
     unsigned short flags;
-} OvlColorFade;
+} OvlColorFade_09536_08b0;
 
 typedef struct {
     unsigned char pad0[0x04];
@@ -29,12 +29,12 @@ typedef struct {
     unsigned char pad08[0x0C];
     float f14;
     unsigned char pad18[0x28];
-} OvlFade;
+} OvlFade_09536_08b0;
 
 typedef struct {
     unsigned char pad0[0x18];
     unsigned char b18;
-} OvlTask;
+} OvlTask_09536_08b0;
 
 extern unsigned char g_ovl_buf[];
 extern unsigned char *g_ovl_ptr_5c00;
@@ -45,8 +45,8 @@ extern P8MotCmd g_ovl_cam_cfg[];
 extern OvlCtx_09536_08b0 g_ovl_ctx;
 extern unsigned char g_ovl_dat_3f20[];
 extern P8Motion g_ovl_dat_4808;
-extern OvlFade g_ovl_fades[];
-extern OvlColorFade *g_ovl_cfade_p;
+extern OvlFade_09536_08b0 g_ovl_fades[];
+extern OvlColorFade_09536_08b0 *g_ovl_cfade_p;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_objs[];
 extern unsigned char g_ovl_dat_c870[];
@@ -61,12 +61,12 @@ extern int fn_ovl_2430(signed char *);
 extern void fn_ovl_2a28(int, P8Motion *, const P8MotCmd *);
 extern void fn_ovl_2e70(int);
 extern void fn_ovl_30e8(void *, void *, void *);
-extern OvlTask *fn_ovl_3600(int (*)(void));
-extern void fn_ovl_37c8(OvlTask *);
+extern OvlTask_09536_08b0 *fn_ovl_3600(int (*)(void));
+extern void fn_ovl_37c8(OvlTask_09536_08b0 *);
 extern void fn_ovl_3888(P8PppMgr *, void *, void *, int);
 extern void fn_ovl_3960(P8PppMgr *, P8PObj *, int, int, int, void *, float);
-extern void fn_ovl_4490(OvlFade *, float, float, int, int);
-extern void fn_ovl_46c8(OvlColorFade *);
+extern void fn_ovl_4490(OvlFade_09536_08b0 *, float, float, int, int);
+extern void fn_ovl_46c8(OvlColorFade_09536_08b0 *);
 
 int ovl_09536_08b0(void) {
     signed char targets[16];
@@ -76,9 +76,9 @@ int ovl_09536_08b0(void) {
     unsigned char *p;
     P8PppMgr *mgr;
     P8PObj *obj;
-    OvlColorFade *cf;
-    OvlFade *f;
-    OvlTask *t;
+    OvlColorFade_09536_08b0 *cf;
+    OvlFade_09536_08b0 *f;
+    OvlTask_09536_08b0 *t;
     float base_f;
 
     p = g_ovl_buf;
@@ -90,7 +90,7 @@ int ovl_09536_08b0(void) {
     fn_ovl_2430(targets);
 
     obj = g_ovl_objs;
-    cf = (OvlColorFade *)(p + 0x140400);
+    cf = (OvlColorFade_09536_08b0 *)(p + 0x140400);
     delay = 0;
     base_f = fn_ovl_0f18(-1);
 

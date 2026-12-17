@@ -30,7 +30,6 @@ extern int func_01B03450(void *);
 extern int func_001CDAF8(void *);
 extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
-extern void func_002B2C50(int);
 
 int func_01B02260(void)
 {

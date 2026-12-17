@@ -4,11 +4,11 @@
 #include "clip_vert.h"
 typedef unsigned long u64;
 
-typedef struct Part30 {
+typedef struct Part30_09525_2770 {
     u8 pad00[0x28];
     s16 h28;
     u8 pad2A[6];
-} Part30;
+} Part30_09525_2770;
 
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
@@ -16,16 +16,14 @@ extern u16 D_01B00568;
 extern u16 D_01B0056C;
 extern u8 D_01B0056E;
 extern int D_01B00574;
-extern Part30 D_01B00660[128];
+extern Part30_09525_2770 D_01B00660[128];
 extern char D_01B046E0[];
 extern char D_01B04708[];
 extern char D_01B04720[];
 extern u_long128 D_01B06340;
 
 extern void func_002B33F8(void *, void *, int, void *, void *);
-extern void func_002B5C18(void *, void *, int);
 extern void func_002DCFD8(void *dst, const void *src, float divisor);
-extern int func_002DD9B0(float *);
 extern int func_002EF240(const char *, ...);
 extern void func_01B02000(void *, int, int);
 extern void func_01B02570(void);
@@ -171,9 +169,9 @@ void func_01B02D48(void)
     }
 }
 
-Part30 *func_01B02D80(void)
+Part30_09525_2770 *func_01B02D80(void)
 {
-    Part30 *p = D_01B00660;
+    Part30_09525_2770 *p = D_01B00660;
     int i;
 
     for (i = 127; i != -1; i--, p++) {

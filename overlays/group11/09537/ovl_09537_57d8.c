@@ -5,7 +5,7 @@ typedef struct {
     u8 pad00[0x54];
     int w54;
     u8 pad58[0x48];
-} OvlItem;
+} OvlItem_09537_57d8;
 
 typedef struct {
     u8 pad00[0xE8];
@@ -36,14 +36,14 @@ typedef struct {
     float fB14;
     int idx;
     int state;
-    OvlItem *pB20;
+    OvlItem_09537_57d8 *pB20;
     u8 sB24[0x3C];
-} OvlSlot;
+} OvlSlot_09537_57d8;
 
 typedef struct {
     int w00;
     void *p04;
-} OvlTask;
+} OvlTask_09537_57d8;
 
 typedef struct {
     void *p00;
@@ -52,7 +52,7 @@ typedef struct {
     void *p0C;
     void *p10;
     void *p14;
-} OvlArgs6;
+} OvlArgs6_09537_57d8;
 
 typedef struct {
     void *p00;
@@ -86,10 +86,10 @@ static inline void call_d3b8(void *p) { void *a = p; func_01B0D3B8(&a); }
 static inline void call_d2b0(void *p) { void *a = p; func_01B0D2B0(&a); }
 static inline void call_eb28(int x) { int a = x; func_01B0EB28(&a); }
 
-void ovl_09537_57d8(OvlTask *task)
+void ovl_09537_57d8(OvlTask_09537_57d8 *task)
 {
     void *args[10];
-    OvlSlot *st = (OvlSlot *)task->p04;
+    OvlSlot_09537_57d8 *st = (OvlSlot_09537_57d8 *)task->p04;
     int i;
     int flag;
 
@@ -151,7 +151,7 @@ void ovl_09537_57d8(OvlTask *task)
                 }
                 {
                     float f = (func_001ACED8() - 1.0f) * 0.6f + 0.9f;
-                    OvlArgs6 *a10 = (OvlArgs6 *)&args[4];
+                    OvlArgs6_09537_57d8 *a10 = (OvlArgs6_09537_57d8 *)&args[4];
                     *(volatile void **)&a10->p00 = (u8 *)st + st->idx * stride5d0 + 0x5D0;
                     *(float *)((u8 *)st + st->idx * sizeof(OvlSub420) + 0x50C) = f;
                     *(volatile void **)&a10->p04 = p768;

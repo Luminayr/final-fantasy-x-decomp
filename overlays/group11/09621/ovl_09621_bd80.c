@@ -4,14 +4,14 @@ typedef struct {
     u8 pad00[0x128];
     u32 u128;
     u32 u12C;
-} Obj0CE8;
+} Obj0CE8_09621_bd80;
 
 typedef union Arg0CE8 {
     struct {
         union Arg0CE8 *obj;
         void *val;
     } arg;
-    Obj0CE8 obj;
+    Obj0CE8_09621_bd80 obj;
 } Arg0CE8;
 
 void func_01B10CE8(Arg0CE8 *a)

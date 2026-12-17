@@ -11,7 +11,7 @@ typedef struct {
     void *p0;
     void *p4;
     void *p8;
-} Msg3;
+} Msg3_09556_5fd8;
 
 extern u8 D_01B008D0[];
 extern void func_01B05990(void);
@@ -20,7 +20,7 @@ extern void func_01B10CC8(void *);
 
 void func_01B05FD8(Obj5FD8 *o)
 {
-    Msg3 m;
+    Msg3_09556_5fd8 m;
     m.p0 = o;
     m.p4 = (void *)func_01B05990;
     m.p8 = o;

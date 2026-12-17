@@ -21,7 +21,7 @@ static inline void copy_q2(void *dst, const void *src)
     SQ_A3(dst);
 }
 
-typedef struct Ovl09212Work {
+typedef struct Ovl09212Work_09212_01b01608 {
     u8 pad00[0x980];
     u8 f980[0x30];
     u_long128 q9B0;
@@ -53,7 +53,7 @@ typedef struct Ovl09212Work {
     float f31C8;
     u8 pad31CC[0xC];
     s32 w31D8;
-} Ovl09212Work;
+} Ovl09212Work_09212_01b01608;
 
 extern u8 D_01B00040[];
 extern P9Word D_01B00848[];
@@ -69,7 +69,7 @@ extern P8Motion D_01B0A8A8;
 extern s32 D_01B0A8BC;
 extern P8Motion D_01B0A8C8;
 extern s32 D_01B0A8DC;
-extern Ovl09212Work *D_01B0A8E8;
+extern Ovl09212Work_09212_01b01608 *D_01B0A8E8;
 extern void *D_01B0A8EC;
 extern void *D_01B0A8F0;
 extern u8 D_01B0FE70[];
@@ -77,7 +77,6 @@ extern u8 D_01BEC690[];
 extern u8 D_01CD60C0[];
 
 void *memcpy(void *, const void *, u32);
-void func_001CDDD8(s32);
 void func_00293F10(s32);
 int func_001CF840(s32);
 void func_0029A890(void);
@@ -129,7 +128,7 @@ s32 func_01B01608(void)
     D_01B0A7E4 = base + 0x40000;
     D_01B0A8F0 = base + 0x140000;
     D_01B0A8EC = base + 0x180000;
-    D_01B0A8E8 = (Ovl09212Work *)(base + 0x1C0000);
+    D_01B0A8E8 = (Ovl09212Work_09212_01b01608 *)(base + 0x1C0000);
     mgr = &D_01B0A7A0;
     mgr->cfg = P8ParticleConfig(D_01B0FE70, 0);
     func_01B063E0(mgr, D_01B00040, base, 0x40000);
@@ -150,7 +149,7 @@ s32 func_01B01608(void)
 
 void func_01B01748(P8Task *a0)
 {
-    Ovl09212Work *w = D_01B0A8E8;
+    Ovl09212Work_09212_01b01608 *w = D_01B0A8E8;
     s32 ret;
 
     func_01B07840();
@@ -173,7 +172,7 @@ void func_01B01748(P8Task *a0)
 
 void func_01B01820(P8Task *task)
 {
-    Ovl09212Work *w = D_01B0A8E8;
+    Ovl09212Work_09212_01b01608 *w = D_01B0A8E8;
 
     if (func_01B06598(&D_01B0A7A0, D_01B0A7E4) == 1 && w->w31D8 == 1) {
         func_001CDDD8(D_01B0A798);
@@ -182,7 +181,7 @@ void func_01B01820(P8Task *task)
 
 void func_01B01888(void)
 {
-    Ovl09212Work *w = D_01B0A8E8;
+    Ovl09212Work_09212_01b01608 *w = D_01B0A8E8;
     float pos[4];
     float rot[4];
 
@@ -222,7 +221,7 @@ void func_01B01888(void)
 
 void func_01B019E8(void)
 {
-    Ovl09212Work *w = D_01B0A8E8;
+    Ovl09212Work_09212_01b01608 *w = D_01B0A8E8;
     P9Camera *obj;
 
     func_01B07EF0(0);
@@ -248,7 +247,7 @@ void func_01B01A58(void)
 
 void func_01B01AC8(void *a0, s32 a1)
 {
-    Ovl09212Work *w = D_01B0A8E8;
+    Ovl09212Work_09212_01b01608 *w = D_01B0A8E8;
     s32 *f = &w->vEC0.s.w0;
 
     copy_q2(&w->qED0, f);

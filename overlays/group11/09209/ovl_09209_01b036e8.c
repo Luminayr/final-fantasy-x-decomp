@@ -3,12 +3,12 @@
 
 typedef struct {
     float f[4];
-} Vec4Q;
+} Vec4Q_09209_01b036e8;
 
 typedef struct {
     P8PObj items[8];
     u8 pad980[0x70];
-    Vec4Q vec9F0;
+    Vec4Q_09209_01b036e8 vec9F0;
     u8 padA00[0x5878];
     float f6278;
 } OvlState_09209_01b036e8;

@@ -24,8 +24,6 @@ extern float D_006A3A70[4][4];
 extern void *D_006A3BCC;
 
 extern s32 func_01B0CBB8(void *);
-extern void func_002B2C50(s32);
-extern void func_0010C790(void *, s32);
 extern void func_01B0ACA0(s32);
 extern void func_001CDDD8(s32);
 extern int func_00294B70(void *, s32, s32);

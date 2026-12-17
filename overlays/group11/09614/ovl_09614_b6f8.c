@@ -33,7 +33,7 @@ typedef struct {
     u8 pad1D[3];
     float f20;
     s32 w24;
-} Obj4280;
+} Obj4280_09614_b6f8;
 
 extern void func_001AF2E8(void *);
 extern int MsSetChrVisible(s32, s32);
@@ -91,7 +91,7 @@ extern SceneVectorNode D_01B00FF0;
 extern SceneVectorNode D_01B01020;
 extern SceneRotationNode D_01B01050;
 extern ComponentTransformNode D_01B01080;
-extern Obj4280 D_01B04280;
+extern Obj4280_09614_b6f8 D_01B04280;
 extern BlurNode D_01B04330;
 extern CameraTargetState D_01B043B0;
 extern ColorTransition D_01B04A90;
@@ -104,7 +104,7 @@ extern ComponentTransformNode D_01B05210[];
 typedef struct {
     SceneRotationNode *object;
     P6Node *parent;
-} RotationNodeInit;
+} RotationNodeInit_09614_b6f8;
 
 typedef struct {
     u8 *object;
@@ -112,14 +112,14 @@ typedef struct {
 } CharacterTransformBind;
 
 typedef struct {
-    Obj4280 *object;
+    Obj4280_09614_b6f8 *object;
     u8 *parent;
 } GlowInit;
 
 /* DEBT(ORDER): Taking the address of a command member keeps the EE compiler
  * from rescheduling its stores across the other scene setup writes. */
 typedef union {
-    RotationNodeInit rotationInit;
+    RotationNodeInit_09614_b6f8 rotationInit;
     CharacterTransformBind bind;
     GlowInit glow;
     VectorNodeInit vectorInit;
@@ -195,7 +195,7 @@ void ovl_09614_b6f8(ArgB6F8 *arg)
     s32 cntBC;
     SceneTranslation *p4d70 = &D_01B04C80[3];
     SceneRotationNode *p51e0 = &D_01B05120[4];
-    Obj4280 *p4280 = &D_01B04280;
+    Obj4280_09614_b6f8 *p4280 = &D_01B04280;
     SceneVectorNode *p5060 = &D_01B04EB0[9];
     u8 *p4af0 = D_01B04AF0;
     ColorTransition *p4a90 = &D_01B04A90;

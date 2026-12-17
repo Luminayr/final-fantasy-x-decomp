@@ -132,8 +132,6 @@ extern void fn_01b13d60(void *);
 extern void func_001CE428(s32, s32);
 extern int func_001B57F0(s32, s32);
 extern int func_001B6210(s32, s32);
-extern void func_001A81E8(s32, float);
-extern u8 *func_001E4F58(s32, s32 *);
 extern void func_001AAC18(float, float);
 
 void ovl_09645_01b06780(Arg6780 *arg0) {

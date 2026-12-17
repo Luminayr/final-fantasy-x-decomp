@@ -1,17 +1,17 @@
 #include "common.h"
 
 extern u8 D_01B05170[];
-extern s32 func_001CEA70(s32, s32, s32);
+extern int func_001CEA70(s32, s32, s32);
 extern float func_001AA038(void);
 extern int func_001A9DB8(s32, s32);
 
-typedef struct Node {
+typedef struct Node_09621_c270 {
     void *vtable;
-    struct Node *prev;
-    struct Node *next;
-    struct Node *first_child;
-    struct Node *last_child;
-    struct Node *parent;
+    struct Node_09621_c270 *prev;
+    struct Node_09621_c270 *next;
+    struct Node_09621_c270 *first_child;
+    struct Node_09621_c270 *last_child;
+    struct Node_09621_c270 *parent;
     u16 child_count;
     u8 flags1A;
     u8 flags1B;
@@ -36,19 +36,19 @@ typedef struct Node {
     s32 s134;
     u8 pad138[3];
     u8 b13B;
-} Node;
+} Node_09621_c270;
 
 typedef struct {
-    Node *obj;
-    Node *parent;
+    Node_09621_c270 *obj;
+    Node_09621_c270 *parent;
     float f8;
 } ArgC270;
 
 #define ZERO_VF0(p, off) __asm__ volatile("sqc2 $vf0, " #off "(%0)" : : "r"(p) : "memory")
 
 void func_01B0C270(ArgC270 *arg) {
-    Node *s0 = arg->obj;
-    Node *parent = arg->parent;
+    Node_09621_c270 *s0 = arg->obj;
+    Node_09621_c270 *parent = arg->parent;
     u8 *p;
     float f;
 

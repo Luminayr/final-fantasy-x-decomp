@@ -29,7 +29,6 @@ extern void func_01B0B460(void);
 extern void func_01B18F80(void *);
 extern void func_01B0EC00(void *);
 struct Oef2Hdr;
-extern int func_00294468(void *, s32, s32);
 extern int func_001B57F0(s32, s32);
 extern void func_01B0CD58(void *);
 extern void func_01B0C290(void *);
@@ -37,10 +36,10 @@ extern void func_01B0C290(void *);
 typedef struct {
     void *p0;
     void *p4;
-} Msg2;
+} Msg2_09641_cdb8;
 
 s32 func_01B0CDB8(void) {
-    Msg2 msg;
+    Msg2_09641_cdb8 msg;
     void *sp10;
     void *sp14;
     s32 i;

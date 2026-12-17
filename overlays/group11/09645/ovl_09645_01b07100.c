@@ -70,12 +70,10 @@ extern SeObj7100 D_01B02AF0[];
 extern u8 D_01B150A0[];
 extern void *D_01B150CC;
 
-extern void func_00105050(s32, s32);
 struct Chr;
 extern void *func_00102B98(s32 id);
 extern s8 func_001108B8(struct Chr *chr, int v);
 extern void func_00110378(s32);
-extern s32 func_00110648(s32, s32);
 extern int func_00110718(s32, s32);
 extern void func_00110830(s32, void *);
 extern void func_001051A0(s32, s32, s32);

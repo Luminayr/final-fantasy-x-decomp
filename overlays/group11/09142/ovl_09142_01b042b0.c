@@ -1,11 +1,12 @@
 /* Debug spline point editor for 09142 (0x01B042B0..0x01B04480) and 09395 (0x01B055B8..0x01B05788). */
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 
-typedef struct Vec4 {
+typedef struct Vec4_09142_01b042b0 {
     float x, y, z, w;
-} __attribute__((aligned(16))) Vec4;
+} __attribute__((aligned(16))) Vec4_09142_01b042b0;
 
 extern u16 D_01B00F10;
 extern u16 D_01B00F14;
@@ -20,15 +21,13 @@ extern u8 D_006A3A70[];
 extern void func_01B03598(void *, void *, void *);
 extern void func_01B04028(void);
 extern void func_01B04158(void *, int);
-extern void func_002DCE38(void *, void *, void *);
-extern int func_002EF240(const char *, ...);
 extern void op_spline_xyz_table(void *, void *, int);
 extern void op_spline_draw_path3(u8 *spl, int a, int n, void *mtx, u8 *pkt);
 
-void func_01B042B0(void *a0, Vec4 *pts, int count)
+void func_01B042B0(void *a0, Vec4_09142_01b042b0 *pts, int count)
 {
     float mtx[16];
-    Vec4 *p;
+    Vec4_09142_01b042b0 *p;
 
     p = &pts[D_01B00F1C];
     D_01B00F20 = *(u_long128 *)p;

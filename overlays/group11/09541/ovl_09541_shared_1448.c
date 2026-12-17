@@ -17,7 +17,6 @@ extern char D_01B023D8[];
 extern char D_01B023F0[];
 
 extern int func_002D28E8(int, int, int);
-extern int func_002EF240(const char *, ...);
 
 void func_01B01448(float *pos, s32 *rot, float *scale)
 {

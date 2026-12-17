@@ -11,7 +11,7 @@ typedef struct {
     float f64;
     float f68;
     float f6C;
-} ObjC30;
+} ObjC30_09126_1918;
 
 typedef struct {
     u8 pad00[0x20];
@@ -29,12 +29,12 @@ typedef struct {
     u8 sub430[0x150];
     float f580;
     u16 state;
-} Work9126;
+} Work9126_09126_1918;
 
 typedef struct {
     void *w00;
-    Work9126 *work;
-} Task9126;
+    Work9126_09126_1918 *work;
+} Task9126_09126_1918;
 
 extern s32 D_01B004D8;
 extern s32 D_01B004E0;
@@ -48,7 +48,7 @@ extern u8 D_01B00940[];
 extern u8 D_01B009D0[];
 extern u8 D_01B00B20[];
 extern u8 D_01B00B90[];
-extern ObjC30 D_01B00C30;
+extern ObjC30_09126_1918 D_01B00C30;
 extern u8 D_01B0DDF0[];
 extern s32 D_01B0DE1C;
 
@@ -69,10 +69,10 @@ extern void func_01B0CA08(void *);
 extern void func_01B0CAB0(void *);
 extern void func_01B0CE10(void *);
 
-void ovl_09126_1918(Task9126 *a0)
+void ovl_09126_1918(Task9126_09126_1918 *a0)
 {
-    ObjC30 *o = &D_01B00C30;
-    Work9126 *w = a0->work;
+    ObjC30_09126_1918 *o = &D_01B00C30;
+    Work9126_09126_1918 *w = a0->work;
     float t;
     void *p[5];
 

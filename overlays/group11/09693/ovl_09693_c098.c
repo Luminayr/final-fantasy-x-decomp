@@ -15,7 +15,7 @@ typedef struct {
     u8 pad00[0x20];
     float rgba[4], secondary[4];
     u8 pad40[0x20];
-  } color;
+  } color_09693_c098;
   P6Pair9693 sequences[2];
   SideEffect effects[2];
   P6FadeModel fade;
@@ -551,37 +551,37 @@ void func_01B0C098(OvlCtxC098 *ctx)
       }
       mp = msg.w;
       mp[1] = (u32) D_01B00998;
-      msg.w[0] = (u32) &obj->color;
+      msg.w[0] = (u32) &obj->color_09693_c098;
       func_01B0CB98(mp);
       {
         float fz = 0.0f;
         void *a0p;
         float f255;
-        /* DEBT(REG): Keep the alpha constant in f2 during color setup. */
+        /* DEBT(REG): Keep the alpha constant in f2 during color_09693_c098 setup. */
         register float f64 asm("$f2");
-        /* DEBT(REG): Keep the fade step in f3 until the second color request. */
+        /* DEBT(REG): Keep the fade step in f3 until the second color_09693_c098 request. */
         register float f05 asm("$f3");
         a0p = mp;
         f255 = 255.0f;
         f64 = 64.0f;
-        /* DEBT(ORDER): Schedule the color message address and both constants together. */
+        /* DEBT(ORDER): Schedule the color_09693_c098 message address and both constants together. */
         asm volatile("" : "+r"(a0p), "+f"(f255), "+f"(f64));
-        obj->color.rgba[0] = f255;
-        obj->color.rgba[3] = f64;
-        /* DEBT(ORDER): Keep the color stores in the original channel order. */
-        asm volatile("" : : "m"(obj->color.rgba[3]));
-        obj->color.secondary[3] = fz;
-        obj->color.rgba[2] = f255;
-        /* DEBT(ORDER): Keep the color stores in the original channel order. */
-        asm volatile("" : : "m"(obj->color.rgba[2]));
-        obj->color.rgba[1] = f255;
-        obj->color.secondary[2] = fz;
-        obj->color.secondary[1] = fz;
-        /* DEBT(ORDER): Keep the color stores in the original channel order. */
-        asm volatile("" : : "m"(obj->color.secondary[1]));
-        obj->color.secondary[0] = fz;
+        obj->color_09693_c098.rgba[0] = f255;
+        obj->color_09693_c098.rgba[3] = f64;
+        /* DEBT(ORDER): Keep the color_09693_c098 stores in the original channel order. */
+        asm volatile("" : : "m"(obj->color_09693_c098.rgba[3]));
+        obj->color_09693_c098.secondary[3] = fz;
+        obj->color_09693_c098.rgba[2] = f255;
+        /* DEBT(ORDER): Keep the color_09693_c098 stores in the original channel order. */
+        asm volatile("" : : "m"(obj->color_09693_c098.rgba[2]));
+        obj->color_09693_c098.rgba[1] = f255;
+        obj->color_09693_c098.secondary[2] = fz;
+        obj->color_09693_c098.secondary[1] = fz;
+        /* DEBT(ORDER): Keep the color_09693_c098 stores in the original channel order. */
+        asm volatile("" : : "m"(obj->color_09693_c098.secondary[1]));
+        obj->color_09693_c098.secondary[0] = fz;
         f05 = 0.05f;
-        msg.w[0] = (u32) &obj->color;
+        msg.w[0] = (u32) &obj->color_09693_c098;
         ((float *) mp)[1] = f05;
         /* DEBT(ORDER): Store the step before writing the mode word. */
         asm volatile("" : : "m"(((float *) mp)[1]));

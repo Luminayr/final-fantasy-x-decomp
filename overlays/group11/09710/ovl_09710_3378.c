@@ -21,7 +21,6 @@ extern int D_006A3BCC;
 extern int func_01B03970(char *, ...);
 extern int func_01B03AD8(void *);
 extern int func_01B03C30(void *);
-extern void func_001CDDD8(int);
 
 int func_01B03378(void)
 {

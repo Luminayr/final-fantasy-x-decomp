@@ -5,41 +5,41 @@
 #include "ovl_resident.h"
 typedef float Vector[4];
 typedef Vector Matrix[4];
-typedef struct Node Node;
-typedef struct Update Update;
+typedef struct Node_09230_42e8 Node_09230_42e8;
+typedef struct Update_09230_42e8 Update_09230_42e8;
 typedef struct {
     void *unused[7];
-    void (*update)(Update *);
-} Methods;
+    void (*update)(Update_09230_42e8 *);
+} Methods_09230_42e8;
 
-struct Node {
-    Methods *methods;
-    Node *prev, *next, *tail, *head, *parent;
+struct Node_09230_42e8 {
+    Methods_09230_42e8 *methods;
+    Node_09230_42e8 *prev, *next, *tail, *head, *parent;
     u16 count;
     u8 stamp, flags;
     u32 pad1C;
     Vector pos;
 };
-struct Update {
-    Node *node;
+struct Update_09230_42e8 {
+    Node_09230_42e8 *node;
     u8 dirty, stamp;
     u8 pad06[10];
 };
 typedef struct {
-    Node base;
+    Node_09230_42e8 base;
     u8 pad30[0x30];
     Matrix orientation, transform;
     Vector unit[3];
     int pad110[8];
     Vector scale;
-    Node *position, *scaling, *rotation;
+    Node_09230_42e8 *position, *scaling, *rotation;
     u8 rotation_type;
     u8 pad14D[3];
     Matrix local, world;
     Vector origin;
     float from, delta, value;
     int actor, element, relative, channel, animating, elapsed, duration;
-} Motion;
+} Motion_09230_42e8;
 
 extern void (*D_01B022C8[])(Matrix, Vector);
 struct Chr;
@@ -54,16 +54,16 @@ static __inline__ float tenth(void)
     __asm__("" : "+f"(scale)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     return scale;
 }
-void func_01B042E8(Update *ctx)
+void func_01B042E8(Update_09230_42e8 *ctx)
 {
     Matrix temp, combined;
     Vector scale;
-    Update pos, rotation, scaling;
-    Node *self = ctx->node;
+    Update_09230_42e8 pos, rotation, scaling;
+    Node_09230_42e8 *self = ctx->node;
     if (self->stamp == ctx->stamp) {
         ctx->dirty = 0;
     } else {
-        Node *child = self->head;
+        Node_09230_42e8 *child = self->head;
         while (child != self) {
             ctx->node = child;
             child = child->next;
@@ -75,7 +75,7 @@ void func_01B042E8(Update *ctx)
     }
 
     if (ctx->dirty & 1) {
-        Motion *m = (Motion *)ctx->node;
+        Motion_09230_42e8 *m = (Motion_09230_42e8 *)ctx->node;
         pos.node = m->position;
         pos.stamp = ctx->stamp;
         pos.node->methods->update(&pos);

@@ -1,8 +1,6 @@
 #include "common.h"
 
-extern void func_0026BE48(float *, s32);
-extern void func_002DCE08(float *, float *, float *);
-
+#include "ovl_resident.h"
 void ovl_09229_0d28(float *out, s32 angle)
 {
     float mat[16];

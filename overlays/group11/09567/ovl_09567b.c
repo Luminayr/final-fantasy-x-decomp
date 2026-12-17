@@ -26,8 +26,6 @@ extern char D_01B01D68[];
 extern float D_01B00478[];
 extern char D_01B01D28[];
 void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
-void func_0010DC38(void *, int);
-void func_0010D720(void);
 extern char D_01B01D58[];
 void *func_0013B150(int);
 extern int D_01B00DE8;

@@ -34,7 +34,6 @@ extern void func_01B053B0(void *);
 extern void func_01B02258(void);
 extern void func_01B09048(void *, s32, s32, float, float);
 struct Chr;
-extern void func_00297CE8(struct Chr *key);
 
 typedef struct {
     float mat00[12];

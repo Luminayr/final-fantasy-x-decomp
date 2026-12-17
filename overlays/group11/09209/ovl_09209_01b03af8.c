@@ -6,11 +6,11 @@ typedef struct {
     float fC4;
     u8 padC8[0x08];
     float vecD0[4];
-} Sub720;
+} Sub720_09209_01b03af8;
 
 typedef struct {
     u8 pad00[0x720];
-    Sub720 sub720;
+    Sub720_09209_01b03af8 sub720;
     u8 pad800[0x5A78];
     float f6278;
 } OvlState_09209_01b03af8;
@@ -24,7 +24,7 @@ extern void func_01B07648(void *, void *, int, int, int, int, float);
 void func_01B03AF8(void)
 {
     OvlState_09209_01b03af8 *s = D_01B0BD58;
-    Sub720 *m = &s->sub720;
+    Sub720_09209_01b03af8 *m = &s->sub720;
     float ang;
 
     func_01B07648(D_01B0BC30, m, 6, 0, 0, 0, 0.015f);

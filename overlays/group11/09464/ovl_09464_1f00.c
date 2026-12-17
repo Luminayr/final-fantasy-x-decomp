@@ -11,7 +11,7 @@ typedef struct {
     u32 w20;
     u32 w24;
     u32 w28;
-} Data880;
+} Data880_09464_1f00;
 
 extern s32 D_01B00410;
 extern s32 D_01B00418;
@@ -19,7 +19,7 @@ extern u8 D_01B00540[];
 extern u8 D_01B005D0[];
 extern u8 D_01B007F8[];
 extern u8 D_01B00818[];
-extern Data880 D_01B00880;
+extern Data880_09464_1f00 D_01B00880;
 extern u_long128 D_01B00A80;
 extern u8 D_01B00B20[];
 extern u8 D_01B00E50[];
@@ -87,7 +87,7 @@ void ovl_09464_1f00(EffectContext *ctx)
 
             {
                 /* DEBT(REG): Read the three angles before the model call reuses this register. */
-                register Data880 *d880 __asm__("$5") = &D_01B00880;
+                register Data880_09464_1f00 *d880 __asm__("$5") = &D_01B00880;
                 u8 *d5d0 = D_01B005D0;
                 /* DEBT(REG): Keep the scale node live while the rotation is updated. */
                 register VectorNode *dc70 __asm__("$7") = &D_01B00C70;

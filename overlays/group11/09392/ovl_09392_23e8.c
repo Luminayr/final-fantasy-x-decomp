@@ -8,6 +8,7 @@
 #include "p8_task_vector.h"
 #include "p8_types.h"
 
+#include "ovl_resident.h"
 typedef struct Slot9392 {
     u8 pad00[0xC4];
     float fC4;
@@ -89,21 +90,17 @@ extern int func_01B08AD8(P9Vm *);
 extern int func_01B04D58(P8Motion *);
 extern void func_01B058F8(void *);
 extern int func_01B05CB8(void *, void *);
-extern void func_001CDDD8(int);
 extern void func_01B04268(int);
 extern float func_01B03190(int);
 extern void func_01B032B8(int, void *, int);
 extern void func_01B09408(void *);
 extern int func_01B03100(int);
-extern s32 func_0010D380(int, int, int);
-extern s32 func_0010D3A8(int, int, int);
 struct Chr;
 extern void func_01B05BD8(void *, void *, int, int, int, int, float);
 extern void func_01B094C8(void *, int, void *, int);
 extern void func_01B09028(void *, int, int, float, float);
 extern void func_01B08D48(ParticleShake *, int);
 extern void func_01B00C50(void);
-extern void func_002DD128(void *);
 extern void func_01B03808(int, void *);
 extern void func_01B00E20(int, void *, void *, void *, unsigned long, float, int, float);
 extern void func_01B00D30(void);

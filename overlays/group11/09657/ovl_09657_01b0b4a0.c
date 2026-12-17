@@ -68,7 +68,6 @@ extern AnimationPrograms *D_01B1B42C;
 extern int MsSetChrPos(int, float *);
 extern void MsEffectEndMotion(s32, s32);
 extern int MsGetSummonerNum(int);
-extern void func_00282060(struct Pool *, u8, u8);
 
 extern void func_01B0A910(void *, void *, void *, void *, void *, void *);
 
@@ -92,9 +91,9 @@ typedef struct {
     P5Chr *object;
     s32 bone;
     float *position;
-} BonePositionMessage;
+} BonePositionMessage_09657_01b0b4a0;
 
-extern void func_01B108E8(BonePositionMessage *);
+extern void func_01B108E8(BonePositionMessage_09657_01b0b4a0 *);
 
 extern void func_01B10DF0(CharacterNodeInit *);
 extern void func_01B10E90(P5Chr **);
@@ -145,7 +144,7 @@ typedef union {
         void *p18;
     } p;
     CharacterNodeInit character;
-    BonePositionMessage bonePosition;
+    BonePositionMessage_09657_01b0b4a0 bonePosition;
     NodeValueMessage nodeValue;
     ColorTransitionInit colorInit;
     ColorTransitionMessage color;

@@ -34,7 +34,7 @@ typedef struct {
     u8 padEC[0x18];
     void *cb104;          /* 0x104 */
     u8 pad108[0x28];      /* total 0x130 */
-} Sub130;
+} Sub130_09555_1d08;
 
 typedef struct {
     u8 pad00[0x210];
@@ -56,9 +56,9 @@ typedef struct {
 } TimerTask;
 
 typedef struct {
-    Sub130 sub[13];       /* 0x000..0xF70 (13 * 0x130 = 0xF70) */
+    Sub130_09555_1d08 sub[13];       /* 0x000..0xF70 (13 * 0x130 = 0xF70) */
     u8 padF70[0x130];     /* 0xF70..0x10A0 */
-    Sub130 sub10A0[3];    /* 0x10A0, 0x11D0, 0x1300 */
+    Sub130_09555_1d08 sub10A0[3];    /* 0x10A0, 0x11D0, 0x1300 */
     u8 pad1430[0x490];    /* 0x1430..0x18C0 */
     u8 m18C0[0x40];
     u8 m1900[0x40];
@@ -87,15 +87,13 @@ typedef struct {
     s32 w22F4;            /* 0x22F4 */
     s32 w22F8;            /* 0x22F8 */
     s32 w22FC;            /* 0x22FC */
-} Work9555;
+} Work9555_09555_1d08;
 
 extern Obj1258 D_01B01258;
 extern u8 D_01B0AA60[];
-extern Work9555 *D_01B0ABE8;
+extern Work9555_09555_1d08 *D_01B0ABE8;
 extern u8 D_01B10320[];
 
-extern void func_00108910(s32, s32, float *);
-extern s32 func_00110648(void *, s32);
 extern void func_00173650(void *);
 
 extern s32 func_01B03AA8(s32);
@@ -123,12 +121,11 @@ extern void func_01B080F8(void);
 extern void func_01B09C30(void *, s32);
 extern void func_01B09DE8(void *, s32, s32, float, float);
 extern AnimatedParticleSlot *func_01B0A0B8(void);
-extern void func_002B2730(s32);
 
 void func_01B01FD0(void);
 void func_01B02298(s32 a0, s32 a1, s32 a2);
 void func_01B02AE0(float *a0);
-void func_01B02B18(Sub130 *a0);
+void func_01B02B18(Sub130_09555_1d08 *a0);
 void func_01B02B90(void);
 
 void func_01B01D08(void)
@@ -152,7 +149,7 @@ void func_01B01D70(void)
 
 void func_01B01D98(void)
 {
-    Work9555 *w = D_01B0ABE8;
+    Work9555_09555_1d08 *w = D_01B0ABE8;
     Obj1258 *d = &D_01B01258;
     void *p;
 
@@ -219,8 +216,8 @@ void func_01B01FD0(void)
 
 void func_01B01FD8(void)
 {
-    Work9555 *w = D_01B0ABE8;
-    Sub130 *s = &w->sub[12];
+    Work9555_09555_1d08 *w = D_01B0ABE8;
+    Sub130_09555_1d08 *s = &w->sub[12];
 
     func_01B06580(D_01B0AA60, s, 0xC, 0, 0, 0, 0.0055f);
     copy_vec(s->pos, w->v1A60);
@@ -232,8 +229,8 @@ void func_01B01FD8(void)
 
 void func_01B02078(void)
 {
-    Work9555 *w = D_01B0ABE8;
-    Sub130 *s;
+    Work9555_09555_1d08 *w = D_01B0ABE8;
+    Sub130_09555_1d08 *s;
     float t;
     float sc;
 
@@ -253,7 +250,7 @@ void func_01B02078(void)
 
 void func_01B020F8(void)
 {
-    Work9555 *w = D_01B0ABE8;
+    Work9555_09555_1d08 *w = D_01B0ABE8;
     ColorTrack *a = &w->objA[0];
 
     a->end[2] = 0xFF;
@@ -287,7 +284,7 @@ void func_01B020F8(void)
 
 void func_01B021C8(void)
 {
-    Work9555 *w = D_01B0ABE8;
+    Work9555_09555_1d08 *w = D_01B0ABE8;
     ColorTrack *a = &w->objA[0];
 
     a->end[2] = 0xFF;
@@ -331,8 +328,8 @@ void func_01B02298(s32 a0, s32 a1, s32 a2)
 
 void func_01B022C8(void)
 {
-    Work9555 *w = D_01B0ABE8;
-    Sub130 *s = &w->sub[11];
+    Work9555_09555_1d08 *w = D_01B0ABE8;
+    Sub130_09555_1d08 *s = &w->sub[11];
 
     func_01B06580(D_01B0AA60, s, 0xB, 0, 0, 0, 0.01f);
     copy_vec(s->pos, w->v1A60);
@@ -342,7 +339,7 @@ void func_01B022C8(void)
 
 void func_01B02358(void)
 {
-    Work9555 *w = D_01B0ABE8;
+    Work9555_09555_1d08 *w = D_01B0ABE8;
 
     w->sub[12].cb104 = 0;
     copy_vec(w->sub[11].pos, w->v1A60);
@@ -352,8 +349,8 @@ void func_01B02358(void)
 void func_01B02388(void)
 {
     s32 col[4];
-    Work9555 *w = D_01B0ABE8;
-    Sub130 *s = &w->sub[10];
+    Work9555_09555_1d08 *w = D_01B0ABE8;
+    Sub130_09555_1d08 *s = &w->sub[10];
 
     func_01B069F0(D_01B0AA60, &w->sub[11]);
     func_01B06580(D_01B0AA60, s, 0xA, 0, 0, 0, 0.01f);
@@ -367,8 +364,8 @@ void func_01B02388(void)
 
 void func_01B02460(void)
 {
-    Work9555 *w = D_01B0ABE8;
-    Sub130 *s = &w->sub[9];
+    Work9555_09555_1d08 *w = D_01B0ABE8;
+    Sub130_09555_1d08 *s = &w->sub[9];
     float ang;
 
     func_01B069F0(D_01B0AA60, &w->sub[10]);
@@ -389,8 +386,8 @@ void func_01B02568(void)
 {
     float v00[4];
     float v10[4];
-    Work9555 *w = D_01B0ABE8;
-    Sub130 *s;
+    Work9555_09555_1d08 *w = D_01B0ABE8;
+    Sub130_09555_1d08 *s;
     float ang;
 
     v00[0] = 0.0f;
@@ -445,7 +442,7 @@ void func_01B02568(void)
 
 void func_01B02858(TimerTask *task)
 {
-    Work9555 *w = D_01B0ABE8;
+    Work9555_09555_1d08 *w = D_01B0ABE8;
     float t;
     float u;
 
@@ -469,8 +466,8 @@ void func_01B02858(TimerTask *task)
 
 void func_01B029A8(void)
 {
-    Work9555 *w = D_01B0ABE8;
-    Sub130 *s;
+    Work9555_09555_1d08 *w = D_01B0ABE8;
+    Sub130_09555_1d08 *s;
 
     s = &w->sub10A0[0];
     func_01B06580(D_01B0AA60, s, 4, 0, 0, 0, 0.007f);
@@ -496,15 +493,15 @@ void func_01B02AE0(float *a0)
     func_00108910(func_01B03AE0(0, 0), 0xE, a0);
 }
 
-void func_01B02B18(Sub130 *a0)
+void func_01B02B18(Sub130_09555_1d08 *a0)
 {
     func_01B02AE0(a0->pos);
 }
 
 void func_01B02B20(void)
 {
-    Work9555 *w = D_01B0ABE8;
-    Sub130 *s = &w->sub[5];
+    Work9555_09555_1d08 *w = D_01B0ABE8;
+    Sub130_09555_1d08 *s = &w->sub[5];
 
     func_01B06580(D_01B0AA60, s, 5, 0, 0, 0, 0.007f);
     s->fC4 = w->f22F0;
@@ -515,7 +512,7 @@ void func_01B02B90(void)
 {
     float mat[4][4];
     float pos[4];
-    Work9555 *w = D_01B0ABE8;
+    Work9555_09555_1d08 *w = D_01B0ABE8;
     AnimatedParticleSlot *sp;
     s32 i;
 

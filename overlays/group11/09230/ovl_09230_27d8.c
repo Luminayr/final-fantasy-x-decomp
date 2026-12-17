@@ -115,7 +115,6 @@ extern Inst27D8 D_01B01F40;
 extern u8 D_01B106A0[];
 extern void *D_01B106CC;
 extern void func_00108290(s32);
-extern s32 func_001CE1A8(s32);
 extern void func_001CE2F0(s32, s32);
 extern void func_01B03580(Pkt27D8 *);
 extern void func_01B03AE0(Pkt27D8 *);

@@ -16,7 +16,6 @@ extern float D_01B00F70[4];
 
 extern int func_00294B70(void *, s32, s32);
 extern void func_01B038B8(void *, float);
-extern void func_002DD080(void *, void *, void *);
 
 s32 func_01B02B18(Slot80 *s0) {
     float f;

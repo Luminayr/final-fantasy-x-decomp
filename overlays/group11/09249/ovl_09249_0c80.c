@@ -26,9 +26,9 @@ typedef struct {
     s32 w550;           /* 0x550 */
     s32 state;          /* 0x554 */
     s32 done;           /* 0x558 */
-} Work62B0;
+} Work62B0_09249_0c80;
 
-extern Work62B0 *D_01B062B0;
+extern Work62B0_09249_0c80 *D_01B062B0;
 extern u8 D_01B062C0[];
 extern u8 D_01B0BA10[];
 extern u8 D_01B00518[];
@@ -52,7 +52,7 @@ extern int func_01B03198(P8Motion *);
 
 void ovl_09249_0c80(void)
 {
-    Work62B0 *s4 = D_01B062B0;
+    Work62B0_09249_0c80 *s4 = D_01B062B0;
     s32 st;
 
     switch (s4->state) {

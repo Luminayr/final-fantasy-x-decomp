@@ -13,7 +13,7 @@ typedef struct {
     float f14;
     int w18;
     int w1C;
-} SpawnTbl;
+} SpawnTbl_09733_0d80;
 
 typedef struct {
     u8 pad00[0x70];
@@ -34,14 +34,14 @@ typedef struct {
 } OvlCtx_09733_0d80;
 
 extern OvlCtx_09733_0d80 *g_ovl_work;
-extern SpawnTbl g_ovl_tbl[];
+extern SpawnTbl_09733_0d80 g_ovl_tbl[];
 extern u8 g_ovl_mgr[];
 
 extern void fn_ovl_3b88(void *, void *, int, int, float, int, int);
 
 OvlCtx_09733_0d80 *ovl_09733_0d80(int idx)
 {
-    SpawnTbl *e = &g_ovl_tbl[idx];
+    SpawnTbl_09733_0d80 *e = &g_ovl_tbl[idx];
     OvlCtx_09733_0d80 *ctx = &g_ovl_work[idx];
     /* DEBT(FAKE): pin dst to v1 to match register allocation */
     register Vec4 *dst __asm__("$3");

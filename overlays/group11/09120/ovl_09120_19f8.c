@@ -35,11 +35,11 @@ typedef struct {
     Ovl9120SubC c[4];
     float fB10;
     int wB14;
-} Ovl9120Eff;
+} Ovl9120Eff_09120_19f8;
 
 typedef struct {
     void *self;
-    Ovl9120Eff *eff;
+    Ovl9120Eff_09120_19f8 *eff;
 } Ovl9120Task;
 
 extern float g_ovl_tbl_0378[];
@@ -57,14 +57,14 @@ extern void fn_ovl_9568(void *msg);
 extern void fn_ovl_a5c0(void *msg);
 
 /* DEBT(CAST): stride-48/256/336 base-offset helpers match ee-gcc addu + offset addressing */
-#define EFF_OFF48(eff, idx) ((Ovl9120Eff *)((u8 *)(eff) + (idx) * 48))
-#define EFF_OFF256(eff, idx) ((Ovl9120Eff *)(((idx) << 8) + (int)(eff)))
-#define EFF_OFF336(eff, idx) ((Ovl9120Eff *)((u8 *)(eff) + (idx) * 336))
+#define EFF_OFF48(eff, idx) ((Ovl9120Eff_09120_19f8 *)((u8 *)(eff) + (idx) * 48))
+#define EFF_OFF256(eff, idx) ((Ovl9120Eff_09120_19f8 *)(((idx) << 8) + (int)(eff)))
+#define EFF_OFF336(eff, idx) ((Ovl9120Eff_09120_19f8 *)((u8 *)(eff) + (idx) * 336))
 
 void ovl_09120_19f8(Ovl9120Task *task) {
     void *m0[10];
     void *m_end;
-    Ovl9120Eff *eff = task->eff;
+    Ovl9120Eff_09120_19f8 *eff = task->eff;
 
     eff->fB10 += 1.0f / 30.0f;
     if (eff->fB10 >= g_ovl_tbl_0378[eff->wB14]) {
@@ -84,7 +84,7 @@ void ovl_09120_19f8(Ovl9120Task *task) {
         EFF_OFF48(eff, eff->wB14)->a[0].f24 += 2.5f - (func_001ACED8() - 1.0f) * 7.0f;
         {
             float r = (func_001ACED8() - 1.0f) * 8.0f - 4.0f;
-            Ovl9120Eff *e = EFF_OFF48(eff, eff->wB14);
+            Ovl9120Eff_09120_19f8 *e = EFF_OFF48(eff, eff->wB14);
             e->a[0].f28 += r;
             e->a[0].f2C = 1.0f;
             m0[0] = &e->b[0];
@@ -93,7 +93,7 @@ void ovl_09120_19f8(Ovl9120Task *task) {
         }
 
         {
-            Ovl9120Eff *e = EFF_OFF48(eff, eff->wB14);
+            Ovl9120Eff_09120_19f8 *e = EFF_OFF48(eff, eff->wB14);
             e->b[0].f20 = 1.0f;
             e->b[0].f24 = 1.0f;
             e->b[0].f28 = 1.0f;
@@ -105,7 +105,7 @@ void ovl_09120_19f8(Ovl9120Task *task) {
             register int idx __asm__("$3") = eff->wB14;
             register void *p540 __asm__("$6") = g_ovl_dat_0540;
             void *p510;
-            Ovl9120Eff *e;
+            Ovl9120Eff_09120_19f8 *e;
             void **m16;
             void **v0;
             __asm__("" : "+r"(p540));

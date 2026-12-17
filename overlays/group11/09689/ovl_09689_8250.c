@@ -23,14 +23,14 @@ typedef struct {
     void *a;
     u8 pad04;
     u8 b;
-} Args2B;
+} Args2B_09689_8250;
 
 void func_01B08250(u8 *a0, u8 *a1) {
     float v0[4];
     float v1[4];
     union {
         Args6 p;
-        Args2B pb;
+        Args2B_09689_8250 pb;
         struct {
             u8 pad[0x10];
             Args6 q;

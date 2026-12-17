@@ -12,7 +12,7 @@ typedef struct {
 typedef struct {
     void *p00;
     void *p04;
-} Arg8;
+} Arg8_09317_4498;
 
 extern T6_PrOps D_01B00050;
 extern u8 D_01B00990[];
@@ -29,12 +29,12 @@ extern u8 D_01DC4920[];
 
 extern void func_01B02D60(void);
 extern void func_01B04440(void *);
-extern void func_01B05C18(Arg8 *);
+extern void func_01B05C18(Arg8_09317_4498 *);
 extern void func_01B0DDD0(Arg4 *);
 
 int func_01B04498(void)
 {
-    Arg8 a0;
+    Arg8_09317_4498 a0;
     Arg4 a1;
     u8 *p;
 

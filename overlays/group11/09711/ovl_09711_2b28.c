@@ -33,7 +33,6 @@ int func_01B025A8(void);
 void func_01B02528(int);
 SceneCamera *func_01B025B8(int);
 void func_002B41B0(const char *, ...);
-int func_002EF240(const char *, ...);
 void func_01B019F8(float *, float *, float *);
 void func_01B026D0(SceneCamera *, int, Vec3 *, int, int);
 void func_01B029A8(SceneCamera *, float *, int, int);

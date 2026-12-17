@@ -1,43 +1,43 @@
 #include "common.h"
 #include "vector_ops.h"
 
-typedef struct VecObj {
+typedef struct VecObj_09194_01b06f20 {
     u8 pad00[0x20];
     float v20[4];
-} VecObj;
+} VecObj_09194_01b06f20;
 
-typedef struct FlagObj {
+typedef struct FlagObj_09194_01b06f20 {
     u8 pad00[0x1B];
     u8 b1B;
-} FlagObj;
+} FlagObj_09194_01b06f20;
 
-typedef struct NodeObj {
+typedef struct NodeObj_09194_01b06f20 {
     u8 pad00[0x14C];
     u8 b14C;
-} NodeObj;
+} NodeObj_09194_01b06f20;
 
-typedef struct LinkObj {
+typedef struct LinkObj_09194_01b06f20 {
     u8 pad00[0x150];
     s32 handle;
     s32 kind;
-} LinkObj;
+} LinkObj_09194_01b06f20;
 
-typedef struct OffsetObj {
+typedef struct OffsetObj_09194_01b06f20 {
     u8 pad00[0x30];
     float v30[3];
-} OffsetObj;
+} OffsetObj_09194_01b06f20;
 
-typedef struct CenterFrame {
+typedef struct CenterFrame_09194_01b06f20 {
     float pos[4];
     float sum[4];
     float origin[4];
-} CenterFrame;
+} CenterFrame_09194_01b06f20;
 
-typedef struct NodeFlagMsg {
+typedef struct NodeFlagMsg_09194_01b06f20 {
     void *node;
     u8 b4;
     u8 b5;
-} NodeFlagMsg;
+} NodeFlagMsg_09194_01b06f20;
 
 extern void *D_01B0004C;
 extern u8 D_01B00050[];
@@ -54,26 +54,26 @@ extern void *D_01B00A40;
 extern u8 D_01B00A48[];
 extern u8 D_01B00A60[];
 extern u8 D_01B00A74;
-extern FlagObj D_01B00A78;
-extern FlagObj D_01B00A98;
+extern FlagObj_09194_01b06f20 D_01B00A78;
+extern FlagObj_09194_01b06f20 D_01B00A98;
 extern u8 D_01B00AB8[];
 extern u8 D_01B00AD8[];
-extern VecObj D_01B00B00;
-extern VecObj D_01B00B30;
-extern NodeObj D_01B00B60;
-extern VecObj D_01B00CB0;
-extern VecObj D_01B00F80;
+extern VecObj_09194_01b06f20 D_01B00B00;
+extern VecObj_09194_01b06f20 D_01B00B30;
+extern NodeObj_09194_01b06f20 D_01B00B60;
+extern VecObj_09194_01b06f20 D_01B00CB0;
+extern VecObj_09194_01b06f20 D_01B00F80;
 extern float D_01B00FB0[4];
 extern float D_01B00FC0[4];
 extern float D_01B00FD0[4];
 extern float D_01B00FE0[4];
 extern s32 D_01B00FF0;
-extern OffsetObj D_01B01000;
-extern LinkObj D_01B01050;
-extern VecObj D_01B011B0;
+extern OffsetObj_09194_01b06f20 D_01B01000;
+extern LinkObj_09194_01b06f20 D_01B01050;
+extern VecObj_09194_01b06f20 D_01B011B0;
 extern s32 D_01B011E0;
 extern s32 D_01B011E4;
-extern VecObj D_01B011F0;
+extern VecObj_09194_01b06f20 D_01B011F0;
 extern u8 D_01B015C0[];
 extern u8 D_01B17B58[];
 extern void *D_01B17B84;
@@ -81,19 +81,19 @@ extern u8 D_01C0B2A0[];
 extern u8 D_01C8B2A0[];
 
 void func_00110220(s32, float *, float *, float *);
-s32 func_00110648(s32, s32);
+int func_00110648(s32, s32);
 float func_001107C0(s32);
 float func_001107C8(s32);
 float func_001107D0(s32);
 struct Chr;
 float func_00110AF0(struct Chr *chr);
-s32 func_001B4E18(s32);
+int func_001B4E18(s32);
 s32 func_001B4E58(s32);
 int func_001B6790(s32, float *);
 int func_001B6E48(s32, float *);
 int func_001B6FB8(int);
 void func_001B72F0(s32, float *);
-s32 func_001CE920(s32);
+int func_001CE920(s32);
 void func_002678E0(void *, void *);
 void func_00267A68(void *, void *, void *, s32);
 int func_00294468(void *, s32, s32);
@@ -119,24 +119,24 @@ void func_01B11AB0(void *);
 void func_01B13FF8(void *);
 void func_01B16A18(void *);
 
-typedef struct { void *obj; } PtrMsg;
-typedef struct { void *obj; s32 arg; } InitMsg;
-typedef struct { void *obj; FlagObj *grp; } AttachMsg;
-typedef struct { OffsetObj *obj; FlagObj *grp; LinkObj *link; } OffsetMsg;
-typedef struct { LinkObj *obj; FlagObj *grp; void *a; void *b; void *c; } LinkMsg;
-typedef struct { NodeObj *obj; FlagObj *grp; void *res; VecObj *pos; VecObj *rot; VecObj *scale; } NodeMsg;
+typedef struct { void *obj; } PtrMsg_09194_01b06f20;
+typedef struct { void *obj; s32 arg; } InitMsg_09194_01b06f20;
+typedef struct { void *obj; FlagObj_09194_01b06f20 *grp; } AttachMsg_09194_01b06f20;
+typedef struct { OffsetObj_09194_01b06f20 *obj; FlagObj_09194_01b06f20 *grp; LinkObj_09194_01b06f20 *link; } OffsetMsg_09194_01b06f20;
+typedef struct { LinkObj_09194_01b06f20 *obj; FlagObj_09194_01b06f20 *grp; void *a; void *b; void *c; } LinkMsg_09194_01b06f20;
+typedef struct { NodeObj_09194_01b06f20 *obj; FlagObj_09194_01b06f20 *grp; void *res; VecObj_09194_01b06f20 *pos; VecObj_09194_01b06f20 *rot; VecObj_09194_01b06f20 *scale; } NodeMsg_09194_01b06f20;
 
-static __inline__ void call_func_01B16A18(void *a) { PtrMsg m; m.obj = a; func_01B16A18(&m); }
-static __inline__ void call_func_01B0BAC0(void *a, s32 b) { InitMsg m; m.obj = a; m.arg = b; func_01B0BAC0(&m); }
-static __inline__ void call_func_01B10348(void *a, FlagObj *b) { AttachMsg m; m.obj = a; m.grp = b; func_01B10348(&m); }
-static __inline__ void call_func_01B10EB0(void *a, FlagObj *b) { AttachMsg m; m.obj = a; m.grp = b; func_01B10EB0(&m); }
-static __inline__ void call_func_01B10818(OffsetObj *a, FlagObj *b, LinkObj *c) { OffsetMsg m; m.obj = a; m.grp = b; m.link = c; func_01B10818(&m); }
-static __inline__ void call_func_01B13FF8(LinkObj *a, FlagObj *b, void *c, void *d, void *e) { LinkMsg m; m.obj = a; m.grp = b; m.a = c; m.b = d; m.c = e; func_01B13FF8(&m); }
-static __inline__ void call_func_01B11A28(NodeObj *a, FlagObj *b, void *c, VecObj *d, VecObj *e, VecObj *f) { NodeMsg m; m.obj = a; m.grp = b; m.res = c; m.pos = d; m.rot = e; m.scale = f; func_01B11A28(&m); }
+static __inline__ void call_func_01B16A18(void *a) { PtrMsg_09194_01b06f20 m; m.obj = a; func_01B16A18(&m); }
+static __inline__ void call_func_01B0BAC0(void *a, s32 b) { InitMsg_09194_01b06f20 m; m.obj = a; m.arg = b; func_01B0BAC0(&m); }
+static __inline__ void call_func_01B10348(void *a, FlagObj_09194_01b06f20 *b) { AttachMsg_09194_01b06f20 m; m.obj = a; m.grp = b; func_01B10348(&m); }
+static __inline__ void call_func_01B10EB0(void *a, FlagObj_09194_01b06f20 *b) { AttachMsg_09194_01b06f20 m; m.obj = a; m.grp = b; func_01B10EB0(&m); }
+static __inline__ void call_func_01B10818(OffsetObj_09194_01b06f20 *a, FlagObj_09194_01b06f20 *b, LinkObj_09194_01b06f20 *c) { OffsetMsg_09194_01b06f20 m; m.obj = a; m.grp = b; m.link = c; func_01B10818(&m); }
+static __inline__ void call_func_01B13FF8(LinkObj_09194_01b06f20 *a, FlagObj_09194_01b06f20 *b, void *c, void *d, void *e) { LinkMsg_09194_01b06f20 m; m.obj = a; m.grp = b; m.a = c; m.b = d; m.c = e; func_01B13FF8(&m); }
+static __inline__ void call_func_01B11A28(NodeObj_09194_01b06f20 *a, FlagObj_09194_01b06f20 *b, void *c, VecObj_09194_01b06f20 *d, VecObj_09194_01b06f20 *e, VecObj_09194_01b06f20 *f) { NodeMsg_09194_01b06f20 m; m.obj = a; m.grp = b; m.res = c; m.pos = d; m.rot = e; m.scale = f; func_01B11A28(&m); }
 
 static __inline__ void call_func_01B11AB0(void *node, u8 b)
 {
-    NodeFlagMsg m;
+    NodeFlagMsg_09194_01b06f20 m;
     m.node = node;
     m.b5 = b;
     func_01B11AB0(&m);

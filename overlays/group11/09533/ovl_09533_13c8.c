@@ -14,17 +14,17 @@ typedef struct {
     int w78, w7C, w80;
     float f84;
     u8 pad88[0x38];
-} PtObj;
+} PtObj_09533_13c8;
 
 extern char D_01B037B0[];
 
 extern int func_01B02BC0(char *, ...);
-extern PtObj *func_01B03300(void *, void *);
+extern PtObj_09533_13c8 *func_01B03300(void *, void *);
 
 void func_01B013C8(void *pool, void *tex, float *pos, float *dir)
 {
     float v[4];
-    PtObj *p = func_01B03300(pool, tex);
+    PtObj_09533_13c8 *p = func_01B03300(pool, tex);
     if (p == 0) {
         func_01B02BC0(D_01B037B0);
         return;

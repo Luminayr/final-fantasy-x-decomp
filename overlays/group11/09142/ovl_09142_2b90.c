@@ -20,7 +20,6 @@ extern s32 D_01B00D58[];
 extern s32 func_01B03380(void *);
 extern void func_01B034E0(void *);
 extern void func_001CDDD8(void *);
-extern void func_00294968(void *, void *, s32);
 
 s32 func_01B02B90(void) {
     s32 ret;

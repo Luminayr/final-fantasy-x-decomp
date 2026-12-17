@@ -7,11 +7,11 @@ typedef struct {
     s16 a;
     int b;
     int c;
-} Cmd3;
+} Cmd3_09427_5e58;
 
 extern void fn_op_2988(int, int, int);
 
-void *ovl_09427_5e58(void *ctx, Cmd3 *cmd)
+void *ovl_09427_5e58(void *ctx, Cmd3_09427_5e58 *cmd)
 {
     fn_op_2988(cmd->a, cmd->b, cmd->c);
     return cmd + 1;

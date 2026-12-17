@@ -24,7 +24,7 @@ typedef struct {
     s32 w290;
     s32 w294;
     u8 pad298[0x8];
-} Work2A0;
+} Work2A0_09329_0970;
 
 extern u8 D_01BA4000[];
 extern u8 *D_01B07398;
@@ -36,7 +36,7 @@ extern u8 D_01B00040[];
 extern P8PObj D_01B06E50[];
 extern float D_01B004C8[];
 extern u8 D_01B004E0[];
-extern Work2A0 D_01B06540[];
+extern Work2A0_09329_0970 D_01B06540[];
 extern P8Motion D_01B07330;
 extern const P8MotCmd D_01B004F8[];
 extern void D_01B00D40(P8Task *);
@@ -107,7 +107,7 @@ s32 ovl_09329_0970(void)
     s4->attachment = mem;
 
     {
-        Work2A0 *s1 = D_01B06540;
+        Work2A0_09329_0970 *s1 = D_01B06540;
         MMI_COPY_LQ_A3(&s1->pos, &s4->trans);
         MMI_COPY_SQ_A3(&s1->pos);
         func_01B01668(0, &s1->pos260, 1);

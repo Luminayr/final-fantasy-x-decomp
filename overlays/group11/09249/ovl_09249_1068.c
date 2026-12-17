@@ -22,16 +22,15 @@ typedef struct {
     s32 w3DC;
     Vec4 vec3E0;
     Vec4 vec3F0;
-} Work62B0;
+} Work62B0_09249_1068;
 
-extern Work62B0 *D_01B062B0;
+extern Work62B0_09249_1068 *D_01B062B0;
 extern Obj5E8 D_01B005E8;
 extern P8Motion D_01B06290;
 extern const P8MotCmd D_01B00560[];
 extern u8 D_01B0BA10[];
 
 extern s32 func_01B02D00(s32);
-extern s32 func_00110648(s32, s32);
 extern float func_01B015D0(s32);
 extern void func_01B016F8(s32, void *, s32);
 extern void func_01B02968(s32, void *);
@@ -42,7 +41,7 @@ extern void func_01B053E0(ShapePlayer *, ShapeAnimation *);
 
 void ovl_09249_1068(void)
 {
-    Work62B0 *s1 = D_01B062B0;
+    Work62B0_09249_1068 *s1 = D_01B062B0;
     Obj5E8 *s0 = &D_01B005E8;
     s32 id;
     float ang;
@@ -78,7 +77,7 @@ void ovl_09249_1068(void)
 
 void ovl_09249_11b8(void)
 {
-    Work62B0 *s1 = D_01B062B0;
+    Work62B0_09249_1068 *s1 = D_01B062B0;
     AnimatedParticleSlot *s0 = func_01B05D68();
 
     if (s0 != 0) {

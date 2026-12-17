@@ -1,11 +1,8 @@
 #include "common.h"
 #include "ffx/dma_channel.h"
 
+#include "ovl_resident.h"
 extern void *D_01B06330[2];
-
-extern int func_002DA610(int, int);
-extern void *func_002B3888(int);
-extern void func_002B39C0(int);
 
 void func_01B02510(void *p)
 {

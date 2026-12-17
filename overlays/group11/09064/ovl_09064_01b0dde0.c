@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ffx/dma_channel.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
 
@@ -35,10 +36,6 @@ typedef struct PktDDE0 {
 } PktDDE0;
 
 extern u128 D_006F2CE0[];
-
-extern void *func_0011A538(s32 *out);
-extern void func_002F8660(s32 a0);
-extern int func_002DA610(s32 a0, s32 a1);
 
 void ovl_09064_01b0dde0(PktDDE0 *pkt, u32 r, u32 g, u32 b, u32 a, float x0, float y0, float x1, float y1)
 {

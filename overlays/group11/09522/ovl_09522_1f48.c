@@ -26,7 +26,6 @@ typedef struct {
 
 extern int g_ovl_760;
 extern void fn_ovl_be88(void *);
-extern int func_001CE1A8(int);
 
 void ovl_09522_1f48(OvlCtx_09522_1f48 *a0)
 {

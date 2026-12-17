@@ -14,7 +14,7 @@ typedef struct {
     u8 pad00[0x14];
     void *w14;
     unsigned char b18;
-} OvlTaskObj;
+} OvlTaskObj_09391_0960;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -35,8 +35,8 @@ extern int fn_ovl_0c60(int);
 extern void fn_ovl_1290(void);
 extern void fn_ovl_3298(int, P8Motion *, const P8MotCmd *);
 extern void fn_ovl_36e0(int);
-extern OvlTaskObj *fn_ovl_3e70(void *);
-extern void fn_ovl_4038(OvlTaskObj *);
+extern OvlTaskObj_09391_0960 *fn_ovl_3e70(void *);
+extern void fn_ovl_4038(OvlTaskObj_09391_0960 *);
 extern void fn_ovl_40f8(void *, void *, void *, int);
 extern void fn_ovl_5c50(void *, float, float, int, int);
 extern void fn_ovl_5e88(void *, int);
@@ -48,7 +48,7 @@ int ovl_09391_0960(void)
     P8PppMgr *mgr;
     u8 *list;
     OvlWork_09391_0960 *work;
-    OvlTaskObj *t;
+    OvlTaskObj_09391_0960 *t;
     int i;
     int delay;
 

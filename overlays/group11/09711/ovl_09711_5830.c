@@ -1,6 +1,6 @@
 #include "common.h"
 
-typedef struct RingEnt {
+typedef struct RingEnt_09711_5830 {
     u_long128 v0;      /* 0x00 */
     u_long128 v1;      /* 0x10 */
     void *tex;         /* 0x20 */
@@ -10,15 +10,15 @@ typedef struct RingEnt {
     int a30;           /* 0x30 */
     float f34;         /* 0x34 */
     u8 pad38[8];
-} RingEnt;             /* 0x40 */
+} RingEnt_09711_5830;             /* 0x40 */
 
-extern RingEnt D_01B10490[512];
+extern RingEnt_09711_5830 D_01B10490[512];
 extern int D_01B18490;
 extern int D_01B18494;
 
-static inline RingEnt *alloc_ring(void)
+static inline RingEnt_09711_5830 *alloc_ring(void)
 {
-    RingEnt *e = &D_01B10490[D_01B18490];
+    RingEnt_09711_5830 *e = &D_01B10490[D_01B18490];
     D_01B18490++;
     if (D_01B18490 >= 512) {
         D_01B18490 = D_01B18494;
@@ -26,9 +26,9 @@ static inline RingEnt *alloc_ring(void)
     return e;
 }
 
-RingEnt *func_01B05830(u_long128 *v0, u_long128 *v1, int a2, u8 *hdr, int a4, int a5, float f0)
+RingEnt_09711_5830 *func_01B05830(u_long128 *v0, u_long128 *v1, int a2, u8 *hdr, int a4, int a5, float f0)
 {
-    RingEnt *e = alloc_ring();
+    RingEnt_09711_5830 *e = alloc_ring();
     u_long128 q0 = *v0;
     int off = *(s16 *)(hdr + 16);
 

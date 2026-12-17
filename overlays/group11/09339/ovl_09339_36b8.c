@@ -11,13 +11,13 @@ typedef struct {
 typedef struct {
     OvlObj_09339_36b8 *obj;
     u8 flag04;
-} OvlArgs;
+} OvlArgs_09339_36b8;
 
-extern void fn_ovl_3840(OvlArgs *);
+extern void fn_ovl_3840(OvlArgs_09339_36b8 *);
 struct Chr;
 extern void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 
-void ovl_09339_36b8(register OvlArgs *a0)
+void ovl_09339_36b8(register OvlArgs_09339_36b8 *a0)
 {
     OvlObj_09339_36b8 *p;
     int dummy;

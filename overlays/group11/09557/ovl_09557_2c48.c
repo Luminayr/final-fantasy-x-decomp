@@ -10,23 +10,23 @@ typedef struct {
     int w54;
     u8 pad58[0x290];
     int flags;
-} Obj9557;
+} Obj9557_09557_2c48;
 
 typedef struct {
     void *p0;
     void *p4;
     void *p8;
-} Msg3;
+} Msg3_09557_2c48;
 
 typedef struct {
     void *p0;
     void *p4;
-} Msg2;
+} Msg2_09557_2c48;
 
 typedef struct {
     void *p0;
-    Obj9557 *o;
-} TaskArg;
+    Obj9557_09557_2c48 *o;
+} TaskArg_09557_2c48;
 
 extern u8 D_01B00A10[];
 extern void func_01B029E8(void);
@@ -35,9 +35,9 @@ extern void func_01B0F1F0(void *);
 extern void func_01B0F550(void *);
 extern void func_002DD0B0(void *, void *);
 
-void func_01B02C48(Obj9557 *o, int a1, int a2, void *a3)
+void func_01B02C48(Obj9557_09557_2c48 *o, int a1, int a2, void *a3)
 {
-    Msg3 m;
+    Msg3_09557_2c48 m;
     m.p0 = o;
     m.p4 = (void *)func_01B029E8;
     m.p8 = o;
@@ -51,9 +51,9 @@ void func_01B02C48(Obj9557 *o, int a1, int a2, void *a3)
     o->state = 0;
 }
 
-void func_01B02CD8(TaskArg *a)
+void func_01B02CD8(TaskArg_09557_2c48 *a)
 {
-    Obj9557 *o = a->o;
+    Obj9557_09557_2c48 *o = a->o;
 retry:
     switch (o->state) {
     case 0:

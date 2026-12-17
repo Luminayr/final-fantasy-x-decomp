@@ -8,7 +8,7 @@ extern P9Camera D_01B115B0[3];
 extern void *D_01B00D8C;
 
 int func_001CEA70(s32 a, u32 b, s32 c);
-s32 func_001A9DB8(int camera, s32 idx);
+int func_001A9DB8(int camera, s32 idx);
 void func_01B06C28(void);
 void func_01B0A058(P9Camera *s);
 P8Task *func_01B07B20(P8TaskFn fn);

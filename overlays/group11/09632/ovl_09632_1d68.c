@@ -11,7 +11,7 @@ typedef struct {
 
 extern ObjB60 D_01B00B60;
 
-extern s32 func_00110648(void *, int);
+extern int func_00110648(void *, int);
 extern void func_01B03748(int, int);
 extern void *func_01B04018(int);
 

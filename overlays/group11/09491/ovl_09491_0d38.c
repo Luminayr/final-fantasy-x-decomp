@@ -20,9 +20,9 @@ typedef struct {
     int f7fc;
     int f800;
     int done;
-} Work9491;
+} Work9491_09491_0d38;
 
-extern Work9491 *g_work;
+extern Work9491_09491_0d38 *g_work;
 extern P9Vm g_seq;
 extern P8Motion g_7570;
 extern u8 g_mgr[];
@@ -46,7 +46,7 @@ extern void ovl_init_750(void *, void *, void *, int);
 
 void ovl_09491_0d38(void *task)
 {
-    Work9491 *w = g_work;
+    Work9491_09491_0d38 *w = g_work;
     int a = ovl_seq_step(&g_seq);
     int b = ovl_check_7570(&g_7570);
 
@@ -59,7 +59,7 @@ void ovl_09491_0d38(void *task)
 
 void ovl_09491_0dc0(void)
 {
-    Work9491 *w = g_work;
+    Work9491_09491_0d38 *w = g_work;
 
     if (ovl_mgr_step(g_mgr, g_ptr1) == 1 && w->done == 1) {
         MsEffectTerminate(g_eff_handle);
@@ -68,7 +68,7 @@ void ovl_09491_0dc0(void)
 
 void ovl_09491_0e28(void)
 {
-    Work9491 *w = g_work;
+    Work9491_09491_0d38 *w = g_work;
     Sub750 *sub = &w->sub750;
 
     ovl_get_pos(-1, w->pos5f0, 0);

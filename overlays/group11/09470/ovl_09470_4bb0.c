@@ -4,24 +4,24 @@
 typedef struct {
     u8 pad00[0x1C];
     void (*visit)(void *);
-} VTable;
+} VTable_09470_4bb0;
 
 typedef struct Chr Chr;
 typedef struct {
     u8 pad[0x58];
     Chr *chr;
-} EffectOwner;
-typedef struct Node {
-    VTable *vt;
+} EffectOwner_09470_4bb0;
+typedef struct Node_09470_4bb0 {
+    VTable_09470_4bb0 *vt;
     u8 pad04[4];
-    struct Node *next;
+    struct Node_09470_4bb0 *next;
     u8 pad0C[4];
-    struct Node *child;
+    struct Node_09470_4bb0 *child;
     u8 pad14[6];
     u8 visit_stamp;
     u8 pad1B[0x65];
     unsigned long q80;
-    EffectOwner *owner;
+    EffectOwner_09470_4bb0 *owner;
     struct {
         u8 pad00[0xa0];
         float matrix[4][4];
@@ -33,20 +33,20 @@ typedef struct Node {
     u16 flags;
     u8 padB6[4];
     s16 countdown;
-} Node;
+} Node_09470_4bb0;
 
 typedef struct {
-    Node *node;
+    Node_09470_4bb0 *node;
     u8 active;
     u8 stamp;
-} Visitor;
+} Visitor_09470_4bb0;
 
 typedef struct {
     unsigned long a;
     unsigned long b;
-} Copy16;
+} Copy16_09470_4bb0;
 typedef union {
-    Copy16 copy;
+    Copy16_09470_4bb0 copy;
     float values[4];
 } Vec;
 
@@ -64,11 +64,11 @@ typedef struct {
     float f50;
     float f54;
     volatile unsigned long q58;
-} DrawCtx;
+} DrawCtx_09470_4bb0;
 
 extern unsigned long D_006F2D10;
 extern float D_01B00840[][4];
-extern Copy16 D_01B701D0;
+extern Copy16_09470_4bb0 D_01B701D0;
 
 extern void Sg_LightGetDir(s32, float *);
 extern void Sg_LightGetColor(s32, float *);
@@ -76,26 +76,26 @@ extern void Ch_TextureLoadImage(Chr *, s32);
 extern void func_0010D4D8(Chr *, s32);
 extern float func_00110AF0(Chr *);
 
-extern void func_01B03F40(DrawCtx *);
-extern void func_01B04B68(Node **);
-extern void func_01B04EC8(Node **);
+extern void func_01B03F40(DrawCtx_09470_4bb0 *);
+extern void func_01B04B68(Node_09470_4bb0 **);
+extern void func_01B04EC8(Node_09470_4bb0 **);
 
 typedef struct {
     float mtx[4][4];
     float pad40[4];
-    DrawCtx ctx;
+    DrawCtx_09470_4bb0 ctx;
     float light_col[4][4];
     float light_dir[3][4];
     Vec v120;
     Vec v130;
-    Node *arg1;
-    Node *arg2;
-} DrawFrame;
+    Node_09470_4bb0 *arg1;
+    Node_09470_4bb0 *arg2;
+} DrawFrame_09470_4bb0;
 
 /* Keep repeated stack addresses local to each vector-library call. */
-static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
+static __inline__ DrawFrame_09470_4bb0 *draw_frame(DrawFrame_09470_4bb0 *frame)
 {
-    register DrawFrame *base __asm__("$29") = frame; /* DEBT(REG): pin to match ee-gcc register allocation */
+    register DrawFrame_09470_4bb0 *base __asm__("$29") = frame; /* DEBT(REG): pin to match ee-gcc register allocation */
     __asm__("" : "+r"(base)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     return base;
 }
@@ -120,16 +120,16 @@ static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
 #define TRANSFORM_LIGHT(stack, index)                                                              \
     {                                                                                              \
         float *row = draw_frame(stack)->light_dir[index];                   \
-        DrawFrame *fm = (stack);                                           \
+        DrawFrame_09470_4bb0 *fm = (stack);                                           \
         __asm__("" : "+r"(row) : "r"(fm) : "$5");                                                  /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
         func_002DCE08(row, fm->mtx, row);                                                          \
     }
 
-void func_01B04BB0(Visitor *visitor)
+void func_01B04BB0(Visitor_09470_4bb0 *visitor)
 {
-    DrawFrame frame;
-    Node *root = visitor->node;
-    Node *node;
+    DrawFrame_09470_4bb0 frame;
+    Node_09470_4bb0 *root = visitor->node;
+    Node_09470_4bb0 *node;
     float scale;
     float f94;
     float f98;
@@ -137,7 +137,7 @@ void func_01B04BB0(Visitor *visitor)
     if (root->visit_stamp == visitor->stamp) {
         visitor->active = 0;
     } else {
-        Node *child = root->child;
+        Node_09470_4bb0 *child = root->child;
         while (child != root) {
             visitor->node = child;
             child = child->next;
@@ -175,7 +175,7 @@ void func_01B04BB0(Visitor *visitor)
 
     {
         int index = 0;
-        register DrawFrame *fm __asm__("$29") = &frame; /* DEBT(REG): pin to match ee-gcc register allocation */
+        register DrawFrame_09470_4bb0 *fm __asm__("$29") = &frame; /* DEBT(REG): pin to match ee-gcc register allocation */
         Sg_LightGetColor(index, fm->light_col[0]);
     }
     Sg_LightGetColor(1, draw_frame(&frame)->light_col[1]);

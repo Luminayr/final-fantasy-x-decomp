@@ -1,9 +1,6 @@
 #include "scene.h"
 
-extern int func_001CE048(int);
-extern u8 *func_001E53D0(int, int *);
-extern int func_001BB3F0(int, int, int *, int *, int *);
-
+#include "ovl_resident.h"
 void func_01B00A30(int a0_in)
 {
     /* DEBT(REG): pin a0 to $s7 to match $s6/$s7 tie with sum */

@@ -5,11 +5,11 @@
 typedef struct {
     s32 w00;
     s32 w04;
-} Pair8;
+} Pair8_09314_1368;
 
 typedef struct {
     u8 pad00[0x14];
-    Pair8 *p14;
+    Pair8_09314_1368 *p14;
 } Task1368;
 
 typedef struct {
@@ -38,7 +38,7 @@ void ovl_09314_1368(Task1368 *a0)
     Vec4 v10;
     Vec4 v20;
     Vec4 v30;
-    Pair8 *p = a0->p14;
+    Pair8_09314_1368 *p = a0->p14;
     Part7C40 *s0;
 
     p->w04--;

@@ -51,9 +51,9 @@ typedef struct {
     void *p3144;   /* 0x3144 */
     float f3148;   /* 0x3148 */
     s32 w314C;     /* 0x314C */
-} Ovl09631Work;
+} Ovl09631Work_09631_30c0;
 
-extern Ovl09631Work *D_01B0A1E0;
+extern Ovl09631Work_09631_30c0 *D_01B0A1E0;
 extern u8 D_01B0A0B8[];
 
 extern void func_01B05138(s32, void *, void *);
@@ -69,7 +69,7 @@ extern void func_01B09A88(void *, s32);
 extern void func_01B09B90(void *, s32);
 
 void func_01B030C0(void) {
-    Ovl09631Work *w = D_01B0A1E0;
+    Ovl09631Work_09631_30c0 *w = D_01B0A1E0;
     float mtx[4][4];
     float vec[4];
     float t;
@@ -117,7 +117,7 @@ void func_01B030C0(void) {
 
 void func_01B03330(void) {
     u8 buf[16];
-    Ovl09631Work *w = D_01B0A1E0;
+    Ovl09631Work_09631_30c0 *w = D_01B0A1E0;
 
     func_01B05760(buf);
     func_01B019A8(buf, 20);
@@ -126,7 +126,7 @@ void func_01B03330(void) {
 }
 
 void func_01B03390(void) {
-    Ovl09631Work *w = D_01B0A1E0;
+    Ovl09631Work_09631_30c0 *w = D_01B0A1E0;
 
     if (w->p3144 != 0) {
         func_01B05F88(w->p3144);

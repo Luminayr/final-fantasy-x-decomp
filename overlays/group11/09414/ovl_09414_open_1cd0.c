@@ -6,9 +6,9 @@ typedef int qword __attribute__((mode(TI)));
 typedef struct {
     unsigned long long lo;
     unsigned long long hi;
-} Vec4Q;
+} Vec4Q_09414_open_1cd0;
 
-extern Vec4Q D_01B02C10;
+extern Vec4Q_09414_open_1cd0 D_01B02C10;
 
 void func_01B01CD0(float m[4][4], void *eye, void *at)
 {
@@ -16,7 +16,7 @@ void func_01B01CD0(float m[4][4], void *eye, void *at)
     float x[4];
     float y[4];
     float z[4];
-    Vec4Q up = D_01B02C10;
+    Vec4Q_09414_open_1cd0 up = D_01B02C10;
 
     func_002DD038(dir, at, eye);
     func_002DCEC8(z, dir);

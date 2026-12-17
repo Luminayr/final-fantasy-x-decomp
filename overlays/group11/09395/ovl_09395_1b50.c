@@ -7,11 +7,11 @@ typedef struct {
     u8 pad38[0x4C];
     float alpha;
     u8 pad88[0x38];
-} Particle;
+} Particle_09395_1b50;
 
 typedef struct {
     int count;
-    Particle *items;
+    Particle_09395_1b50 *items;
 } Pool;
 
 extern int D_01B00F58, D_01B00F60[3], D_01B011F8;
@@ -27,7 +27,7 @@ extern int func_01B04460(Pool *, void *, int, float);
 int func_01B01B50(Pool *pool)
 {
     int i;
-    Particle *particle;
+    Particle_09395_1b50 *particle;
     {
         int *enabled;
         float (*position)[4];

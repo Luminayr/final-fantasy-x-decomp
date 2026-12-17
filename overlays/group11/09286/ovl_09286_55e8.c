@@ -9,9 +9,9 @@ typedef struct {
     int active;
     s16 h50;
     u8 pad52[0x0E];
-} OvlPoolPart;
+} OvlPoolPart_09286_55e8;
 
-extern OvlPoolPart *g_part_buf;
+extern OvlPoolPart_09286_55e8 *g_part_buf;
 extern int g_part_cur;
 extern int g_part_max;
 extern int g_part_unk;
@@ -20,7 +20,7 @@ extern P8Task *fn_ovl_3850(P8TaskFn);
 extern void fn_ovl_3a18(P8Task *);
 extern void fn_ovl_5718(P8Task *);
 
-void *ovl_09286_55e8(OvlPoolPart *buf, int count)
+void *ovl_09286_55e8(OvlPoolPart_09286_55e8 *buf, int count)
 {
     int i;
     P8Task *task;
@@ -37,13 +37,13 @@ void *ovl_09286_55e8(OvlPoolPart *buf, int count)
     return task;
 }
 
-OvlPoolPart *ovl_09286_5680(void)
+OvlPoolPart_09286_55e8 *ovl_09286_5680(void)
 {
     int i;
     int idx = g_part_cur;
 
     for (i = 0; i < g_part_max; i++) {
-        OvlPoolPart *p = &g_part_buf[idx];
+        OvlPoolPart_09286_55e8 *p = &g_part_buf[idx];
         idx++;
         if (idx >= g_part_max) {
             idx = 0;

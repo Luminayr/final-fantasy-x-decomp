@@ -1,16 +1,15 @@
 #include "p9_camera.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern int D_01B115A4;
 
 void func_01B0A0E0(P9Track *a0, P9Vec *a1);
 void func_01B0A638(P9Ramp *a0, float *a1);
 void func_01B0A7A8(P9Ramp *a0, float *a1);
 void func_01B0A850(P9Camera *a0);
-void func_002DCE08(P9Vec *dst, P9Camera *a1, P9Vec *src);
 void func_001A7840(int cam, s32 a1, P9Vec *a2);
 void func_001A8128(int cam, float f0);
-void func_001A81E8(int cam, float f0);
 
 void func_01B09A78(P9Camera *a0)
 {

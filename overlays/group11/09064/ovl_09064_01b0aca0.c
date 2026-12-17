@@ -1,8 +1,6 @@
 #include "common.h"
 
-extern u8 *func_001E4F58(int, int *);
-extern int func_001B5810(u32, int);
-
+#include "ovl_resident.h"
 void func_01B0ACA0(int s2)
 {
     int cnt;

@@ -12,10 +12,10 @@ typedef struct {
     float f38;
     float f3C;
     u8 b40;
-} Target4328;
+} Target4328_09621_b758;
 
 typedef struct {
-    Target4328 *dst;
+    Target4328_09621_b758 *dst;
     float f04;
     float f08;
     float f0C;
@@ -24,15 +24,15 @@ typedef struct {
     float f18;
     float f1C;
     int w20;
-} Arg4328;
+} Arg4328_09621_b758;
 
-typedef struct Node {
+typedef struct Node_09621_b758 {
     void *vtbl;
-    struct Node *prev;
-    struct Node *next;
-    struct Node *head;
-    struct Node *tail;
-    struct Node *parent;
+    struct Node_09621_b758 *prev;
+    struct Node_09621_b758 *next;
+    struct Node_09621_b758 *head;
+    struct Node_09621_b758 *tail;
+    struct Node_09621_b758 *parent;
     u16 count;
     u8 b1A;
     u8 b1B;
@@ -40,19 +40,19 @@ typedef struct Node {
     int w34;
     u8 pad38[0x08];
     u8 b40;
-} Node;
+} Node_09621_b758;
 
 typedef struct {
-    Node *n;
-    Node *p;
-} Arg43A8;
+    Node_09621_b758 *n;
+    Node_09621_b758 *p;
+} Arg43A8_09621_b758;
 
 extern u8 D_01B02310[];
 
 
-void func_01B04328(Arg4328 *a)
+void func_01B04328(Arg4328_09621_b758 *a)
 {
-    Target4328 *d = a->dst;
+    Target4328_09621_b758 *d = a->dst;
     d->f1C = a->f04;
     d->f20 = a->f08 - a->f04;
     d->f24 = a->f0C;
@@ -67,7 +67,7 @@ void func_01B04328(Arg4328 *a)
     }
 }
 
-static inline void init_node(Node *n, Node *p, void *vtbl)
+static inline void init_node(Node_09621_b758 *n, Node_09621_b758 *p, void *vtbl)
 {
     n->vtbl = vtbl;
     n->b1A = 0xFF;
@@ -88,9 +88,9 @@ static inline void init_node(Node *n, Node *p, void *vtbl)
     }
 }
 
-void func_01B043A8(Arg43A8 *a)
+void func_01B043A8(Arg43A8_09621_b758 *a)
 {
-    Node *n = a->n;
+    Node_09621_b758 *n = a->n;
     init_node(n, a->p, D_01B02310);
     n->b40 = 0;
     n->w34 = 0;

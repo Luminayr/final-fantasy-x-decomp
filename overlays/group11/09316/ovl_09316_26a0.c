@@ -23,12 +23,12 @@ typedef struct {
     Entry0950 *node;
     u8 pad34[0x0C];
     u8 sub40[0x40];
-} State;
+} State_09316_26a0;
 
 typedef struct {
     void *vtable;
-    State *state;
-} Context;
+    State_09316_26a0 *state;
+} Context_09316_26a0;
 
 typedef struct {
     void *node, *parent, *p8, *pC, *p10, *p14, *p18, *p1C, *p20, *p24, *p28, *p2C;
@@ -74,16 +74,14 @@ extern void func_01B0BD98(void *);
 extern void func_01B0CDF0(void *);
 
 extern void func_001D41D8(int, int, int, int, int, int, float, float, float, float, float);
-extern void func_001B72F0(int, void *);
-extern int func_001CE1A8(int);
 extern void func_001CE2F0(int, int);
 
-void ovl_09316_26a0(Context *arg0)
+void ovl_09316_26a0(Context_09316_26a0 *arg0)
 {
     Args args;
     void *detach;
     void *release;
-    State *st = arg0->state;
+    State_09316_26a0 *st = arg0->state;
     Obj0950 *p950 = &D_01B00950;
 
 again:

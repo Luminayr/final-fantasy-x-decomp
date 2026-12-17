@@ -14,12 +14,12 @@ typedef struct {
     u32 w04;
     u32 w08;
     u32 w0c;
-} OvlArgs;
+} OvlArgs_09339_33c8;
 
 extern u8 g_vtbl_0fb8[];
-extern void fn_ovl_3580(OvlArgs *);
+extern void fn_ovl_3580(OvlArgs_09339_33c8 *);
 
-void ovl_09339_33c8(OvlArgs *a0)
+void ovl_09339_33c8(OvlArgs_09339_33c8 *a0)
 {
     a0->obj->vtbl = g_vtbl_0fb8;
     fn_ovl_3580(a0);

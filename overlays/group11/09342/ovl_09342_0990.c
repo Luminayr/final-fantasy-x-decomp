@@ -10,7 +10,7 @@
 typedef struct {
     int pad00;
     int count;
-} OvlCount;
+} OvlCount_09342_0990;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -18,7 +18,7 @@ extern u8 g_ovl_dat_0040[];
 extern u8 g_ovl_dat_04f0[];
 extern const P8MotCmd g_ovl_dat_0520[];
 extern const P8MotCmd g_ovl_dat_0540[];
-extern OvlCount g_ovl_dat_0588;
+extern OvlCount_09342_0990 g_ovl_dat_0588;
 extern P8Motion g_ovl_55f8;
 extern BlurTrack g_ovl_5618;
 extern ParticleShake g_ovl_5638;
@@ -29,7 +29,6 @@ extern P8PObj g_ovl_59b0;
 extern void *g_ovl_ptr_5ae0;
 extern void *g_ovl_ptr_5ae4;
 
-extern int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug);
 extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 extern void func_002DCFD8(float *, float *, float);
 extern void func_002DD3C0(float *, float *, float *);

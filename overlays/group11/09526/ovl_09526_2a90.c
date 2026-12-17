@@ -2,13 +2,13 @@
 typedef unsigned char u8;
 typedef unsigned short u16;
 
-typedef struct OvlNode {
+typedef struct OvlNode_09526_2a90 {
     void *vtbl;
-    struct OvlNode *next;
-    struct OvlNode *prev;
-    struct OvlNode *head;
-    struct OvlNode *tail;
-    struct OvlNode *parent;
+    struct OvlNode_09526_2a90 *next;
+    struct OvlNode_09526_2a90 *prev;
+    struct OvlNode_09526_2a90 *head;
+    struct OvlNode_09526_2a90 *tail;
+    struct OvlNode_09526_2a90 *parent;
     u16 count;
     u8 b1A;
     u8 b1B;
@@ -34,11 +34,11 @@ typedef struct OvlNode {
     u8 pad14D[0x03];
     float f150;
     void *p154;
-} OvlNode;
+} OvlNode_09526_2a90;
 
 typedef struct {
-    OvlNode *node;
-    OvlNode *parent;
+    OvlNode_09526_2a90 *node;
+    OvlNode_09526_2a90 *parent;
     void *p08;
     void *p0C;
     void *p10;
@@ -51,8 +51,8 @@ extern u8 g_vtbl_19b0[];
 
 void ovl_09526_2a90(OvlInitArgs *args)
 {
-    OvlNode *n;
-    OvlNode *p;
+    OvlNode_09526_2a90 *n;
+    OvlNode_09526_2a90 *p;
 
     n = args->node;
     p = args->parent;

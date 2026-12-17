@@ -9,9 +9,9 @@ typedef struct {
     u8 pad17[0xAD];
     int wC4;
     int wC8;
-} StateB48;
+} StateB48_09206_3cb0;
 
-extern StateB48 D_01B00B48;
+extern StateB48_09206_3cb0 D_01B00B48;
 extern int func_00110648(int, int);
 extern void func_01B03688(void);
 extern void func_01B06340(int);
@@ -25,7 +25,7 @@ void func_01B039D8(void)
 
 void func_01B039F8(void)
 {
-    StateB48 *s = &D_01B00B48;
+    StateB48_09206_3cb0 *s = &D_01B00B48;
     int h;
 
     h = func_01B063B0(0x3011);

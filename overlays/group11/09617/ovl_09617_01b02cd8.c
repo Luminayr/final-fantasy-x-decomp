@@ -15,13 +15,13 @@ typedef struct {
     float f5C;
     u8 pad60[0x238];
     int f298;
-} OvlA;
+} OvlA_09617_01b02cd8;
 
 extern void func_01B0EA88(void *);
 
 void func_01B02CD8(OvlCtx_09617_01b02cd8 *a0) {
     void *tmp0;
-    OvlA *s = a0->p04;
+    OvlA_09617_01b02cd8 *s = a0->p04;
 
     switch (s->state18) {
     case 0:

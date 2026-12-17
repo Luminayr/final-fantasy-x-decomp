@@ -31,9 +31,9 @@ typedef struct {
     float f20;
     int pad24;
     int f28;
-} OvlB;
+} OvlB_09418_01b045a0;
 
-void func_01B04538(OvlB *a0) {
+void func_01B04538(OvlB_09418_01b045a0 *a0) {
     struct {
         void *p00;
         void *p04;
@@ -85,6 +85,6 @@ int func_01B045A0(void) {
     func_002D02E8(D_01B005C4, 0, 1000, 2);
     func_002944B0(D_01B005C4, 0, 1000, 2);
     func_01B040C8(&D_01B027A0);
-    func_01B04538((OvlB *)&D_01B028C0);
+    func_01B04538((OvlB_09418_01b045a0 *)&D_01B028C0);
     return 0;
 }

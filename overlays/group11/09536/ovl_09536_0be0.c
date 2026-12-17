@@ -2,13 +2,13 @@
 #include "p8_types.h"
 /* 09536 task completion check (160 B). */
 
-typedef struct { char pad[0x30]; unsigned short flags; } OvlColorFade;
+typedef struct { char pad[0x30]; unsigned short flags; } OvlColorFade_09536_0be0;
 
 extern P8Motion g_ovl_dat_4808;
 extern char g_ovl_mgr[];
 extern void *g_ovl_ptr_5c04;
 extern int g_ovl_w489c;
-extern OvlColorFade *g_ovl_cfade_p;
+extern OvlColorFade_09536_0be0 *g_ovl_cfade_p;
 
 extern int fn_ovl_2ae0(P8Motion *);
 extern int fn_ovl_3a40(void *, void *);

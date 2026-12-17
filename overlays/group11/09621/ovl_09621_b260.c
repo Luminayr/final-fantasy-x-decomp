@@ -4,9 +4,9 @@ typedef struct {
     u8 *p00;
     u32 w04;
     float f08;
-} Arg4698;
+} Arg4698_09621_b260;
 
-void func_01B04698(Arg4698 *a0)
+void func_01B04698(Arg4698_09621_b260 *a0)
 {
     u8 *v0 = a0->p00;
     u32 w = a0->w04;

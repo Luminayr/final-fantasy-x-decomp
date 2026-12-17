@@ -14,7 +14,7 @@ typedef struct {
     u8 b500[0x610];
     int wB10;
     int wB14;
-} Ovl9120Eff;
+} Ovl9120Eff_09120_1cc8;
 
 extern void fn_ovl_19f8(void);
 extern void fn_ovl_a518(void *msg);
@@ -33,7 +33,7 @@ extern void *g_ovl_p370;
 extern u8 g_ovl_dat_07a8[];
 extern u8 g_ovl_dat_0540[];
 
-void ovl_09120_1cc8(Ovl9120Eff *eff) {
+void ovl_09120_1cc8(Ovl9120Eff_09120_1cc8 *eff) {
     void *m0[10];
     u8 *p1248 = eff->b4E0;
     /* DEBT(FAKE): pin s2/s4 to match original callee-saved register assignment */

@@ -1,12 +1,12 @@
 #include "common.h"
 #include "blur_pkt.h"
 
-typedef struct Ovl09086Node {
+typedef struct Ovl09086Node_09086_01b085a8 {
     void **vtable;
     u32 unk04;
-    struct Ovl09086Node *next;
+    struct Ovl09086Node_09086_01b085a8 *next;
     u32 unk0C;
-    struct Ovl09086Node *head;
+    struct Ovl09086Node_09086_01b085a8 *head;
     u32 unk14;
     u16 unk18;
     u8 b1A;
@@ -15,24 +15,24 @@ typedef struct Ovl09086Node {
     u8 pad1D[3];
     float f20;
     s32 w24;
-} Ovl09086Node;
+} Ovl09086Node_09086_01b085a8;
 
-typedef struct Ovl09086Ctx {
-    Ovl09086Node *cur;
+typedef struct Ovl09086Ctx_09086_01b085a8 {
+    Ovl09086Node_09086_01b085a8 *cur;
     u8 b04;
     u8 b05;
-} Ovl09086Ctx;
+} Ovl09086Ctx_09086_01b085a8;
 
 extern u8 *D_01B00048;
 
 void *Sg_GetDBuffDC(s32 *p);
 void func_002B2AD8(void *pkt, u32 qwc, s32 pri, s32 flag);
 
-void ovl_09086_01b085a8(Ovl09086Ctx *arg0) {
+void ovl_09086_01b085a8(Ovl09086Ctx_09086_01b085a8 *arg0) {
     BlurPktParams p;
     s32 dbIdx;
-    Ovl09086Node *node;
-    Ovl09086Node *s2;
+    Ovl09086Node_09086_01b085a8 *node;
+    Ovl09086Node_09086_01b085a8 *s2;
     u8 *dbuf;
     u8 *base;
 
@@ -41,11 +41,11 @@ void ovl_09086_01b085a8(Ovl09086Ctx *arg0) {
     if (s2->b1A == arg0->b05) {
         arg0->b04 = 0;
     } else {
-        Ovl09086Node *s0 = s2->head;
+        Ovl09086Node_09086_01b085a8 *s0 = s2->head;
         while (s0 != s2) {
             arg0->cur = s0;
             s0 = s0->next;
-            ((void (*)(Ovl09086Ctx *))arg0->cur->vtable[7])(arg0);
+            ((void (*)(Ovl09086Ctx_09086_01b085a8 *))arg0->cur->vtable[7])(arg0);
         }
         arg0->cur = s2;
         s2->b1A = arg0->b05;
@@ -53,7 +53,7 @@ void ovl_09086_01b085a8(Ovl09086Ctx *arg0) {
     }
 
     if (arg0->cur->b1C != 0) {
-        Ovl09086Node *cur;
+        Ovl09086Node_09086_01b085a8 *cur;
         dbuf = (u8 *)Sg_GetDBuffDC(&dbIdx);
         cur = arg0->cur;
         base = D_01B00048;

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u_long64;
 
 typedef struct S0fb8SubA8 {
@@ -79,9 +80,7 @@ S0fb8Node *func_002960D0(S0fb8Ctx *ctx, S0fb8Node *node, s32 idx);
 void func_002B5FE8(float *dst, void *p08, void *p0C, s32 h00, float t);
 void func_002B57D0(void *mat, float s);
 void func_002B5348(void *dst, void *src, void *p30, void *p90);
-S0fb8Res *func_002B49A0(void *a0, s32 a1, s32 a2);
 void *func_002A48D8(S0fb8Obj *obj, S0fb8Node *node, void *mat40);
-void *func_002CD590(void *res, S0fb8Obj *obj);
 void func_002B5978(void *p40, void *p90, float f);
 
 void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
