@@ -28,51 +28,48 @@ extern int func_001CDAF8(void *);
 extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
 
-int func_01B01100(void)
-{
-    if (func_00116068() == 0) {
-        return 0;
-    }
-    if (D_01B004E0 == 0) {
-        if (func_0029B830(0x2000) != 0) {
-            return 1;
-        }
-        D_01B004E0++;
-    }
-    if (D_01B004E4 == 0) {
-        D_01B004E4 = 1;
-        func_001CDC58(D_01B004EC, 0);
-    }
-    if (D_01B004E8 == 0) {
-        if (func_001CDAF8(D_01B004EC) > 0) {
-            return ++D_01B004E8;
-        }
-        return 1;
-    }
-    return D_01B004E8;
-}
+#define SHARED_FN func_01B01100
+#define SHARED_S1 D_01B004E0
+#define SHARED_S2 D_01B004E4
+#define SHARED_S3 D_01B004EC
+#define SHARED_S4 D_01B004E8
+#include "shared/func_01B01A08_09089.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
 
-int func_01B011B8(void)
-{
-    if (D_01B004E8 == 0) {
-        return 0;
-    }
-    D_006A3924 = &D_01B00528;
-    func_001AACA0(&D_006A3A70);
-    func_001A9EE0(&D_006A3970);
-    D_006A3BCC = D_01B00510;
-    D_01B00518 = D_01B00514;
-    if (func_0014AA50(0) != 0) {
-        func_01B01418(0x20, 0x1A);
-        func_01B013D8(D_01B01FE8, D_01B007E0);
-        func_01B01D50(&D_01B007E0);
-    }
-    if (func_0014AA50(1) != 0) {
-        func_01B01EA8(&D_01B007E0);
-        func_01B01380(D_01B01FF8);
-        func_001CDDD8(D_01B004EC);
-        return 1;
-    }
-    D_01B00504++;
-    return 1;
-}
+#define SHARED_FN func_01B011B8
+#define SHARED_S1 D_01B004E8
+#define SHARED_S2 D_01B00528
+#define SHARED_S3 D_01B00510
+#define SHARED_S4 D_01B00518
+#define SHARED_S5 D_01B00514
+#define SHARED_S6 func_01B01418
+#define SHARED_S7 func_01B013D8
+#define SHARED_S8 D_01B01FE8
+#define SHARED_S9 D_01B007E0
+#define SHARED_S10 func_01B01D50
+#define SHARED_S11 func_01B01EA8
+#define SHARED_S12 func_01B01380
+#define SHARED_S13 D_01B01FF8
+#define SHARED_S14 D_01B004EC
+#define SHARED_S15 D_01B00504
+#include "shared/func_01B019C0_09415.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
+#undef SHARED_S8
+#undef SHARED_S9
+#undef SHARED_S10
+#undef SHARED_S11
+#undef SHARED_S12
+#undef SHARED_S13
+#undef SHARED_S14
+#undef SHARED_S15

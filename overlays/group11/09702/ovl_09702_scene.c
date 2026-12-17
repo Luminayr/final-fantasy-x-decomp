@@ -74,27 +74,35 @@ int func_01B00960(Slot80 *p)
     return 1;
 }
 
-int func_01B009B0(int a)
-{
-    u8 *base;
-    HeapCfg *c;
-
-    func_01B01110(D_01B014D8);
-    base = D_01B38840;
-    D_01B0062C = base;
-    D_01B00630 = base + 0x80000;
-    D_01B00634 = a;
-    D_01B00638 = (Oef2Hdr *)D_01B01550;
-    op_oef2_set2(D_01B00638);
-    func_002D02E8(D_01B00638, 0, 1000, 0x2000);
-    D_01B0063C = op_oef2_a_get(D_01B00638, 8, 0);
-    _pppInitData(D_01B0063C, D_01B00040);
-    pppInitEnv(&D_01B00640, D_01B0063C, D_01B0062C, 0x80000);
-    c = D_01B0063C;
-    BindParticleResources(&D_01B00640, c);
-    func_01B011C8(&D_01B006F8, D_01B00608, 1);
-    return 1;
-}
+#define SHARED_FN func_01B009B0
+#define SHARED_S1 func_01B01110
+#define SHARED_S2 D_01B014D8
+#define SHARED_S3 D_01B38840
+#define SHARED_S4 D_01B0062C
+#define SHARED_S5 D_01B00630
+#define SHARED_S6 D_01B00634
+#define SHARED_S7 D_01B00638
+#define SHARED_S8 D_01B01550
+#define SHARED_S9 D_01B0063C
+#define SHARED_S10 D_01B00640
+#define SHARED_S11 func_01B011C8
+#define SHARED_S12 D_01B006F8
+#define SHARED_S13 D_01B00608
+#include "shared/func_01B007B0_09337.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
+#undef SHARED_S8
+#undef SHARED_S9
+#undef SHARED_S10
+#undef SHARED_S11
+#undef SHARED_S12
+#undef SHARED_S13
 
 int func_01B00AC8(void)
 {
@@ -106,50 +114,41 @@ int func_01B00AD0(void)
     return 1;
 }
 
-int func_01B00AD8(void)
-{
-    if (Sg_GetCurExecFrames() == 0) {
-        return 0;
-    }
-    if (D_01B00620 == 0) {
-        if (func_0029B830(0x2000) != 0) {
-            return 1;
-        }
-        D_01B00620 = D_01B00620 + 1;
-    }
-    if (D_01B00624 == 0) {
-        D_01B00624 = 1;
-        MsEffectReady(D_01B00634, 0);
-    }
-    if (D_01B00628 == 0) {
-        if (MsEffectMotionLevel(D_01B00634) > 0) {
-            D_01B00628 = D_01B00628 + 1;
-            return D_01B00628;
-        }
-        return 1;
-    }
-    return D_01B00628;
-}
+#define SHARED_FN func_01B00AD8
+#define SHARED_S1 D_01B00620
+#define SHARED_S2 D_01B00624
+#define SHARED_S3 D_01B00634
+#define SHARED_S4 D_01B00628
+#include "shared/func_01B010A0_09299.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
 
-int func_01B00B90(void)
-{
-    if (D_01B00628 == 0) return 0;
-    D_006A3924 = &D_01B00640;
-    func_001AACA0(D_006A3A70);
-    func_001A9EE0(D_006A3970);
-    D_006A3BCC = (int)D_01B00630;
-    if (func_0014AA50(0) != 0) {
-        func_01B01278(&D_01B006F8);
-    }
-    if (func_0014AA50(1) != 0) {
-        func_01B013D0(&D_01B006F8);
-        func_01B01110(D_01B014E8, D_01B006F0);
-        MsEffectTerminate(D_01B00634);
-        return 1;
-    }
-    D_01B006F0 = D_01B006F0 + 1;
-    return 1;
-}
+#define SHARED_FN func_01B00B90
+#define SHARED_S1 D_01B00628
+#define SHARED_S2 D_01B00640
+#define SHARED_S3 D_01B00630
+#define SHARED_S4 func_01B01278
+#define SHARED_S5 D_01B006F8
+#define SHARED_S6 func_01B013D0
+#define SHARED_S7 func_01B01110
+#define SHARED_S8 D_01B014E8
+#define SHARED_S9 D_01B006F0
+#define SHARED_S10 D_01B00634
+#include "shared/func_01B01158_09299.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
+#undef SHARED_S8
+#undef SHARED_S9
+#undef SHARED_S10
 
 int func_01B00C58(void)
 {

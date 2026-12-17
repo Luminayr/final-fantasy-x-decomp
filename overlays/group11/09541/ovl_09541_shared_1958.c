@@ -69,65 +69,25 @@ void func_01B019F8(void)
     func_002B39C0(0x90);
 }
 
-void func_01B01A18(u32 x0, u32 y0, u32 z0, u32 x1, u32 y1, u32 z1, u64 rgba)
-{
-    DbgPkt *pkt;
+#define SHARED_FN func_01B01A18
+#define SHARED_S1 D_01B005C8
+#define SHARED_S2 D_01B03460
+#define SHARED_S3 func_01B01958
+#include "shared/func_01B01A18_09541.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
 
-    D_01B005C8 ^= 1;
-    pkt = D_01B03460[D_01B005C8];
-    pkt->dma = (u_long128)0x70000008ULL;
-    pkt->q10 = 0x1000000000000002ULL;
-    pkt->q18 = 0xEULL;
-    pkt->q20 = rgba;
-    pkt->q28 = 0x1ULL;
-    pkt->q30 = 0x31000108ULL;
-    pkt->q38 = 0x4EULL;
-    pkt->q40 = 0x2000C00000000001ULL;
-    pkt->q48 = 0x55ULL;
-    pkt->w50 = x0;
-    pkt->w54 = y0;
-    pkt->w58 = z0;
-    pkt->w5c = 0;
-    pkt->w60 = x1;
-    pkt->w64 = y1;
-    pkt->w68 = z1;
-    pkt->w6c = 0;
-    pkt->q70 = 0x1000000000008001ULL;
-    pkt->q78 = 0xEULL;
-    pkt->q80 = D_006F2CE0[6];
-    pkt->q88 = D_006F2CE0[7];
-    func_01B01958(pkt);
-}
-
-void func_01B01B28(u32 x0, u32 y0, u32 x1, u32 y1, u64 rgba)
-{
-    DbgPkt *pkt;
-
-    D_01B005C8 ^= 1;
-    pkt = D_01B03460[D_01B005C8];
-    pkt->dma = (u_long128)0x70000008ULL;
-    pkt->q10 = 0x1000000000000002ULL;
-    pkt->q18 = 0xEULL;
-    pkt->q20 = rgba;
-    pkt->q28 = 0x1ULL;
-    pkt->q30 = 0x31000108ULL;
-    pkt->q38 = 0x4EULL;
-    pkt->q40 = 0x2000C00000000001ULL;
-    pkt->q48 = 0x55ULL;
-    pkt->w50 = x0;
-    pkt->w54 = y0;
-    pkt->w58 = 0xFFFF00;
-    pkt->w5c = 0;
-    pkt->w60 = x1;
-    pkt->w64 = y1;
-    pkt->w68 = 0xFFFF00;
-    pkt->w6c = 0;
-    pkt->q70 = 0x1000000000008001ULL;
-    pkt->q78 = 0xEULL;
-    pkt->q80 = D_006F2CE0[6];
-    pkt->q88 = D_006F2CE0[7];
-    func_01B01958(pkt);
-}
+#define SHARED_FN func_01B01B28
+#define SHARED_S1 D_01B005C8
+#define SHARED_S2 D_01B03460
+#define SHARED_S3 func_01B01958
+#include "shared/func_01B01B28_09541.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
 
 void func_01B01C30(u32 x0, u32 y0, u32 x1, u32 y1, u64 rgba)
 {
@@ -196,22 +156,10 @@ void func_01B01CC8(void *mtx, float *p0, float *p1, u64 rgba)
     func_01B019F8();
 }
 
-void func_01B01E78(void)
-{
-    float pts[6][4];
-    float mtx[16];
-
-    pts[0][0] = pts[1][0] = pts[2][0] = pts[3][0] = pts[4][0] = pts[5][0] = D_01B005D0[0];
-    pts[0][1] = pts[1][1] = pts[2][1] = pts[3][1] = pts[4][1] = pts[5][1] = D_01B005D0[1];
-    pts[0][2] = pts[1][2] = pts[2][2] = pts[3][2] = pts[4][2] = pts[5][2] = D_01B005D0[2];
-    pts[0][0] -= 50.0f;
-    pts[1][0] += 50.0f;
-    pts[2][1] -= 50.0f;
-    pts[3][1] += 50.0f;
-    pts[4][2] -= 50.0f;
-    pts[5][2] += 50.0f;
-    func_002DCE38(mtx, D_006A3A70, D_006A3970);
-    func_01B01CC8(mtx, pts[0], pts[1], 0x3F800000FF8080FFULL);
-    func_01B01CC8(mtx, pts[2], pts[3], 0x3F800000FF80FF80ULL);
-    func_01B01CC8(mtx, pts[4], pts[5], 0x3F800000FF80FFFFULL);
-}
+#define SHARED_FN func_01B01E78
+#define SHARED_S1 D_01B005D0
+#define SHARED_S2 func_01B01CC8
+#include "shared/func_01B04028_09142.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2

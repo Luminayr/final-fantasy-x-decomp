@@ -4,22 +4,10 @@ extern char D_01B09B68[];
 
 extern int func_002EF240(char *, ...);
 
-void func_01B005A8(void)
-{
-    OvlR6Obj *o = D_0054D5E8[1];
-    u16 t0 = *(volatile u32 *)0x10000000;
-
-    if (o->w58 != 0) {
-        o->w54 = o->w58;
-    } else {
-        o->w54 = D_003F3944;
-    }
-    func_00294CD8(1, 0);
-    if (o->w58 == 0) {
-        D_003F3944 = o->w54;
-    } else if (o->w58 != o->w54) {
-        func_002EF240(D_01B09B68);
-        func_002EA328(1);
-    }
-    D_00551C98 = *(volatile u32 *)0x10000000 - t0;
-}
+#define SHARED_FN func_01B005A8
+#define SHARED_S1 func_002EF240
+#define SHARED_S2 D_01B09B68
+#include "shared/func_01B005A8_09044.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2

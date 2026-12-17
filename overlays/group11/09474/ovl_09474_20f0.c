@@ -10,23 +10,12 @@ extern Ovl09474Work_20f0 *D_01B0A480;
 extern void func_01B07B08(int);
 extern P9Camera *func_01B07E38(int);
 
-void func_01B020F0(void)
-{
-    Ovl09474Work_20f0 *s1 = D_01B0A480;
-    P9Camera *s0;
-
-    func_01B07B08(0);
-    s0 = func_01B07E38(0);
-    s0->useTransform = 1;
-    func_002DD128(s0);
-    func_002DD318(s0, s0, s1->fEC8);
-    {
-        u_long128 *dst = &s0->transform.q[3];
-        u_long128 *src = &s1->vC60;
-        /* DEBT(REG): Carry the camera translation through a3. */
-        /* DEBT(ORDER): Materialize both vector addresses before the load. */
-        MMI_COPY_LQ_A3(dst, src);
-        MMI_COPY_SQ_A3(dst);
-        /* DEBT(ORDER): Finish the matrix store before leaving the setup block. */
-    }
-}
+#define SHARED_FN func_01B020F0
+#define SHARED_S1 D_01B0A480
+#define SHARED_S2 func_01B07B08
+#define SHARED_S3 func_01B07E38
+#include "shared/func_01B020F0_09474.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3

@@ -68,30 +68,17 @@ int func_01B014E8(void)
     return 1;
 }
 
-int func_01B014F0(void)
-{
-    if (Sg_GetCurExecFrames() == 0) {
-        return 0;
-    }
-    if (D_01B00BA0 == 0) {
-        if (func_0029B830(0x2000) != 0) {
-            return 1;
-        }
-        D_01B00BA0 = D_01B00BA0 + 1;
-    }
-    if (D_01B00BA4 == 0) {
-        D_01B00BA4 = 1;
-        MsEffectReady(D_01B00BB4, 0);
-    }
-    if (D_01B00BA8 == 0) {
-        if (MsEffectMotionLevel(D_01B00BB4) > 0) {
-            D_01B00BA8 = D_01B00BA8 + 1;
-            return D_01B00BA8;
-        }
-        return 1;
-    }
-    return D_01B00BA8;
-}
+#define SHARED_FN func_01B014F0
+#define SHARED_S1 D_01B00BA0
+#define SHARED_S2 D_01B00BA4
+#define SHARED_S3 D_01B00BB4
+#define SHARED_S4 D_01B00BA8
+#include "shared/func_01B010A0_09299.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
 
 extern int D_01B00D84;
 extern char D_01B01B98[];

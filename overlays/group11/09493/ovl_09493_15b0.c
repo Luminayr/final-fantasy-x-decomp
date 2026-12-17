@@ -7,20 +7,10 @@ extern Ovl09436Work *D_01B08E28;
 
 extern void func_01B086C8(void *, int);
 
-void ovl_09493_15b0(void)
-{
-    ColorTrack *v0 = &D_01B08E28->ff0;
-
-    v0->start[3] = 0x80;
-    v0->start[2] = 0xFF;
-    v0->start[1] = 0xFF;
-    v0->start[0] = 0xFF;
-    v0->end[0] = 0xFF;
-    v0->end[1] = 0xFF;
-    v0->end[2] = 0xFF;
-    v0->end[3] = 0;
-    v0->delay = 0x18;
-    v0->blend = 0x48;
-    v0->fix = 0;
-    func_01B086C8(v0, 0x1E);
-}
+#define SHARED_FN ovl_09493_15b0
+#define SHARED_S1 D_01B08E28
+#define SHARED_S2 func_01B086C8
+#include "shared/func_01B01C48_09436.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2

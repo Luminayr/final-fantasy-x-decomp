@@ -403,8 +403,8 @@ void func_01B09360(void *node, void *unused)
         ((volatile TrailDraw *)&draw)->projection[3] = v1_m60;
         ((volatile TrailDraw *)&draw)->packet = packet;
         ((volatile TrailDraw *)&draw)->zero1C = 0;
-        ((volatile TrailDraw *)&draw)->normals = 0;
-        ((volatile TrailDraw *)&draw)->zeroC = 0;
+        ((TrailDraw *)&draw)->normals = 0;
+        ((TrailDraw *)&draw)->zeroC = 0;
         ((TrailDraw *)&draw)->offset = 0;
         ((TrailDraw *)&draw)->zero40 = 0;
         ((TrailDraw *)&draw)->projection[0] = v1_m60;

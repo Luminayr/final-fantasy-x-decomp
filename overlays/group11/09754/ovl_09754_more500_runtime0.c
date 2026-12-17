@@ -37,51 +37,17 @@ void func_01B009B0(void)
 {
 }
 
-void func_01B009B8(void)
-{
-    OvlR6Obj *o = D_0054D5E8[1];
-    u16 t0 = *(volatile u32 *)0x10000000;
+#define SHARED_FN func_01B009B8
+#define SHARED_S1 func_00120108
+#define SHARED_S2 D_01B0A538
+#include "shared/func_01B005A8_09044.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
 
-    if (o->w58 != 0) {
-        o->w54 = o->w58;
-    } else {
-        o->w54 = D_003F3944;
-    }
-    func_00294CD8(1, 0);
-    if (o->w58 == 0) {
-        D_003F3944 = o->w54;
-    } else if (o->w58 != o->w54) {
-        func_00120108(D_01B0A538);
-        func_002EA328(1);
-    }
-    D_00551C98 = *(volatile u32 *)0x10000000 - t0;
-}
-
-void func_01B00A68(void)
-{
-    OvlR6Obj *o = D_0054D5E8[1];
-    u16 t0 = *(volatile u32 *)0x10000000;
-
-    if (o->w58 != 0) {
-        o->w54 = o->w58;
-    } else {
-        o->w54 = D_003F3944;
-    }
-    func_001A9EE0(D_004F3FD0);
-    func_001AACA0(D_004F4010);
-    func_00294CD8(1, 1);
-    func_002AC750(1);
-    if (o->w58 == 0) {
-        D_003F3944 = o->w54;
-    }
-    if (D_007649A0 != 0) {
-        D_00551CA0 = *(volatile u32 *)0x10000000 - t0;
-        if (o->heapBuffer != 0) {
-            func_206C3F8(o->w54 - o->w58, o->wB0, 1);
-            func_206C3F8(func_00293CD8(o->pA8), o->wAC, 2);
-        }
-    }
-}
+#define SHARED_FN func_01B00A68
+#include "shared/func_01B00AA8_09065.inc.c"
+#undef SHARED_FN
 
 void func_01B00B68(void)
 {
@@ -103,55 +69,27 @@ void func_01B00B70(void)
     }
 }
 
-void func_01B00BD8(V6HeapOwner *o)
-{
-    HeapCfg *c;
-    s16 i;
-    int key;
+#define SHARED_FN func_01B00BD8
+#define SHARED_S1 D_01B0C880
+#define SHARED_S2 D_01B0A780
+#define SHARED_S3 func_00120108
+#define SHARED_S4 D_01B0A568
+#define SHARED_S5 D_01B0A880
+#include "shared/func_01B007C0_09044.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
 
-    c = o->u.cfg;
-    BindParticleResources(&D_01B0C880, c);
-    D_006A3924 = &D_01B0C880;
-    key = (o->keyHigh << 16) + o->keyLow;
-    for (i = 0; i < 64; i++) {
-        if (D_01B0A780[i] == key) {
-            goto found;
-        }
-    }
-    for (i = 0; i < 64; i++) {
-        if (D_01B0A780[i] == 0) {
-            goto alloc;
-        }
-    }
-    func_00120108(D_01B0A568);
-    func_002EA328(1);
-found:
-    D_006A3924 = &D_01B0C880;
-    _pppAllFreePObject(&D_01B0A880[i]);
-alloc:
-    D_006A3924 = &D_01B0C880;
-    D_01B0A780[i] = key;
-    o->slot = &D_01B0A880[i];
-    _pppStartPart(&D_01B0A880[i], 0x1000, o->u.cfg->parts[o->partIndex], 1);
-}
-
-int func_01B00D70(V6HeapOwner *o)
-{
-    Slot80 *s = o->slot;
-    HeapCfg *c = o->u.cfg;
-    HeapMgr *m = &D_01B0C880;
-    int r;
-
-    D_006A3924 = m;
-    BindParticleResources(m, c);
-    r = _pppRunPart(s, PARTICLE_STEP_CALLBACKS);
-    if (r != 0) {
-        D_006A3924 = m;
-        D_01B0A780[s->slotIndex] = 0;
-        _pppAllFreePObject(s);
-    }
-    return r;
-}
+#define SHARED_FN func_01B00D70
+#define SHARED_S1 D_01B0C880
+#define SHARED_S2 D_01B0A780
+#include "shared/func_01B00958_09044.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
 
 void func_01B00E10(void)
 {
@@ -262,23 +200,15 @@ int func_01B011F8(void *target)
     return -1;
 }
 
-void func_01B01278(int a)
-{
-    V6DebugState *hw = &D_2008250;
-    void *end = D_01B54D10;
-    Oef2Hdr *h;
-
-    if (D_007649A0 == 0) {
-        (&D_00703E20)->ovl = &D_01B0CF30;
-    } else if (hw->h40 & 0x10) {
-        (&D_00703E20)->ovl = hw->wA8;
-    } else {
-        (&D_00703E20)->ovl = &D_01B0CF30;
-    }
-    h = (&D_00703E20)->ovl;
-    op_oef2_set2(h);
-    func_01B00848(opu_init(1, op_oef2_a_get(h, 1, 0), h, end, 0x200, 0, a));
-}
+#define SHARED_FN func_01B01278
+#define SHARED_S1 D_01B54D10
+#define SHARED_S2 D_01B0CF30
+#define SHARED_S3 func_01B00848
+#include "shared/func_01B012B8_09065.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
 
 void func_01B01340(V6HeapOwner *o)
 {

@@ -39,19 +39,10 @@ void func_01B057B0(void)
     D_01B053E0[3] = 1.0f;
 }
 
-int func_01B05888(void)
-{
-    D_006A3924 = &D_01B004C0;
-    BindParticleResources(&D_01B004C0, D_01B004BC);
-    func_001AACA0(&D_006A3A70);
-    func_001A9EE0(&D_006A3970);
-    D_01B00570.pose.position.x = D_01B053E0[0];
-    D_01B00570.pose.position.y = D_01B053E0[1];
-    D_01B00570.pose.position.z = D_01B053E0[2];
-    func_002675B0(&D_01B00570);
-    func_002DCE38(&D_006A39B0, &D_006A3970, &D_006A3930);
-    func_002DCE38(&D_006A3AB0, &D_006A3A70, &D_006A39B0);
-    D_006A3924 = &D_01B004C0;
-    func_00267FA0(&D_01B00570, PARTICLE_STEP_CALLBACKS);
-    return 1;
-}
+#define SHARED_FN func_01B05888
+#define SHARED_S1 D_01B00570
+#define SHARED_S2 D_01B053E0
+#include "shared/func_01B05660_09549.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2

@@ -44,45 +44,17 @@ void func_01B02558(float *a, float *b)
     func_002DD0B0(b, tmp);
 }
 
-void func_01B025A8(float *m, float *dir)
-{
-    float x[4];
-    float y[4];
-    float z[4];
-    TtVec up = *(const TtVec *)D_01B039E0;
+#define SHARED_FN func_01B025A8
+#define SHARED_S1 D_01B039E0
+#include "shared/func_01B01DC8_09089.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
-    func_002DCEC8(z, dir);
-    func_002DCE80(x, &up, z);
-    func_002DCE80(y, z, x);
-    func_002DCEC8(x, x);
-    func_002DCEC8(y, y);
-    ((u_long128 *)m)[3] = 0;
-    m[0] = x[0]; m[1] = x[1]; m[2] = x[2]; m[3] = 0;
-    m[4] = y[0]; m[5] = y[1]; m[6] = y[2]; m[7] = 0;
-    m[8] = z[0]; m[9] = z[1]; m[10] = z[2]; m[11] = 0;
-    m[15] = 1.0f;
-}
-
-void func_01B026A0(float *m, float *from, float *to)
-{
-    float delta[4];
-    float x[4];
-    float y[4];
-    float z[4];
-    TtVec up = *(const TtVec *)D_01B039E0;
-
-    func_002DD038(delta, to, from);
-    func_002DCEC8(z, delta);
-    func_002DCE80(x, &up, z);
-    func_002DCE80(y, z, x);
-    func_002DCEC8(x, x);
-    func_002DCEC8(y, y);
-    ((u_long128 *)m)[3] = 0;
-    m[0] = x[0]; m[1] = x[1]; m[2] = x[2]; m[3] = 0;
-    m[4] = y[0]; m[5] = y[1]; m[6] = y[2]; m[7] = 0;
-    m[8] = z[0]; m[9] = z[1]; m[10] = z[2]; m[11] = 0;
-    m[15] = 1.0f;
-}
+#define SHARED_FN func_01B026A0
+#define SHARED_S1 D_01B039E0
+#include "shared/func_01B01EC0_09089.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
 float func_01B027C0(float *v)
 {

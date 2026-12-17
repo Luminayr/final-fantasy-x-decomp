@@ -88,21 +88,11 @@ typedef union {
     float f;
 } Word;
 
-static __inline__ void start_group(void *group, void *parent, int selector, void *context, u8 flags)
-{
-    struct {
-        void *group, *parent;
-        int selector;
-        void *context;
-        u8 flags;
-    } m;
-    m.group = group;
-    m.parent = parent;
-    m.selector = selector;
-    m.context = context;
-    m.flags = flags;
-    func_01B043D0(&m);
-}
+#define SHARED_FN start_group
+#define SHARED_S1 func_01B043D0
+#include "shared/start_group_09150.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
 static __inline__ void start_sound(void *sound, void *parent, void *frame, void *position, void *resource, int index)
 {
@@ -136,17 +126,11 @@ static __inline__ void start_particles(void *node, void *parent, void *transform
     func_01B0C6C0(m);
 }
 
-static __inline__ void start_transform(void *node, void *parent, void *data, void *position, void *rotation, void *scale)
-{
-    void *m[6];
-    m[0] = node;
-    m[1] = parent;
-    m[2] = data;
-    m[3] = position;
-    m[4] = rotation;
-    m[5] = scale;
-    func_01B0A560(m);
-}
+#define SHARED_FN start_transform
+#define SHARED_S1 func_01B0A560
+#include "shared/start_transform_09150.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
 static __inline__ void fade_light(Fade *fade, int mode, float rate)
 {
@@ -176,35 +160,15 @@ static __inline__ void start_color(ColorTransition *transition, float step, int 
     func_01B042A8(m);
 }
 
-static __inline__ void calc_center(float *dst)
-{
-    float pos[4];
-    float sum[4];
-    float origin[4];
-    s32 i;
-    s32 n;
-
-    n = 0;
-    func_002DD0B0(origin, D_01B00860);
-    sum[0] = 0.0f;
-    sum[1] = 0.0f;
-    sum[2] = 0.0f;
-    sum[3] = 1.0f;
-    for (i = 0; i < D_01B00728; i++) {
-        if (MsEffectGetTargetFlag(D_01B00730[i])) {
-            MsGetChrBtlPos(D_01B00730[i], pos);
-            OVL_VEC3_OP("vsub", pos, pos, origin);
-            OVL_VEC3_OP("vadd", sum, sum, pos);
-            n++;
-        }
-    }
-    {
-        float inv = 1.0f / n;
-        VU0_KE_SCALE_XYZ(pos, sum, inv);
-    }
-    OVL_VEC3_OP("vadd", dst, origin, pos);
-    dst[3] = 1.0f;
-}
+#define SHARED_FN calc_center
+#define SHARED_S1 D_01B00860
+#define SHARED_S2 D_01B00728
+#define SHARED_S3 D_01B00730
+#include "shared/calc_center_09150.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
 
 void func_01B03370(Update *u)
 {

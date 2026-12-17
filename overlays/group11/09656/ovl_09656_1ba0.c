@@ -3,17 +3,10 @@
 extern ParticleScene9607 *D_01B0A988;
 extern void func_01B04E98(void *, void *);
 
-void func_01B01BA0(MeshModel *mesh, float *matrix)
-{
-    float result[4][4];
-    float left[4][4];
-    float right[4][4];
-    OpMdDrawReq *draw;
-
-    func_01B04E98(left, right);
-    func_002DCE38(result, right, matrix);
-    func_002DCE38(result, left, result);
-    draw = mdcRequest(&D_01B0A988->draw);
-    draw->matrix = result;
-    func_002B7B20(mesh, draw);
-}
+#define SHARED_FN func_01B01BA0
+#define SHARED_S1 func_01B04E98
+#define SHARED_S2 D_01B0A988
+#include "shared/func_01B01EE0_09607.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2

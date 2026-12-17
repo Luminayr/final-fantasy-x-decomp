@@ -1,0 +1,48 @@
+/* One function shared by containers 09563, 09711: the includer defines SHARED_FN and SHARED_S*, the overlay symbols it uses, and declares the types and externs. */
+void SHARED_FN(SceneCamera *s)
+{
+    float eye[4] __attribute__((aligned(16)));
+    float ref[4] __attribute__((aligned(16)));
+    int cam;
+
+    if (Sg_GetCurExecFrames() != 0) {
+        u8 mode;
+        SHARED_S1(&s->refTrack, s->ref);
+        SHARED_S1(&s->eyeTrack, s->eye);
+        SHARED_S2(&s->rollTrack, &s->roll);
+        SHARED_S3(&s->depthTrack, &s->screenDepth);
+        mode = s->mode;
+        if (mode != 0) {
+            if (mode == 1) {
+                SHARED_S4(s);
+            } else {
+                func_002EF240(SHARED_S5, mode);
+                SHARED_S6(14, SHARED_S7, 305);
+            }
+        }
+    }
+    if (s->active == 1) {
+        float *rp;
+        if (s->useMatrix == 0) {
+#include "scene_camera_copy.inc"
+        } else {
+            func_002DCE08(eye, s->transform, s->eye);
+            rp = ref;
+            func_002DCE08(rp, s->transform, s->ref);
+        }
+        cam = SHARED_S8;
+        MsCameraSetRect(cam, 1, eye);
+        MsCameraSetRect(cam, 0, rp);
+        MsCameraSetRoll(cam, s->roll);
+        MsCameraSetScrDpt(cam, s->screenDepth);
+        ref[0] = 0.0f;
+        ref[1] = 0.0f;
+        ref[2] = 0.0f;
+        ref[3] = 1.0f;
+        SHARED_S9(rp);
+        func_001A9EF0(SHARED_S8, 1, &eye[0], &eye[1], &eye[2]);
+        eye[3] = 1.0f;
+        eye[1] = 0.0f;
+        func_002B41B0(SHARED_S10, (double)SHARED_S11(rp, eye));
+    }
+}

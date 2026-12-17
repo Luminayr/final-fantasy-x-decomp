@@ -35,26 +35,6 @@ void func_01B02790(void)
     func_01B04A58(1, 0);
 }
 
-void func_01B027A0(void)
-{
-    Ovl09494Work *w = D_01B0A310;
-    float a;
-    float b;
-    int h;
-
-    func_01B03918(2, &w->v1C10);
-    a = w->f1F10 + 2.3561945f;
-    if (a > 3.1415927f) {
-        a -= 6.2831855f;
-    } else if (a < -3.1415927f) {
-        a += 6.2831855f;
-    }
-    h = func_01B03630(2);
-    b = 4.712389f - a;
-    if (b > 3.1415927f) {
-        b -= 6.2831855f;
-    } else if (b < -3.1415927f) {
-        b += 6.2831855f;
-    }
-    func_00110310(h, b);
-}
+#define SHARED_FN func_01B027A0
+#include "shared/func_01B027A0_09437.inc.c"
+#undef SHARED_FN

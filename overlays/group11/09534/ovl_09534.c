@@ -131,51 +131,47 @@ int func_01B00878(void)
     return 1;
 }
 
-int func_01B00880(void)
-{
-    if (D_01B003A0 == 0) {
-        if (func_0029B830(0x2000) != 0) {
-            return 1;
-        }
-        D_01B003A0 = D_01B003A0 + 1;
-    }
-    if (D_01B003A4 == 0) {
-        D_01B003A4 = 1;
-        MsEffectReady(D_01B003B4, 0);
-    }
-    if (D_01B003A8 == 0) {
-        if (MsEffectMotionLevel(D_01B003B4) > 0) {
-            D_01B003A8 = D_01B003A8 + 1;
-            return D_01B003A8;
-        }
-        return 1;
-    }
-    return D_01B003A8;
-}
+#define SHARED_FN func_01B00880
+#define SHARED_S1 D_01B003A0
+#define SHARED_S2 D_01B003A4
+#define SHARED_S3 D_01B003B4
+#define SHARED_S4 D_01B003A8
+#include "shared/func_01B03510_09420.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
 
-int func_01B00928(void)
-{
-    if (D_01B003A8 == 0) {
-        return 0;
-    }
-    D_006A3924 = &D_01B003C0;
-    func_001AACA0(D_006A3A70);
-    func_001A9EE0(D_006A3970);
-    D_006A3BCC = (int)D_01B003B0;
-    if (func_0014AA50(0) != 0) {
-        func_01B00B80(0x20, 0x1A);
-        func_01B00B40(D_01B00E90, D_01B00478.frame);
-        func_01B00C38(&D_01B00478);
-    }
-    if (func_0014AA50(1) != 0) {
-        func_01B00D90(&D_01B00478);
-        func_01B00AE8(D_01B00EA0, D_01B00474);
-        MsEffectTerminate(D_01B003B4);
-        return 1;
-    }
-    D_01B00474 = D_01B00474 + 1;
-    return 1;
-}
+#define SHARED_FN func_01B00928
+#define SHARED_S1 D_01B003A8
+#define SHARED_S2 D_01B003C0
+#define SHARED_S3 D_01B003B0
+#define SHARED_S4 func_01B00B80
+#define SHARED_S5 func_01B00B40
+#define SHARED_S6 D_01B00E90
+#define SHARED_S7 D_01B00478
+#define SHARED_S8 func_01B00C38
+#define SHARED_S9 func_01B00D90
+#define SHARED_S10 func_01B00AE8
+#define SHARED_S11 D_01B00EA0
+#define SHARED_S12 D_01B00474
+#define SHARED_S13 D_01B003B4
+#include "shared/func_01B00990_09337.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
+#undef SHARED_S8
+#undef SHARED_S9
+#undef SHARED_S10
+#undef SHARED_S11
+#undef SHARED_S12
+#undef SHARED_S13
 
 int func_01B00A18(void)
 {
@@ -218,49 +214,25 @@ void func_01B00B80(int a, int b)
 {
 }
 
-void func_01B00B88(TtRing *r, TtEnt *tbl, int n)
-{
-    int i;
-
-    func_01B00AE8(D_01B00EC0);
-    if (n > 32) {
-        func_01B00B18(D_01B00EC0);
-    }
-    func_002EF0D0(r, 0, sizeof(*r));
-    r->entries = tbl;
-    r->count = n;
-    r->active = n;
-    for (i = 0; i < n; i++) {
-        r->slot[i].enabled = 1;
-    }
-}
+#define SHARED_FN func_01B00B88
+#define SHARED_S1 func_01B00AE8
+#define SHARED_S2 D_01B00EC0
+#define SHARED_S3 func_01B00B18
+#include "shared/func_01B02158_09089.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
 
 int func_01B00C38(TtRing *r)
 {
 #include "timed_effect_update.inc"
 }
 
-int func_01B00D90(TtRing *r)
-{
-    int i;
-    TtEnt *e;
-    TtSlot *sl;
-
-    if (r->active == 0) {
-        return 0;
-    }
-    sl = r->slot;
-    e = r->entries;
-    for (i = 0; i < r->count; i++, sl++, e++) {
-        if (sl->enabled != 0) {
-            if (e->on_end != 0) {
-                e->on_end(e->arg);
-            }
-            sl->enabled = 0;
-            r->active = r->active - 1;
-        }
-    }
-    if (r->active != 0) {
-        func_01B00B18(D_01B00ED0);
-    }
-}
+#define SHARED_FN func_01B00D90
+#define SHARED_S1 func_01B00B18
+#define SHARED_S2 D_01B00ED0
+#include "shared/func_01B01098_09336.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2

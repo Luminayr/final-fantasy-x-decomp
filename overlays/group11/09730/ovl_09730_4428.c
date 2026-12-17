@@ -33,25 +33,23 @@ int func_01B04428(void *a0)
     return 1;
 }
 
-int func_01B04458(void)
-{
-    D_01B00AA8 = 0;
-    if (D_01B00658 == 0) {
-        D_01B00658 = (int)func_00102B98(0x3015);
-        func_00105050(0x3015, 1);
-        func_00110550(D_01B00658, 1);
-        func_00110558(D_01B00658, 1);
-        func_00110810(D_01B00658, 0);
-    }
-    D_01B00A20[2] = D_01B00A20[1] = D_01B00A20[0] = D_01B00748;
-    D_01B00A20[3] = 1.0f;
-    D_01B00A10[0] = 0.0f;
-    D_01B00A10[1] = 0.0f;
-    D_01B00A10[2] = 0.0f;
-    D_01B00A10[3] = 0.0f;
-    func_01B05428(&D_01B033D8, &D_01B00708, D_01B00658);
-    return 1;
-}
+#define SHARED_FN func_01B04458
+#define SHARED_S1 D_01B00AA8
+#define SHARED_S2 D_01B00A20
+#define SHARED_S3 D_01B00748
+#define SHARED_S4 D_01B00A10
+#define SHARED_S5 func_01B05428
+#define SHARED_S6 D_01B033D8
+#define SHARED_S7 D_01B00708
+#include "shared/func_01B04540_09487.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
 
 int func_01B04528(void)
 {

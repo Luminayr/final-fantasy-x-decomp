@@ -200,70 +200,21 @@ void func_01B00898(W3Task *t)
     func_001A1D08(t, func_01B00A70);
 }
 
-void func_01B00A70(W3Task *t)
-{
-    W3Task *r;
+#define SHARED_FN func_01B00A70
+#define SHARED_S1 func_01B00B90
+#define SHARED_S2 func_01B00D98
+#define SHARED_S3 func_01B00F90
+#include "shared/func_01B00A70_09459.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
 
-    t->frame[t->sp].arg1--;
-    if (t->frame[t->sp].arg1 > 0) {
-        r = RcefStartTask(&D_00313CB0, func_01B00B90);
-        r->frame[r->sp].count = (int)t;
-        r = RcefStartTask(&D_00313CB0, func_01B00D98);
-        r->frame[r->sp].count = (int)t;
-        r = RcefStartTask(&D_00313CB0, func_01B00D98);
-        r->frame[r->sp].count = (int)t;
-    } else {
-        r = RcefStartTask(&D_00313CB0, func_01B00F90);
-        r->frame[r->sp].count = t->frame[t->sp].count;
-        t->flags |= 4;
-    }
-}
-
-void func_01B00B90(W3Task *t)
-{
-    RcefObj *o = (RcefObj *)t;
-    RcefObj *s = (RcefObj *)t->frame[t->sp].count;
-    float v[8];
-    float ang;
-    float sc;
-    float u;
-    float k;
-    int ki;
-
-    ang = (float)func_002EFD78() * 4.656612873077393e-10f * 360.0f;
-    sc = (float)func_002EFD78() * 4.656612873077393e-10f * 0.15f + 0.15f;
-    o->flagsBC |= 0x4000;
-    VEC3_COPY(v, s->pos);
-    VEC3_COPY(&v[4], s->vel);
-    k = 0.06f;
-    MIPS_MFC1(ki, k);
-    VEC3_SCALE_L(&v[4], &v[4], ki);
-    u = (float)func_002EFD78() * 4.656612873077393e-10f * 0.1f + 0.1f;
-    v[5] -= u;
-    o->rot[2] = ang;
-    o->scale[0] = sc;
-    o->scale[1] = sc;
-    o->scale[2] = sc;
-    o->pos[3] = 0;
-    o->vel[3] = 0;
-    o->rot[0] = 0;
-    o->rot[1] = 0;
-    o->rot[3] = 0;
-    o->scale[3] = 0;
-    o->scale_vel[3] = 0;
-    o->pos[0] = v[0];
-    o->pos[1] = v[1];
-    o->pos[2] = v[2];
-    o->vel[0] = v[4];
-    o->vel[1] = v[5];
-    o->vel[2] = v[6];
-    o->scale_vel[0] = 0.008f;
-    o->scale_vel[1] = 0.008f;
-    o->scale_vel[2] = 0.008f;
-    func_001A0000(&D_00313CB0, o, 0);
-    func_001A1D08(t, func_01B00D48);
-    func_001A1DF0(t, 20);
-}
+#define SHARED_FN func_01B00B90
+#define SHARED_S1 func_01B00D48
+#include "shared/func_01B00B90_09459.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
 void func_01B00D48(W3Task *t)
 {
@@ -277,48 +228,11 @@ void func_01B00D48(W3Task *t)
     func_001A1DF0(t, 12);
 }
 
-void func_01B00D98(W3Task *t)
-{
-    RcefObj *o = (RcefObj *)t;
-    RcefObj *s = (RcefObj *)t->frame[t->sp].count;
-    float v[8];
-    float ang;
-    float sc;
-    float k;
-    int ki;
-
-    ang = (float)func_002EFD78() * 4.656612873077393e-10f * 360.0f;
-    sc = (float)func_002EFD78() * 4.656612873077393e-10f * 0.15f + 0.25f;
-    o->flagsBC |= 0x4000;
-    VEC3_COPY(v, s->pos);
-    VEC3_COPY(&v[4], s->vel);
-    k = 0.1f;
-    MIPS_MFC1(ki, k);
-    VEC3_SCALE(&v[4], &v[4], ki);
-    o->rot[2] = ang;
-    o->pos[3] = 0;
-    o->vel[3] = 0;
-    o->rot[0] = 0;
-    o->rot[1] = 0;
-    o->rot[3] = 0;
-    o->pos[0] = v[0];
-    o->pos[1] = v[1];
-    o->pos[2] = v[2];
-    o->vel[0] = v[4];
-    o->vel[1] = v[5];
-    o->vel[2] = v[6];
-    o->scale[0] = sc;
-    o->scale[1] = sc;
-    o->scale[3] = 0;
-    o->scale[2] = sc;
-    o->rgba[0] = 1.42f;
-    o->rgba[1] = 1.11f;
-    o->rgba[2] = 0.8f;
-    o->rgba[3] = 1.0f;
-    func_001A0000(&D_00313CB0, o, 1);
-    func_001A1D08(t, func_01B00F40);
-    func_001A1DF0(t, 10);
-}
+#define SHARED_FN func_01B00D98
+#define SHARED_S1 func_01B00F40
+#include "shared/func_01B00D98_09459.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
 void func_01B00F40(W3Task *t)
 {

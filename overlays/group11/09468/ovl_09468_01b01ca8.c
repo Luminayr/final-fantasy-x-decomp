@@ -125,35 +125,15 @@ static __inline__ void fade_out(FadeTarget_09468 *fade, float rate, float value)
     func_01B072C8(&m);
 }
 
-static __inline__ void calc_center(float *dst)
-{
-    float pos[4];
-    float sum[4];
-    float origin[4];
-    s32 i;
-    s32 n;
-
-    n = 0;
-    func_002DD0B0(origin, D_01B00880);
-    sum[0] = 0.0f;
-    sum[1] = 0.0f;
-    sum[2] = 0.0f;
-    sum[3] = 1.0f;
-    for (i = 0; i < D_01B0073C; i++) {
-        if (MsEffectGetTargetFlag(D_01B00748[i])) {
-            MsGetChrBtlPos(D_01B00748[i], pos);
-            OVL_VEC3_OP("vsub", pos, pos, origin);
-            OVL_VEC3_OP("vadd", sum, sum, pos);
-            n++;
-        }
-    }
-    {
-        float inv = 1.0f / n;
-        VU0_KE_SCALE_XYZ(pos, sum, inv);
-    }
-    OVL_VEC3_OP("vadd", dst, origin, pos);
-    dst[3] = 1.0f;
-}
+#define SHARED_FN calc_center
+#define SHARED_S1 D_01B00880
+#define SHARED_S2 D_01B0073C
+#define SHARED_S3 D_01B00748
+#include "shared/calc_center_09150.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
 
 void func_01B01CA8(Task_09468 *task)
 {

@@ -55,24 +55,6 @@ int func_01B03380(TtRing *r)
 #include "timed_effect_update.inc"
 }
 
-int func_01B034E0(TtRing *r)
-{
-    int i;
-    TtEnt *e;
-    TtSlot *sl;
-
-    if (r->active == 0) {
-        return 0;
-    }
-    sl = r->slot;
-    e = r->entries;
-    for (i = 0; i < r->count; i++, sl++, e++) {
-        if (sl->enabled != 0) {
-            if (e->on_end != 0) {
-                e->on_end(e->arg);
-            }
-            sl->enabled = 0;
-            r->active = r->active - 1;
-        }
-    }
-}
+#define SHARED_FN func_01B034E0
+#include "shared/func_01B034E0_09142.inc.c"
+#undef SHARED_FN

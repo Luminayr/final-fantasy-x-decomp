@@ -31,6 +31,7 @@ BAR = re.compile(r'__asm__\s*(?:__volatile__|volatile)?\s*\(\s*""\s*(?::[^;]*)?\
 LV = r'(?:\(\s*\(\s*[\w\s]+\*\s*\)\s*\w+\s*\)|[A-Za-z_]\w*)(?:\s*(?:->|\.)\s*[A-Za-z_]\w*|\[[^\]\[]+\])*'
 VOLCAST = re.compile(r'\*\s*\(\s*[\w\s\*]*?\bvolatile\b[\w\s\*]*?\*\s*\)\s*&\s*(?:\(\s*(?P<p>' + LV + r')\s*\)|(?P<q>' + LV + r'))(?![\w\[(]|\s*(?:->|\.))')
 VOL = re.compile(r'\bvolatile\b')
+REORDER = "--reorder" in sys.argv
 STRICT_VOL = False  # src/: only `*(volatile T *)&object` casts and non-pointer locals (never MMIO pointers)
 NONPTR_DECL = re.compile(r'^\s*volatile\s+[A-Za-z_][\w ]*?\s+[A-Za-z_]\w*\s*(=|;)')
 HW = re.compile(r'0x1[0-9A-Fa-f]{7}|0x7000|D_1[0-9A-Fa-f]{7}')
@@ -191,6 +192,37 @@ def _apply_group(cur, orig, group):
 
 
 LAST_FINAL = {}
+DECL = re.compile(r"^(\s*)(?!return\b|goto\b|case\b|else\b|do\b)(?:(?:const|unsigned|signed|struct|union|register|static)\s+)*"
+                  r"[A-Za-z_]\w*[\s\*]+\**[A-Za-z_]\w*\s*(?:\[[^\]]*\])?\s*(?:=\s*([^;]+))?;\s*(?:/\*.*\*/)?\s*$")
+CONST_INIT = re.compile(r"^\s*-?\s*(?:0[xX][0-9A-Fa-f]+[uUlL]*|\d+(?:\.\d*)?[fFuUlL]*|'.')\s*$")
+
+
+def reorder_variants(trial, i):
+    """Move declaration line i to every other slot of its declaration block."""
+    m = DECL.match(trial[i] or "")
+    if not m or (m.group(2) and not CONST_INIT.match(m.group(2))):
+        return []
+    ind = m.group(1)
+    def ok(j):
+        l = trial[j]
+        mm = l is not None and DECL.match(l)
+        return bool(mm) and mm.group(1) == ind and not hacky(l) and "DEBT(" not in l
+    a = i
+    while a - 1 >= 0 and ok(a - 1):
+        a -= 1
+    b = i
+    while b + 1 < len(trial) and ok(b + 1):
+        b += 1
+    out = []
+    line = trial[i]
+    for k in range(a, b + 1):
+        if k == i:
+            continue
+        v = list(trial)
+        del v[i]
+        v.insert(k, line)
+        out.append(v)
+    return out[:10]
 
 
 def work(job):
@@ -260,6 +292,16 @@ def work(job):
                         cur = trial
                         removed[c[1]] += 1
                         break
+                else:
+                    if c[1] == "pin" and REORDER:
+                        base = list(trial)
+                        if base[c[0]] is not None:
+                            base[c[0]] = DEBT_INLINE.sub("", base[c[0]]).rstrip()
+                        for v in reorder_variants(base, c[0]):
+                            if check(unit_list, "\n".join(tidy(orig, v)), src, wd):
+                                cur = v
+                                removed["pin"] += 1
+                                break
         if sum(removed.values()) == 0:
             return (str(src), "kept", 0, removed)
         final = "\n".join(tidy(orig, cur))

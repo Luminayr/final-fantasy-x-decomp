@@ -14,37 +14,17 @@ extern HeapMgr D_01B0CA10;
 
 void func_01B01010(int a);
 
-void func_01B009B8(OvlR6Obj *o)
-{
-    Slot80 *s;
-    int i;
-
-    func_002B22F8(0x3400, 0x800);
-    if (D_007649A0 != 0) {
-        V6DebugState *hw = &D_2008250;
-
-        if (hw->h40 & 0x10) {
-            s16 saved = hw->h40;
-
-            hw->h40 = 0x10;
-            opu_test_data_read(1);
-            hw->h40 = saved;
-        }
-    }
-    o->vt50 = D_01B00000;
-    s = D_01B0AA10;
-    for (i = 0; i < 64; i++) {
-        func_002EF0D0(s, 0, sizeof(Slot80));
-        s->slotIndex = i;
-        s++;
-        D_01B0A910[i] = 0;
-    }
-    for (i = 63; i >= 0; i--) {
-        D_01B0A710[i] = 0;
-    }
-    func_002EF0D0(&D_01B0CA10, 0, sizeof(HeapMgr));
-    o->p0C = (char *)o + 0x21200;
-}
+#define SHARED_FN func_01B009B8
+#define SHARED_S1 D_01B0AA10
+#define SHARED_S2 D_01B0A910
+#define SHARED_S3 D_01B0A710
+#define SHARED_S4 D_01B0CA10
+#include "shared/func_01B00878_09065.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
 
 void func_01B00AE0(void)
 {
@@ -63,51 +43,17 @@ void func_01B00B30(void)
 {
 }
 
-void func_01B00B38(void)
-{
-    OvlR6Obj *o = D_0054D5E8[1];
-    u16 t0 = *(volatile u32 *)0x10000000;
+#define SHARED_FN func_01B00B38
+#define SHARED_S1 func_00120108
+#define SHARED_S2 D_01B0A6C8
+#include "shared/func_01B005A8_09044.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
 
-    if (o->w58 != 0) {
-        o->w54 = o->w58;
-    } else {
-        o->w54 = D_003F3944;
-    }
-    func_00294CD8(1, 0);
-    if (o->w58 == 0) {
-        D_003F3944 = o->w54;
-    } else if (o->w58 != o->w54) {
-        func_00120108(D_01B0A6C8);
-        func_002EA328(1);
-    }
-    D_00551C98 = *(volatile u32 *)0x10000000 - t0;
-}
-
-void func_01B00BE8(void)
-{
-    OvlR6Obj *o = D_0054D5E8[1];
-    u16 t0 = *(volatile u32 *)0x10000000;
-
-    if (o->w58 != 0) {
-        o->w54 = o->w58;
-    } else {
-        o->w54 = D_003F3944;
-    }
-    func_001A9EE0(D_004F3FD0);
-    func_001AACA0(D_004F4010);
-    func_00294CD8(1, 1);
-    func_002AC750(1);
-    if (o->w58 == 0) {
-        D_003F3944 = o->w54;
-    }
-    if (D_007649A0 != 0) {
-        D_00551CA0 = *(volatile u32 *)0x10000000 - t0;
-        if (o->heapBuffer != 0) {
-            func_206C3F8(o->w54 - o->w58, o->wB0, 1);
-            func_206C3F8(func_00293CD8(o->pA8), o->wAC, 2);
-        }
-    }
-}
+#define SHARED_FN func_01B00BE8
+#include "shared/func_01B00AA8_09065.inc.c"
+#undef SHARED_FN
 
 void func_01B00CE8(void)
 {
@@ -129,55 +75,27 @@ void func_01B00CF0(void)
     }
 }
 
-void func_01B00D58(V6HeapOwner *o)
-{
-    HeapCfg *c;
-    s16 i;
-    int key;
+#define SHARED_FN func_01B00D58
+#define SHARED_S1 D_01B0CA10
+#define SHARED_S2 D_01B0A910
+#define SHARED_S3 func_00120108
+#define SHARED_S4 D_01B0A6F8
+#define SHARED_S5 D_01B0AA10
+#include "shared/func_01B007C0_09044.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
 
-    c = o->u.cfg;
-    BindParticleResources(&D_01B0CA10, c);
-    D_006A3924 = &D_01B0CA10;
-    key = (o->keyHigh << 16) + o->keyLow;
-    for (i = 0; i < 64; i++) {
-        if (D_01B0A910[i] == key) {
-            goto found;
-        }
-    }
-    for (i = 0; i < 64; i++) {
-        if (D_01B0A910[i] == 0) {
-            goto alloc;
-        }
-    }
-    func_00120108(D_01B0A6F8);
-    func_002EA328(1);
-found:
-    D_006A3924 = &D_01B0CA10;
-    _pppAllFreePObject(&D_01B0AA10[i]);
-alloc:
-    D_006A3924 = &D_01B0CA10;
-    D_01B0A910[i] = key;
-    o->slot = &D_01B0AA10[i];
-    _pppStartPart(&D_01B0AA10[i], 0x1000, o->u.cfg->parts[o->partIndex], 1);
-}
-
-int func_01B00EF0(V6HeapOwner *o)
-{
-    Slot80 *s = o->slot;
-    HeapCfg *c = o->u.cfg;
-    HeapMgr *m = &D_01B0CA10;
-    int r;
-
-    D_006A3924 = m;
-    BindParticleResources(m, c);
-    r = _pppRunPart(s, PARTICLE_STEP_CALLBACKS);
-    if (r != 0) {
-        D_006A3924 = m;
-        D_01B0A910[s->slotIndex] = 0;
-        _pppAllFreePObject(s);
-    }
-    return r;
-}
+#define SHARED_FN func_01B00EF0
+#define SHARED_S1 D_01B0CA10
+#define SHARED_S2 D_01B0A910
+#include "shared/func_01B00958_09044.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
 
 void func_01B00F90(void)
 {

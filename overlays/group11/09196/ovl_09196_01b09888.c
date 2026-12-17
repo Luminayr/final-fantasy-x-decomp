@@ -101,50 +101,23 @@ DEF_CALL2(func_01B11270)
 DEF_CALL4(func_01B11740)
 DEF_CALL4(func_01B12258)
 DEF_CALL2(func_01B13678)
-static __inline__ void call_func_01B11270_store(void *a, void *b, s32 *dst, s32 val)
-{
-    void *m[2];
-    /* DEBT(ORDER): materialize the first argument before writing slot 1 */
-    __asm__("" : "=r"(val), "=m"(m[1]) : "0"(val), "r"(a));
-    m[1] = b;
-    /* DEBT(ORDER): write slot 1 before slot 0 and free a0 for the call */
-    __asm__("" : "=r"(val), "=m"(m[0]) : "0"(val), "m"(m[1]) : "$4");
-    m[0] = a;
-    /* DEBT(ORDER): finish the message before updating the destination */
-    __asm__("" : "+r"(val) : "m"(m[0]));
-    *dst = val;
-    func_01B11270(m);
-}
+#define SHARED_FN call_func_01B11270_store
+#define SHARED_S1 func_01B11270
+#include "shared/call_func_01B11270_store_09196.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
-static __inline__ void call_func_01B14AC8_a(void *a, void *b, void *c, void *d, void *e, void *f)
-{
-    void *m[6];
-    /* DEBT(REG): use a0 for the first word before passing the message address */
-    register void *a0_tmp __asm__("$4") = a;
-    m[0] = a0_tmp;
-    m[4] = e;
-    m[1] = b;
-    m[2] = c;
-    m[3] = d;
-    m[5] = f;
-    func_01B14AC8(m);
-}
+#define SHARED_FN call_func_01B14AC8_a
+#define SHARED_S1 func_01B14AC8
+#include "shared/call_func_01B14AC8_a_09196.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
-static __inline__ void call_func_01B14AC8_c(void *a, void *b, void *c, void *d, void *e, void *f)
-{
-    void *m[6];
-    /* DEBT(REG): form the stack message address in a0 */
-    register void **a0_sp __asm__("$4") = m;
-    /* DEBT(ORDER): form the stack argument before filling the message */
-    __asm__("" : "+r"(a0_sp));
-    m[3] = d;
-    m[4] = e;
-    m[0] = a;
-    m[1] = b;
-    m[2] = c;
-    m[5] = f;
-    func_01B14AC8(a0_sp);
-}
+#define SHARED_FN call_func_01B14AC8_c
+#define SHARED_S1 func_01B14AC8
+#include "shared/call_func_01B14AC8_c_09196.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
 DEF_CALL6(func_01B14AC8)
 

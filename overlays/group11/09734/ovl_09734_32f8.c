@@ -69,22 +69,10 @@ void func_01B032F8(void *mtx, float *p0, float *p1, u64 rgba)
     func_01B03028();
 }
 
-void func_01B034A8(void)
-{
-    float pts[6][4];
-    float mtx[16];
-
-    pts[0][0] = pts[1][0] = pts[2][0] = pts[3][0] = pts[4][0] = pts[5][0] = D_01B00BF0[0];
-    pts[0][1] = pts[1][1] = pts[2][1] = pts[3][1] = pts[4][1] = pts[5][1] = D_01B00BF0[1];
-    pts[0][2] = pts[1][2] = pts[2][2] = pts[3][2] = pts[4][2] = pts[5][2] = D_01B00BF0[2];
-    pts[0][0] -= 50.0f;
-    pts[1][0] += 50.0f;
-    pts[2][1] -= 50.0f;
-    pts[3][1] += 50.0f;
-    pts[4][2] -= 50.0f;
-    pts[5][2] += 50.0f;
-    func_002DCE38(mtx, D_006A3A70, D_006A3970);
-    func_01B032F8(mtx, pts[0], pts[1], 0x3F800000FF8080FFULL);
-    func_01B032F8(mtx, pts[2], pts[3], 0x3F800000FF80FF80ULL);
-    func_01B032F8(mtx, pts[4], pts[5], 0x3F800000FF80FFFFULL);
-}
+#define SHARED_FN func_01B034A8
+#define SHARED_S1 D_01B00BF0
+#define SHARED_S2 func_01B032F8
+#include "shared/func_01B04028_09142.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2

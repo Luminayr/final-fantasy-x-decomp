@@ -10,25 +10,16 @@ extern int D_01B00AA8;
 extern int func_00116068(void);
 extern void func_01B034C8(float);
 
-int func_01B04028(void)
-{
-    if (!D_01B00AA4) {
-        return 1;
-    }
-    if (func_00116068()) {
-        D_01B00AA0 -= 1.0f / D_01B00754;
-    }
-    D_01B00AA0 = (D_01B00AA0 < 0.0f) ? 0.0f : ((D_01B00AA0 > 1.0f) ? 1.0f : D_01B00AA0);
-    {
-        void *p = D_01B00658;
-        float v = D_01B00AA0;
-        __asm__("" : : "r"(p), "f"(v) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        func_00110540(p, v, 0);
-    }
-    func_01B034C8(D_01B00AA0);
-    if (D_01B00AA0 == 0.0f) {
-        D_01B00AA8 = 1;
-        return 0;
-    }
-    return 1;
-}
+#define SHARED_FN func_01B04028
+#define SHARED_S1 D_01B00AA4
+#define SHARED_S2 D_01B00AA0
+#define SHARED_S3 D_01B00754
+#define SHARED_S4 func_01B034C8
+#define SHARED_S5 D_01B00AA8
+#include "shared/func_01B04110_09487.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5

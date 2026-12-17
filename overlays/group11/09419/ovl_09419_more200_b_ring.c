@@ -6,49 +6,25 @@ extern char D_01B042A8[];
 extern char D_01B042B8[];
 int func_01B03408(char *, ...);
 void func_01B03438(char *, ...);
-void func_01B03D28(TtRing *r, TtEnt *tbl, int n)
-{
-    int i;
-
-    func_01B03408(D_01B042A8);
-    if (n > 32) {
-        func_01B03438(D_01B042A8);
-    }
-    func_002EF0D0(r, 0, sizeof(*r));
-    r->entries = tbl;
-    r->count = n;
-    r->active = n;
-    for (i = 0; i < n; i++) {
-        r->slot[i].enabled = 1;
-    }
-}
+#define SHARED_FN func_01B03D28
+#define SHARED_S1 func_01B03408
+#define SHARED_S2 D_01B042A8
+#define SHARED_S3 func_01B03438
+#include "shared/func_01B02158_09089.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
 
 int func_01B03DD8(TtRing *r)
 {
 #include "timed_effect_update.inc"
 }
 
-int func_01B03F30(TtRing *r)
-{
-    int i;
-    TtEnt *e;
-    TtSlot *sl;
-
-    if (r->active == 0) {
-        return 0;
-    }
-    sl = r->slot;
-    e = r->entries;
-    for (i = 0; i < r->count; i++, sl++, e++) {
-        if (sl->enabled != 0) {
-            if (e->on_end != 0) {
-                e->on_end(e->arg);
-            }
-            sl->enabled = 0;
-            r->active = r->active - 1;
-        }
-    }
-    if (r->active != 0) {
-        func_01B03438(D_01B042B8);
-    }
-}
+#define SHARED_FN func_01B03F30
+#define SHARED_S1 func_01B03438
+#define SHARED_S2 D_01B042B8
+#include "shared/func_01B01098_09336.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2

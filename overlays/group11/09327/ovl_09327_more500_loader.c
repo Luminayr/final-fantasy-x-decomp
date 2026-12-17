@@ -8,21 +8,14 @@ OvlR6Obj *opu_init(int a, void *b, Oef2Hdr *c, void *d, int e, int f, int g);
 void func_01B009B8(OvlR6Obj *);
 void func_002B4630(Oef2Hdr *, void *);
 extern u8 D_01BA8EF0[];
-void func_01B013F8(int a)
-{
-    V6DebugState *hw = &D_2008250;
-    void *end = D_01C177B0;
-    Oef2Hdr *h;
-
-    if (D_007649A0 == 0) {
-        (&D_00703E20)->ovl = &D_01B0D5E0;
-    } else if (hw->h40 & 0x10) {
-        (&D_00703E20)->ovl = hw->wA8;
-    } else {
-        (&D_00703E20)->ovl = &D_01B0D5E0;
-    }
-    h = (&D_00703E20)->ovl;
-    op_oef2_set2(h);
-    func_002B4630(h, D_01BA8EF0);
-    func_01B009B8(opu_init(1, op_oef2_a_get(h, 1, 0), h, end, 0x200, 0, a));
-}
+#define SHARED_FN func_01B013F8
+#define SHARED_S1 D_01C177B0
+#define SHARED_S2 D_01B0D5E0
+#define SHARED_S3 D_01BA8EF0
+#define SHARED_S4 func_01B009B8
+#include "shared/func_01B01498_09198.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4

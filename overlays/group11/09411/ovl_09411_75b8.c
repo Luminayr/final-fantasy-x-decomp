@@ -12,43 +12,10 @@ extern P8Task *fn_ovl_3850(P8TaskFn);
 extern void fn_ovl_3a18(P8Task *);
 extern void fn_ovl_5718(P8Task *);
 
-void *ovl_09411_75b8(OvlPoolPart *buf, int count)
-{
-    int i;
-    P8Task *task;
+#define SHARED_FN ovl_09411_75b8
+#include "shared/ovl_09286_55e8_09286.inc.c"
+#undef SHARED_FN
 
-    g_part_buf = buf;
-    for (i = 0; i < count; i++, buf++) {
-        buf->active = 0;
-    }
-    g_part_cur = 0;
-    g_part_max = count;
-    g_part_unk = 0;
-    task = fn_ovl_3850(fn_ovl_5718);
-    fn_ovl_3a18(task);
-    return task;
-}
-
-OvlPoolPart *ovl_09411_7650(void)
-{
-    int i;
-    int idx = g_part_cur;
-
-    for (i = 0; i < g_part_max; i++) {
-        OvlPoolPart *p = &g_part_buf[idx];
-        idx++;
-        if (idx >= g_part_max) {
-            idx = 0;
-        }
-        if (!p->active) {
-            p->active = 1;
-            p->w44 = 0x80808080;
-            p->w40 = 0;
-            p->w48 = 0x80808080;
-            g_part_cur = idx;
-            p->h50 = 0;
-            return p;
-        }
-    }
-    return 0;
-}
+#define SHARED_FN ovl_09411_7650
+#include "shared/ovl_09286_5680_09286.inc.c"
+#undef SHARED_FN

@@ -41,25 +41,6 @@ void func_01B02C48(Obj9557 *o, int a1, int a2, void *a3)
     o->state = 0;
 }
 
-void func_01B02CD8(TaskArg *a)
-{
-    Obj9557 *o = a->o;
-retry:
-    switch (o->state) {
-    case 0:
-        if (o->flags & 4) {
-            o->state = 10000;
-            goto retry;
-        }
-        break;
-    case 10000:
-        {
-            struct { u8 pad[0x10]; void *t; } s;
-            s.t = a->p0;
-            func_01B0F1F0(&s.t);
-            o->state = 20000;
-        }
-        break;
-    }
-    o->timer--;
-}
+#define SHARED_FN func_01B02CD8
+#include "shared/func_01B02CD8_09557.inc.c"
+#undef SHARED_FN

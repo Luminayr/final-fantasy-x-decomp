@@ -39,24 +39,8 @@ int func_01B02CD0(Slot80 *p)
     return 1;
 }
 
-int func_01B02D80(Slot80 *p)
-{
-    float m[4][4];
-
-    if (p - D_01B01140 == 0) {
-        func_01B01628(m, D_01B012C8, D_01B007B8, p->pose.scale[0]);
-    } else {
-        func_01B01628(m, D_01B012C4, D_01B007BC, p->pose.scale[0]);
-    }
-    func_002DD0C0(&D_006A3930, m);
-    func_002DCE38(&D_006A39B0, &D_006A3970, &D_006A3930);
-    func_002DCE38(&D_006A3AB0, &D_006A3A70, &D_006A39B0);
-    D_006A3924 = &D_01B00808;
-    if (func_00267FA0(p, PARTICLE_STEP_CALLBACKS) != 0) {
-        D_006A3924 = &D_01B00808;
-        func_00267530(p);
-        D_006A3924 = &D_01B00808;
-        func_00267658(p, 0x1000, D_01B00800->parts[13], 1);
-    }
-    return 1;
-}
+#define SHARED_FN func_01B02D80
+#define SHARED_S1 D_01B01140
+#include "shared/func_01B02518_09710.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1

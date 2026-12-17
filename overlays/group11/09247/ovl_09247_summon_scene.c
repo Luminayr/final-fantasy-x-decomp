@@ -162,29 +162,17 @@ static __inline__ void play_sound(ResourceNode *sound, int delay)
     func_01B0CB08(m);
 }
 
-static __inline__ void start_transform(void *node, void *parent, void *data, void *position, void *rotation, void *scale)
-{
-    void *m[6];
-    m[0] = node;
-    m[1] = parent;
-    m[2] = data;
-    m[3] = position;
-    m[4] = rotation;
-    m[5] = scale;
-    func_01B0B250(m);
-}
+#define SHARED_FN start_transform
+#define SHARED_S1 func_01B0B250
+#include "shared/start_transform_09150.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
-static __inline__ void start_particles(void *node, void *parent, void *transform, void *resource, void *data, int index)
-{
-    Word_09150 m[6];
-    m[0].p = node;
-    m[1].p = parent;
-    m[2].p = transform;
-    m[3].p = resource;
-    m[4].p = data;
-    m[5].i = index;
-    func_01B0D3B0(m);
-}
+#define SHARED_FN start_particles
+#define SHARED_S1 func_01B0D3B0
+#include "shared/start_particles_09150.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
 static __inline__ void start_lit_particles(void *node, void *parent, void *transform, void *resource, void *data,
                                            int index, Light *light)

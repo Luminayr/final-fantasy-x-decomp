@@ -1,0 +1,61 @@
+/* One function shared by containers 09047, 09251, 09526: the includer defines SHARED_FN and SHARED_S*, the overlay symbols it uses, and declares the types and externs. */
+void SHARED_FN(register float (*out)[4], register int *ang)
+{
+    float m0[4][4];
+    float m1[4][4];
+    float s;
+    float c;
+
+    s = P6_SIN(ang[2]);
+    c = P6_COS(ang[2]);
+    m0[0][0] = c;
+    m0[0][1] = s;
+    m0[0][2] = 0.0f;
+    m0[0][3] = 0.0f;
+    m0[1][0] = -s;
+    m0[1][1] = c;
+    m0[1][2] = 0.0f;
+    m0[1][3] = 0.0f;
+    m0[2][0] = 0.0f;
+    m0[2][1] = 0.0f;
+    m0[2][2] = 1.0f;
+    m0[2][3] = 0.0f;
+    m0[3][0] = 0.0f;
+    m0[3][1] = 0.0f;
+    m0[3][2] = 0.0f;
+    m0[3][3] = 1.0f;
+    s = P6_SIN(ang[1]);
+    c = P6_COS(ang[1]);
+    m1[0][0] = c;
+    m1[0][1] = 0.0f;
+    m1[0][2] = -s;
+    m1[0][3] = 0.0f;
+    m1[1][0] = 0.0f;
+    m1[1][1] = 1.0f;
+    m1[1][2] = 0.0f;
+    m1[1][3] = 0.0f;
+    m1[2][0] = s;
+    m1[2][1] = 0.0f;
+    m1[2][2] = c;
+    m1[2][3] = 0.0f;
+    m1[3][0] = 0.0f;
+    m1[3][1] = 0.0f;
+    m1[3][2] = 0.0f;
+    m1[3][3] = 1.0f;
+    SHARED_S1(m1, m1, m0);
+    s = P6_SIN(ang[0]);
+    c = P6_COS(ang[0]);
+    m0[0][0] = 1.0f;
+    m0[0][1] = 0.0f;
+    m0[0][2] = 0.0f;
+    m0[0][3] = 0.0f;
+    m0[1][0] = 0.0f;
+    m0[1][1] = c;
+    m0[1][2] = s;
+    m0[1][3] = 0.0f;
+    m0[2][0] = 0.0f;
+    m0[2][1] = -s;
+    m0[2][2] = c;
+    m0[2][3] = 0.0f;
+    SHARED_S1(out, m0, m1);
+}

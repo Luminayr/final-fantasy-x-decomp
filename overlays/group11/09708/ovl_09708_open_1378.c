@@ -21,42 +21,36 @@ extern u8 D_006A3AB0;
 extern void func_01B00E68(void *, int, float, float);
 extern int func_01B02430(char *, ...);
 
-int func_01B01378(Slot80 *p)
-{
-    func_01B02430(D_01B02820, D_01B00C30);
-    D_006A3924 = &D_01B00678;
-    func_00267658(p, 0x1000, D_01B00670->parts[5], 1);
-    p->pose.position.x = 0.0f;
-    p->pose.position.y = 0.0f;
-    p->pose.position.z = 0.0f;
-    p->pose.position.w = 1.0f;
-    p->pose.angles[0] = 0;
-    p->pose.angles[1] = 0;
-    p->pose.angles[2] = 0;
-    p->pose.angles[3] = 1;
-    p->pose.scale[2] = p->pose.scale[1] = p->pose.scale[0] = 0.0599999987f;
-    p->pose.scale[3] = 1.0f;
-    return 1;
-}
+#define SHARED_FN func_01B01378
+#define SHARED_S1 func_01B02430
+#define SHARED_S2 D_01B02820
+#define SHARED_S3 D_01B00C30
+#define SHARED_S4 D_01B00678
+#define SHARED_S5 D_01B00670
+#include "shared/func_01B01378_09708.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
 
-int func_01B01428(Slot80 *p)
-{
-    float m[4][4];
-
-    if (p - D_01B00930 == 0) {
-        func_01B00E68(m, D_01B00C34, D_01B0063C, p->pose.scale[0]);
-    } else {
-        func_01B00E68(m, D_01B00C38, D_01B00640, p->pose.scale[0]);
-    }
-    func_002DD0C0(&D_006A3930, m);
-    func_002DCE38(&D_006A39B0, &D_006A3970, &D_006A3930);
-    func_002DCE38(&D_006A3AB0, &D_006A3A70, &D_006A39B0);
-    D_006A3924 = &D_01B00678;
-    if (func_00267FA0(p, PARTICLE_STEP_CALLBACKS) != 0) {
-        D_006A3924 = &D_01B00678;
-        func_00267530(p);
-        D_006A3924 = &D_01B00678;
-        func_00267658(p, 0x1000, D_01B00670->parts[5], 1);
-    }
-    return 1;
-}
+#define SHARED_FN func_01B01428
+#define SHARED_S1 D_01B00930
+#define SHARED_S2 func_01B00E68
+#define SHARED_S3 D_01B00C34
+#define SHARED_S4 D_01B0063C
+#define SHARED_S5 D_01B00C38
+#define SHARED_S6 D_01B00640
+#define SHARED_S7 D_01B00678
+#define SHARED_S8 D_01B00670
+#include "shared/func_01B01428_09708.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
+#undef SHARED_S8

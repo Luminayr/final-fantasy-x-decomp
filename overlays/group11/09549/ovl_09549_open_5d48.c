@@ -26,29 +26,17 @@ extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
 extern void func_002D05F0(int);
 
-int func_01B05D48(void)
-{
-    if (func_00116068() == 0) {
-        return 0;
-    }
-    if (D_01B00498 == 0) {
-        if (func_0029B830(0x2000) != 0) {
-            return 1;
-        }
-        D_01B00498++;
-    }
-    if (D_01B0049C == 0) {
-        D_01B0049C = 1;
-        func_001CDC58(D_01B004B4, 0);
-    }
-    if (D_01B004A0 == 0) {
-        if (func_001CDAF8(D_01B004B4) > 0) {
-            return ++D_01B004A0;
-        }
-        return 1;
-    }
-    return D_01B004A0;
-}
+#define SHARED_FN func_01B05D48
+#define SHARED_S1 D_01B00498
+#define SHARED_S2 D_01B0049C
+#define SHARED_S3 D_01B004B4
+#define SHARED_S4 D_01B004A0
+#include "shared/func_01B01A08_09089.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
 
 int func_01B05E00(void)
 {
