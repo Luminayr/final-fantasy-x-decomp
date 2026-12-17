@@ -102,7 +102,7 @@ next_prim:
             *(volatile u32 *)&spr->prim_col[0] = c128;
             *(volatile u32 *)&spr->prim_col[1] = c128;
             *(u32 *)&spr->prim_col[2] = c128;
-            *(volatile unsigned long *)&spr->tag0 = tag0;
+            spr->tag0 = tag0;
             t8 = prim->tex0_lo;
             *(volatile unsigned long *)&spr->reglist0 = reglist;
             *(u32 *)&spr->tex0_lo = t8;

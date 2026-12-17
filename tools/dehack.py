@@ -369,9 +369,6 @@ def main():
     print("TOTAL removed", tot, flush=True)
 
 
-if __name__ == "__main__":
-    main()
-
 
 def shared_main(jobs):
     """Workarounds in headers and .inc.c files: edit in place, verify every unit that includes them."""
@@ -424,5 +421,5 @@ def shared_main(jobs):
     print("TOTAL removed", tot, flush=True)
 
 
-if __name__ == "__main__" and "--shared" in sys.argv:
-    pass
+if __name__ == "__main__":
+    main()

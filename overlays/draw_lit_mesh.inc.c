@@ -128,8 +128,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
 
     /* DEBT(ORDER): Keep vertices live across this point. */
     {
-        /* DEBT(REG): Keep model in $20 for the assignment to mesh. */
-        register Mesh *model __asm__("$20") = mesh;
+        Mesh *model = mesh;
         /* DEBT(ORDER): Keep model live across this point. */
         __asm__("" : "+r"(model), "+r"(bank_index));
         mesh = model;

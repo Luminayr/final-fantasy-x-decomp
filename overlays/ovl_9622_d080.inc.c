@@ -24,7 +24,6 @@ void func_01B0D0B8(ArgD0B8 *a)
     register u16 v0 __asm__("$2");
     u16 h08;
 
-    __asm__ __volatile__("" : "+r"(v1), "+f"(d));
     f0 = 1.0f;
     v1->fA4 = f0;
     f0 = f0 / d;

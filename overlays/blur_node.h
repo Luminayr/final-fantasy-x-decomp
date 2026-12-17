@@ -31,8 +31,6 @@ static inline void initBlurFade(BlurNode *node)
     node->fade.targetColor[3] = 64.0f;
     node->fade.currentScalar = 1.0f;
     node->fade.targetScalar = 0.9f;
-    /* DEBT(ORDER): Keep the target scalar store before loading the fade rate in state 62. */
-    __asm__("" : "+m"(node->fade));
 }
 
 /* Several scene controllers use the same fade setup with different rates.
@@ -57,7 +55,7 @@ static inline void initBlurFade(BlurNode *node)
     *(volatile float *)&(blurNode)->fade.targetColor[0] = targetRGB; \
     *(volatile float *)&(blurNode)->fade.targetColor[3] = currentRGB; \
     *(volatile float *)&(blurNode)->fade.currentScalar = currentScalar; \
-    *(volatile float *)&(blurNode)->fade.targetScalar = targetScalar; \
+    *(float *)&(blurNode)->fade.targetScalar = targetScalar; \
     /* DEBT(FAKE): Delay the rate until both scalar stores complete. */ \
     asm("" : "+f"(currentRGB) : : "$f4", "memory"); \
     rate = (fadeRate); \

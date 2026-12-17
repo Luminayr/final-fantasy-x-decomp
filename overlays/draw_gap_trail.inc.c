@@ -138,7 +138,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
             pc1 = 1;
             g0 = group;
             pt = 4;
-            *((volatile s32 *)&((OmdH *)GAP_TRAIL_HEADER)->flag) = 0;
+            *((s32 *)&((OmdH *)GAP_TRAIL_HEADER)->flag) = 0;
             faces = (QuadPair *)(g0 + 1);
             f100 = 100.0f;
             asm volatile("" : "+r"(pc1), "+r"(g0), "+r"(pt), "+r"(faces), "+f"(f100));
@@ -154,8 +154,8 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
             h2->pa = pa;
             g1 = group;
             asm volatile("" : "+r"(g1));
-            *((volatile s8 *)&g1->ptype) = pt;
-            *((volatile s8 *)&g1->flag) = 0;
+            *((s8 *)&g1->ptype) = pt;
+            *((s8 *)&g1->flag) = 0;
             {
                 register TrailEffect *e0 asm("$4");
                 float op;
@@ -167,7 +167,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
                 asm volatile("" : : "m"(g1->flag));
                 e0 = e;
                 asm volatile("" : "+r"(e0));
-                *((volatile s16 *)&g1->pc) = 0;
+                *((s16 *)&g1->pc) = 0;
                 op = e0->gapOpacity;
                 e2 = e;
                 asm volatile("" : "+r"(e2));
@@ -178,18 +178,18 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
                 asm volatile("" : "+r"(rgb), "+r"(edgeColor));
                 alpha = (u32)(s32)op;
                 asm volatile("" : "+r"(alpha));
-                *((volatile int *)&counts[1]) = c1;
+                *((int *)&counts[1]) = c1;
                 g2 = group;
                 asm volatile("" : "+r"(g2));
                 c0 = q.count[0];
                 asm volatile("" : "+r"(c0));
-                *((volatile float *)&edge.w) = f1_0;
+                *((float *)&edge.w) = f1_0;
                 alpha <<= 24;
-                *((volatile unsigned long *)&g2->tex0) = 0;
+                *((unsigned long *)&g2->tex0) = 0;
                 c0 -= 1;
                 asm volatile("" : "+r"(c0), "+r"(alpha));
                 centerColor = rgb | alpha;
-                *((volatile int *)&counts[0]) = c0;
+                *((int *)&counts[0]) = c0;
             }
         }
     }
@@ -239,7 +239,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
                     asm volatile("" : : "r"(drp));
                     nextPtr = &next;
                     asm volatile("" : "+r"(nextPtr));
-                    *((volatile u_long128 *)&delta) = z0;
+                    *((u_long128 *)&delta) = z0;
                     cursor++;
                       out2 = o2;
                          out1 = vp + 1;
@@ -294,7 +294,7 @@ main:
                     *((volatile u16 *)&faces->index[0]) = i_m3;
                     gp = group;
                     asm volatile("" : "+r"(gp) : "m"(faces->index[0]));
-                    *((volatile u32 *)&faces->secondColors[0]) = centerColor;
+                    *((u32 *)&faces->secondColors[0]) = centerColor;
                     pc = gp->pc;
                     asm volatile("" : "+r"(pc) : "m"(faces->secondColors[0]));
                     *((volatile u32 *)&faces->colors[2]) = centerColor;
@@ -302,9 +302,9 @@ main:
                     *((volatile u32 *)&faces->colors[0]) = centerColor;
                     *((volatile u32 *)&faces->secondColors[3]) = edgeColor;
                     *((volatile u32 *)&faces->secondColors[1]) = edgeColor;
-                    *((volatile u32 *)&faces->colors[3]) = edgeColor;
-                    *((volatile u32 *)&faces->colors[1]) = edgeColor;
-                    *((volatile s16 *)&gp->pc) = pc;
+                    *((u32 *)&faces->colors[3]) = edgeColor;
+                    *((u32 *)&faces->colors[1]) = edgeColor;
+                    *((s16 *)&gp->pc) = pc;
                     faces++;
                 }
                 goto bottom;
@@ -347,9 +347,9 @@ bottom:
                     asm volatile("" : "+f"(py), "+f"(pz), "+r"(a1_c), "+r"(out0));
                     vi += 3;
                     asm volatile("" : "+r"(vi));
-                    *((volatile float *)&center.x) = px;
-                    *((volatile float *)&center.z) = pz;
-                    *((volatile float *)&center.w) = prev.w;
+                    *((float *)&center.x) = px;
+                    *((float *)&center.z) = pz;
+                    *((float *)&center.w) = prev.w;
                     center.y = py;
                     func_002DD0B0(a0_o, a1_c);
                 }
@@ -415,11 +415,11 @@ last:
             *((volatile u16 *)&faces->secondIndex[3]) = i_p2;
             *((volatile u16 *)&faces->index[0]) = i_m3;
             *((volatile u16 *)&faces->index[2]) = vi;
-            *((volatile u16 *)&faces->secondIndex[2]) = vi;
+            *((u16 *)&faces->secondIndex[2]) = vi;
             *((volatile u32 *)&faces->colors[0]) = centerColor;
             asm volatile("" : : "m"(faces->colors[0]) : "$7");
             gp = group;
-            *((volatile u32 *)&faces->colors[1]) = edgeColor;
+            *((u32 *)&faces->colors[1]) = edgeColor;
             pc = gp->pc;
             asm volatile("" : "+r"(gp), "+r"(pc) : "m"(faces->colors[1]));
             *((volatile u32 *)&faces->secondColors[2]) = centerColor;
@@ -429,7 +429,7 @@ last:
             *((volatile u32 *)&faces->secondColors[3]) = edgeColor;
             *((volatile u32 *)&faces->secondColors[1]) = edgeColor;
             *((volatile u32 *)&faces->colors[3]) = edgeColor;
-            *((volatile s16 *)&gp->pc) = pc;
+            *((s16 *)&gp->pc) = pc;
             faces++;
         }
         center.x = prev.x;

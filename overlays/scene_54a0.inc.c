@@ -142,7 +142,7 @@ void SCENE_54A0_FUNC(Obj54A0 *s1_arg, void *a1)
         u.m.p04 = v1_418;
         func_01B163C0(a0p);
     }
-    *(s32 volatile *)&s1->w2B40 = 0;
+    s1->w2B40 = 0;
 
     u.m.p00 = s7_2980;
     p->p04 = D_01B00A78;
@@ -153,8 +153,8 @@ void SCENE_54A0_FUNC(Obj54A0 *s1_arg, void *a1)
       u.m.p00 = s8_29b0;
       *(void *volatile *)&p->p04 = D_01B00A78;
       *(float volatile *)&s1->v29A0[3] = f1;
-      *(float volatile *)&s1->v29A0[0] = f1;
-      *(float volatile *)&s1->v29A0[1] = f1;
+      s1->v29A0[0] = f1;
+      s1->v29A0[1] = f1;
       __asm__("" : "+f"(f1) : "m"(s1->v29A0[1]));
       s1->v29A0[2] = f1; }
     func_01B107A0(p);
@@ -183,8 +183,8 @@ void SCENE_54A0_FUNC(Obj54A0 *s1_arg, void *a1)
         __asm__("" : "+r"(p) : "m"(u.m.p10));
         a0p = p;
         __asm__("" : "+r"(a0p), "=m"(u.m.u0C.h.h2) : "m"(u.m.p10));
-        *(u16 volatile *)&u.m.u0C.h.h2 = a1_16;
-        *(void *volatile *)&p->p18 = D_01B01380;
+        u.m.u0C.h.h2 = a1_16;
+        p->p18 = D_01B01380;
         v1_1380 = *(void *volatile *)&sp.a1;
         {
             void *v0_430 = *(void**)&sp.sub430;
@@ -203,7 +203,7 @@ void SCENE_54A0_FUNC(Obj54A0 *s1_arg, void *a1)
         s32 cond = D_01B011E0;
         s32 fl;
         __asm__("" : "+r"(d668), "+r"(cond));
-        fl = *(s32 volatile *)&sp.flag;
+        fl = sp.flag;
         if (cond != 1) {
             fl = 0;
         }
