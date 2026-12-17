@@ -43,83 +43,84 @@ int func_01B03288(P8Motion *m)
     if (!ready) {
         return m->done;
     }
-loop:
-    c = &m->cmds[++m->pc];
-    switch (c->cmd) {
-    case -2:
-        func_01B03520(m, c->arg);
-        goto loop;
-    case -3:
-        func_00110AC0(m->handle.chr, 0);
-        goto loop;
-    case -4:
-        func_01B022C0(m->id);
-        goto loop;
-    case -5:
-        func_001CDD38(D_01B00788);
-        wait_val = 1;
-        break;
-    case -1:
-        wait_val = 1;
-        break;
-    default:
-        switch (m->kind) {
-        case 0:
-            wait_val = func_001CE050(m->slot, c->cmd);
-            break;
-        case 1:
-            func_00110378(m->handle.chr);
-            func_00105E50(m->handle.chr, c->cmd);
-            wait_val = func_00105938(m->handle.chr);
-            break;
-        case 2:
-            func_00110378(m->handle.chr);
-            func_001051A0(m->handle.chr, 1, c->cmd);
-            wait_val = func_00105938(m->handle.chr);
-            break;
-        default:
+    for (;;) {
+        c = &m->cmds[++m->pc];
+        switch (c->cmd) {
+        case -2:
+            func_01B03520(m, c->arg);
+            continue;
+        case -3:
+            func_00110AC0(m->handle.chr, 0);
+            continue;
+        case -4:
+            func_01B022C0(m->id);
+            continue;
+        case -5:
+            func_001CDD38(D_01B00788);
             wait_val = 1;
             break;
+        case -1:
+            wait_val = 1;
+            break;
+        default:
+            switch (m->kind) {
+            case 0:
+                wait_val = func_001CE050(m->slot, c->cmd);
+                break;
+            case 1:
+                func_00110378(m->handle.chr);
+                func_00105E50(m->handle.chr, c->cmd);
+                wait_val = func_00105938(m->handle.chr);
+                break;
+            case 2:
+                func_00110378(m->handle.chr);
+                func_001051A0(m->handle.chr, 1, c->cmd);
+                wait_val = func_00105938(m->handle.chr);
+                break;
+            default:
+                wait_val = 1;
+                break;
+            }
+            break;
         }
-        break;
-    }
-    switch (c->arg) {
-    case -1:
-        func_01B03528(m, 0);
-        break;
-    case -2:
-        m->wait = 0;
-        m->timer = 0;
-        break;
-    case -3:
-        func_01B03528(m, 1);
-        break;
-    case -4:
-        m->done = 1;
-        break;
-    case -5:
-        func_01B03528(m, 3);
-        break;
-    case -6:
-        func_01B03528(m, 2);
-        break;
-    case -7:
-        if (wait_val <= 0) {
-            if (m->kind == 0) {
-                wait_val = func_001CE050(m->slot, 0x10);
-                if (wait_val <= 0) {
+        switch (c->arg) {
+        case -1:
+            func_01B03528(m, 0);
+            break;
+        case -2:
+            m->wait = 0;
+            m->timer = 0;
+            break;
+        case -3:
+            func_01B03528(m, 1);
+            break;
+        case -4:
+            m->done = 1;
+            break;
+        case -5:
+            func_01B03528(m, 3);
+            break;
+        case -6:
+            func_01B03528(m, 2);
+            break;
+        case -7:
+            if (wait_val <= 0) {
+                if (m->kind == 0) {
+                    wait_val = func_001CE050(m->slot, 0x10);
+                    if (wait_val <= 0) {
+                        wait_val = 1;
+                    }
+                } else {
                     wait_val = 1;
                 }
-            } else {
-                wait_val = 1;
             }
+            m->wait = wait_val;
+            m->pc--;
+            break;
+        default:
+            m->wait = c->arg;
+            break;
         }
-        m->wait = wait_val;
-        m->pc--;
-        break;
-    default:
-        m->wait = c->arg;
-        break;
+        return m->done;
     }
-    return m->done;
 }

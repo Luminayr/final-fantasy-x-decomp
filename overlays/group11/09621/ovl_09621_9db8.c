@@ -26,41 +26,42 @@ int func_01B09DB8(void)
     Msg9DB8 m0;
     void *m1[4];
 
-loop:
-    switch (D_01B00044) {
-    case 0:
-        if (func_0029B830(2) == 0) {
+    for (;;) {
+        switch (D_01B00044) {
+        case 0:
+            if (func_0029B830(2) == 0) {
+                D_01B00044++;
+                continue;
+            }
+            return 0;
+        case 1:
+            if (func_002D0570(2) != 0) {
+                return 0;
+            }
             D_01B00044++;
-            goto loop;
+            continue;
+        case 2:
+            if (func_00294578(2) != 0) {
+                return 0;
+            }
+            func_001CDC58(D_01B007B8, 0);
+            D_01B00044 = 4;
+            break;
         }
-        return 0;
-    case 1:
-        if (func_002D0570(2) != 0) {
+
+        if (D_01B00044 < 4) {
             return 0;
         }
-        D_01B00044++;
-        goto loop;
-    case 2:
-        if (func_00294578(2) != 0) {
-            return 0;
-        }
-        func_001CDC58(D_01B007B8, 0);
-        D_01B00044 = 4;
-        break;
-    }
 
-    if (D_01B00044 < 4) {
+        func_002B37A0();
+        D_01B00CE0++;
+        m1[0] = D_01B00B98;
+        func_01B16F40(m1);
+
+        m0.node = D_01B00BD0;
+        m0.tag = D_01B00CE0;
+        func_01B0D000(&m0);
+
         return 0;
     }
-
-    func_002B37A0();
-    D_01B00CE0++;
-    m1[0] = D_01B00B98;
-    func_01B16F40(m1);
-
-    m0.node = D_01B00BD0;
-    m0.tag = D_01B00CE0;
-    func_01B0D000(&m0);
-
-    return 0;
 }

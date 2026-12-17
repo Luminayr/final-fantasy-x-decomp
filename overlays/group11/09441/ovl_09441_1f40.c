@@ -39,45 +39,44 @@ void func_01B01F40(P8Task *task) {
 
         if (p->delay > 0) {
             p->delay -= 1;
-            goto next;
-        }
-        if (p->frames > 0) {
-            float ratio = (float)(p->frames) / 500.0f;
-            r = p->endRadius * (1.0f - ratio) + p->startRadius * ratio;
-            p->frames -= 1;
-
-            p->velocity[1] += p->acceleration[1];
-            p->position[1] += p->velocity[1];
-            p->angularVelocity += p->angularAcceleration;
-            if (p->angularVelocity < -0.12566371f) {
-                p->angularVelocity = -0.12566371f;
-            }
-            add_angle(&p->angle, p->angularVelocity);
         } else {
-            r = p->endRadius;
+            if (p->frames > 0) {
+                float ratio = (float)(p->frames) / 500.0f;
+                r = p->endRadius * (1.0f - ratio) + p->startRadius * ratio;
+                p->frames -= 1;
+
+                p->velocity[1] += p->acceleration[1];
+                p->position[1] += p->velocity[1];
+                p->angularVelocity += p->angularAcceleration;
+                if (p->angularVelocity < -0.12566371f) {
+                    p->angularVelocity = -0.12566371f;
+                }
+                add_angle(&p->angle, p->angularVelocity);
+            } else {
+                r = p->endRadius;
+            }
+
+            add_angle(&p->rotation[0], func_002B3DF8(0.015707964f) + 0.015707964f);
+            add_angle(&p->rotation[1], -(func_002B3DB0(0.015707964f) + 0.09424778f));
+
+            v0[2] = -r;
+            func_002DD128(mat);
+            func_002DD318(mat, mat, p->angle);
+            func_002DCE08(v1, mat, v0);
+            func_01B04B18(i, p->matrix, p->rotation);
+            func_002DD998(p->matrix[0], p->matrix[0], p->scale[0]);
+            func_002DD998(p->matrix[1], p->matrix[1], p->scale[1]);
+            func_002DD998(p->matrix[2], p->matrix[2], p->scale[2]);
+
+            {
+                float *dst = p->matrix[3];
+                VU0_LQC2(1, 0, center);
+                VU0_LQC2(2, 0, v1);
+                VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
+                VU0_SQC2(1, 0, dst);
+            }
+            p->matrix[3][1] = p->position[1];
         }
-
-        add_angle(&p->rotation[0], func_002B3DF8(0.015707964f) + 0.015707964f);
-        add_angle(&p->rotation[1], -(func_002B3DB0(0.015707964f) + 0.09424778f));
-
-        v0[2] = -r;
-        func_002DD128(mat);
-        func_002DD318(mat, mat, p->angle);
-        func_002DCE08(v1, mat, v0);
-        func_01B04B18(i, p->matrix, p->rotation);
-        func_002DD998(p->matrix[0], p->matrix[0], p->scale[0]);
-        func_002DD998(p->matrix[1], p->matrix[1], p->scale[1]);
-        func_002DD998(p->matrix[2], p->matrix[2], p->scale[2]);
-
-        {
-            float *dst = p->matrix[3];
-            VU0_LQC2(1, 0, center);
-            VU0_LQC2(2, 0, v1);
-            VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-            VU0_SQC2(1, 0, dst);
-        }
-        p->matrix[3][1] = p->position[1];
-        next:
             p++;
             i++;
         } while (i < D_01B007C0.count);

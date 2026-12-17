@@ -7,7 +7,7 @@ extern u16 D_01B00BF2;
 extern u16 D_01B00BF4;
 extern u8 D_01B00BF6;
 
-extern u16 func_002D28E8(int, int, int);
+extern int func_002D28E8(int, int, int);
 
 void func_01B02D18(float *pos, s32 *rot, float *scale)
 {

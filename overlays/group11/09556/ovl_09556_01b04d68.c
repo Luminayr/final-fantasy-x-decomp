@@ -33,26 +33,24 @@ void ovl_09556_01b04d68(Arg4D68 *arg)
 retry:
     st = o->state;
     if (st == 1) {
-        goto state1;
-    }
-    if (st == 0) {
-        goto state0;
-    }
-    if (st == 2) {
-        goto state2;
-    }
-    if (st == 10000) {
-        goto state10000;
-    }
-    goto done;
+    } else {
+        if (st == 0) {
+        } else {
+            if (st == 2) {
+                goto state2;
+            }
+            if (st == 10000) {
+                goto state10000;
+            }
+            goto done;
 
-state0:
-    __asm__("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-    st = st + 1;
-    __asm__ volatile("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-    *(volatile s32 *)&o->timer = 8;
-    *(volatile s32 *)&o->state = st;
-state1:
+        }
+        __asm__("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        st = st + 1;
+        __asm__ volatile("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        *(volatile s32 *)&o->timer = 8;
+        *(volatile s32 *)&o->state = st;
+    }
     if (o->timer <= 0) {
         register void *ptr __asm__("$8") = g_ptr_1cdc; /* DEBT(REG): pin to match ee-gcc register allocation */
         void *sub200 = o->sub200;

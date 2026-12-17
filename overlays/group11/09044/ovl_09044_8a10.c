@@ -279,12 +279,11 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                     }
                     break;
                 } while (1);
-                goto next_ent_lbl;
+            } else {
+                next_ent = ent + 1;
+                cnt_list = list->count;
+                next_i = i + 1;
             }
-            next_ent = ent + 1;
-            cnt_list = list->count;
-            next_i = i + 1;
-        next_ent_lbl:
             i = next_i;
             ent = next_ent;
             {

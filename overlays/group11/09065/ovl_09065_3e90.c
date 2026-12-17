@@ -30,7 +30,7 @@ extern void *func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 a
 extern void func_002B0400(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
 extern void func_002B5830(void *dst, void *src);
 extern void func_002B56D8(void *dst, void *a, void *b);
-extern void func_002B7B20(P2Mesh *mesh, Ovl3E90Ctx *ctx);
+extern u8 *func_002B7B20(P2Mesh *mesh, Ovl3E90Ctx *ctx);
 
 void func_01B03E90(Ovl3E90Obj *a0, P2Wave *wave, const P2Ring *ring, const P2Texture *texture, int a4, void *a5, void *a6, void *a7)
 {

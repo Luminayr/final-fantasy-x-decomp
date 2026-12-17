@@ -56,35 +56,33 @@ void ovl_09556_01b05478(Arg5478 *arg)
 retry:
     st = o->state;
     if (st == 1) {
-        goto state1;
-    }
-    if (st == 0) {
-        goto state0;
-    }
-    if (st == 2) {
-        goto state2;
-    }
-    if (st == 10000) {
-        goto state10000;
-    }
-    tmr = o->timer;
-    goto done;
+    } else {
+        if (st == 0) {
+        } else {
+            if (st == 2) {
+                goto state2;
+            }
+            if (st == 10000) {
+                goto state10000;
+            }
+            tmr = o->timer;
+            goto done;
 
-state0:
-    {
-        s32 next;
-        __asm__("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        next = st + 1;
-        __asm__ volatile("" : "+r"(next)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        o->timer = 0x23;
-        __asm__ volatile("" : : "m"(o->timer)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        tmr = 0x23;
-        __asm__ volatile("" : "+r"(tmr)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        o->state = next;
-    }
-    goto done;
+        }
+        {
+            s32 next;
+            __asm__("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            next = st + 1;
+            __asm__ volatile("" : "+r"(next)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            o->timer = 0x23;
+            __asm__ volatile("" : : "m"(o->timer)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            tmr = 0x23;
+            __asm__ volatile("" : "+r"(tmr)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            o->state = next;
+        }
+        goto done;
 
-state1:
+    }
     tmr = o->timer;
     if (tmr <= 0) {
         void **p0;
