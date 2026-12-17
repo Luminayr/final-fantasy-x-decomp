@@ -9,9 +9,16 @@ typedef struct {
     int w50;
 } Obj3F78;
 
-#include "../../types/Msg3.h"
+typedef struct {
+    void *p0;
+    void *p4;
+    void *p8;
+} Msg3_09557_3f78;
 
-#include "../../types/Msg2.h"
+typedef struct {
+    void *p0;
+    void *p4;
+} Msg2_09557_3f78;
 
 typedef struct {
     u8 pad00[0x1B];
@@ -46,7 +53,7 @@ extern void func_01B0F550(void *);
 
 void func_01B03F78(Obj3F78 *o)
 {
-    Msg3 m;
+    Msg3_09557_3f78 m;
     m.p0 = o;
     m.p4 = (void *)func_01B03760;
     m.p8 = o;
@@ -60,7 +67,7 @@ void func_01B03F78(Obj3F78 *o)
 
 int func_01B03FD8(void)
 {
-    Msg2 m;
+    Msg2_09557_3f78 m;
     void *p;
 
     func_01B02860();

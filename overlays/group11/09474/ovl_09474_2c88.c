@@ -15,9 +15,6 @@ extern MdcHdr *D_01B0A488;
 
 extern void func_01B05140(s32, s32, s32);
 extern void *func_01B035F8(s32);
-extern void func_0010D4A0(void *, s32);
-extern void func_0010D4D8(void *, s32);
-extern void *func_001038F8(void);
 extern void func_01B04E80(void *, void *);
 
 void func_01B02C88(void) {

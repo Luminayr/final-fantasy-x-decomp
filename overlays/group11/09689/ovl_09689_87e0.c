@@ -9,17 +9,21 @@ extern void func_002DCE08(void *, void *, void *);
 extern u8 D_01B009E0[];
 extern float D_01B12CF0;
 
-#include "../../types/Args3.h"
+typedef struct {
+    void *a;
+    void *b;
+    void *c;
+} Args3_09689_87e0;
 
 void func_01B087E0(u8 *a0, void *a1) {
     float mat[16];
     float vec[4];
-    Args3 arg;
+    Args3_09689_87e0 arg;
     s32 i;
     register u8 *sp_ __asm__("$29"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
     {
-        Args3 *p = &arg;
+        Args3_09689_87e0 *p = &arg;
         p->b = (void *)func_01B086C8;
         arg.a = a0 + 0x10;
         arg.c = a0;

@@ -29,16 +29,16 @@ typedef struct {
     float slope;
     u8 pad424[4];
     volatile float field428;
-} FadeState;
+} FadeState_09044_vertex_fade;
 
-void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState *stateArg)
+void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_fade *stateArg)
 {
     /* DEBT(REG): Keep mesh in $16 for the assignment from meshArg. */
     register FadeMesh *mesh __asm__("$16");
     /* DEBT(REG): Keep part in $15 for the assignment from partArg. */
     register FadePart *part __asm__("$15");
     /* DEBT(REG): Keep state in $14 for the assignment from stateArg. */
-    register FadeState *state __asm__("$14");
+    register FadeState_09044_vertex_fade *state __asm__("$14");
     /* DEBT(REG): Advance the destination weight cursor in t3 through the fade loop. */
     register float (*output)[4] __asm__("$11");
     /* DEBT(REG): Advance the source vertex cursor in t0 between VU loads. */

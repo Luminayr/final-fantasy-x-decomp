@@ -19,7 +19,6 @@ extern void *D_01B0E3C0;
 void func_01B02A80(void);
 void func_01B0D2D0(void *);
 void func_01B05118(void *);
-int func_00294468(void *, int, int);
 void func_01B03F20(void *);
 
 int func_01B03F78(void)

@@ -6,7 +6,7 @@
 #include "ffx/types.h"
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
-#include "ffx/w9.h"
+#include "ffx/particle_prog_ext.h"
 
 /* assert strings (file name / expression) passed to func_001577A8 */
 extern char D_00573850[];

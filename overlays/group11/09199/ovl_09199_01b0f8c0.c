@@ -12,7 +12,9 @@ typedef struct {
     float v[4];
 } Vec4F __attribute__((aligned(16)));
 
-#include "../../types/Vec2F.h"
+typedef struct {
+    float v[2];
+} Vec2F_09199_01b0f8c0;
 
 struct NodeF8C0 {
     VtableF8C0 *vtable;
@@ -55,7 +57,7 @@ typedef struct {
 } MsgF8C0;
 
 extern const Vec4F D_01B1C180;
-extern const Vec2F D_01B1C190;
+extern const Vec2F_09199_01b0f8c0 D_01B1C190;
 extern int D_01B00040;
 extern u8 D_01B00048[];
 extern u8 D_01B00C80[];
@@ -90,7 +92,7 @@ void func_01B0F8C0(CtxF8C0 *a0)
     u8 unused[0x40];
     Vec4F vec = D_01B1C180;
     KeThCpArg arg;
-    Vec2F scale = D_01B1C190;
+    Vec2F_09199_01b0f8c0 scale = D_01B1C190;
     MsgF8C0 msg;
     (void)unused;
 

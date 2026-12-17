@@ -1,11 +1,11 @@
 /* tu_157 0x198f10-0x199e00: medium; rcbgScene (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/s2.h"
-#include "ffx/t2.h"
-#include "ffx/v2.h"
-#include "ffx/w3.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_image.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/rc_bg_ext.h"
 
 void func_00198F10(void)
 {
@@ -312,7 +312,7 @@ void func_00199630(W3Pool *p, int a1, int a2)
     func_001927F8();
     {
         W3Core *core = W3_CORE();
-        s32 diff = *(s32 *)((u8 *)p + 0x114) - *(s32 *)((u8 *)p + 0x110);
+        s32 diff = (s32)p->pktCur - (s32)p->w110;
         if (core->w10 < diff) {
             core->w10 = diff;
         }

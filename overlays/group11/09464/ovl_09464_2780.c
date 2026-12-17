@@ -34,7 +34,6 @@ extern u8 D_01B73C20[];
 extern u8 D_01C73C20[];
 
 extern int func_001B6EF8(s32, float);
-extern int func_00294468(void *, s32, s32);
 struct Oef2Hdr;
 
 extern void func_01B01C30(void);

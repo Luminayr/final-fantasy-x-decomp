@@ -40,7 +40,6 @@ void func_01B02420(float *);
 float func_01B01DF8(float *, float *);
 
 void func_002B41B0(const char *, ...);
-int func_002EF240(const char *, ...);
 double fptodp(float);
 void func_001A9EF0(int, int, float *, float *, float *);
 

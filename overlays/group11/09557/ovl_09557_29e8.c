@@ -19,7 +19,6 @@ typedef struct {
     u8 *posNode;
 } Work29E8;
 
-extern s32 func_001CE1A8(void *);
 extern void func_001CE2F0(void *, s32);
 extern void func_01B057B0(void *);
 extern void func_01B0F1F0(void *);

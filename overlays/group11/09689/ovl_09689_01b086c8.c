@@ -1,8 +1,15 @@
 #include "common.h"
 
-#include "../../types/Ovl09432Ctx.h"
+typedef struct {
+    void *p00;
+    void *p04;
+} OvlCtx_09689_01b086c8;
 
-#include "../../types/OvlSub2D0.h"
+typedef struct {
+    u8 pad00[0x18];
+    u32 state18;
+    u8 pad1C[0x2B4];
+} OvlSub2D0_09689_01b086c8;
 
 typedef struct {
     u8 pad00[0x28];
@@ -11,14 +18,14 @@ typedef struct {
     int cnt30;
     void *p34;
     u8 pad38[0x08];
-    OvlSub2D0 sub[2];
+    OvlSub2D0_09689_01b086c8 sub[2];
 } OvlMid;
 
 extern void func_01B08560(void *, void *, float);
 extern void func_01B11980(void *);
 extern void func_01B119A8(void *);
 
-void func_01B086C8(Ovl09432Ctx *a0) {
+void func_01B086C8(OvlCtx_09689_01b086c8 *a0) {
     u8 pad[0x60];
     void *tmp60;
     void *tmp64;

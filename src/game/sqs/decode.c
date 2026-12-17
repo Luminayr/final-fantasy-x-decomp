@@ -1,13 +1,13 @@
 /* tu_277 0x254028-0x254a38: medium; decode (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/s2.h"
-#include "ffx/q3.h"
-#include "ffx/r6.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/s6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_map.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/status_history.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
 
 int func_00254028(Actor *a, AtelOpState *b, ScriptCtx *ctx) {
     AtelPopStackInteger(a, ctx);

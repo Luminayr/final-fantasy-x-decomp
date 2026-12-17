@@ -5,11 +5,11 @@
 #define func_00180370 _hdr_func_00180370
 #define func_00180520 _hdr_func_00180520
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
-#include "ffx/t2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/yi_image.h"
 #undef yiImage_printusemem
 #undef func_0017E5A8
 #undef func_0017F790
@@ -149,7 +149,7 @@ void func_0017DF98(S2Ctx *ctx) {
 
     switch (ctx->mode) {
     case 0:
-        goto mode01;
+        goto mode01; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 1:
     mode01:
         total = (float)(u32)(D_0030ECA8 - D_0030ECA0);
@@ -159,9 +159,9 @@ void func_0017DF98(S2Ctx *ctx) {
         ratio = used / total;
         break;
     case 2:
-        goto mode234;
+        goto mode234; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 3:
-        goto mode234;
+        goto mode234; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 4:
     mode234:
         used = (float)func_0018AAB8();

@@ -1,6 +1,7 @@
 #include "vu0.h"
 #include "shape_draw.h"
 
+#include "ovl_resident.h"
 typedef struct Sprite Sprite;
 typedef struct {
     s16 offset;
@@ -27,10 +28,8 @@ extern Sprite D_01B18BA0[256];
 extern float D_006A3970[4][4], D_006A3A70[4][4];
 extern int D_006A3BC4;
 extern void *D_006A3BCC;
-extern void func_002DD128(void *);
 extern void func_0026BEB0(void *, u32);
 extern void func_01B049B8(void *, void *, float);
-extern void *func_002CD590(void *, ShapeDraw *);
 
 void func_01B06038(void)
 {

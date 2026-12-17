@@ -29,12 +29,18 @@ typedef struct {
     void *pCC;
 } ObjD78;
 
-#include "../../types/Sub130.h"
+typedef struct {
+    u8 pad00[0xC4];
+    float fC4;
+    u8 padC8[0x8];
+    float pos[4];
+    u8 padE0[0x50];
+} Sub130_09646_1298;
 
 typedef struct {
-    Sub130 sub[12];       /* 0x000..0xE40 */
+    Sub130_09646_1298 sub[12];       /* 0x000..0xE40 */
     u8 padE40[0x5F0];
-    Sub130 sub2[2];       /* 0x1430..0x1690 */
+    Sub130_09646_1298 sub2[2];       /* 0x1430..0x1690 */
     u8 pad1690[0x130];
     u8 m17C0[0x30];
     float v17F0[4];
@@ -119,7 +125,6 @@ extern int func_01B043B8(P8Motion *);
 extern void func_01B06DE8(void);
 extern void func_01B04F58(void *);
 extern s32 func_01B05318(void *, void *);
-extern void func_001CDDD8(s32);
 extern void func_01B02918(s32, void *, s32);
 extern float func_01B027F0(s32);
 extern void func_01B03B88(s32, void *);
@@ -133,7 +138,6 @@ extern void func_01B03F60(s32);
 extern void func_01B04768(s32);
 extern void func_01B06DB0(void);
 extern void *func_01B03F20(s32);
-extern s32 func_00110648(void *, s32);
 extern void func_01B06070(void *, void *, void *);
 extern void func_01B061E8(void *, float);
 extern void func_01B040D8(s32, float);
@@ -442,7 +446,7 @@ void ovl_09646_1c60(void)
 {
     Work9646 *w = D_01B098A0;
     P8PppMgr *mgr = &D_01B09718;
-    Sub130 *s;
+    Sub130_09646_1298 *s;
     ColorTrack *a;
     ScreenProjection *b;
 
@@ -490,7 +494,7 @@ void ovl_09646_1c60(void)
 void ovl_09646_1de8(void)
 {
     Work9646 *w = D_01B098A0;
-    Sub130 *s = &w->sub[2];
+    Sub130_09646_1298 *s = &w->sub[2];
     ColorTrack *a;
     ScreenProjection *b;
 
@@ -533,7 +537,7 @@ void ovl_09646_1de8(void)
 void ovl_09646_1f68(void)
 {
     Work9646 *w = D_01B098A0;
-    Sub130 *s = &w->sub[3];
+    Sub130_09646_1298 *s = &w->sub[3];
     ColorTrack *a;
     ScreenProjection *b;
 
@@ -627,7 +631,7 @@ void ovl_09646_2278(void)
     float v00[4];
     float v10[4];
     Work9646 *w = D_01B098A0;
-    Sub130 *s;
+    Sub130_09646_1298 *s;
 
     v00[0] = 0.0f;
     v00[1] = w->f22F0;

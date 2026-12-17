@@ -1,9 +1,9 @@
 /* tu_229 0x207f50-0x208448: low; ~TOGetButtonIconWidth (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q5.h"
-#include "ffx/w6.h"
-#include "ffx/r4.h"
-#include "ffx/u3.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/menu_caption.h"
+#include "ffx/menu_popup.h"
 
 
 void func_00207F50(u8 *name, int x, int y)

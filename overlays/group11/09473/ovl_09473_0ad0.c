@@ -18,7 +18,6 @@ extern HeapMgr D_01B006B0;
 extern int D_01B00764;
 extern void *D_01B00760;
 
-extern u8 *func_001E53D0(int, int *);
 extern void func_01B013D0(void *, void *, int);
 
 static __inline__ void load_se(void **dst, void *res, int idx)

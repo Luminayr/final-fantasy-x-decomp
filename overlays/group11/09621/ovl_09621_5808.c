@@ -12,20 +12,20 @@ typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct {
     u8 pad00[0x20];
     Vec value;
-} VectorNode;
+} VectorNode_09621_5808;
 
 typedef struct {
     u8 pad00[0x20];
     s32 angles[3];
     u8 pad2C[4];
-} RotationNode;
+} RotationNode_09621_5808;
 
 typedef struct {
     u8 pad00[0x20];
     Vec position;
     Vec offset;
     u8 pad40[0x10];
-} PositionNode;
+} PositionNode_09621_5808;
 
 typedef struct {
     u8 pad00[0x134];
@@ -37,7 +37,7 @@ typedef struct {
     u8 pad00[0xF0];
     u32 flags;
     u8 padF4[0xC];
-} EffectNode;
+} EffectNode_09621_5808;
 
 typedef struct {
     u8 pad00[0x18];
@@ -52,27 +52,27 @@ typedef struct {
     Vec center;
     Vec direction;
     CameraNode camera;
-    VectorNode focus;
-    VectorNode glow;
-    VectorNode flareScale;
-    VectorNode flareOffset;
-    RotationNode cameraRotation;
-    RotationNode bodyRotation;
+    VectorNode_09621_5808 focus;
+    VectorNode_09621_5808 glow;
+    VectorNode_09621_5808 flareScale;
+    VectorNode_09621_5808 flareOffset;
+    RotationNode_09621_5808 cameraRotation;
+    RotationNode_09621_5808 bodyRotation;
     ComponentTransformNode cameraTransform;
     ComponentTransformNode bodyTransform;
     ComponentTransformNode flareTransform;
-    PositionNode eye;
-    PositionNode target;
-    EffectNode effect;
+    PositionNode_09621_5808 eye;
+    PositionNode_09621_5808 target;
+    EffectNode_09621_5808 effect;
     ResourceNode sound;
     void *actor;
     void *pulseTarget;
-} Work;
+} Work_09621_5808;
 
 typedef struct {
     void *task;
-    Work *work;
-} Task;
+    Work_09621_5808 *work;
+} Task_09621_5808;
 
 typedef struct {
     u8 pad00[0x2C];
@@ -84,22 +84,22 @@ typedef struct {
     float targetScalar;
     u8 pad68[8];
     void *source;
-} Blur;
+} Blur_09621_5808;
 
 typedef struct {
     void *target;
     float initialX, finalX, initialY, finalY, initialGain, finalGain, duration;
     int flags;
-} PulseArgs;
+} PulseArgs_09621_5808;
 
 typedef struct {
     void *object, *parent, *source;
-} NodeInit;
+} NodeInit_09621_5808;
 
 typedef union {
-    PulseArgs pulse;
+    PulseArgs_09621_5808 pulse;
     struct {
-        NodeInit init;
+        NodeInit_09621_5808 init;
         ComponentTransformInit command __attribute__((aligned(16)));
     } attach;
     struct { void *object; void *value; } pair;
@@ -118,7 +118,7 @@ typedef union {
 
 extern u8 D_01B00BB0[], D_01B00BD0[], D_01B00BF0[], D_01B00970[], D_01B00910[], D_01B00940[], D_01B008E0[],
     D_01B007C8[], D_01B00CE0;
-extern Blur D_01B00C60;
+extern Blur_09621_5808 D_01B00C60;
 extern AnimationPrograms *D_01B17EB4;
 extern void *D_01B17EB8;
 extern u8 D_01B17E88[];
@@ -128,12 +128,10 @@ extern int D_01B007C0;
 extern Vec D_01B00900, D_01B00CF0, D_01B00D10;
 
 extern void func_00118058(int);
-extern void func_001A81E8(int, float);
-extern void func_001B72F0(int, void *);
 extern int func_001CE920(int);
 extern void func_00293F10(int);
 extern void func_01B0A6C8(void *);
-extern void func_01B0B758(PulseArgs *);
+extern void func_01B0B758(PulseArgs_09621_5808 *);
 extern void func_01B0BD80(void *);
 extern void func_01B0BDA0(void *);
 extern void func_01B0BE20(void *);
@@ -187,12 +185,12 @@ static __inline__ void start_effect(AnimationNodeInit *f, AnimationNodeInit *e, 
     e->index = index;
 }
 
-void func_01B05808(Task *task)
+void func_01B05808(Task_09621_5808 *task)
 {
     Vec v;
     Args a;
     void *release0, *release1, *release2, *release3, *release4;
-    Work *w = task->work;
+    Work_09621_5808 *w = task->work;
     int i, count;
 
 again:
@@ -275,7 +273,7 @@ again:
         a.pair.value = &w->target;
         func_01B0BDA0(p);
         w->stage = 100;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 100: {
         {
@@ -283,7 +281,7 @@ again:
             float f5;
             s32 a2v;
             float f4;
-            Blur *b;
+            Blur_09621_5808 *b;
             float f2;
             register float f1 __asm__("$f1");
             register s32 a1v __asm__("$5");
@@ -362,7 +360,7 @@ again:
         w->accel *= 0.9f;
         if (w->delay <= 0) {
             w->stage = 150;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 150: {
@@ -402,7 +400,7 @@ again:
         w->cameraRotation.angles[1] += 0x10;
         if (w->delay <= 0) {
             w->stage = 160;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 160:
@@ -460,7 +458,7 @@ again:
         w->target.offset[2] = w->base - (250.0f - w->speed);
         if (w->delay <= 0) {
             w->stage = 170;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 170: {
@@ -475,7 +473,7 @@ again:
         func_01B0C1C0(p);
         {
             float f60;
-            register Blur *b __asm__("$2");
+            register Blur_09621_5808 *b __asm__("$2");
             Args *a0p;
             f60 = 60.0f;
             b = &D_01B00C60;
@@ -617,7 +615,7 @@ again:
         func_002DD020(w->eye.offset, D_01B00CF0, v);
         if (w->delay <= 0) {
             w->stage = 410;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 410: {
@@ -752,7 +750,7 @@ again:
         w->target.offset[2] = w->base - (w->speed + w->accel);
         if (w->delay <= 0) {
             w->stage = 500;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 500: {
@@ -820,7 +818,7 @@ again:
         w->cameraRotation.angles[1] += w->speedX;
         if (w->delay <= 0) {
             w->stage = 600;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 600: {
@@ -877,7 +875,7 @@ again:
     case 601:
         if (w->delay <= 0) {
             w->stage = 10000;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:
@@ -927,7 +925,7 @@ again:
             func_01B0C938(&release2);
             release3 = &w->camera;
             func_01B0C378(&release3);
-            { register Task *tv __asm__("$3") = task; __asm__("" : "+r"(tv)); release4 = tv->task; }
+            { register Task_09621_5808 *tv __asm__("$3") = task; __asm__("" : "+r"(tv)); release4 = tv->task; }
             func_01B16B40(&release4);
         }
         break;

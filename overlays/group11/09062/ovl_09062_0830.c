@@ -6,14 +6,14 @@ typedef struct {
     u8 pad00[0x3C];
     int w3C;
     u8 pad40[0x10];
-} OvlSlot50;
+} OvlSlot50_09062_0830;
 
 extern u8 g_work_1b7d5c0[];
 extern P8PppMgr g_mgr_6540;
 extern void *g_ptr_6580;
 extern void *g_ptr_6584;
 extern void *g_ptr_6128;
-extern OvlSlot50 *g_ptr_612c;
+extern OvlSlot50_09062_0830 *g_ptr_612c;
 extern u8 g_res_c3f0[];
 extern u8 g_data_0040[];
 extern P8Motion g_ovl_6108;
@@ -33,14 +33,14 @@ int ovl_09062_0830(void)
 {
     u8 *p;
     P8PppMgr *mgr;
-    OvlSlot50 *s;
+    OvlSlot50_09062_0830 *s;
     int i;
     int idx;
     P8Task *t;
 
     p = g_work_1b7d5c0;
     g_ptr_6580 = p;
-    g_ptr_612c = (OvlSlot50 *)(p + 0x147680);
+    g_ptr_612c = (OvlSlot50_09062_0830 *)(p + 0x147680);
     g_ptr_6584 = p + 0x40000;
     g_ptr_6128 = p + 0x140000;
     mgr = &g_mgr_6540;

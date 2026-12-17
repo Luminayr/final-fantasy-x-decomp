@@ -1,11 +1,17 @@
 #include "common.h"
 
-#include "../../types/List9435.h"
+typedef struct {
+    int w0;
+    int count;
+} List9435_09435_1030;
 
-#include "../../types/Work9435.h"
+typedef struct {
+    u8 pad0[0xD34];
+    int wD34;
+} Work9435_09435_1030;
 
-extern List9435 D_01B00718;
-extern Work9435 *D_01B09248;
+extern List9435_09435_1030 D_01B00718;
+extern Work9435_09435_1030 *D_01B09248;
 
 extern int func_00297C28(int, int, int, int, int, int, int);
 extern int func_01B02A20(int);
@@ -29,7 +35,7 @@ void func_01B01038(int a0)
 
 void func_01B010A8(void)
 {
-    Work9435 *w = D_01B09248;
+    Work9435_09435_1030 *w = D_01B09248;
 
     w->wD34 = func_00297C28(func_01B02A20(-1), 0, 0, 0, 0, 0, 0);
 }

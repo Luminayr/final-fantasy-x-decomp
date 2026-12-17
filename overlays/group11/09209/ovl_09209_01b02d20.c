@@ -13,7 +13,6 @@ extern MdcHdr *g_val_bd5c;
 
 extern void func_01B066B8(s32 a0, s32 a1, s32 a2);
 extern s32 func_01B04B70(s32 a0);
-extern void func_0010D4A0(s32 a0, s32 a1);
 struct Chr;
 extern void func_0010D4D8(struct Chr *chr, int v);
 extern void *func_001038F8(void);

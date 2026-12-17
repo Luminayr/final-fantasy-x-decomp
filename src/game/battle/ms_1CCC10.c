@@ -1,12 +1,12 @@
 /* tu_196 0x1ccc10-0x1ce8e0: low; ~Ms (config/tu_map.tsv) */
 #define func_001CE050 _hdr_func_001CE050
 #include "common.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/u2.h"
-#include "ffx/v3.h"
-#include "ffx/g2.h"
-#include "ffx/s3.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
+#include "ffx/battle_fx_ext.h"
+#include "ffx/battle_core_ext.h"
 #undef func_001CE050
 
 u32 MsGetEffID(int serial, int kind, int actorId) {

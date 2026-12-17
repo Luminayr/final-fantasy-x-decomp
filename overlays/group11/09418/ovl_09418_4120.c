@@ -22,9 +22,21 @@ typedef struct {
     float f2C;
 } Obj30;
 
-#include "../../types/Arg4_09418.h"
+typedef struct {
+    void *p00;
+    void *p04;
+    void *p08;
+    u8 b0C;
+} Arg4_09418_4120;
 
-#include "../../types/Arg6P.h"
+typedef struct {
+    void *p00;
+    void *p04;
+    void *p08;
+    void *p0C;
+    void *p10;
+    void *p14;
+} Arg6P_09418_4120;
 
 typedef struct {
     void *p00;
@@ -33,7 +45,7 @@ typedef struct {
     int w0C;
     void *p10;
     int w14;
-} Arg6I_09418;
+} Arg6I_09418_4120;
 
 extern u32 D_01B005D8;
 extern u32 D_01B005DC;
@@ -69,11 +81,11 @@ void func_01B04120(Arg4120 *a0)
 {
     union {
         struct {
-            Arg4_09418 a0;
-            Arg6P a1;
+            Arg4_09418_4120 a0;
+            Arg6P_09418_4120 a1;
         } s;
-        Arg6P p;
-        Arg6I_09418 c;
+        Arg6P_09418_4120 p;
+        Arg6I_09418_4120 c;
     } u;
     void *p30;
     void *p34;
@@ -86,7 +98,7 @@ void func_01B04120(Arg4120 *a0)
     case 0:
         s7->state = 10;
     case 10: {
-        Arg6P *p;
+        Arg6P_09418_4120 *p;
         u.s.a0.p00 = &D_01B016F0;
         u.s.a0.p04 = D_01B00B58;
         func_01B08AB8(&u.s.a0);

@@ -17,7 +17,7 @@ typedef struct SeqCtrl {
 extern void Ch_SetSysMotion(int, int, int);
 struct Chr;
 extern int Ch_GetSeqFrame(struct Chr *chr);
-extern s32 func_00111B50(struct Chr *chr);
+extern int func_00111B50(struct Chr *chr);
 extern void Ch_ResetMotion(struct Chr *chr);
 
 void func_01B03858(SeqCtrl *s0)

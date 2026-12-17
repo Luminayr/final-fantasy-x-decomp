@@ -1,11 +1,11 @@
 /* tu_225 0x200c58-0x201760: low; unk_200C58 (config/tu_map.tsv) */
 #define TODrawMenuPlateXYWC2_Rfix _hdr_TODrawMenuPlateXYWC2_Rfix
 #include "common.h"
-#include "ffx/q5.h"
-#include "ffx/w6.h"
-#include "ffx/u3.h"
-#include "ffx/v4.h"
-#include "ffx/r4.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/menu_popup.h"
+#include "ffx/menu_layout.h"
+#include "ffx/menu_caption.h"
 #undef TODrawMenuPlateXYWC2_Rfix
 
 extern void TODrawMenuPlateXYWC2_Rfix(int, int, int, int, int, int, int);

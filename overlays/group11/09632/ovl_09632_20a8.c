@@ -1,5 +1,6 @@
 #include "p8_types.h"
 
+#include "ovl_resident.h"
 static inline void copy_vec(void *src, void *dst)
 {
     /* DEBT(FAKE): Hand-scheduled quadword copy keeps the value in a3 until the paired sq. */

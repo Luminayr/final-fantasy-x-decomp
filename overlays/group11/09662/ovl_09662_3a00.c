@@ -24,11 +24,11 @@ typedef struct {
     s32 state;
     P5Chr *w590;
     u8 sub594[0x40];
-} Work9662;
+} Work9662_09662_3a00;
 
 typedef struct {
     void *w00;
-    Work9662 *work;
+    Work9662_09662_3a00 *work;
 } Task9662;
 
 extern s32 g_ovl_ptr_4f4;
@@ -56,7 +56,7 @@ extern void fn_ovl_da70(void *);
 void ovl_09662_3a00(Task9662 *a0)
 {
     void *p[27];
-    Work9662 *w = a0->work;
+    Work9662_09662_3a00 *w = a0->work;
 
     w->f580 += 1.0f / 30.0f;
     switch (w->state) {

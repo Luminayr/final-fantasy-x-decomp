@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0xC4];
     float fc4;
@@ -43,7 +44,6 @@ extern float ovl_get_scale(int);
 extern float ovl_get_dist(int);
 extern void ovl_cam_set(void *, void *, void *);
 extern int ovl_get_se(int);
-extern int func_00297C28(int, int, int, int, int, int, int);
 extern void ovl_fade(void *, int, int, float, float);
 extern float ovl_bezier(float, float, float, float, float, float);
 extern void ovl_set_pos(int, void *);
@@ -51,7 +51,6 @@ extern void ovl_spawn(void *, void *, int, int, int, void *, float);
 extern void ovl_init_7b0(void *, void *, void *);
 extern void ovl_6f68(void *, int);
 struct Chr;
-extern void func_00297CE8(struct Chr *key);
 
 void ovl_09491_0ed8(void)
 {

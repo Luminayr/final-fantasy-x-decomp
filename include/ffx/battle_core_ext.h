@@ -1,7 +1,7 @@
 #ifndef FFX_S3_H
 #define FFX_S3_H
 #include "ffx/types.h"
-#include "ffx/q4.h"
+#include "ffx/battle_excel.h"
 
 extern PlayerCommandData D_00662580;
 int MsImportantName(int a);

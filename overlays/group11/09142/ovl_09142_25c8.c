@@ -32,18 +32,13 @@ extern int D_01B00B34, D_01B00AB4;
 extern float D_01B00B60, D_01B00B64, D_01B00C40;
 extern float D_01B00AC0[4], D_01B00AE0[4], D_01B00B40[4], D_01B00B50[4], D_01B00C00[4], D_01B00C10[4], D_01B00C20[4], D_01B00C30[4];
 extern u8 D_01B00AF0[], D_01B00D58[], D_01B00720[];
-extern u8 *func_001E53D0(int, int *);
-extern void *func_00107378(void *, void *);
 extern float func_001109E0(void *);
-extern float func_001109B0(void *);
 extern int func_01B02510(int);
 extern void func_01B01280(void *, void *);
 extern void func_01B013F8(void *, void *);
-extern void func_00108910(void *, int, void *);
 extern void func_01B015A0(void *, void *);
 extern void func_01B01040(void *);
 extern void func_001E4C30(int, float);
-extern int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32 *o5);
 static __inline__ void load_se(void **dst, void *res, int idx)
 {
     *dst = op_oef2_a_get(res, 6, idx);

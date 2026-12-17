@@ -2,6 +2,7 @@
 #include "task_transition.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern s32 D_01B0058C;
 extern void D_01B00970(P8Task *);
 extern P8Motion D_01B055F8;
@@ -9,11 +10,7 @@ extern TargetMotion D_01B05670[];
 extern u8 D_01B05970[];
 extern u8 *D_01B05AE4;
 
-extern void func_00103788(int);
-extern void func_0010C790(void *, int);
-extern void *func_001B4E58(u32);
 extern void *func_001B4EA8(u32, int);
-extern u8 *func_001E4F58(int, s32 *);
 
 extern void func_01B015A0(int, MotionVector *, int);
 extern void func_01B016D0(int, MotionVector *);

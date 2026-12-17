@@ -46,12 +46,12 @@ typedef struct Sub0FF0 {
     s32 w44; /* 0x44 */
 } Sub0FF0;
 
-typedef struct Sub1040 {
+typedef struct Sub1040_09306_1f48 {
     u8 pad00[0x20];
     s32 w20; /* 0x20 */
     s32 w24; /* 0x24 */
     s32 w28; /* 0x28 */
-} Sub1040;
+} Sub1040_09306_1f48;
 
 extern s32 D_01B005A8;
 extern u8 D_01B005B8;
@@ -65,7 +65,7 @@ extern P5Chr D_01B009F0_e;
 extern void *D_01B00F68;
 extern u8 D_01B00FB0[];
 extern Sub0FF0 D_01B00FF0;
-extern Sub1040 D_01B01040;
+extern Sub1040_09306_1f48 D_01B01040;
 extern u8 D_01B011E0[];
 extern u8 D_01B01230[];
 extern u8 D_01B01270[];
@@ -123,31 +123,31 @@ void func_01B01F48(Arg1F48 *a0)
     register u32 c12 __asm__("$3") = 12;
 
     if (st == c12) {
-        goto case_12;
+        goto case_12; /* DEBT(GOTO): preserve ee-gcc CFG */
     } else if (st < 13) {
         if (st == 1)
-            goto case_1;
+            goto case_1; /* DEBT(GOTO): preserve ee-gcc CFG */
         if (st == 0)
-            goto case_0;
+            goto case_0; /* DEBT(GOTO): preserve ee-gcc CFG */
         if (st == 10)
-            goto case_10;
+            goto case_10; /* DEBT(GOTO): preserve ee-gcc CFG */
         if (st == 11)
-            goto case_11;
+            goto case_11; /* DEBT(GOTO): preserve ee-gcc CFG */
         goto done;
     } else {
         if (st == 21)
-            goto case_21;
+            goto case_21; /* DEBT(GOTO): preserve ee-gcc CFG */
         if (st < 22) {
             if (st == 13)
-                goto case_13;
+                goto case_13; /* DEBT(GOTO): preserve ee-gcc CFG */
             if (st == 20)
-                goto case_20;
+                goto case_20; /* DEBT(GOTO): preserve ee-gcc CFG */
             goto done;
         }
         if (st == 22)
-            goto case_22;
+            goto case_22; /* DEBT(GOTO): preserve ee-gcc CFG */
         if (st == 10000)
-            goto case_10000;
+            goto case_10000; /* DEBT(GOTO): preserve ee-gcc CFG */
         goto done;
     }
 
@@ -157,13 +157,13 @@ void func_01B01F48(Arg1F48 *a0)
         /* DEBT(ORDER): Keep st live at this point to preserve instruction scheduling. */
         __asm__("" : "+r"(st));
         next = st + 1;
-        goto set_state_timer0;
+        goto set_state_timer0; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case_1:
         if (fp->timer >= 30) {
             fp->state = 10;
         }
-        goto done;
+        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case_10:
         fp->state = 11;
@@ -266,7 +266,7 @@ void func_01B01F48(Arg1F48 *a0)
             fp->state++;
             fp->timer = 0;
         }
-        goto done;
+        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case_12:
         if (fp->timer >= 90) {
@@ -278,14 +278,14 @@ void func_01B01F48(Arg1F48 *a0)
             fp->state++;
             fp->timer = 0;
         }
-        goto done;
+        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case_13:
         D_01B012E0.f2C -= 1.0f / 60.0f;
         if (fp->timer >= 30) {
             fp->state = 20;
         }
-        goto done;
+        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case_20:
         {
@@ -295,7 +295,7 @@ void func_01B01F48(Arg1F48 *a0)
             u8 *s3;
             Sub14F0 *s7;
             Sub0FF0 *s1;
-            Sub1040 *s5;
+            Sub1040_09306_1f48 *s5;
             s32 one;
 
             s4 = D_01B01230;
@@ -373,7 +373,7 @@ void func_01B01F48(Arg1F48 *a0)
             fp->state++;
             fp->timer = 0;
         }
-        goto done;
+        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case_21:
         D_01B012E0.f2C += 0.1f;
@@ -382,9 +382,9 @@ void func_01B01F48(Arg1F48 *a0)
         }
         if (fp->timer >= 10) {
             next = 22;
-            goto set_state_timer0;
+            goto set_state_timer0; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        goto done;
+        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case_22:
         if (fp->timer >= 50) {
@@ -399,7 +399,7 @@ void func_01B01F48(Arg1F48 *a0)
             __asm__("");
             fp->state = next;
         }
-        goto done;
+        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
 case_10000:

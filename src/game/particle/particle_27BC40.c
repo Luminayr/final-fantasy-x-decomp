@@ -3,14 +3,14 @@
 #include "common.h"
 #include "vu0.h"
 #include "ffx/model_draw.h"
-#include "ffx/r6.h"
-#include "ffx/w9.h"
-#include "ffx/q6.h"
-#include "ffx/t6.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_light.h"
 #include "ffx/particle_scroll.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
-#include "ffx/g4.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/op_sif_ext.h"
 
 void func_0027BC40(const ParticleScrollKey *s, ParticleScrollWork *d) {
     PARTICLE_START_SCROLL(d, s);

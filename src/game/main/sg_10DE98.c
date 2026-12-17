@@ -1,9 +1,9 @@
 /* tu_012 0x10de98-0x10ea50: low; ~Sg (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/s0.h"
-#include "ffx/u0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/chr_fx_slot.h"
+#include "ffx/atel_actor_table.h"
 
 /* DEBT(FAKE): reproduce duplicate address materialization for the scratchpad globals. */
 s32 func_0010DE98(s32 a) {

@@ -1,54 +1,18 @@
-/* Overlay 09702: ring; byte-exact C. */
-#include "timed_effect.h"
+#define TT_RING_STR_INIT D_01B01520
+#define TT_RING_STR_END D_01B01530
+#define TT_RING_FN_LOG func_01B01110
+#define TT_RING_FN_ERR func_01B01140
+#define TT_RING_LOG_END 1
 
-extern char D_01B01520[];
-extern char D_01B01530[];
+#define TT_RING_STUB_0 func_01B01198
+#define TT_RING_STUB_1 func_01B011A0
+#define TT_RING_STUB_2 func_01B011A8
+#define TT_RING_STUB_3 func_01B011B0
+#define TT_RING_STUB_4 func_01B011B8
+#define TT_RING_STUB_5 func_01B011C0
 
-void *func_002EF0D0(void *p, int v, int n);
+#define TT_RING_FN_INIT func_01B011C8
+#define TT_RING_FN_UPDATE func_01B01278
+#define TT_RING_FN_END func_01B013D0
 
-int func_01B01110(char *fmt, ...);
-void func_01B01140(char *fmt, ...);
-
-void func_01B01198(void)
-{
-}
-
-void func_01B011A0(void)
-{
-}
-
-void func_01B011A8(int a, int b)
-{
-}
-
-void func_01B011B0(void)
-{
-}
-
-void func_01B011B8(void) {}
-void func_01B011C0(void) {}
-
-#define SHARED_FN func_01B011C8
-#define SHARED_S1 func_01B01110
-#define SHARED_S2 D_01B01520
-#define SHARED_S3 func_01B01140
-#include "shared/func_01B02158_09089.inc.c"
-#undef SHARED_FN
-#undef SHARED_S1
-#undef SHARED_S2
-#undef SHARED_S3
-
-int func_01B01278(TtRing *r)
-{
-#include "timed_effect_update.inc"
-}
-
-#define SHARED_FN func_01B013D0
-#define SHARED_S1 func_01B01110
-#define SHARED_S2 D_01B01530
-#define SHARED_S3 func_01B01140
-#include "shared/func_01B02360_09089.inc.c"
-#undef SHARED_FN
-#undef SHARED_S1
-#undef SHARED_S2
-#undef SHARED_S3
+#include "../../timed_effect_ring.inc.c"

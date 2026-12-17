@@ -36,7 +36,7 @@ void func_01B072D0(P6Iter *arg)
         float scale;
         /* DEBT(REG): Keep random in $3 for the assignment from func_001ACEA0(). */
         register s32 random __asm__("$3");
-        if (st->cooldown-- != 0) goto draw;
+        if (st->cooldown-- != 0) goto draw; /* DEBT(GOTO): preserve ee-gcc CFG */
         random = func_001ACEA0();
         spawn.count = ((random >> 2) & 31) + 16;
         st->cooldown = (random & 3) + 1;

@@ -1,12 +1,26 @@
 #include "ffx/model_work.h"
 #include "common.h"
 
-#include "../../types/OvlSub.h"
-
-#include "../../types/Ovl09341Obj_28b0.h"
+#include "ovl_resident.h"
+typedef struct {
+    u8 pad00[0x58];
+    void *p58;
+} OvlSub_09341_28b0;
 
 typedef struct {
-    Ovl09341Obj_28b0 *obj;
+    u8 pad00[0x80];
+    u32 w80;
+    u32 w84;
+    OvlSub_09341_28b0 *p88;
+    u32 w8C;
+    void *w90;
+    u8 pad94[0x20];
+    u16 hB4;
+    u16 hB6;
+} OvlObj_09341_28b0;
+
+typedef struct {
+    OvlObj_09341_28b0 *obj;
     void *w04;
     u32 w08;
     u32 w0C;
@@ -17,22 +31,19 @@ typedef struct {
 } Arg28B0;
 
 typedef struct {
-    Ovl09341Obj_28b0 *obj;
+    OvlObj_09341_28b0 *obj;
     s32 w04;
     u32 *p08;
 } Arg2960;
 
-extern int func_002A7120(int a, int b, int c);
-extern s32 func_0010D380(void *, s32, u32);
-extern s32 func_0010D3A8(void *, s32, u32);
 struct Chr;
 struct Chr;
 
 void ovl_09341_28b0(Arg28B0 *s0)
 {
-    register Ovl09341Obj_28b0 *v1 __asm__("$3") = s0->obj; /* DEBT(REG): pin to match ee-gcc register allocation */
+    register OvlObj_09341_28b0 *v1 __asm__("$3") = s0->obj; /* DEBT(REG): pin to match ee-gcc register allocation */
     register void *a0 __asm__("$4") = s0->w04; /* DEBT(REG): pin to match ee-gcc register allocation */
-    OvlSub *v0 = v1->p88;
+    OvlSub_09341_28b0 *v0 = v1->p88;
     void *s1;
 
     v1->w90 = a0;
@@ -57,7 +68,7 @@ void ovl_09341_28b0(Arg28B0 *s0)
 
 void ovl_09341_2960(Arg2960 *a)
 {
-    Ovl09341Obj_28b0 *a1 = a->obj;
+    OvlObj_09341_28b0 *a1 = a->obj;
 
     a1->hB4 &= ~2;
     switch (a->w04) {

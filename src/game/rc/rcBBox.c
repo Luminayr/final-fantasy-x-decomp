@@ -1,11 +1,11 @@
 /* tu_145 0x18ef98-0x18fce0: medium; rcBBox (config/tu_map.tsv) */
 #define rcBBoxSet _hdr_rcBBoxSet
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/s2.h"
-#include "ffx/t2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_image.h"
+#include "ffx/yi_snd_req.h"
 #undef rcBBoxSet
 
 int rcLog2(int n) {

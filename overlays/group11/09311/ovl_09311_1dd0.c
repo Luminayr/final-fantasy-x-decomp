@@ -21,9 +21,9 @@ typedef struct {
     float f64;
     float f68;
     int w6C;
-} Ovl65C0;
+} Ovl65C0_09311_1dd0;
 
-extern Ovl65C0 D_01B065C0;
+extern Ovl65C0_09311_1dd0 D_01B065C0;
 extern float D_01B06710;
 extern int D_01B06720;
 
@@ -46,7 +46,7 @@ static __inline__ void wrap_angle(float *p, float d)
 void ovl_09311_1dd0(void)
 {
     sceVu0FMATRIX m;
-    Ovl65C0 *s1 = &D_01B065C0;
+    Ovl65C0_09311_1dd0 *s1 = &D_01B065C0;
 
     if (s1->w6C > 0) {
         s1->w6C -= 1;

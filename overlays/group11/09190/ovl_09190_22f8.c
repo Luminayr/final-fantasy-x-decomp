@@ -13,7 +13,10 @@ typedef struct {
     u16 h74;
 } Ovl22f8State;
 
-#include "../../types/OvlTask.h"
+typedef struct {
+    int w00;
+    void *p04;
+} OvlTask_09190_22f8;
 
 typedef struct {
     u8 pad00[0x20];
@@ -96,7 +99,6 @@ extern u8 D_01B0E2B0[];
 extern int func_001B4E18(int);
 extern int func_001B5D38(int, int, float);
 extern int func_001B6210(int, int);
-extern u8 *func_001E4F58(int, int *);
 extern void func_01B022A0(void *);
 extern void func_01B02EB0(void *);
 extern void func_01B047E0(void *);
@@ -111,7 +113,7 @@ extern void func_01B0B658(void *);
 extern void func_01B0BEC8(void *);
 extern void func_01B0CF20(void *);
 
-void ovl_09190_22f8(OvlTask *task)
+void ovl_09190_22f8(OvlTask_09190_22f8 *task)
 {
     OvlStack sk;
     Ovl22f8State *st = (Ovl22f8State *)task->p04;
@@ -172,7 +174,7 @@ retry:
                 int n = node->w524;
                 for (j = 0; j < n; j++) {
                     if (*(int *)((u8 *)node + j * 0xA0 + 0x74) == *p) {
-                        goto next_item;
+                        goto next_item; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
                 func_001B5D38(*p, 10, 0.0f);
@@ -181,7 +183,7 @@ retry:
             next_item:;
             }
             st->state = 20;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     case 20:
         st->frame = 0;
@@ -219,7 +221,7 @@ retry:
             func_01B0BEC8(&sk.args);
 
             st->state = 40;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 40:
@@ -305,7 +307,7 @@ retry:
     case 43:
         if (st->frame >= 50) {
             st->state = 30;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 30:
@@ -344,7 +346,7 @@ retry:
         func_01B022A0(D_01B0E2B0 + st->w30 * 0x1020);
         if (++st->w30 >= 8) {
             st->state = 50;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         st->w28 = (func_001ACEA0() & 3) + 2;
         break;
@@ -374,7 +376,7 @@ retry:
             func_01B07A68(&sk.args);
 
             st->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

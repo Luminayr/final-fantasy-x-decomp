@@ -1,10 +1,10 @@
 /* tu_110 0x1691c8-0x16cd98: low; ~TOMenuMainHelpSleep (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/dma_channel.h"
-#include "ffx/q3.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/g1.h"
+#include "ffx/yi_map.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/tex_anim.h"
 
 int func_001691C8(void) {
     return get_hdd_inst_info();
@@ -501,11 +501,11 @@ retry_top:
                                 D_00597A1A = 0;
                                 D_00597A18 = 0;
                                 D_00597A1C = 0;
-                                goto retry_top;
+                                goto retry_top; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
                         }
                     }
-                    goto retry_top;
+                    goto retry_top; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
         }
@@ -571,7 +571,7 @@ retry_top:
     }
     func_001694E8(&retry);
     if (retry.w == 1) {
-        goto retry_top;
+        goto retry_top; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 }
 
@@ -781,7 +781,7 @@ u8 *func_0016A268(u8 *dst, u8 *src, int arg2, int *arg3, int *arg4)
                     for (;;) {
                         c = *src++;
                         if (c == 0) {
-                            goto done;
+                            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                         if (c < 0x30 && c != 3) {
                             c2 = *src++;
@@ -825,7 +825,7 @@ u8 *func_0016A268(u8 *dst, u8 *src, int arg2, int *arg3, int *arg4)
                     for (;;) {
                         c = *src++;
                         if (c == 0) {
-                            goto done;
+                            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                         if (c < 0x30 && c != 3) {
                             c2 = *src++;
@@ -1212,10 +1212,10 @@ void func_0016AC00(void)
                             break;
                         case 1:
                             end = func_001F5F50(pkt + 0x10, D_005979FC, x + 0x3C, y, flg);
-                            goto send_dma_tag;
+                            goto send_dma_tag; /* DEBT(GOTO): preserve ee-gcc CFG */
                         case 2:
                             end = func_001F6400(pkt + 0x10, D_005979FC, x + 0x3C, y, flg);
-                            goto send_dma_tag;
+                            goto send_dma_tag; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                     }
                 }
@@ -1242,7 +1242,7 @@ void func_0016AC00(void)
                     switch (ent->b2A) {
                     case 0:
                         end = func_001F3C58(pkt + 0x10, val, x, y, 0);
-                        goto send_dma_tag;
+                        goto send_dma_tag; /* DEBT(GOTO): preserve ee-gcc CFG */
                     case 1:
                         end = func_001F3DE8(pkt + 0x10, val, x, y, 0);
                     send_dma_tag:

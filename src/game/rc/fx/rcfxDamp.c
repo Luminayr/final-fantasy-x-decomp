@@ -1,9 +1,9 @@
 /* tu_176 0x1a55a8-0x1a56f8: medium; rcfxDamp (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
 #include "vu0.h"
 
 void func_001A55A8(RcfxForce *base, R2Obj1A44 *particles)

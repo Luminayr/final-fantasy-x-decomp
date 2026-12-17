@@ -5,6 +5,7 @@
 #include "p9_vm.h"
 #include "scene.h"
 
+#include "ovl_resident.h"
 extern int D_01B080D0;
 extern int D_01B08194;
 extern int D_01B081B4;
@@ -20,17 +21,13 @@ extern P8Targets D_01B00658;
 extern void D_01B05000(P8PObj *);
 
 int func_01B07940(P9Vm *);
-int func_0011ABB8(void);
 extern int func_01B03BC0(P8Motion *);
 void func_01B04760(P8Task *a0);
 int func_01B04B20(void *a0, void *a1);
-void func_001CDDD8(int a0);
 void func_01B02120(int a0, void *a1, int a2);
 float func_01B01FF8(int a0);
 void func_01B00B08(void);
-void func_0011ABA8(signed char a0);
 int func_01B01F68(int a0);
-int func_00297C28(int a0, int a1, int a2, int a3, int a4, int a5, int a6);
 void func_01B04A40(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 void func_01B041C8(void *a0, void *a1, void *a2);
 void func_01B07A40(ColorTrack *a0, int a1);
@@ -41,9 +38,7 @@ void func_01B03510(u8 *buf);
 int func_01B02A60(int a0);
 int func_01B01ED0(int a0);
 void func_01B07BB0(TargetTrack *a0, int a1);
-int func_002EFD78(void);
 struct Chr;
-void func_00297CE8(struct Chr *key);
 
 void func_01B01848(void);
 

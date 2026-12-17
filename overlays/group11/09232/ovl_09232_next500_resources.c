@@ -1,7 +1,6 @@
+#include "ovl_resident.h"
 /* Overlay 09232: allocate and release paired sprite resources. */
 extern void *D_01B04C10[2];
-void *func_002B3888(int);
-void func_002B39C0(int);
 void func_01B03158(void)
 {
     D_01B04C10[0] = func_002B3888(0x90);

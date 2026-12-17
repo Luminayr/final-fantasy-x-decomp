@@ -232,7 +232,7 @@ retry:
     case 11:
         if (MsEffectCheckMotion(D_01B00580) != 0) {
             fp->state = 20;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
@@ -983,7 +983,7 @@ retry:
     case 25:
         if (MsEffectCheckMotion(D_01B00580) != 0) {
             fp->state = 30;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
@@ -1004,7 +1004,7 @@ retry:
     case 32:
         if (MsEffectCheckMotion(D_01B00580) != 0) {
             fp->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

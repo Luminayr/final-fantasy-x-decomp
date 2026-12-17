@@ -52,15 +52,15 @@ void ovl_09556_01b03e58(Arg3E58 *arg)
         st = o->state;
         __asm__ volatile("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         tmr = o->timer;
-        goto inc_state;
+        goto inc_state; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 1:
         if (func_001CE1A8(sub->p54) != 0) {
             func_001CE050((int)sub->p54, 0xB9);
             st = o->state;
             tmr = o->timer;
-            goto inc_state;
+            goto inc_state; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        goto done_load;
+        goto done_load; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10000:
         func_001CE050((int)sub->p54, 0xBA);
         st = o->state;
@@ -70,7 +70,7 @@ void ovl_09556_01b03e58(Arg3E58 *arg)
         tmr = 0x40;
 inc_state:
         o->state = st + 1;
-        goto done;
+        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10001:
         tmr = o->timer;
         if (tmr <= 0) {
@@ -116,10 +116,10 @@ inc_state:
                 u32 st2 = o->state;
                 tmr = o->timer;
                 o->state = st2 + 1;
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
-        goto done;
+        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10002:
         if (func_001CE1A8(sub->p54) != 0) {
             func_001CE2F0(sub->p54, 0);
@@ -127,11 +127,11 @@ inc_state:
             func_01B10968(m2);
             o->state = 20000;
             tmr = o->timer;
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        goto done_load;
+        goto done_load; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 2:
-        goto done_load;
+        goto done_load; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
 done_load:

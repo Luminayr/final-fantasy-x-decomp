@@ -1,17 +1,17 @@
 /* tu_213 0x1e4cd0-0x1e7af0: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/g3.h"
-#include "ffx/q4.h"
+#include "ffx/battle_menu_ext.h"
+#include "ffx/battle_excel.h"
 #define func_001E5538 _hdr_func_001E5538
 #define MsGetTargetList _hdr_MsGetTargetList
 #define MsGetDamageInfo _hdr_MsGetDamageInfo
-#include "ffx/r3.h"
-#include "ffx/u2.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_party_stats.h"
 #undef MsGetDamageInfo
 #undef MsGetTargetList
 #undef func_001E5538
-#include "ffx/v3.h"
-#include "ffx/s3.h"
+#include "ffx/battle_number_event.h"
+#include "ffx/battle_core_ext.h"
 
 void MsEffectChrMotionOut(u8 id)
 {

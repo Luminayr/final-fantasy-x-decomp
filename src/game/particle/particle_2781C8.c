@@ -1,12 +1,12 @@
 /* tu_300 0x2781c8-0x278c40: medium; unk_2781C8 (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
-#include "ffx/r6.h"
-#include "ffx/w9.h"
-#include "ffx/q6.h"
-#include "ffx/t6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
 
 /* DEBT(TYPE): The original caller promotes size to double in a GPR. The callee reads f12. */
 extern void _part_PLightSetAttenuation(int, double) __asm__("Sg_PLightSetAttenuation");

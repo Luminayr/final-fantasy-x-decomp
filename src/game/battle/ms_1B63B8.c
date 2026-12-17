@@ -2,10 +2,10 @@
 #define func_001B69D0 _hdr_func_001B69D0
 #include "common.h"
 #include "vu0.h"
-#include "ffx/r2.h"
-#include "ffx/q4.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
 #undef func_001B69D0
 
 

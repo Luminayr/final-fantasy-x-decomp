@@ -93,7 +93,7 @@ int func_01B00FA0(float *out, float *start, float *end)
         if (f0 >= f6) {
             f0 = z1 - f5;
             if (f1 * f0 >= f6) {
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         /* DEBT(ORDER): Replace the Z coordinate before X for the second root. */

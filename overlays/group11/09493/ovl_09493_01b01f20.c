@@ -75,7 +75,6 @@ extern Ovl09493Work *D_01B08E28;
 extern u8 D_01B0F3A0[];
 
 struct Chr;
-extern void func_00297CE8(struct Chr *key);
 
 extern float func_01B02A20(s32);
 extern float func_01B02A68(s32);

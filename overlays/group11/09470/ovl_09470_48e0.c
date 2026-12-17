@@ -22,9 +22,6 @@ typedef struct {
     u32 *p08;
 } Arg49A8;
 
-extern int func_002A7120(int a, int b, int c);
-extern s32 func_0010D380(void *, s32, u32);
-extern s32 func_0010D3A8(void *, s32, u32);
 struct Chr;
 struct Chr;
 

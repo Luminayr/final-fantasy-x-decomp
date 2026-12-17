@@ -1,11 +1,11 @@
 /* tu_371 0x2fac88-0x2fbbe8: medium; unk_2FAC88 (config/tu_map.tsv) */
 #define func_002FAE28 _hdr_func_002FAE28
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
-#include "ffx/v7.h"
-#include "ffx/u5.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/platform_libc_ext.h"
+#include "ffx/sif_rpc.h"
 #undef func_002FAE28
 
 enum {

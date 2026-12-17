@@ -15,8 +15,6 @@ extern sceVu0FMATRIX D_006A39B0;
 extern sceVu0FMATRIX D_006A3A70;
 extern sceVu0FMATRIX D_006A3AB0;
 
-extern void *func_00107378(int, void *);
-extern void func_00108910(int, int, void *);
 extern void func_01B017C0(void *, float);
 extern void func_01B02A78(void *, float);
 

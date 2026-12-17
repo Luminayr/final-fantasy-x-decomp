@@ -8,8 +8,11 @@ typedef struct {
     u8 pad[0x20];
     u32 state;
     u8 rest[0xcc];
-} Child_09621;
-#include "../../types/VectorNode_09621.h"
+} Child_09621_scene;
+typedef struct {
+    u8 pad00[0x20];
+    Vec value;
+} VectorNode_09621_scene;
 typedef struct {
     u8 pad00[0x20];
     s32 angles[3];
@@ -25,7 +28,7 @@ typedef struct {
     Vec position;
     s32 angles[3];
     u8 pad3c[0x14];
-} PositionNode_09621;
+} PositionNode_09621_scene;
 typedef struct {
     ComponentTransformNode base;
     void *newParent;
@@ -57,8 +60,8 @@ typedef struct {
     void *resource;
     u8 pad8c[0x24];
     ActorNode actor;
-    PositionNode_09621 positionNode;
-    VectorNode_09621 actorScale, offset, scale, endOffset, endScale, initialScale;
+    PositionNode_09621_scene positionNode;
+    VectorNode_09621_scene actorScale, offset, scale, endOffset, endScale, initialScale;
     RotationNode_09621_scene sourceRotation, rotation, tilt;
     TrackingTransform tracking;
     ComponentTransformNode transforms[4];
@@ -66,19 +69,25 @@ typedef struct {
     ResourceNode sound;
     void *pulseTarget;
     u8 padD8C[4];
-    Child_09621 children[20];
-} Scene_09621;
+    Child_09621_scene children[20];
+} Scene_09621_scene;
 typedef struct {
     void *task;
-    Scene_09621 *work;
-} Task_09621;
-#include "../../types/PulseArgs.h"
-#include "../../types/NodeInit.h"
+    Scene_09621_scene *work;
+} Task_09621_scene;
+typedef struct {
+    void *target;
+    float initialX, finalX, initialY, finalY, initialGain, finalGain, duration;
+    int flags;
+} PulseArgs_09621_scene;
+typedef struct {
+    void *object, *parent, *source;
+} NodeInit_09621_scene;
 
 typedef union {
-    PulseArgs pulse;
+    PulseArgs_09621_scene pulse;
     struct {
-        NodeInit init;
+        NodeInit_09621_scene init;
         ComponentTransformInit command __attribute__((aligned(16)));
     } attach;
     struct { void *object; float value; int duration; } ramp;
@@ -97,13 +106,12 @@ extern AnimationPrograms *D_01B17EB4;
 extern struct Oef2Hdr *D_01B0070C;
 extern int D_01B007C0;
 extern Vec D_01B00900, D_01B00CF0;
-extern void *func_00107378(void *, int);
 extern int func_001CE920(int);
 extern void func_01B0B260(void *);
 extern void func_01B0B3A8(void *);
 extern void func_01B0B3B0(void *);
 extern void func_01B0B6F0(void *);
-extern void func_01B0B758(PulseArgs *);
+extern void func_01B0B758(PulseArgs_09621_scene *);
 extern void func_01B0D840(void *);
 extern void func_01B0DE58(void *);
 extern void func_01B0DF60(void *);
@@ -145,14 +153,14 @@ static __inline__ void start_effect(SceneAnimationInit *f, SceneAnimationInit *e
     asm("" : "+m"((node).value[0]), "=m"((message).scale) : "f"(factor)); \
 }
 
-void func_01B07890(Task_09621 *task)
+void func_01B07890(Task_09621_scene *task)
 {
     Vec v;
     Args_09621_scene a;
     void *release0, *release1, *release2, *release3, *release4, *release5, *release6, *release7, *release8,
         *release9, *release10, *release11, *release12, *release13, *release14, *release15, *release16, *release17,
         *release18, *release19, *release20, *release21, *release22;
-    Scene_09621 *w = task->work;
+    Scene_09621_scene *w = task->work;
     int i;
 
 again:
@@ -249,7 +257,7 @@ again:
     case 2:
         if (w->delay <= 0) {
             w->stage = 20;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 20: {
@@ -342,7 +350,7 @@ again:
             func_01B15A78(&a.tint);
             func_002DD0B0(w->tracking.position, w->target);
             w->stage = 50;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 50: {
@@ -429,7 +437,7 @@ again:
     case 53:
         if (w->delay <= 0) {
             w->stage = 30;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 30:
@@ -455,7 +463,7 @@ again:
             release5 = &w->effects[2];
             func_01B15B38(&release5);
             w->stage = 10;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10: {
@@ -565,7 +573,7 @@ again:
             func_002DD020(w->tracking.position, w->start, w->target);
             w->tracking.position[3] = 1.0f;
             w->stage = 60;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 60: {
@@ -593,7 +601,7 @@ again:
             float finalY = 14.0f;
             float initialGain = 1.0f;
             /* DEBT(ORDER): Keep the target load between the two horizontal scale stores. */
-            volatile PulseArgs *ordered = &p->pulse;
+            volatile PulseArgs_09621_scene *ordered = &p->pulse;
             /* DEBT(REG): Reuse f0 for duration after storing the final horizontal scale. */
             register float duration asm("$f0");
             void *target;
@@ -622,12 +630,12 @@ again:
     case 61: {
         int bits = 20000;
         for (i = 0; i < 20; i++) {
-            Child_09621 *c = &w->children[i];
+            Child_09621_scene *c = &w->children[i];
             bits &= c->state;
         }
         if (bits) {
             w->stage = 10000;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     }

@@ -1,11 +1,11 @@
 /* tu_182 0x1b3388-0x1b4100: medium; ~Ms (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/r2.h"
-#include "ffx/q4.h"
-#include "ffx/s2.h"
-#include "ffx/u2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/field_particle.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/yi_snd_req.h"
 
 void func_001B39A8(u8 *src_base, u8 *dst_base, int idx);
 void MsGetSummonerPos(BtlChr *chr, int id, int mode, float *out);

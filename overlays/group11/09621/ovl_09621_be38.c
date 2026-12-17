@@ -1,8 +1,11 @@
 #include "common.h"
 
-#include "../../types/Arg0D88.h"
+typedef struct {
+    u8 *obj;
+    float val;
+} Arg0D88_09621_be38;
 
-void func_01B10D88(Arg0D88 *a)
+void func_01B10D88(Arg0D88_09621_be38 *a)
 {
     u8 *p = a->obj;
     p[0x13A] = 0;

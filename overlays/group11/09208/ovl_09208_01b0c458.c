@@ -46,7 +46,7 @@ retry:
             func_01B137F8(&m0);
             if (m0.val != 0) {
                 o->state = 20;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 20: {
@@ -72,7 +72,7 @@ retry:
             func_01B137F8(&m1);
             if (m1.val != 0) {
                 o->state = 40;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 40: {

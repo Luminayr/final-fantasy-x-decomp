@@ -26,7 +26,6 @@ typedef struct {
 
 extern int g_ovl_760;
 extern void fn_ovl_be88(void *);
-extern int func_001CE1A8(int);
 
 void ovl_09522_1f48(Ovl09522Ctx *a0)
 {
@@ -54,7 +53,7 @@ void ovl_09522_1f48(Ovl09522Ctx *a0)
             break;
         }
         s0->state = 20;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 20:
         s0->timer = 25;
@@ -66,7 +65,7 @@ void ovl_09522_1f48(Ovl09522Ctx *a0)
         s0->f3c -= 0.02f;
         if (s0->f3c <= 0.0f) {
             s0->state = 10;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         s0->f30 -= s0->f3c;
         break;
@@ -87,7 +86,7 @@ void ovl_09522_1f48(Ovl09522Ctx *a0)
             break;
         }
         s0->state = 30;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 30:
         s0->substate = 10;
@@ -99,7 +98,7 @@ void ovl_09522_1f48(Ovl09522Ctx *a0)
         if (s0->f30 >= 1.0f) {
             s0->f30 = 1.0f;
             s0->state = 10000;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

@@ -47,7 +47,7 @@ typedef struct {
     void *p10;
     void *p14;
     void *p18;
-} Msg_p;
+} Msg_p_09114_d258;
 typedef struct {
     void *p0;
     void *p4;
@@ -119,7 +119,7 @@ typedef union {
     Msg_component70 component70;
     P5Args character;
     CharacterNodeInit characterInit;
-    Msg_p p;
+    Msg_p_09114_d258 p;
     AnimationNodeInit particle;
     ResourceNodeInit resource;
     ResourceCountdown countdown;
@@ -220,9 +220,8 @@ extern AnimationPrograms *D_01B1EB7C_c62b __asm__("D_01B1EB7C");
 extern void Ch_MotionSetHokan(struct Chr *, int);
 extern int MsGetWeaponHandle(int, int);
 extern s32 MsEffectCheckMotion(s32);
-extern void func_00282060(void *, s32, s32);
 extern void op_et_bindeff(struct Chr *);
-extern s32 func_002D0570(s32);
+extern int func_002D0570(s32);
 
 extern void func_01B0F810(void *);
 extern void func_01B0F878(void *);
@@ -567,7 +566,7 @@ retry:
             scale = pos + 1;
             *(volatile float *)&pos->v.w = 1.0f;
             m60.p.p0 = scale;
-            ((volatile Msg_p *)&m->p)->p4 = &D_01B00F70;
+            ((volatile Msg_p_09114_d258 *)&m->p)->p4 = &D_01B00F70;
             pos->v.y -= 3.0f;
             func_01B17A08(m);
             {
@@ -1485,7 +1484,7 @@ retry:
         position->v.z = z - s8->zStep;
         if (!beforeTransition) {
             s8->state = 90;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     }
@@ -1734,7 +1733,7 @@ retry:
     case 96:
         if (s8->stateFrames >= 125) {
             s8->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

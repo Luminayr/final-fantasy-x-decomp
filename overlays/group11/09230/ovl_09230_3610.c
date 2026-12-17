@@ -3,22 +3,22 @@
 
 typedef struct {
     s32 x, y, z;
-} MotionVector_09230;
+} MotionVector_09230_3610;
 
 typedef struct {
     P6Node node;
     u8 pad1C[4];
-    MotionVector_09230 position;
+    MotionVector_09230_3610 position;
     u8 pad2C[4];
-    MotionVector_09230 velocity;
-    MotionVector_09230 acceleration;
-} MotionNode;
+    MotionVector_09230_3610 velocity;
+    MotionVector_09230_3610 acceleration;
+} MotionNode_09230_3610;
 
 void func_01B03610(P6ShortVisit *arg)
 {
     P6VisitShortChildren(arg);
     if (arg->done & 1) {
-        MotionNode *o = (MotionNode *)arg->cur;
+        MotionNode_09230_3610 *o = (MotionNode_09230_3610 *)arg->cur;
         o->velocity.x += o->acceleration.x;
         o->velocity.y += o->acceleration.y;
         o->velocity.z += o->acceleration.z;

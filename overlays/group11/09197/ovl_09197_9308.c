@@ -50,8 +50,8 @@ typedef struct {
     union {
         int i[4];
         float f[4];
-    } v20;
-} Elem30_09197;
+    } v20_09197_9308;
+} Elem30;
 
 typedef struct {
     u8 pad00[0x14C];
@@ -66,7 +66,10 @@ typedef struct {
     int w154;
 } Obj1180;
 
-#include "../../types/Cmd2.h"
+typedef struct {
+    void *p00;
+    void *p04;
+} Cmd2_09197_9308;
 
 typedef struct {
     void *p00;
@@ -75,16 +78,23 @@ typedef struct {
     float f0C;
 } Cmd4F;
 
-#include "../../types/Cmd6.h"
+typedef struct {
+    void *p00;
+    void *p04;
+    void *p08;
+    void *p0C;
+    void *p10;
+    void *p14;
+} Cmd6_09197_9308;
 
 typedef union {
-    Cmd2 c2;
+    Cmd2_09197_9308 c2;
     Cmd4F c4f;
-    Cmd6 c6;
+    Cmd6_09197_9308 c6;
     AnchorEmitterInit emitter;
     struct {
         u8 pad00[0x10];
-        Cmd6 c6_10;
+        Cmd6_09197_9308 c6_10;
         u8 pad28[0x08];
     } s;
 } StackCmd;
@@ -98,8 +108,8 @@ extern u8 D_01B00870[];
 extern u8 D_01B008A0[];
 extern u8 D_01B00AC8[];
 extern P6Node D_01B00AE8;
-extern Elem30_09197 D_01B00B10[];
-extern Elem30_09197 D_01B00B70[];
+extern Elem30 D_01B00B10[];
+extern Elem30 D_01B00B70[];
 extern Obj150 D_01B00C00;
 extern Obj150 D_01B00D50;
 extern SpriteOrigin D_01B00EA0;
@@ -119,8 +129,6 @@ extern u8 D_01B08B68[];
 extern u8 D_01B14860[];
 extern void *D_01B1488C;
 
-extern void func_00108910(void *, int, float *);
-extern int func_001CE1A8(int);
 extern void func_001CE2F0(int, int);
 
 extern void func_01B0A000(void *);
@@ -263,15 +271,15 @@ void func_01B09308(Arg9308 *arg)
         func_01B0D730(&sc.c2);
 
         {
-            Cmd6 *c = &sc.s.c6_10;
+            Cmd6_09197_9308 *c = &sc.s.c6_10;
             /* DEBT(ORDER): Preserve interleaved command and scale stores before linking. */
-            ((volatile Cmd6 *)c)->p00 = &D_01B00C00;
-            ((volatile float *)&D_01B00B70[0].v20.f[0])[2] = 1.0f;
-            ((volatile float *)&D_01B00B70[0].v20.f[0])[3] = 0.14f;
-            ((volatile Cmd6 *)c)->p14 = &D_01B00B70[0];
-            ((volatile float *)&D_01B00B70[0].v20.f[0])[0] = 1.0f;
-            ((volatile float *)&D_01B00B70[0].v20.f[0])[1] = 1.0f;
-            ((Cmd6 *)c)->p08 = D_01B008A0;
+            ((volatile Cmd6_09197_9308 *)c)->p00 = &D_01B00C00;
+            ((volatile float *)&D_01B00B70[0].v20_09197_9308.f[0])[2] = 1.0f;
+            ((volatile float *)&D_01B00B70[0].v20_09197_9308.f[0])[3] = 0.14f;
+            ((volatile Cmd6_09197_9308 *)c)->p14 = &D_01B00B70[0];
+            ((volatile float *)&D_01B00B70[0].v20_09197_9308.f[0])[0] = 1.0f;
+            ((volatile float *)&D_01B00B70[0].v20_09197_9308.f[0])[1] = 1.0f;
+            ((Cmd6_09197_9308 *)c)->p08 = D_01B008A0;
             c->p0C = &D_01B00EA0;
             c->p10 = &D_01B00B10[0];
             c->p04 = D_01B00AC8;
@@ -380,25 +388,25 @@ void func_01B09308(Arg9308 *arg)
         sc.c2.p04 = D_01B00AC8;
         func_01B0E838(&sc.c2);
 
-        D_01B00B10[1].v20.i[0] = D_01B00B10[0].v20.i[0] + 0x8000;
-        D_01B00B10[1].v20.i[1] = D_01B00B10[0].v20.i[1];
-        D_01B00B10[1].v20.i[2] = D_01B00B10[0].v20.i[2];
+        D_01B00B10[1].v20_09197_9308.i[0] = D_01B00B10[0].v20_09197_9308.i[0] + 0x8000;
+        D_01B00B10[1].v20_09197_9308.i[1] = D_01B00B10[0].v20_09197_9308.i[1];
+        D_01B00B10[1].v20_09197_9308.i[2] = D_01B00B10[0].v20_09197_9308.i[2];
 
         sc.c2.p00 = &D_01B00B70[1];
         sc.c2.p04 = D_01B00AC8;
         func_01B0D730(&sc.c2);
 
-        D_01B00B70[1].v20.f[0] = 1.0f;
-        D_01B00B70[1].v20.f[1] = 1.0f;
-        D_01B00B70[1].v20.f[2] = 1.0f;
-        D_01B00B70[1].v20.f[3] = 0.23f;
+        D_01B00B70[1].v20_09197_9308.f[0] = 1.0f;
+        D_01B00B70[1].v20_09197_9308.f[1] = 1.0f;
+        D_01B00B70[1].v20_09197_9308.f[2] = 1.0f;
+        D_01B00B70[1].v20_09197_9308.f[3] = 0.23f;
 
         sc.c2.p00 = &D_01B00B70[2];
         sc.c2.p04 = D_01B00AC8;
         func_01B0D730(&sc.c2);
 
-        func_00108910(func_001B4E58(D_01B006F8), 0x11, D_01B00B70[2].v20.f);
-        D_01B00B70[2].v20.f[3] = 1.0f;
+        func_00108910(func_001B4E58(D_01B006F8), 0x11, D_01B00B70[2].v20_09197_9308.f);
+        D_01B00B70[2].v20_09197_9308.f[3] = 1.0f;
 
         sc.c6.p00 = &D_01B00D50;
         sc.c6.p04 = D_01B00AC8;

@@ -1,8 +1,8 @@
 /* tu_352 0x2ddb48-0x2deef0: low; libpad (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/u5.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/sif_rpc.h"
 
 /*
  * Adapted from the ICO decompilation (third-party code; notice below).

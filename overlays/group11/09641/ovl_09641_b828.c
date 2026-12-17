@@ -15,28 +15,50 @@ typedef struct {
     WorkB828 *work;
 } ArgB828;
 
-#include "../../types/VecObj_09641.h"
+typedef struct {
+    u8 pad00[0x20];
+    float x;
+    float y;
+    float z;
+    float w;
+} VecObj_09641_b828;
 
-#include "../../types/RotObj.h"
+typedef struct {
+    u8 pad00[0x20];
+    s32 x;
+    s32 y;
+    s32 z;
+} RotObj_09641_b828;
 
-#include "../../types/LightObj.h"
+typedef struct {
+    u8 pad00[0x30];
+    float f30;
+    float f34;
+    float f38;
+    float f3C;
+    u8 pad40[0x20];
+    float f60;
+    float f64;
+    float f68;
+    float f6C;
+} LightObj_09641_b828;
 
 typedef struct {
     u8 pad00[0x58];
     void *p58;
-} CharObj;
+} CharObj_09641_b828;
 
 typedef struct {
     u8 pad00[0x3C];
     s32 w3C;
-} FadeObj;
+} FadeObj_09641_b828;
 
 typedef struct {
     u8 pad00[0xA0];
     u8 mtx[0xAC];
     u8 b14C;
     u8 pad14D[0x3F3];
-} NodeObj_09641;
+} NodeObj_09641_b828;
 
 typedef struct {
     u8 pad00[0x30];
@@ -44,7 +66,7 @@ typedef struct {
     s32 y;
     float z;
     float w;
-} CamTargetObj;
+} CamTargetObj_09641_b828;
 
 extern s32 D_01B00B84;
 extern u8 D_01B00B90;
@@ -53,24 +75,23 @@ extern u8 D_01B00D30[];
 extern u8 D_01B00F6C;
 extern u8 D_01B00F90[];
 extern u8 D_01B00FD0[];
-extern VecObj_09641 D_01B00FF0;
-extern VecObj_09641 D_01B01020;
-extern RotObj D_01B01050;
+extern VecObj_09641_b828 D_01B00FF0;
+extern VecObj_09641_b828 D_01B01020;
+extern RotObj_09641_b828 D_01B01050;
 extern u8 D_01B01080[];
-extern FadeObj D_01B04330;
+extern FadeObj_09641_b828 D_01B04330;
 extern u8 D_01B043B0[];
-extern LightObj D_01B04970;
-extern CharObj D_01B04AF0;
-extern CamTargetObj D_01B04D70;
-extern VecObj_09641 D_01B05060;
-extern RotObj D_01B05120;
-extern RotObj D_01B051E0;
-extern NodeObj_09641 D_01B05600;
-extern NodeObj_09641 D_01B05B40;
+extern LightObj_09641_b828 D_01B04970;
+extern CharObj_09641_b828 D_01B04AF0;
+extern CamTargetObj_09641_b828 D_01B04D70;
+extern VecObj_09641_b828 D_01B05060;
+extern RotObj_09641_b828 D_01B05120;
+extern RotObj_09641_b828 D_01B051E0;
+extern NodeObj_09641_b828 D_01B05600;
+extern NodeObj_09641_b828 D_01B05B40;
 
 extern void func_00110A88(void *, s32);
 extern void func_001AF2E8(float *);
-extern u8 *func_001E4F58(s32, s32 *);
 
 extern void func_01B0D2D8(void *);
 extern void func_01B0D370(void *);
@@ -167,13 +188,13 @@ DEF_P1(func_01B18CD8)
 #define call_piff(fn, a0, a1, a2, a3) call_##fn(a0, a1, a2, a3)
 #define call_pppppp(fn, a0, a1, a2, a3, a4, a5) call_##fn(a0, a1, a2, a3, a4, a5)
 
-#include "../../types/Msg6.h"
+typedef struct { void *a0; void *a1; void *a2; void *a3; void *a4; void *a5; } Msg6_09641_b828;
 
 static inline void call_14ca8_1(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
-    Msg6 m;
+    Msg6_09641_b828 m;
     u32 r4;
     register u32 r3 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register Msg6 *p __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register Msg6_09641_b828 *p __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     (void)a0; (void)a2;
     r4 = 0x01B00000;
     r3 = 0x01B00000;
@@ -196,9 +217,9 @@ static inline void call_14ca8_1(void *a0, void *a1, void *a2, void *a3, void *a4
     func_01B14CA8((void *)r4);
 }
 
-static inline void call_14ca8_2(RotObj *s0, void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
-    Msg6 m;
-    Msg6 *p = &m;
+static inline void call_14ca8_2(RotObj_09641_b828 *s0, void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
+    Msg6_09641_b828 m;
+    Msg6_09641_b828 *p = &m;
     *(void * volatile *)&p->a4 = a4;
     *(void * volatile *)&p->a5 = a5;
     __asm__("" : : "m"(*p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
@@ -212,12 +233,12 @@ static inline void call_14ca8_2(RotObj *s0, void *a0, void *a1, void *a2, void *
     func_01B14CA8(p);
 }
 
-static inline void call_14ca8_3(RotObj *p51E0, void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
-    Msg6 m;
+static inline void call_14ca8_3(RotObj_09641_b828 *p51E0, void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
+    Msg6_09641_b828 m;
     register u32 r4 __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
     u32 r2;
     register u32 r3 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    Msg6 *a0r;
+    Msg6_09641_b828 *a0r;
     (void)p51E0; (void)a0; (void)a2; (void)a3; (void)a4; (void)a5;
     r4 = 0x01B00000;
     r2 = 0x01B00000;
@@ -231,11 +252,11 @@ static inline void call_14ca8_3(RotObj *p51E0, void *a0, void *a1, void *a2, voi
     r3 += 0x51E0;
     r2 = 0x01B00000;
     __asm__ volatile("" : "+r"(r3), "+r"(r2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-    ((RotObj *)r3)->x = 0;
-    ((RotObj *)r3)->y = 0;
+    *(volatile s32 *)&((RotObj_09641_b828 *)r3)->x = 0;
+    *(volatile s32 *)&((RotObj_09641_b828 *)r3)->y = 0;
     __asm__ volatile("" : "+r"(r2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r2 += 0x5B40;
-    ((RotObj *)r3)->z = 0;
+    *(volatile s32 *)&((RotObj_09641_b828 *)r3)->z = 0;
     a0r = &m;
     __asm__ volatile("" : "+r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     m.a0 = (void *)r2;
@@ -318,18 +339,18 @@ static inline void call_func_01B0D648_r(void *a0, void *a1, float a2) {
 
 typedef struct { void *a0; float a1; s32 a2; s32 a3; } Msg902;
 
-static inline void set_902_cam(VecObj_09641 *p5060, RotObj *p51E0, CamTargetObj *p4D70, void *p43B0, float one, float m70) {
+static inline void set_902_cam(VecObj_09641_b828 *p5060, RotObj_09641_b828 *p51E0, CamTargetObj_09641_b828 *p4D70, void *p43B0, float one, float m70) {
     Msg902 m;
     Msg902 *p = &m;
     float f0 = 800.0f;
     float f1;
     register float f2 __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     s32 c;
-    register VecObj_09641 *r5060 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    CamTargetObj *r4D70;
-    RotObj *r51E0;
-    CamTargetObj *r4D70b;
-    RotObj *r51E0b;
+    register VecObj_09641_b828 *r5060 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    CamTargetObj_09641_b828 *r4D70;
+    RotObj_09641_b828 *r51E0;
+    CamTargetObj_09641_b828 *r4D70b;
+    RotObj_09641_b828 *r51E0b;
     void *r43B0;
     r5060 = p5060;
     f1 = -5.0f;
@@ -374,18 +395,18 @@ void func_01B0B828(ArgB828 *arg)
     float vec1[4];
     float vec2[4];
     u8 pad60[0x10];
-    NodeObj_09641 *p5600_loc = &D_01B05600;
+    NodeObj_09641_b828 *p5600_loc = &D_01B05600;
     s32 count;
     WorkB828 *w = arg->work;
-    CharObj *p4AF0 = &D_01B04AF0;
-    RotObj *p5120 = &D_01B05120;
-    FadeObj *p4330 = &D_01B04330;
+    CharObj_09641_b828 *p4AF0 = &D_01B04AF0;
+    RotObj_09641_b828 *p5120 = &D_01B05120;
+    FadeObj_09641_b828 *p4330 = &D_01B04330;
     u8 *p43B0 = D_01B043B0;
-    CamTargetObj *p4D70 = &D_01B04D70;
-    VecObj_09641 *p5060 = &D_01B05060;
-    RotObj *p51E0 = &D_01B051E0;
-    NodeObj_09641 *p5600 = &D_01B05600;
-    NodeObj_09641 *p5B40 = &D_01B05B40;
+    CamTargetObj_09641_b828 *p4D70 = &D_01B04D70;
+    VecObj_09641_b828 *p5060 = &D_01B05060;
+    RotObj_09641_b828 *p51E0 = &D_01B051E0;
+    NodeObj_09641_b828 *p5600 = &D_01B05600;
+    NodeObj_09641_b828 *p5B40 = &D_01B05B40;
 
     (void)pad10;
     (void)pad60;
@@ -398,8 +419,8 @@ void func_01B0B828(ArgB828 *arg)
         break;
     case 900:
     {
-        VecObj_09641 *obj0 = (VecObj_09641 *)((u8 *)p5060 - 0x1B0);
-        RotObj *obj1 = p5120;
+        VecObj_09641_b828 *obj0 = (VecObj_09641_b828 *)((u8 *)p5060 - 0x1B0);
+        RotObj_09641_b828 *obj1 = p5120;
 
         call_ppi_b(func_01B0FA30, p4AF0, D_01B00F90, D_01B00B90, 0);
 
@@ -452,7 +473,7 @@ void func_01B0B828(ArgB828 *arg)
 
                 call_pp(func_01B13488, &D_01B00FF0, D_01B00F90);
                 {
-                    VecObj_09641 *p1020 = &D_01B01020;
+                    VecObj_09641_b828 *p1020 = &D_01B01020;
                     D_01B00FF0.x = 0.0f;
                     __asm__("" :  : "r"(vec1), "m"(D_01B00FF0.x)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     D_01B00FF0.y = 0.0f;

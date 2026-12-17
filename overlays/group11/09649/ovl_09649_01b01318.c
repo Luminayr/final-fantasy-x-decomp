@@ -15,7 +15,6 @@ extern Work1318 *D_01B0B1F8;
 extern s32 D_01B0B1FC;
 extern void func_01B077F0(float *, float *, float *);
 extern void func_002DD3C0(float *, float *, float *);
-extern int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug);
 
 void ovl_09649_01b01318(void)
 {

@@ -1,8 +1,7 @@
 #include "common.h"
 #include "chr_vu0.h"
 
-extern void *func_002B3888(s32 size);
-extern void func_002B39C0(s32 size);
+#include "ovl_resident.h"
 extern u_long128 D_01B02E30[];
 
 void func_01B03F40(void *ctxArg)
@@ -88,7 +87,7 @@ void func_01B03F40(void *ctxArg)
                 s32 tri_cnt;
                 prim = spr->prim;
                 if (prim->type != 0x10) {
-                    goto flush_cur_live;
+                    goto flush_cur_live; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 tri = (ChrTri *)(prim + 1);
                 tri_cnt = prim->tri_cnt;
@@ -100,7 +99,7 @@ void func_01B03F40(void *ctxArg)
                     register volatile u32 *d2_qwc __asm__("$20") = (volatile u32 *)0x1000A020;
                     register volatile u32 *d2_chcr __asm__("$19") = (volatile u32 *)0x1000A000;
                     u32 c4 = 4;
-                    goto tri_loop_entry;
+                    goto tri_loop_entry; /* DEBT(GOTO): preserve ee-gcc CFG */
                     do {
                         prim = spr->prim;
                         cur = spr->cur;

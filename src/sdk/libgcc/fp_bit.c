@@ -1,9 +1,9 @@
 /* tu_360 0x2eb7a0-0x2ed078: low; libgcc/fp-bit(dp) (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
-#include "ffx/r7.h"
-#include "ffx/v7.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/platform_cd.h"
+#include "ffx/platform_libc_ext.h"
 
 double func_002EB7A0(fp_number_type *src)
 {

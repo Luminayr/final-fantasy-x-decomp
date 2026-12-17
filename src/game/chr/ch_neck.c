@@ -1,5 +1,5 @@
 #include "common.h"
-#include "ffx/w0.h"
+#include "ffx/chr_misc_ext.h"
 
 void func_002DD270(void *, void *, float);
 void func_002DD318(void *, void *, float);
@@ -293,7 +293,7 @@ void Ch_Neck(Chr *chr)
         func_00120958(quat, neck->m60);
         neck->fB0 -= 0.25f;
     }
-    func_00108DB8(chr, elem, *(float *)((u8 *)chr + 0x41C), (s32)neck->m60);
+    func_00108DB8(chr, elem, chr->f41C, (s32)neck->m60);
 }
 
 Chr *Ch_TextureAnimGetHandle(s32 v)

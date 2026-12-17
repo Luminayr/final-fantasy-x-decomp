@@ -23,23 +23,23 @@ typedef struct {
     void *d;
     u8 e;
     u8 pad[3];
-} Msg3550;
+} Msg3550_09726_p6_41f8;
 
 typedef struct {
     void *a;
     void *b;
     float c;
-} Msg79d0;
+} Msg79d0_09726_p6_41f8;
 
 typedef struct {
     void *a;
     void *b;
     float c;
     float d;
-} Msg7ab0;
+} Msg7ab0_09726_p6_41f8;
 
 static __inline__ void call_3550(void *a, void *b, void *c, void *d, u8 e) {
-    Msg3550 m;
+    Msg3550_09726_p6_41f8 m;
     m.a = a;
     m.b = b;
     m.c = c;
@@ -56,7 +56,7 @@ static __inline__ void call_78a0(void *a, void *b) {
 }
 
 static __inline__ void call_79d0(void *a, void *b, float c) {
-    Msg79d0 m;
+    Msg79d0_09726_p6_41f8 m;
     m.a = a;
     m.b = b;
     m.c = c;
@@ -64,7 +64,7 @@ static __inline__ void call_79d0(void *a, void *b, float c) {
 }
 
 static __inline__ void call_7ab0(void *a, void *b, float c, float d) {
-    Msg7ab0 m;
+    Msg7ab0_09726_p6_41f8 m;
     m.a = a;
     m.b = b;
     m.c = c;

@@ -1,9 +1,9 @@
 /* tu_342 0x2d7c20-0x2d81e8: low; ~Snd (config/tu_map.tsv) */
 #define func_002D7F88 _hdr_func_002D7F88
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
 #undef func_002D7F88
 
 void SndSepClearAll(void)

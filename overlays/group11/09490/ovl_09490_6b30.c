@@ -24,7 +24,7 @@ typedef struct {
     u16 flags;
 } Ctrl6B30;
 
-extern s32 func_00116068(void);
+extern int func_00116068(void);
 extern void func_01B069F8(s32, s32, s16, s16);
 extern void func_01B06A40(s32, s32, Ctrl6B30 *, s16);
 extern s32 func_01B06A88(s32, s32, Ctrl6B30 *, s16);

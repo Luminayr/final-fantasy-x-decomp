@@ -1,11 +1,11 @@
 /* tu_249 0x224430-0x224930: medium; ~TkMenuCtrlWorldMap (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/q5.h"
-#include "ffx/w7.h"
-#include "ffx/s5.h"
-#include "ffx/u3.h"
-#include "ffx/v5.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/menu_popup.h"
+#include "ffx/tk_sprite.h"
 
 void TkMenuCtrlWorldMap(Task *o)
 {
@@ -151,9 +151,9 @@ void TOMenuDrawWorldMapWindow(Task *t)
 
     TOMenuOpenPktBuffTmp();
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
-    col = (*(s32 *)((u8 *)t + 0x64) << 24) | 0x808080;
+    col = (t->data.map.alpha << 24) | 0x808080;
     func_002002D0(0, 0, col, col);
-    if (*(s32 *)((u8 *)t + 0x64) == 0x80) {
+    if (t->data.map.alpha == 0x80) {
         int mx = AtelGetItemMapX();
         int my = AtelGetItemMapY();
         int minx;

@@ -1,14 +1,13 @@
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern u8 *g_state_db20;
 extern u8 g_sym_0aa8[];
 
 extern void *g_fn_7ba8(int);
-extern s32 func_00110648(void *, int);
 extern void g_fn_7810(int, void *);
 extern void g_fn_7d90(int, void *, void *);
 extern void g_fn_72d8(int, int);
-extern void func_00118098(int, u32);
 extern void g_fn_cc88(void *, int, int, float, float);
 
 void func_01B04A48(void)

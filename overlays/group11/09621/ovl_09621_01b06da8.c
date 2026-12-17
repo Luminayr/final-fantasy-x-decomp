@@ -21,8 +21,6 @@ typedef struct S6DA8Ctx {
 extern void *D_01B007B8;
 extern u8 D_01B00B80[];
 
-extern s32 func_001CE1A8(s32 a0);
-extern void func_001C69C8(s32 a0, s32 a1, s32 a2);
 extern void func_001CE2F0(s32 a0, s32 a1);
 extern void func_01B16B40(void *a0);
 extern void func_01B16A98(void *a0);
@@ -40,18 +38,18 @@ void func_01B06DA8(S6DA8Ctx *a0)
         if (func_001CE1A8(s0->p20->s54)) {
             p = s0->p20;
             motion = 24;
-            goto set_motion;
+            goto set_motion; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 50:
         p = s0->p20;
         motion = 64;
-        goto set_motion;
+        goto set_motion; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 51:
         if (func_001CE1A8(s0->p20->s54)) {
             motion = 24;
             p = s0->p20;
-            goto set_motion;
+            goto set_motion; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 1:

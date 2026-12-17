@@ -1,11 +1,11 @@
 /* tu_082 0x14c3a8-0x14ce18: low; ~Atel (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/gs_env.h"
-#include "ffx/g0.h"
-#include "ffx/q2.h"
-#include "ffx/r1.h"
-#include "ffx/s1.h"
-#include "ffx/u0.h"
+#include "ffx/chr_motion_names.h"
+#include "ffx/atel_rumble.h"
+#include "ffx/atel_movie.h"
+#include "ffx/chr_atel_ext.h"
+#include "ffx/atel_actor_table.h"
 
 void func_0014C3A8(void) {
     AtelShapeSlot *e = IsAtelTextureLoaded;

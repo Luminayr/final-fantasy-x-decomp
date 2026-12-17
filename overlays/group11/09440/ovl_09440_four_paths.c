@@ -187,7 +187,7 @@ void func_01B02280(void)
             /* DEBT(REG): MAKE_PATH selects $3 for register operand 3 at this call. */
             MAKE_PATH(2, -1, 1, "$3", "$2", "$3");
             mode = i;
-            goto writeMode;
+            goto writeMode; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 2:
             /* DEBT(REG): MAKE_PATH selects $2 for register operand 1 at this call. */
             /* DEBT(REG): MAKE_PATH selects $3 for register operand 2 at this call. */

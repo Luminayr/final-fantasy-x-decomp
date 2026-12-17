@@ -1,11 +1,11 @@
 /* tu_198 0x1d00d8-0x1d2170: low; ~Ms (config/tu_map.tsv) */
 #define func_001D1DF8 _hdr_func_001D1DF8
 #include "common.h"
-#include "ffx/s3.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/u2.h"
-#include "ffx/v3.h"
+#include "ffx/battle_core_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
 #undef func_001D1DF8
 
 int MsInsertChrCommand(int id, int target, int mode);

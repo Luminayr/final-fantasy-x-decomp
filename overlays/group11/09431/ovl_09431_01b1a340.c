@@ -52,7 +52,6 @@ extern void func_01B261F0(void *m);
 extern void func_00282798(void *dst, void *src);
 extern void func_01B28CC0(void *m);
 extern void func_01B2BC98(void *m);
-extern void func_001C69C8(s32 a0, s32 a1, s32 a2);
 extern void func_01B26338(void *m);
 extern void func_01B26240(void *m);
 extern void func_01B28DB8(void *m);
@@ -94,7 +93,7 @@ retry:
     switch (o->state) {
     case 0:
         o->state = 0x10;
-        goto retry;
+        goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x10:
         m0[0] = o->subC20;
         func_01B20DF0(m0);

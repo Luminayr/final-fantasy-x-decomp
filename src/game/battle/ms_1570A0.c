@@ -1,12 +1,12 @@
 /* tu_100 0x1570a0-0x157798: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q2.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/s1.h"
-#include "ffx/b0.h"
-#include "ffx/q3.h"
-#include "ffx/u1.h"
+#include "ffx/atel_rumble.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/chr_atel_ext.h"
+#include "ffx/assert_funcs.h"
+#include "ffx/yi_map.h"
+#include "ffx/cd_hdd_install.h"
 
 int func_001570A0(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {

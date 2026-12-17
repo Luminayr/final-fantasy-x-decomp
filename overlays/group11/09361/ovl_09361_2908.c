@@ -41,12 +41,12 @@ typedef struct {
 
 typedef struct {
     void *a0;
-} Msg1_09361;
+} Msg1_09361_2908;
 
 typedef struct {
     void *a0;
     void *a1;
-} Msg2_09361;
+} Msg2_09361_2908;
 
 typedef struct {
     void *a0;
@@ -57,7 +57,7 @@ typedef struct {
     void *a0;
     void *a1;
     void *a2;
-} Msg3_09361;
+} Msg3_09361_2908;
 
 typedef struct {
     void *a0;
@@ -70,14 +70,14 @@ typedef struct {
     void *a1;
     void *a2;
     u8 a3;
-} Msg4B;
+} Msg4B_09361_2908;
 
 typedef struct {
     void *a0;
     void *a1;
     float a2;
     float a3;
-} Msg4F;
+} Msg4F_09361_2908;
 
 typedef struct {
     void *a0;
@@ -87,7 +87,14 @@ typedef struct {
     u8 a4;
 } Msg5B;
 
-#include "../../types/Msg6.h"
+typedef struct {
+    void *a0;
+    void *a1;
+    void *a2;
+    void *a3;
+    void *a4;
+    void *a5;
+} Msg6_09361_2908;
 
 typedef struct {
     void *a0;
@@ -96,7 +103,7 @@ typedef struct {
     void *a3;
     void *a4;
     int a5;
-} Msg6I;
+} Msg6I_09361_2908;
 
 extern void *D_01B004D8;
 extern void *D_01B004DC;
@@ -162,7 +169,7 @@ static __inline__ void call_3820(void *a0, void *a1, void *a2, void *a3, u8 a4) 
 }
 
 static __inline__ void call_4dd0(void *a0, void *a1, void *a2, u8 a3) {
-    Msg4B m;
+    Msg4B_09361_2908 m;
     m.a1 = a1;
     m.a2 = a2;
     m.a0 = a0;
@@ -171,28 +178,28 @@ static __inline__ void call_4dd0(void *a0, void *a1, void *a2, u8 a3) {
 }
 
 static __inline__ void call_7b70(void *a0, void *a1) {
-    Msg2_09361 m;
+    Msg2_09361_2908 m;
     m.a1 = a1;
     m.a0 = a0;
     func_01B07B70(&m);
 }
 
 static __inline__ void call_8828(void *a0, void *a1) {
-    Msg2_09361 m;
+    Msg2_09361_2908 m;
     m.a1 = a1;
     m.a0 = a0;
     func_01B08828(&m);
 }
 
 static __inline__ void call_8828_01(void *a0, void *a1) {
-    Msg2_09361 m;
+    Msg2_09361_2908 m;
     m.a0 = a0;
     m.a1 = a1;
     func_01B08828(&m);
 }
 
 static __inline__ void call_4c48_0(void *a0, void *a1) {
-    Msg2_09361 m;
+    Msg2_09361_2908 m;
     void *t1 = a1;
     do {} while (0);
     m.a0 = a0;
@@ -201,21 +208,21 @@ static __inline__ void call_4c48_0(void *a0, void *a1) {
 }
 
 static __inline__ void call_4c48(void *a0, void *a1) {
-    Msg2_09361 m;
+    Msg2_09361_2908 m;
     m.a0 = a0;
     m.a1 = a1;
     func_01B04C48(&m);
 }
 
 static __inline__ void call_8cf8(void *a0, void *a1) {
-    Msg2_09361 m;
+    Msg2_09361_2908 m;
     m.a0 = a0;
     m.a1 = a1;
     func_01B08CF8(&m);
 }
 
 static __inline__ void call_4d60(void *a0, void *a1) {
-    Msg2_09361 m;
+    Msg2_09361_2908 m;
     void *t1 = a1;
     do {} while (0);
     m.a0 = a0;
@@ -224,8 +231,8 @@ static __inline__ void call_4d60(void *a0, void *a1) {
 }
 
 static __inline__ void call_99b0_0(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
-    Msg6 m;
-    register Msg6 *a0r __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    Msg6_09361_2908 m;
+    register Msg6_09361_2908 *a0r __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
     m.a0 = a0;
     a0r = &m;
     __asm__("" : "+r"(a0r) : "r"(a2), "r"(a5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
@@ -238,7 +245,7 @@ static __inline__ void call_99b0_0(void *a0, void *a1, void *a2, void *a3, void 
 }
 
 static __inline__ void call_99b0(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
-    Msg6 m;
+    Msg6_09361_2908 m;
     m.a0 = a0;
     m.a1 = a1;
     m.a2 = a2;
@@ -264,7 +271,7 @@ static __inline__ void call_4970(void *a0, int a1) {
 }
 
 static __inline__ void call_4a18(void *a0, void *a1) {
-    Msg2_09361 m;
+    Msg2_09361_2908 m;
     void *t1 = a1;
     do {} while (0);
     m.a0 = a0;
@@ -273,9 +280,9 @@ static __inline__ void call_4a18(void *a0, void *a1) {
 }
 
 static __inline__ void call_b2a0_10(void *a0, void *a1, void *a2, void *a3, void *a4, int a5) {
-    Msg6I m;
-    register Msg6I *mp __asm__("$16") = &m; /* DEBT(REG): pin to match ee-gcc register allocation */
-    Msg6I *a0r;
+    Msg6I_09361_2908 m;
+    register Msg6I_09361_2908 *mp __asm__("$16") = &m; /* DEBT(REG): pin to match ee-gcc register allocation */
+    Msg6I_09361_2908 *a0r;
     mp->a1 = a1;
     a0r = mp;
     __asm__("" : "+r"(a0r) : "m"(m)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
@@ -288,7 +295,7 @@ static __inline__ void call_b2a0_10(void *a0, void *a1, void *a2, void *a3, void
 }
 
 static __inline__ void call_b2a0(void *a0, void *a1, void *a2, void *a3, void *a4, int a5) {
-    Msg6I m;
+    Msg6I_09361_2908 m;
     m.a1 = a1;
     m.a2 = a2;
     m.a3 = a3;
@@ -299,12 +306,12 @@ static __inline__ void call_b2a0(void *a0, void *a1, void *a2, void *a3, void *a
 }
 
 static __inline__ void call_b2a0_11(void *a0, void *a1, void *a2, void *a3, void *a4, int a5) {
-    Msg6I m;
+    Msg6I_09361_2908 m;
     void *r4 = a4;
     void *r1 = a1;
     void *r3 = a3;
     void *r2;
-    register Msg6I *mp __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register Msg6I_09361_2908 *mp __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register int r5 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
     __asm__("" : "+r"(r4) : : "$4", "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r2 = a2;
@@ -330,7 +337,7 @@ static __inline__ void call_b268(void *a0, int a1) {
 }
 
 static __inline__ void call_bb10(void *a0, void *a1, void *a2, void *a3, void *a4, int a5) {
-    Msg6I m;
+    Msg6I_09361_2908 m;
     m.a0 = a0;
     m.a1 = a1;
     m.a2 = a2;
@@ -341,7 +348,7 @@ static __inline__ void call_bb10(void *a0, void *a1, void *a2, void *a3, void *a
 }
 
 static __inline__ void call_4d98(void *a0, void *a1, void *a2) {
-    Msg3_09361 m;
+    Msg3_09361_2908 m;
     m.a2 = a2;
     m.a0 = a0;
     m.a1 = a1;
@@ -349,14 +356,14 @@ static __inline__ void call_4d98(void *a0, void *a1, void *a2) {
 }
 
 static __inline__ void call_4ac0(void *a0, void *a1) {
-    Msg2_09361 m;
+    Msg2_09361_2908 m;
     m.a1 = a1;
     m.a0 = a0;
     func_01B04AC0(&m);
 }
 
 static __inline__ void call_7d80(void *a0, void *a1, float a2, float a3) {
-    Msg4F m;
+    Msg4F_09361_2908 m;
     m.a0 = a0;
     m.a2 = a2;
     m.a3 = a3;
@@ -568,7 +575,7 @@ top:
     case 15:
         if (call_4890(D_01B00F90) != 0) {
             ctx->state = 10000;
-            goto top;
+            goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

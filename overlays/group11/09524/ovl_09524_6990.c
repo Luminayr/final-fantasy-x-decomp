@@ -11,16 +11,16 @@ typedef struct {
     s32 timer;
     s32 duration;
     u8 pad38[0x8];
-} LightSlot;
+} LightSlot_09524_6990;
 
 typedef struct {
-    LightSlot dir[3];
-    LightSlot col[4];
+    LightSlot_09524_6990 dir[3];
+    LightSlot_09524_6990 col[4];
     float raw1C0[3][4];
     float raw1F0[3][4];
     float raw220[4][4];
     void *task;
-} LightMgr;
+} LightMgr_09524_6990;
 
 extern void Sg_LightGetDir(s32, float *);
 extern void Sg_LightGetColor(s32, float *);
@@ -29,13 +29,13 @@ extern P8Task *ovl_3630(P8TaskFn);
 extern void ovl_37f8(P8Task *);
 extern void ovl_6c30(P8Task *);
 
-void ovl_09524_6990(LightMgr *m)
+void ovl_09524_6990(LightMgr_09524_6990 *m)
 {
     float v0[4];
     float v10[4];
     s32 i;
-    LightSlot *dir;
-    LightSlot *col;
+    LightSlot_09524_6990 *dir;
+    LightSlot_09524_6990 *col;
     P8Task *t;
 
     for (i = 0; i < 3; i++) {

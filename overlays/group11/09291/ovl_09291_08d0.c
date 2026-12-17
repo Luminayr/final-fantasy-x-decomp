@@ -10,7 +10,7 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x40];
-} Sub40;
+} Sub40_09291_08d0;
 
 extern u8 D_01B6B180[];
 extern void *D_01B06918;
@@ -21,7 +21,7 @@ extern u8 D_01B00040[];
 extern Cfg4D8 D_01B004D8;
 extern P8PObj D_01B04E90[][6];
 extern u8 D_01B03F40[];
-extern Sub40 D_01B06450[][6];
+extern Sub40_09291_08d0 D_01B06450[][6];
 extern u8 D_01B00468[];
 extern s32 D_01B068D0;
 extern P8SoundFollower D_01B063F0;
@@ -71,7 +71,7 @@ s32 ovl_09291_08d0(void)
         }
         for (j = 0; j < 6; j++) {
             P8PObj *ctx = &D_01B04E90[i][j];
-            Sub40 *sub;
+            Sub40_09291_08d0 *sub;
 
             func_01B03970(mgr, ctx, 0, delay, 0.3f, 0, D_01B03F40);
             func_01B01050(i, ctx->trans.f, 1);

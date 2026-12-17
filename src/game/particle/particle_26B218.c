@@ -2,13 +2,13 @@
 #include "common.h"
 #include "vu0.h"
 #include "ffx/particle_key.h"
-#include "ffx/r6.h"
-#include "ffx/w9.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
-#include "ffx/t6.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/particle_light.h"
 
 typedef struct P26B218Key {
     int w0;

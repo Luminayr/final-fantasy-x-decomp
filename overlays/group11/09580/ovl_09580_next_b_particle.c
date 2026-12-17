@@ -35,9 +35,6 @@ extern u8 D_006A3AB0[];
 
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
-void func_0010C790(void *, int);
-void func_00103788(int);
-void func_002B2730(int);
 void *func_0013B150(int);
 
 int func_01B01570(char *fmt, ...);

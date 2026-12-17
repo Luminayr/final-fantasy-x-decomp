@@ -29,7 +29,6 @@ extern void func_01B0CE18(CallCE18 *);
 extern void func_01B041F0(Call41F0 *);
 extern void _pppInitData(void *, void *);
 extern void pppInitEnv(void *, void *, void *, int);
-extern int op_oef2_sound_cue_multi(void *, unsigned short, unsigned short, int);
 extern void func_01B02208(void *);
 
 int func_01B02270(void) {

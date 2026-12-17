@@ -47,7 +47,7 @@ void func_01B02708(Slot80 *p)
         p->pose.scale[2] = p->pose.scale[1] = p->pose.scale[0] = 0.03449700028f;
         p->pose.scale[3] = 1.0f;
     } else if (p - D_01B00AA0 == 3) {
-        goto case34;
+        goto case34; /* DEBT(GOTO): preserve ee-gcc CFG */
     } else if (p - D_01B00AA0 == 4) {
     case34:
         p->pose.position.x = 11.09999466f;

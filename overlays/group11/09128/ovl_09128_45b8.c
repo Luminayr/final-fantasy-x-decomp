@@ -2,6 +2,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u_long64;
 
 typedef union {
@@ -12,8 +13,6 @@ typedef union {
 extern u32 g_pkt_cur;
 extern float g_rot_vec[4];
 
-extern void func_002DD128(float *mtx);
-extern void func_002DD3C0(float *dst, float *src, float *rot);
 extern u32 func_002ECF38(float z);
 extern void func_002B2AD8(void *pkt, s32 qwc, u32 z, s32 flag);
 

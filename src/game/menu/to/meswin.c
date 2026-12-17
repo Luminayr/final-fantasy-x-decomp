@@ -1,12 +1,12 @@
 /* tu_232 0x20cc98-0x20d058: low; meswin (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/dma_channel.h"
-#include "ffx/q5.h"
-#include "ffx/w6.h"
-#include "ffx/r4.h"
-#include "ffx/s4.h"
-#include "ffx/t4.h"
-#include "ffx/v4.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/menu_caption.h"
+#include "ffx/menu_panel.h"
+#include "ffx/menu_track.h"
+#include "ffx/menu_layout.h"
 
 void *TODVDFileReadAuto(int group, int id)
 {

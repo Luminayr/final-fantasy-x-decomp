@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern void *g_sym_0ff0;
-extern s32 func_00110648(void *, int);
+extern int func_00110648(void *, int);
 
 int func_01B07080(void)
 {

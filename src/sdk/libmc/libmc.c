@@ -1,10 +1,10 @@
 /* tu_353 0x2deef0-0x2e06d0: medium; libmc (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r7.h"
+#include "ffx/platform_cd.h"
 #define func_002DEEF0 func_002DEEF0_orig
-#include "ffx/q7.h"
+#include "ffx/op_trail.h"
 #undef func_002DEEF0
-#include "ffx/u5.h"
+#include "ffx/sif_rpc.h"
 
 extern char D_00576B60[];
 extern char D_00576B78[];

@@ -25,7 +25,7 @@ top:
             break;
         }
         ctx->state = 10000;
-        goto top;
+        goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10000:
         m_end = arg[0];
         func_01B0DB28(&m_end);

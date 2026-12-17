@@ -1,12 +1,12 @@
 /* tu_189 0x1bb380-0x1bc440: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/s3.h"
-#include "ffx/q4.h"
+#include "ffx/battle_core_ext.h"
+#include "ffx/battle_excel.h"
 #define MsGetDamageInfo _hdr_MsGetDamageInfo
-#include "ffx/r3.h"
+#include "ffx/battle_tables.h"
 #undef MsGetDamageInfo
-#include "ffx/u2.h"
-#include "ffx/v3.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
 
 int MsGetDamageInfo(int a, int b, int *outA, int *outB, int *outC);
 

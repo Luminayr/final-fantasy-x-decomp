@@ -5,7 +5,6 @@ extern u8 D_01B00AC0[];
 extern u8 D_01B00B70[];
 
 extern void func_01B03018(void *, void *, void *);
-extern void func_002DD080(void *, void *, void *);
 
 void func_01B015A0(float *a0, float *a1) {
     float scale[4][4];

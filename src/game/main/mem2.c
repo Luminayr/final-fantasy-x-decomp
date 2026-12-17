@@ -1,12 +1,12 @@
 /* tu_031 0x11d598-0x11d750: medium; mem2 (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/s0.h"
-#include "ffx/u0.h"
-#include "ffx/w6.h"
-#include "ffx/v0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/chr_fx_slot.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/chr_gs_packet.h"
 
 void *func_0011D598(s32 a)
 {

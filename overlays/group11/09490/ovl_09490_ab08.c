@@ -1,6 +1,6 @@
 #include "trail_scene.h"
 
-extern s32 func_00116068(void);
+extern int func_00116068(void);
 extern void *func_002B2F30(u8 *p, u32 col, u8 a2, u8 a3);
 
 void func_01B0AB08(P8Task *task) {

@@ -7,8 +7,6 @@ extern void *D_01B01948;
 extern void *D_01B0194C;
 extern void *D_01B01950;
 
-extern int op_oef2_sound_cue_multi(void *, unsigned short, unsigned short, int);
-
 void func_01B00800(void *a0) {
     void **p0 = &D_01B01944;
     void **p1 = &D_01B01948;

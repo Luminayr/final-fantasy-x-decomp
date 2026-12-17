@@ -8,11 +8,11 @@
 #define func_0010EAE0 _hdr_func_0010EAE0
 #include "common.h"
 #include "ffx/dma_channel.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
 #define Sg_GsloadSetBase _hdr_Sg_GsloadSetBase
-#include "ffx/v0.h"
+#include "ffx/chr_gs_packet.h"
 #undef Sg_GsloadSetBase
 /* DEBT(TYPE): this caller reserves v0 for an unused result after setting the GS base. */
 s32 Sg_GsloadSetBase(ChrTextureUpload *t);
@@ -1189,7 +1189,7 @@ void func_0010CA88(void)
     }
 
     if (count == 0) {
-        goto end;
+        goto end; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
     timer = *(volatile u32 *)0x10000000;
@@ -1267,7 +1267,7 @@ void func_0010CA88(void)
     }
 
     if (count == 0) {
-        goto end;
+        goto end; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
     func_002EF340(list, count, 4, func_0010C768);

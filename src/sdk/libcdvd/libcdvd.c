@@ -1,8 +1,8 @@
 /* tu_354 0x2e06d0-0x2e2220: medium; libcdvd (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/u5.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/sif_rpc.h"
 
 void func_002E06D0(u16 ms)
 {
@@ -731,7 +731,7 @@ s32 func_002E1C70(void) {
             __asm__ volatile("" : "=r"(p414) : "0"(&D_00566414) : "$2");
             D_005663F0 = 1;
             if (func_002FB4C8(&D_00567590, 6, 1, 0, 0, 0, 0, func_002E0790, p414) >= 0) {
-                goto ret1;
+                goto ret1; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             {
                 s32 r2;
@@ -741,7 +741,7 @@ s32 func_002E1C70(void) {
             __asm__ volatile("" : : : "$3");
             D_005663F0 = 0;
             func_002F8400(D_005663E8);
-            goto block_6;
+            goto block_6; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
 block_6:
         return 0;
@@ -761,7 +761,7 @@ s32 func_002E1D20(void) {
             __asm__ volatile("" : "=r"(p414) : "0"(&D_00566414) : "$2");
             D_005663F0 = 1;
             if (func_002FB4C8(&D_00567590, 8, 1, 0, 0, 0, 0, func_002E0790, p414) >= 0) {
-                goto ret1;
+                goto ret1; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             {
                 s32 r2;
@@ -771,7 +771,7 @@ s32 func_002E1D20(void) {
             __asm__ volatile("" : : : "$3");
             D_005663F0 = 0;
             func_002F8400(D_005663E8);
-            goto block_6;
+            goto block_6; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
 block_6:
         return 0;

@@ -14,7 +14,7 @@ typedef struct P51Part {
     union {
         float f[4];
         u_long128 q;
-    } position;        /* 0x40 */
+    } position_09751;        /* 0x40 */
     int rotation[3];   /* 0x50 */
     int flag5C;        /* 0x5C */
     float scale[4];    /* 0x60 */
@@ -134,14 +134,14 @@ void func_01B00850(P51Part *o, int id,
     _pppStartPart((struct PppMngFull *)o, 0x1000, D_01D017B0.parts[id], 1);
     o->rotation[0] = (int)rx;
     o->rotation[1] = (int)ry;
-    o->position.f[0] = x;
+    o->position_09751.f[0] = x;
     o->rotation[2] = (int)rz;
-    o->position.f[1] = y;
-    o->position.f[2] = z;
+    o->position_09751.f[1] = y;
+    o->position_09751.f[2] = z;
     o->scale[0] = sx;
     o->scale[1] = sy;
     o->scale[2] = sz;
-    o->position.f[3] = 1.0f;
+    o->position_09751.f[3] = 1.0f;
     o->enabled = 1;
     o->flag5C = 1;
     o->scale[3] = 1.0f;
@@ -285,10 +285,10 @@ int func_01B00D80(void)
     func_001072F8(D_01D01788.hnd, 6, m);
     for (; i != 0; i--, p++) {
         if (p->enabled != 0) {
-            t.q = p->position.q;
-            func_002DCE08(&p->position, m, &t);
+            t.q = p->position_09751.q;
+            func_002DCE08(&p->position_09751, m, &t);
             func_01B00960(p);
-            p->position.q = t.q;
+            p->position_09751.q = t.q;
         }
     }
     if (D_01D01788.state == 202 && D_01D01788.cnt == D_01D01788.dur) {

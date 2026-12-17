@@ -1,8 +1,8 @@
 /* Shard effect draw: advance every shard, rebuild its matrix, then emit one textured GS triangle per live shard
  * into the depth-sorted DMA bucket table.  Byte-identical in 129 battle-effect containers. */
 #include "p4_overlay.h"
-#include "ffx/v6.h"
-#include "ffx/w6.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/menu_to_ext.h"
 #include "vu0.h"
 
 typedef union {

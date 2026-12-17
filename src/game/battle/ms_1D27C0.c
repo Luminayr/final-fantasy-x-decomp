@@ -3,12 +3,12 @@
 #define func_001AC310 _hdr_func_001AC310
 #include "common.h"
 #include "vu0.h"
-#include "ffx/s3.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/u2.h"
-#include "ffx/v3.h"
-#include "ffx/s2.h"
+#include "ffx/battle_core_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
+#include "ffx/field_particle.h"
 #undef MsNearRag
 #undef func_001AC310
 float MsNearRag(float, float);
@@ -817,9 +817,9 @@ void MsSetMove(int id, int mode, int a2, float f12, int frames, int d0, int d1,
     chr->f14C = f14;
     chr->f150[2] = f15;
     func_001B6790(id, pos);
-    *(float *)((u8 *)chr + 0x50) = pos[0];
+    chr->f50[0] = pos[0];
     chr->f50[1] = pos[1];
-    *(float *)((u8 *)chr + 0x58) = pos[2];
+    chr->f50[2] = pos[2];
     if ((double)f16 != 0.0) {
         chr->verticalAccel = f16;
         chr->moveArc = -1;

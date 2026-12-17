@@ -2,6 +2,7 @@
 #include "transform_point.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct {
     float points[4][4];
     float tangents[4][4];
@@ -15,9 +16,7 @@ typedef struct {
 
 extern Curve D_01B0F590[32];
 extern float D_006A3970[4][4], D_006A3A70[4][4];
-extern void func_002DD128(void *);
 extern void func_002B5FE8(void *, void *, void *, int, float);
-extern void *func_002CD590(void *, ShapeDraw *);
 extern int func_002EC198(double, double);
 
 #define DRAW_POINT(limit)                                                                          \
@@ -116,7 +115,7 @@ void func_01B05780(void) {
                 spacing = curve->spacing;
                 /* DEBT(ORDER): Require spacing at this point to constrain instruction scheduling. */
                 __asm__("" : : "f"(spacing));
-                goto first;
+                goto first; /* DEBT(GOTO): preserve ee-gcc CFG */
                 do {
                     if (!(color & 0xFF000000))
                         break;

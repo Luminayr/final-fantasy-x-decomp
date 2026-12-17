@@ -17,7 +17,6 @@ extern u8 D_01B00800[];
 
 extern void func_01B02518(void *, float);
 extern void func_01B025A8(void *, void *);
-extern void func_002DD080(void *, void *, void *);
 extern int _pppRunPart(void *, int);
 
 int func_01B017A8(void *a0)

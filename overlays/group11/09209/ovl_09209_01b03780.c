@@ -11,7 +11,13 @@ typedef struct {
     u8 pad126[0x0A];
 } Item130;
 
-#include "../../types/Sub720.h"
+typedef struct {
+    u8 pad00[0xC0];
+    float fC0;
+    float fC4;
+    u8 padC8[0x08];
+    float vecD0[4];
+} Sub720_09209_01b03780;
 
 typedef struct {
     u8 pad00[0xF0];
@@ -33,7 +39,7 @@ typedef struct {
 
 typedef struct {
     Item130 items[6];
-    Sub720 sub720;
+    Sub720_09209_01b03780 sub720;
     u8 pad800[0x5560];
     u8 sub5D60[0x60];
     Sub5DC0 sub5DC0;
@@ -41,7 +47,7 @@ typedef struct {
     float f6278;
     int arr627C[12];
     int idx62AC;
-} Ovl09209State_01b03780;
+} OvlState_09209_01b03780;
 
 typedef struct {
     u8 pad00[0x30];
@@ -50,7 +56,7 @@ typedef struct {
 
 extern InfoE48 D_01B00E48;
 extern u8 D_01B0BC30[];
-extern Ovl09209State_01b03780 *D_01B0BD58;
+extern OvlState_09209_01b03780 *D_01B0BD58;
 
 extern void func_01B02FF0(void *);
 extern void func_01B05750(int, int);
@@ -71,7 +77,7 @@ void func_01B03780(void)
 
 void func_01B03808(void)
 {
-    Ovl09209State_01b03780 *s = D_01B0BD58;
+    OvlState_09209_01b03780 *s = D_01B0BD58;
     int i;
 
     for (i = 0; i < D_01B00E48.count; i++) {
@@ -82,7 +88,7 @@ void func_01B03808(void)
 
 void func_01B038B8(Work38B8 *w)
 {
-    Ovl09209State_01b03780 *s = D_01B0BD58;
+    OvlState_09209_01b03780 *s = D_01B0BD58;
     int t = w->w30;
     int i;
 
@@ -106,7 +112,7 @@ void func_01B03968(void)
 
 void func_01B039C8(void)
 {
-    Ovl09209State_01b03780 *s = D_01B0BD58;
+    OvlState_09209_01b03780 *s = D_01B0BD58;
     Item130 *it = &s->items[s->idx62AC];
 
     it->flags124 |= 1;
@@ -115,7 +121,7 @@ void func_01B039C8(void)
 
 void func_01B03A00(void)
 {
-    Ovl09209State_01b03780 *s = D_01B0BD58;
+    OvlState_09209_01b03780 *s = D_01B0BD58;
     Item130 *it = &s->items[s->idx62AC];
 
     it->flags124 &= ~1;

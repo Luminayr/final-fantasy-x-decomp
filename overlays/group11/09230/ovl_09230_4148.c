@@ -53,7 +53,7 @@ typedef struct {
     int w14;
     int w18;
     int w1C;
-} Arg4178;
+} Arg4178_09230_4148;
 
 typedef struct {
     Node_09230 *n;

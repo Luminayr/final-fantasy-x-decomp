@@ -24,7 +24,6 @@ extern void func_01B0C5E8(float m[4][4], float *rot);
 extern int Ch_TextureSetImageBase(void *tex, int a1, int a2);
 extern int Ch_TextureSetClutBase(void *tex, int a1, int a2);
 extern void Ch_TextureLoadImage(void *tex, int a1);
-extern void func_0010D4D8(void *tex, int a1);
 
 static inline void wrap_add(float *p, float d) {
     float v = *p + d;

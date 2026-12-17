@@ -1,7 +1,6 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-extern s32 func_001CE1A8(void *);
 extern void func_01B0D610(void *);
 extern void func_01B0D920(void *);
 extern void func_001CE2F0(void *, s32);
@@ -12,11 +11,14 @@ typedef struct {
     u8 *p04;
 } Ctx6FB8;
 
-#include "../../types/Args2.h"
+typedef struct {
+    void *a;
+    void *b;
+} Args2_09621_6fb8;
 
 void func_01B06FB8(Ctx6FB8 *a0) {
     float vec[4];
-    Args2 arg;
+    Args2_09621_6fb8 arg;
     void *tmp0;
     void *tmp1;
     u8 *s = a0->p04;
@@ -40,7 +42,7 @@ retry:
         case 2:
             if (func_001CE1A8(*(void **)(*(u8 **)(s + 0x48) + 0x54)) != 0) {
                 *(u32 *)(s + 0x28) = 30;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 30:
@@ -59,12 +61,12 @@ retry:
             break;
         case 32:
             if (func_001CE1A8(*(void **)(*(u8 **)(s + 0x48) + 0x54)) != 0) {
-                Args2 *p = &arg;
+                Args2_09621_6fb8 *p = &arg;
                 arg.a = *(void **)(s + 0x48);
                 p->b = (void *)1;
                 func_01B0D610(p);
                 *(u32 *)(s + 0x28) = 10;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 10:
@@ -121,12 +123,12 @@ retry:
             break;
         case 14:
             if (func_001CE1A8(*(void **)(*(u8 **)(s + 0x48) + 0x54)) != 0) {
-                Args2 *p = &arg;
+                Args2_09621_6fb8 *p = &arg;
                 arg.a = *(void **)(s + 0x48);
                 p->b = (void *)1;
                 func_01B0D610(p);
                 *(u32 *)(s + 0x28) = 10000;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 10000:

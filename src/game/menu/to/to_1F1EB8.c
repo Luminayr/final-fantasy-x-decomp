@@ -1,8 +1,8 @@
 /* tu_218 0x1f1eb8-0x1f3280: low; ~To (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r4.h"
-#include "ffx/v4.h"
-#include "ffx/q5.h"
+#include "ffx/menu_caption.h"
+#include "ffx/menu_layout.h"
+#include "ffx/menu_queue.h"
 
 void func_001F1EB8(void)
 {

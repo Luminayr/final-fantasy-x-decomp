@@ -1,60 +1,15 @@
-/* Overlay 09142: ring helpers; ee-gcc 2.96 with period assembler. */
-#include "timed_effect.h"
+#define TT_RING_STUB_V1 func_01B031E8
+#define TT_RING_STUB_V2 func_01B03238
+#define TT_RING_STUB_V3 func_01B03280
+#define TT_RING_STUB_0 func_01B032D0
+#define TT_RING_STUB_1 func_01B032D8
+#define TT_RING_STUB_2 func_01B032E0
+#define TT_RING_STUB_3 func_01B032E8
+#define TT_RING_STUB_4 func_01B032F0
+#define TT_RING_STUB_5 func_01B032F8
 
-void *func_002EF0D0(void *, int, int);
-#include "../../types/TtVec.h"
+#define TT_RING_FN_INIT func_01B03300
+#define TT_RING_FN_UPDATE func_01B03380
+#define TT_RING_FN_END func_01B034E0
 
-int func_01B031E8(char *fmt, ...)
-{
-    return 0;
-}
-
-void func_01B03238(char *fmt, ...)
-{
-}
-
-int func_01B03280(char *fmt, ...)
-{
-    return 0;
-}
-
-void func_01B032D0(void)
-{
-}
-
-void func_01B032D8(void)
-{
-}
-
-void func_01B032E0(int a, int b)
-{
-}
-
-void func_01B032E8(void)
-{
-}
-
-void func_01B032F0(void) {}
-void func_01B032F8(void) {}
-
-void func_01B03300(TtRing *r, TtEnt *tbl, int n)
-{
-    int i;
-
-    func_002EF0D0(r, 0, sizeof(*r));
-    r->entries = tbl;
-    r->count = n;
-    r->active = n;
-    for (i = 0; i < n; i++) {
-        r->slot[i].enabled = 1;
-    }
-}
-
-int func_01B03380(TtRing *r)
-{
-#include "timed_effect_update.inc"
-}
-
-#define SHARED_FN func_01B034E0
-#include "shared/func_01B034E0_09142.inc.c"
-#undef SHARED_FN
+#include "../../timed_effect_ring.inc.c"

@@ -1,8 +1,11 @@
 #include "common.h"
 
-#include "../../types/ArgECC8.h"
+typedef struct {
+    u8 *obj;
+    s32 val;
+} ArgECC8_09199_01b0ecc8;
 
-void func_01B0ECC8(ArgECC8 *a)
+void func_01B0ECC8(ArgECC8_09199_01b0ecc8 *a)
 {
     s32 v = a->val;
     u8 *o = a->obj;

@@ -79,14 +79,14 @@ retry:
         func_01B0F910(a0r);
         o->state++;
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 state2:
     if (o->flags & 4) {
         o->state = 10000;
-        goto retry;
+        goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 state10000:
     m1[0] = arg->p00;

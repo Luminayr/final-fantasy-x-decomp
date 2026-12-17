@@ -1,8 +1,8 @@
 /* tu_075 0x141ff0-0x143910: low; ~Atel (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q1.h"
-#include "ffx/r1.h"
-#include "ffx/u0.h"
+#include "ffx/atel_expansion.h"
+#include "ffx/atel_movie.h"
+#include "ffx/atel_actor_table.h"
 
 void func_00141FF0(Actor *a, ActorBind *s) {
     EvGameState *res = AtelGetCtrlWork(s->controller);
@@ -335,10 +335,10 @@ void AtelDecodeSignal(int id, int level)
         return;
     }
     if (a->flags34.w & 4) {
-        goto check_b3;
+        goto check_b3; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (a->flags34.w & 0x400000) {
-        goto check_b3;
+        goto check_b3; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (MsBattleCheck() != 0) {
         return;
@@ -397,7 +397,7 @@ int func_00142988(Actor *a, int b, int c) {
                     /* fallthrough */
                 case 2:
                     if (c == 1) {
-                        goto check_kind;
+                        goto check_kind; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     func_001426F0(a, (AtelSignal *)n);
                     break;
@@ -405,7 +405,7 @@ int func_00142988(Actor *a, int b, int c) {
                 if (c == 1) {
                 check_kind:
                     if (kind == 2) {
-                        goto next_node;
+                        goto next_node; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
                 func_00142218(a, n);

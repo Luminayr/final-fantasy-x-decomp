@@ -3,10 +3,10 @@
 #define SndStartShoutStream _hdr_SndStartShoutStream
 #define func_002D72F8 _hdr_func_002D72F8
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
-#include "ffx/w11.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/platform_sound_ext.h"
 #undef SndStartShoutStream
 #undef func_002D72F8
 

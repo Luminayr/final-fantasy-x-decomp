@@ -1,16 +1,16 @@
 /* tu_215 0x1ea000-0x1ef4e8: low; unk_1EA000 (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/chr_shade.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/u2.h"
-#include "ffx/v3.h"
-#include "ffx/u3.h"
-#include "ffx/v4.h"
-#include "ffx/q5.h"
-#include "ffx/w5.h"
-#include "ffx/r4.h"
-#include "ffx/s4.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
+#include "ffx/menu_popup.h"
+#include "ffx/menu_layout.h"
+#include "ffx/menu_queue.h"
+#include "ffx/battle_ui_ext.h"
+#include "ffx/menu_caption.h"
+#include "ffx/menu_panel.h"
 
 int func_001EA000(Actor *a, AtelOpState *unused, ScriptCtx *ctx) {
     int v = AtelPopStackInteger(a, ctx);

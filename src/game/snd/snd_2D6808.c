@@ -1,9 +1,9 @@
 /* tu_340 0x2d6808-0x2d7090: low; ~Snd (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: pad/event glue (see w10.h). */
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
 
 s32 *func_002D6818(s32 a, s32 b, s32 c);
 

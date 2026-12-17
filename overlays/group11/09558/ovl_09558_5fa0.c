@@ -6,7 +6,6 @@ extern u8 *D_01B00048;
 extern u8 D_01B00B40[];
 extern u8 *func_002B7BE8(MdcHdr *, OpMdDrawReq *, void *, void *, void *);
 
-extern void func_0010D4A0(struct Chr *, s32);
 extern void func_0010D4D8(struct Chr *, s32);
 extern void func_01B06250(void *);
 

@@ -10,7 +10,7 @@ extern void func_01B0DDB8(void *);
 extern void func_01B0B7D8(void *);
 extern void func_01B0A008(void *);
 extern void func_00105018(s32, s32);
-extern s32 func_001134A8(s32);
+extern int func_001134A8(s32);
 extern void func_01B06960(void *, void *, void *);
 extern void func_01B09A60(void *, void *, void *);
 
@@ -43,12 +43,17 @@ typedef struct {
     void *d;
 } Args4;
 
-#include "../../types/Args4B.h"
+typedef struct {
+    void *a;
+    void *b;
+    void *c;
+    u8 d;
+} Args4B_09621_9ae0;
 
 s32 func_01B09AE0(void) {
     union {
         Args4 p;
-        Args4B pb;
+        Args4B_09621_9ae0 pb;
     } arg;
     void *tmp0;
     void *tmp1;

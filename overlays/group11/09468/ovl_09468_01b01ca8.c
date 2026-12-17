@@ -1,4 +1,4 @@
-/* Scene_09468 controller at 0x01B01CA8. It starts the target group and camera, centres the
+/* Scene_09468_01b01ca8 controller at 0x01B01CA8. It starts the target group and camera, centres the
  * camera target on the selected targets, fades in, hides every battle character that
  * is not a target, runs the second effect wave and fades back out.
  */
@@ -11,12 +11,12 @@ typedef struct {
     u8 pad20[8];
     u16 hidden[32], hiddenCount;
     u8 pad6a[2], first[0x38], second[0x38];
-} Scene_09468;
+} Scene_09468_01b01ca8;
 
 typedef struct {
     void *handle;
-    Scene_09468 *scene;
-} Task_09468;
+    Scene_09468_01b01ca8 *scene;
+} Task_09468_01b01ca8;
 
 typedef struct {
     u8 pad00[0x74];
@@ -28,7 +28,7 @@ typedef struct {
     Target targets[8];
     u8 pad500[0x20];
     int count;
-} TargetGroup;
+} TargetGroup_09468_01b01ca8;
 
 typedef struct {
     void *group;
@@ -36,9 +36,14 @@ typedef struct {
     int targetCount;
     int unk0C;
     u8 flags;
-} GroupInitMsg_09468;
+} GroupInitMsg_09468_01b01ca8;
 
-#include "../../types/FadeMsg.h"
+typedef struct {
+    void *fade;
+    void *parent;
+    float rate;
+    float end;
+} FadeMsg_09468_01b01ca8;
 
 /* Fade target driven by func_01B071E8 (fade in) and func_01B072C8 (fade out). */
 typedef struct {
@@ -46,15 +51,15 @@ typedef struct {
     float f20, f24, f28, f2C, f30, f34, f38, f3C;
     u8 pad40[0x20];
     float f60, f64, f68, f6C;
-} FadeTarget_09468;
+} FadeTarget_09468_01b01ca8;
 
-extern TargetGroup D_01B00C20;
+extern TargetGroup_09468_01b01ca8 D_01B00C20;
 extern int D_01B00734, D_01B00738, D_01B0073C;
 extern u8 D_01B00748[], D_01B008C0[], D_01B008F0[], D_01B00B18[], D_01B00B38[];
 extern u8 D_01B01220[], D_01B01470[], D_01B0C5E0[];
 extern void *D_01B00730, *D_01B0C60C;
 extern float D_01B00880[], D_01B01160[], D_01B01180[];
-extern FadeTarget_09468 D_01B00B60;
+extern FadeTarget_09468_01b01ca8 D_01B00B60;
 extern void func_002B2C50(int), func_00118058(int);
 extern void func_002DD0B0(void *, void *), func_001E4C30(int, float);
 extern s8 MsEffectGetTargetFlag(unsigned char);
@@ -83,7 +88,7 @@ DEF_CALL6A(func_01B02AC8)
 
 static __inline__ void start_group(void *group, void *parent, int count)
 {
-    GroupInitMsg_09468 m;
+    GroupInitMsg_09468_01b01ca8 m;
     m.group = group;
     m.parent = parent;
     m.targetCount = count;
@@ -92,9 +97,9 @@ static __inline__ void start_group(void *group, void *parent, int count)
     func_01B02D68(&m);
 }
 
-static __inline__ void fade_in(FadeTarget_09468 *fade, float rate, float value)
+static __inline__ void fade_in(FadeTarget_09468_01b01ca8 *fade, float rate, float value)
 {
-    FadeMsg m;
+    FadeMsg_09468_01b01ca8 m;
     fade->f6C = value;
     fade->f68 = value;
     fade->f64 = value;
@@ -108,9 +113,9 @@ static __inline__ void fade_in(FadeTarget_09468 *fade, float rate, float value)
     func_01B071E8(&m);
 }
 
-static __inline__ void fade_out(FadeTarget_09468 *fade, float rate, float value)
+static __inline__ void fade_out(FadeTarget_09468_01b01ca8 *fade, float rate, float value)
 {
-    FadeMsg m;
+    FadeMsg_09468_01b01ca8 m;
     fade->f6C = value;
     fade->f68 = value;
     fade->f64 = value;
@@ -125,20 +130,40 @@ static __inline__ void fade_out(FadeTarget_09468 *fade, float rate, float value)
     func_01B072C8(&m);
 }
 
-#define SHARED_FN calc_center
-#define SHARED_S1 D_01B00880
-#define SHARED_S2 D_01B0073C
-#define SHARED_S3 D_01B00748
-#include "shared/calc_center_09150.inc.c"
-#undef SHARED_FN
-#undef SHARED_S1
-#undef SHARED_S2
-#undef SHARED_S3
-
-void func_01B01CA8(Task_09468 *task)
+static __inline__ void calc_center(float *dst)
 {
-    TargetGroup *group = &D_01B00C20;
-    Scene_09468 *scene = task->scene;
+    float pos[4];
+    float sum[4];
+    float origin[4];
+    s32 i;
+    s32 n;
+
+    n = 0;
+    func_002DD0B0(origin, D_01B00880);
+    sum[0] = 0.0f;
+    sum[1] = 0.0f;
+    sum[2] = 0.0f;
+    sum[3] = 1.0f;
+    for (i = 0; i < D_01B0073C; i++) {
+        if (MsEffectGetTargetFlag(D_01B00748[i])) {
+            MsGetChrBtlPos(D_01B00748[i], pos);
+            OVL_VEC3_OP("vsub", pos, pos, origin);
+            OVL_VEC3_OP("vadd", sum, sum, pos);
+            n++;
+        }
+    }
+    {
+        float inv = 1.0f / n;
+        VU0_KE_SCALE_XYZ(pos, sum, inv);
+    }
+    OVL_VEC3_OP("vadd", dst, origin, pos);
+    dst[3] = 1.0f;
+}
+
+void func_01B01CA8(Task_09468_01b01ca8 *task)
+{
+    TargetGroup_09468_01b01ca8 *group = &D_01B00C20;
+    Scene_09468_01b01ca8 *scene = task->scene;
     int i, j;
 dispatch:
     switch (scene->state) {
@@ -199,7 +224,7 @@ dispatch:
             for (k = 0; k < listCount; k++, list++) {
                 for (j = 0; j < group->count; j++)
                     if (targets[j].actor == *list)
-                        goto nextActor;
+                        goto nextActor; /* DEBT(GOTO): preserve ee-gcc CFG */
                 MsSetChrTransparent(*list, 0.0f, 25);
                 scene->hidden[scene->hiddenCount] = *list;
                 scene->hiddenCount++;
@@ -212,7 +237,7 @@ nextActor:;
     case 72:
         if (scene->frame >= 4) {
             scene->state = 80;
-            goto dispatch;
+            goto dispatch; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 80:
@@ -224,7 +249,7 @@ nextActor:;
             call_func_01B0A7E8(scene->second, D_01B00B18, D_01B008F0, D_01B01160, D_01B00730, (void *)1);
             call_func_01B0A7B0(scene->second, 0);
             scene->state = 60;
-            goto dispatch;
+            goto dispatch; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 60:
@@ -244,7 +269,7 @@ nextActor:;
         if (scene->frame >= 15) {
             fade_out(&D_01B00B60, 0.05f, 1);
             scene->state = 10000;
-            goto dispatch;
+            goto dispatch; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

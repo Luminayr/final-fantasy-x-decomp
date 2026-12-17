@@ -2,13 +2,26 @@
 #include "ffx/mdc_model.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u_long64;
 
-#include "../../types/F3aMat.h"
+typedef struct F3aMat_09044_5c48 {
+    float m[4][4];
+} F3aMat_09044_5c48;
 
-#include "../../types/F3aWork.h"
+typedef struct F3aWork_09044_5c48 {
+    u8 pad00[0x10];
+    u_long64 u10;
+    u32 u18;
+    u32 u1C;
+    u8 pad20[0x0C];
+    void *p2C;
+    u8 pad30[0x1C];
+    u8 b4C;
+    s8 b4D;
+} F3aWork_09044_5c48;
 
-typedef struct F3aSub {
+typedef struct F3aSub_09044_5c48 {
     u8 pad00[0x18];
     u8 b18;
     u8 pad19[5];
@@ -18,14 +31,14 @@ typedef struct F3aSub {
     u8 m90[0x18];
     u16 selectedVertex;
     u16 selectedEntry;
-} F3aSub;
+} F3aSub_09044_5c48;
 
-typedef struct F3aCtx {
+typedef struct F3aCtx_09044_5c48 {
     u8 pad00[4];
     u8 m04[0x7C];
-    F3aMat m80;
-    F3aMat mC0;
-    F3aWork work;
+    F3aMat_09044_5c48 m80;
+    F3aMat_09044_5c48 mC0;
+    F3aWork_09044_5c48 work;
     u8 pad150[0xC2];
     s16 h212;
     u8 pad214[6];
@@ -33,36 +46,34 @@ typedef struct F3aCtx {
     u8 pad21C[2];
     s8 b21E;
     u8 pad21F;
-    F3aSub *sub;
+    F3aSub_09044_5c48 *sub;
     u8 pad224[0x9C];
-    F3aMat m2C0;
+    F3aMat_09044_5c48 m2C0;
     u8 m300[0x60];
     void *ptrs[1];
-} F3aCtx;
+} F3aCtx_09044_5c48;
 
 void *func_002960D0(void *a0, void *a1, s32 a2);
 MdcHdr *func_002B09F8(void *a0, void *a1, void *a2, void *a3, s32 a4);
 void func_002B0DC8(void *a0, void *a1, void *a2, void *a3, void *a4);
 void *func_002A48D8(void *a0, void *a1);
-void func_002B56D8(void *dst, void *a, void *b);
 void func_002A6EB8(void *dst, u32 a1, float f0, void *a2, void *a3, s32 a4);
-s32 func_01B05F98(void *mesh, F3aWork *work, F3aSub *sub, void *object, F3aMat *matrix);
+s32 func_01B05F98(void *mesh, F3aWork_09044_5c48 *work, F3aSub_09044_5c48 *sub, void *object, F3aMat_09044_5c48 *matrix);
 struct T6_Blk;
 struct T6_BlkPool;
 struct T6_Blk *func_002A0820(struct T6_BlkPool *p, int arg, int w, int key);
-MdcHdr *func_002B49A0(void *a0, s32 a1, s32 a2);
 void func_002B5880(void *dst, void *a, void *b);
 void func_002B5978(void *dst, void *src, float f0);
 
-u8 *func_01B05C48(F3aCtx *ctx, u8 *cmd)
+u8 *func_01B05C48(F3aCtx_09044_5c48 *ctx, u8 *cmd)
 {
     u8 pad[0x20];
-    F3aMat m0;
-    F3aMat m1;
-    F3aMat m2;
-    F3aMat m3;
-    F3aMat m4;
-    F3aSub *sub = ctx->sub;
+    F3aMat_09044_5c48 m0;
+    F3aMat_09044_5c48 m1;
+    F3aMat_09044_5c48 m2;
+    F3aMat_09044_5c48 m3;
+    F3aMat_09044_5c48 m4;
+    F3aSub_09044_5c48 *sub = ctx->sub;
     u8 *p300 = ctx->m300;
     void *p0 = ctx->ptrs[sub->b1E];
     u8 *obj;
@@ -71,9 +82,9 @@ u8 *func_01B05C48(F3aCtx *ctx, u8 *cmd)
 
     switch (ctx->h21A & 0xF000) {
     case 0x1000: {
-        F3aWork *work = &ctx->work;
-        F3aMat *pC0;
-        F3aMat *p80;
+        F3aWork_09044_5c48 *work = &ctx->work;
+        F3aMat_09044_5c48 *pC0;
+        F3aMat_09044_5c48 *p80;
         s32 i;
         u8 *sub90 = sub->m90;
         void *tmp;

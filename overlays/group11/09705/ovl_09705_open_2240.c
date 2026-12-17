@@ -7,7 +7,9 @@ typedef struct SlotPair {
     int b;
 } SlotPair;
 
-#include "../../types/TtTask.h"
+typedef struct TtTask_09705_open_2240 {
+    u8 pad[0x110];
+} TtTask_09705_open_2240;
 
 extern int D_01B006A8;
 extern float D_01B008B0[][4];
@@ -19,7 +21,7 @@ extern int D_01B012A0;
 extern int D_01B012A8[28];
 extern int D_01B01318[14];
 extern int D_01B01350;
-extern TtTask D_01B01358[14];
+extern TtTask_09705_open_2240 D_01B01358[14];
 extern char D_01B03AE0[];
 extern char D_01B03AF8[];
 extern char D_01B03B10[];

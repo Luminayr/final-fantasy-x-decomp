@@ -22,5 +22,5 @@ void func_01B14148(register Msg14148 *s0)
     func_01B14430(s0);
     n->p1C = s0->p08;
     n->p20 = s0->p0C;
-    *(u32 *)((u8 *)n + 0x24) = 0x80808080;
+    *(u32 *)((u8 *)n + 0x24) = 0x80808080; /* DEBT(CAST): -O0 requires explicit addiu; direct member access shrinks .text by 4B */
 }

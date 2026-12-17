@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+extern int func_001CDAF8(int);
 extern int D_01B00784;
 extern int D_01B00788;
 extern int D_01B0078C;
@@ -19,10 +20,6 @@ extern int D_006A3BC4;
 extern int D_006A3BCC;
 
 extern int func_01B05220(void *);
-extern int func_001CDAF8(int);
-extern void func_001CDC58(int, int);
-extern void func_001CDDD8(int);
-extern void func_00294968(void *, void *, int);
 
 #define SHARED_FN func_01B049F8
 #define SHARED_S1 D_01B00784

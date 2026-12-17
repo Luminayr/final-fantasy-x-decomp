@@ -1,7 +1,7 @@
 /* tu_140 0x18dbb0-0x18df18: low; unk_18DBB0 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/t2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_image.h"
+#include "ffx/yi_snd_req.h"
 
 int func_0018DBB0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int n0, n1, n2, n3;

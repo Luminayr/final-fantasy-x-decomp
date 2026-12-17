@@ -8,10 +8,10 @@
 #include "common.h"
 #include "ffx/dma_channel.h"
 #include "vu0.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
-#include "ffx/g4.h"
-#include "ffx/r7.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/op_sif_ext.h"
+#include "ffx/platform_cd.h"
 #undef func_002B3938
 #undef func_002B39C0
 #undef func_002B3A48

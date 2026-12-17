@@ -22,7 +22,7 @@ top:
             break;
         }
         s->state = 0x2710;
-        goto top;
+        goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x2710:
         if ((s->flags & 4) != 0) {
             void *p20 = &s->transform;

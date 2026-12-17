@@ -1,10 +1,10 @@
 /* tu_247 0x2207e8-0x220f30: medium; ~TOMenuOpenPktBuffTmp (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/q5.h"
-#include "ffx/w6.h"
-#include "ffx/u3.h"
-#include "ffx/v4.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/menu_popup.h"
+#include "ffx/menu_layout.h"
 
 /* EE RAM buffer addresses, sizes, and GS VRAM block pointers for menu/TO subsystem */
 #define TO_BUF_MAIN_ADDR     0x1C80000

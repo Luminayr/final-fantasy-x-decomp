@@ -2,12 +2,12 @@
 /* Particle shape animation and lens flare rendering. */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/r6.h"
-#include "ffx/w9.h"
-#include "ffx/q6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
-#include "ffx/g4.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/op_sif_ext.h"
 
 void func_0027F2E8(ParticleFrameCursor *dst, ShapeAnimation **p) {
     dst->elapsed = (*p)->frames[0].duration;

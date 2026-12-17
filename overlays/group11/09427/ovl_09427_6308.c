@@ -12,9 +12,18 @@ typedef struct {
     u16 a;
 } Cmd1U;
 
-#include "../../types/Cmd2_09427.h"
+typedef struct {
+    s16 op;
+    s16 a;
+    int b;
+} Cmd2_09427_6308;
 
-#include "../../types/Cmd3.h"
+typedef struct {
+    s16 op;
+    s16 a;
+    int b;
+    int c;
+} Cmd3_09427_6308;
 
 typedef struct {
     s16 op;
@@ -31,7 +40,7 @@ extern void fn_op_2eb8(void);
 extern void func_00117E58(int);
 extern void fn_op_1f98(int, int);
 
-void *ovl_09427_6308(void *ctx, Cmd2_09427 *cmd)
+void *ovl_09427_6308(void *ctx, Cmd2_09427_6308 *cmd)
 {
     fn_op_1fc8(cmd->a, cmd->b);
     return cmd + 1;
@@ -43,7 +52,7 @@ void *ovl_09427_6338(void *ctx, Cmd3H *cmd)
     return cmd + 1;
 }
 
-void *ovl_09427_6370(void *ctx, Cmd3 *cmd)
+void *ovl_09427_6370(void *ctx, Cmd3_09427_6308 *cmd)
 {
     fn_op_2e80(cmd->b, cmd->a, cmd->c);
     return cmd + 1;
@@ -61,7 +70,7 @@ void *ovl_09427_63d0(void *ctx, Cmd1U *cmd)
     return cmd + 1;
 }
 
-void *ovl_09427_6400(void *ctx, Cmd2_09427 *cmd)
+void *ovl_09427_6400(void *ctx, Cmd2_09427_6308 *cmd)
 {
     fn_op_1f98(cmd->a, cmd->b);
     return cmd + 1;

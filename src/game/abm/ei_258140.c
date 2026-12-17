@@ -2,14 +2,14 @@
 #include "common.h"
 #include "ffx/oef2_range.h"
 #include "vu0.h"
-#include "ffx/r6.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/t6.h"
-#include "ffx/u4.h"
-#include "ffx/g4.h"
-#include "ffx/s6.h"
-#include "ffx/v6.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_tables.h"
+#include "ffx/op_sif_ext.h"
+#include "ffx/status_history.h"
+#include "ffx/particle_work_ext.h"
 
 WorkEnt2 *func_00258140(u16 id, WorkEnt2 *from, u16 *other, u8 mask, u8 val)
 {
@@ -621,7 +621,7 @@ AbmLinkSample *func_00258FB8(AbmLinkSample *sample, float *p0, float *p1, float 
     i = n;
     /* DEBT(FAKE): entered in the middle (the record pointer advances between iterations); this also keeps the
      * loop optimizer off this loop, as in the original code */
-    goto enter;
+    goto enter; /* DEBT(GOTO): preserve ee-gcc CFG */
     do {
         next++;
     enter:
@@ -1025,7 +1025,7 @@ void func_00259E98(void)
                 func_002599C0(idx);
                 func_00259BA8(ent, bi);
                 if (ent->placement < 7) {
-                    goto retry2;
+                    goto retry2; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 break;
             }

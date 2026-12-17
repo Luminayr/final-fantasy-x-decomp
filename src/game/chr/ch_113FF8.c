@@ -1,11 +1,11 @@
 /* tu_021 0x113ff8-0x115e70: low; ~Ch (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/v0.h"
-#include "ffx/g0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
+#include "ffx/chr_motion_names.h"
 
 typedef struct ClothSpring {
     s16 h0;

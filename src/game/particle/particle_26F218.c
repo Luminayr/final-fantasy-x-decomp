@@ -1,12 +1,12 @@
 /* tu_295 0x26f218-0x26fbf8: low; unk_26F218 (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/u4.h"
-#include "ffx/t6.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_light.h"
 #include "ffx/particle_key.h"
-#include "ffx/w9.h"
+#include "ffx/particle_prog_ext.h"
 
 s8 func_0026F218(s8 a, float s) {
     return a * s - a;

@@ -71,14 +71,14 @@ void func_01B141E8(register Msg141E8 *s0)
         if (!(p->flags & 2)) {
             dp.f00 |= 0x10;
         }
-        dp.f08 = *(u16 *)((u8 *)p + 0x16);
+        dp.f08 = *(u16 *)((u8 *)p + 0x16); /* DEBT(CAST): -O0 requires explicit addiu; direct member access shrinks .text by 4B */
         dp.f1C = 0;
         dp.f38 = (u8 *)p + p->off08;
         dp.f3C = (u8 *)p + p->off0C;
         dp.f04 = D_00303550;
         dp.f0C = 0;
         dp.f10 = 0;
-        dp.f18 = *(u32 *)((u8 *)s0->node + 0x24);
+        dp.f18 = *(u32 *)((u8 *)s0->node + 0x24); /* DEBT(CAST): -O0 requires explicit addiu; direct member access shrinks .text by 4B */
         dp.f40 = 0;
         func_002DCE38(mat, D_01B00AC0, s0->node->p1C + 0xA0);
         dp.f20 = mat;

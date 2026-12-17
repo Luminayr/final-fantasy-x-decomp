@@ -1,24 +1,27 @@
 #include "common.h"
 
-#include "../../types/Call5C58.h"
+typedef struct {
+    void *p00;
+    s32 w04;
+} Call5C58_09470_4860;
 
 typedef struct {
     u8 pad00[0x88];
     void *p88;
     u8 pad8C[0x28];
     u16 hB4;
-} Ovl09470Obj;
+} OvlObj_09470_4860;
 
 typedef struct {
-    Ovl09470Obj *obj;
+    OvlObj_09470_4860 *obj;
 } Arg4860;
 
-extern void func_1B05C58(Call5C58 *);
+extern void func_1B05C58(Call5C58_09470_4860 *);
 
 void ovl_09470_4860(Arg4860 *a)
 {
-    Ovl09470Obj *s0 = a->obj;
-    Call5C58 c;
+    OvlObj_09470_4860 *s0 = a->obj;
+    Call5C58_09470_4860 c;
 
     c.w04 = 1;
     c.p00 = s0->p88;

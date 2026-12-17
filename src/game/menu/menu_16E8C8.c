@@ -1,8 +1,8 @@
 /* tu_115 0x16e8c8-0x16ea68: low; unk_16E8C8 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/g1.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/tex_anim.h"
 
 int func_0016E8C8(int chr) {
     return MsGetSaveCommand(chr, 0x30FF);

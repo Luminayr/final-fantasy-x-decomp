@@ -1,9 +1,9 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-typedef struct RingNode RingNode;
+typedef struct RingNode_09431_1f340 RingNode_09431_1f340;
 typedef struct {
-    RingNode *node;
+    RingNode_09431_1f340 *node;
     u8 flags, mark;
     u8 pad06[10];
 } Visit_09431;
@@ -13,9 +13,9 @@ typedef struct {
     void (*visit)(Visit_09431 *);
 } RingVtable;
 
-struct RingNode {
+struct RingNode_09431_1f340 {
     RingVtable *vt;
-    RingNode *next, *prev, *first, *last, *parent;
+    RingNode_09431_1f340 *next, *prev, *first, *last, *parent;
     u16 childCount;
     u8 mark, flags;
     u8 pad1C[0x14];
@@ -29,7 +29,7 @@ struct RingNode {
 };
 
 typedef struct {
-    RingNode *node;
+    RingNode_09431_1f340 *node;
     u16 count;
     u8 pad06[6];
     float (*samples)[4];
@@ -48,11 +48,11 @@ static __inline__ void update_ring_samples(Visit_09431 *ctx)
     Visit_09431 visit;
     SampleRequest_09431 request;
     int scratch2[4];
-    RingNode *n = ctx->node;
+    RingNode_09431_1f340 *n = ctx->node;
     if (n->mark == ctx->mark) {
         ctx->flags = 0;
     } else {
-        RingNode *c = n->last;
+        RingNode_09431_1f340 *c = n->last;
         while (c != n) {
             ctx->node = c;
             c = c->prev;
@@ -65,8 +65,8 @@ static __inline__ void update_ring_samples(Visit_09431 *ctx)
 
     if (ctx->flags & 1) {
         int i;
-        RingNode *ring = ctx->node;
-        visit.node = (RingNode *)ring->source;
+        RingNode_09431_1f340 *ring = ctx->node;
+        visit.node = (RingNode_09431_1f340 *)ring->source;
         visit.mark = ctx->mark;
         func_01B28D48(&visit);
         if (ring->alpha < 0.0f) {

@@ -1,10 +1,10 @@
 /* tu_199 0x1d2170-0x1d27c0: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/s3.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/u2.h"
-#include "ffx/v3.h"
+#include "ffx/battle_core_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
 
 /* DEBT(CAST) */
 s32 func_001D2170(BtlChr *c) {

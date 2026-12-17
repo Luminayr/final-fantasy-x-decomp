@@ -1,7 +1,10 @@
 #include "ovl_resident.h"
 typedef unsigned char u8;
 
-#include "../../types/OvlTask.h"
+typedef struct {
+    int w00;
+    void *p04;
+} OvlTask_09203_1858;
 
 typedef struct {
     u8 pad00[0x18];
@@ -29,7 +32,14 @@ typedef struct {
     void *p0C;
 } OvlArgs4;
 
-#include "../../types/OvlArgs6.h"
+typedef struct {
+    void *p00;
+    void *p04;
+    void *p08;
+    void *p0C;
+    void *p10;
+    void *p14;
+} OvlArgs6_09203_1858;
 
 typedef struct {
     void *p00;
@@ -85,14 +95,13 @@ extern void func_01B09460(void *);
 extern void func_01B08BF0(void *);
 extern void func_01B08BB8(void *);
 extern void func_01B02E60(void *);
-extern int func_001CE1A8(int);
 extern void func_00299170(void *);
 extern void func_01B02C30(void *);
 extern void func_01B03580(void *);
 extern void func_01B03478(void *);
 extern void func_01B0A4B8(void *);
 
-void ovl_09203_1858(OvlTask *task)
+void ovl_09203_1858(OvlTask_09203_1858 *task)
 {
     union {
         OvlArgs4 a4;
@@ -100,7 +109,7 @@ void ovl_09203_1858(OvlTask *task)
         OvlArgs7388 a7388;
         OvlArgs2E60 a2e60;
     } args;
-    OvlArgs6 args10;
+    OvlArgs6_09203_1858 args10;
     void *a30;
     void *a34;
     int a38;
@@ -147,7 +156,7 @@ void ovl_09203_1858(OvlTask *task)
             func_01B03368(&args);
 
             {
-                OvlArgs6 *a10 = &args10;
+                OvlArgs6_09203_1858 *a10 = &args10;
                 args10.p0C = pC70;
                 *(volatile void **)&args10.p00 = g_df0;
                 *(volatile void **)&a10->p08 = D_01B007B0;
@@ -180,7 +189,7 @@ void ovl_09203_1858(OvlTask *task)
                 pC40->v[3] = func_00110AF0((struct Chr *)func_001B4E58(D_01B005F8)) * 0.001f;
 
                 {
-                    OvlArgs6 *a6 = (OvlArgs6 *)&args;
+                    OvlArgs6_09203_1858 *a6 = (OvlArgs6_09203_1858 *)&args;
                     a6->p00 = pF40;
                     a6->p04 = D_01B009D8;
                     a6->p08 = g_df0;
@@ -232,7 +241,7 @@ void ovl_09203_1858(OvlTask *task)
             pBE0->v[3] = 1.0f;
 
             {
-                OvlArgs6 *a6 = (OvlArgs6 *)&args;
+                OvlArgs6_09203_1858 *a6 = (OvlArgs6_09203_1858 *)&args;
                 a6->p00 = &D_01B00CA0[0];
                 a6->p04 = D_01B009D8;
                 a6->p08 = D_01B007B0;
@@ -244,7 +253,7 @@ void ovl_09203_1858(OvlTask *task)
 
             D_01B00CA0[0].b14C = 1;
             {
-                OvlArgs6 *a6 = (OvlArgs6 *)&args;
+                OvlArgs6_09203_1858 *a6 = (OvlArgs6_09203_1858 *)&args;
                 a6->p00 = p1090;
                 a6->p04 = D_01B009F8;
                 a6->p08 = &D_01B00CA0[0];
@@ -255,7 +264,7 @@ void ovl_09203_1858(OvlTask *task)
             }
 
             {
-                OvlArgs6 *a6 = (OvlArgs6 *)&args;
+                OvlArgs6_09203_1858 *a6 = (OvlArgs6_09203_1858 *)&args;
                 a6->p00 = D_01B01190;
                 a6->p04 = D_01B009D8;
                 a6->p08 = &D_01B00CA0[0];

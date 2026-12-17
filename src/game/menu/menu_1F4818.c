@@ -1,10 +1,10 @@
 /* tu_220 0x1f4818-0x1f5060: low; unk_1F4818 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q5.h"
-#include "ffx/r4.h"
-#include "ffx/s4.h"
-#include "ffx/t4.h"
-#include "ffx/v4.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_caption.h"
+#include "ffx/menu_panel.h"
+#include "ffx/menu_track.h"
+#include "ffx/menu_layout.h"
 
 void *func_001F4818(void *list, int x, int y, int w, int c, int d)
 {

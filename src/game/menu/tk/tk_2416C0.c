@@ -1,10 +1,10 @@
 /* tu_268 0x2416c0-0x242040: low; ~Tk (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/w7.h"
-#include "ffx/q6.h"
-#include "ffx/s5.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
 
 float func_002E93A0(float a);
 

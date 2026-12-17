@@ -8,9 +8,9 @@ typedef struct {
     u8 pad544[0x10];
     s32 w554;
     s32 w558;
-} Work62B0;
+} Work62B0_09249_0bd0;
 
-extern Work62B0 *D_01B062B0;
+extern Work62B0_09249_0bd0 *D_01B062B0;
 extern u8 D_01B062C0[];
 extern void *D_01B06304;
 extern void D_01B00A10(P8Task *);
@@ -20,7 +20,7 @@ extern s32 func_01B040F8(void *, void *);
 
 void ovl_09249_0bd0(P8Task *s1)
 {
-    Work62B0 *s0 = D_01B062B0;
+    Work62B0_09249_0bd0 *s0 = D_01B062B0;
     s32 r = func_01B040F8(D_01B062C0, D_01B06304);
 
     if (r == 1 && s0->w558 == 1 && s0->w46C <= 0) {
@@ -30,7 +30,7 @@ void ovl_09249_0bd0(P8Task *s1)
 
 void ovl_09249_0c58(void)
 {
-    Work62B0 *v0 = D_01B062B0;
+    Work62B0_09249_0bd0 *v0 = D_01B062B0;
 
     v0->w540 = 0;
     v0->w554 = 0;

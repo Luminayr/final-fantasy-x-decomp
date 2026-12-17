@@ -1,10 +1,10 @@
 /* tu_366 0x2f0840-0x2f2150: medium; unk_2F0840 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
 #define D_005789E0 D_005789E0_v7
-#include "ffx/v7.h"
+#include "ffx/platform_libc_ext.h"
 #undef D_005789E0
 extern const double D_005789E0[];
 
@@ -64,12 +64,12 @@ double func_002F0E20(W11Reent *ptr, const char *s00, char **se)
             /* no break */
         case '+':
             if (*++s) {
-                goto break2;
+                goto break2; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             /* no break */
         case 0:
             s = s00;
-            goto ret;
+            goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
         case '\t':
         case '\n':
         case '\v':
@@ -78,7 +78,7 @@ double func_002F0E20(W11Reent *ptr, const char *s00, char **se)
         case ' ':
             continue;
         default:
-            goto break2;
+            goto break2; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
 break2:
@@ -87,7 +87,7 @@ break2:
         while (*++s == '0') {
         }
         if (!*s) {
-            goto ret;
+            goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     s0 = s;
@@ -110,9 +110,9 @@ break2:
                 s0 = s;
                 nf += nz;
                 nz = 0;
-                goto have_dig;
+                goto have_dig; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
-            goto dig_done;
+            goto dig_done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         for (; c >= '0' && c <= '9'; c = *++s) {
         have_dig:
@@ -140,7 +140,7 @@ dig_done:
     if (c == 'e' || c == 'E') {
         if (!nd && !nz && !nz0) {
             s = s00;
-            goto ret;
+            goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         s00 = s;
         esign = 0;
@@ -177,7 +177,7 @@ dig_done:
         if (!nz && !nz0) {
             s = s00;
         }
-        goto ret;
+        goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     e1 = e -= nf;
 
@@ -192,23 +192,23 @@ dig_done:
     bd0 = 0;
     if (nd <= 15) {
         if (!e) {
-            goto ret;
+            goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (e > 0) {
             if (e <= 22) {
                 dval(rv) *= D_005789E0[e];
-                goto ret;
+                goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             i = 15 - nd;
             if (e <= 22 + i) {
                 e -= i;
                 dval(rv) *= D_005789E0[i];
                 dval(rv) *= D_005789E0[e];
-                goto ret;
+                goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else if (e >= -22) {
             dval(rv) /= D_005789E0[-e];
-            goto ret;
+            goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     e1 += nd - k;
@@ -223,9 +223,9 @@ dig_done:
                 ptr->_errno = 34;
                 dval(rv) = D_00577B80[0];
                 if (bd0) {
-                    goto retfree;
+                    goto retfree; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
-                goto ret;
+                goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if ((e1 >>= 4)) {
                 for (j = 0; e1 > 1; j++, e1 >>= 1) {
@@ -236,7 +236,7 @@ dig_done:
                 word0(rv) -= 53 * 0x100000;
                 dval(rv) *= D_00578AA8[j];
                 if ((z = word0(rv) & 0x7ff00000) > 0x7ff00000 - 53 * 0x100000) {
-                    goto ovfl;
+                    goto ovfl; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (z > 0x7ff00000 - 54 * 0x100000) {
                     word0(rv) = 0x7fefffff;
@@ -254,7 +254,7 @@ dig_done:
         if ((e1 &= ~15)) {
             e1 >>= 4;
             if (e1 >= 1 << 5) {
-                goto undfl;
+                goto undfl; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             for (j = 0; e1 > 1; j++, e1 >>= 1) {
                 if (e1 & 1) {
@@ -271,9 +271,9 @@ dig_done:
                     dval(rv) = 0.;
                     ptr->_errno = 34;
                     if (bd0) {
-                        goto retfree;
+                        goto retfree; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
-                    goto ret;
+                    goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 word0(rv) = 0;
                 word1(rv) = 1;
@@ -347,7 +347,7 @@ dig_done:
             }
             delta = func_002F6BE0(ptr, delta, 1);
             if (func_002F6D58(delta, bs) > 0) {
-                goto drop_down;
+                goto drop_down; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         }
@@ -373,7 +373,7 @@ dig_done:
             } else {
                 dval(rv) -= func_002F6F50(dval(rv));
                 if (!dval(rv)) {
-                    goto undfl;
+                    goto undfl; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             break;
@@ -383,7 +383,7 @@ dig_done:
                 aadj = aadj1 = 1.;
             } else if (word1(rv) || word0(rv) & 0xfffff) {
                 if (word1(rv) == 1 && !word0(rv)) {
-                    goto undfl;
+                    goto undfl; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 aadj = 1.;
                 aadj1 = -1.;
@@ -408,11 +408,11 @@ dig_done:
             dval(rv) += adj;
             if ((word0(rv) & 0x7ff00000) >= 0x100000 * (1024 + 1023 - 53)) {
                 if (word0(rv0) == 0x7fefffff && word1(rv0) == 0xffffffff) {
-                    goto ovfl;
+                    goto ovfl; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 word0(rv) = 0x7fefffff;
                 word1(rv) = 0xffffffff;
-                goto cont;
+                goto cont; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 word0(rv) += 53 * 0x100000;
             }
@@ -494,7 +494,7 @@ cont:
     c = *s++;
     for (spanp = (char *)delim; (sc = *spanp++) != 0;) {
         if (c == sc) {
-            goto cont;
+            goto cont; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     if (c == 0) {

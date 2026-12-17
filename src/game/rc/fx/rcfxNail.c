@@ -1,10 +1,10 @@
 /* tu_173 0x1a4dd8-0x1a4fc8: medium; rcfxNail (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
-#include "ffx/g2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/battle_fx_ext.h"
 
 RcfxNail *rcfxNailNew(void) {
     RcfxNail *p = _rcAlloc(sizeof(*p), D_0056DE40, 0x12);

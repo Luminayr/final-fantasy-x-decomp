@@ -1,7 +1,7 @@
 #include "scene.h"
 
 extern int func_001CE050(int id, int b);
-extern s32 func_001CE1A8(void *);
+extern int func_001CE1A8(void *);
 extern void func_001CE2F0(void *, s32);
 extern void func_01B0FC98(void *);
 
@@ -30,7 +30,7 @@ loop:
     case 11:
         if (s0->timer <= 0) {
             s0->state = 20;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 20:

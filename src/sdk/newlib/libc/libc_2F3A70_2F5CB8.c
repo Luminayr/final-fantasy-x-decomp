@@ -1,11 +1,11 @@
 /* tu_368 0x2f5cb8-0x2f8000: low; newlib/strtod; split at 0x2f5cb8: flag split: 0x2F5CB8-0x2F6D58 (newlib Bigint helpers) needs -fno-strict-aliasing, func_002F3A70 and func_002F48D0 do not (config/tu_map.tsv) */
 #include "common.h"
 #define func_002F74C0 func_002F74C0_r7
-#include "ffx/r7.h"
+#include "ffx/platform_cd.h"
 #undef func_002F74C0
-#include "ffx/q7.h"
-#include "ffx/w11.h"
-#include "ffx/v7.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/platform_libc_ext.h"
 
 /* Module: newlib libc (malloc/Bigint, stdio) */
 
@@ -109,7 +109,7 @@ int func_002F5E90(W11File *fp, V7Uio *uio)
             GETIOV(;);
             w = fp->_write(fp->_cookie, p, V7_MIN(len, 0x400));
             if (w <= 0) {
-                goto err;
+                goto err; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             p += w;
             len -= w;
@@ -130,12 +130,12 @@ int func_002F5E90(W11File *fp, V7Uio *uio)
                 COPY(w);
                 fp->_p += w;
                 if (func_002ED230(fp)) {
-                    goto err;
+                    goto err; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             } else if (len >= (w = fp->_bf_size)) {
                 w = fp->_write(fp->_cookie, p, w);
                 if (w <= 0) {
-                    goto err;
+                    goto err; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             } else {
                 w = len;
@@ -161,12 +161,12 @@ int func_002F5E90(W11File *fp, V7Uio *uio)
                 COPY(w);
                 fp->_p += w;
                 if (func_002ED230(fp)) {
-                    goto err;
+                    goto err; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             } else if (s >= (w = fp->_bf_size)) {
                 w = fp->_write(fp->_cookie, p, w);
                 if (w <= 0) {
-                    goto err;
+                    goto err; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             } else {
                 w = s;
@@ -176,7 +176,7 @@ int func_002F5E90(W11File *fp, V7Uio *uio)
             }
             if ((nldist -= w) == 0) {
                 if (func_002ED230(fp)) {
-                    goto err;
+                    goto err; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 nlknown = 0;
             }
@@ -696,7 +696,7 @@ double func_002F6FE8(W11Bigint *a, int *e)
         d.parts.msw = 0x3ff00000 | y >> (11 - k);
         w = xa > xa0 ? *--xa : 0;
         d.parts.lsw = y << (32 - 11 + k) | w >> (11 - k);
-        goto ret_d;
+        goto ret_d; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     z = xa > xa0 ? *--xa : 0;
     if (k -= 11) {

@@ -31,9 +31,14 @@ typedef struct {
 typedef struct {
     void *p00;
     Work09222 *p04;
-} Arg8_09222;
+} Arg8_09222_1f00;
 
-#include "../../types/Data880.h"
+typedef struct {
+    u8 pad00[0x20];
+    u32 w20;
+    u32 w24;
+    u32 w28;
+} Data880_09222_1f00;
 
 extern s32 D_01B00410;
 extern s32 D_01B00418;
@@ -41,7 +46,7 @@ extern u8 D_01B00540[];
 extern u8 D_01B005D0[];
 extern u8 D_01B007F8[];
 extern u8 D_01B00818[];
-extern Data880 D_01B00880;
+extern Data880_09222_1f00 D_01B00880;
 extern u_long128 D_01B00A80;
 extern u8 D_01B00B20[];
 extern u8 D_01B00C70[];
@@ -59,7 +64,7 @@ extern void func_01B0CAC0(void *);
 extern void func_01B0D330(void *);
 extern void func_01B0E388(void *);
 
-void ovl_09222_1f00(Arg8_09222 *ctx)
+void ovl_09222_1f00(Arg8_09222_1f00 *ctx)
 {
     u32 pad00[12];
     union {
@@ -108,7 +113,7 @@ void ovl_09222_1f00(Arg8_09222 *ctx)
             func_01B08DF0(p);
 
             {
-                register Data880 *d880 __asm__("$5") = &D_01B00880; /* DEBT(REG): pin to match ee-gcc register allocation */
+                register Data880_09222_1f00 *d880 __asm__("$5") = &D_01B00880; /* DEBT(REG): pin to match ee-gcc register allocation */
                 u8 *d5d0 = D_01B005D0;
                 register u8 *dc70 __asm__("$7") = D_01B00C70; /* DEBT(REG): pin to match ee-gcc register allocation */
                 void **p2 = u.s40.m40;

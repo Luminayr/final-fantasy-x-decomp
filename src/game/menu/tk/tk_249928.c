@@ -3,13 +3,13 @@
 #include "common.h"
 #include "ffx/menu_packet.h"
 #include "ffx/menu_transition.h"
-#include "ffx/w7.h"
-#include "ffx/q6.h"
-#include "ffx/s5.h"
-#include "ffx/s6.h"
-#include "ffx/u4.h"
-#include "ffx/r5.h"
-#include "ffx/v5.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/status_history.h"
+#include "ffx/particle_tables.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/tk_sprite.h"
 #undef SndSepPlaySimple
 int SndSepPlaySimple(u32 id);
 void func_00241FB0(int a);
@@ -167,23 +167,23 @@ again:
                 SndSepPlaySimple(0x80000001);
                 if (func_0024AE38(D_0069BCE8) == 6) {
                     st = 0xA;
-                    goto again;
+                    goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (func_0024AE78(D_0069BCE8) == 0) {
                     r = ((int (*)(int))func_00249AA8)(D_0069BCE8);
                     if (r == 3) {
                         *state = 0x1B;
                         st = 0x1B;
-                        goto again;
+                        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     if (r == 9) {
                         *state = 0x1F;
                         st = 0x1F;
-                        goto again;
+                        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     *state = 0x19;
                     st = 0x19;
-                    goto again;
+                    goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (func_0024AE78(D_0069BCE8) == 2) {
                     func_00241FD0(1);
@@ -227,16 +227,16 @@ again:
                 if (r == 3) {
                     *state = 0x1B;
                     st = 0x1B;
-                    goto again;
+                    goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (r == 9) {
                     *state = 0x1F;
                     st = 0x1F;
-                    goto again;
+                    goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 *state = 0x19;
                 st = 0x19;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             SndSepPlaySimple(0x80000003);
         } else if (trg & 0x40) {
@@ -258,7 +258,7 @@ again:
     case 8:
         D_0069BCEC = -1;
         *state = 9;
-        goto case9;
+        goto case9; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10:
         D_0069BD00[0] = TkMenuGetCurrentPlayerPos();
         D_0069BD00[1] = -1;
@@ -929,7 +929,7 @@ again:
             func_00264B20();
             *state = 1;
             st = 1;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 1:

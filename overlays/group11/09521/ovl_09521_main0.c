@@ -18,9 +18,9 @@ typedef struct SpawnParticle_09521 {
     float f84;          /* 0x84 */
 } SpawnParticle_09521;
 
-typedef struct SceneVector {
+typedef struct SceneVector_09521_main0 {
     float x, y, z, w;
-} __attribute__((aligned(8))) SceneVector;
+} __attribute__((aligned(8))) SceneVector_09521_main0;
 
 extern u8 D_006A3930[];
 extern u8 D_006A3970[];
@@ -52,7 +52,7 @@ extern char D_01B1AF70[];
 extern char D_01B1AF88[];
 extern char D_01B1AFA0[];
 extern char D_01B1AFB0[];
-extern SceneVector D_01B1AFC0;
+extern SceneVector_09521_main0 D_01B1AFC0;
 extern char D_01B1AFD0[];
 extern char D_01B1AFE8[];
 extern char D_01B1B000[];
@@ -62,10 +62,8 @@ extern char D_01B1B048[];
 
 SpawnParticle_09521 *func_01B1AA88(void *, void *);
 int func_01B1A348(char *, ...);
-float func_002D56C0(float);
 struct Chr;
-void func_00107428(struct Chr *chr, int bone, struct SceneVector *in, struct SceneVector *out);
-void func_00108910(int, int, float *);
+void func_00107428(struct Chr *chr, int bone, struct SceneVector_09521_main0 *in, struct SceneVector_09521_main0 *out);
 
 int func_01B187B8(void)
 {
@@ -133,7 +131,7 @@ void func_01B18968(void *a0, void *a1, float *a2)
 
 int func_01B18C90(void)
 {
-    func_00107428((struct Chr *)D_01B181E0, 0x66, 0, (struct SceneVector *)D_01B18740);
+    func_00107428((struct Chr *)D_01B181E0, 0x66, 0, (struct SceneVector_09521_main0 *)D_01B18740);
     D_01B18740[1] -= 0.2f;
     D_006A3924 = &D_01B00510;
     func_001AACA0(D_006A3A70);
@@ -241,7 +239,7 @@ int func_01B191E8(void)
 {
     float v0[4];
     float v1[4];
-    SceneVector v2 = D_01B1AFC0;
+    SceneVector_09521_main0 v2 = D_01B1AFC0;
 
     func_01B1A348(D_01B1AFD0);
     D_006A3924 = &D_01B00510;

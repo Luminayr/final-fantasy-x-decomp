@@ -3,7 +3,9 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
-#include "../../types/TtTask.h"
+typedef struct TtTask_09705_open_2fd8 {
+    u8 pad[0x110];
+} TtTask_09705_open_2fd8;
 
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
@@ -22,7 +24,7 @@ extern void *D_01B01060;
 extern HeapCfg *D_01B01064;
 extern HeapMgr D_01B01068;
 extern int D_01B012A0;
-extern TtTask D_01B01358[14];
+extern TtTask_09705_open_2fd8 D_01B01358[14];
 extern char D_01B03C40[];
 extern char D_01B03C50[];
 extern u8 D_01B03CB0[];

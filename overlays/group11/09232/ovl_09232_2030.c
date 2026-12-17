@@ -29,15 +29,10 @@ extern void *D_01B00A4C;
 extern float D_01B00A70;
 extern float D_01B00A74;
 
-extern s32 func_001134A8(int);
+extern int func_001134A8(int);
 extern void func_00105018(int, int);
-extern int func_001CE048(int);
-extern u8 *func_001E53D0(int, int *);
-extern void *func_00107378(void *, float (*)[4]);
 extern float func_001109E0(void *);
-extern float func_001109B0(void *);
 extern void func_01B01038(void *, void *);
-extern int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32 *o5);
 extern void func_01B02A80(void *, void *, int);
 
 static __inline__ void load_se(void **dst, void *res, int idx)

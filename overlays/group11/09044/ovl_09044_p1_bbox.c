@@ -29,7 +29,7 @@ void func_01B02F68(MdcHdr *model, void *view, float *min, float *max)
     n = model->count;
     part = model->entries;
     if (n <= 0)
-        goto end;
+        goto end; /* DEBT(GOTO): preserve ee-gcc CFG */
 next:
     mesh = (OmdH *)part->pkt;
     v = (Vec4 *)(mesh->va + (int)mesh);
@@ -44,7 +44,7 @@ loop:
      * decrement in the delay slot of the blez; gcc never puts an asm statement in a delay slot. */
     __asm__ volatile(".set noreorder");
     if (k <= 0)
-        goto done;
+        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
     __asm__ volatile("addi %0, %0, -1" : "+r"(k));
     __asm__ volatile(".set reorder");
     VU0_LQC2(24, 0, v);
@@ -55,7 +55,7 @@ loop:
     VU0_OP("vmini.xyz $vf16, $vf16, $vf24");
     VU0_OP("vmax.xyz $vf17, $vf17, $vf24");
     v++;
-    goto loop;
+    goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     /* DEBT(FAKE): an empty loop; its loop note gives the label below the 8-byte loop alignment (the nop before it). */
     do {
     } while (0);
@@ -64,7 +64,7 @@ done:
     n--;
     part++;
     if (n > 0)
-        goto next;
+        goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
 end:
     VU0_SQC2(16, 0, min);
     VU0_SQC2(17, 0, max);

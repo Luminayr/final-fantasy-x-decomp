@@ -44,7 +44,7 @@ void func_01B08A00(AnimatedTrail *tr, P9Vec *basis, P9Vec *curPos) {
                     tr->animation.frame--;
                     tr->animation.playing = 0;
                     cur = fr;
-                    goto done_anim;
+                    goto done_anim; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             fr = &res->frames[tr->animation.frame];

@@ -1,7 +1,7 @@
 /* tu_076 0x143910-0x143bd0: low; unk_143910 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q1.h"
-#include "ffx/r1.h"
+#include "ffx/atel_expansion.h"
+#include "ffx/atel_movie.h"
 
 int func_00143910(int id, int b, int a) {
     AtelBreakpoint *e;

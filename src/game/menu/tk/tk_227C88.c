@@ -1,13 +1,13 @@
 /* tu_252 0x227c88-0x228b08: low; ~Tk (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q5.h"
-#include "ffx/q6.h"
-#include "ffx/w7.h"
-#include "ffx/s5.h"
-#include "ffx/u3.h"
-#include "ffx/v5.h"
-#include "ffx/r5.h"
-#include "ffx/u4.h"
+#include "ffx/menu_queue.h"
+#include "ffx/particle_entry.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/menu_popup.h"
+#include "ffx/tk_sprite.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/particle_tables.h"
 
 extern void _tk_TOSeqGetPoint(int, const char *, s32 *, s32 *) __asm__("TOSeqGetPoint");
 

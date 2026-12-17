@@ -11,13 +11,18 @@ typedef struct {
     s32 wED4;
 } WorkA480;
 
-#include "../../types/EffObj.h"
+typedef struct {
+    u8 pad00[0xC4];
+    float fC4;
+    u8 padC8[0x8];
+    u_long128 vD0;
+} EffObj_09474_2f08;
 
 extern WorkA480 *D_01B0A480;
 extern u8 D_01B0A2F8[];
 
-extern EffObj *func_01B0A260(void);
-extern void func_01B060D0(void *, EffObj *, int, int, int, int, float);
+extern EffObj_09474_2f08 *func_01B0A260(void);
+extern void func_01B060D0(void *, EffObj_09474_2f08 *, int, int, int, int, float);
 extern P8Task *func_01B05D70(P8TaskFn);
 extern void func_01B05DF0(void *);
 extern void func_01B05F38(P8Task *);
@@ -29,7 +34,7 @@ extern void func_01B05F38(P8Task *);
 void func_01B02F08(P8Task *task)
 {
     WorkA480 *w = D_01B0A480;
-    EffObj *e;
+    EffObj_09474_2f08 *e;
 
     if (--w->wED4 > 0) {
         return;

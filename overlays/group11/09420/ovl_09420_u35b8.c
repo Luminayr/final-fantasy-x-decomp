@@ -29,7 +29,6 @@ void func_01B038B0(char *, ...);
 void func_01B038F0(int, int);
 void func_01B04228(void *);
 int func_01B04380(void *);
-void func_001CDDD8(int);
 
 int func_01B035B8(void)
 {

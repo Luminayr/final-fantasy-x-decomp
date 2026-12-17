@@ -1,5 +1,5 @@
 #include "common.h"
-#include "ffx/q0.h"
+#include "ffx/chr_cmd.h"
 
 s32 sg_getvtex(void)
 {

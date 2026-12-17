@@ -1,9 +1,7 @@
 #include "scene.h"
 
-extern int func_0029B830(int);
-extern void func_001CDC58(int, int);
+#include "ovl_resident.h"
 extern int func_001CDAF8(int);
-
 int func_01B007F0(void)
 {
     if (func_0029B830(D_01B02C40) != 0) {

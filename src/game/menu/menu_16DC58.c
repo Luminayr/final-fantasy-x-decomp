@@ -1,8 +1,8 @@
 /* tu_112 0x16dc58-0x16e078: low; unk_16DC58 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/g1.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/tex_anim.h"
 
 int func_0016DC58(int chr) {
     return MsGetSaveCommand(chr, 0x308B);

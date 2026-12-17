@@ -1,11 +1,11 @@
 /* tu_274 0x250d00-0x250f68: low; ~Tk (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r6.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/s6.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/status_history.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
 
 extern void (*D_0030E080)(int);
 extern void (*D_0030E074)(void);

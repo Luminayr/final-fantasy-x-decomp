@@ -1,14 +1,19 @@
 #include "scene.h"
 
-#include "../../types/Msg3E30.h"
+typedef struct {
+    void *a0;
+    void *a1;
+    void *a2;
+    void *a3;
+} Msg3E30_09558_3e30;
 
 extern u8 D_01B00B80[];
-extern void func_01B0FBF0(Msg3E30 *);
-extern void func_01B0FFF8(Msg3E30 *);
+extern void func_01B0FBF0(Msg3E30_09558_3e30 *);
+extern void func_01B0FFF8(Msg3E30_09558_3e30 *);
 
 void func_01B03E30(Animation *a0, CharacterNode *a1)
 {
-    Msg3E30 m;
+    Msg3E30_09558_3e30 m;
 
     m.a0 = a0;
     m.a1 = func_01B03D08;

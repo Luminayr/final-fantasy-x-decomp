@@ -2,7 +2,9 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
-#include "../../types/PPool.h"
+typedef struct PPool_09521_main2 {
+    u8 data[0x70];
+} PPool_09521_main2;
 
 typedef struct PBuf {
     u8 data[0xBB80];
@@ -36,7 +38,7 @@ extern void *D_01B009C0;
 extern RenderCfg D_01B009D0;
 extern PBuf D_01B00A00[2];
 
-extern PPool D_01B18100[2];
+extern PPool_09521_main2 D_01B18100[2];
 extern struct Chr *D_01B181E0;
 extern struct Chr *D_01B181E4;
 extern u8 D_01B181F0[];

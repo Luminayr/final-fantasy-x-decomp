@@ -10,7 +10,6 @@ typedef Vec Matrix[4];
 
 #include "../../textured_mesh_geometry.h"
 
-extern void *func_001038F8(void);
 extern void *func_002DB6D8(int);
 extern void func_002DBA28(void *, u32);
 extern u64 *op_oef2_a_get(void *, int, int);

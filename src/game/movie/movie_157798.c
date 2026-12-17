@@ -6,15 +6,15 @@
 #define func_00158200 _hdr_func_00158200
 #include "common.h"
 #include "ffx/dma_channel.h"
-#include "ffx/q2.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/s1.h"
-#include "ffx/b0.h"
-#include "ffx/q3.h"
-#include "ffx/u1.h"
-#include "ffx/v1.h"
-#include "ffx/g0.h"
+#include "ffx/atel_rumble.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/chr_atel_ext.h"
+#include "ffx/assert_funcs.h"
+#include "ffx/yi_map.h"
+#include "ffx/cd_hdd_install.h"
+#include "ffx/movie_work.h"
+#include "ffx/chr_motion_names.h"
 #undef func_00158200
 #undef func_0011A5A0
 #undef func_00158D60
@@ -541,7 +541,7 @@ int func_00158868(void)
         if (D_0058FE50 && D_0030D3EC) {
             return D_0058FE54->w505C0;
         }
-        goto inactive;
+        goto inactive; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 2:
         if (!D_0058FE58 || !D_0058FE5C) {
         inactive:
@@ -638,7 +638,7 @@ int func_00158AA8(void)
             /* fallthrough */
         case 1:
             if (D_0058FE54->w50544 < 0) {
-                goto set40;
+                goto set40; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             D_0030D407 = 2;
             /* fallthrough */
@@ -666,7 +666,7 @@ int func_00158AA8(void)
             }
             ((int (*)(int))func_206C630)(D_0058FE54->w50544);
             D_0030D407 = 40;
-            goto step40;
+            goto step40; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 30:
         step30:
             if (func_002E1D20() == 0) {

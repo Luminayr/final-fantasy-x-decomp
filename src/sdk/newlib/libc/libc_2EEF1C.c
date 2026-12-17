@@ -95,7 +95,7 @@ void *func_002EEFCC(void *dst, const void *source, int count)
             src = endSrc;
 
             if (remaining == end)
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
             repeat = end;
 

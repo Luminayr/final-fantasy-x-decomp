@@ -71,7 +71,6 @@ extern float g_f_15a0;
 extern Vec4 g_vec_15b0;
 
 extern void func_01B07C80(void *msg);
-extern void func_001A81E8(s32 id, float val);
 extern void func_00110830(s32 a0, void *a1);
 extern void func_01B0FC38(void *msg);
 extern void func_001A8128(s32 id, float val);
@@ -122,7 +121,7 @@ retry:
 
             if (g_state_11e0 == 1) {
                 g_step = 100;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             func_002DCEC8(&u0.vec, &g_vec_0fc0);
             func_002DCEC8(&g_vec_15b0, &g_vec_0fe0);

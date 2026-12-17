@@ -1,10 +1,10 @@
 /* tu_347 0x2d9730-0x2dba00: low; libgraph (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
-#include "ffx/g4.h"
-#include "ffx/r7.h"
-#include "ffx/v7.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/op_sif_ext.h"
+#include "ffx/platform_cd.h"
+#include "ffx/platform_libc_ext.h"
 
 int TkIsDebug(void)
 {

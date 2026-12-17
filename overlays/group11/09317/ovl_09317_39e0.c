@@ -1,6 +1,12 @@
 #include "common.h"
 
-#include "../../types/Ovl09317A.h"
+typedef struct {
+    u8 pad00[0x18];
+    s32 state18;
+    u8 pad1C[0x14];
+    s32 w30;
+    void *p34;
+} Ovl09317A_09317_39e0;
 
 extern u8 D_01B00990[];
 extern void func_01B032E0(void);
@@ -8,7 +14,7 @@ extern void func_01B032E0(void);
 extern void func_01B0DA80(void *);
 extern void func_01B0DE88(void *);
 
-void func_01B039E0(Ovl09317A *a0, void *a1, s32 a2)
+void func_01B039E0(Ovl09317A_09317_39e0 *a0, void *a1, s32 a2)
 {
     void *args[3];
 

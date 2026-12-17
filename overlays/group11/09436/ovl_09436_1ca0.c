@@ -27,19 +27,19 @@ typedef struct {
     s32 unk3A0;
     s32 unk3A4;
     u8 pad3A8[0x8];
-} Item1CA0;
+} Item1CA0_09436_1ca0;
 
 void func_01B01CA0(void) {
     float mat[16];
     float vec[4];
     u8 *s = D_01B09358;
-    Item1CA0 *it;
+    Item1CA0_09436_1ca0 *it;
     s32 i;
 
     func_002DD128(mat);
     func_01B064F8(mat, 0.06f);
 
-    it = (Item1CA0 *)(s + 0x1220);
+    it = (Item1CA0_09436_1ca0 *)(s + 0x1220);
     for (i = 0; i < 16; it++, i++) {
         if (it->unk3A0 > 0) {
             float t;

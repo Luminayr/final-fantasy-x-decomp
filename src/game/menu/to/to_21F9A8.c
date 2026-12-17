@@ -1,10 +1,10 @@
 /* tu_245 0x21f9a8-0x21fdd8: low; ~TOBtlInitActiveChrCursor (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/q5.h"
-#include "ffx/w6.h"
-#include "ffx/u3.h"
-#include "ffx/v4.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/menu_popup.h"
+#include "ffx/menu_layout.h"
 
 void TOBtlInitActiveChrCursor(void)
 {

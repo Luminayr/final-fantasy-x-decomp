@@ -6,9 +6,9 @@
 #include "ffx/oef2_range.h"
 #include "ffx/gs_env.h"
 #include "vu0.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
-#include "ffx/r7.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/platform_cd.h"
 #undef func_002D0940
 
 extern GsStoreImage D_006F2EE0;
@@ -238,7 +238,7 @@ void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
             v &= 0x100;
             MIPS_NOP();
             if (v != 0) {
-                goto wait;
+                goto wait; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         {
@@ -803,7 +803,7 @@ int func_002D0180(Oef2Texture *p, int mask)
     if (tbp < 0x3800 || tbp >= 0x3C00) {
         if (D_00703FF6 != 0) {
             if (func_002CFE38(p, mask, OEF2_TEXTURE) >= 0) {
-                goto ok;
+                goto ok; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             return -1;
         }
@@ -837,7 +837,7 @@ int func_002D0238(Oef2Clut *p, int mask)
     if ((u16)(p->address - 0x3800) >= 0x400) {
         if (D_00703FF6 != 0) {
             if (func_002CFE38(p, mask, OEF2_CLUT) >= 0) {
-                goto ok;
+                goto ok; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             return -1;
         }

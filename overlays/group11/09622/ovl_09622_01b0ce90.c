@@ -1,6 +1,7 @@
 #include "ffx/model_work.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x58];
     void *p58;
@@ -44,9 +45,6 @@ typedef struct {
     int f1C;        /* 0x1C */
 } MsgCEE0;
 
-extern int func_002A7120(int a, int b, int c);
-extern int func_0010D380(void *, int, int);
-extern int func_0010D3A8(void *, int, int);
 struct Chr;
 struct Chr;
 

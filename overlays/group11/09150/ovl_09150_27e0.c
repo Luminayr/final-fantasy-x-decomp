@@ -29,7 +29,6 @@ extern void func_01B0CB30(void *);
 extern void func_01B035F0(Arg35F0 *);
 extern void _pppInitData(void *, void *);
 extern void pppInitEnv(void *, void *, void *, int);
-extern int func_00294468(void *, int, int);
 extern void func_01B02788(void *);
 extern void func_0029A878(void);
 

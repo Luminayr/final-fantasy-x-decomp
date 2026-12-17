@@ -1,11 +1,11 @@
 /* tu_043 0x124440-0x126108: medium; tklib (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/dma_channel.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/v0.h"
-#include "ffx/q1.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
+#include "ffx/atel_expansion.h"
 
 int func_00124FE8(int a, u16 b);
 

@@ -2,12 +2,12 @@
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/w9.h"
-#include "ffx/q6.h"
-#include "ffx/t6.h"
-#include "ffx/r6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
 #include "../particle_angle.h"
 
 void func_002856F0(ScriptWork *base, const ParticlePointEvent *event, T6_PrEnt *ctx) {
@@ -760,7 +760,7 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, T6_PrEnt *ctx)
                 buf->i[1] = func_002EC2A0(FABS287(func_002EC1E8(iz)));
                 if (buf->f[5] > buf->f[1]) {
                     if (buf->f[5] < buf->i[1]) {
-                        goto caseb;
+                        goto caseb; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     buf->f[0] = buf->f[4];
                     buf->f[1] = ent->st[0][1] - ent->st[2][1];
@@ -1264,11 +1264,11 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
                 func_002EF240(D_00574470, wk->uv[2][0], wk->uv[2][1]);
             }
             KE_BMP_TRI_BEGIN(clip, out + 0x10, wk, wk->tail);
-            if (clip & 0xC0) goto next;
+            if (clip & 0xC0) goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
             KE_BMP_TRI_NEXT(clip, out + 0x10, wk, KE_BMP_EMIT0, KE_BMP_LIGHT1, 1);
-            if (clip & 0xC0) goto next;
+            if (clip & 0xC0) goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
             KE_BMP_TRI_NEXT(clip, out + 0x10, wk, KE_BMP_EMIT1, KE_BMP_LIGHT2, 2);
-            if (clip & 0xC0) goto next;
+            if (clip & 0xC0) goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
             {
                 register u8 *packet __asm__("$3") = out + 0x10; /* DEBT(REG): packet in $3 holds the output packet cursor for the emitted vertex. */
                 s32 scratch;

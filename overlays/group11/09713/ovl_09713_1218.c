@@ -1,6 +1,18 @@
 #include "common.h"
 
-#include "../../types/PartItem.h"
+#include "ovl_resident.h"
+typedef struct {
+    u8 pad00[0x10];
+    float pos[4];
+    float vel[4];
+    int max_life;
+    int life;
+    int flags;
+    u8 pad3c[0x34];
+    float scale;
+    float rot;
+    int rgb[3];
+} PartItem_09713_1218;
 
 extern float D_01B00830;
 extern float D_01B00838;
@@ -9,13 +21,11 @@ extern float D_01B00848;
 extern char D_01B049E8[];
 
 extern int func_01B027D8(char *, ...);
-extern PartItem *func_01B02F30(void *, void *);
-extern float func_002D56C0(float);
-extern int func_002EFD78(void);
+extern PartItem_09713_1218 *func_01B02F30(void *, void *);
 
 void func_01B01218(void *a0, void *a1, float *a2)
 {
-    PartItem *p;
+    PartItem_09713_1218 *p;
 
     p = func_01B02F30(a0, a1);
     if (p == 0) {

@@ -1,12 +1,12 @@
 /* tu_257 0x2315e8-0x232c88: medium; ~Tk (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/w7.h"
-#include "ffx/q6.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
-#include "ffx/s5.h"
-#include "ffx/u3.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/menu_popup.h"
 
 
 void func_002315E8(void)
@@ -100,14 +100,14 @@ loop:
     case 0:
         *state = 2;
         st = 2;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 1:
         TkMenuSetHelpMessage(TkMenuMainHelp(7));
         TkMenuRestartSelFileWindow(t);
         SET_ANGLE_I(-0x155);
         *state = 2;
         st = 2;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 2:
         TkMenuCtrlSelFileWindow(t);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): reload the task field in v1. */
@@ -115,7 +115,7 @@ loop:
             if (func_002317C0(D_00693D60[t->selection], 0) != 0) {
                 PLAY_SE(0x80000001);
                 st = 5;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 SaveEquipment *p;
 
@@ -129,7 +129,7 @@ loop:
                 func_00236940(scratch.prompt, 0, 0);
                 TOMenuGetYesNoWindow()->layer = 4;
                 st = 3;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         break;
@@ -170,7 +170,7 @@ loop:
             case 0xB:
                 PLAY_SE(0x80000001);
                 st = 0xB;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             case 0xE:
                 mes = TOMenuGetSummonMes(6);
                 break;
@@ -190,7 +190,7 @@ loop:
             func_00236940(mes, 0, 0);
             TOMenuGetYesNoWindow()->layer = 4;
             st = 9;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 8:
@@ -240,7 +240,7 @@ loop:
             ((int (*)(void))TOMenuCloseYesNoWindow)();
             if (sel == 0) {
                 st = 0xD;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             PLAY_SE(0x80000001);
             func_002EF240(D_00571FC8);

@@ -1,12 +1,12 @@
 /* tu_209 0x1e08f0-0x1e1f40: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/s3.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/u2.h"
-#include "ffx/v3.h"
-#include "ffx/g2.h"
-#include "ffx/g3.h"
+#include "ffx/battle_core_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
+#include "ffx/battle_fx_ext.h"
+#include "ffx/battle_menu_ext.h"
 
 extern int _ms_GetMonsterCapture(int) __asm__("MsGetMonsterCapture");
 extern int _ms_SystemMessageOpen(int) __asm__("MsSystemMessageOpen");
@@ -645,7 +645,7 @@ int func_001E1C70(int arg0, BtlChr *chr, int key, int val)
             register int s __asm__("$2") = hi + ((u32)hi >> 31);
             int mid;
             u16 *ent;
-            goto loop_mid;
+            goto loop_mid; /* DEBT(GOTO): preserve ee-gcc CFG */
             for (;;) {
                 if (key < ent[0]) {
                     hi = mid - 1;

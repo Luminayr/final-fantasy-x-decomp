@@ -208,18 +208,18 @@ retry:
         }
         tmr = o->timer;
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 state2:
     if (o->w4A8 & 4) {
         if (o->w1C == 0 || (o->w5A8 & 4)) {
             o->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        goto done_load;
+        goto done_load; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     tmr = o->timer;
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 state10000:
     m1[0] = arg->p00;
@@ -229,7 +229,7 @@ state10000:
         tmr = o->timer;
         o->state = c20000;
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 done_load:
     tmr = o->timer;

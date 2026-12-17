@@ -1,8 +1,10 @@
 #include "common.h"
 
-#include "../../types/Entry0630.h"
+typedef struct {
+    u8 pad[320];
+} Entry0630_09064_01b0beb8;
 
-extern Entry0630 g_arr_0630[];
+extern Entry0630_09064_01b0beb8 g_arr_0630[];
 extern void g_fn_c9b8(int, int);
 extern void g_fn_d930(void *, float, float, float, float, float, float, float, float, float);
 

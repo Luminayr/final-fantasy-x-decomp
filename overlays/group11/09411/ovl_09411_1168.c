@@ -4,7 +4,7 @@
 
 extern int func_01B01430(int);
 struct Chr;
-extern s32 func_00111B50(struct Chr *chr);
+extern int func_00111B50(struct Chr *chr);
 extern void func_01B01AE8(int, int, float *);
 extern void func_01B00F10(float *);
 

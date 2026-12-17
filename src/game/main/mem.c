@@ -1,12 +1,12 @@
 /* tu_030 0x11ba20-0x11d598: medium; mem (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/s0.h"
-#include "ffx/w6.h"
-#include "ffx/v0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_fx_slot.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/chr_gs_packet.h"
 
 char *func_0011A330(u32 a);
 
@@ -404,7 +404,7 @@ retry:
             while (blk->kind != 0) {
                 blk = blk->next;
                 if (blk == 0) {
-                    goto not_found;
+                    goto not_found; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             {
@@ -413,7 +413,7 @@ retry:
                 rem = free_sz - aligned_sz;
             }
             if (rem == min_rem) {
-                goto alloc_found;
+                goto alloc_found; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (rem > min_rem) {
                 MemBlk *end;
@@ -425,7 +425,7 @@ retry:
                 new_blk->next = blk;
                 blk->end = new_blk;
                 blk = new_blk;
-                goto alloc_found;
+                goto alloc_found; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             blk = blk->next;
         }
@@ -440,7 +440,7 @@ retry:
             while (blk->kind != 0) {
                 blk = blk->end;
                 if (blk == 0) {
-                    goto not_found;
+                    goto not_found; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             end = blk->end;
@@ -472,7 +472,7 @@ retry:
                     blk = new_blk;
                 }
                 if (rem == min_rem) {
-                    goto alloc_found;
+                    goto alloc_found; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 new_blk = (MemBlk *)((u8 *)blk + total_sz);
                 func_002EF0D0(new_blk, 0, 0x10);
@@ -495,7 +495,7 @@ retry:
                     __asm__("" : "+r"(new_blk) : "m"(blk->end)); /* DEBT(ORDER): Publish the new link before setting the block flags. */
                     ((R0Blk *)new_blk)->flags = ((((R0Blk *)new_blk)->flags & mask) | ((heap_id & 3) << 27)) & kmask;
                 }
-                goto alloc_found;
+                goto alloc_found; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             blk = end;
         }
@@ -509,10 +509,10 @@ not_found:
     }
     if (heap_id == 0) {
         if (Ch_MemMove_Over() != 0) {
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (Cache_OverFlow() == 0) {
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     func_00120108(
@@ -525,7 +525,7 @@ not_found:
         aligned_sz
     );
     BREAK();
-    goto retry;
+    goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 alloc_found:
     {

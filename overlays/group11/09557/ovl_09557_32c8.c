@@ -21,7 +21,7 @@ typedef struct {
     s32 w1F8;
     s32 w1FC;
     u8 f200[0xE8];
-} Ovl09557Work;
+} Ovl09557Work_09557_32c8;
 
 typedef struct {
     u8 pad00[0x20];
@@ -30,7 +30,16 @@ typedef struct {
     s32 w28;
 } Ovl09557Src;
 
-#include "../../types/Args20.h"
+typedef struct {
+    void *p00;
+    void *p04;
+    void *p08;
+    void *p0C;
+    void *p10;
+    void *p14;
+    void *p18;
+    void *p1C;
+} Args20_09557_32c8;
 
 typedef struct {
     void *p00;
@@ -60,9 +69,9 @@ extern void func_01B0B408(void *);
 extern void func_01B0C038(void *);
 extern void func_01B0E198(void *);
 
-void func_01B032C8(Ovl09557Work *a0, Ovl09557Src *a1, Ovl09557Src *a2) {
+void func_01B032C8(Ovl09557Work_09557_32c8 *a0, Ovl09557Src *a1, Ovl09557Src *a2) {
     ArgsB a00;
-    Args20 a10;
+    Args20_09557_32c8 a10;
 
     {
         void **p = (void **)&a00;
@@ -116,7 +125,7 @@ void func_01B032C8(Ovl09557Work *a0, Ovl09557Src *a1, Ovl09557Src *a2) {
     a0->f1CC = 1.0f;
 
     {
-        Args20 *p = &a10;
+        Args20_09557_32c8 *p = &a10;
         a10.p00 = a0->f20;
         *(volatile void **)&p->p04 = D_01B00A28;
         p->p08 = D_01B00800;
@@ -126,7 +135,7 @@ void func_01B032C8(Ovl09557Work *a0, Ovl09557Src *a1, Ovl09557Src *a2) {
         func_01B0C038(p);
     }
     {
-        Args20 *p = (Args20 *)&a00;
+        Args20_09557_32c8 *p = (Args20_09557_32c8 *)&a00;
         p->p00 = a0->f200;
         p->p04 = D_01B00A48;
         p->p08 = a0->f20;

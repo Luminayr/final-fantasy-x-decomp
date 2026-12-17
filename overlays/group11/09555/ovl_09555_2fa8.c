@@ -9,12 +9,18 @@ static inline void copy_vec(void *dst, void *src)
     MMI_COPY_SQ_A3(dst);
 }
 
-#include "../../types/Sub130.h"
+typedef struct {
+    u8 pad00[0xC4];
+    float fC4;
+    u8 padC8[0x8];
+    float pos[4];
+    u8 padE0[0x50];
+} Sub130_09555_2fa8;
 
 typedef struct {
-    Sub130 sub[12];       /* 0x000..0xE40 */
+    Sub130_09555_2fa8 sub[12];       /* 0x000..0xE40 */
     u8 padE40[0x5F0];
-    Sub130 sub2[2];       /* 0x1430..0x1690 */
+    Sub130_09555_2fa8 sub2[2];       /* 0x1430..0x1690 */
     u8 pad1690[0x320];
     float v19B0[4];
     float v19C0[4];
@@ -56,7 +62,7 @@ void func_01B02FA8(void)
 {
     Work9555_09555_2fa8 *w = D_01B0ABE8;
     u8 *mgr = D_01B0AA60;
-    Sub130 *s;
+    Sub130_09555_2fa8 *s;
     ColorTrack *a;
     ScreenProjection *b;
 
@@ -104,7 +110,7 @@ void func_01B02FA8(void)
 void func_01B03130(void)
 {
     Work9555_09555_2fa8 *w = D_01B0ABE8;
-    Sub130 *s = &w->sub[2];
+    Sub130_09555_2fa8 *s = &w->sub[2];
     ColorTrack *a;
     ScreenProjection *b;
 
@@ -147,7 +153,7 @@ void func_01B03130(void)
 void func_01B032B0(void)
 {
     Work9555_09555_2fa8 *w = D_01B0ABE8;
-    Sub130 *s = &w->sub[3];
+    Sub130_09555_2fa8 *s = &w->sub[3];
     ColorTrack *a;
     ScreenProjection *b;
 
@@ -241,7 +247,7 @@ void func_01B035C0(void)
     float v00[4];
     float v10[4];
     Work9555_09555_2fa8 *w = D_01B0ABE8;
-    Sub130 *s;
+    Sub130_09555_2fa8 *s;
 
     v00[0] = 0.0f;
     v00[1] = w->f22F0;

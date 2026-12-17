@@ -23,9 +23,9 @@ typedef struct {
     s32 f8;
     s32 fC;
     s32 f10;
-} Arg4DC8;
+} Arg4DC8_09247_4dc8;
 
-void func_01B04DC8(Arg4DC8 *arg) {
+void func_01B04DC8(Arg4DC8_09247_4dc8 *arg) {
     Node4DC8 *node = arg->node;
     Node4DC8 *parent = arg->parent;
     s32 a, b, c;

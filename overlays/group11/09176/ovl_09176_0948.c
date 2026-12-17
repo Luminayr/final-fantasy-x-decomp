@@ -1,9 +1,19 @@
 #include "p8_particle_setup.h"
 /* Shared 09176/09178/09177/09179 effect init (476 B). */
 
-#include "../../types/OvlWork.h"
+typedef struct {
+    u8 pad00[0x518];
+    int w518;
+    int w51C;
+    int w520;
+    u8 pad524[0x0C];
+} OvlWork_09176_0948;
 
-#include "../../types/OvlTaskObj.h"
+typedef struct {
+    u8 pad00[0x14];
+    void *w14;
+    unsigned char b18;
+} OvlTaskObj_09176_0948;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -22,8 +32,8 @@ extern void fn_ovl_0b58(void);
 extern void fn_ovl_1180(void);
 extern int fn_ovl_1550(int);
 extern void fn_ovl_35d0(int);
-extern OvlTaskObj *fn_ovl_3d60(void *);
-extern void fn_ovl_3f28(OvlTaskObj *);
+extern OvlTaskObj_09176_0948 *fn_ovl_3d60(void *);
+extern void fn_ovl_3f28(OvlTaskObj_09176_0948 *);
 extern void fn_ovl_3fe8(void *, void *, void *, int);
 extern void fn_ovl_5b40(void *, float, float, int, int);
 extern void fn_ovl_5d78(void *, int);
@@ -32,8 +42,8 @@ int ovl_09176_0948(void)
 {
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr;
-    OvlWork *work;
-    OvlTaskObj *t;
+    OvlWork_09176_0948 *work;
+    OvlTaskObj_09176_0948 *t;
     int i;
     int delay;
 
@@ -48,7 +58,7 @@ int ovl_09176_0948(void)
         info[3] = func_001BB3F0(g_ovl_6320, fn_ovl_1550(-1), &info[0], &info[1], &info[2]);
     }
 
-    work = (OvlWork *)(p + 0x190000);
+    work = (OvlWork_09176_0948 *)(p + 0x190000);
     delay = 1;
     for (i = 0; i < 1; i++, work++) {
         work->w518 = 0;

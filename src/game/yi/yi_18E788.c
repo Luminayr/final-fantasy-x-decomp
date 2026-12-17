@@ -1,7 +1,7 @@
 /* tu_143 0x18e788-0x18e9c8: low; unk_18E788 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/t2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_image.h"
+#include "ffx/yi_snd_req.h"
 
 int func_0018E788(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int n0;

@@ -21,10 +21,10 @@ typedef struct {
     void *d;
     u8 e;
     u8 pad[3];
-} Msg3550;
+} Msg3550_09539_p6_2c70;
 
 static __inline__ void call_3550(void *a, void *b, void *c, void *d, u8 e) {
-    Msg3550 m;
+    Msg3550_09539_p6_2c70 m;
     m.a = a;
     m.b = b;
     m.c = c;

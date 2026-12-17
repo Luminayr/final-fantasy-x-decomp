@@ -6,14 +6,14 @@
 #include "ffx/dma_channel.h"
 #include "ffx/gs_env.h"
 #include "vu0.h"
-#include "ffx/r6.h"
-#include "ffx/w9.h"
-#include "ffx/q6.h"
-#include "ffx/v6.h"
-#include "ffx/g4.h"
-#include "ffx/s6.h"
-#include "ffx/t6.h"
-#include "ffx/q7.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/op_sif_ext.h"
+#include "ffx/status_history.h"
+#include "ffx/particle_light.h"
+#include "ffx/op_trail.h"
 #undef MsCameraSetScrDpt
 void MsCameraSetScrDpt(int h, float a);
 
@@ -146,7 +146,7 @@ void opu_debug_check(void)
 
     if (pad[0] & 0x20 && pad[2] & 0x40) {
         func_206A6B0();
-        goto tail;
+        goto tail; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
     mode = 0;
@@ -171,7 +171,7 @@ void opu_debug_check(void)
                 if (hw->b4 != 0) {
                     reload = 1;
                 }
-                goto do_reload;
+                goto do_reload; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else if (pad[2] & 0x100) {
             reload = 1;
@@ -231,7 +231,7 @@ do_reload:
                 pool->f5C(0);
                 DBG.b15 = saved;
             }
-            goto tail;
+            goto tail; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
 
         if (obj1 != 0) {
@@ -346,7 +346,7 @@ do_reload:
                 if (pad[0] & 0x80) {
                     if (pad[3] & 0x2) {
                         DBG.b3E += 1;
-                        goto do_tgt;
+                        goto do_tgt; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     if (pad[3] & 0x1) {
                         float dx, dz;
@@ -455,14 +455,14 @@ int idx;
     for (i = 0; i < 0xD0; i++) {
         if (owu_chr_hd[base + i] != 0) {
             if (j == idx) {
-                goto found;
+                goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             j++;
         }
     }
     for (i = 0; i < 0xD0; i++) {
         if (owu_chr_hd[base + i] != 0) {
-            goto found;
+            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     return 0;
@@ -616,7 +616,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
             pc += 3;
         } else {
             ofs = (s16)pc[2];
-            goto do_jump;
+            goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x1000:
@@ -629,7 +629,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
             pc += 3;
         } else {
             ofs = (s16)pc[2];
-            goto do_jump;
+            goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x2000:
@@ -642,13 +642,13 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
             pc += 3;
         } else {
             ofs = (s16)pc[2];
-            goto do_jump;
+            goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x3000:
         if (th->inBattle != 0 && func_001B8548(sub->characterId) != 0) {
             ofs = (s16)pc[1];
-            goto do_jump;
+            goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
         } else {
             pc += 2;
         }
@@ -656,7 +656,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
     case 0x4000:
         if (th->inBattle != 0 && func_001B85B0(sub->characterId) != 0) {
             ofs = (s16)pc[1];
-            goto do_jump;
+            goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
         } else {
             pc += 2;
         }
@@ -670,14 +670,14 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
                 pc += 4;
             } else {
                 ofs = (s16)pc[3];
-                goto do_jump;
+                goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else {
             if (v == target) {
                 pc += 4;
             } else {
                 ofs = (s16)pc[3];
-                goto do_jump;
+                goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         break;
@@ -686,7 +686,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         if (th->inBattle != 0) {
             v = func_001AEBD8();
         }
-        goto cmp_u32;
+        goto cmp_u32; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x7000:
     case 0x8000: {
         int idx = opus_get_chr_status_index(owu_chr_hd[sub->characterId], 0, 0);
@@ -698,14 +698,14 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
                 pc += 3;
             } else {
                 ofs = (s16)pc[2];
-                goto do_jump;
+                goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else {
             if (v == target) {
                 pc += 3;
             } else {
                 ofs = (s16)pc[2];
-                goto do_jump;
+                goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         break;
@@ -717,12 +717,12 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
                 pc += 2;
             } else {
                 ofs = (s16)pc[1];
-                goto do_jump;
+                goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else {
             if (v == 0) {
                 ofs = (s16)pc[1];
-                goto do_jump;
+                goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 pc += 2;
             }
@@ -734,14 +734,14 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
             u32 *pad = &D_00551CBC;
             if (D_00703FFA != 0) {
                 if (hw->h40 & OP_TEST_EXTRA) {
-                    goto chk_pad;
+                    goto chk_pad; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
-                goto adv1;
+                goto adv1; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 if (hw->h40 & OP_TEST_BATTLE) {
                 chk_pad:
                     if ((*pad & 0xA0) != 0xA0) {
-                        goto set_wait;
+                        goto set_wait; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
             }
@@ -767,7 +767,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         case 0x000:
             if (f < 0.4f) {
                 ofs = (s16)pc[1];
-                goto do_jump;
+                goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 pc += 2;
             }
@@ -775,7 +775,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         case 0x200:
             if (f >= 0.4f && f < 1.2f) {
                 ofs = (s16)pc[1];
-                goto do_jump;
+                goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 pc += 2;
             }
@@ -783,7 +783,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         case 0x400:
             if (f >= 1.2f) {
                 ofs = (s16)pc[1];
-                goto do_jump;
+                goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 pc += 2;
             }
@@ -795,7 +795,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         Ch_OptposGet((Chr *)owu_chr_hd[sub->characterId], 1, th);
         if (f <= th->result.vectors[0].y) {
             ofs = (s16)pc[1];
-            goto do_jump;
+            goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
         } else {
             pc += 2;
         }
@@ -806,12 +806,12 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
                 pc += 2;
             } else {
                 ofs = (s16)pc[1];
-                goto do_jump;
+                goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else {
             if ((owu_chr_drawoff_back[sub->characterId] & sub->flags.drawOffMask) != 0) {
                 ofs = (s16)pc[1];
-                goto do_jump;
+                goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 pc += 2;
             }
@@ -821,7 +821,7 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         OpEffectStatus *e = &owu_eff_status[sub->effectIndex];
         if (e->sources[0] == sub->characterId) {
             ofs = (s16)pc[1];
-            goto do_jump;
+            goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
         } else {
             pc += 2;
         }
@@ -832,21 +832,21 @@ u16 *opu_jump_etc(ScriptThread *th, u16 *pc)
         if (D_007649A0 != 0) {
             if (v == 0) {
                 ofs = (s16)pc[1];
-                goto do_jump;
+                goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 pc += 2;
             }
         } else {
             if (v != 0) {
                 ofs = (s16)pc[1];
-                goto do_jump;
+                goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 pc += 2;
             }
         }
         break;
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 do_jump:
     pc = (u16 *)((char *)pc + ofs);
 done:
@@ -937,24 +937,24 @@ u16 *opu_jump_etc2(ScriptThread *th, u16 *pc)
             if (idx >= 0) {
                 re = &owu_chr_status[idx];
                 if (re->key == 0x10B2) {
-                    goto do_jump;
+                    goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (re->key == 0x10B3) {
-                    goto do_jump;
+                    goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (re->key == 0x10B4) {
-                    goto do_jump;
+                    goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (re->key == 0x1121) {
-                    goto do_jump;
+                    goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (re->key == 0x1122) {
-                    goto do_jump;
+                    goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (re->key == 0x1123) {
 do_jump:
                     pc = opusJumpAt(pc, 1);
-                    goto done;
+                    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
         }
@@ -1171,7 +1171,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
         break;
     case 10:
         w = MsGetWeaponHandle(sub->characterId, 1);
-        goto weapon_common;
+        goto weapon_common; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     return pc;
 }

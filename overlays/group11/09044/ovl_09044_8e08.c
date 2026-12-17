@@ -135,7 +135,7 @@ static inline void d2_wait(void)
 {
 wait:
     if (*(volatile u32 *)0x1000A000 & 0x100) {
-        goto wait;
+        goto wait; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 }
 
@@ -529,7 +529,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                                 __asm__ volatile("" : : : "memory");
                                 buf->pkt_cur = next;
                             }
-                            goto next_tri;
+                            goto next_tri; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                     }
                     {

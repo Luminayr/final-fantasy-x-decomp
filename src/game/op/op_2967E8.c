@@ -3,14 +3,14 @@
 #define func_002967E8 _hdr_func_002967E8
 #include "common.h"
 #include "ffx/mdc_model.h"
-#include "ffx/w9.h"
-#include "ffx/q6.h"
-#include "ffx/t6.h"
-#include "ffx/r6.h" /* needed by t6.h */
-#include "ffx/u4.h"
-#include "ffx/g4.h"
-#include "ffx/v6.h"
-#include "ffx/u5.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_vector.h" /* needed by t6.h */
+#include "ffx/particle_tables.h"
+#include "ffx/op_sif_ext.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/sif_rpc.h"
 #undef func_002967E8
 
 u8 *MsGetTargetRandomList(int id, int *cnt, int mode);
@@ -400,13 +400,13 @@ u32 opu_et_unit(struct Oef2Hdr *effect, int table, int entry, int effectKey)
             for (i = 0; (v = D_00764B30[i]) >= 0; i++) {
                 ScriptSub *e = &obj->slots.subs[v];
                 if (e->serial == id && e->resourceIndex == idx) {
-                    goto bump;
+                    goto bump; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             for (i = 0; (v = D_00764F30[i]) >= 0; i++) {
                 ScriptSub *e = &obj->slots.subs[v];
                 if (e->serial == id && e->resourceIndex == idx) {
-                    goto bump;
+                    goto bump; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             break;
@@ -599,7 +599,7 @@ void op_et_monster_init(Chr *chr, int key)
             j = 0;
             do {
                 if (characterIndices[j] == OP_CHARACTER_UNMAPPED) {
-                    goto found;
+                    goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 j++;
             } while (j < OP_CHARACTER_COUNT);
@@ -913,28 +913,28 @@ int op_et_eff(struct Oef2Hdr *a0, int a1, int a2, int a3)
     if (D_007649A0 != 0) {
         __asm__("" : "+r"(h)); /* DEBT(ORDER): keep the selected resource separate from the original argument. */
         if (h == 0) {
-            goto type1;
+            goto type1; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (func_00298680(h) >= 0) {
-            goto type0;
+            goto type0; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (func_00298698(h) >= 0) {
-            goto type1;
+            goto type1; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (func_002986D0(h) >= 0) {
-            goto type2;
+            goto type2; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (hw->h40 & OP_TEST_BATTLE) {
             h = hw->battle.header;
-            goto do_bit1;
+            goto do_bit1; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (hw->h40 & OP_TEST_MONSTER) {
             h = hw->monster.header;
-            goto do_bit2;
+            goto do_bit2; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (hw->h40 & OP_TEST_WEAPON) {
             h = hw->weapon.header;
-            goto do_bit4;
+            goto do_bit4; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         func_00120108(D_00574DC8);
         return -1;
@@ -1271,20 +1271,20 @@ int opus_get_chr_status_index(Chr *chr, int key, int add)
             if (owu_chr_status[i].chr == 0) {
                 for (j = 0; j < OP_CHARACTER_COUNT; j++) {
                     if (owu_chr_hd[j] == chr) {
-                        goto found;
+                        goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
                 if (res != 0) {
                     for (j = OP_BATTLE_HANDLES; j < OP_CHARACTER_COUNT; j++) {
                         if (owu_chr_hd[j] == 0) {
-                            goto found;
+                            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                     }
                     return -1;
                 } else {
                     for (j = OP_CHARACTER_COUNT - 1; j >= OP_BATTLE_HANDLES; j--) {
                         if (owu_chr_hd[j] == 0) {
-                            goto found;
+                            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                     }
                     return -1;
@@ -1379,7 +1379,7 @@ int func_00298AF0(OpCharacterRemap *remap)
             j = 0;
             do {
                 if (e->chr == owu_chr_hd[j]) {
-                    goto found;
+                    goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 j++;
             } while (j < OP_CHARACTER_COUNT);
@@ -1557,7 +1557,7 @@ void op_et_bindeff(Chr *key)
         }
         if ((h40 & OP_TEST_MONSTER) && (u32)h <= 0x1FFFFFF) {
             h = hw->monster.header;
-            goto ok;
+            goto ok; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (h40 != 0) {
             if (h == 0) {
@@ -2253,7 +2253,7 @@ int opus_end_all_sub(int a)
             if (e->key != 0) {
                 key = (u32)e->sub;
                 if (key >= 0x1B00000) {
-                    goto found;
+                    goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
         }

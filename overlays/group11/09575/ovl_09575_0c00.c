@@ -1,9 +1,7 @@
+#include "ovl_resident.h"
 /* Twin functions 0x01B00C00..0x01B00CC4 in 09575 (0x01B00C60..0x01B00D24 in 09574). */
 extern int D_01B008A4;
 extern int func_001D3A70(int);
-extern int func_001CE050(int, int);
-extern int func_001CE1A8(int);
-extern void func_001CE2F0(int, int);
 
 int func_01B00C00(void)
 {

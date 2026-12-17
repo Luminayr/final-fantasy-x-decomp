@@ -48,7 +48,7 @@ void *func_002EEDA8(const void *src, int value, int size)
     }
     while (n--) {
         if (*p == ch)
-            goto found;
+            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
         p++;
     }
     return 0;
@@ -84,11 +84,11 @@ int func_002EEE88(const void *src1, const void *src2, int size)
                 b = next;
             __asm__ volatile("" : "+r"(b)); /* DEBT(ORDER): Materialize the conditional advance of the right-hand cursor before branching on a differing block. */
             if (different)
-                goto mismatch;
+                goto mismatch; /* DEBT(GOTO): preserve ee-gcc CFG */
             n -= 16;
             if (!last)
                 continue;
-            goto tail;
+            goto tail; /* DEBT(GOTO): preserve ee-gcc CFG */
         mismatch:
             a -= 16;
             break;

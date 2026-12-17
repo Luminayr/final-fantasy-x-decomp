@@ -5,16 +5,51 @@
  * 64-bit words; arg0+0 is a GS TEX0 u64. */
 #include "p2_overlay.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u_long64;
 
-#include "../../types/P2Upload.h"
+typedef struct P2Upload_09065_texmap {
+    u16 tbp;    /* 0x0 */
+    s16 tbw;    /* 0x2 */
+    u16 psm;    /* 0x4 */
+    s16 x;      /* 0x6 */
+    s16 y;      /* 0x8 */
+    s16 w;      /* 0xA */
+    s16 h;      /* 0xC */
+} P2Upload_09065_texmap;
 
-#include "../../types/P2Param.h"
+typedef struct P2Param_09065_texmap {
+    u8 pad00[0x30];
+    float v30[3];      /* 0x30 */
+    float scale;       /* 0x3C */
+    float sx;          /* 0x40 */
+    float sy;          /* 0x44 */
+    float sz;          /* 0x48 */
+    u8 pad4C[0x44];
+    float v90[4];      /* 0x90 */
+    u8 padA0[0x1C];
+    void *buf;         /* 0xBC */
+} P2Param_09065_texmap;
 
-#include "../../types/P2TexObj.h"
+typedef struct P2TexObj_09065_texmap {
+    union {
+        u16 h[4];
+        u_long64 tex0;
+    } t;                       /* 0x000 */
+    u8 pad008[0x78];
+    float m80[4][4];           /* 0x080 */
+    float mC0[4][4];           /* 0x0C0 */
+    u8 pad100[0x11A];
+    s16 h21A;                  /* 0x21A */
+    u8 pad21C[4];
+    P2Param_09065_texmap *prm;              /* 0x220 */
+    u8 pad224[0x9C];
+    float m2C0[4][4];          /* 0x2C0 */
+    u8 pad300[0xA8];
+    void *heap;                /* 0x3A8 */
+} P2TexObj_09065_texmap;
 
 int yiDObjToOMD(int a, int b);
-int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug);
 extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 void func_001AF2E8(float *v);
 void func_002967E8(void *thread, u16 *b);
@@ -22,24 +57,23 @@ void *op_malloc(void *heap, int size);
 void op_free(void *heap, void *p);
 void func_002B5318(void *dst, void *src, float *v);
 void func_002B5348(void *dst, void *src, void *a, void *b);
-void func_002B56D8(void *dst, void *a, void *b);
 void func_002B5978(float *dst, float *src, float s);
 void op_unit_m_scale(void *m, float s);
 void op_md_draw_map_test(int model, void *matrix, int packet);
 void func_002CF040(s16 *v, int src);
 void func_002CF1D0(s16 *values, int destination);
-void *opus_local_get(P2TexObj *th, P2Param *sub);
+void *opus_local_get(P2TexObj_09065_texmap *th, P2Param_09065_texmap *sub);
 
-s16 *func_01B026A8(P2TexObj *th, s16 *pc)
+s16 *func_01B026A8(P2TexObj_09065_texmap *th, s16 *pc)
 {
-    P2Param *prm;
+    P2Param_09065_texmap *prm;
     s16 *src;
     u_long64 tex0;
     int tw;
     int th_;
     int tbw;
 
-    P2Upload up;
+    P2Upload_09065_texmap up;
     float v10[4];
     float vmin[4];
     float vmax[4];

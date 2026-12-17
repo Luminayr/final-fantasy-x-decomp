@@ -49,7 +49,7 @@ typedef struct {
 } ArgAd28;
 
 extern u8 g_vtbl_ad28[];
-extern s32 func_001B4E18(s32);
+extern int func_001B4E18(s32);
 struct Chr;
 
 void ovl_09194_01b0ad28(ArgAd28 *a0) {

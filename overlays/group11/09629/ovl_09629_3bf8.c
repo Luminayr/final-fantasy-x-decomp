@@ -1,6 +1,8 @@
 /* PAL 0x01B03BF8..0x01B04398 (1,952 B), MATCHED. Antigravity effect dispatcher. */
 #include "common.h"
 
+#include "ovl_resident.h"
+extern s32 MsEffectCheckMotion(s32 a0);
 typedef struct Sub0D0 {
     u8 pad00[0x20];
     u8 sub20[0xC];
@@ -103,10 +105,7 @@ extern u8 D_01B0E4A0[];
 
 struct Chr;
 extern s32 Ch_SetCalcNorm(struct Chr *chr, s32 v);
-extern void *MsGetChrHandle(int arg);
 extern s32 MsSetChrVisible(s32 a0, s32 a1);
-extern s32 func_001CE050(s32 a0, s32 a1);
-extern s32 MsEffectCheckMotion(s32 a0);
 extern u8 *MsGetBattleList(s32 a0, s32 *a1);
 
 extern void func_01B03020(void *a0, void *a1);
@@ -414,7 +413,7 @@ retry:
         }
 
         fp->state = 40;
-        goto retry;
+        goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
     case 40:
@@ -484,7 +483,7 @@ retry:
             func_01B032E8(fp->sub1880);
             fp->cnt = 70;
             fp->state = 10;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
@@ -576,7 +575,7 @@ retry:
     case 12:
         if (fp->cnt <= 0) {
             fp->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

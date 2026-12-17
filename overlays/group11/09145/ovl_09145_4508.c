@@ -1,14 +1,19 @@
 /* Shared 09145-family color fade task update (212 B). */
 
-#include "../../types/OvlFade.h"
-typedef struct { int pad[5]; OvlFade *arg; } Ovl09145Task_4508;
+typedef struct {
+    float r0, g0, b0;
+    float r1, g1, b1;
+    int t0, d0, t1, d1, id, d2;
+    unsigned short flags;
+} OvlFade_09145_4508;
+typedef struct { int pad[5]; OvlFade_09145_4508 *arg; } OvlTask_09145_4508;
 
 extern void fn_ovl_1fb0(int, float, float, float, int);
 extern void fn_ovl_3470(void);
 
-void ovl_09145_4508(Ovl09145Task_4508 *t)
+void ovl_09145_4508(OvlTask_09145_4508 *t)
 {
-    OvlFade *f = t->arg;
+    OvlFade_09145_4508 *f = t->arg;
 
     if (f->d0 > 0) {
         f->d0--;

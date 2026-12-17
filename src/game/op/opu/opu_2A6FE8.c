@@ -8,13 +8,13 @@
 #include "ffx/oef2_range.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
-#include "ffx/t6.h"
-#include "ffx/v6.h"
-#include "ffx/r6.h"
-#include "ffx/s6.h"
-#include "ffx/r7.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/particle_vector.h"
+#include "ffx/status_history.h"
+#include "ffx/platform_cd.h"
 
 s8 Ch_ModelGetHide(Chr *chr, int i);
 int Ch_ModelCalcSizeEffectPacket(Chr *chr, int i);
@@ -171,13 +171,13 @@ void func_002A7420(Chr *chr, MdcHdr *model)
     s = D_006F37E0;
     for (i = 0; i < MDC_TRANSFER_COUNT; i++, s++) {
         if (s->chr == chr) {
-            goto found;
+            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     s = D_006F37E0;
     for (i = 0; i < MDC_TRANSFER_COUNT; i++, s++) {
         if (s->chr == 0) {
-            goto found;
+            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     func_00120108(D_005756A0);
@@ -268,13 +268,13 @@ int func_002A7620(int id, int seq, int flag)
         if (id < 0x20) {
             func_00120108(D_005756C0, id, seq);
             ret = ((int (*)(int, int))func_001CE050)(id, seq);
-            goto out;
+            goto out; /* DEBT(GOTO): preserve ee-gcc CFG */
         } else if (chr != 0) {
             func_00120108(D_005756F0, chr, seq);
             Ch_ResetMotion(chr);
             Ch_SetSysMotion(chr, 1, seq);
             ret = Ch_GetSeqFrame(chr);
-            goto out;
+            goto out; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     } else {
         if (flag == 0) {
@@ -285,7 +285,7 @@ int func_002A7620(int id, int seq, int flag)
             Ch_ResetMotion(chr);
             Ch_SetSequence(chr, seq);
             ret = Ch_GetSeqFrame(chr);
-            goto out;
+            goto out; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     func_00120108(D_00575760);
@@ -336,7 +336,7 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
             term = -1;
             c = (u8)h->type;
             if (b == term) {
-                goto next_ent;
+                goto next_ent; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
     top: {
@@ -492,7 +492,7 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
                 s32 b = h->type;
                 c = (u8)h->type;
                 if (b != term) {
-                    goto top;
+                    goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
         }
@@ -741,7 +741,7 @@ u16 *func_002A81D0(ScriptThread *th, u16 *pc)
         break;
     case 6: {
         int flag = 2;
-        goto set_shadow;
+        goto set_shadow; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 7:
         flag = 0;
     set_shadow:
@@ -1112,7 +1112,7 @@ u8 *func_002A88F8(OpWeaponTrail *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
         hdr->q10 = 0x1000000000000001ULL;
         hdr->q18 = 0xE;
         hdr->h20 = alpha_mode;
-        *(s16 *)((u8 *)hdr + 0x34) = alpha_mode >> 8;
+        *(s16 *)((u8 *)hdr + 0x34) = alpha_mode >> 8; /* DEBT(CAST): overlaps q30; union access changes ee-gcc codegen/DSE */
         hdr->q28 = 0x42;
         hdr->q30 = tag;
         hdr->q38 = 0x41;
@@ -1439,16 +1439,16 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
     }
     case 13:
         mask = 0x100;
-        goto check_status;
+        goto check_status; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 14:
         mask = 0x200;
-        goto check_status;
+        goto check_status; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 15:
         mask = 0x2000;
-        goto check_status;
+        goto check_status; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 16:
         mask = 0x1000;
-        goto check_status;
+        goto check_status; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 17:
         mask = 0x800;
 check_status:

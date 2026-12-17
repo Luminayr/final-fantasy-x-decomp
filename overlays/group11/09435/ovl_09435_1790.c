@@ -319,7 +319,7 @@ void func_01B01790(State9435_1790 *s1)
                                 s1->v750[2] = f1;
                                 vec6[2] = ten;
                                 vec6[3] = f20;
-                                goto do_6188;
+                                goto do_6188; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
                         } else {
                             {

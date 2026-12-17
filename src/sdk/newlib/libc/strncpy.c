@@ -38,7 +38,7 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
                 {
                     register unsigned shortCopy __asm__("$2") = count < width; /* DEBT(REG): shortCopy in $2 holds the count check that selects scalar handling when a full block would overrun the bound. */
                     if (shortCopy)
-                        goto bytes;
+                        goto bytes; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 bytePattern = 0x0101010101010101UL;
                 block = *(const u_long128 *)source;
@@ -75,11 +75,11 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
                                 if (!found) {
                                     ones = (unsigned long)quadOnes;
                                     signs = (unsigned long)quadSigns;
-                                    goto read_quad;
+                                    goto read_quad; /* DEBT(GOTO): preserve ee-gcc CFG */
                                 }
                                 __asm__("" : "+r"(out)); /* DEBT(ORDER): Keep out live here before the update of dst. */
                                 dst = out;
-                                goto bytes;
+                                goto bytes; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
                         }
                     }
@@ -88,7 +88,7 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
                 {
                     register unsigned shortCopy __asm__("$2") = count < width; /* DEBT(REG): shortCopy in $2 holds the count check that selects scalar handling when a full block would overrun the bound. */
                     if (shortCopy)
-                        goto bytes;
+                        goto bytes; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 word = *(const unsigned long *)source;
                 ones = 0x0101010101010101UL;
@@ -98,7 +98,7 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
                     __asm__("" : "+r"(source)); /* DEBT(ORDER): Keep the doubleword read cursor at its current position on entry to the copy loop. */
                     for (;;) {
                         word = *(const unsigned long *)source;
-                        goto copy_word;
+                        goto copy_word; /* DEBT(GOTO): preserve ee-gcc CFG */
                     /* The quadword path enters this loop with a full-width load. */
                     read_quad:
                         payload = *(const u_long128 *)source;
@@ -135,7 +135,7 @@ bytes:
             register unsigned long remaining __asm__("$6"); /* DEBT(REG): remaining in $6 holds the number of bytes still available to the bounded copy. */
             if (!remaining) {
                 before = count;
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             byte = *(const u8 *)source;
             count--;

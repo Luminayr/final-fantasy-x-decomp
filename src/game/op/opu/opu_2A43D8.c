@@ -4,10 +4,10 @@
 #include "ffx/opus_operand.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
-#include "ffx/t6.h"
-#include "ffx/v6.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_work_ext.h"
 
 void op_unit_m_scale2(void *m, void *n);
 void op_rt_m_6(void *m, void *n, void *a, void *b, int c);
@@ -225,7 +225,7 @@ search:
         OpEffectStatus *e = &owu_eff_status[sub->effectIndex];
         sub = e->sub;
         id = (sub->serial & 0x7FF0) | (id & 0xF);
-        goto search;
+        goto search; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     for (; id < 0; id++) {
         sub = &slots->subs[sub->parentIndex];
@@ -537,7 +537,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
             th->pool.packetCursor = D_006A3BCC;
         }
         if (r == 0) {
-            goto next;
+            goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     return opusJumpAt(pc, 1);
@@ -686,7 +686,7 @@ do_chara:
         } else {
             th->flags = 0x4800;
         }
-        goto do_chara;
+        goto do_chara; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x6000: {
         void *m100 = th->scratch.matrix;
         opus_rt_m_chara(m100, sub->characterId, sub->params[0].w, 0, 0, th->inBattle);
@@ -812,7 +812,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         p30 = v;
         f = p30[bone];
         bone = (u16)(int)f;
-        goto case1_body;
+        goto case1_body; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 5:
         f = (s16)pc[2];
@@ -1263,7 +1263,7 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
             bit = 1;
             for (i = 0; i < MDC_BREAK_SLOTS; i++) {
                 if ((bit & pool->breakSlots) == 0) {
-                    goto found;
+                    goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 bit <<= 1;
             }

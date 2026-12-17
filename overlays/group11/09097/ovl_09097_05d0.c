@@ -2,7 +2,17 @@
 #include "p8_effects.h"
 /* 09097 effect init (472 B). */
 
-#include "../../types/OvlParam.h"
+typedef struct {
+    float f00;
+    float f04;
+    float f08;
+    u8 pad0C[0x0C];
+    int w18;
+    int w1C;
+    int w20;
+    int w24;
+    int w28;
+} OvlParam_09097_05d0;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -12,7 +22,7 @@ extern int g_ovl_dat_0088[];
 extern const P8MotCmd g_ovl_dat_00b0[];
 extern int g_ovl_210;
 extern P8Motion g_ovl_53f8;
-extern OvlParam g_ovl_5418;
+extern OvlParam_09097_05d0 g_ovl_5418;
 extern P8SoundFollower g_ovl_5450;
 extern void *g_ovl_54b0;
 extern int g_ovl_54b4;
@@ -29,7 +39,7 @@ extern void fn_ovl_2918(int, P8Motion *, const P8MotCmd *);
 extern P8Task *fn_ovl_34f0(P8TaskFn);
 extern void fn_ovl_36b8(P8Task *);
 extern void *fn_ovl_4bc0(void *, int);
-extern void fn_ovl_5158(OvlParam *);
+extern void fn_ovl_5158(OvlParam_09097_05d0 *);
 extern void fn_ovl_5280(P8SoundFollower *, void *, int *, int);
 
 int ovl_09097_05d0(void)
@@ -52,7 +62,7 @@ int ovl_09097_05d0(void)
     val = g_ovl_tab_0040[idx];
     g_ovl_54b8 = val;
     if (flag == 1) {
-        OvlParam *q = &g_ovl_5418;
+        OvlParam_09097_05d0 *q = &g_ovl_5418;
         q->f00 = 1.5f;
         q->f04 = 0.5f;
         q->f08 = 0.5f;

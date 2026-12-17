@@ -1,12 +1,12 @@
 /* tu_188 0x1ba7d0-0x1bb380: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/w4.h"
-#include "ffx/v2.h"
-#include "ffx/s3.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/u2.h"
-#include "ffx/v3.h"
+#include "ffx/battle_misc_ext.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/battle_core_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
 
 void MsSetRamChrParam(int chr_id)
 {

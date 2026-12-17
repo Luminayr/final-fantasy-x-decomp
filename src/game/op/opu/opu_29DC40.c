@@ -4,10 +4,10 @@
 #include "common.h"
 #include "ffx/opus_operand.h"
 #include "vu0.h"
-#include "ffx/q7.h"
-#include "ffx/r6.h"
-#include "ffx/s6.h"
-#include "ffx/t6.h"
+#include "ffx/op_trail.h"
+#include "ffx/particle_vector.h"
+#include "ffx/status_history.h"
+#include "ffx/particle_light.h"
 #undef opu_v_get
 
 void opus_v_en_all(OpEffectStatus *e, float *out, int check_flag);

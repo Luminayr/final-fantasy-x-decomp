@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern u32 D_01B00850[];
 extern u8 D_01B00C58[];
 extern u8 D_01B01300[];
@@ -10,8 +11,6 @@ extern void func_01B0D508(void *);
 extern void func_01B0D400(void *);
 extern void func_01B0D3B0(void *);
 extern void func_01B04FF8(void *);
-extern s32 func_001ACEA0(void);
-extern void func_001C69C8(void *, u32, s32);
 extern void func_01B0A210(void *);
 extern void func_01B0A118(void *);
 extern void func_01B0A690(void *);
@@ -23,7 +22,7 @@ extern void func_01B0E408(void *);
 typedef struct {
     void *f0;
     u8 *f4;
-} Arg29E8;
+} Arg29E8_09247_29e8;
 
 typedef struct {
     void *f0;
@@ -42,11 +41,11 @@ typedef struct {
     void *fC;
     void *f10;
     void *f14;
-} Param6;
+} Param6_09247_29e8;
 
-void func_01B029E8(Arg29E8 *arg) {
+void func_01B029E8(Arg29E8_09247_29e8 *arg) {
     union {
-        Param6 p6;
+        Param6_09247_29e8 p6;
         Param4FF8 p7;
     } u;
     void *sp20;
@@ -70,12 +69,12 @@ void func_01B029E8(Arg29E8 *arg) {
 loop:
     st = *(s32 *)(s + 0x4AC);
     if (st == 0) {
-        goto case_0;
+        goto case_0; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (st == 10000) {
-        goto case_10000;
+        goto case_10000; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 case_0:
     *(float *)(s + 0x44) += *(float *)(s + 0x494);
     *(float *)(s + 0x494) += 0.2f;
@@ -118,9 +117,9 @@ case_0:
             }
         }
         *(s32 *)(s + 0x4AC) = 10000;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 case_10000:
     if (*(u32 *)(s + 0x468) & 4) {
         sp28 = s + 0x20;

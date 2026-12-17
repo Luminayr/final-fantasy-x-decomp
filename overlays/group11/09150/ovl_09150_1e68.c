@@ -9,25 +9,40 @@ typedef struct {
     u8 pad1c[0x10];
     s32 frame;
     u16 hidden[32], hiddenCount;
-} Controller;
-#include "../../types/Update_09150.h"
+} Controller_09150_1e68;
+typedef struct {
+    void *node;
+    Controller_09150_1e68 *controller;
+} Update_09150_1e68;
 typedef struct {
     u8 pad00[0x74];
     int actor;
     u8 pad78[0x28];
-} Target;
+} Target_09150_1e68;
 typedef struct {
-    Target targets[8];
+    Target_09150_1e68 targets[8];
     u8 pad500[0x20];
     int count;
-} TargetGroup;
-#include "../../types/VectorNode_09150.h"
+} TargetGroup_09150_1e68;
+typedef struct {
+    u8 pad[0x20];
+    float value[4];
+} VectorNode_09150_1e68;
 typedef struct {
     u8 pad[0x30];
     float offset[3];
-} PositionNode_09150;
-#include "../../types/Fade.h"
-#include "../../types/Emitter_09150.h"
+} PositionNode_09150_1e68;
+typedef struct {
+    u8 pad[0x20];
+    float currentColor[4], targetColor[4];
+    u8 gap[0x20];
+    float targetAmbient[4];
+} Fade_09150_1e68;
+typedef struct {
+    u8 pad[0x2c];
+    u32 flags;
+    u8 pad30[8];
+} Emitter_09150_1e68;
 
 extern struct Oef2Hdr *D_01B00708;
 extern int D_01B0070C;
@@ -35,12 +50,12 @@ extern int D_01B00710, D_01B00714;
 extern void *D_01B0DBFC;
 extern u8 D_01B00720[], D_01B00830[], D_01B00890[], D_01B00AE8[], D_01B00B08[], D_01B0DBD0[];
 extern float D_01B00850[4];
-extern Emitter_09150 D_01B00B28[4];
-extern TargetGroup D_01B00C10;
+extern Emitter_09150_1e68 D_01B00B28[4];
+extern TargetGroup_09150_1e68 D_01B00C10;
 extern ColorTransition D_01B01150;
-extern Fade D_01B011B0;
-extern PositionNode_09150 D_01B01270;
-extern VectorNode_09150 D_01B012B0[2];
+extern Fade_09150_1e68 D_01B011B0;
+extern PositionNode_09150_1e68 D_01B01270;
+extern VectorNode_09150_1e68 D_01B012B0[2];
 extern ComponentTransformNode D_01B008C0, D_01B01310;
 extern AnimationNode D_01B01460[3];
 extern void func_01B02E70(void *), func_01B07E78(void *), func_01B0AFC0(void *), func_01B0AF88(void *),
@@ -61,17 +76,31 @@ DEF_CALL2(func_01B071C0)
 DEF_CALL2(func_01B02B40)
 DEF_CALL3(func_01B08348)
 
-#include "../../types/Word_09150.h"
+typedef union {
+    void *p;
+    int i;
+    float f;
+} Word;
 
-#define SHARED_FN start_group
-#define SHARED_S1 func_01B02E70
-#include "shared/start_group_09150.inc.c"
-#undef SHARED_FN
-#undef SHARED_S1
+static __inline__ void start_group(void *group, void *parent, int selector, void *context, u8 flags)
+{
+    struct {
+        void *group, *parent;
+        int selector;
+        void *context;
+        u8 flags;
+    } m;
+    m.group = group;
+    m.parent = parent;
+    m.selector = selector;
+    m.context = context;
+    m.flags = flags;
+    func_01B02E70(&m);
+}
 
 static __inline__ void start_sound(void *sound, void *parent, void *frame, void *position, void *resource, int index)
 {
-    Word_09150 m[6];
+    Word m[6];
     m[0].p = sound;
     m[1].p = parent;
     m[2].p = frame;
@@ -83,36 +112,48 @@ static __inline__ void start_sound(void *sound, void *parent, void *frame, void 
 
 static __inline__ void play_sound(void *sound, int delay)
 {
-    Word_09150 m[2];
+    Word m[2];
     m[0].p = sound;
     m[1].i = delay;
     func_01B0AF88(m);
 }
 
-#define SHARED_FN start_particles
-#define SHARED_S1 func_01B0B830
-#include "shared/start_particles_09150.inc.c"
-#undef SHARED_FN
-#undef SHARED_S1
-
-#define SHARED_FN start_transform
-#define SHARED_S1 func_01B096D0
-#include "shared/start_transform_09150.inc.c"
-#undef SHARED_FN
-#undef SHARED_S1
-
-static __inline__ void fade_light(Fade *fade, int mode, float rate)
+static __inline__ void start_particles(void *node, void *parent, void *transform, void *resource, void *data, int index)
 {
-    Word_09150 m[4];
+    Word m[6];
+    m[0].p = node;
+    m[1].p = parent;
+    m[2].p = transform;
+    m[3].p = resource;
+    m[4].p = data;
+    m[5].i = index;
+    func_01B0B830(m);
+}
+
+static __inline__ void start_transform(void *node, void *parent, void *data, void *position, void *rotation, void *scale)
+{
+    void *m[6];
+    m[0] = node;
+    m[1] = parent;
+    m[2] = data;
+    m[3] = position;
+    m[4] = rotation;
+    m[5] = scale;
+    func_01B096D0(m);
+}
+
+static __inline__ void fade_light(Fade_09150_1e68 *fade, int mode, float rate)
+{
+    Word m[4];
     m[0].p = fade;
     m[1].i = mode;
     m[2].f = rate;
     func_01B072F0(m);
 }
 
-static __inline__ void restore_light(Fade *fade, int mode, float rate, float threshold)
+static __inline__ void restore_light(Fade_09150_1e68 *fade, int mode, float rate, float threshold)
 {
-    Word_09150 m[4];
+    Word m[4];
     m[0].p = fade;
     m[1].i = mode;
     m[2].f = rate;
@@ -122,26 +163,46 @@ static __inline__ void restore_light(Fade *fade, int mode, float rate, float thr
 
 static __inline__ void start_color(ColorTransition *transition, float step, int repetitions)
 {
-    Word_09150 m[3];
+    Word m[3];
     m[0].p = transition;
     m[1].f = step;
     m[2].i = repetitions;
     func_01B02D98(m);
 }
 
-#define SHARED_FN calc_center
-#define SHARED_S1 D_01B00850
-#define SHARED_S2 D_01B00714
-#define SHARED_S3 D_01B00720
-#include "shared/calc_center_09150.inc.c"
-#undef SHARED_FN
-#undef SHARED_S1
-#undef SHARED_S2
-#undef SHARED_S3
-
-void func_01B01E68(Update_09150 *u)
+static __inline__ void calc_center(float *dst)
 {
-    Controller *s = u->controller;
+    float pos[4];
+    float sum[4];
+    float origin[4];
+    s32 i;
+    s32 n;
+
+    n = 0;
+    func_002DD0B0(origin, D_01B00850);
+    sum[0] = 0.0f;
+    sum[1] = 0.0f;
+    sum[2] = 0.0f;
+    sum[3] = 1.0f;
+    for (i = 0; i < D_01B00714; i++) {
+        if (MsEffectGetTargetFlag(D_01B00720[i])) {
+            MsGetChrBtlPos(D_01B00720[i], pos);
+            OVL_VEC3_OP("vsub", pos, pos, origin);
+            OVL_VEC3_OP("vadd", sum, sum, pos);
+            n++;
+        }
+    }
+    {
+        float inv = 1.0f / n;
+        VU0_KE_SCALE_XYZ(pos, sum, inv);
+    }
+    OVL_VEC3_OP("vadd", dst, origin, pos);
+    dst[3] = 1.0f;
+}
+
+void func_01B01E68(Update_09150_1e68 *u)
+{
+    Controller_09150_1e68 *s = u->controller;
     int i, j;
 again:
     switch (s->state) {
@@ -159,7 +220,7 @@ again:
         /* fall through */
     case 10:
         s->state = 40;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 40:
         start_particles(&D_01B01460[0], D_01B00B08, &D_01B008C0, D_01B0DBFC, D_01B0DBD0, 2);
         s->frame = 0;
@@ -171,10 +232,10 @@ again:
         D_01B011B0.targetColor[0] = D_01B011B0.targetColor[1] = D_01B011B0.targetColor[2] = D_01B011B0.targetAmbient[0] = D_01B011B0.targetAmbient[1] = D_01B011B0.targetAmbient[2] = D_01B011B0.targetAmbient[3] = 0;
         fade_light(&D_01B011B0, 0, 0.05f);
         {
-            TargetGroup *group = &D_01B00C10;
+            TargetGroup_09150_1e68 *group = &D_01B00C10;
             int listCount;
             u8 *list;
-            Target *targets;
+            Target_09150_1e68 *targets;
             int k;
             s->hiddenCount = 0;
             list = MsGetBattleList(16, &listCount);
@@ -182,7 +243,7 @@ again:
             for (k = 0; k < listCount; k++, list++) {
                 for (j = 0; j < group->count; j++)
                     if (targets[j].actor == *list)
-                        goto nextActor;
+                        goto nextActor; /* DEBT(GOTO): preserve ee-gcc CFG */
                 MsSetChrTransparent(*list, 0.0f, 15);
                 s->hidden[s->hiddenCount] = *list;
                 s->hiddenCount++;
@@ -201,10 +262,10 @@ again:
                 MsSetChrVisible(s->hidden[k], 0);
         }
         s->state = 20;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 20: {
-        VectorNode_09150 *scale = &D_01B012B0[1];
-        PositionNode_09150 *position = &D_01B01270;
+        VectorNode_09150_1e68 *scale = &D_01B012B0[1];
+        PositionNode_09150_1e68 *position = &D_01B01270;
         ComponentTransformNode *transform = &D_01B01310;
         AnimationNode *particles = &D_01B01460[1];
         call_func_01B08348(&D_01B01270, D_01B00AE8, &D_01B012B0[0]);
@@ -225,7 +286,7 @@ again:
     case 21:
         if (s->frame >= 122) {
             s->state = 30;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 30:
@@ -246,7 +307,7 @@ again:
         if (s->frame >= 90) {
             func_001C5E90(D_01B00710, -5, 0);
             s->state = 50;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 50:
@@ -271,7 +332,7 @@ again:
                 D_01B011B0.targetAmbient[3] = 1;
         restore_light(&D_01B011B0, 0, 0.05f, 1);
         s->state = 10000;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10000:
         call_func_01B0C888(u->node);
         break;

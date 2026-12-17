@@ -1,5 +1,9 @@
 #include "ovl_resident.h"
-#include "../../types/OvlVec3.h"
+typedef struct {
+    float x;
+    float y;
+    float z;
+} OvlVec3_09382_0bf0;
 
 typedef struct {
     unsigned char pad0[0x60];
@@ -7,36 +11,36 @@ typedef struct {
     float f64;
     float f68;
     unsigned char pad6C[0x54];
-    OvlVec3 rot;
+    OvlVec3_09382_0bf0 rot;
     unsigned char padCC[0x04];
-    OvlVec3 pos;
+    OvlVec3_09382_0bf0 pos;
     unsigned char padDC[0x54];
-} Ovl09382Obj;
+} OvlObj_09382_0bf0;
 
 typedef struct {
     unsigned char pad0[0x0C];
     unsigned int w0C;
     unsigned char pad10[0xC0];
-    OvlVec3 vD0;
+    OvlVec3_09382_0bf0 vD0;
     unsigned char padDC[0x24];
-    OvlVec3 v100;
-} Ovl09382Part;
+    OvlVec3_09382_0bf0 v100;
+} OvlPart_09382_0bf0;
 
 extern float g_ovl_floor_y;
 extern unsigned char g_ovl_mgr[];
-extern Ovl09382Obj g_ovl_objs[];
+extern OvlObj_09382_0bf0 g_ovl_objs[];
 
-extern void func_002DD3C0(float *, float *, OvlVec3 *);
-extern void func_002DD948(float *, OvlVec3 *);
-extern Ovl09382Obj *fn_ovl_4580(void);
-extern void fn_ovl_3a48(void *, Ovl09382Obj *, int, int, int, void *, float);
+extern void func_002DD3C0(float *, float *, OvlVec3_09382_0bf0 *);
+extern void func_002DD948(float *, OvlVec3_09382_0bf0 *);
+extern OvlObj_09382_0bf0 *fn_ovl_4580(void);
+extern void fn_ovl_3a48(void *, OvlObj_09382_0bf0 *, int, int, int, void *, float);
 
-void ovl_09382_0bf0(Ovl09382Part *part) {
+void ovl_09382_0bf0(OvlPart_09382_0bf0 *part) {
     float mat[16];
     float pos[4];
-    Ovl09382Obj *base = &g_ovl_objs[0];
-    OvlVec3 *v2 = &part->v100;
-    OvlVec3 *v1 = &part->vD0;
+    OvlObj_09382_0bf0 *base = &g_ovl_objs[0];
+    OvlVec3_09382_0bf0 *v2 = &part->v100;
+    OvlVec3_09382_0bf0 *v1 = &part->vD0;
 
     func_002DD128(mat);
     mat[0] = base->f60;
@@ -52,7 +56,7 @@ void ovl_09382_0bf0(Ovl09382Part *part) {
     func_002DCE08(pos, mat, pos);
 
     if (pos[1] >= g_ovl_floor_y) {
-        Ovl09382Obj *it = fn_ovl_4580();
+        OvlObj_09382_0bf0 *it = fn_ovl_4580();
         if (it != 0) {
             fn_ovl_3a48(g_ovl_mgr, it, 2, 1, 0, 0, 0.01f);
             it->rot.y = func_002B3DB0(6.2831854820251465f);

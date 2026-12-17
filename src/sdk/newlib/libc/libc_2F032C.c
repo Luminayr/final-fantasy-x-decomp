@@ -1,10 +1,10 @@
 /* tu_365 0x2f032c-0x2f0840: high; unk_2F032C (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
-#include "ffx/v7.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/platform_libc_ext.h"
 
 char *func_002F0458(const char *string, int c)
 {
@@ -56,7 +56,7 @@ char *func_002F0458(const char *string, int c)
                 __asm__("" : "=r"(low) : "0"(diff)); /* DEBT(FAKE): Expose low from diff without emitting a move. */
                 high = low | high;
                 if (high)
-                    goto bytes;
+                    goto bytes; /* DEBT(GOTO): preserve ee-gcc CFG */
                 MMI_OP3V("pxor", diff, block, needles);
                 MMI_OP3V("psubb", inverse, diff, quadOnes);
                 MMI_OP2Z("pnor", diff, diff);
@@ -95,7 +95,7 @@ char *func_002F0458(const char *string, int c)
                         {
                             unsigned long hasZero = delta & inverse & signs;
                             if (hasZero)
-                                goto bytes;
+                                goto bytes; /* DEBT(GOTO): preserve ee-gcc CFG */
                             delta = value ^ pattern;
                         }
                         inverse = ~delta;
@@ -109,7 +109,7 @@ bytes:
     {
         unsigned long byte;
         unsigned long found;
-        goto read_byte;
+        goto read_byte; /* DEBT(GOTO): preserve ee-gcc CFG */
         do {
             if (byte == target)
                 break;

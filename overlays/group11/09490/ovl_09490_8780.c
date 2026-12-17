@@ -54,7 +54,7 @@ void func_01B08780(ShapeInstance *arg0, float *arg1, s32 arg2) {
                             arg0->animation.frame--;
                             arg0->animation.playing = 0;
                             cur = ent;
-                            goto draw_it;
+                            goto draw_it; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                     }
                     ent = &data->frames[arg0->animation.frame];

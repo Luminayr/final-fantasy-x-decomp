@@ -1,12 +1,11 @@
+#include "ovl_resident.h"
+extern int func_001CDAF8(int);
 /* Shared 09147-family motion-ready dispatch (156 B). */
 
 extern int g_ovl_id;
 extern int g_ovl_flag;
 extern int (*g_ovl_hdr[])(void);
 
-extern int func_0029B830(int);
-extern void func_001CDC58(int, int);
-extern int func_001CDAF8(int);
 extern void fn_ovl_init(void);
 extern int fn_ovl_a(void);
 extern int fn_ovl_b(void);

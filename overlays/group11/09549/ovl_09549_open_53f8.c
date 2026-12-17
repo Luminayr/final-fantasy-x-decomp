@@ -18,7 +18,6 @@ extern u8 D_006A3AB0;
 
 extern int func_01B063F0(char *, ...);
 extern AnimatedParticle *func_01B06B48(void *, void *);
-extern float func_002D56C0(float);
 
 int func_01B053F8(void)
 {

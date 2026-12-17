@@ -1,10 +1,10 @@
 /* tu_074 0x13ca80-0x141ff0: low; ~Atel (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q1.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/s0.h"
-#include "ffx/v1.h"
+#include "ffx/atel_expansion.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_fx_slot.h"
+#include "ffx/movie_work.h"
 int func_002D47E8(float a, float b, float c, float d, float e, float f);
 void func_00110270(Chr *chr, float v);
 
@@ -1041,7 +1041,7 @@ void func_0013E9B8(Actor *a, ActorBind *op) {
     }
     switch (h2 & ATEL_ROT_MODE) {
     case 5:
-        goto done;
+        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 3:
     case 4:
         if (s->progress > s->durationOrStep && !(s->flags & ATEL_ROT_KEEP_ACTIVE)) {
@@ -1107,9 +1107,9 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
         int m = func_00110560(a->character);
         if (m != 0) {
             if (m != 2) {
-                goto set_sp;
+                goto set_sp; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
-            goto do_dir;
+            goto do_dir; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         switch (AtelMoveMode(s->flags)) {
         case ATEL_MOVE_XYZ:
@@ -2061,14 +2061,14 @@ check_wait:
     switch (bind->waitKind) {
     case 2:
         if (func_00142748(bind->pending.signal.actor, bind->pending.signal.entry) != 0) {
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         bind->waitKind = 0;
-        goto check_wait;
+        goto check_wait; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 1: {
         void *node = func_0013D7A8(a, bind);
         if (node == 0) {
-            goto done;
+            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         AtelDeleteSignal(a->id, node);
         bind->waitKind = 0;
@@ -2077,7 +2077,7 @@ check_wait:
     case 0:
         break;
     default:
-        goto done;
+        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
     a->flags34.w = (a->flags34.w & ~0x1C00) | 0x400;
@@ -2133,7 +2133,7 @@ check_wait:
                     arg = func_0013CCA8(flg, (u8 *)func_0013CBF8(a, bind)) & 0xFFFFFF;
                     op = raw & 0xFFFFFF7Fu;
                     op = (u8)op;
-                    goto dispatch;
+                    goto dispatch; /* DEBT(GOTO): preserve ee-gcc CFG */
                 } else {
                     e->resume = 1;
                     ret |= 0x8000;
@@ -2527,7 +2527,7 @@ check_wait:
         break;
     case 0x55:
         bind->intRegs[0] = AtelPopStackInteger(a, ctx);
-        goto do_jump;
+        goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x56:
         bind->intRegs[0] = AtelPopStackInteger(a, ctx);
     case 0x31:
@@ -2535,7 +2535,7 @@ check_wait:
         if (res == 0) {
             break;
         }
-        goto do_jump;
+        goto do_jump; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x57:
         bind->intRegs[0] = AtelPopStackInteger(a, ctx);
     case 0x32:
@@ -2593,7 +2593,7 @@ check_wait:
         slot = &bind->pending;
         bind->externalState = one;
         func_0014BA30(arg, a, slot, ctx);
-        goto ext_poll;
+        goto ext_poll; /* DEBT(GOTO): preserve ee-gcc CFG */
     ext_1:
         slot = &bind->pending;
     ext_poll:
@@ -2618,7 +2618,7 @@ check_wait:
                 advance = 1;
                 bind->externalState = 0;
                 if (op == 0x58) {
-                    goto case_25;
+                    goto case_25; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
         }

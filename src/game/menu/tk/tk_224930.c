@@ -1,13 +1,13 @@
 /* tu_250 0x224930-0x226bf0: low; ~Tk (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/dma_channel.h"
-#include "ffx/r5.h"
-#include "ffx/q5.h"
-#include "ffx/w7.h"
-#include "ffx/u3.h"
-#include "ffx/v5.h"
-#include "ffx/g3.h"
-#include "ffx/u4.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/menu_popup.h"
+#include "ffx/tk_sprite.h"
+#include "ffx/battle_menu_ext.h"
+#include "ffx/particle_tables.h"
 #include "ffx/menu_draw.h"
 
 s32 func_00224930(void)
@@ -237,7 +237,7 @@ void func_002249E8(int mode, int arg1)
                     p++;
                 }
             }
-            goto done_p;
+            goto done_p; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         case 2:
             flag = 1;

@@ -2,6 +2,7 @@
 #include "shape_draw.h"
 #include "transform_point.h"
 
+#include "ovl_resident.h"
 typedef struct {
     float end[4], start[4];
     void *shape;
@@ -13,8 +14,6 @@ typedef struct {
 
 extern Trail_09559 D_01B10B90[512];
 extern float D_006A3970[4][4], D_006A3A70[4][4];
-extern void *func_002CD590(void *, ShapeDraw *);
-extern void func_002DD128(void *);
 extern int func_002EC198(double, double);
 
 /* Interpolate the xyz coordinates of two trail endpoints. */

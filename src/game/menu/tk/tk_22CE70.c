@@ -1,12 +1,12 @@
 /* tu_255 0x22ce70-0x22fb30: high; ~Tk (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/q5.h"
-#include "ffx/w7.h"
-#include "ffx/s5.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/menu_tk_ext.h"
 #include "ffx/menu_transition.h"
-#include "ffx/u3.h"
-#include "ffx/v5.h"
+#include "ffx/menu_popup.h"
+#include "ffx/tk_sprite.h"
 
 void func_0022CE70(void)
 {
@@ -60,7 +60,7 @@ void func_0022D008(Task *o)
     case 4:
         if (n < 0x12) {
             if (n >= 0xE) {
-                goto skip7;
+                goto skip7; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         if (c & 0x20) {
@@ -832,13 +832,13 @@ again:
                 SndSepPlaySimple(0x80000001);
                 func_0022FB10();
                 s = 0xE;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             case 1:
                 if (chr < 0xE) {
                     SndSepPlaySimple(0x80000001);
                     func_0022FB10();
                     s = 0x10;
-                    goto again;
+                    goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 SndSepPlaySimple(0x80000003);
                 break;
@@ -846,7 +846,7 @@ again:
                 SndSepPlaySimple(0x80000001);
                 func_0022FB10();
                 s = 0x18;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         break;
@@ -859,7 +859,7 @@ again:
             func_0022D588();
             *st = 9;
             s = 9;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 16:
@@ -876,12 +876,12 @@ again:
                 func_0022DEE8();
                 *st = 9;
                 s = 9;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (D_00693B80->selectionStep != 0) {
                 TkMn2InitStatusBG();
                 s = 0x13;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         break;
@@ -908,10 +908,10 @@ again:
                     break;
             case 5:
                 m0 = func_00249520(8);
-                goto show_err;
+                goto show_err; /* DEBT(GOTO): preserve ee-gcc CFG */
             case 7:
                 m0 = func_00249520(6);
-                goto show_err;
+                goto show_err; /* DEBT(GOTO): preserve ee-gcc CFG */
             case 6:
             default:
                 m0 = func_00249520(7);
@@ -950,7 +950,7 @@ again:
                         SndSepPlaySimple(0x80000066);
                         func_002253E8(3);
                         s = 0x16;
-                        goto again;
+                        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 case 1:
                     MENU_CALL_AND_SET_STATE(SndSepPlaySimple(0x80000001), st, 0x11);
@@ -986,7 +986,7 @@ again:
             func_0022E8A8();
             *st = 9;
             s = 9;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (D_00693B84->selectionStep != 0) {
             *st = 0x1B;

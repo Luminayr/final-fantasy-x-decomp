@@ -2,7 +2,12 @@
 #include "p8_particle_setup.h"
 /* 09144 effect initializer (584 B). */
 
-#include "../../types/OvlColorFade.h"
+typedef struct {
+    float r0, g0, b0;
+    float r1, g1, b1;
+    int t0, d0, t1, d1, id, d2;
+    unsigned short flags;
+} OvlColorFade_09144_08a0;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -10,7 +15,7 @@ extern u8 g_ovl_dat_0040[];
 extern u8 g_ovl_dat_0450[];
 extern u8 g_ovl_dat_3de0[];
 extern P8Fade g_ovl_fade[];
-extern OvlColorFade g_ovl_cfade;
+extern OvlColorFade_09144_08a0 g_ovl_cfade;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx[];
 extern void *g_ovl_ptr_4a50;

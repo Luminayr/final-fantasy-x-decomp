@@ -1,10 +1,10 @@
 /* tu_016 0x110910-0x110cd8: low; ~Ch (config/tu_map.tsv) */
 #define func_001109F0 _hdr_func_001109F0
 #include "common.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/v0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
 #undef func_001109F0
 
 float func_00110910(Chr *chr)

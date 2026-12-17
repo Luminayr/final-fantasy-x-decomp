@@ -9,7 +9,10 @@ typedef struct {
     u8 b1B;
 } Ovl9A8;
 
-#include "../../types/Arg8.h"
+typedef struct {
+    void *p00;
+    void *p04;
+} Arg8_09317_4498;
 
 extern T6_PrOps D_01B00050;
 extern u8 D_01B00990[];
@@ -26,37 +29,34 @@ extern u8 D_01DC4920[];
 
 extern void func_01B02D60(void);
 extern void func_01B04440(void *);
-extern void func_01B05C18(Arg8 *);
+extern void func_01B05C18(Arg8_09317_4498 *);
 extern void func_01B0DDD0(Arg4 *);
 
-#define SHARED_FN func_01B04498
-#define SHARED_S1 func_01B02D60
-#define SHARED_S2 D_01DC4920
-#define SHARED_S3 D_01B0EEA0
-#define SHARED_S4 D_01B00990
-#define SHARED_S5 func_01B0DDD0
-#define SHARED_S6 D_01B009A8
-#define SHARED_S7 func_01B05C18
-#define SHARED_S8 D_01B009C8
-#define SHARED_S9 D_01B005C8
-#define SHARED_S10 D_01B0EE9C
-#define SHARED_S11 D_01B0EE70
-#define SHARED_S12 D_01BC4920
-#define SHARED_S13 func_01B04440
-#define SHARED_S14 D_01B02270
-#include "shared/ovl_09316_2da0_09316.inc.c"
-#undef SHARED_FN
-#undef SHARED_S1
-#undef SHARED_S2
-#undef SHARED_S3
-#undef SHARED_S4
-#undef SHARED_S5
-#undef SHARED_S6
-#undef SHARED_S7
-#undef SHARED_S8
-#undef SHARED_S9
-#undef SHARED_S10
-#undef SHARED_S11
-#undef SHARED_S12
-#undef SHARED_S13
-#undef SHARED_S14
+int func_01B04498(void)
+{
+    Arg8_09317_4498 a0;
+    Arg4 a1;
+    u8 *p;
+
+    func_01B02D60();
+    p = D_01DC4920;
+    D_01B0EEA0 = p;
+    D_01B0004C = p + 0x40000;
+    a1.p00 = D_01B00990;
+    func_01B0DDD0(&a1);
+    a0.p00 = &D_01B009A8;
+    a0.p04 = 0;
+    func_01B05C18(&a0);
+    D_01B009A8.b1B = 1;
+    a0.p00 = D_01B009C8;
+    a0.p04 = 0;
+    func_01B05C18(&a0);
+    func_002B4980(D_01B005C8);
+    D_01B0EE9C = P8ParticleConfig(D_01B005C8, 0);
+    func_002678E0(D_01B0EE9C, &D_01B00050);
+    func_00267A68(&D_01B0EE70, D_01B0EE9C, D_01BC4920, 0x200000);
+    func_002D02E8(D_01B005C8, 0, 1000, 2);
+    func_002944B0(D_01B005C8, 0, 1000, 2);
+    func_01B04440(D_01B02270);
+    return 0;
+}

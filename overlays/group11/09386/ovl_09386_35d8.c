@@ -159,7 +159,7 @@ again:
         args.a24.p04 = 0;
         func_01B0AF08(&args);
         st->state = 30;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 30:
         args.ac.p00 = &D_01B007A0;

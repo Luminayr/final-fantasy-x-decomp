@@ -1,12 +1,25 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-#include "../../types/Info510.h"
+typedef struct {
+    int w00;
+    int count;
+} Info510_09310_1858;
 
-#include "../../types/Elem90.h"
+typedef struct {
+    u8 pad00[0x30];
+    float pos[4];
+    float rot[4];
+    float base[4];
+    float ang[4];
+    float off[4];
+    float speed;
+    int timer;
+    u8 pad88[0x08];
+} Elem90_09310_1858;
 
-extern Info510 D_01B00510;
-extern Elem90 D_01B06C70[];
+extern Info510_09310_1858 D_01B00510;
+extern Elem90_09310_1858 D_01B06C70[];
 extern int D_01B0715C;
 extern int D_01B07160;
 
@@ -28,7 +41,7 @@ int func_01B01858(void)
     float m0[16];
     float m1[16];
     float tmp[4];
-    Elem90 *e;
+    Elem90_09310_1858 *e;
     int i;
 
     if (D_01B0715C > 0) {

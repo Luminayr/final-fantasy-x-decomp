@@ -19,11 +19,11 @@ typedef struct {
     float fEC8;
     u8 padECC[0x10];
     s32 wEDC;
-} Work8A90;
+} Work8A90_09644_12c8;
 
 #include "../../types/QVec.h"
 
-extern Work8A90 *D_01B08A90;
+extern Work8A90_09644_12c8 *D_01B08A90;
 extern s32 D_01B08A64;
 extern s32 D_01B08A84;
 
@@ -42,7 +42,7 @@ static __inline__ void copy_q(void *dst, void *src)
 
 void func_01B012C8(void)
 {
-    register Work8A90 *w __asm__("$16") = D_01B08A90; /* DEBT(REG): pin to match ee-gcc register allocation */
+    register Work8A90_09644_12c8 *w __asm__("$16") = D_01B08A90; /* DEBT(REG): pin to match ee-gcc register allocation */
     QVec v0;
     QVec v1;
 

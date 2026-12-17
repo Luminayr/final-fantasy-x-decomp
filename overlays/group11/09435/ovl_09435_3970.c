@@ -1,8 +1,11 @@
 #include "common.h"
 
-#include "../../types/List9435.h"
+typedef struct {
+    int w0;
+    int count;
+} List9435_09435_3970;
 
-extern List9435 D_01B00718;
+extern List9435_09435_3970 D_01B00718;
 extern void func_01B038A0(int, int);
 
 void func_01B03970(int visible)

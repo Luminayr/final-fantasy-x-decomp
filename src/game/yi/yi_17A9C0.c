@@ -2,10 +2,10 @@
 #include "common.h"
 #include "ffx/gs_image.h"
 #include "ffx/dma_channel.h"
-#include "ffx/q3.h"
-#include "ffx/r1.h"
-#include "ffx/v2.h"
-#include "ffx/r2.h"
+#include "ffx/yi_map.h"
+#include "ffx/atel_movie.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/yi_scene_ext.h"
 
 typedef struct YiMat17A9C0 {
     u64 d[8];
@@ -703,19 +703,19 @@ int func_0017B480(YiLoadCtx *ctx, u8 *data)
         }
         case 3: {
             u32 m = chunk[9];
-            if (m == 2) goto clut_2;
+            if (m == 2) goto clut_2; /* DEBT(GOTO): preserve ee-gcc CFG */
             if (m < 2) goto clut_end;
-            if (m == 4) goto clut_4;
+            if (m == 4) goto clut_4; /* DEBT(GOTO): preserve ee-gcc CFG */
             if (m < 4) goto clut_3;
-            goto clut_end;
+            goto clut_end; /* DEBT(GOTO): preserve ee-gcc CFG */
         clut_2:
             ctx->mode67F38 = m;
             yiClutAlloc_makepacket(ctx, (const R2Quad *)data, 0x48, m);
-            goto clut_end;
+            goto clut_end; /* DEBT(GOTO): preserve ee-gcc CFG */
         clut_3:
             ctx->mode67F38 = m;
             yiClutAlloc_makepacket(ctx, (const R2Quad *)data, 0x48, m);
-            goto clut_end;
+            goto clut_end; /* DEBT(GOTO): preserve ee-gcc CFG */
         clut_4:
             ctx->mode67F38 = m;
             yiClutAlloc_makepacket(ctx, (const R2Quad *)data, 0x48, m);
@@ -1298,7 +1298,7 @@ void func_0017CA18(const GsStoreImage *packet, void *a1)
     func_002DBB00(ch, p, 6);
 wait_finish:
     if (((*(u8 *)0x12001000 >> 1) & 1) == 0) {
-        goto wait_finish;
+        goto wait_finish; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     ((YiOff1 *)0x1200103F)->x = *(u8 *)0x12001040 | 1;
     size = (s32)packet->gif.trxreg.size.height * (s32)packet->gif.trxreg.size.width;

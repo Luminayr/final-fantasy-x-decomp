@@ -47,7 +47,7 @@ retry:
             s0->draw.alpha -= 4;
             if (s0->draw.alpha == 0) {
                 s0->state = 10;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 10:

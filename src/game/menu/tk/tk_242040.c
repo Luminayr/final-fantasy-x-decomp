@@ -2,12 +2,12 @@
 #include "common.h"
 #include "ffx/gs_image.h"
 #include "ffx/menu_transition.h"
-#include "ffx/w7.h"
-#include "ffx/q6.h"
-#include "ffx/s5.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
-#include "ffx/r5.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
+#include "ffx/menu_aeon.h"
 
 extern GsStoreImage D_0069BC00;
 extern GsLoadImage D_0069BC70;

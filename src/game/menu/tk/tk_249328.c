@@ -1,12 +1,12 @@
 /* tu_271 0x249328-0x249928: low; ~Tk (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/w7.h"
-#include "ffx/q6.h"
-#include "ffx/r5.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
-#include "ffx/s5.h"
-#include "ffx/s6.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/status_history.h"
 
 u8 *TkMenuMainMes(int a0) { return MsMenuGetText(9, a0, MsGetSaveConfigHiragana()); }
 

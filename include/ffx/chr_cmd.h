@@ -7,7 +7,7 @@
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
 
-#include "ffx/w0.h"
+#include "ffx/chr_misc_ext.h"
 
 /* Callees of q0 wrappers not yet declared in funcs.h. DEBT(TYPE): argument counts/types guessed from the callee's register use. */
 void func_00110F48(void);

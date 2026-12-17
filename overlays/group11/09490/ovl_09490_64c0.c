@@ -18,7 +18,6 @@ typedef struct {
     s16 mode;
 } MotionCtrl;
 
-extern int MsEffectCheckMotion(int arg);
 extern signed char Ch_GetWaitMotion(void *);
 extern void Ch_MotionSetNextHokan(void *, s32);
 extern void Ch_ResetMotion(void *);

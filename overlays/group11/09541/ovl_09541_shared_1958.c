@@ -5,9 +5,10 @@
 #include "ffx/dma_channel.h"
 
 #include "ovl_resident.h"
+#include "clip_vert.h"
 typedef unsigned long u64;
 
-typedef struct DbgPkt {
+typedef struct DbgPkt_09541_shared_1958 {
     u_long128 dma;
     u64 q10;
     u64 q18;
@@ -29,26 +30,18 @@ typedef struct DbgPkt {
     u64 q78;
     u64 q80;
     u64 q88;
-} DbgPkt;
-
-typedef struct ClipVert {
-    s32 x, y, z, w;
-    float f10;
-    u8 clipped;
-    u8 pad15[0xB];
-} __attribute__((aligned(16))) ClipVert;
+} DbgPkt_09541_shared_1958;
 
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];
 extern u64 D_006F2CE0[];
 extern int D_01B005C8;
 extern float D_01B005D0[3];
-extern DbgPkt *D_01B03460[2];
+extern DbgPkt_09541_shared_1958 *D_01B03460[2];
 
 extern void *func_002B3888(int);
 extern void func_002B39C0(int);
 extern void func_002DCFD8(void *dst, const void *src, float divisor);
-extern int func_002DD9B0(float *);
 
 void func_01B01958(void *p)
 {
@@ -59,8 +52,8 @@ void func_01B01958(void *p)
 
 void func_01B019B8(void)
 {
-    D_01B03460[0] = (DbgPkt *)func_002B3888(0x90);
-    D_01B03460[1] = (DbgPkt *)func_002B3888(0x90);
+    D_01B03460[0] = (DbgPkt_09541_shared_1958 *)func_002B3888(0x90);
+    D_01B03460[1] = (DbgPkt_09541_shared_1958 *)func_002B3888(0x90);
 }
 
 void func_01B019F8(void)
@@ -69,25 +62,65 @@ void func_01B019F8(void)
     func_002B39C0(0x90);
 }
 
-#define SHARED_FN func_01B01A18
-#define SHARED_S1 D_01B005C8
-#define SHARED_S2 D_01B03460
-#define SHARED_S3 func_01B01958
-#include "shared/func_01B01A18_09541.inc.c"
-#undef SHARED_FN
-#undef SHARED_S1
-#undef SHARED_S2
-#undef SHARED_S3
+void func_01B01A18(u32 x0, u32 y0, u32 z0, u32 x1, u32 y1, u32 z1, u64 rgba)
+{
+    DbgPkt_09541_shared_1958 *pkt;
 
-#define SHARED_FN func_01B01B28
-#define SHARED_S1 D_01B005C8
-#define SHARED_S2 D_01B03460
-#define SHARED_S3 func_01B01958
-#include "shared/func_01B01B28_09541.inc.c"
-#undef SHARED_FN
-#undef SHARED_S1
-#undef SHARED_S2
-#undef SHARED_S3
+    D_01B005C8 ^= 1;
+    pkt = D_01B03460[D_01B005C8];
+    pkt->dma = (u_long128)0x70000008ULL;
+    pkt->q10 = 0x1000000000000002ULL;
+    pkt->q18 = 0xEULL;
+    pkt->q20 = rgba;
+    pkt->q28 = 0x1ULL;
+    pkt->q30 = 0x31000108ULL;
+    pkt->q38 = 0x4EULL;
+    pkt->q40 = 0x2000C00000000001ULL;
+    pkt->q48 = 0x55ULL;
+    pkt->w50 = x0;
+    pkt->w54 = y0;
+    pkt->w58 = z0;
+    pkt->w5c = 0;
+    pkt->w60 = x1;
+    pkt->w64 = y1;
+    pkt->w68 = z1;
+    pkt->w6c = 0;
+    pkt->q70 = 0x1000000000008001ULL;
+    pkt->q78 = 0xEULL;
+    pkt->q80 = D_006F2CE0[6];
+    pkt->q88 = D_006F2CE0[7];
+    func_01B01958(pkt);
+}
+
+void func_01B01B28(u32 x0, u32 y0, u32 x1, u32 y1, u64 rgba)
+{
+    DbgPkt_09541_shared_1958 *pkt;
+
+    D_01B005C8 ^= 1;
+    pkt = D_01B03460[D_01B005C8];
+    pkt->dma = (u_long128)0x70000008ULL;
+    pkt->q10 = 0x1000000000000002ULL;
+    pkt->q18 = 0xEULL;
+    pkt->q20 = rgba;
+    pkt->q28 = 0x1ULL;
+    pkt->q30 = 0x31000108ULL;
+    pkt->q38 = 0x4EULL;
+    pkt->q40 = 0x2000C00000000001ULL;
+    pkt->q48 = 0x55ULL;
+    pkt->w50 = x0;
+    pkt->w54 = y0;
+    pkt->w58 = 0xFFFF00;
+    pkt->w5c = 0;
+    pkt->w60 = x1;
+    pkt->w64 = y1;
+    pkt->w68 = 0xFFFF00;
+    pkt->w6c = 0;
+    pkt->q70 = 0x1000000000008001ULL;
+    pkt->q78 = 0xEULL;
+    pkt->q80 = D_006F2CE0[6];
+    pkt->q88 = D_006F2CE0[7];
+    func_01B01958(pkt);
+}
 
 void func_01B01C30(u32 x0, u32 y0, u32 x1, u32 y1, u64 rgba)
 {

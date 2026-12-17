@@ -1,11 +1,11 @@
 /* tu_348 0x2dba00-0x2dc110: medium; libdma (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/dma_channel.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
-#include "ffx/v7.h"
-#include "ffx/s2.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/platform_libc_ext.h"
+#include "ffx/field_particle.h"
 
 /* DEBT(CAST) */
 s32 func_002DBA00(s32 arg0) {

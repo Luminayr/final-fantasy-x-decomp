@@ -1,9 +1,17 @@
 #include "p8_types.h"
 /* 09286 particle pool init & alloc (288 B, 2 funcs). */
 
-#include "../../types/OvlPoolPart.h"
+typedef struct {
+    u8 pad00[0x40];
+    u32 w40;
+    u32 w44;
+    u32 w48;
+    int active;
+    s16 h50;
+    u8 pad52[0x0E];
+} OvlPoolPart_09286_55e8;
 
-extern OvlPoolPart *g_part_buf;
+extern OvlPoolPart_09286_55e8 *g_part_buf;
 extern int g_part_cur;
 extern int g_part_max;
 extern int g_part_unk;
@@ -12,10 +20,43 @@ extern P8Task *fn_ovl_3850(P8TaskFn);
 extern void fn_ovl_3a18(P8Task *);
 extern void fn_ovl_5718(P8Task *);
 
-#define SHARED_FN ovl_09286_55e8
-#include "shared/ovl_09286_55e8_09286.inc.c"
-#undef SHARED_FN
+void *ovl_09286_55e8(OvlPoolPart_09286_55e8 *buf, int count)
+{
+    int i;
+    P8Task *task;
 
-#define SHARED_FN ovl_09286_5680
-#include "shared/ovl_09286_5680_09286.inc.c"
-#undef SHARED_FN
+    g_part_buf = buf;
+    for (i = 0; i < count; i++, buf++) {
+        buf->active = 0;
+    }
+    g_part_cur = 0;
+    g_part_max = count;
+    g_part_unk = 0;
+    task = fn_ovl_3850(fn_ovl_5718);
+    fn_ovl_3a18(task);
+    return task;
+}
+
+OvlPoolPart_09286_55e8 *ovl_09286_5680(void)
+{
+    int i;
+    int idx = g_part_cur;
+
+    for (i = 0; i < g_part_max; i++) {
+        OvlPoolPart_09286_55e8 *p = &g_part_buf[idx];
+        idx++;
+        if (idx >= g_part_max) {
+            idx = 0;
+        }
+        if (!p->active) {
+            p->active = 1;
+            p->w44 = 0x80808080;
+            p->w40 = 0;
+            p->w48 = 0x80808080;
+            g_part_cur = idx;
+            p->h50 = 0;
+            return p;
+        }
+    }
+    return 0;
+}

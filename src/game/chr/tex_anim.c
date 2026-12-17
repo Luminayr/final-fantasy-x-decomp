@@ -1,9 +1,9 @@
 /* tu_106 0x160780-0x161aa0: high; tex_anim (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/r1.h"
-#include "ffx/v1.h"
-#include "ffx/g1.h"
+#include "ffx/yi_map.h"
+#include "ffx/atel_movie.h"
+#include "ffx/movie_work.h"
+#include "ffx/tex_anim.h"
 
 void func_00161A20(int a0, int a1, int a2, int a3);
 

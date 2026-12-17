@@ -4,6 +4,7 @@
 #include "p9_vm.h"
 #include "p8_types.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad0000[0xE40];
     int wE40;
@@ -46,7 +47,6 @@ extern int func_01B08EF0(P9Vm *);
 extern int func_01B05170(P8Motion *);
 extern void func_01B05D10(void *);
 extern int func_01B060D0(void *, void *);
-extern void func_001CDDD8(int);
 extern float func_01B035A8(int);
 extern void func_01B036D0(int, void *, int);
 extern void func_01B098F8(void *);
@@ -54,8 +54,6 @@ extern int func_01B03518(int);
 extern void func_001178E0(int);
 extern void func_01B047C0(int, int);
 extern void func_01B04768(int, int);
-extern s32 func_0010D380(int, int, int);
-extern s32 func_0010D3A8(int, int, int);
 struct Chr;
 extern void func_00117A68(int);
 struct Chr;

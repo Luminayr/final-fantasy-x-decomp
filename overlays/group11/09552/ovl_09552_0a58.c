@@ -6,6 +6,7 @@
 #include "p8_particle_setup.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 extern u8 D_01B00040[];
 extern u8 D_01B005B8[];
 extern u8 D_01B005E0[];
@@ -27,9 +28,7 @@ extern u8 *D_01B061B4;
 extern u8 D_01B0B9B0[];
 extern u8 D_01BADF00[];
 
-extern s32 func_00297C28(void *, int, int, int, int, int, int);
 struct Chr;
-extern void func_00297CE8(struct Chr *key);
 
 extern void *func_01B012C0(int);
 extern float func_01B01350(int);

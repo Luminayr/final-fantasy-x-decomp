@@ -1,11 +1,11 @@
 /* tu_221 0x1f5060-0x1f8418: low; ~TOAdpMenuIconWeaponName2 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q5.h"
-#include "ffx/r4.h"
-#include "ffx/s4.h"
-#include "ffx/t4.h"
-#include "ffx/v4.h"
-#include "ffx/u3.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_caption.h"
+#include "ffx/menu_panel.h"
+#include "ffx/menu_track.h"
+#include "ffx/menu_layout.h"
+#include "ffx/menu_popup.h"
 
 void *func_001F5060(void *list, int id, int x, int y, int d)
 {

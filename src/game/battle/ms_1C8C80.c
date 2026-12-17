@@ -6,11 +6,11 @@
 #define MsGetChrCursorFlag _hdr_MsGetChrCursorFlag
 #define MsGetChrDist _hdr_MsGetChrDist
 #include "common.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/v3.h"
-#include "ffx/u2.h"
-#include "ffx/g2.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_number_event.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_fx_ext.h"
 #undef MsInsertCommandCue
 #undef MsInsertInputCue
 #undef MsInsertBtlCommand
@@ -461,7 +461,7 @@ void func_001C9920(void)
                     g->ending.bytes.fanfare = ff;
                     __asm__("" : : "m"(g->ending.bytes.fanfare)); /* DEBT(ORDER): store the fanfare flag before loading the wait interval. */
                     wait = 0xA;
-                    goto set_bgm;
+                    goto set_bgm; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 break;
             }
@@ -1872,7 +1872,7 @@ s32 MsGetCommandTarget2(s32 id, s32 a, s32 b, s32 c) {
         if (var_16 & 0x200) {
 
         } else {
-            goto block_4;
+            goto block_4; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     } else {
         var_16 = (((u16) temp_18->targeting >> 1) & 1) ^ 1;

@@ -4,9 +4,15 @@
 
 #include "ovl_vec.h"
 #include "ovl_resident.h"
-#include "../../types/Cfg578.h"
+typedef struct {
+    u8 pad00[0x04];
+    s32 w04;
+} Cfg578_09218_0970;
 
-#include "../../types/PartObj.h"
+typedef struct {
+    u8 pad00[0x68];
+    float f68;
+} PartObj_09218_0970;
 
 typedef struct {
     u8 pad00[0x80];
@@ -30,7 +36,7 @@ typedef struct {
     s32 w154;
     s32 w158;
     u8 pad15C[0x04];
-} Ovl09218Ctx;
+} OvlCtx_09218_0970;
 
 typedef struct {
     u8 pad00[0x80];
@@ -51,11 +57,11 @@ typedef struct {
 extern u8 D_01B00040[];
 extern u8 D_01B00518[];
 extern const P8MotCmd D_01B00530[];
-extern Cfg578 D_01B00578;
+extern Cfg578_09218_0970 D_01B00578;
 extern void D_01B00950(P8Task *);
 extern u8 D_01B043C0[];
 extern P8Motion D_01B048F8;
-extern Ovl09218Ctx D_01B04920[];
+extern OvlCtx_09218_0970 D_01B04920[];
 extern P8PppMgr D_01B05420;
 extern OvlCtxSmall D_01B05460[];
 extern u8 *D_01B057F0;
@@ -78,7 +84,7 @@ extern void func_01B03588(void *, void *, void *);
 extern P8Task *func_01B03AA0(P8TaskFn);
 extern void func_01B03C68(P8Task *);
 extern void func_01B03D28(void *, void *, void *, int);
-extern PartObj *func_01B03E00(void *, void *, float, int, int, int, void *);
+extern PartObj_09218_0970 *func_01B03E00(void *, void *, float, int, int, int, void *);
 extern int func_01B03EE0(void *, void *);
 
 void ovl_09218_0c00(P8Task *a0);
@@ -98,7 +104,7 @@ int ovl_09218_0970(void)
     u8 *res = D_01B0AE00;
     P8PppMgr *mgr = &D_01B05420;
     OvlCtxSmall *ctx;
-    PartObj *obj;
+    PartObj_09218_0970 *obj;
     Vec4 tmp;
     Vec4 vec10;
     int i;
@@ -125,7 +131,7 @@ int ovl_09218_0970(void)
 
     func_01B014E0(-1, &vec10, 3);
     {
-        Ovl09218Ctx *e = D_01B04920;
+        OvlCtx_09218_0970 *e = D_01B04920;
         for (i = 0; i < D_01B00578.w04; i++, e++) {
             func_01B014E0(i, &e->v130, 3);
             copy_vec(&e->v140, &vec10);
@@ -168,7 +174,7 @@ int ovl_09218_0ce8(void)
     }
     ret = 1;
     {
-        Ovl09218Ctx *e = D_01B04920;
+        OvlCtx_09218_0970 *e = D_01B04920;
         for (i = 0; i < D_01B00578.w04; i++, e++) {
             if (e->w158 == 1) {
                 if (e->w154 > 0) {

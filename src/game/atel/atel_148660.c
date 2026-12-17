@@ -1,9 +1,9 @@
 /* tu_079 0x148660-0x148f40: low; ~Atel (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q2.h"
-#include "ffx/r1.h"
-#include "ffx/s1.h"
-#include "ffx/u0.h"
+#include "ffx/atel_rumble.h"
+#include "ffx/atel_movie.h"
+#include "ffx/chr_atel_ext.h"
+#include "ffx/atel_actor_table.h"
 
 void TkSetVibrateMask(int v)
 {

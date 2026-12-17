@@ -8,27 +8,27 @@ typedef struct {
     u8 pad00[0x74];
     int actor;
     u8 pad78[0x28];
-} Target;
+} Target_09489_3370;
 typedef struct {
-    Target targets[8];
+    Target_09489_3370 targets[8];
     u8 pad500[0x20];
     int count;
-} TargetGroup;
+} TargetGroup_09489_3370;
 typedef struct {
     u8 pad[0x20];
     float value[4];
-} VectorNode;
+} VectorNode_09489_3370;
 typedef struct {
     u8 pad[0x20];
     float currentColor[4], targetColor[4];
     u8 gap[0x20];
     float targetAmbient[4];
-} Fade;
+} Fade_09489_3370;
 typedef struct {
     u8 pad[0x2c];
     u32 flags;
     u8 pad30[8];
-} Emitter;
+} Emitter_09489_3370;
 /* Constructor 030F0 starts one hit's particle, transform and sound; update 02F78 releases them and
  * writes state 255 when the slot is reusable. */
 typedef struct {
@@ -43,23 +43,23 @@ typedef struct {
     u8 pad2c[4];
     DamageEffect effects[6];
     u16 hidden[32], hiddenCount;
-} Controller;
+} Controller_09489_3370;
 typedef struct {
     void *node;
-    Controller *controller;
-} Update;
+    Controller_09489_3370 *controller;
+} Update_09489_3370;
 
 extern struct Oef2Hdr *D_01B00708;
 extern int D_01B00720, D_01B00724, D_01B00728;
 extern void *D_01B0EA8C;
 extern u8 D_01B00730[], D_01B008A0[], D_01B00AF8[], D_01B00B18[], D_01B0EA60[];
 extern float D_01B00860[4];
-extern VectorNode D_01B00840;
-extern Emitter D_01B011A0[2];
-extern TargetGroup D_01B00C00;
+extern VectorNode_09489_3370 D_01B00840;
+extern Emitter_09489_3370 D_01B011A0[2];
+extern TargetGroup_09489_3370 D_01B00C00;
 extern ColorTransition D_01B01210;
-extern Fade D_01B00B40;
-extern VectorNode D_01B01140[2];
+extern Fade_09489_3370 D_01B00B40;
+extern VectorNode_09489_3370 D_01B01140[2];
 extern ComponentTransformNode D_01B008D0, D_01B01270;
 extern AnimationNode D_01B013C0[2];
 extern void func_01B043D0(void *), func_01B093D8(void *), func_01B0BE50(void *), func_01B0BE18(void *),
@@ -69,7 +69,7 @@ extern void func_01B043D0(void *), func_01B093D8(void *), func_01B0BE50(void *),
 extern int MsSetChrTransparent(int id, float f, int b), MsSetChrVisible(int a, int b);
 extern int MsGetDamageInfo(int, int, int *, int *, int *), MsEffectCheckMotion(int v);
 extern void MsEffectEndMotion(int id, int value), func_001CDD38(int);
-extern void func_01B030F0(DamageEffect *, TargetGroup *, float *, int, float);
+extern void func_01B030F0(DamageEffect *, TargetGroup_09489_3370 *, float *, int, float);
 extern s8 MsEffectGetTargetFlag(u8 id);
 extern u8 *MsGetBattleList(int, int *);
 
@@ -132,7 +132,7 @@ static __inline__ void start_particles(void *node, void *parent, void *transform
 #undef SHARED_FN
 #undef SHARED_S1
 
-static __inline__ void fade_light(Fade *fade, int mode, float rate)
+static __inline__ void fade_light(Fade_09489_3370 *fade, int mode, float rate)
 {
     Word m[4];
     m[0].p = fade;
@@ -141,7 +141,7 @@ static __inline__ void fade_light(Fade *fade, int mode, float rate)
     func_01B08850(m);
 }
 
-static __inline__ void restore_light(Fade *fade, int mode, float rate, float threshold)
+static __inline__ void restore_light(Fade_09489_3370 *fade, int mode, float rate, float threshold)
 {
     Word m[4];
     m[0].p = fade;
@@ -170,10 +170,10 @@ static __inline__ void start_color(ColorTransition *transition, float step, int 
 #undef SHARED_S2
 #undef SHARED_S3
 
-void func_01B03370(Update *u)
+void func_01B03370(Update_09489_3370 *u)
 {
-    Controller *s = u->controller;
-    TargetGroup *targets = &D_01B00C00;
+    Controller_09489_3370 *s = u->controller;
+    TargetGroup_09489_3370 *targets = &D_01B00C00;
     int i, j;
 again:
     switch (s->state) {
@@ -203,7 +203,7 @@ again:
         {
             int listCount;
             u8 *list;
-            Target *entries;
+            Target_09489_3370 *entries;
             int k;
             s->hiddenCount = 0;
             list = MsGetBattleList(16, &listCount);
@@ -211,7 +211,7 @@ again:
             for (k = 0; k < listCount; k++, list++) {
                 for (j = 0; j < targets->count; j++)
                     if (entries[j].actor == *list)
-                        goto nextActor;
+                        goto nextActor; /* DEBT(GOTO): preserve ee-gcc CFG */
                 MsSetChrTransparent(*list, 0.0f, 15);
                 s->hidden[s->hiddenCount] = *list;
                 s->hiddenCount++;
@@ -230,9 +230,9 @@ again:
                 MsSetChrVisible(s->hidden[k], 0);
         }
         s->state = 80;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 80: {
-        VectorNode *scale = &D_01B01140[1];
+        VectorNode_09489_3370 *scale = &D_01B01140[1];
         ComponentTransformNode *transform = &D_01B01270;
         AnimationNode *particles = &D_01B013C0[1];
         call_func_01B093D8(scale, D_01B00AF8);
@@ -249,7 +249,7 @@ again:
     case 81:
         if (s->frame >= 122) {
             s->state = 10;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10: {
@@ -319,7 +319,7 @@ again:
         call_func_01B04368(&D_01B01210);
         call_func_01B04118(&D_01B01210);
         s->state = 10000;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10000:
         call_func_01B0D718(u->node);
         break;

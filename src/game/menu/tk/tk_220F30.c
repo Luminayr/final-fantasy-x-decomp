@@ -1,13 +1,13 @@
 /* tu_248 0x220f30-0x224430: medium; ~Tk (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/q5.h"
-#include "ffx/w6.h"
-#include "ffx/u3.h"
-#include "ffx/v4.h"
-#include "ffx/s5.h"
-#include "ffx/v5.h"
-#include "ffx/w7.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_queue.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/menu_popup.h"
+#include "ffx/menu_layout.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/tk_sprite.h"
+#include "ffx/menu_tk_ui_ext.h"
 
 int func_00220F30(void)
 {
@@ -403,7 +403,7 @@ again:
     case 0:
         *state = 9;
         st = 9;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 1:
         if (func_00147DB8() != 0) {
             *state = 2;
@@ -439,7 +439,7 @@ again:
         TOSeqStartScene(1, D_005711B8);
         if (D_006930B1 == 0) {
             st = 0x10;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         *state = 0xA;
     case 10:
@@ -551,7 +551,7 @@ again:
         if (func_00221418() == 0) {
             *state = 0x19;
             st = 0x19;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (rep & 0x20) {
             SndSepPlaySimple(0x80000001);
@@ -617,12 +617,12 @@ again:
                 SndSepPlaySimple(0x80000001);
                 *state = 0x2A;
                 st = 0x2A;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             SndSepPlaySimple(0x80000003);
             *state = 0x22;
             st = 0x22;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (trg & 0x20) {
             if (((u8 *(*)(void))func_00221668)()[6] != 0xFF) {
@@ -648,7 +648,7 @@ again:
                         SndSepPlaySimple(0x80000001);
                         *state = 0x21;
                         st = 0x21;
-                        goto again;
+                        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
             } else {
@@ -674,7 +674,7 @@ again:
                         SndSepPlaySimple(0x80000001);
                         *state = 0x21;
                         st = 0x21;
-                        goto again;
+                        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
             } else {
@@ -707,7 +707,7 @@ again:
                     D_00693330 = 0x111;
                     *state = 0x21;
                     st = 0x21;
-                    goto again;
+                    goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             if (rep & 2) {
@@ -730,7 +730,7 @@ again:
                     D_00693324 = 0x1000;
                     *state = 0x21;
                     st = 0x21;
-                    goto again;
+                    goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
         }
@@ -743,7 +743,7 @@ again:
                 D_00693328 = D_0069332C;
                 *state = 0x20;
                 st = 0x20;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else {
             D_00693324 += D_00693330;
@@ -752,7 +752,7 @@ again:
                 D_00693328 = D_0069332C;
                 *state = 0x20;
                 st = 0x20;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         break;
@@ -776,17 +776,17 @@ again:
                 SndSepPlaySimple(0x80000001);
                 *state = 0x2A;
                 st = 0x2A;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             SndSepPlaySimple(0x80000003);
             *state = 0x28;
             st = 0x28;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (trg & 0x40) {
             SndSepPlaySimple(0x80000004);
             st = 0x27;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (trg & 0x20) {
             SaveEquipment *w = MsGetSaveWeapon(D_003257B4[D_00693328 + D_00693338[0]], &buf);
@@ -794,7 +794,7 @@ again:
                 SndSepPlaySimple(0x80000001);
                 func_00221620();
                 st = 0x27;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             SndSepPlaySimple(0x80000003);
         } else if (rep & 0x1000) {
@@ -812,7 +812,7 @@ again:
                         D_00693330 = 0x333;
                         *state = 0x26;
                         st = 0x26;
-                        goto again;
+                        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
             } else {
@@ -838,7 +838,7 @@ again:
                         SndSepPlaySimple(0x80000001);
                         *state = 0x26;
                         st = 0x26;
-                        goto again;
+                        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
             } else {
@@ -861,7 +861,7 @@ again:
                     D_00693330 = 0x111;
                     *state = 0x26;
                     st = 0x26;
-                    goto again;
+                    goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             if ((rep & 2) && D_00693334 != 0) {
@@ -878,7 +878,7 @@ again:
                     D_00693324 = 0x1000;
                     *state = 0x26;
                     st = 0x26;
-                    goto again;
+                    goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
         }
@@ -891,7 +891,7 @@ again:
                 D_00693328 = D_0069332C;
                 *state = 0x25;
                 st = 0x25;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else {
             D_00693324 += D_00693330;
@@ -900,7 +900,7 @@ again:
                 D_00693328 = D_0069332C;
                 *state = 0x25;
                 st = 0x25;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         break;

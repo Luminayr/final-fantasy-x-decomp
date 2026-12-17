@@ -10,15 +10,11 @@ extern s32 D_01B00A30;
 extern s32 D_01B00A38;
 extern float D_01B00A70[4];
 
-extern void *func_00107378(void *, void *);
 extern s32 func_01B00F48(s32);
 extern float func_01B00E10(s32);
-extern float func_001109B0(void *);
-extern void func_00108910(void *, s32, void *);
 extern void func_001AF2E8(void *);
 extern void func_001E4C30(s32, float);
 extern void func_01B026A0(void *, void *, void *);
-extern void func_002DD080(void *, void *, void *);
 
 #define SHARED_FN func_01B00FF0
 #define SHARED_S1 func_01B00F48

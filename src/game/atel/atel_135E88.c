@@ -1,9 +1,9 @@
 /* tu_063 0x135e88-0x1365d0: low; ~Atel (config/tu_map.tsv) */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/q1.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
+#include "ffx/atel_expansion.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
 
 extern float D_0058D160[16];
 extern float D_0058D1A0[16];

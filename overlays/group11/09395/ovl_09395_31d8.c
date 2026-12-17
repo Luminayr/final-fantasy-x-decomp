@@ -31,7 +31,6 @@ extern void pppInitEnv(void *, void *, void *, int);
 extern int Ch_DataRead(int);
 extern void ChN_ReadSystemMGRPstart(int, int);
 extern u8 *MsGetTargetSortList(int, int *, int);
-extern int func_001BB930(int, int, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *);
 extern void func_01B04608(void *, void *, int);
 extern void func_001E4C30(int, float);
 

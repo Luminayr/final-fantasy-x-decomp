@@ -2,9 +2,9 @@
 #define func_0018AAC8 _hdr_func_0018AAC8
 #include "common.h"
 #include "ffx/gs_image.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/v2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/yi_snd_req.h"
 #undef func_0018AAC8
 
 extern s32 D_0065FD1C;

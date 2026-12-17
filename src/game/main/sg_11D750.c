@@ -1,12 +1,12 @@
 /* tu_032 0x11d750-0x11e2c8: low; ~Sg (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/dma_channel.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/s0.h"
-#include "ffx/u0.h"
-#include "ffx/w6.h"
-#include "ffx/v0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/chr_fx_slot.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/menu_to_ext.h"
+#include "ffx/chr_gs_packet.h"
 
 #define GS_REG_XYOFFSET_2 0x19
 #define GS_REG_SCISSOR_2  0x41

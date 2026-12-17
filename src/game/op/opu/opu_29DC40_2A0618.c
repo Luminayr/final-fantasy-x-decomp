@@ -2,10 +2,10 @@
 /* Angle conversion and adjacent event-script helpers. */
 #include "common.h"
 #include "vu0.h"
-#include "ffx/q7.h"
-#include "ffx/t6.h"
-#include "ffx/w9.h"
-#include "ffx/v6.h"
+#include "ffx/op_trail.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_prog_ext.h"
+#include "ffx/particle_work_ext.h"
 
 float func_002A0618(float angle)
 {

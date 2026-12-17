@@ -45,7 +45,6 @@ extern u8 D_01B071A0_b[];
 extern float D_01B1B3F8;
 
 extern int func_001B4E18(int);
-extern u8 *func_001E4F58(int, int *);
 
 extern void func_01B0CF90(void *);
 extern void func_01B0D438(void *);
@@ -516,7 +515,7 @@ void func_01B0AA28(ControllerTask *a0)
                 n = group->count;
                 for (j = 0; j < n; j++) {
                     if (id == group->targets[j].character.id) {
-                        goto next_i;
+                        goto next_i; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
                 switch (func_001B4E18(id)) {

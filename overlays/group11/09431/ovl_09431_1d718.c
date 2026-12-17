@@ -6,7 +6,6 @@ extern float D_01B00720[];
 extern u8 D_01B008B0[], D_01B00B28[], D_01B2E0A8[];
 extern void *D_01B2E0D4, *D_01B00730;
 extern void *D_01B00640;
-extern void func_001C69C8(void *, int, int);
 extern void func_01B261F0(void *);
 extern void func_01B28CC0(void *);
 extern void func_01B2BC98(void *);
@@ -263,7 +262,7 @@ again:
             for (i = 0; i < obj->actors->count; i++)
                 func_001C5E90((int)D_01B00730, (int)obj->actors->actors[i].handle, 0);
             obj->state = 0x1000;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x1000: {

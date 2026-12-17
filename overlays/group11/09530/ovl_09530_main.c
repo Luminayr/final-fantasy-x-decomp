@@ -54,7 +54,6 @@ void func_01B017F0(void *);
 int func_01B01948(void *);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
-void func_00108910(int, int, float *);
 struct Chr *func_0013B0F8(int id);
 void func_001CDC58(int, int);
 int func_001CDAF8(int);

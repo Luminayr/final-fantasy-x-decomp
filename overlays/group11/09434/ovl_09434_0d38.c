@@ -20,9 +20,9 @@ typedef struct {
     int fca0;
     int fca4;
     int done;
-} Work9434;
+} Work9434_09434_0d38;
 
-extern Work9434 *g_work;
+extern Work9434_09434_0d38 *g_work;
 extern P9Vm g_seq;
 extern P8Motion g_77e8;
 extern u8 g_mgr[];
@@ -46,7 +46,7 @@ extern void ovl_init_bf0(void *, void *, void *, int);
 
 void ovl_09434_0d38(void *task)
 {
-    Work9434 *w = g_work;
+    Work9434_09434_0d38 *w = g_work;
     int a = ovl_seq_step(&g_seq);
     int b = ovl_check_77e8(&g_77e8);
 
@@ -59,7 +59,7 @@ void ovl_09434_0d38(void *task)
 
 void ovl_09434_0dc0(void)
 {
-    Work9434 *w = g_work;
+    Work9434_09434_0d38 *w = g_work;
 
     if (ovl_mgr_step(g_mgr, g_ptr1) == 1 && w->done == 1) {
         MsEffectTerminate(g_eff_handle);
@@ -68,7 +68,7 @@ void ovl_09434_0dc0(void)
 
 void ovl_09434_0e28(void)
 {
-    Work9434 *w = g_work;
+    Work9434_09434_0d38 *w = g_work;
     SubBF0 *sub = &w->subbf0;
 
     ovl_get_pos(-1, w->posab0, 0);

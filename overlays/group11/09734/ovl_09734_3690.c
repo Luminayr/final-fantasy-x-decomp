@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern u16 D_01B00BE0;
 extern u16 D_01B00BE4;
 extern u8 D_01B00BE6;
@@ -11,9 +12,7 @@ extern u8 D_006A3A70[];
 
 void fn_01b02bc8(void *, s32, s32);
 void fn_01b035d8(void *, s32);
-void func_002B5C18(void *, void *, s32);
 void fn_01b034a8(void);
-void func_002DCE38(void *, void *, void *);
 void func_002B33F8(void *, void *, s32, void *, void *);
 
 void ovl_09734_3690(void *s5, u_long128 *s3, s32 s2) {
@@ -40,7 +39,7 @@ void ovl_09734_3690(void *s5, u_long128 *s3, s32 s2) {
                 if (D_01B00BEC < 0) {
                     D_01B00BEC = s2 - 1;
                 }
-                goto copy_sel;
+                goto copy_sel; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         *s1 = *(u_long128 *)D_01B00BF0;

@@ -1,12 +1,12 @@
 /* tu_266 0x23cbd0-0x2414f0: medium; ~Tk (config/tu_map.tsv) */
 #define TOMenuCloseYesNoWindow _hdr_TOMenuCloseYesNoWindow
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/w7.h"
-#include "ffx/q6.h"
-#include "ffx/s5.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
 #undef TOMenuCloseYesNoWindow
 int TOMenuCloseYesNoWindow(void);
 
@@ -525,14 +525,14 @@ loop:
             t->selection--;
             if (t->selection < t->firstRow) {
                 st = 7;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else if ((rep & 0x4000) && t->selection < (u16)t->itemCount - 1) {
             PLAY_SE(0x80000001);
             t->selection++;
             if (t->selection >= t->firstRow + t->extent) {
                 st = 0xB;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else {
             int next;
@@ -546,7 +546,7 @@ loop:
                 if (next != t->firstRow) {
                     t->targetRow = next;
                     st = 8;
-                    goto loop;
+                    goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             if ((rep & 2) && pad == 2 && t->selection < (u16)t->itemCount - 1) {
@@ -562,7 +562,7 @@ loop:
                 if (next != t->firstRow) {
                     t->targetRow = next;
                     st = 0xC;
-                    goto loop;
+                    goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
         }
@@ -582,14 +582,14 @@ loop:
         t->targetRow = t->firstRow;
         *state = 9;
         st = 9;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 8:
         trg = 0;
         PLAY_SE(0x80000001);
         t->transition = 0x1000;
         *state = 0xA;
         st = 0xA;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 9:
         t->transition -= 0x199;
         if (t->transition <= 0 || (trg & 0x1000)) {
@@ -599,7 +599,7 @@ loop:
             t->transition = 0;
             *state = 2;
             st = 2;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0xA:
@@ -610,7 +610,7 @@ loop:
             t->transition = 0;
             *state = 2;
             st = 2;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0xB:
@@ -621,14 +621,14 @@ loop:
         t->targetRow = t->firstRow;
         *state = 0xD;
         st = 0xD;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0xC:
         trg = 0;
         PLAY_SE(0x80000001);
         t->transition = -0x1000;
         *state = 0xE;
         st = 0xE;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0xD:
         t->transition += 0x199;
         if (t->transition >= 0 || (trg & 0x4000)) {
@@ -638,7 +638,7 @@ loop:
             t->transition = 0;
             *state = 2;
             st = 2;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0xE:
@@ -649,7 +649,7 @@ loop:
             t->transition = 0;
             *state = 2;
             st = 2;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0xF:
@@ -661,7 +661,7 @@ loop:
         }
         *state = 0x10;
         st = 0x10;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x11:
         t->selectionStep--;
         if (t->selectionStep >= 0) {
@@ -670,7 +670,7 @@ loop:
         }
         *state = 0x12;
         st = 0x12;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 }
 
@@ -1060,7 +1060,7 @@ loop:
         D_0069A6F8[D_0069A7C0] = 0;
         if (((D_0030B170[D_0069A7C0 / 32] >> (D_0069A7C0 % 32)) & 1) == 0) {
             D_0069A7C1 = 9;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         r = func_002D8E40(path, 0, 1, &D_0069A780);
         if (r != 0) {
@@ -1085,13 +1085,13 @@ loop:
             } else {
                 D_0069A690[D_0069A7C0] = 2;
                 D_0069A7C1 = 9;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else {
             if (res2 == -4 || res2 == -2 || res2 == 0) {
                 D_0069A690[D_0069A7C0] = 2;
                 D_0069A7C1 = 9;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             ret = -1;
             break;
@@ -1170,12 +1170,12 @@ loop:
             ret = -1;
         }
         D_0069A7C1 = 9;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 9:
         if (++D_0069A7C0 < 99) {
             D_0069A7C1 = 1;
             func_0023CBD0(path, D_0069A7C0);
-            goto case_1;
+            goto case_1; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         D_0069A7C1 = 10;
     case 10: {
@@ -1287,7 +1287,7 @@ loop:
         GetCD();
         *state = 9;
         st = 9;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 9:
         TkMenuSetHelpMessage(func_002493D0(0x2000));
         *state = 10;
@@ -1309,10 +1309,10 @@ loop:
             func_0023DB10();
             if (D_0069A688 != 0 && D_0069A7CC == 0) {
                 st = 0xB;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             st = 0x6D;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         } else if (rep & 0x5000) {
             PLAY_SE(0x80000001);
             D_0069A65C = (D_0069A65C == 0);
@@ -1334,13 +1334,13 @@ loop:
         if (w->selectionStep < 0) {
             TOMenuCloseYesNoWindow();
             st = 7;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (w->selectionStep != 0) {
             int sel = w->selection;
             TOMenuCloseYesNoWindow();
             st = (sel == 0) ? 0x6D : 7;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     }
@@ -1449,7 +1449,7 @@ loop:
         if (func_002D8AC8(1, 0, &res) != 0) {
             *state = 0x16;
             st = 0x16;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     }
@@ -1463,7 +1463,7 @@ loop:
         if (func_002D8E40(D_0030B180, 0, 1, &D_0030B280) == 0) {
             *state = 0x18;
             st = 0x18;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         *state = 0xE;
         break;
@@ -1472,7 +1472,7 @@ loop:
         if (func_002D8E40(D_0030B180, 1, 1, &D_0030B280) == 0) {
             *state = 0x18;
             st = 0x18;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         *state = 0xE;
         /* fallthrough? No, look at line 491: sw $2, 0($19) falls through to case 0x18! */
@@ -1492,12 +1492,12 @@ loop:
             D_0030B170[n / 32] |= 1 << n;
             *state = 0x17;
             st = 0x17;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (res == 0 || res == -2) {
             *state = 0x19;
             st = 0x19;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         *state = 0xE;
         break;
@@ -1508,7 +1508,7 @@ loop:
         if (r == 0) {
             *state = 0x1A;
             st = 0x1A;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0xE;
@@ -1565,7 +1565,7 @@ loop:
         if (r == 0) {
             *state = 0x1F;
             st = 0x1F;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0xE;
@@ -1580,7 +1580,7 @@ loop:
             if (res == 0) {
                 *state = 0x20;
                 st = 0x20;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             *state = 0xE;
         }
@@ -1594,7 +1594,7 @@ loop:
             if (D_0069A670 != 0 || D_0069A66C >= D_0069A7C8) {
                 *state = 0x21;
                 st = 0x21;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             PLAY_SE(0x80000003);
             {
@@ -1617,7 +1617,7 @@ loop:
             } else {
                 *state = 0x21;
                 st = 0x21;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         break;
@@ -1688,7 +1688,7 @@ loop:
         if (D_0069A690[D_0069A75C] != 1 && D_0069A690[D_0069A75C] != 2) {
             *state = 0x2B;
             st = 0x2B;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         {
             int need = D_0069A7C8 - D_0069A6F8[D_0069A75C];
@@ -1725,7 +1725,7 @@ loop:
             TOMenuCloseYesNoWindow();
             *state = 0x29;
             st = 0x29;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x28:
@@ -1738,24 +1738,24 @@ loop:
                 TOMenuCloseYesNoWindow();
                 *state = 0x29;
                 st = 0x29;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             TOMenuCloseYesNoWindow();
             *state = 0x3F;
             st = 0x3F;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x29:
         *state = 0x2A;
-        goto L_2A;
+        goto L_2A; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x2B:
         *state = 0x2C;
     case 0x2C:
         if (func_0023EC50() != 0) {
             *state = 0x2D;
             st = 0x2D;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x2D: {
@@ -1782,7 +1782,7 @@ loop:
             } else {
                 *state = 0x2F;
                 st = 0x2F;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         if (r < 0) {
@@ -1814,7 +1814,7 @@ loop:
             } else {
                 *state = 0x31;
                 st = 0x31;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         if (r < 0) {
@@ -1828,7 +1828,7 @@ loop:
         if (func_0023EC50() != 0) {
             *state = 0x33;
             st = 0x33;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x33: {
@@ -1850,24 +1850,24 @@ loop:
                 TOMenuCloseYesNoWindow();
                 *state = 0x35;
                 st = 0x35;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             TOMenuCloseYesNoWindow();
             *state = 0x37;
             st = 0x37;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x35:
         *state = 0x36;
-        goto L_2A;
+        goto L_2A; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x37:
         *state = 0x38;
     case 0x38:
         if (func_0023EC50() != 0) {
             *state = 0x39;
             st = 0x39;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x39: {
@@ -1888,11 +1888,11 @@ loop:
             if (res != 0) {
                 *state = 0x3D;
                 st = 0x3D;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             *state = 0x3B;
             st = 0x3B;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     }
@@ -1900,11 +1900,11 @@ loop:
         TOMenuCloseYesNoWindow();
         *state = 0x3C;
         st = 0x3C;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x3C:
         *state = 0x3F;
         st = 0x3F;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x3D:
         TOMenuCloseYesNoWindow();
         func_00236940(func_002493D0(0x200F), 0, 0);
@@ -1928,7 +1928,7 @@ loop:
         if (func_0023EC50() != 0) {
             *state = 0x41;
             st = 0x41;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x41: {
@@ -1940,7 +1940,7 @@ loop:
         if (r == 0) {
             *state = 0x42;
             st = 0x42;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x5E;
@@ -1955,12 +1955,12 @@ loop:
             if (res > 0) {
                 *state = 0x45;
                 st = 0x45;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (res == -4 || res == 0) {
                 *state = 0x43;
                 st = 0x43;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             *state = 0x5E;
         }
@@ -1978,7 +1978,7 @@ loop:
         if (r == 0) {
             *state = 0x44;
             st = 0x44;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x5E;
@@ -1993,7 +1993,7 @@ loop:
             if (res == -4 || res == 0) {
                 *state = 0x45;
                 st = 0x45;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             *state = 0x5E;
         }
@@ -2011,7 +2011,7 @@ loop:
         if (r == 0) {
             *state = 0x46;
             st = 0x46;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x5E;
@@ -2027,16 +2027,16 @@ loop:
                 if ((D_0069A780.size + 0x3FF) / 1024 == (D_0032648C + 0x3FF) / 1024) {
                     *state = 0x4D;
                     st = 0x4D;
-                    goto loop;
+                    goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 *state = 0x47;
                 st = 0x47;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (res == -4 || res == 0) {
                 *state = 0x47;
                 st = 0x47;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             *state = 0x5E;
         }
@@ -2054,7 +2054,7 @@ loop:
         if (r == 0) {
             *state = 0x48;
             st = 0x48;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x5E;
@@ -2070,7 +2070,7 @@ loop:
                 D_0069A7C4 = res;
                 *state = 0x49;
                 st = 0x49;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             *state = 0x5E;
         }
@@ -2086,7 +2086,7 @@ loop:
         if (r == 0) {
             *state = 0x4A;
             st = 0x4A;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x5E;
@@ -2101,7 +2101,7 @@ loop:
             if (res >= 0) {
                 *state = 0x4B;
                 st = 0x4B;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         }
@@ -2116,7 +2116,7 @@ loop:
         if (r == 0) {
             *state = 0x4C;
             st = 0x4C;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x5E;
@@ -2131,7 +2131,7 @@ loop:
             if (res >= 0) {
                 *state = 0x4D;
                 st = 0x4D;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             *state = 0x5E;
         }
@@ -2149,7 +2149,7 @@ loop:
         if (r == 0) {
             *state = 0x4E;
             st = 0x4E;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x5E;
@@ -2165,7 +2165,7 @@ loop:
                 D_0069A7C4 = res;
                 *state = 0x4F;
                 st = 0x4F;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             *state = 0x5E;
         }
@@ -2185,7 +2185,7 @@ loop:
         if (r == 0) {
             *state = 0x50;
             st = 0x50;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x5E;
@@ -2200,7 +2200,7 @@ loop:
             if (res >= 0) {
                 *state = 0x51;
                 st = 0x51;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         }
@@ -2215,7 +2215,7 @@ loop:
         if (r == 0) {
             *state = 0x52;
             st = 0x52;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x5E;
@@ -2230,7 +2230,7 @@ loop:
             if (res >= 0) {
                 *state = 0x53;
                 st = 0x53;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             *state = 0x5E;
         }
@@ -2248,7 +2248,7 @@ loop:
         if (r == 0) {
             *state = 0x54;
             st = 0x54;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x5E;
@@ -2264,7 +2264,7 @@ loop:
                 D_0069A7C4 = res;
                 *state = 0x55;
                 st = 0x55;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             *state = 0x5E;
         }
@@ -2279,7 +2279,7 @@ loop:
         if (r == 0) {
             *state = 0x56;
             st = 0x56;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x5E;
@@ -2294,7 +2294,7 @@ loop:
             if (res >= 0) {
                 *state = 0x57;
                 st = 0x57;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         }
@@ -2309,7 +2309,7 @@ loop:
         if (r == 0) {
             *state = 0x58;
             st = 0x58;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x5E;
@@ -2324,7 +2324,7 @@ loop:
             if (res >= 0) {
                 *state = 0x59;
                 st = 0x59;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             *state = 0x5E;
         }
@@ -2340,7 +2340,7 @@ loop:
         if (func_002D9050(D_0069A65C, 0, &D_0069A66C, 0) == 0) {
             *state = 0x5B;
             st = 0x5B;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x5B: {
@@ -2403,7 +2403,7 @@ loop:
         if (r == 0) {
             *state = 0x63;
             st = 0x63;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x6A;
@@ -2419,7 +2419,7 @@ loop:
                 D_0069A7C4 = res;
                 *state = 0x64;
                 st = 0x64;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             *state = 0x6A;
         }
@@ -2434,7 +2434,7 @@ loop:
         if (r == 0) {
             *state = 0x65;
             st = 0x65;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x6A;
@@ -2449,7 +2449,7 @@ loop:
             if (res >= 0) {
                 *state = 0x66;
                 st = 0x66;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         }
@@ -2464,7 +2464,7 @@ loop:
         if (r == 0) {
             *state = 0x67;
             st = 0x67;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (r < 0) {
             *state = 0x6A;
@@ -2479,7 +2479,7 @@ loop:
             if (res >= 0) {
                 *state = 0x68;
                 st = 0x68;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             *state = 0x6A;
         }

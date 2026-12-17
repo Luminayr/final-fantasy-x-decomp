@@ -22,7 +22,6 @@ extern void func_01B08BD8(float (*m)[4]);
 extern void func_01B08BA8(float (*m)[4]);
 extern s32 func_0010D380(void *a0, s32 a1, s32 a2);
 extern s32 func_0010D3A8(void *a0, s32 a1, s32 a2);
-extern void func_0010D4A0(void *a0, s32 a1);
 extern void func_0010D4D8(void *a0, s32 a1);
 
 void func_01B06CD8(void *a0, float *a1, s32 a2)

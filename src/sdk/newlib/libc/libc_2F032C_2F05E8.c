@@ -54,7 +54,7 @@ char *func_002F072C(char *dst, const char *source)
                 } while (!any);
             }
             tail = out;
-            goto byte_tail;
+            goto byte_tail; /* DEBT(GOTO): preserve ee-gcc CFG */
         } else {
             register unsigned long word __asm__("$10") = *(const unsigned long *)src; /* DEBT(REG): word in $10 holds the source word being tested for a terminator. */
             unsigned long again;

@@ -19,10 +19,14 @@ extern u8 D_01B00CE0;
 extern u8 D_01B17E88[];
 extern void *D_006A3924;
 
-#include "../../types/Args2B.h"
+typedef struct {
+    void *a;
+    u8 pad04;
+    u8 b;
+} Args2B_09621_9ec8;
 
 s32 func_01B09EC8(void) {
-    Args2B arg;
+    Args2B_09621_9ec8 arg;
     void *p;
 
     if (D_01B00044 < 4) {

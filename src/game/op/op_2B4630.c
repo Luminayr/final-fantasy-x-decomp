@@ -1,9 +1,9 @@
 /* tu_329 0x2b4630-0x2b4ff8: low; ~op (config/tu_map.tsv) */
 /* DEBT(NAME): module and names guessed: sound/debug dual-output dispatch wrappers (see w10.h). */
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
 #include "ffx/oef2.h"
 
 void *func_002CEF98(u8 *resource, int index);
@@ -233,13 +233,13 @@ s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
     switch (kind) {
     case 2:
         ret = 0;
-        goto ret0;
+        goto ret0; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 3:
         ret = 0;
-        goto ret0;
+        goto ret0; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 6:
         ret = 0;
-        goto ret0;
+        goto ret0; /* DEBT(GOTO): preserve ee-gcc CFG */
     default: {
         /* DEBT(REG): Compute the count byte offset in v0 before forming the address in a1. */
         register u32 off2 __asm__("$2") = kind << 1;
@@ -255,7 +255,7 @@ s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
             /* DEBT(REG): Keep the bounds result in v1 across the branch to the store. */
             register s32 ok __asm__("$3") = idx < ((n2 + 3) & 0xFC);
             if (ok) {
-                goto set;
+                goto set; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         ret = 0;

@@ -1,12 +1,11 @@
 #include "ffx/model_work.h"
 #include "common.h"
 
+#include "ovl_resident.h"
 extern void *D_01B0BD5C;
 
 extern int func_01B04B70(int);
-extern int func_002A7120(int, int, int);
 extern void func_01B066B8(int, int, int);
-extern void *func_001038F8(void);
 struct Chr;
 
 void func_01B02CA0(void)

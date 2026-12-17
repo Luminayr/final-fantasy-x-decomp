@@ -24,7 +24,7 @@ top:
             break;
         }
         s->state = 0x2710;
-        goto top;
+        goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x2710:
         {
             void *p1D0 = &s->draw;

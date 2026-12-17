@@ -4,8 +4,6 @@
 extern u8 D_01B090E8[];
 extern u8 D_01B09108[];
 
-extern int func_00110718(int, int);
-extern void func_00117E58(int);
 extern int func_01B01F20(int);
 extern int func_01B01F58(int, int);
 extern void func_01B02D18(int, int);

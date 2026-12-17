@@ -1,6 +1,6 @@
 /* Draw a gap-aware trail as a three-vertex cross-section per sample (9194:0x01B08A78, 9647:0x01B08368). */
 #include "vu0.h"
-#include "ffx/t2.h"
+#include "ffx/yi_image.h"
 #include "trail_effect.h"
 
 typedef struct {

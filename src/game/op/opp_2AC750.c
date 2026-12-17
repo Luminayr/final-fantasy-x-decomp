@@ -3,12 +3,12 @@
 #include "ffx/haze.h"
 #include "ffx/gs_env.h"
 #include "vu0.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/v6.h"
-#include "ffx/w10.h"
-#include "ffx/r6.h"
-#include "ffx/g4.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/particle_vector.h"
+#include "ffx/op_sif_ext.h"
 #include "opp_anim.h"
 
 extern float D_004F3FD0[];
@@ -248,7 +248,7 @@ void opp_anm(ScriptThread *thread, OpusPool *b)
                 } else {
                     if (sub->data.draw.flags & 0x8000) {
                         sub->data.draw.playback.anim.index = 0;
-                        goto zero;
+                        goto zero; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     opus_draw_off(&b->slots, thread->slotIndex);
                     --thread->listCursor;
@@ -546,10 +546,10 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
 
         d = res->capacity;
         s7 = idx - 1;
-        goto top;
+        goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
     next:
         d = res->capacity;
-        goto top;
+        goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
     skip:
         s7 = a0 - 1;
     top:
@@ -562,7 +562,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         {
             register float fq __asm__("$f2") = q->point.distance.value; /* DEBT(REG): Use f2 for the point distance in the VU interpolation block. */
             if (!(t <= fq)) {
-                goto other_path;
+                goto other_path; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         {
@@ -669,10 +669,10 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
             w->phase = e;
             w->scale = f0;
             if (lt) {
-                goto next;
+                goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
-        goto done;
+        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
     other_path:
         {
             register u32 j __asm__("$2") = sp.j; /* DEBT(REG): Increment the scan index in v0. */
@@ -685,7 +685,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
             j1 &= 0xFFFF;
             sp.j = j1;
             if (j1 < lim) {
-                goto skip;
+                goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
     }
@@ -1034,7 +1034,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             register s32 s7i __asm__("$3") = idx - 1; /* DEBT(REG): Compute the previous index in v1 before spilling it. */
             sp.s7 = s7i;
         }
-        goto top;
+        goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
         /* DEBT(FAKE): an empty loop construct in front of the label gives it the 8-byte loop alignment of the
          * original (which was a real loop statement) */
         do {
@@ -1042,7 +1042,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         for (;;) {
         next:
             a2 = res->capacity;
-            goto top;
+            goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
         skip:
             a0 -= 1;
             sp.s7 = a0;
@@ -1178,7 +1178,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 j1 &= 0xFFFF;
                 sp.j = j1;
                 if (j1 < lm) {
-                    goto skip;
+                    goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             break;
@@ -1501,7 +1501,7 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
         sp.pkt = pk;
     }
     if (cnt == 0) {
-        goto out;
+        goto out; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     /* DEBT(FAKE): an empty loop construct in front of the label gives it the 8-byte loop alignment of the original */
     do {
@@ -1511,7 +1511,7 @@ top:
     {
         register OpusPool *bb __asm__("$3") = sp.b; /* DEBT(REG): Reload the pool into v1 at the top of each iteration. */
         if (pc == 0) {
-            goto empty;
+            goto empty; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         {
             u32 h = e->subIndex;
@@ -1526,7 +1526,7 @@ top:
                 n += 1;
                 next = e + 1;
                 sp.n = n;
-                goto dispatch;
+                goto dispatch; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
     }
@@ -1567,13 +1567,13 @@ top:
             {
                 u32 fl = th->yieldTicks;
                 if (fl == 0) {
-                    goto again;
+                    goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 e->control.state.commandDelay = fl;
                 e->pc = pc;
                 th->yieldTicks = 0;
                 if (pc == 0) {
-                    goto cont_reload;
+                    goto cont_reload; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
         } else {
@@ -1766,7 +1766,7 @@ dispatch:
         if (f212 == 0) {
             an = e->animation;
             if (an == 0) {
-                goto cont_reload;
+                goto cont_reload; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             {
                 u32 c;
@@ -1802,12 +1802,12 @@ dispatch:
                             t &= 0x80;
                             if (t != 0) {
                                 e->control.state.frame = 0;
-                                goto zero;
+                                goto zero; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
                             /* DEBT(FAKE): keeps the known-zero register from being reused as the constant 0 below */
                             __asm__ volatile("" : "+r"(t));
                             e->pc = 0;
-                            goto cont_reload;
+                            goto cont_reload; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                     }
                     q = &an->frames[kb];
@@ -1819,12 +1819,12 @@ dispatch:
             }
         }
         if (owu_chr_drawoff_back[r->characterId] & r->flags.drawOffMask) {
-            goto cont_reload;
+            goto cont_reload; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         an = e->animation;
         tha = &th->result.shape;
         if (an == 0) {
-            goto cont_reload;
+            goto cont_reload; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         {
             s32 offset;
@@ -1837,20 +1837,20 @@ dispatch:
             th->result.shape.packet = pk;
             sp.pkt = func_002CD590(packet, tha);
         }
-        goto cont_reload;
+        goto cont_reload; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 empty:
     n += 1;
     next = e + 1;
     sp.n = n;
-    goto cont;
+    goto cont; /* DEBT(GOTO): preserve ee-gcc CFG */
 cont_reload:
     cnt = hd->count;
 cont:
     n = AMM_V(s32, sp.n);
     e = next;
     if (n < (s32)cnt) {
-        goto top;
+        goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 out:
     {

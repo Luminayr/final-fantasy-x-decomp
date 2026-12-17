@@ -9,11 +9,11 @@ typedef struct {
     u32 state;
     u8 pad1c[0x10];
     s32 ticks;
-} State;
+} State_09307_01b027f8;
 typedef struct {
     void *self;
-    State *work;
-} Task_09307;
+    State_09307_01b027f8 *work;
+} Task_09307_01b027f8;
 extern void *D_01B00694;
 extern s32 D_01B0069C;
 extern u8 D_01B007C0[];
@@ -54,7 +54,7 @@ extern void func_01B0B200(void *);
 extern void func_01B0E1D8(void *);
 extern void func_01B0F230(void *);
 
-void func_01B027F8(Task_09307 *task)
+void func_01B027F8(Task_09307_01b027f8 *task)
 {
     union {
         void *word[10];
@@ -64,7 +64,7 @@ void func_01B027F8(Task_09307 *task)
         } high;
     } p;
     void *m30, *m34, *m38, *m3c, *m40;
-    State *work = task->work;
+    State_09307_01b027f8 *work = task->work;
     switch (work->state) {
     case 0:
         work->ticks = 0;

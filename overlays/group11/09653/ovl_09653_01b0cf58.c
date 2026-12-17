@@ -36,7 +36,7 @@ loop:
     case 0:
         if (func_0029B830(2) == 0) {
             g_state_0044++;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         return 0;
     case 1:
@@ -44,7 +44,7 @@ loop:
             return 0;
         }
         g_state_0044++;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 2:
         if (func_00294578(2) != 0) {
             return 0;

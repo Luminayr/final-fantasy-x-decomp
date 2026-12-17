@@ -1,11 +1,11 @@
 /* tu_123 0x171ef0-0x174ff8: low; ~yi (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/b0.h"
-#include "ffx/v1.h"
-#include "ffx/s1.h"
+#include "ffx/yi_map.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/assert_funcs.h"
+#include "ffx/movie_work.h"
+#include "ffx/chr_atel_ext.h"
 
 void yiInit(void)
 {

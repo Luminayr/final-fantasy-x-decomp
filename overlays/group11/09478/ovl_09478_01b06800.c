@@ -5,7 +5,7 @@ extern u8 *D_01B102F0;
 extern u8 D_01B00EE8[];
 
 extern int func_01B0A378(int);
-extern s32 func_00110648(int, int);
+extern int func_00110648(int, int);
 extern void func_01B09FE0(int, void *);
 extern void func_01B0A560(int, void *);
 extern void func_01B060C8(void);

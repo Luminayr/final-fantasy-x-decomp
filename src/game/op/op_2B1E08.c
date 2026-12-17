@@ -5,11 +5,11 @@
 #include "ffx/gs_env.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
-#include "ffx/q7.h"
-#include "ffx/w10.h"
-#include "ffx/r6.h"
-#include "ffx/v6.h"
-#include "ffx/g4.h"
+#include "ffx/op_trail.h"
+#include "ffx/op_packed_resource.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/op_sif_ext.h"
 
 void func_002B1E08(void)
 {
@@ -754,7 +754,7 @@ s32 func_002B2D58(OpTimedHandler fn, void *arg0, void *arg1, u16 count, s32 bank
 
     do {
         if (*p < 0) {
-            goto search;
+            goto search; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         p++;
     } while ((int)p < (int)end);
@@ -770,7 +770,7 @@ search:
     e = &D_006F2FE0[bank];
     for (id = 0; id < OP_TIMED_BANK_SIZE; id++, e++) {
         if (e->fn == 0) {
-            goto found;
+            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     return -1;

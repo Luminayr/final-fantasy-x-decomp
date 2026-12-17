@@ -1,9 +1,9 @@
 /* tu_013 0x10ea50-0x110158: low; ~Sg (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/v0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
 
 /* DEBT(TYPE): global type guessed from the access width only */
 void func_0010EA50(s32 v)

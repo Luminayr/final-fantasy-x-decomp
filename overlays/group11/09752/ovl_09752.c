@@ -16,7 +16,7 @@ typedef struct P52Part {
     union {
         float f[4];
         u_long128 q;
-    } position;        /* 0x40 */
+    } position_09752;        /* 0x40 */
     int rotation[3];   /* 0x50 */
     int flag5C;        /* 0x5C */
     float scale[4];    /* 0x60 */
@@ -448,14 +448,14 @@ void func_01B00E78(P52Part *o, int id,
     _pppStartPart((struct PppMngFull *)o, 0x1000, D_01E024A0.parts[id], 1);
     o->rotation[0] = (int)rx;
     o->rotation[1] = (int)ry;
-    o->position.f[0] = x;
+    o->position_09752.f[0] = x;
     o->rotation[2] = (int)rz;
-    o->position.f[1] = y;
-    o->position.f[2] = z;
+    o->position_09752.f[1] = y;
+    o->position_09752.f[2] = z;
     o->scale[0] = sx;
     o->scale[1] = sy;
     o->scale[2] = sz;
-    o->position.f[3] = 1.0f;
+    o->position_09752.f[3] = 1.0f;
     o->enabled = 1;
     o->flag5C = 1;
     o->scale[3] = 1.0f;
@@ -671,7 +671,7 @@ int func_01B01650(void)
         } else {
             n = D_01E023C0 - 0x78;
             if ((u32)n >= 0x64) {
-                goto skip;
+                goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             c.f18.b[3] = (u32)((0x64 - n) << 7) / 0x64;
         }

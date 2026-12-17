@@ -1,10 +1,10 @@
 /* tu_359 0x2e9828-0x2eb7a0: low; unk_2E9828 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/v7.h"
-#include "ffx/g4.h"
-#include "ffx/w11.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_libc_ext.h"
+#include "ffx/op_sif_ext.h"
+#include "ffx/platform_sound_ext.h"
 
 /* sceGsSetDefTexEnv-style packet: TEXFLUSH, TEX1_1, TEX0_1, CLAMP_1 (A+D pairs) */
 int func_002E9828(unsigned long *p, s16 flush, s16 tbp0, s16 tbw, s16 psm, s16 tw, s16 th, s16 tfx, s16 cbp, s16 cpsm, s16 cld, s16 filter)

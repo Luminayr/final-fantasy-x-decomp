@@ -1,10 +1,10 @@
 /* tu_194 0x1c5e90-0x1c8c80: medium; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/v3.h"
-#include "ffx/s3.h"
-#include "ffx/u2.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_number_event.h"
+#include "ffx/battle_core_ext.h"
+#include "ffx/battle_party_stats.h"
 
 int func_001C7D60(int id);
 void func_00117D58(Chr *chr, int value);
@@ -562,13 +562,13 @@ int MsSetDeath(int id, int arg1) {
             MsSetDeathProcess(id, c);
             if (c->f109 != 1) {
                 if (c->f109 == 6) {
-                    goto L_type6;
+                    goto L_type6; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (c->condition.bytes.escaped == 0) {
-                    goto L_no_A8D;
+                    goto L_no_A8D; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (c->condition.bytes.stone == 0) {
-                    goto L_no_A8E;
+                    goto L_no_A8E; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 MsStoneRegist(id);
                 MsSetMotion(id, 0x3A, 1, 0, arg1, 0, 0);
@@ -624,7 +624,7 @@ void MsSetDeathProcess(int id, BtlChr *c) {
 
     c->condition.bytes.death = 2;
     func_001B6790(id, pos);
-    *(float *)((u8 *)c + 0xC30) = pos[1];
+    c->deathPositionY = pos[1];
     MsAtelRequestCamera(0, id, 0x3F, 0xFFFF, 0, 1, 0, 0);
     c->f1CE = 0;
     c->f1CF = 0;

@@ -6,11 +6,17 @@
 #include "ffx/oef2.h"
 #include "p8_types.h"
 
-#include "../../types/Cfg09393.h"
+typedef struct Cfg09393_09393_0c10 {
+    int unk00;
+    int count;
+    u8 pad08[0x0C];
+    u8 ids[0xB0];
+    void *chrs[3];
+} Cfg09393_09393_0c10;
 
 extern u8 D_01B00040[];
 extern P9Word D_01B00678[];
-extern Cfg09393 D_01B00740;
+extern Cfg09393_09393_0c10 D_01B00740;
 extern P8PppMgr D_01B07AE8;
 extern int D_01B07B28;
 extern void *D_01B07B2C;
@@ -43,7 +49,7 @@ int func_01B00C18(void)
 
 int func_01B00C40(void)
 {
-    Cfg09393 *p = &D_01B00740;
+    Cfg09393_09393_0c10 *p = &D_01B00740;
     u8 *buf = D_01B93700;
     P8PppMgr *mgr;
     int i;

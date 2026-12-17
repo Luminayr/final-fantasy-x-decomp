@@ -262,11 +262,11 @@ void func_01B09360(void *node, void *unused)
         src = (float (*)[4])*ptr_p + cnt - 1;
         i--;
         next_idx = 1;
-        goto first_copy;
+        goto first_copy; /* DEBT(GOTO): preserve ee-gcc CFG */
       }
     }
 
-    goto finish;
+    goto finish; /* DEBT(GOTO): preserve ee-gcc CFG */
     while (i >= 0)
     {
       {

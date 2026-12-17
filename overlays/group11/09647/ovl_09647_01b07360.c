@@ -21,9 +21,25 @@ typedef struct Ovl09647Ctx {
     u8 b05;
 } Ovl09647Ctx;
 
-#include "../../types/BlurVec2.h"
+typedef struct {
+    float x;
+    float y;
+} BlurVec2_09647_01b07360;
 
-#include "../../types/BlurPktParams.h"
+typedef struct BlurPktParams_09647_01b07360 {
+    u32 col[4];          /* 0x00 */
+    BlurVec2_09647_01b07360 pos;        /* 0x10 */
+    float pad18[2];      /* 0x18 */
+    unsigned long frame; /* 0x20 */
+    unsigned long alpha; /* 0x28 */
+    unsigned long xyoff; /* 0x30 */
+    float zoom;          /* 0x38 */
+    u32 pad3C;           /* 0x3C */
+    u32 pkt;             /* 0x40 */
+    u8 pad44[28];        /* 0x44 */
+    u8 ctx;              /* 0x60 */
+    u8 pad61[15];        /* 0x61 */
+} BlurPktParams_09647_01b07360;
 
 extern u_long128 D_006F2D40;
 extern u8 *D_01B00048;
@@ -47,7 +63,7 @@ typedef union {
     u32 w[4];
 } GsQword;
 
-static inline void build_blur_pkt(BlurPktParams *p) {
+static inline void build_blur_pkt(BlurPktParams_09647_01b07360 *p) {
     GsDword *t2 = (GsDword *)p->pkt;
     GsDword *t1 = t2 + 12;
     unsigned long f;
@@ -120,7 +136,7 @@ static inline void build_blur_pkt(BlurPktParams *p) {
 }
 
 void func_01B07360(Ovl09647Ctx *arg0) {
-    BlurPktParams p;
+    BlurPktParams_09647_01b07360 p;
     s32 dbIdx;
     Ovl09647Node *s1;
     u8 *dbuf;

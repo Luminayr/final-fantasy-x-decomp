@@ -66,7 +66,6 @@ extern u8 D_01B1B6F0[];
 extern void *D_01B1B71C;
 
 extern int MsGetSummonerNum(int);
-extern void func_00282060(struct Pool *, u8, u8);
 
 extern void func_01B0AEF0(void *, void *, void *, void *, void *, void *);
 extern void func_01B0D1B0(ParticleTrackerInit *);
@@ -84,9 +83,13 @@ extern void func_01B0F970(BlurNode **);
 extern void func_01B0F9D8(ColorAndScalarFade *);
 extern void func_01B0FA60(ColorTransitionInit *);
 extern void func_01B0FCA8(ColorTransitionMessage *);
-#include "../../types/BonePositionMessage.h"
+typedef struct {
+    P5Chr *object;
+    s32 bone;
+    float *position;
+} BonePositionMessage_09653_01b0b938;
 
-extern void func_01B10BE0(BonePositionMessage *);
+extern void func_01B10BE0(BonePositionMessage_09653_01b0b938 *);
 extern void func_01B110E8(CharacterNodeInit *);
 extern void func_01B11188(void *);
 extern void func_01B11290(void *);
@@ -113,7 +116,7 @@ typedef union {
     ParticleTrackerInit tracker;
     BlurNodeInit blur;
     SceneTranslationInit translation;
-    BonePositionMessage bonePosition;
+    BonePositionMessage_09653_01b0b938 bonePosition;
     P6Iter visit;
     ColorTransitionMessage color;
     ColorAndScalarFade colorFade;
@@ -340,7 +343,7 @@ retry:
             m->scaleInit.node = &p73a0->node;
             func_01B14B40(&m->scaleInit);
             {
-                BonePositionMessage *message = &m50.bonePosition;
+                BonePositionMessage_09653_01b0b938 *message = &m50.bonePosition;
                 m50.bonePosition.position = &p73a0->v.x;
                 m50.bonePosition.bone = D_01B00850[1];
                 message->object = p70a0;
@@ -407,7 +410,7 @@ retry:
                 func_01B16360(arg13);
             }
             s4->state = 20;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         case 20:
             s4->state = 21;
@@ -444,7 +447,7 @@ retry:
             /* fallthrough */
         case 24:
             s4->state = 30;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 30:
             s4->w2C = 0;
             s4->state = 31;
@@ -530,7 +533,7 @@ retry:
         }
         case 33:
             s4->state = 40;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 40: {
             Msg50_09653 *m = &m50;
             m50.scaleInit.node = (P6Node *)p7400;
@@ -637,7 +640,7 @@ retry:
             /* fallthrough */
         case 44:
             s4->state = 50;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 50:
             s4->state = 51;
             /* fallthrough */
@@ -748,7 +751,7 @@ retry:
                 trackerTransformAfterDetach = p7d00;
                 func_01B163B0(&trackerTransformAfterDetach);
                 s4->state = 60;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 60:
@@ -842,7 +845,7 @@ retry:
                 firstAnimationAfterDetach = p8ec0;
                 func_01B19388(&firstAnimationAfterDetach);
                 s4->state = 70;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 70:
@@ -928,7 +931,7 @@ retry:
         case 74:
             if (s4->w2C >= 90) {
                 s4->state = 10000;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 10000:

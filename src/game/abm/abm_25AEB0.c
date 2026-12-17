@@ -7,13 +7,13 @@
 #include "ffx/gs_env.h"
 #include "ffx/model_draw.h"
 #include "vu0.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/s6.h"
-#include "ffx/t6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
-#include "ffx/g4.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/status_history.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
+#include "ffx/op_sif_ext.h"
 #undef func_0025B558
 
 void func_0025AEB0(AbmMenuState *menus)
@@ -707,22 +707,22 @@ void func_0025C350(void)
             u8 *s;
 
             XF_25C350(vt, v[0]);
-            if (v[0][3] <= 0.0f) goto next;
+            if (v[0][3] <= 0.0f) goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
             q1 = v[1];
             s = hd + 0x24;
             p1 = q1;
             XF_25C350(s, p1);
-            if (v[1][3] <= 0.0f) goto next;
+            if (v[1][3] <= 0.0f) goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
             q2 = v[2];
             s = hd + 0x28;
             p2 = q2;
             XF_25C350(s, p2);
-            if (v[2][3] <= 0.0f) goto next;
+            if (v[2][3] <= 0.0f) goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
             q3 = v[3];
             s = hd + 0x2C;
             p3 = q3;
             XF_25C350(s, p3);
-            if (v[3][3] <= 0.0f) goto next;
+            if (v[3][3] <= 0.0f) goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         DIV_25C350(v[0][3], v[0], qa);
         {
@@ -751,7 +751,7 @@ void func_0025C350(void)
                     CLIP_25C350(q2);
                     if (cflag & 0xC0) {
                         CLIP_25C350(q3);
-                        if (cflag & 0xC0) goto next;
+                        if (cflag & 0xC0) goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
             }
@@ -777,7 +777,7 @@ void func_0025C350(void)
             VU0_OP("vnop");
             VU0_OP("vnop");
             VU0_CFC2_NI(cflag, 16);
-            if (cflag & 0xC0) goto next;
+            if (cflag & 0xC0) goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         {
             u8 *s;
@@ -1249,7 +1249,7 @@ void func_0025D050(void)
                         register int k14 __asm__("$2") = 0x14000; /* DEBT(REG) */
                         d = k14 - (d << 2);
                         if (d > 0xFFFF) {
-                            goto skip;
+                            goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                         __asm__("" : : "r"(k14)); /* DEBT(REG): no instruction; keeps $2 occupied across the compare */
                     }
@@ -1354,7 +1354,7 @@ void func_0025D050(void)
                         }
                         op1_md_draw((OmdH *)D_0033A3F0, &param);
                     }
-                    goto adv;
+                    goto adv; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             n1 = n - 1;
@@ -1538,7 +1538,7 @@ void func_0025D7E8(AbmPlainStrip *w, AbmLinkSample *src, int n)
         p->v[4].z2 = w->z;
         p->v[4].f2 = 0;
     }
-    goto enter; /* DEBT(FAKE): loop entered past its increment, as in the original (the loop is not loop-optimised) */
+    goto enter; /* DEBT(FAKE): loop entered past its increment, as in the original (the loop is not loop-optimised) */ /* DEBT(GOTO): preserve ee-gcc CFG */
     do {
         s++;
     enter:
@@ -1810,7 +1810,7 @@ void func_0025DFD0(AbmLitStrip *w, AbmLinkSample *src, int n)
         p->v[6].z2 = w->z;
         p->v[6].f2 = 0;
     }
-    goto enter; /* DEBT(FAKE): loop entered past its increment, as in the original (the loop is not loop-optimised) */
+    goto enter; /* DEBT(FAKE): loop entered past its increment, as in the original (the loop is not loop-optimised) */ /* DEBT(GOTO): preserve ee-gcc CFG */
     do {
         s++;
     enter:
@@ -2677,7 +2677,7 @@ void func_0025F898(void)
             }
         }
     }
-    alpha = (int)(*(float *)((u8 *)lpamng + 0x115A4) * 128.0f) & 0xFF;
+    alpha = (int)(lpamng->f115A4 * 128.0f) & 0xFF;
     e = lpamng->points;
     pp = pos;
     n = 7;
@@ -2797,7 +2797,7 @@ void func_002600F8(int x, int y)
     anim:
         if (++lpamng->portraitSlideStep >= 5) {
             lpamng->portraitSlideMode = 0;
-            goto draw_normal;
+            goto draw_normal; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         {
             int x0 = (x >= 0) ? x : 0;
@@ -2816,7 +2816,7 @@ void func_002600F8(int x, int y)
         }
     } else if (mode == 2) {
         off = -(lpamng->portraitSlideStep * 0x5B) / 4 + 0x50;
-        goto anim;
+        goto anim; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 draw_normal:
     p = D_006A3BCC;

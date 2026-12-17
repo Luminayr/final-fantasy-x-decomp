@@ -7,16 +7,20 @@ typedef struct {
     u32 u0C;
 } Arg10D8;
 
-#include "../../types/Arg1120.h"
+typedef struct {
+    u8 *obj;
+    u32 shift;
+    u32 set;
+} Arg1120_09641_d6a8;
 
-typedef struct Node1168 Node1168;
-struct Node1168 {
+typedef struct Node1168_09641_d6a8 Node1168_09641_d6a8;
+struct Node1168_09641_d6a8 {
     void *vtbl;
-    Node1168 *prev;
-    Node1168 *next;
-    Node1168 *tail;
-    Node1168 *head;
-    Node1168 *parent;
+    Node1168_09641_d6a8 *prev;
+    Node1168_09641_d6a8 *next;
+    Node1168_09641_d6a8 *tail;
+    Node1168_09641_d6a8 *head;
+    Node1168_09641_d6a8 *parent;
     u16 count;
     u8 b1A;
     u8 b1B;
@@ -46,8 +50,8 @@ struct Node1168 {
 };
 
 typedef struct {
-    Node1168 *node;
-    Node1168 *parent;
+    Node1168_09641_d6a8 *node;
+    Node1168_09641_d6a8 *parent;
     float f08;
 } Arg1168;
 
@@ -72,7 +76,7 @@ void func_01B110D8(Arg10D8 *a)
     }
 }
 
-void func_01B11120(Arg1120 *a)
+void func_01B11120(Arg1120_09641_d6a8 *a)
 {
     u8 *obj = a->obj;
     if (a->set != 0) {
@@ -84,8 +88,8 @@ void func_01B11120(Arg1120 *a)
 
 void func_01B11168(Arg1168 *a)
 {
-    Node1168 *n = a->node;
-    Node1168 *p = a->parent;
+    Node1168_09641_d6a8 *n = a->node;
+    Node1168_09641_d6a8 *p = a->parent;
     u8 *v;
     float f;
 

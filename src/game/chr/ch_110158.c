@@ -1,10 +1,10 @@
 /* tu_014 0x110158-0x1106a8: medium; ~Ch (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/chr_shade.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/v0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
 
 float func_00110158(Chr *chr)
 {
@@ -79,7 +79,7 @@ void func_00110260(Chr *chr, float v)
 
 void func_00110270(Chr *chr, float v)
 {
-    *(float *)((u8 *)chr + 0x54) = v * 0.05f;
+    chr->displacement[1] = v * 0.05f;
 }
 
 float func_00110280(Chr *chr)

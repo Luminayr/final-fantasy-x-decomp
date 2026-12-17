@@ -2,11 +2,11 @@
 #define func_00104358 _hdr_func_00104358
 #include "common.h"
 #include "ffx/gs_image.h"
-#include "ffx/q0.h"
-#include "ffx/r0.h"
-#include "ffx/s0.h"
-#include "ffx/u0.h"
-#include "ffx/v0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/chr_fx_slot.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
 #undef func_00104358
 
 s32 func_001041C8(int i, int v)

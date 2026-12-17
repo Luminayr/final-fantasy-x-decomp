@@ -4,13 +4,13 @@
 #define D_0030E0BC _hdr_D_0030E0BC
 #include "common.h"
 #include "ffx/dma_channel.h"
-#include "ffx/q3.h"
-#include "ffx/r1.h"
-#include "ffx/b0.h"
-#include "ffx/u1.h"
-#include "ffx/v1.h"
-#include "ffx/s1.h"
-#include "ffx/w2.h"
+#include "ffx/yi_map.h"
+#include "ffx/atel_movie.h"
+#include "ffx/assert_funcs.h"
+#include "ffx/cd_hdd_install.h"
+#include "ffx/movie_work.h"
+#include "ffx/chr_atel_ext.h"
+#include "ffx/chr_menu_ext.h"
 #undef D_0030E0BC
 #undef D_005661F4
 #undef func_00168B88
@@ -605,7 +605,7 @@ retry: /* DEBT(GOTO): original retries partition open/create via backward goto (
             func_00166458();
             retry_busy++;
             if (retry_busy < 5) {
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             return 1;
         case -0x1B:
@@ -626,7 +626,7 @@ retry: /* DEBT(GOTO): original retries partition open/create via backward goto (
             func_002FC768(fd);
             func_002FD720(path);
             if (retry_io < 2) {
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             return 2;
         }
@@ -749,14 +749,14 @@ int func_00167488(void)
     }
 
     i = 0;
-    goto loop_test;
+    goto loop_test; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     do {
         {
             s32 d2;
             if (func_002EEE88(D_0030DE84, dvd_hdd_copy_system_cnf_buff, 0x20) != 0) {
                 i = 0;
-                goto restart_file;
+                goto restart_file; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         {
@@ -765,7 +765,7 @@ int func_00167488(void)
             fd = func_002FC4E0(fn, 0x603, 0x1FF);
         }
         if (fd < 0) {
-            goto err_break;
+            goto err_break; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         {
             Rec597490 *rp = (Rec597490 *)(off + (u32)rec_base);
@@ -785,37 +785,37 @@ int func_00167488(void)
         }
         lba32 = (s32)lba;
         max_chunk = 0x100000;
-        goto chunk_check;
+        goto chunk_check; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         do {
             {
                 s32 neg_c2 = -chunk2;
                 ret = func_002FC8E8(fd, neg_c2, 1);
                 if (ret < 0) {
-                    goto close_and_check;
+                    goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 ret = func_002FCB20(fd, buf2, chunk2);
                 if (ret != rem) {
-                    goto close_and_check;
+                    goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (func_002EEE88(buf1, buf2, chunk2) == 0) {
-                    goto close_and_check;
+                    goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 ret = func_002FC8E8(fd, neg_c2, 1);
                 if (ret < 0) {
-                    goto close_and_check;
+                    goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             {
                 int wr = write_retry + 1;
                 write_retry = wr;
                 if (wr < 4) {
-                    goto small_chunk_write;
+                    goto small_chunk_write; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             func_002FC768(fd);
             __asm__("" : : "r"(ret), "r"(prog));
-            goto unlink_and_retry;
+            goto unlink_and_retry; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         big_chunk:
             prog += 0x100000;
@@ -835,15 +835,15 @@ int func_00167488(void)
         big_chunk_write:
             ret = func_002FCD90(fd, buf1, 0x100000);
             if (ret < 0) {
-                goto close_and_check;
+                goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             ret = func_002FC8E8(fd, -0x100000, 1);
             if (ret < 0) {
-                goto close_and_check;
+                goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             ret = func_002FCB20(fd, buf2, 0x100000);
             if (ret != max_chunk) {
-                goto close_and_check;
+                goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (func_002EEE88(buf1, buf2, 0x100000) != 0) {
                 ret = func_002FC8E8(fd, -0x100000, 1);
@@ -866,13 +866,13 @@ int func_00167488(void)
             rem -= 0x100000;
             lba += 0x200;
             if (rem <= 0) {
-                goto close_and_check;
+                goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             lba32 = (s32)lba;
 
         chunk_check:
             if (rem > max_chunk) {
-                goto big_chunk;
+                goto big_chunk; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             chunk = (s32)rem;
             chunk2 = chunk;
@@ -896,10 +896,10 @@ int func_00167488(void)
         func_002FC768(fd);
         func_002FE638(path, 0);
         if (ret == 0) {
-            goto next_file;
+            goto next_file; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (ret >= 0) {
-            goto next_file;
+            goto next_file; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         {
             int fr = file_retry + 1;
@@ -913,7 +913,7 @@ int func_00167488(void)
         if (func_002FD720(fname) != 0) {
             return 1;
         }
-        goto retry_file;
+        goto retry_file; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     next_file:
         i++;
@@ -935,10 +935,10 @@ int func_00167488(void)
             rem = *(s64 *)((u8 *)_D_00597498 + off);
         }
         if (rem == 0) {
-            goto next_file;
+            goto next_file; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (hdd_rmode_get(i) == 0) {
-            goto next_file;
+            goto next_file; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         D_005979D8 = 2;
         func_002D1FF0();
@@ -1263,27 +1263,27 @@ int func_00168090(int fd)
         {
             register int one __asm__("$2") = 1;
             if (i == one) {
-                goto case1;
+                goto case1; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (i < 2) {
                 if (i == 0) {
-                    goto case0;
+                    goto case0; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
-                goto sw_done;
+                goto sw_done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (i == 2) {
-                goto case2;
+                goto case2; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
-            goto sw_done;
+            goto sw_done; /* DEBT(GOTO): preserve ee-gcc CFG */
         case0:
             func_002EEF1C(buf, dvd_hdd_copy_system_cnf_buff, sz);
-            goto sw_done;
+            goto sw_done; /* DEBT(GOTO): preserve ee-gcc CFG */
         case1:
             {
                 void *r = (void *)func_002EEF1C(buf, D_0030DEB8, sz);
                 *(HddPatch31 *)(buf + 0xE) = D_0030DE98;
                 __asm__ volatile("" : : "r"(r));
-                goto sw_done;
+                goto sw_done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         case2:
             func_002EEF1C(buf, D_0030E0D8, sz);
@@ -1611,7 +1611,7 @@ int func_00168B88(void)
                     if (r == 0) {
                         break;
                     }
-                    goto read_err;
+                    goto read_err; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 {
                     register s32 lba_cur_s __asm__("$18") = (s32)lba; /* DEBT(REG): keep the final sector in s2 until the mismatch report */
@@ -1658,7 +1658,7 @@ int func_00168B88(void)
                     break;
                 }
                 if (r < 0) {
-                    goto read_err;
+                    goto read_err; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 lba_cur = (s32)lba;
                 {

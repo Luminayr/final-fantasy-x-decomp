@@ -15,7 +15,7 @@ extern void func_01B05888(s32, void *, void *);
 extern s32 func_01B069B8(void *, ParticleModel *, s32, s32, s32, ParticleModelUpdate, float);
 extern void func_01B034F0(ParticleModel *);
 extern void func_01B0A1D8(void *, s32);
-extern s32 func_002EFD78(void);
+extern int func_002EFD78(void);
 extern void func_01B05308(s32, void *);
 extern void func_01B05DD8(P8Motion *, s32);
 extern void func_01B04EA0(s32);

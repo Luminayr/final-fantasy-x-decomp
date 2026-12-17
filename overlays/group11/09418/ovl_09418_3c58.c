@@ -35,11 +35,23 @@ typedef struct {
 typedef struct {
     void *p00;
     void *p04;
-} Arg2;
+} Arg2_09418_3c58;
 
-#include "../../types/Arg4_09418.h"
+typedef struct {
+    void *p00;
+    void *p04;
+    void *p08;
+    u8 b0C;
+} Arg4_09418_3c58;
 
-#include "../../types/Arg6P.h"
+typedef struct {
+    void *p00;
+    void *p04;
+    void *p08;
+    void *p0C;
+    void *p10;
+    void *p14;
+} Arg6P_09418_3c58;
 
 typedef struct {
     void *p00;
@@ -48,7 +60,7 @@ typedef struct {
     void *p0C;
     void *p10;
     int p14;
-} Arg6I;
+} Arg6I_09418_3c58;
 
 extern u8 (*D_01B005E4)[0x100];
 extern u8 D_01B00900[];
@@ -80,10 +92,10 @@ void func_01B03C58(TaskArg3C58 *a0)
     Obj3C58 *fp = a0->p04;
     union {
         struct {
-            Arg4_09418 a0;
-            Arg6P a1;
+            Arg4_09418_3c58 a0;
+            Arg6P_09418_3c58 a1;
         } s;
-        Arg6I c;
+        Arg6I_09418_3c58 c;
     } u;
     void *tmp30;
     void *tmp34;
@@ -140,7 +152,7 @@ void func_01B03C58(TaskArg3C58 *a0)
         func_002DD0B0(&D_01B016F0[2].x, fp->fE0);
         {
             float y = Sg_GetSuimen() - 20.1f;
-            Arg6P *p;
+            Arg6P_09418_3c58 *p;
             bd0 = D_01B01BD0;
             u.s.a1.p00 = bd0;
             p = &u.s.a1;

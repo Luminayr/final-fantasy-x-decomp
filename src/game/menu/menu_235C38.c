@@ -1,11 +1,11 @@
 /* tu_261 0x235c38-0x2362b8: low; unk_235C38 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/w7.h"
-#include "ffx/q6.h"
-#include "ffx/s5.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
 
 void func_00235C38(Task *o)
 {
@@ -37,12 +37,12 @@ again:
             if (trig & 0x20) {
                 PLAY_SE(0x80000001);
                 st = 4;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (trig & 0x40) {
                 PLAY_SE(0x80000004);
                 st = 6;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (held & 0x5000) {
                 PLAY_SE(0x80000001);
@@ -64,13 +64,13 @@ again:
             o->results[0] = o->selection;
             *state = 5;
             st = 5;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 6:
             o->results[0] = (o->selectionStep = 1);
             o->selection = 1;
             *state = 7;
             st = 7;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 5:
         case 7:
         default:
@@ -211,12 +211,12 @@ again:
                     PLAY_SE(0x80000001);
                 }
                 st = 4;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (trig & 0x40) {
                 PLAY_SE(0x80000004);
                 st = 6;
-                goto again;
+                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (held & 0x5000) {
                 PLAY_SE(0x80000001);
@@ -239,13 +239,13 @@ again:
             o->results[0] = o->selection;
             *state = 5;
             st = 5;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 6:
             o->results[0] = 1;
             o->selectionStep = -1;
             *state = 7;
             st = 7;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 5:
         case 7:
         default:

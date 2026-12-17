@@ -1,11 +1,11 @@
 /* tu_262 0x2362b8-0x237888: low; ~TOMenuDrawYesNoWindow (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/w7.h"
-#include "ffx/q6.h"
-#include "ffx/s5.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
 
 extern char D_005723C0[];
 extern void func_001FA548(int x, int y, int w, int h);
@@ -377,7 +377,7 @@ again:
             *state = 9;
         case 9:
             st = 10;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 10:
             *state = 11;
             break;
@@ -589,13 +589,13 @@ Task *func_002373D8(MenuSelectionCheck cb, u8 **labels, u8 **help, s32 cnt, s32 
         o->choiceSpacing = g;
         if ((u16)g >= 0x20) {
             if ((u16)g > 0x80) {
-                goto set80;
+                goto set80; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             __asm__("" :: "r"(g)); /* DEBT(ORDER): keep the in-range quotient live through the upper bound check. */
-            goto reg;
+            goto reg; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         g = 0x20;
-        goto store;
+        goto store; /* DEBT(GOTO): preserve ee-gcc CFG */
     set80:
         g = 0x80;
     store:

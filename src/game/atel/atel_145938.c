@@ -1,11 +1,11 @@
 /* tu_078 0x145938-0x148660: low; ~Atel (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q1.h"
-#include "ffx/r1.h"
-#include "ffx/u0.h"
-#include "ffx/q2.h"
-#include "ffx/s1.h"
-#include "ffx/g0.h"
+#include "ffx/atel_expansion.h"
+#include "ffx/atel_movie.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/atel_rumble.h"
+#include "ffx/chr_atel_ext.h"
+#include "ffx/chr_motion_names.h"
 
 Chr *func_00102220(Chr *pool);
 
@@ -609,7 +609,7 @@ int func_00146B40(s32 *state)
                 if (func_00147E18() != 0) {
                     break;
                 }
-                goto fade;
+                goto fade; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 ret = 1;
             }
@@ -676,7 +676,7 @@ int func_00146CB8(s32 *state)
             if ((m >> i) & 1) {
                 func_00149080(D_0058E3D8->script, D_0058E3D8->sepHeader, 0, i, 1);
                 *state = 2;
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         *state = 5;
@@ -861,29 +861,29 @@ again:
         Actor *a = AtelGetBasicWork(D_0058D434);
         if (a->bindingType == ATEL_BIND_CHARACTER) {
             s = 2;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         AtelRecoverFPFromBattle(a);
         s = 14;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 2: {
         Actor *a = AtelGetBasicWork(D_0058D434);
         if (a->character != 0 && !(a->eventLinkFlags & ATEL_LINK_RELOAD_CHARACTER)) {
             s = 4;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         Ch_DataRead(a->bindingId);
         *st = 3;
         s = 3;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 3:
         if (Ch_DataReadSync(AtelGetBasicWork(D_0058D434)->bindingId) == 1) {
             break;
         }
         s = 4;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 4: {
         Actor *a = AtelGetBasicWork(D_0058D434);
         if (a->flags38.raw & 0x200) {
@@ -892,19 +892,19 @@ again:
         }
         if (a->attachments.bindings.parts.characters[0] != 0 || !(a->attachmentMask & 1)) {
             s = 6;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         Ch_DataRead(a->attachments.modelIds[0]);
         *st = 5;
         s = 5;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 5:
         if (Ch_DataReadSync(AtelGetBasicWork(D_0058D434)->attachments.modelIds[0]) == 1) {
             break;
         }
         s = 6;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 6: {
         Actor *a = AtelGetBasicWork(D_0058D434);
         if (a->flags38.raw & 0x400) {
@@ -915,44 +915,44 @@ again:
             Ch_DataRead(a->attachments.modelIds[1]);
             *st = 7;
             s = 7;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         s = 8;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 7:
         if (Ch_DataReadSync(AtelGetBasicWork(D_0058D434)->attachments.modelIds[1]) == 1) {
             break;
         }
         s = 8;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 8: {
         Actor *a = AtelGetBasicWork(D_0058D434);
         if (!(a->flags34.b.savedMotionGroups & ATEL_SAVED_MGRP_0)) {
             s = 10;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         ChN_ReadSystemMGRPstart(a->bindingId, 0);
         *st = 9;
         s = 9;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 9:
         if (ChN_ReadSystemMGRPsync(AtelGetBasicWork(D_0058D434)->bindingId, 0) == 1) {
             break;
         }
         s = 10;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10: {
         Actor *a = AtelGetBasicWork(D_0058D434);
         if (!(a->flags34.b.savedMotionGroups & ATEL_SAVED_MGRP_2)) {
             s = 12;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         ChN_ReadSystemMGRPstart(a->bindingId, 2);
         *st = 11;
         s = 11;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 11:
         if (ChN_ReadSystemMGRPsync(AtelGetBasicWork(D_0058D434)->bindingId, 2) == 1) {
@@ -1008,11 +1008,11 @@ again:
         if (D_0058D434 >= D_0058D438) {
             *st = 15;
             s = 15;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         *st = 1;
         s = 1;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 15: {
         int i;
         for (i = 0; i < D_0058D438; i++) {
@@ -1092,7 +1092,7 @@ loop:
         if (GetCD()->f8(1) == 0 && func_002D6730() == 0) {
             *state = 2;
             s = 2;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 2:

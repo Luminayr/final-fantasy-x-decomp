@@ -1,7 +1,7 @@
 #include "common.h"
 #include "ffx/types.h"
 #include "ffx/funcs.h"
-#include "ffx/r4.h"
+#include "ffx/menu_caption.h"
 
 extern float TkGetMessageSpeed(int speed);
 

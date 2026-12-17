@@ -2,19 +2,19 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
-typedef struct Node Node;
-typedef struct Update Update;
+typedef struct Node_09556_update_basis Node_09556_update_basis;
+typedef struct Update_09556_update_basis Update_09556_update_basis;
 typedef struct {
     u8 pad0[0x1C];
-    void (*update)(Update *);
-} Vtable_09556;
+    void (*update)(Update_09556_update_basis *);
+} Vtable_09556_update_basis;
 
-struct Node {
-    Vtable_09556 *vt;
+struct Node_09556_update_basis {
+    Vtable_09556_update_basis *vt;
     u8 pad4[4];
-    Node *next;
+    Node_09556_update_basis *next;
     u8 padC[4];
-    Node *child;
+    Node_09556_update_basis *child;
     u8 pad14[6];
     u8 tick;
     u8 pad1B[5];
@@ -23,23 +23,23 @@ struct Node {
     float matrix[16];
     u8 padE0[0x50];
     float scale[4];
-    Node *start, *width;
+    Node_09556_update_basis *start, *width;
     u8 pad148[8];
     float blend;
     int horizontal;
-    Node *end;
+    Node_09556_update_basis *end;
 };
-struct Update {
-    Node *node;
+struct Update_09556_update_basis {
+    Node_09556_update_basis *node;
     u8 dirty, tick;
     u8 pad[10];
 };
 
 extern void func_002DCFF8(float *, float *, float *, float);
 
-static inline void update_child(Node *child, Update *ctx)
+static inline void update_child(Node_09556_update_basis *child, Update_09556_update_basis *ctx)
 {
-    Update msg;
+    Update_09556_update_basis msg;
     msg.node = child;
     msg.tick = ctx->tick;
     child->vt->update(&msg);
@@ -58,13 +58,13 @@ static inline float horizontal_length(float *v)
     return len;
 }
 
-void func_01B06468(Update *ctx)
+void func_01B06468(Update_09556_update_basis *ctx)
 {
-    Node *n = ctx->node;
+    Node_09556_update_basis *n = ctx->node;
     if (n->tick == ctx->tick) {
         ctx->dirty = 0;
     } else {
-        Node *c = n->child;
+        Node_09556_update_basis *c = n->child;
         while (c != n) {
             ctx->node = c;
             c = c->next;

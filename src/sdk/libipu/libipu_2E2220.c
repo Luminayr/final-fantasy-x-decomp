@@ -1,8 +1,8 @@
 /* tu_355 0x2e2220-0x2e4250: medium; unk_2E2220 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r7.h"
-#include "ffx/q7.h"
-#include "ffx/u5.h"
+#include "ffx/platform_cd.h"
+#include "ffx/op_trail.h"
+#include "ffx/sif_rpc.h"
 
 void func_002E2220(u32 chcr)
 {

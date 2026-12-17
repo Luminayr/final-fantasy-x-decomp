@@ -16,7 +16,6 @@ extern char D_01B046C8[];
 extern float D_006A3970[];
 
 extern int TkGetControlerHist(s32, s32, s32);
-extern s32 func_002EF240(const char *, ...);
 
 void func_01B02000(float *pos, s32 *ang, float *scl) {
     float d00[4];

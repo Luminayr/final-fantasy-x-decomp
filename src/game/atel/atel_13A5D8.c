@@ -1,8 +1,8 @@
 /* tu_070 0x13a5d8-0x13a7e0: low; ~Atel (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q1.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
+#include "ffx/atel_expansion.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
 
 int AtelGetActorBufferSize(ScrBlobQ *bin)
 {

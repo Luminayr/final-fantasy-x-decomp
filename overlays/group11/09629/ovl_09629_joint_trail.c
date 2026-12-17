@@ -63,7 +63,7 @@ again:
     case 1:
         if (st->batch.timer <= 0) {
             st->batch.phase = 10;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10:

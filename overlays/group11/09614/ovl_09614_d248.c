@@ -81,7 +81,7 @@ extern ResourceNode D_01B0AB50[6];
 extern void Ch_MotionSetHokan(struct Chr *, s32);
 extern s32 MsEffectCheckMotion(s32);
 extern void op_et_bindeff(struct Chr *);
-extern s32 func_002D0570(s32);
+extern int func_002D0570(s32);
 
 extern void func_01B0F038(EffectInitMessage_09614 *);
 extern void func_01B0F0A0(void *);
@@ -884,7 +884,7 @@ retry:
             func_01B1B360(&m94);
             s->timer = 0;
             s->state = 50;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
@@ -895,19 +895,19 @@ retry:
         s->state++;
     case 52:
         s->state = 40;
-        goto retry;
+        goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 40:
         if (func_002D0570(2) == 0) {
             s->state++;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
     case 41:
         s->timer = 0;
         s->state = 70;
-        goto retry;
+        goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 70:
         if (s->timer >= 34) {
@@ -1120,7 +1120,7 @@ retry:
         n->vector[2] -= s->zStep;
         if (s->timer >= 30) {
             s->state = 90;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     }
@@ -1403,7 +1403,7 @@ retry:
     case 96:
         if (s->timer >= 125) {
             s->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

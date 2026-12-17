@@ -408,7 +408,7 @@ retry:
 
         func_01B04068(o->subCD0, sub5a0);
         o->state = 10;
-        goto retry;
+        goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
     case 10:
@@ -421,7 +421,7 @@ retry:
     case 11:
         if (o->timer <= 0) {
             o->state = 30;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
@@ -443,7 +443,7 @@ retry:
     case 31:
         if (o->timer <= 0) {
             o->state = 60;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
@@ -472,7 +472,7 @@ retry:
             u.m1[1] = 0;
             func_01B0AD08(p1);
             o->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

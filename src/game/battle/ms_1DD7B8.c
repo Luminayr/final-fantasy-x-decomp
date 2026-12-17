@@ -1,10 +1,10 @@
 /* tu_206 0x1dd7b8-0x1df1c0: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/u2.h"
-#include "ffx/v3.h"
-#include "ffx/g2.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
+#include "ffx/battle_fx_ext.h"
 
 void MsImportantInit(void) {
     D_00662E0C = 0;

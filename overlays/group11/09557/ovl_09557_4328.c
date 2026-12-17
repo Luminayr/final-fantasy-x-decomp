@@ -12,10 +12,10 @@ typedef struct {
     float f38;
     float f3C;
     u8 b40;
-} Target4328;
+} Target4328_09557_4328;
 
 typedef struct {
-    Target4328 *dst;
+    Target4328_09557_4328 *dst;
     float f04;
     float f08;
     float f0C;
@@ -24,15 +24,15 @@ typedef struct {
     float f18;
     float f1C;
     int w20;
-} Arg4328;
+} Arg4328_09557_4328;
 
-typedef struct Node {
+typedef struct Node_09557_4328 {
     void *vtbl;
-    struct Node *prev;
-    struct Node *next;
-    struct Node *head;
-    struct Node *tail;
-    struct Node *parent;
+    struct Node_09557_4328 *prev;
+    struct Node_09557_4328 *next;
+    struct Node_09557_4328 *head;
+    struct Node_09557_4328 *tail;
+    struct Node_09557_4328 *parent;
     u16 count;
     u8 b1A;
     u8 b1B;
@@ -40,21 +40,34 @@ typedef struct Node {
     int w34;
     u8 pad38[0x08];
     u8 b40;
-} Node;
+} Node_09557_4328;
 
 typedef struct {
-    Node *n;
-    Node *p;
-} Arg43A8;
+    Node_09557_4328 *n;
+    Node_09557_4328 *p;
+} Arg43A8_09557_4328;
 
 extern u8 D_01B02310[];
 
 
-#define SHARED_FN func_01B04328
-#include "shared/func_01B04328_09557.inc.c"
-#undef SHARED_FN
+void func_01B04328(Arg4328_09557_4328 *a)
+{
+    Target4328_09557_4328 *d = a->dst;
+    d->f1C = a->f04;
+    d->f20 = a->f08 - a->f04;
+    d->f24 = a->f0C;
+    d->f28 = a->f10 - a->f0C;
+    d->f30 = a->f1C;
+    d->f2C = a->f1C;
+    d->f38 = a->f18;
+    d->f3C = a->f18 - a->f14;
+    d->b40 |= 1;
+    if (a->w20 != 0) {
+        d->b40 |= 2;
+    }
+}
 
-static inline void init_node(Node *n, Node *p, void *vtbl)
+static inline void init_node(Node_09557_4328 *n, Node_09557_4328 *p, void *vtbl)
 {
     n->vtbl = vtbl;
     n->b1A = 0xFF;
@@ -75,9 +88,9 @@ static inline void init_node(Node *n, Node *p, void *vtbl)
     }
 }
 
-void func_01B043A8(Arg43A8 *a)
+void func_01B043A8(Arg43A8_09557_4328 *a)
 {
-    Node *n = a->n;
+    Node_09557_4328 *n = a->n;
     init_node(n, a->p, D_01B02310);
     n->b40 = 0;
     n->w34 = 0;

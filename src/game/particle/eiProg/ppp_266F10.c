@@ -2,13 +2,13 @@
 #include "common.h"
 #include "ffx/particle_step.h"
 #include "vu0.h"
-#include "ffx/r6.h"
-#include "ffx/w8.h"
-#include "ffx/q6.h"
-#include "ffx/s6.h"
-#include "ffx/t6.h"
-#include "ffx/u4.h"
-#include "ffx/v6.h"
+#include "ffx/particle_vector.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/status_history.h"
+#include "ffx/particle_light.h"
+#include "ffx/particle_tables.h"
+#include "ffx/particle_work_ext.h"
 
 void func_00266F10(void)
 {
@@ -179,7 +179,7 @@ ScriptWork *func_00267320(T6_ColMgr *m, T6_PrCls *cls)
                 cls->first = o;
                 *prev = o;
                 o->next = cur;
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             prev = &cur->next;
             cur = cur->next;
@@ -573,7 +573,7 @@ static inline void advanceProperties(T6_ColMgr *m, int fp)
             if ((u32)obj->frameTime >= lim) {
                 *prev = next;
                 pppDeletePObject(obj);
-                goto next_obj;
+                goto next_obj; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         prev = &obj->next;

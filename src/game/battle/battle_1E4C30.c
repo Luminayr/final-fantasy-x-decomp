@@ -1,10 +1,10 @@
 /* tu_212 0x1e4c30-0x1e4cd0: medium; unk_1E4C30 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/g3.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/u2.h"
-#include "ffx/v3.h"
+#include "ffx/battle_menu_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
 
 void func_001E4C30(u32 i, float v) {
     if (i < 16) {

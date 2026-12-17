@@ -3,7 +3,7 @@
 extern s32 D_01B00590[];
 
 extern float func_01B03200(s32);
-extern s32 func_001AF358(void);
+extern int func_001AF358(void);
 extern void func_01B03B68(void *);
 extern void func_01B00C70(P8Motion *);
 

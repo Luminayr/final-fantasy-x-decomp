@@ -21,7 +21,6 @@ extern void D_01B06750(P8PObj *);
 
 void func_01B07538(void);
 int func_01B09760(P9Vm *);
-int func_0011ABB8(void);
 extern int func_01B05330(P8Motion *);
 void func_01B05ED0(void *a0);
 int func_01B06290(void *a0, void *a1);
@@ -29,17 +28,13 @@ void func_001CDDD8(int a0);
 void func_01B03890(int a0, void *a1, int a2);
 float func_01B03768(int a0);
 void func_01B00C58(void);
-void func_0011ABA8(signed char a0);
 int func_01B036D8(int a0);
-int func_00297C28(int a0, int a1, int a2, int a3, int a4, int a5, int a6);
 struct Chr;
-void func_00297CE8(struct Chr *key);
 void func_01B05B40(void *a0, int a1, int a2);
 void func_01B05858(void *a0, int a1, int a2, int a3);
 void func_01B05938(void *a0, void *a1, void *a2);
 void *func_01B03710(int a0, int a1);
 float func_00110AF0(void *a0);
-void func_00108910(void *a0, int a1, void *a2);
 void func_01B09860(void *a0, int a1);
 float func_01B06D28(float f0, float f1, float f2, float f3, float f4, float f5);
 float func_01B06D90(float f0, void *a0, int a1, int a2);
@@ -306,7 +301,7 @@ void func_01B01FF0(PathTask *arg)
         MMI_COPY_SQ_A3(path->moving.trans.f);
     } else {
         if (path->intensity < 2) {
-            goto kill;
+            goto kill; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         path->intensity -= 2;
         MMI_COPY_LQ_A3(pos, path->moving.trans.f);

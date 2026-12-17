@@ -1,11 +1,11 @@
 /* tu_126 0x1787e8-0x17a1b8: low; ~yi (config/tu_map.tsv) */
 #include "common.h"
 #include "ffx/dma_channel.h"
-#include "ffx/q3.h"
-#include "ffx/r1.h"
-#include "ffx/r2.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
+#include "ffx/yi_map.h"
+#include "ffx/atel_movie.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
 
 void func_001787E8(SgDBuffDc *a, int b) {
     D_0030E9E0 = a;

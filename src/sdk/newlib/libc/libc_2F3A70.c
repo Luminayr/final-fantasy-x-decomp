@@ -1,9 +1,9 @@
 /* tu_368 0x2f3a70-0x2f5cb8: low; newlib/strtod; split at 0x2f5cb8: flag split: 0x2F5CB8-0x2F6D58 (newlib Bigint helpers) needs -fno-strict-aliasing, func_002F3A70 and func_002F48D0 do not (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
 #define D_005789E0 D_005789E0_v7
-#include "ffx/v7.h"
+#include "ffx/platform_libc_ext.h"
 #undef D_005789E0
 extern const double D_005789E0[];
 
@@ -80,7 +80,7 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
             continue;
         }
         if (wc != '%') {
-            goto literal;
+            goto literal; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         width = 0;
         flags = 0;
@@ -93,10 +93,10 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
             p = (char *)fmt - m;
             for (n = 0; n < m; n++) {
                 if (fp->_r <= 0 && func_002EFDC8(fp)) {
-                    goto input_failure;
+                    goto input_failure; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (*fp->_p != *p) {
-                    goto match_failure;
+                    goto match_failure; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 fp->_r--;
                 fp->_p++;
@@ -107,16 +107,16 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
 
         case '*':
             flags |= VF_SUPPRESS;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 'l':
             flags |= VF_LONG;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 'L':
             flags |= VF_LONGDBL;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 'h':
             flags |= VF_SHORT;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         case '0':
         case '1':
@@ -129,7 +129,7 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
         case '8':
         case '9':
             width = width * 10 + c - '0';
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         case 'D':
             flags |= VF_LONG;
@@ -229,7 +229,7 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
         }
 
         if (fp->_r <= 0 && func_002EFDC8(fp)) {
-            goto input_failure;
+            goto input_failure; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
 
         if ((flags & VF_NOSKIP) == 0) {
@@ -238,7 +238,7 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
                 if (--fp->_r > 0) {
                     fp->_p++;
                 } else if (func_002EFDC8(fp)) {
-                    goto input_failure;
+                    goto input_failure; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
         }
@@ -257,7 +257,7 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
                         fp->_p += n;
                         if (func_002EFDC8(fp)) {
                             if (sum == 0) {
-                                goto input_failure;
+                                goto input_failure; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
                             break;
                         }
@@ -272,7 +272,7 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
             } else {
                 u32 r = func_002F5D70(VF_VA_ARG(ap, char *), 1, width, fp);
                 if (r == 0) {
-                    goto input_failure;
+                    goto input_failure; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 nread += r;
                 nassigned++;
@@ -294,13 +294,13 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
                     }
                     if (fp->_r <= 0 && func_002EFDC8(fp)) {
                         if (n == 0) {
-                            goto input_failure;
+                            goto input_failure; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                         break;
                     }
                 }
                 if (n == 0) {
-                    goto match_failure;
+                    goto match_failure; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             } else {
                 p0 = p = VF_VA_ARG(ap, char *);
@@ -312,14 +312,14 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
                     }
                     if (fp->_r <= 0 && func_002EFDC8(fp)) {
                         if (p == p0) {
-                            goto input_failure;
+                            goto input_failure; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                         break;
                     }
                 }
                 n = p - p0;
                 if (n == 0) {
-                    goto match_failure;
+                    goto match_failure; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 *p = 0;
                 nassigned++;
@@ -382,7 +382,7 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
                     } else {
                         flags &= ~(VF_SIGNOK | VF_PFXOK | VF_NDIGITS);
                     }
-                    goto ok;
+                    goto ok; /* DEBT(GOTO): preserve ee-gcc CFG */
 
                 case '1':
                 case '2':
@@ -393,7 +393,7 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
                 case '7':
                     base = D_005784C0[base];
                     flags &= ~(VF_PFXOK | VF_SIGNOK | VF_NDIGITS);
-                    goto ok;
+                    goto ok; /* DEBT(GOTO): preserve ee-gcc CFG */
 
                 case '8':
                 case '9':
@@ -402,7 +402,7 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
                         break;
                     }
                     flags &= ~(VF_PFXOK | VF_SIGNOK | VF_NDIGITS);
-                    goto ok;
+                    goto ok; /* DEBT(GOTO): preserve ee-gcc CFG */
 
                 case 'A':
                 case 'B':
@@ -420,13 +420,13 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
                         break;
                     }
                     flags &= ~(VF_PFXOK | VF_SIGNOK | VF_NDIGITS);
-                    goto ok;
+                    goto ok; /* DEBT(GOTO): preserve ee-gcc CFG */
 
                 case '+':
                 case '-':
                     if (flags & VF_SIGNOK) {
                         flags &= ~VF_SIGNOK;
-                        goto ok;
+                        goto ok; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     break;
 
@@ -435,7 +435,7 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
                     if ((flags & VF_PFXOK) && p == buf + 1) {
                         base = 16;
                         flags &= ~VF_PFXOK;
-                        goto ok;
+                        goto ok; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     break;
                 }
@@ -454,7 +454,7 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
                 if (p > buf) {
                     func_002F7808(*--p, fp);
                 }
-                goto match_failure;
+                goto match_failure; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             c = p[-1];
             if (c == 'x' || c == 'X') {
@@ -502,26 +502,26 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
                 case '8':
                 case '9':
                     flags &= ~(VF_SIGNOK | VF_NDIGITS);
-                    goto fok;
+                    goto fok; /* DEBT(GOTO): preserve ee-gcc CFG */
 
                 case '+':
                 case '-':
                     if (flags & VF_SIGNOK) {
                         flags &= ~VF_SIGNOK;
-                        goto fok;
+                        goto fok; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     break;
                 case '.':
                     if (flags & VF_DPTOK) {
                         flags &= ~(VF_SIGNOK | VF_DPTOK);
-                        goto fok;
+                        goto fok; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     break;
                 case 'e':
                 case 'E':
                     if ((flags & (VF_EXPOK | VF_NDIGITS)) == VF_EXPOK) {
                         flags = (flags & ~(VF_EXPOK | VF_DPTOK)) | VF_SIGNOK | VF_NDIGITS;
-                        goto fok;
+                        goto fok; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     break;
                 }
@@ -539,7 +539,7 @@ int func_002F3A70(W11File *fp, const char *fmt0, void *ap)
                     while (p > buf) {
                         func_002F7808(*--p, fp);
                     }
-                    goto match_failure;
+                    goto match_failure; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 c = *--p;
                 if (c != 'e' && c != 'E') {
@@ -607,7 +607,7 @@ char *func_002F4578(char *tab, char *fmt)
             do {
                 tab[++c] = v;
             } while (c < n);
-            goto doswitch;
+            goto doswitch; /* DEBT(GOTO): preserve ee-gcc CFG */
         case ']':
             return fmt;
         default:
@@ -948,7 +948,7 @@ char *func_002F4AE8(W11Reent *ptr, double _d, int mode, int ndigits, int *decpt,
         }
         if (k_check && dtoa_dval(d) < 1. && ilim > 0) {
             if (ilim1 <= 0) {
-                goto fast_failed;
+                goto fast_failed; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             ilim = ilim1;
             k--;
@@ -961,12 +961,12 @@ char *func_002F4AE8(W11Reent *ptr, double _d, int mode, int ndigits, int *decpt,
             S = mhi = 0;
             dtoa_dval(d) -= 5.;
             if (dtoa_dval(d) > dtoa_dval(eps)) {
-                goto one_digit;
+                goto one_digit; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (dtoa_dval(d) < -dtoa_dval(eps)) {
-                goto no_digits;
+                goto no_digits; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
-            goto fast_failed;
+            goto fast_failed; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (leftright) {
             dtoa_dval(eps) = 0.5 / D_005789E0[ilim - 1] - dtoa_dval(eps);
@@ -975,10 +975,10 @@ char *func_002F4AE8(W11Reent *ptr, double _d, int mode, int ndigits, int *decpt,
                 dtoa_dval(d) -= L;
                 *s++ = '0' + (int)L;
                 if (dtoa_dval(d) < dtoa_dval(eps)) {
-                    goto ret1;
+                    goto ret1; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (1. - dtoa_dval(d) < dtoa_dval(eps)) {
-                    goto bump_up;
+                    goto bump_up; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (++i >= ilim) {
                     break;
@@ -994,12 +994,12 @@ char *func_002F4AE8(W11Reent *ptr, double _d, int mode, int ndigits, int *decpt,
                 *s++ = '0' + (int)L;
                 if (i == ilim) {
                     if (dtoa_dval(d) > 0.5 + dtoa_dval(eps)) {
-                        goto bump_up;
+                        goto bump_up; /* DEBT(GOTO): preserve ee-gcc CFG */
                     } else if (dtoa_dval(d) < 0.5 - dtoa_dval(eps)) {
                         while (*--s == '0') {
                         }
                         s++;
-                        goto ret1;
+                        goto ret1; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     break;
                 }
@@ -1017,9 +1017,9 @@ char *func_002F4AE8(W11Reent *ptr, double _d, int mode, int ndigits, int *decpt,
         if (ndigits < 0 && ilim <= 0) {
             S = mhi = 0;
             if (ilim < 0 || dtoa_dval(d) <= 5 * ds) {
-                goto no_digits;
+                goto no_digits; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
-            goto one_digit;
+            goto one_digit; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         for (i = 1;; i++) {
             L = dtoa_dval(d) / ds;
@@ -1044,7 +1044,7 @@ char *func_002F4AE8(W11Reent *ptr, double _d, int mode, int ndigits, int *decpt,
                 break;
             }
         }
-        goto ret1;
+        goto ret1; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
     m2 = b2;
@@ -1141,12 +1141,12 @@ char *func_002F4AE8(W11Reent *ptr, double _d, int mode, int ndigits, int *decpt,
         if (ilim < 0 || func_002F6D58(b, S = func_002F64D0(ptr, S, 5, 0)) <= 0) {
         no_digits:
             k = -1 - ndigits;
-            goto ret;
+            goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     one_digit:
         *s++ = '1';
         k++;
-        goto ret;
+        goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (leftright) {
         if (m2 > 0) {
@@ -1168,33 +1168,33 @@ char *func_002F4AE8(W11Reent *ptr, double _d, int mode, int ndigits, int *decpt,
             func_002F64A0(ptr, delta);
             if (j1 == 0 && !mode && !(dtoa_word1(d) & 1)) {
                 if (dig == '9') {
-                    goto round_9_up;
+                    goto round_9_up; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 if (j > 0) {
                     dig++;
                 }
                 *s++ = dig;
-                goto ret;
+                goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (j < 0 || (j == 0 && !mode && !(dtoa_word1(d) & 1))) {
                 if (j1 > 0) {
                     b = func_002F6BE0(ptr, b, 1);
                     j1 = func_002F6D58(b, S);
                     if ((j1 > 0 || (j1 == 0 && (dig & 1))) && dig++ == '9') {
-                        goto round_9_up;
+                        goto round_9_up; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
                 *s++ = dig;
-                goto ret;
+                goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (j1 > 0) {
                 if (dig == '9') {
                 round_9_up:
                     *s++ = '9';
-                    goto roundoff;
+                    goto roundoff; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 *s++ = dig + 1;
-                goto ret;
+                goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             *s++ = dig;
             if (i == ilim) {
@@ -1226,7 +1226,7 @@ char *func_002F4AE8(W11Reent *ptr, double _d, int mode, int ndigits, int *decpt,
             if (s == s0) {
                 k++;
                 *s++ = '1';
-                goto ret;
+                goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         ++*s++;

@@ -258,7 +258,7 @@ void func_01B02F58(Task_09307_01b02f58 *task)
         }
         func_01B02E58((void *)D_01B02080);
         work->state = 0xAU;
-        goto case10_body;
+        goto case10_body; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 10:
         p4 = &packet[4];

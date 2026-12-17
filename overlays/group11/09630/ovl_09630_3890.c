@@ -3,15 +3,22 @@
 
 #include "vector_ops.h"
 #include "ovl_resident.h"
-#include "../../types/StateB48.h"
+typedef struct {
+    u8 pad00[0x04];
+    int w04;
+    u8 pad08[0x0D];
+    u8 b15;
+    u8 b16;
+    u8 pad17[0xAD];
+    int wC4;
+    int wC8;
+} StateB48_09630_3890;
 
-extern StateB48 D_01B00B48;
+extern StateB48_09630_3890 D_01B00B48;
 extern P8PppMgr D_01B0BF48;
 extern u8 D_01B0C050[];
 extern MeshEffect09630 *D_01B0C0B0;
 
-extern int func_00110648(int, int);
-extern void func_00117E58(int);
 extern void func_001CE9A8(int);
 
 extern void func_01B03688(void);
@@ -75,7 +82,7 @@ void func_01B039D8(void)
 
 void func_01B039F8(void)
 {
-    StateB48 *s = &D_01B00B48;
+    StateB48_09630_3890 *s = &D_01B00B48;
     int h;
 
     h = func_01B063B0(0x3011);

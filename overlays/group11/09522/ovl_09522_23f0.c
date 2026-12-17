@@ -216,7 +216,7 @@ void ovl_09522_23f0(OvlCtx2 *a0)
 
         fn_ovl_2270(s4->suba80, s4->sub50);
         s4->state = 20;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 20:
         s4->timer = 45;
@@ -244,7 +244,7 @@ void ovl_09522_23f0(OvlCtx2 *a0)
             fn_ovl_70a0(v1);
         }
         s4->state = 10000;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 10000:
         arg40 = (u32)s4->sub30;

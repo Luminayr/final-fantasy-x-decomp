@@ -5,7 +5,7 @@
 #include "ovl_resident.h"
 typedef struct {
     float f[4];
-} VecF;
+} VecF_09086_effect_sequence;
 
 typedef union {
     float f[4];
@@ -33,7 +33,7 @@ typedef struct {
  * here lets the scheduler pin them against the message stores and breaks the original order. */
 typedef struct {
     u8 pad00[0x20];
-    VecF v20;
+    VecF_09086_effect_sequence v20;
 } Node30;
 
 typedef struct {
@@ -42,7 +42,7 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x20];
-    VecF v20;
+    VecF_09086_effect_sequence v20;
 } ElemF;
 
 typedef struct {
@@ -249,7 +249,7 @@ again:
     switch (w->state) {
     case 0:
         w->state = 100;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 100:
         call_func_01B14778(D_01B026C0, D_01B00B20, D_01B00DE0, &D_01B00860, D_01B00734, 0);
@@ -282,7 +282,7 @@ again:
         }
         w->time = 0.0f;
         w->state = 90;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 90:
         call_func_01B0F5A0(&w->nF30, D_01B00B20);

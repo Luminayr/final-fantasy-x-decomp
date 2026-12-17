@@ -1,12 +1,12 @@
 /* tu_161 0x19bad8-0x19cfe0: low; ~Yn (config/tu_map.tsv) */
 #define Yn_GuideMapSetMapNo _hdr_Yn_GuideMapSetMapNo
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q3.h"
-#include "ffx/w3.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
-#include "ffx/g2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/yi_map.h"
+#include "ffx/rc_bg_ext.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/battle_fx_ext.h"
 #undef Yn_GuideMapSetMapNo
 
 void Yn_BgInit(void) {

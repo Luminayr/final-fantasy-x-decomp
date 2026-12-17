@@ -1,11 +1,11 @@
 /* tu_053 0x12bec0-0x12c2d0: low; unk_12BEC0 (config/tu_map.tsv) */
 /* Field-script opcode handlers (module name unknown; no source-file string found). See ffx/w1.h. */
 #include "common.h"
-#include "ffx/q0.h"
-#include "ffx/w1.h"
-#include "ffx/r0.h"
-#include "ffx/u0.h"
-#include "ffx/v0.h"
+#include "ffx/chr_cmd.h"
+#include "ffx/atel_misc_ext.h"
+#include "ffx/atel_chr_cmd.h"
+#include "ffx/atel_actor_table.h"
+#include "ffx/chr_gs_packet.h"
 
 int func_0012BEC0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return func_0011FD00(AtelPopStackInteger(a, ctx) != 0);

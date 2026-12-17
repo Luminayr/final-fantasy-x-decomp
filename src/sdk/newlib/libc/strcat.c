@@ -50,7 +50,7 @@ char *func_002F032C(char *dst, const char *src)
 
                     __asm__("" : "+r"(end)); /* DEBT(ORDER): Keep end live here before the update of cursor. */
                     cursor = (const u_long128 *)end + 1;
-                    goto read_quad;
+                    goto read_quad; /* DEBT(GOTO): preserve ee-gcc CFG */
                     do {
                         cursor++;
                     read_quad:
@@ -85,7 +85,7 @@ char *func_002F032C(char *dst, const char *src)
                 unsigned long inverse;
                 unsigned long mask;
                 cursor = (u32)dst + 8;
-                goto read_word;
+                goto read_word; /* DEBT(GOTO): preserve ee-gcc CFG */
                 do {
                     cursor += 8;
                 read_word:
@@ -103,7 +103,7 @@ char *func_002F032C(char *dst, const char *src)
     {
         u32 scan = (u32)end;
         int byte;
-        goto scan_byte;
+        goto scan_byte; /* DEBT(GOTO): preserve ee-gcc CFG */
         do {
             scan++;
         scan_byte:

@@ -16,13 +16,23 @@ typedef struct {
     u8 padec[0x44];
 } SubObj9524;
 
-#include "../../types/LightSlot9524.h"
+typedef struct {
+    float cur[4];
+    float start[4];
+    float end[4];
+    int timer;
+    int duration;
+    u8 pad38[0x8];
+} LightSlot9524_09524_0908;
 
-#include "../../types/Light9524.h"
+typedef struct {
+    LightSlot9524_09524_0908 dir[3];
+    LightSlot9524_09524_0908 col[4];
+} Light9524_09524_0908;
 
-static __inline__ void set_light_col(Light9524 *l, int idx, float r, float g, float b)
+static __inline__ void set_light_col(Light9524_09524_0908 *l, int idx, float r, float g, float b)
 {
-    LightSlot9524 *s = &l->col[idx];
+    LightSlot9524_09524_0908 *s = &l->col[idx];
     s->cur[0] = r;
     s->cur[1] = g;
     s->cur[2] = b;
@@ -38,7 +48,7 @@ extern u8 g_res_data[];
 extern u8 g_hdr_40[];
 extern P9Vm g_7570;
 extern P9Word g_3b0[];
-extern Light9524 g_75d0;
+extern Light9524_09524_0908 g_75d0;
 extern SubObj9524 g_objs[];
 
 extern void ovl_0d20(int);

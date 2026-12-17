@@ -6,11 +6,11 @@
 #include "ffx/id_map.h"
 #include "ffx/globals.h"
 #include "ffx/funcs.h"
-#include "ffx/q3.h"
-#include "ffx/w3.h"
-#include "ffx/r2.h"
-#include "ffx/s2.h"
-#include "ffx/b0.h"
+#include "ffx/yi_map.h"
+#include "ffx/rc_bg_ext.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/field_particle.h"
+#include "ffx/assert_funcs.h"
 
 /* ---- yiImage resource manager (c_17EDC8, strings "yiImageRman_entry", "yiImage_loadTIM") ---- */
 typedef struct YiImage {
@@ -262,8 +262,8 @@ extern char D_0056E2C0[]; /* "cam" */
 /* ---- end fork E ---- */
 
 /* ---- fork B ---- */
-#include "ffx/r2.h"
-#include "ffx/s2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/field_particle.h"
 /* Event-script operation table D_00312F00. */
 int func_002EF240(char *fmt, ...);
 extern char D_0056D378[]; /* "**** mpfpbindpos id:%d pos:%f,%f,%f" */

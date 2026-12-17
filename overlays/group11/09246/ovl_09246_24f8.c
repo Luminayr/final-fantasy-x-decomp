@@ -68,13 +68,13 @@ typedef struct {
     int pendingOffset;        /* 0x50 (80) */
     int *pend_ptr;      /* 0x54 (84) */
     float *ref_ptr;     /* 0x58 (88) */
-} Frame;
+} Frame_09246_24f8;
 
 /* DEBT(FAKE): This C reconstruction reproduces split overlay addresses,
  * stack-relative message setup and the original LO-to-v0 transfer by hand. */
 void func_01B024F8(Task_09246 *task)
 {
-    Frame stk;
+    Frame_09246_24f8 stk;
     /* DEBT(REG): Hold the overlay high half in $18 until the low offset is added. */
     register u32 s2_hi __asm__("$18") = 0x01B00000;
     Effect_09246 *effect = task->effect;
@@ -544,7 +544,7 @@ retry:
                     targetStride = sizeof(P6ChrSlot);
                     tptr = poolBytes + i * targetStride;
                     stk.u.pair.arg = stk.direction;
-                    a0 = sp_reg + (int)&((Frame *)0)->u;
+                    a0 = sp_reg + (int)&((Frame_09246_24f8 *)0)->u;
                     /* DEBT(ORDER): Finish storing a0, stk.u.pair.arg before continuing setup. */
                     __asm__ volatile("" : "+r"(a0) : "m"(stk.u.pair.arg));
                 }
@@ -604,7 +604,7 @@ retry:
                                 u32 s3_h;
                                 rotationStride = sizeof(P6RotNode30);
                                 s3_h = 0x01B00000;
-                                s0 = (MsgBuf *)(sp_reg + (int)&((Frame *)0)->u);
+                                s0 = (MsgBuf *)(sp_reg + (int)&((Frame_09246_24f8 *)0)->u);
                                 rv0 = rotationBytes + i * rotationStride;
                                 /* DEBT(ORDER): Keep s0, s3_h live at this instruction boundary. */
                                 __asm__ volatile("" : "+r"(s0), "+r"(s3_h));
@@ -826,7 +826,7 @@ retry:
         func_01B041E8(&stk.u);
         if (stk.u.control.value) {
             effect->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

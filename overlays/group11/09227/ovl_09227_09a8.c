@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+extern int func_001CDAF8(int);
 extern int D_01B00630;
 extern int D_01B00634;
 extern int D_01B00638;
@@ -20,8 +21,6 @@ extern float D_01D01510;
 extern float D_01D01514;
 extern float D_01D01530[4];
 
-extern void func_001CDC58(int, int);
-extern int func_001CDAF8(int);
 extern void func_0026BEB0(float (*)[4], int);
 extern void func_01B00938(float *, float);
 extern void func_002DCFF8(float *, float *, float *, float);
@@ -55,7 +54,7 @@ int ovl_09227_09a8(void)
     }
     if (D_01B00638 == 0) {
         if (func_001CDAF8(D_01B012C0) <= 0) {
-            goto ret;
+            goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         D_01B00638++;
     }
@@ -93,7 +92,7 @@ int ovl_09227_09a8(void)
         p0 = vec50;
         p1 = vec60;
         p2 = D_01D01440;
-        goto do_lerp;
+        goto do_lerp; /* DEBT(GOTO): preserve ee-gcc CFG */
     } else if (t < 0x32) {
         func_01B00938(vec50, D_01D01514);
     } else if (t >= 0x46) {

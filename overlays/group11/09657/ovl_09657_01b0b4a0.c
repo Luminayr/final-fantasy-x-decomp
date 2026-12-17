@@ -68,7 +68,6 @@ extern AnimationPrograms *D_01B1B42C;
 extern int MsSetChrPos(int, float *);
 extern void MsEffectEndMotion(s32, s32);
 extern int MsGetSummonerNum(int);
-extern void func_00282060(struct Pool *, u8, u8);
 
 extern void func_01B0A910(void *, void *, void *, void *, void *, void *);
 
@@ -88,9 +87,13 @@ extern void func_01B0F6E0(ColorAndScalarFade *);
 
 extern void func_01B0F768(ColorTransitionInit *);
 extern void func_01B0F9B0(ColorTransitionMessage *);
-#include "../../types/BonePositionMessage.h"
+typedef struct {
+    P5Chr *object;
+    s32 bone;
+    float *position;
+} BonePositionMessage_09657_01b0b4a0;
 
-extern void func_01B108E8(BonePositionMessage *);
+extern void func_01B108E8(BonePositionMessage_09657_01b0b4a0 *);
 
 extern void func_01B10DF0(CharacterNodeInit *);
 extern void func_01B10E90(P5Chr **);
@@ -141,7 +144,7 @@ typedef union {
         void *p18;
     } p;
     CharacterNodeInit character;
-    BonePositionMessage bonePosition;
+    BonePositionMessage_09657_01b0b4a0 bonePosition;
     NodeValueMessage nodeValue;
     ColorTransitionInit colorInit;
     ColorTransitionMessage color;
@@ -430,7 +433,7 @@ retry:
                 func_01B16068(arg13);
             }
             s4->state = 20;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         case 20:
             s4->stateFrames = 0;
@@ -467,7 +470,7 @@ retry:
             /* fallthrough */
         case 24:
             s4->state = 30;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 30:
             s4->state = 31;
             s4->stateFrames = 0;
@@ -583,7 +586,7 @@ retry:
         }
         case 33:
             s4->state = 40;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 40: {
             Msg50_09657 *m = &m50;
             m50.scaleInit.node = p7410;
@@ -687,7 +690,7 @@ retry:
             /* fallthrough */
         case 44:
             s4->state = 50;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 50:
             s4->state = 51;
             /* fallthrough */
@@ -799,7 +802,7 @@ retry:
                 m80 = p7d10;
                 func_01B160B8(&m80);
                 s4->state = 60;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 60:
@@ -895,7 +898,7 @@ retry:
                 m8C = p8ed0;
                 func_01B19090(&m8C);
                 s4->state = 70;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 70:
@@ -976,7 +979,7 @@ retry:
         case 73:
             if (s4->stateFrames >= 50) {
                 s4->state = 10000;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 10000: {

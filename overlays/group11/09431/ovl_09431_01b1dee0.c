@@ -22,12 +22,12 @@ typedef struct {
     u8 secondWave[0x8c70];
     u8 trail[0x50];
     u8 targetEffect[0];
-} SceneController_09431;
+} SceneController;
 
 typedef struct {
     void *task;
-    SceneController_09431 *work;
-} Task_09431;
+    SceneController *work;
+} Task_09431_01b1dee0;
 
 /* Fade target driven by func_01B25668 (fade in) and func_01B25748 (fade out). */
 typedef struct {
@@ -40,10 +40,10 @@ typedef struct {
     float level64;
     float level68;
     float level6C;
-} FadeTarget;
+} FadeTarget_09431_01b1dee0;
 
 extern u8 D_01B00B08[], D_01B00B28[], D_01B00C10[], D_01B008E0[], D_01B00740[];
-extern FadeTarget D_01B00B50;
+extern FadeTarget_09431_01b1dee0 D_01B00B50;
 extern float D_01B00870[4];
 extern int D_01B00730;
 extern void *D_01B00640;
@@ -73,9 +73,14 @@ typedef struct {
     int targetSelector;
     void *context;
     u8 flags;
-} GroupInitMsg;
+} GroupInitMsg_09431_01b1dee0;
 
-#include "../../types/FadeMsg.h"
+typedef struct {
+    void *fade;
+    void *parent;
+    float rate;
+    float end;
+} FadeMsg_09431_01b1dee0;
 
 static __inline__ void start_scene(void *object, void *parent)
 {
@@ -89,7 +94,7 @@ static __inline__ void start_scene(void *object, void *parent)
 
 static __inline__ void start_group(void *object, void *parent)
 {
-    GroupInitMsg m;
+    GroupInitMsg_09431_01b1dee0 m;
     m.parent = parent;
     m.object = object;
     m.targetSelector = D_01B00730;
@@ -141,9 +146,9 @@ static __inline__ void call_func_01B2B428(void *a, void *b, void *c, void *d, vo
     func_01B2B428(m);
 }
 
-static __inline__ void fade_in(FadeTarget *fade, float rate, float value)
+static __inline__ void fade_in(FadeTarget_09431_01b1dee0 *fade, float rate, float value)
 {
-    FadeMsg m;
+    FadeMsg_09431_01b1dee0 m;
     fade->level6C = value;
     fade->level68 = value;
     fade->level64 = value;
@@ -157,9 +162,9 @@ static __inline__ void fade_in(FadeTarget *fade, float rate, float value)
     func_01B25668(&m);
 }
 
-static __inline__ void fade_out(FadeTarget *fade, float rate, float value)
+static __inline__ void fade_out(FadeTarget_09431_01b1dee0 *fade, float rate, float value)
 {
-    FadeMsg m;
+    FadeMsg_09431_01b1dee0 m;
     fade->level6C = value;
     fade->level68 = value;
     fade->level64 = value;
@@ -174,24 +179,44 @@ static __inline__ void fade_out(FadeTarget *fade, float rate, float value)
     func_01B25748(&m);
 }
 
-#define SHARED_FN calc_center
-#define SHARED_S1 D_01B00870
-#define SHARED_S2 D_01B00734
-#define SHARED_S3 D_01B00740
-#include "shared/calc_center_09150.inc.c"
-#undef SHARED_FN
-#undef SHARED_S1
-#undef SHARED_S2
-#undef SHARED_S3
+static __inline__ void calc_center(float *dst)
+{
+    float pos[4];
+    float sum[4];
+    float origin[4];
+    s32 i;
+    s32 n;
 
-void func_01B1DEE0(Task_09431 *task)
+    n = 0;
+    func_002DD0B0(origin, D_01B00870);
+    sum[0] = 0.0f;
+    sum[1] = 0.0f;
+    sum[2] = 0.0f;
+    sum[3] = 1.0f;
+    for (i = 0; i < D_01B00734; i++) {
+        if (MsEffectGetTargetFlag(D_01B00740[i])) {
+            MsGetChrBtlPos(D_01B00740[i], pos);
+            OVL_VEC3_OP("vsub", pos, pos, origin);
+            OVL_VEC3_OP("vadd", sum, sum, pos);
+            n++;
+        }
+    }
+    {
+        float inv = 1.0f / n;
+        VU0_KE_SCALE_XYZ(pos, sum, inv);
+    }
+    OVL_VEC3_OP("vadd", dst, origin, pos);
+    dst[3] = 1.0f;
+}
+
+void func_01B1DEE0(Task_09431_01b1dee0 *task)
 {
     float center[4];
-    SceneController_09431 *w = task->work;
+    SceneController *w = task->work;
 loop:
     switch (w->state) {
     case 0: {
-        FadeTarget *fade;
+        FadeTarget_09431_01b1dee0 *fade;
         start_scene(D_01B00C10, D_01B00B08);
         start_group(w->actor, D_01B00B08);
         call_func_01B1ECC0(w->motion, D_01B00B28);
@@ -203,7 +228,7 @@ loop:
         call_func_01B2B3F0(w->emitter, 0);
         func_01B1A2D0(&w->finalChild, D_01B00C10);
         w->state = 10;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 10:
         if (w->frame >= 40) {
@@ -214,7 +239,7 @@ loop:
     case 11:
         if (w->frame >= 52) {
             w->state = 30;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 30:
@@ -222,7 +247,7 @@ loop:
             func_01B1C758(w->secondWave, D_01B00C10, w->actor, w->motion);
             func_01B1CC08(w->trail, w->actor);
             w->state = 20;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 20:
@@ -237,7 +262,7 @@ loop:
         if (w->releaseDelay <= 0) {
             fade_out(&D_01B00B50, 0.02f, 1.0f);
             w->state = 10000;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

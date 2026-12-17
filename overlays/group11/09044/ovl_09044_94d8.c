@@ -101,7 +101,7 @@ typedef struct F7Buf {
         F7SetupPkt setup;
         u8 bank[2][0x800];
         u8 data[0x1020];
-    } pkt;
+    } pkt_09044_94d8;
     u32 u1020;
     u32 total_verts;
     u32 u1028;
@@ -136,7 +136,7 @@ static inline void d2_wait(void)
 {
 wait:
     if (*(volatile u32 *)0x1000A000 & 0x100) {
-        goto wait;
+        goto wait; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 }
 
@@ -144,7 +144,7 @@ static inline void d2_wait_ptr(u32 *chcr)
 {
 wait:
     if (*chcr & 0x100) {
-        goto wait;
+        goto wait; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 }
 
@@ -191,7 +191,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
 
     buf = (F7Buf *)func_002B3888(0x1300);
     {
-        F7SetupPkt *setup = &buf->pkt.setup;
+        F7SetupPkt *setup = &buf->pkt_09044_94d8.setup;
         setup->dma_lo = 0x70000004ULL;
         setup->dma_hi = 0;
         setup->gif_lo = 0x3000000000008001ULL;
@@ -284,7 +284,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                             pt->h00 = (u16)(s32)sub->f4C;
                         } while (acc > 0);
                         em_cnt = emit->count;
-                        goto next_emit;
+                        goto next_emit; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
                 next_e = e + 1;
@@ -308,13 +308,13 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
         register u32 nvert_r __asm__("$12");
 
         {
-            buf->pkt_cur = (u32)&buf->pkt.setup.gif_lo;
+            buf->pkt_cur = (u32)&buf->pkt_09044_94d8.setup.gif_lo;
             /* DEBT(ORDER): Publish the packet cursor before fetching the particle base. */
             __asm__ volatile("" : : : "memory");
             pr = pool->ents;
             /* DEBT(ORDER): Fetch the particle base before publishing the bank start. */
             __asm__ volatile("" : "+r"(pr) : : "memory");
-            buf->pkt_start = (u32)&buf->pkt.setup.gif_lo;
+            buf->pkt_start = (u32)&buf->pkt_09044_94d8.setup.gif_lo;
         }
         nvert_r = 0;
         if (pool->count != 0) {
@@ -462,7 +462,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                             tot = buf->total_verts;
                         wait_in:
                             if (*d2_chcr & 0x100) {
-                                goto wait_in;
+                                goto wait_in; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
                             d2_kick_kseg(start, kseg);
                             /* DEBT(ORDER): Preserve the bank index and total through the DMA kick. */
@@ -475,7 +475,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                             }
                             buf->buf_idx = idx;
                             {
-                                register u32 next = (u32)buf->pkt.bank[idx];
+                                register u32 next = (u32)buf->pkt_09044_94d8.bank[idx];
                                 nvert_r = 0;
                                 buf->pkt_start = next;
                                 /* DEBT(ORDER): Store the next bank start before the next packet cursor. */

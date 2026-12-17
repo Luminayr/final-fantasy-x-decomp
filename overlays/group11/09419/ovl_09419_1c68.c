@@ -1,8 +1,19 @@
 #include "common.h"
 
-#include "../../types/PtObj.h"
+#include "ovl_resident.h"
+typedef struct {
+    int active;
+    u8 pad04[0x30];
+    int w34;
+    u8 pad38[0x4C];
+    float f84;
+    u8 pad88[0x38];
+} PtObj_09419_1c68;
 
-#include "../../types/PtPool.h"
+typedef struct {
+    int count;
+    PtObj_09419_1c68 *objs;
+} PtPool_09419_1c68;
 
 extern float D_01B00738[];
 extern int D_01B007D0;
@@ -20,14 +31,12 @@ extern void func_01B03A10(void *);
 extern int func_01B03BA8(void *, void *, int, float);
 struct Chr;
 struct Vec4;
-extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
-extern int func_0014AA50(int);
 
-int func_01B01C68(PtPool *pool)
+int func_01B01C68(PtPool_09419_1c68 *pool)
 {
     float pos[4];
     int i;
-    PtObj *obj;
+    PtObj_09419_1c68 *obj;
 
     func_00107428((struct Chr *)D_01B01054, 1, 0, (struct Vec4 *)pos);
     if (D_01B01060 < 0x50) {

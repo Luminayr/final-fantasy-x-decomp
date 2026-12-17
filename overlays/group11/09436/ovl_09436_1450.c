@@ -13,7 +13,7 @@ extern float func_01B02F98(s32);
 extern void func_01B06380(float *, float *, float *);
 extern float func_01B06420(void *, float *);
 extern void func_01B03270(void *);
-extern s32 func_001AF358(void);
+extern int func_001AF358(void);
 extern float func_01B03078(s32);
 extern void func_01B06278(void *, float *, void *);
 

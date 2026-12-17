@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef struct Ovl09086BNode {
     void **vtable;              /* 0x00 */
     u32 unk04;                  /* 0x04 */
@@ -57,8 +58,6 @@ extern u8 *D_01B00048;
 extern float D_01B00AC0[4][4];
 
 extern void *Sg_GetDBuffDC(s32 *p);
-extern void func_002B2A80(void *pkt, u32 qwc, s32 pri, s32 flag);
-extern void func_002DCE38(float (*dst)[4], float (*a)[4], float (*b)[4]);
 
 void func_01B08A98(Ovl09086BCtx *arg0) {
     float mat[4][4];            /* 0x00 */
@@ -247,7 +246,7 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
             VU0_SQC2(31, 0x0, s2->v20);
             VU0_SQC2(29, 0x0, v50);
             if (t >= 1.0f) {
-                goto set_v30;
+                goto set_v30; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         if (s2->f5C >= 1.0f) {
@@ -257,7 +256,7 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
             s2->f5C += s2->f58;
             s2->f60 += s2->f68 * s2->f58;
             if (t >= 1.0f) {
-                goto set_f64;
+                goto set_f64; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
     }

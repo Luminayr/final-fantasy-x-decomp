@@ -115,7 +115,6 @@ extern Inst27D8 D_01B01F40;
 extern u8 D_01B106A0[];
 extern void *D_01B106CC;
 extern void func_00108290(s32);
-extern s32 func_001CE1A8(s32);
 extern void func_001CE2F0(s32, s32);
 extern void func_01B03580(Pkt27D8 *);
 extern void func_01B03AE0(Pkt27D8 *);
@@ -677,7 +676,7 @@ void func_01B027D8(Ctx27D8 *ctx)
       if (func_001CE1A8(D_01B005F8))
     {
       st->state = 30;
-      goto again;
+      goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
       break;
 
@@ -866,7 +865,7 @@ void func_01B027D8(Ctx27D8 *ctx)
         p.w[1].i = 0;
         func_01B0DA60(&p);
         st->state = 10000;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
       }
       p_1160->v[0] -= 0.005f;
       break;

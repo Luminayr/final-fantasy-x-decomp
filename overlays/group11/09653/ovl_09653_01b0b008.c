@@ -37,8 +37,7 @@ extern u8 D_01B09BD8[];
 extern u8 D_01B09DD0[];
 extern float D_01B1B6E8;
 
-extern s32 func_001B4E18(s32);
-extern u8 *func_001E4F58(s32, s32 *);
+extern int func_001B4E18(s32);
 
 extern void func_01B0A880(void *, void *);
 extern void func_01B0ACA8(void *, void *);
@@ -471,7 +470,7 @@ void func_01B0B008(ArgB008 *s0)
                     for (j = 0; j < n; j++) {
                         Target *target = &p5450->targets[j];
                         if (id == target->character.id) {
-                            goto next_chr;
+                            goto next_chr; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                     }
                     switch (func_001B4E18(id)) {

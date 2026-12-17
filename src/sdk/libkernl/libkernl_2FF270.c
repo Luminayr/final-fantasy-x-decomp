@@ -1,11 +1,11 @@
 /* tu_373 0x2ff270-0x2fffd0: medium; unk_2FF270 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
-#include "ffx/v7.h"
-#include "ffx/g4.h"
-#include "ffx/r7.h"
-#include "ffx/u5.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/platform_libc_ext.h"
+#include "ffx/op_sif_ext.h"
+#include "ffx/platform_cd.h"
+#include "ffx/sif_rpc.h"
 
 typedef struct {
     u8 b[4];

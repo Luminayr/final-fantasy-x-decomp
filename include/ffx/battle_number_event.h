@@ -3,7 +3,7 @@
 
 /* Declarations added by worker v3 (chunks listed under "v3" in config/ws_assign8.json). */
 #include "ffx/types.h"
-#include "ffx/q4.h"
+#include "ffx/battle_excel.h"
 
 extern char D_0056FBA8[]; /* source file name string passed to user_malloc */
 

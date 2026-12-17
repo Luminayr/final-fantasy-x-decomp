@@ -1,13 +1,13 @@
 #include "common.h"
 
-typedef struct Node Node;
-struct Node {
+typedef struct Node_09341_2580 Node_09341_2580;
+struct Node_09341_2580 {
     void *vtable;
-    Node *prev;
-    Node *next;
-    Node *tail;
-    Node *head;
-    Node *parent;
+    Node_09341_2580 *prev;
+    Node_09341_2580 *next;
+    Node_09341_2580 *tail;
+    Node_09341_2580 *head;
+    Node_09341_2580 *parent;
     u16 h18;
     u8 b1A;
     u8 b1B;
@@ -23,8 +23,8 @@ struct Node {
 };
 
 typedef struct {
-    Node *obj;
-    Node *parent;
+    Node_09341_2580 *obj;
+    Node_09341_2580 *parent;
     void *p08;
 } Arg2580;
 
@@ -33,8 +33,8 @@ extern u32 D_01B01490;
 
 void ovl_09341_2580(Arg2580 *a)
 {
-    Node *a2 = a->obj;
-    Node *v1 = a->parent;
+    Node_09341_2580 *a2 = a->obj;
+    Node_09341_2580 *v1 = a->parent;
 
     a2->b1A = 0xFF;
     a2->head = a2;

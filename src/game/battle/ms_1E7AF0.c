@@ -1,11 +1,11 @@
 /* tu_214 0x1e7af0-0x1ea000: low; ~Ms (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/g3.h"
-#include "ffx/s3.h"
-#include "ffx/q4.h"
-#include "ffx/r3.h"
-#include "ffx/u2.h"
-#include "ffx/v3.h"
+#include "ffx/battle_menu_ext.h"
+#include "ffx/battle_core_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/battle_tables.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_number_event.h"
 
 int func_001E7AF0(Actor *a) {
     int id = *func_00144158(a);

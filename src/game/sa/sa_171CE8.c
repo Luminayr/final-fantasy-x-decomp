@@ -1,10 +1,10 @@
 /* tu_122 0x171ce8-0x171ef0: low; unk_171CE8 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q3.h"
-#include "ffx/w2.h"
-#include "ffx/r1.h"
-#include "ffx/b0.h"
-#include "ffx/v1.h"
+#include "ffx/yi_map.h"
+#include "ffx/chr_menu_ext.h"
+#include "ffx/atel_movie.h"
+#include "ffx/assert_funcs.h"
+#include "ffx/movie_work.h"
 
 int func_00171CE8(void) {
     return 15;

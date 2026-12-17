@@ -3,11 +3,11 @@
 #include "ffx/gs_image.h"
 #include "ffx/dma_channel.h"
 #include "vu0.h"
-#include "ffx/q7.h"
-#include "ffx/w11.h"
-#include "ffx/g4.h"
-#include "ffx/r7.h"
-#include "ffx/v7.h"
+#include "ffx/op_trail.h"
+#include "ffx/platform_sound_ext.h"
+#include "ffx/op_sif_ext.h"
+#include "ffx/platform_cd.h"
+#include "ffx/platform_libc_ext.h"
 
 void func_002F8720(int mask);
 int func_002F8E08(int irq);
@@ -426,45 +426,45 @@ int func_002DA610(int mode, int timeout)
     if (mode == 0) {
         while (GS_REG(0x10009000) & 0x100) {
             if (cnt++ > 0x1000000) {
-                goto timeout1;
+                goto timeout1; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         while (GS_REG(0x1000A000) & 0x100) {
             if (cnt++ > 0x1000000) {
-                goto timeout2;
+                goto timeout2; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         while (GS_REG(0x10003C00) & 0x1F000003) {
             if (cnt++ > 0x1000000) {
-                goto timeout3;
+                goto timeout3; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         VU0_CFC2_NI(st, 29);
         while (st & 0x100) {
             if (cnt++ > 0x1000000) {
-                goto timeout4;
+                goto timeout4; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             VU0_CFC2_NI(st, 29);
         }
         while (GS_REG(0x10003020) & 0xC00) {
             if (cnt++ > 0x1000000) {
-                goto timeout5;
+                goto timeout5; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         return 0;
     /* DEBT(GOTO): per-channel timeout messages share one register dump */
     timeout1:
         msg = D_005764E8;
-        goto dump;
+        goto dump; /* DEBT(GOTO): preserve ee-gcc CFG */
     timeout2:
         msg = D_005765C8;
-        goto dump;
+        goto dump; /* DEBT(GOTO): preserve ee-gcc CFG */
     timeout3:
         msg = D_005765F8;
-        goto dump;
+        goto dump; /* DEBT(GOTO): preserve ee-gcc CFG */
     timeout4:
         msg = D_00576628;
-        goto dump;
+        goto dump; /* DEBT(GOTO): preserve ee-gcc CFG */
     timeout5:
         msg = D_00576650;
     dump:

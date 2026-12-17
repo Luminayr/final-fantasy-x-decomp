@@ -1,15 +1,15 @@
 /* tu_273 0x24b828-0x250d00: low; ~Tk (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r5.h"
-#include "ffx/w7.h"
-#include "ffx/q6.h"
-#include "ffx/s5.h"
-#include "ffx/u2.h"
-#include "ffx/u4.h"
-#include "ffx/v5.h"
-#include "ffx/w8.h"
-#include "ffx/r6.h"
-#include "ffx/s6.h"
+#include "ffx/menu_aeon.h"
+#include "ffx/menu_tk_ui_ext.h"
+#include "ffx/particle_entry.h"
+#include "ffx/menu_tk_ext.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/particle_tables.h"
+#include "ffx/tk_sprite.h"
+#include "ffx/particle_abm_ext.h"
+#include "ffx/particle_vector.h"
+#include "ffx/status_history.h"
 Task *func_002346D8(int a, int b);
 int TkMenuGetArmor(int idx);
 u8 TkMenuGetPlayerFromIndex(int i); /* also in t6.h, which conflicts with s5.h here */
@@ -1494,7 +1494,7 @@ loop:
             if (o->selection < o->firstRow) {
                 func_002429E0(0);
                 st = 9;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else if ((rep & 0x4000) && o->selection < (u16)o->itemCount - 1) {
             ((int (*)(int))SndSepPlaySimple)(0x80000001);
@@ -1506,7 +1506,7 @@ loop:
             if (o->selection >= o->firstRow + o->extent) {
                 func_002429E0(0);
                 st = 13;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else if ((rep & 1) && pad == 1 && o->selection > 0) {
             int ny = o->firstRow - o->extent;
@@ -1518,7 +1518,7 @@ loop:
                 o->targetRow = ny;
                 func_002429E0(0);
                 st = 10;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else if ((rep & 2) && pad == 2 && o->selection < (u16)o->itemCount - 1) {
             int max_top = (u16)o->itemCount - o->extent;
@@ -1534,7 +1534,7 @@ loop:
                 o->targetRow = ny;
                 func_002429E0(0);
                 st = 14;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         break;
@@ -1546,14 +1546,14 @@ loop:
         *state = 11;
         o->targetRow = o->firstRow = o->firstRow - 1;
         st = 11;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10:
         trg = 0;
         ((int (*)(int))SndSepPlaySimple)(0x80000001);
         o->transition = 0x1000;
         *state = 12;
         st = 12;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 11:
         o->transition -= 0x333;
         if (o->transition <= 0 || (trg & 0x1000)) {
@@ -1565,7 +1565,7 @@ loop:
             ((int (*)(int))func_002429E0)(1);
             *state = 2;
             st = 2;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 12:
@@ -1579,7 +1579,7 @@ loop:
             ((int (*)(int))func_002429E0)(1);
             *state = 2;
             st = 2;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 13:
@@ -1589,14 +1589,14 @@ loop:
         *state = 15;
         o->targetRow = o->firstRow = o->firstRow + 1;
         st = 15;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 14:
         trg = 0;
         ((int (*)(int))SndSepPlaySimple)(0x80000001);
         o->transition = -0x1000;
         *state = 16;
         st = 16;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 15:
         o->transition += 0x333;
         if (o->transition >= 0 || (trg & 0x4000)) {
@@ -1611,7 +1611,7 @@ loop:
             ((int (*)(int))func_002429E0)(1);
             *state = 2;
             st = 2;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 16:
@@ -1628,7 +1628,7 @@ loop:
             ((int (*)(int))func_002429E0)(1);
             *state = 2;
             st = 2;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 17: {
@@ -1638,7 +1638,7 @@ loop:
         if (++o->selectionStep >= o->requiredSelections) {
             *state = 18;
             st = 18;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         MENU_GRID(o)->positions[o->selectionStep] = MENU_GRID(o)->positions[o->selectionStep - 1];
         n = o->requiredSelections - 1;
@@ -1651,7 +1651,7 @@ loop:
         if (o->selectionStep < 0) {
             *state = 20;
             st = 20;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         o->selection = ((struct { u8 pad[0x2C]; s16 arr[2]; } *)o)->arr[o->selectionStep];
         o->targetRow = o->firstRow = MENU_GRID(o)->positions[o->selectionStep + o->requiredSelections];
@@ -1989,7 +1989,7 @@ loop:
         if (D_0069BE58->selectionStep > 0) {
             *state = 11;
             st = 11;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 7:
@@ -2016,7 +2016,7 @@ loop:
         if (MsGetRomItem(e->h0, &buf)->action.menuTargetFlags & 8) {
             D_0069BED8 = 1;
             st = 7;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         } else {
             int side = 2;
             int kind = func_0024D6A0(e->h0);
@@ -2039,7 +2039,7 @@ loop:
         if (MsGetRomItem(e->h0, &buf)->action.menuTargetFlags & 8) {
             D_0069BED8 = 1;
             st = 7;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         func_0024D6A0(e->h0);
         *state = 13;
@@ -2082,10 +2082,10 @@ loop:
             ((int (*)(int))SndSepPlaySimple)(0x80000001);
             *state = 17;
             st = 17;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         st = 15;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 15: {
         SysEntry *e;
@@ -2113,7 +2113,7 @@ loop:
         ((void (*)(int))TkMenuItemRefresh)(4);
         *state = 52;
         st = 52;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 17: {
         Task **p = &D_0069BE64;
 
@@ -2160,10 +2160,10 @@ loop:
             switch (D_00326034->selection) {
             case 1:
                 st = 28;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             case 0:
                 st = 26;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         break;
@@ -2197,7 +2197,7 @@ loop:
             TkMenuItemRefresh(4);
             MENU_GRID(D_0069BE58)->positions[0] = MENU_GRID(D_0069BE58)->positions[1];
             st = 26;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 28:
@@ -2207,7 +2207,7 @@ loop:
     case 29:
         *state = 24;
         st = 24;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 52:
         func_002377C8();
         func_00237858(0x199);
@@ -2295,10 +2295,10 @@ loop:
             switch (D_00326034->selection) {
             case 0:
                 st = 38;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             case 1:
                 st = 37;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         break;
@@ -2320,7 +2320,7 @@ loop:
             func_0024BC48();
         }
         st = 33;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 38:
         D_0069BE74 = 1;
         D_0069BE40->selectionStep = 0;
@@ -2334,7 +2334,7 @@ loop:
         }
         if (D_0069BE40->selectionStep >= 2) {
             st = 42;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 40:
@@ -2363,7 +2363,7 @@ loop:
     }
     case 43:
         st = 38;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 44:
         D_0069BE5C->selectionStep = 0;
         *state = 45;
@@ -2630,7 +2630,7 @@ loop:
     case 6:
         *state = 16;
         st = 16;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 7: {
         SysEntry *tbl = (SysEntry *)0x1D57300;
         int side = 2;
@@ -2694,11 +2694,11 @@ loop:
         func_0024CD78(p);
         if (mp < cost) {
             st = 14;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         func_0024D888(D_0069BE6A);
         st = 10;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 14:
         func_0024E358();

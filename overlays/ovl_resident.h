@@ -61,4 +61,54 @@ extern void MsEffectTerminate(int);
 extern void op_oef2_set2(void *);
 extern int Sg_GetCurExecFrames(void);
 
+/* Additional frequently referenced resident functions */
+extern void func_002DD080(void *, void *, void *);
+extern int func_002DD9B0(void *);
+extern float func_002D56C0(float);
+extern void func_00103788(int);
+extern void func_00105050(int, int);
+extern void *func_00107378(int, void *);
+extern void func_00108910(void *, int, void *);
+extern void func_0010C790(int, int);
+extern void func_0010D4A0(void *, int);
+extern void func_0010D720(void);
+extern void func_0010DC38(void *, int);
+extern int func_00110648(void *, int);
+extern float func_001109B0(void *);
+extern void func_00117E58(int);
+extern void *func_0011A538(void *);
+extern void func_0011ABA8(signed char);
+extern int func_0011ABB8(void);
+extern void func_00173A70(int);
+extern void func_00173A90(int);
+extern int func_00173B90(void *, int, void *, int, void *, void *, void *, int);
+extern void func_0019FDF0(void *);
+extern void func_0019FFD0(void *, void *, int, int);
+extern void func_001A2F50(int, int, void *, void *);
+extern void func_001A3000(int, int, void *);
+extern void func_001A81E8(void *, float);
+extern void func_001B72F0(int, void *);
+extern int func_001BB3F0(int, int, void *, void *, void *);
+extern int func_001BB930(int, int, void *, void *, void *, void *, void *, void *);
+extern void func_001C69C8(int, int, int);
+extern int func_001CE048(int);
+extern int func_001CE1A8(int);
+extern void func_001E4C80(int, int);
+extern void *func_001E4F58(int, void *);
+extern void *func_001E53D0(int, void *);
+extern void func_00282060(void *, unsigned char, unsigned char);
+extern int func_00294468(void *, int, int);
+extern int func_00294578(int);
+extern void func_00294968(void *, void *, int);
+extern int func_00297C28(int, int, int, int, int, int, int);
+extern void func_00297CE8(void *);
+extern int func_002A7120(int, int, int);
+extern void func_002B2730(int);
+extern void func_002B2A80(void *, int, int, int);
+extern void func_002B2C50(int);
+extern void func_002B37A0(void);
+extern void func_002B4630(void *, void *);
+extern void func_002B5C18(void *, void *, int);
+
+
 #endif /* OVL_RESIDENT_H */

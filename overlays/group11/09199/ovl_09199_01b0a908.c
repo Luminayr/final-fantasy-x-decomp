@@ -63,45 +63,45 @@ void func_01B0A908(MsgA908 *a0)
     register u32 k20 __asm__("$3") = 20; /* DEBT(REG): pin to match ee-gcc register allocation */
 
     if (state == k20) {
-        goto case_20;
+        goto case_20; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (state < 21) {
         if (state == 10) {
-            goto case_10;
+            goto case_10; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state < 11) {
-            goto end_sw;
+            goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state == 12) {
-            goto case_12;
+            goto case_12; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state < 12) {
-            goto case_11;
+            goto case_11; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state == 13) {
-            goto case_13;
+            goto case_13; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        goto end_sw;
+        goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
     } else {
         if (state == 30) {
-            goto case_30;
+            goto case_30; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state < 31) {
             if (state == 21) {
-                goto case_21;
+                goto case_21; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
-            goto end_sw;
+            goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state == 32) {
-            goto end_sw;
+            goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state < 32) {
-            goto case_31;
+            goto case_31; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state == 10000) {
-            goto case_10000;
+            goto case_10000; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        goto end_sw;
+        goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
 case_30:
@@ -112,7 +112,7 @@ case_31:
     if (fp->f30 >= 0x14) {
         fp->state++;
     }
-    goto end_sw;
+    goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 case_10:
     *(u8 *)(base + 0x1724) |= 2;
@@ -123,7 +123,7 @@ case_11:
     if (fp->f30 >= 0x28) {
         fp->state++;
     }
-    goto end_sw;
+    goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 case_12:
     *(int *)(p16E0 + 0x20) -= 0x200;
@@ -132,12 +132,12 @@ case_12:
     if (fp->f30 >= 0x82) {
         fp->state++;
     }
-    goto end_sw;
+    goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 case_13:
     *(int *)(p16E0 + 0x20) -= 0x200;
     *(int *)(p16E0 + 0x24) -= 0x200;
-    goto end_sw;
+    goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 case_20:
     u.m0[0] = base;
@@ -243,7 +243,7 @@ case_21:
             fp->state++;
         }
     }
-    goto end_sw;
+    goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 case_10000:
     m2[0] = a0->f00;

@@ -1,7 +1,7 @@
 #ifndef FFX_PARTICLE_SCROLL_H
 #define FFX_PARTICLE_SCROLL_H
 
-#include "ffx/t6.h"
+#include "ffx/particle_light.h"
 
 /* In this variant the 0x100 switch precedes the matrix switch.
  * A low byte of 0xff selects the model's default draw ID. */

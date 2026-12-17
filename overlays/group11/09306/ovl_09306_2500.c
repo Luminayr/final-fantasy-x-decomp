@@ -180,28 +180,28 @@ void func_01B02500(Arg2500 *a0)
     {
         s32 state = fp->state;
         if (state == 12)
-            goto case_12;
+            goto case_12; /* DEBT(GOTO): preserve ee-gcc CFG */
         if ((u32)state < 13) {
             {
                 register s32 c10 __asm__("$4") = 10; /* DEBT(REG): pin to match ee-gcc register allocation */
                 if (state == c10)
-                    goto case_10;
+                    goto case_10; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if ((u32)state >= 11)
-                goto case_11;
+                goto case_11; /* DEBT(GOTO): preserve ee-gcc CFG */
             if (state == 0)
-                goto case_0;
+                goto case_0; /* DEBT(GOTO): preserve ee-gcc CFG */
             goto done;
         }
         if (state == 61)
-            goto case_61;
+            goto case_61; /* DEBT(GOTO): preserve ee-gcc CFG */
         if ((u32)state < 62) {
             if (state == 60)
-                goto case_60;
+                goto case_60; /* DEBT(GOTO): preserve ee-gcc CFG */
             goto done;
         }
         if (state == 10000)
-            goto case_10000;
+            goto case_10000; /* DEBT(GOTO): preserve ee-gcc CFG */
         goto done;
     }
 
@@ -554,14 +554,14 @@ case_11:
         fp->timer = 0;
         fp->state++;
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 case_12:
     if (fp->timer >= 5) {
         fp->timer = 0;
         fp->state = 60;
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 case_60:
     if (fp->timer >= 0x87) {
@@ -572,14 +572,14 @@ case_60:
         func_01B041E0(v1);
         fp->state++;
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 case_61:
     if (MsEffectCheckMotion(D_01B005A8) != 0) {
         MsEffectEndMotion(D_01B005A8, 0);
         fp->state = 10000;
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 case_10000:
     msg50 = a0->p00;

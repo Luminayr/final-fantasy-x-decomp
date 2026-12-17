@@ -20,9 +20,12 @@ typedef struct {
     int w140;
     int w144;
     u8 pad148[0x08];
-} Ovl09421Ctx;
+} OvlCtx_09421_0950;
 
-#include "../../types/OvlCount.h"
+typedef struct {
+    int pad00;
+    int count;
+} OvlCount_09421_0950;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -30,13 +33,13 @@ extern u8 g_ovl_dat_0040[];
 extern u8 g_ovl_dat_04a0[];
 extern u8 g_ovl_dat_04b8[];
 extern const P8MotCmd g_ovl_dat_04d0[];
-extern OvlCount g_ovl_dat_0528;
+extern OvlCount_09421_0950 g_ovl_dat_0528;
 extern u8 g_ovl_dat_43f8[];
 extern P8Motion g_ovl_5578;
-extern Ovl09421Ctx g_ovl_55a0[];
+extern OvlCtx_09421_0950 g_ovl_55a0[];
 extern void *g_ovl_ptr_6020;
 extern P8PppMgr g_ovl_mgr;
-extern Ovl09421Ctx g_ovl_6070;
+extern OvlCtx_09421_0950 g_ovl_6070;
 extern void *g_ovl_ptr_62d0;
 extern void *g_ovl_ptr_62d4;
 
@@ -61,7 +64,7 @@ int ovl_09421_0950(void)
     u8 *p = g_ovl_buf;
     u8 *res;
     P8PppMgr *mgr;
-    Ovl09421Ctx *ctx;
+    OvlCtx_09421_0950 *ctx;
     P8Task *t;
     int i;
 

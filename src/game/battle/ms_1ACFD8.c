@@ -4,12 +4,12 @@
 #define func_002D9880 _hdr_func_002D9880
 #define func_002D97C8 _hdr_func_002D97C8
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/q4.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
-#include "ffx/u2.h"
-#include "ffx/g2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/battle_excel.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/battle_party_stats.h"
+#include "ffx/battle_fx_ext.h"
 void MsBtlBridgeBtl2Event(void);
 #undef MsSetCountryName
 #undef func_002D9868

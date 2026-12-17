@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "ovl_resident.h"
 extern int D_01B00788;
 extern float D_01B00980[4];
 extern int D_01B00990;
@@ -7,13 +8,9 @@ extern float D_01B00F70[4];
 extern float D_01B00FF0[4];
 extern int D_01B01004;
 
-extern s32 func_00107BE8(int, int);
-extern void func_0010D720(void);
 extern void func_0010D728(int);
 extern void func_0010DB58(int, float, float, float, int, int, int, int, float);
 struct Chr;
-extern void func_0010DC38(struct Chr *chr, int v);
-extern void func_002DD020(void *, void *, void *);
 
 #define SHARED_FN func_01B02CF8
 #define SHARED_S1 D_01B00788

@@ -1,7 +1,7 @@
 #ifndef PARTICLE_ANGLE_H
 #define PARTICLE_ANGLE_H
 
-#include "ffx/t6.h"
+#include "ffx/particle_light.h"
 
 static inline int particleDirectionAngle(const Vec4 *v, float *out)
 {

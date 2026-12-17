@@ -1,23 +1,23 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-typedef struct Node Node;
+typedef struct Node_09341_2610 Node_09341_2610;
 typedef struct TravArg TravArg;
 
 typedef struct {
     u8 pad00[0x1C];
     void (*fn1C)(TravArg *);
-} VTable_09341;
+} VTable_09341_2610;
 
 #include "../../types/Vec128.h"
 
-struct Node {
-    VTable_09341 *vtable;
-    Node *prev;
-    Node *next;
-    Node *tail;
-    Node *head;
-    Node *parent;
+struct Node_09341_2610 {
+    VTable_09341_2610 *vtable;
+    Node_09341_2610 *prev;
+    Node_09341_2610 *next;
+    Node_09341_2610 *tail;
+    Node_09341_2610 *head;
+    Node_09341_2610 *parent;
     u16 h18;
     u8 b1A;
     u8 b1B;
@@ -32,33 +32,36 @@ struct Node {
     u8 pad140[0xC];
     u8 b14C;
     u8 pad14D[3];
-    Node *p150;
+    Node_09341_2610 *p150;
 };
 
 struct TravArg {
-    Node *node;
+    Node_09341_2610 *node;
     u8 b04;
     u8 b05;
 };
 
-#include "../../types/Call2.h"
+typedef struct {
+    void *p00;
+    void *p04;
+} Call2_09341_2610;
 
 typedef void (*RotFn)(float (*)[4], float *);
 
-extern void func_1B04FB0(Call2 *);
-extern void func_1B04C68(Call2 *);
+extern void func_1B04FB0(Call2_09341_2610 *);
+extern void func_1B04C68(Call2_09341_2610 *);
 
 extern RotFn D_01B01688[];
 extern u8 D_01B00750;
 
 void ovl_09341_2610(TravArg *s1)
 {
-    Node *s4 = s1->node;
+    Node_09341_2610 *s4 = s1->node;
 
     if (s4->b1A == s1->b05) {
         s1->b04 = 0;
     } else {
-        Node *s0 = s4->head;
+        Node_09341_2610 *s0 = s4->head;
         while (s0 != s4) {
             s1->node = s0;
             s0 = s0->next;
@@ -73,10 +76,10 @@ void ovl_09341_2610(TravArg *s1)
         u8 pad00[0x10];
         Vec128 vec10;
         TravArg ta;
-        Call2 c;
-        Call2 *cp;
+        Call2_09341_2610 c;
+        Call2_09341_2610 *cp;
         float (*m60)[4];
-        Node *a1;
+        Node_09341_2610 *a1;
 
         {
             u8 b05 = s1->b05;
@@ -85,14 +88,14 @@ void ovl_09341_2610(TravArg *s1)
             ta.b05 = b05;
             ta.node = a1;
             {
-                VTable_09341 *vt = a1->vtable;
+                VTable_09341_2610 *vt = a1->vtable;
                 vt->fn1C(&ta);
             }
         }
 
         cp = &c;
         {
-            Node *v0 = s4->p150;
+            Node_09341_2610 *v0 = s4->p150;
             cp->p00 = v0;
         }
         cp->p04 = vec10.v;
@@ -107,7 +110,7 @@ void ovl_09341_2610(TravArg *s1)
         func_002DD068(s4->mat20[2], s4->mat60[2], 0.001f);
 
         {
-            Node *v1 = s4->p150;
+            Node_09341_2610 *v1 = s4->p150;
             c.p04 = s4->vec50;
             c.p00 = v1;
         }

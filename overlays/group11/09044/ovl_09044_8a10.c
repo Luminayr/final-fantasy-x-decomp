@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vu0.h"
 
+#include "ovl_resident.h"
 typedef unsigned long u_long64;
 
 typedef struct F4aEntry {
@@ -25,10 +26,7 @@ typedef struct F4aOut {
     u8 data[1];
 } F4aOut;
 
-void *func_002B3888(s32 size);
-void func_002B56D8(void *dst, void *a, void *b);
 void func_002B7EA0(void *a0, void *a1, void *a2, void *a3);
-void func_002B39C0(s32 size);
 
 void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
 {

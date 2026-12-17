@@ -104,7 +104,7 @@ extern ComponentTransformNode D_01B05210[];
 typedef struct {
     SceneRotationNode *object;
     P6Node *parent;
-} RotationNodeInit;
+} RotationNodeInit_09614_b6f8;
 
 typedef struct {
     u8 *object;
@@ -119,7 +119,7 @@ typedef struct {
 /* DEBT(ORDER): Taking the address of a command member keeps the EE compiler
  * from rescheduling its stores across the other scene setup writes. */
 typedef union {
-    RotationNodeInit rotationInit;
+    RotationNodeInit_09614_b6f8 rotationInit;
     CharacterTransformBind bind;
     GlowInit glow;
     VectorNodeInit vectorInit;

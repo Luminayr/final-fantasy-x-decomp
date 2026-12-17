@@ -1,9 +1,9 @@
 /* tu_138 0x18d0f8-0x18d7f8: medium; unk_18D0F8 (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/r2.h"
-#include "ffx/s2.h"
-#include "ffx/v2.h"
-#include "ffx/t2.h"
+#include "ffx/yi_scene_ext.h"
+#include "ffx/field_particle.h"
+#include "ffx/yi_snd_req.h"
+#include "ffx/yi_image.h"
 
 s32 func_0018D0F8(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
     s32 temp_18;

@@ -22,7 +22,7 @@ top:
             }
         }
         D_01B00044++;
-        goto top;
+        goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 2:
         if (func_00294578(2) != 0) {
             return 0;

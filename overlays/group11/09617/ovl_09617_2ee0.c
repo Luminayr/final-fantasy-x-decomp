@@ -39,7 +39,7 @@ retry:
         case 2:
             if (*(s32 *)(s + 0x1C) <= 0) {
                 *(u32 *)(s + 0x18) = 10;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 10:
@@ -59,7 +59,7 @@ retry:
         case 12:
             if (*(s32 *)(s + 0x1C) <= 0) {
                 *(u32 *)(s + 0x18) = 10000;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 10000:

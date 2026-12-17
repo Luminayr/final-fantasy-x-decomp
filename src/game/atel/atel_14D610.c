@@ -1,9 +1,9 @@
 /* tu_084 0x14d610-0x14d940: low; ~Atel (config/tu_map.tsv) */
 #include "common.h"
-#include "ffx/q2.h"
-#include "ffx/r1.h"
-#include "ffx/s1.h"
-#include "ffx/u1.h"
+#include "ffx/atel_rumble.h"
+#include "ffx/atel_movie.h"
+#include "ffx/chr_atel_ext.h"
+#include "ffx/cd_hdd_install.h"
 
 void func_0014D610(u8 *src, u8 *dst)
 {

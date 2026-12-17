@@ -11,19 +11,26 @@ extern void *D_01B0E160;
 extern void func_01B077D8(void *);
 extern void func_01B09C38(void *);
 extern void func_01B09CC0(void *);
-extern int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug);
 extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 
 #include "../../types/Param1.h"
 
-#include "../../types/Param2.h"
+typedef struct {
+    void *f0;
+    void *f4;
+    void *f8;
+    void *fc;
+    void *f10;
+    void *f14;
+    u32 pad[2];
+} Param2_09316_24c0;
 
 void func_01B024C0(u8 *a0, u8 *a1, void *a2) {
     float mat[16];
     float v0[4];
     float v1[4];
     Param1 p1;
-    Param2 p2;
+    Param2_09316_24c0 p2;
     u32 *tex;
     u8 *p_a1 = a1;
     u8 *p_e0 = a0 + 0xE0;
@@ -41,7 +48,7 @@ void func_01B024C0(u8 *a0, u8 *a1, void *a2) {
 
     {
         u8 *d_6e0 = D_01B006E0;
-        register Param2 *pp2 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register Param2_09316_24c0 *pp2 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
         register u8 *d_680 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
         p2.fc = p_50;
         p2.f0 = p_e0;
@@ -49,7 +56,7 @@ void func_01B024C0(u8 *a0, u8 *a1, void *a2) {
         __asm__("" : "+r"(pp2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         __asm__("" : "+r"(d_6e0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         *(volatile float *)(a0 + 0x7C) = 1.0f;
-        ((volatile Param2 *)pp2)->f4 = D_01B00908;
+        ((volatile Param2_09316_24c0 *)pp2)->f4 = D_01B00908;
         d_680 = D_01B00680;
         pp2->f8 = d_6e0;
         p2.f10 = a2;

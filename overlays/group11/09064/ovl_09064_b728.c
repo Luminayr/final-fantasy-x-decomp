@@ -1,19 +1,20 @@
 #include "common.h"
 #include "ffx/oef2.h"
 
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x14];
     int w14;
     void **w18;
     char *w1C;
-} ParticleData;
+} ParticleData_09064_b728;
 
 typedef struct {
     u8 pad00[0x20];
     int w20;
     void **w24;
     char *w28;
-} ParticleEnvironment;
+} ParticleEnvironment_09064_b728;
 
 extern u8 D_01B72620[], D_01B10610[], D_01B00040[];
 extern u8 *D_01B00450;
@@ -22,22 +23,18 @@ extern void *D_01B00458;
 extern void *D_01B004EC;
 extern int D_01B0045C, D_01B00468, D_01B0A7B0, D_01B0A7A8, D_01B0A7AC, D_01B00340;
 extern void *D_01B004F0, *D_01B00470[], *D_01B00338[];
-extern ParticleData *D_01B004F4;
-extern ParticleEnvironment D_01B004F8;
+extern ParticleData_09064_b728 *D_01B004F4;
+extern ParticleEnvironment_09064_b728 D_01B004F8;
 extern u8 D_01B0A7C0[], D_01B0A8D0[], D_01B0A9E0[], D_01B0AAF0[];
 extern u8 D_01B00358[], D_01B00370[], D_01B00388[], D_01B003D0[];
 extern u8 *D_01B00464;
 
-extern void op_oef2_set2(char *);
-extern int op_oef2_sound_cue_multi(void *, u16, u16, int);
 extern void _pppInitData(void *, void *);
 extern void pppInitEnv(void *, void *, void *, int);
 extern void func_01B0C9D8(void *, void *, int);
 extern u8 *func_001E55F0(int, int *);
-extern void *MsGetChrHandle(int);
 extern void *func_001B4EA8(int, int);
 extern int func_00118080(int);
-extern int func_001BB930(int a, int b, u32 *o0, u32 *o1, u32 *o2, u32 *o3, u32 *o4, u32 *o5);
 extern int func_001DC2E0(int);
 
 static __inline__ void load_se(void **dst, void *res, int idx)

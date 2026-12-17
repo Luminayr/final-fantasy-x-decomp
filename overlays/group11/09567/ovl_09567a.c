@@ -20,7 +20,6 @@ void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out)
 extern int D_01B00760[];
 void Sg_PLightAllocate(int);
 void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
-void func_0010DC38(void *, int);
 extern int D_01B00DE8;
 
 extern u8 D_006A3930[];

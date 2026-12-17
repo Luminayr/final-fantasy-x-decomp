@@ -26,11 +26,33 @@ extern void *g_ovl_ptr_488;
 extern u8 g_ovl_dat_8a8[];
 extern u8 g_ovl_dat_5b0[];
 
-#include "../../types/Msg2c88.h"
+typedef struct {
+    void *a;
+    void *b;
+    int c;
+    u8 d;
+    u8 pad[3];
+} Msg2c88_09124_1338;
 
-#include "../../types/Ovl9124Eff.h"
+typedef struct {
+    u8 pad00[0x20];
+    u8 b20[0x100];      /* 0x20 */
+    u8 b120[0x20];      /* 0x120 = 288 */
+    float f140;         /* 0x140 = 320 */
+    float f144;         /* 0x144 = 324 */
+    float f148;         /* 0x148 = 328 */
+    float f14C;         /* 0x14C = 332 */
+    u8 b150[0x20];      /* 0x150 = 336 */
+    float f170;         /* 0x170 = 368 */
+    float f174;         /* 0x174 = 372 */
+    float f178;
+    float f17C;
+    u8 b180[0x150];     /* 0x180 = 384 */
+    int w2D0;           /* 0x2D0 = 720 */
+    u16 h2D4;           /* 0x2D4 = 724 */
+} Ovl9124Eff_09124_1338;
 
-void ovl_09124_1338(Ovl9124Eff *eff)
+void ovl_09124_1338(Ovl9124Eff_09124_1338 *eff)
 {
     void *m0[10];
     void **m16;
@@ -57,10 +79,10 @@ void ovl_09124_1338(Ovl9124Eff *eff)
     eff->h2D4 = 0;
 
     p920 = g_ovl_dat_920;
-    ((Msg2c88 *)m0)->a = p920;
-    ((Msg2c88 *)m0)->b = p868;
-    ((Msg2c88 *)m0)->c = g_ovl_b_4a0;
-    ((Msg2c88 *)m0)->d = 0;
+    ((Msg2c88_09124_1338 *)m0)->a = p920;
+    ((Msg2c88_09124_1338 *)m0)->b = p868;
+    ((Msg2c88_09124_1338 *)m0)->c = g_ovl_b_4a0;
+    ((Msg2c88_09124_1338 *)m0)->d = 0;
     fn_ovl_2c88(m0);
 
     m0[0] = p336;

@@ -2,15 +2,73 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
-struct Ovl09114Ctx1280;
+struct Ovl09114Ctx1280_09114_11280;
 
-#include "../../types/Ovl09114Vtbl1280.h"
+typedef struct {
+    u8 pad0[0x1C];
+    void (*update)(struct Ovl09114Ctx1280_09114_11280 *);
+} Ovl09114Vtbl1280_09114_11280;
 
-#include "../../types/Ovl09114VecNode1280.h"
+typedef struct Ovl09114VecNode1280_09114_11280 {
+    Ovl09114Vtbl1280_09114_11280 *vtbl;
+    u8 pad4[0x1C];
+    float vec20[4];
+} Ovl09114VecNode1280_09114_11280;
 
-#include "../../types/Ovl09114CamNode1280.h"
+typedef struct Ovl09114CamNode1280_09114_11280 {
+    Ovl09114Vtbl1280_09114_11280 *vtbl;            /* 0x00 */
+    u8 pad4[4];
+    struct Ovl09114CamNode1280_09114_11280 *next;  /* 0x08 */
+    u8 padC[4];
+    struct Ovl09114CamNode1280_09114_11280 *child; /* 0x10 */
+    u8 pad14[6];
+    u8 tick;                           /* 0x1A */
+    u8 pad1B[5];
+    float vec20[4];                    /* 0x20 (base + 0x00) */
+    float vec30[4];                    /* 0x30 (base + 0x10) */
+    float vec40[4];                    /* 0x40 (base + 0x20) */
+    float vec50[4];                    /* 0x50 (base + 0x30) */
+    float vec60[2];                    /* 0x60 (base + 0x40) */
+    float unk68;                       /* 0x68 */
+    float unk6C;                       /* 0x6C */
+    float unk70[3];                    /* 0x70 */
+    float unk7C;                       /* 0x7C */
+    float unk80[3];                    /* 0x80 */
+    float unk8C;                       /* 0x8C */
+    s16 unk90[6];                      /* 0x90 */
+    s16 unk9C;                         /* 0x9C */
+    u8 pad9E[2];
+    float unkA0[4];                    /* 0xA0 (base + 0x80) */
+    float unkB0;                       /* 0xB0 (base + 0x90) */
+    float unkB4;                       /* 0xB4 */
+    u8 padB8[0x14];
+    float unkCC;                       /* 0xCC */
+    u8 padD0[0xC];
+    float unkDC;                       /* 0xDC */
+    u8 padE0[0xC];
+    float unkEC;                       /* 0xEC */
+    u8 padF0[0xC];
+    float unkFC;                       /* 0xFC */
+    float unk100[4];                   /* 0x100 */
+    float unk110[4];                   /* 0x110 */
+    float unk120;                      /* 0x120 */
+    float unk124;                      /* 0x124 */
+    Ovl09114VecNode1280_09114_11280 *unk128;       /* 0x128 */
+    Ovl09114VecNode1280_09114_11280 *unk12C;       /* 0x12C */
+    u32 unk130;                        /* 0x130 */
+    void *unk134;                      /* 0x134 */
+    u8 unk138;                         /* 0x138 */
+    u8 unk139;                         /* 0x139 */
+    u8 unk13A;                         /* 0x13A */
+    u8 unk13B;                         /* 0x13B */
+} Ovl09114CamNode1280_09114_11280;
 
-#include "../../types/Ovl09114Ctx1280.h"
+typedef struct Ovl09114Ctx1280_09114_11280 {
+    void *node;
+    u8 dirty;
+    u8 tick;
+    u8 pad6[10];
+} Ovl09114Ctx1280_09114_11280;
 
 extern float D_004F4610[];
 
@@ -18,7 +76,6 @@ extern void func_01B118E0(void *dst, void *m1, void *m2);
 extern void func_001A7840(void *cam, s32 idx, float *v);
 extern void func_001A8128(void *cam, float v);
 extern void func_001AAC30(int a, float x, float y);
-extern void func_001A81E8(void *cam, float v);
 
 static inline void make_rot_zxy(void *dst, s32 *rot) {
     float m0[4][4];
@@ -91,22 +148,22 @@ static inline void make_rot_zxy(void *dst, s32 *rot) {
     }
 }
 
-void func_01B11280(Ovl09114Ctx1280 *ctx) {
+void func_01B11280(Ovl09114Ctx1280_09114_11280 *ctx) {
     float m0[4][4];
     s32 ang[4];
-    Ovl09114Ctx1280 sub0;
-    Ovl09114Ctx1280 sub1;
-    Ovl09114CamNode1280 *node = (Ovl09114CamNode1280 *)ctx->node;
+    Ovl09114Ctx1280_09114_11280 sub0;
+    Ovl09114Ctx1280_09114_11280 sub1;
+    Ovl09114CamNode1280_09114_11280 *node = (Ovl09114CamNode1280_09114_11280 *)ctx->node;
 
     if (node->tick == ctx->tick) {
         ctx->dirty = 0;
     } else {
-        Ovl09114CamNode1280 *child = node->child;
+        Ovl09114CamNode1280_09114_11280 *child = node->child;
 
         while (child != node) {
             ctx->node = child;
             child = child->next;
-            ((Ovl09114CamNode1280 *)ctx->node)->vtbl->update(ctx);
+            ((Ovl09114CamNode1280_09114_11280 *)ctx->node)->vtbl->update(ctx);
         }
         ctx->node = node;
         node->tick = ctx->tick;
@@ -118,14 +175,14 @@ void func_01B11280(Ovl09114Ctx1280 *ctx) {
         register float *base __asm__("$19");
         s32 i;
 
-        node = (Ovl09114CamNode1280 *)ctx->node;
+        node = (Ovl09114CamNode1280_09114_11280 *)ctx->node;
 
         if (node->unk128 != 0) {
             sub0.node = node->unk128;
             sub0.tick = ctx->tick;
-            ((Ovl09114VecNode1280 *)sub0.node)->vtbl->update(&sub0);
+            ((Ovl09114VecNode1280_09114_11280 *)sub0.node)->vtbl->update(&sub0);
             {
-                float *src = ((Ovl09114VecNode1280 *)sub0.node)->vec20;
+                float *src = ((Ovl09114VecNode1280_09114_11280 *)sub0.node)->vec20;
                 float *dst = node->vec30;
                 VU0_LQC2(31, 0, src);
                 VU0_SQC2(31, 0, dst);
@@ -135,9 +192,9 @@ void func_01B11280(Ovl09114Ctx1280 *ctx) {
         if (node->unk12C != 0) {
             sub1.node = node->unk12C;
             sub1.tick = ctx->tick;
-            ((Ovl09114VecNode1280 *)sub1.node)->vtbl->update(&sub1);
+            ((Ovl09114VecNode1280_09114_11280 *)sub1.node)->vtbl->update(&sub1);
             {
-                float *src = ((Ovl09114VecNode1280 *)sub1.node)->vec20;
+                float *src = ((Ovl09114VecNode1280_09114_11280 *)sub1.node)->vec20;
                 float *dst = node->vec50;
                 VU0_LQC2(31, 0, src);
                 VU0_SQC2(31, 0, dst);
