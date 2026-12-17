@@ -85,7 +85,7 @@ int func_002EEE88(const void *src1, const void *src2, int size)
             different = high | low;
             if (!different)
                 b = next;
-            __asm__ volatile("" : "+r"(b)); /* DEBT(ORDER): Materialize the conditional advance of the right-hand cursor before branching on a differing block. */
+            __asm__("" :  : "r"(b)); /* DEBT(ORDER): Materialize the conditional advance of the right-hand cursor before branching on a differing block. */
             if (different)
                 goto mismatch; /* DEBT(GOTO): preserve ee-gcc CFG */
             n -= 16;

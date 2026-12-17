@@ -98,9 +98,9 @@ typedef struct {
     P5Chr *object;
     s32 bone;
     float *position;
-} BonePositionMessage;
+} BonePositionMessage_09657_01b0b4a0;
 
-extern void func_01B108E8(BonePositionMessage *);
+extern void func_01B108E8(BonePositionMessage_09657_01b0b4a0 *);
 
 extern void func_01B10DF0(CharacterNodeInit *);
 extern void func_01B10E90(P5Chr **);
@@ -154,7 +154,7 @@ typedef union {
         void *p18;
     } p;
     CharacterNodeInit character;
-    BonePositionMessage bonePosition;
+    BonePositionMessage_09657_01b0b4a0 bonePosition;
     NodeValueMessage nodeValue;
     ColorTransitionInit colorInit;
     ColorTransitionMessage color;
@@ -422,10 +422,9 @@ retry:
                 float f13;
                 ComponentTransformNode *c13;
                 r_a3 = (u8 *)0x01B00000;
-                asm volatile("" : "+r"(r_a3));
+                asm("" : "+r"(r_a3));
                 m->transform.parent = D_01B00D00;
                 f13 = 1.0f;
-                asm volatile("" : "+f"(f13));
                 r_a3 += 0x7BC0;
                 r_v1 = (u8 *)0x01B00000;
                 *(void *volatile *)&m50.transform.object = r_a3;
@@ -433,13 +432,13 @@ retry:
                 r_v1 += 0x7380;
                 c13 = &D_01B00AC0;
                 r_a1 = (u8 *)0x01B00000;
-                asm volatile("" : "+r"(r_a1));
+                asm("");
                 *(volatile float *)(r_v1 + 0x2C) = f13;
                 transform->componentData = c13;
-                asm volatile("" : "+r"(r_a1) : "m"(transform->componentData));
+                asm("" : "+r"(r_a1));
                 r_a1 += 0x7770;
                 r_a0 = (u8 *)transform;
-                asm volatile("" : "+r"(r_a0));
+                asm("" :  : "r"(r_a0));
                 m50.transform.position = r_v1;
                 m50.transform.rotation = r_a1;
                 m50.transform.scale = p73e0;
@@ -525,12 +524,12 @@ retry:
                 asm("" : "+f"(f048) : : "$2", "$3");
                 r_v0 = (u8 *)0x01B00000;
                 r_v1 = (u8 *)0x01B00000;
-                asm("" : "+r"(r_v1), "+r"(r_a3) : "r"(r_v0));
+                asm("" : "+r"(r_a3) : "r"(r_v0));
                 *(volatile float *)(r_a3 + 0x20) = 1.0f;
                 *(volatile float *)(r_a3 + 0x2C) = f048;
-                asm("" : "+r"(r_v0) : "m"(*(float *)(r_a3 + 0x2C)));
+                asm("" : "+r"(r_v0));
                 r_v0 += 0x7150;
-                asm("" : "+r"(r_a3), "+r"(r_v1), "+m"(*(float *)(r_a3 + 0x28)) : "r"(r_v0), "m"(*(float *)(r_a3 + 0x24)) : "$4");
+                asm("" : "+r"(r_v1) :  : "$4");
                 *(volatile float *)(r_a3 + 0x24) = 1.0f;
                 r_v1 += 0x7770;
                 *(volatile float *)(r_a3 + 0x28) = 1.0f;
@@ -562,13 +561,13 @@ retry:
                 SceneTranslation *pos;
                 (*(volatile s32 *)&D_01B09C38) = 10;
                 pos = p7150;
-                asm volatile("" : "+r"(pos));
+                asm("" : "+r"(pos));
                 (*(volatile float *)&p73e0->v.z) = 1.0f;
-                r_v0 = (u8 *)(*(volatile u32 *)&s4->state);
-                (*(volatile float *)&p73e0->v.w) = w;
+                r_v0 = (u8 *)(s4->state);
+                (p73e0->v.w) = w;
                 r_v0++;
                 (*(volatile float *)&p73e0->v.x) = 1.0f;
-                (*(volatile u32 *)&s4->state) = (u32)r_v0;
+                (s4->state) = (u32)r_v0;
                 r_v0 = (u8 *)0x01B00000;
                 asm volatile("" : "+r"(r_v0));
                 (*(volatile float *)&p73e0->v.y) = 1.0f;
@@ -597,14 +596,14 @@ retry:
                 f1 = 1.0f;
                 r_v0 = (u8 *)0x01B00000;
                 f012 = 0.12f;
-                __asm__("" : "+f"(f1), "+m"(m50), "+r"(r_v0), "+f"(f012) : "f"(f1) : "$2", "$3");
+                __asm__("" : "+m"(m50), "+r"(r_v0) : "f"(f1) : "$2", "$3");
                 r_v1 = (u8 *)0x01B00000;
-                asm("" : "+r"(r_v1), "+m"(m50), "+r"(r_v0));
+                asm("" : "+r"(r_v1) : "m"(m50), "r"(r_v0));
                 *(volatile float *)(r_a3 + 0x28) = f1;
                 r_v0 += 0x6E10;
                 *(volatile float *)(r_a3 + 0x2C) = f012;
                 r_v1 += 0x7770;
-                asm("" : "+r"(r_v0), "+r"(r_v1), "+m"(m50) : "r"(p73e0) : "$4");
+                asm("" : "+m"(m50) : "r"(p73e0) : "$4");
                 m->transform.parent = D_01B00D00;
                 *(volatile float *)(r_a3 + 0x20) = f1;
                 *(volatile float *)(r_a3 + 0x24) = f1;
@@ -635,10 +634,9 @@ retry:
                 asm volatile("" : "+r"(r_a1), "+r"(r_a3));
                 message->data = r_v1;
                 r_a1 += -28208;
-                asm volatile("" : "+r"(r_a1));
                 r_a3 += 0x7E60;
                 r_a0 = (u8 *)message;
-                asm volatile("" : "+r"(r_a0));
+                asm("" : "+r"(r_a0));
                 *(void *volatile *)&m50.animation.object = r_a1;
                 m50.animation.transform = (ComponentTransformNode *)r_a3;
                 func_01B19040((AnimationNodeInit *)r_a0);
@@ -667,7 +665,7 @@ retry:
         case 51: {
             func_0014D3F0(7, 1, (s32)op_oef2_a_get(D_01B00848, 5, 0));
             /* DEBT(FAKE): Reserve s1 for the resource node so the header base stays in s2. */
-            asm volatile("" ::: "$17");
+            asm("" ::: "$17");
             p7290->v.x = 1.0f;
             p7290->v.y = 1.0f;
             p7290->v.z = 1.0f;

@@ -213,16 +213,16 @@ void func_01B01F48(Arg1F48 *a0)
                 {
                     void **a0m = q;
                     /* DEBT(ORDER): Keep a0m, f1 live at this point to preserve instruction scheduling. */
-                    __asm__ volatile("" : "+r"(a0m), "+f"(f1));
+                    __asm__ volatile("" : "+f"(f1));
                     s0->f2C = f1;
                     /* DEBT(ORDER): Keep a0m, q live at this point to preserve instruction scheduling. */
-                    __asm__ volatile("" : "+r"(a0m), "+r"(q), "+r"(d760) : : "memory");
+                    __asm__("" : "+r"(a0m), "+r"(q));
                     q[2] = d760;
                     q[1] = (void *)r18;
                     msg1[4] = s4;
                     msg1[5] = s0;
                     /* DEBT(ORDER): Keep a0m, f0 live at this point to preserve instruction scheduling. */
-                    __asm__ volatile("" : "+r"(a0m), "+f"(f0) : : "memory");
+                    __asm__("");
                     s0->f24 = f0;
                     s0->f20 = f0;
                     msg1[3] = s1;
@@ -237,7 +237,7 @@ void func_01B01F48(Arg1F48 *a0)
                 s3->b14C = one;
                 a0m = msg0;
                 /* DEBT(ORDER): Keep a0m live at this point to preserve instruction scheduling. */
-                __asm__ volatile("" : "+r"(a0m) : : "memory");
+                __asm__ volatile("" : "+r"(a0m));
                 msg0[0] = &D_01B009F0_b;
                 func_01B041A8(a0m);
             }
@@ -356,13 +356,13 @@ void func_01B01F48(Arg1F48 *a0)
                     void **a0m3;
                     r18 = one - r;
                     /* DEBT(ORDER): Keep r18, v1 live at this point to preserve instruction scheduling. */
-                    __asm__ volatile("" : "+r"(r18), "+r"(v1));
+                    __asm__("" :  : "r"(v1));
                     v0 = &D_01B009F0;
                     r18 <<= 14;
                     a0m3 = msg0;
                     msg0[0] = v0;
                     /* DEBT(ORDER): Keep r18, a0m3 live at this point to preserve instruction scheduling. */
-                    __asm__ volatile("" : "+r"(r18), "+r"(a0m3) : : "memory");
+                    __asm__ volatile("" : "+r"(a0m3));
                     s1->w44 = r18;
                     msg0[1] = v1;
                     func_01B04480(a0m3);
@@ -415,7 +415,7 @@ case_10000:
         c = 15;
         a = D_01B005B8;
         /* DEBT(ORDER): Keep a live at this point to preserve instruction scheduling. */
-        __asm__ volatile("" : "+r"(a));
+        __asm__("" :  : "r"(a));
         p = (u8 *)&D_01B009F0;
         s0 = p - 0x20;
         b = *src;

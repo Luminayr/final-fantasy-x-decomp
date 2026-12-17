@@ -13,11 +13,11 @@ s32 func_0010DE98(s32 a) {
     register s32 hi5 __asm__("$5");
     D_0057EB38 = 0;
     /* DEBT(ORDER): keep the argument store between the two base loads. */
-    __asm__ volatile("" : "+r"(hi2) : : "$2", "memory");
+    __asm__("" :  :  : "$2");
     D_0057EB34 = a;
     hi5 = 0x580000;
     /* DEBT(FAKE): prevent folding the duplicate base into the first. */
-    __asm__("" : "+r"(hi5));
+    __asm__("" :  : "r"(hi5));
     *(s32 *)(hi2 - 0x14d0) = 0;
     *(s32 *)(hi5 - 0x14c4) = 0;
     return 0x70000000;

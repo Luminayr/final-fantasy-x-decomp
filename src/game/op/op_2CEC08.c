@@ -134,7 +134,7 @@ void func_002CEE70(ShapeAnimation *table, s32 x, s32 y, s32 first, s32 last)
     value = packet->tex0.value;
     __asm__ volatile("addi %0, $0, -1" : "=r"(low));
     mask = 0x3fff;
-    __asm__ volatile("" : "+r"(mask)); /* DEBT(ORDER): Keep mask live here before the update of mask. */
+    __asm__("" : "+r"(mask)); /* DEBT(ORDER): Keep mask live here before the update of mask. */
     mask <<= 37;
     __asm__ volatile("ori %0, %0, 0x3fff" : "+r"(mask));
     mask ^= low;
@@ -143,7 +143,7 @@ void func_002CEE70(ShapeAnimation *table, s32 x, s32 y, s32 first, s32 last)
     mask = v & 0x3fff;
     mask <<= 37;
     low |= mask;
-    __asm__ volatile("" : "+r"(low)); /* DEBT(ORDER): Keep low live here before the update of value. */
+    __asm__(""); /* DEBT(ORDER): Keep low live here before the update of value. */
     value |= low;
     func_002CEDD8(table, value, start, stop);
 }

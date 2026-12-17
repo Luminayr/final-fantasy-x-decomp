@@ -4,7 +4,7 @@
 typedef struct {
     void *task;
     EffectScene *work;
-} SceneTask;
+} SceneTask_09558_50d8;
 
 extern struct Oef2Hdr *D_01B007A8;
 extern s32 D_01B007BC;
@@ -45,7 +45,7 @@ extern void func_01B07A10(void *);
 extern void func_01B07908(void *);
 extern void func_01B0FC98(void *);
 
-void func_01B050D8(SceneTask *a0) {
+void func_01B050D8(SceneTask_09558_50d8 *a0) {
     u32 r_3_1;
     /* DEBT(PADDING): Keep the message union at sp + 0x10. */
     u8 pad00[0x10];
@@ -197,7 +197,7 @@ loop:
                 __asm__("" : "+r"(v7a8));
                 model = D_01B00CA0;
                 /* DEBT(ORDER): Preserve resource loads before the model setup message. */
-                __asm__ volatile("" : : "r"(v7a8), "r"(model));
+                __asm__("");
                 *(volatile void **)&p[1] = parent;
                 a0_arg = p;
                 *(volatile void **)&p[3] = D_01B008E0;

@@ -276,7 +276,7 @@ void pppFpSetRotMatrix(Slot80 *slot, int order) {
         break;
     }
     f0 = slot->pose.scale[0];
-    __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): load scale before computing the row address */
+    __asm__(""); /* DEBT(ORDER): load scale before computing the row address */
     m = D_006A3930;
     __asm__ volatile("mfc1     %0, %1\n"
                      "qmtc2.ni %0, $vf9\n"

@@ -94,13 +94,13 @@ again:
             msg[0] = (u8 *)(i * stride48) + (int)obj + 0x6590;
             func_01B261F0(m);
 
-            __asm__("" : "+r"(stride48)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             msg[0] = (u8 *)(i * 0xA0) + (int)obj->targets + 0x20;
-            __asm__("" : "+r"(stride48), "+r"(tpl)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(stride48)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             msg[1] = (u8 *)(i * stride48) + (int)obj + 0x65B0;
             func_01B224C0(m);
 
-            __asm__("" : "+r"(stride48), "+r"(stride80)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(stride48)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             m[1] = tpl;
             msg[3] = 0;
             p48 = (u8 *)(i * stride48) + (int)obj;
@@ -195,7 +195,7 @@ again:
                         __asm__("" : "+r"(s48)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         c1 = (u8 *)(i * s48) + (int)obj + 0x6590;
                         func_01B26240(&c1);
-                        __asm__("" : "+r"(s80)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         c2 = (u8 *)(i * s80) + (int)obj + 0x6C10;
                         func_01B20D88(&c2);
                         __asm__("" : "+r"(s80)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
@@ -228,7 +228,7 @@ again:
                     scl = (u8 *)obj + 0x64D0;
                     pos = (u8 *)obj + 0x6530;
                     do {
-                        __asm__("" : : "r"(i)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         c4 = pos;
                         func_01B26338(p4);
                         c5 = pos;

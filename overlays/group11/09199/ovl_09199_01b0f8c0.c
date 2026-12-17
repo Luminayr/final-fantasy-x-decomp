@@ -105,7 +105,7 @@ void func_01B0F8C0(CtxF8C0 *a0)
             if (s0->f54 & 1) {
                 u8 *p44 = s0->f44;
                 msg.f00 = (u32)s0;
-                __asm__("" : "+r"(p), "+r"(p44));
+                __asm__("" : "+r"(p), "+r"(p44)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 msg.f04 = (u32)(p44 + 0x20);
                 p->f08 = (u32)vec.v;
                 func_01B0F738(p);
@@ -113,7 +113,7 @@ void func_01B0F8C0(CtxF8C0 *a0)
             }
         }
         {
-            register u8 *sp_p __asm__("$29");
+            register u8 *sp_p __asm__("$29"); /* DEBT(REG): pin to match ee-gcc allocation */
             func_002DCEC8((float *)(sp_p + 0x40), s0->f48 + 0xB0);
         }
         vec.v[3] = 1.0f;

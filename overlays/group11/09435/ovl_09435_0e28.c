@@ -51,11 +51,11 @@ void func_01B00E28(void)
     func_01B02BD8(-1, s1->f260, 0);
     s1->fD30 = func_01B02AB0(-1);
     id = func_001AF358();
-    __asm__("" : "+r"(id));
+    __asm__("" : "+r"(id)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     res = -1;
     {
         int idx = 0;
-        __asm__("" : "+r"(id) : "r"(res) : "memory");
+        __asm__("" : "+r"(id) : "r"(res) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             int *p0 = D_01B004A0;
             for (; *p0 != -1; p0++, idx++) {
@@ -82,9 +82,9 @@ void func_01B00E28(void)
             }
         }
         id = func_01B03050(0);
-        __asm__("" : "+r"(id));
+        __asm__("" : "+r"(id)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         res = -1;
-        __asm__ volatile("" : "+r"(id) : "r"(res) : "$4", "$5", "memory");
+        __asm__ volatile("" : "+r"(id) : "r"(res) : "$4", "$5", "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             int idx = 0;
             int *p0 = D_01B004E8;

@@ -20,22 +20,22 @@ void func_01B05E38(CharacterInit *arg)
         u8 baseLevel;
         float f84;
         u16 flags;
-        register CharacterNode *source __asm__("$9");
+        register CharacterNode *source __asm__("$9"); /* DEBT(REG): pin to match ee-gcc allocation */
         u16 delay;
         CharacterMessage *request;
-        __asm__("" : : "r"(light));
+        __asm__("" : : "r"(light)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         col = 0x80808080;
         resource = arg->resource;
         transform = arg->transform;
         baseLevel = 0x80;
         f84 = 20000.0f;
         flags = 2;
-        __asm__ volatile("" : : "r"(col), "r"(resource), "r"(transform), "r"(baseLevel), "f"(f84), "r"(flags));
+        __asm__ volatile("" : : "r"(col), "r"(resource), "r"(transform), "r"(baseLevel), "f"(f84), "r"(flags)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         source = arg->source;
         delay = 1;
         ordered->baseLevel = baseLevel;
         request = &message;
-        __asm__ volatile("" : "+r"(request) : "r"(source), "r"(delay));
+        __asm__ volatile("" : "+r"(request) : "r"(source), "r"(delay)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         ordered->color = col;
         ordered->lightLevel = 0;
         ordered->model = 0;

@@ -1874,16 +1874,16 @@ void MsSetCameraMatrix(float f, s32 a, s32 b, s32 c, s32 d, s32 e) {
         func_002DD0C0(D_003142A0, (void *) c);
         p = D_0065FDD0;
         /* DEBT(ORDER): Set the camera destination before reading the first quadword. */
-        __asm__ volatile("" : "+r"(p) : : "memory");
+        __asm__("");
         q = *(u_long128 *)d;
         *p = q;
         p++;
         /* DEBT(ORDER): Complete the first copy before reading the second quadword. */
-        __asm__ volatile("" : "+r"(p) : : "memory");
+        __asm__("");
         q = *(u_long128 *)e;
         *p = q;
         /* DEBT(ORDER): Finish the camera stores before leaving this branch. */
-        __asm__ volatile("" :  : "r"(p) : "memory");
+        __asm__("" :  : "r"(p));
         D_0065FDC0 = f;
     }
 }

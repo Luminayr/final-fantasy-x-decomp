@@ -241,15 +241,15 @@ retry:
             void **a0r;
             p1[1] = s08e8;
             /* DEBT(ORDER): Complete the p1[1] store before preparing the next argument. */
-            __asm__ volatile("" : : "m"(p1[1]));
+            __asm__("");
             s630 = (u8 *)0x01B00000;
             s690 = (u8 *)0x01B00000;
             s660 = (u8 *)0x01B00000;
             /* DEBT(ORDER): Keep s630 and s690 and s660 live across the next packet setup step. */
-            __asm__ volatile("" : "+r"(s630), "+r"(s690), "+r"(s660));
+            __asm__("" : "+r"(s630), "+r"(s690), "+r"(s660));
             s630 += 0x630;
             /* DEBT(ORDER): Keep s630 live across the next packet setup step. */
-            __asm__ volatile("" : "+r"(s630));
+            __asm__("");
             u.m1[0] = sub9d0;
             s690 += 0x690;
             s660 += 0x660;

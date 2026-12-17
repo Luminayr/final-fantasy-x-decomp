@@ -360,7 +360,7 @@ void func_01B0B008(ArgB008 *s0)
         {
             u8 *base90c = (u8 *)0x01B00000;
             /* DEBT(ORDER): Reserve v0/v1 while forming the base used to load D_01B0090C. */
-            __asm__ volatile("" : "+r"(base90c) : : "$2", "$3");
+            __asm__("" :  :  : "$2", "$3");
             initCharacterNode(p70a0, &D_01B00D20, base90c, 0);
         }
         f1_0 = 1.0f;
@@ -395,7 +395,7 @@ void func_01B0B008(ArgB008 *s0)
             float f1 = -10.0f;
             float f0 = -18.0f;
             /* DEBT(ORDER): Prepare all three spatial components before writing the four-component vector. */
-            __asm__("" : "+f"(f1), "+f"(f0), "+f"(f28));
+            __asm__("" : "+f"(f0) : "f"(f28));
             /* DEBT(ORDER): Write the 7430 vector starting with the first spatial component. */
             *(volatile float *)&p7430->vector[0] = f1;
             /* DEBT(ORDER): Write the second component between the first and third. */

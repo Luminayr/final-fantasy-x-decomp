@@ -88,27 +88,27 @@ void rcbgSceneChkSortLayer(W3Pool *t) {
 
     for (i = 0; i < n; i++, e++) {
         if (e->flags & 0x10) {
-            register int w0 __asm__("$4") = e->i04;
-            register int neg1 __asm__("$6");
+            register int w0 __asm__("$4") = e->i04; /* DEBT(REG): pin to match ee-gcc allocation */
+            register int neg1 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc allocation */
             int h;
             int tmp;
-            register int cond __asm__("$5");
-            __asm__ volatile("" : "+r"(w0));
+            register int cond __asm__("$5"); /* DEBT(REG): pin to match ee-gcc allocation */
+            __asm__ volatile("" : "+r"(w0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             neg1 = -1;
             h = e->i08;
             tmp = addr + 63;
             cond = (addr > neg1);
-            __asm__ volatile("" : "+r"(h), "+r"(neg1), "+r"(w0) : "r"(tmp), "r"(cond));
+            __asm__ volatile("" : "+r"(h), "+r"(neg1), "+r"(w0) : "r"(tmp), "r"(cond)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             w0 += 0x7F;
             h += 0x3F;
-            __asm__("" : "+r"(h), "+r"(cond) : "r"(w0));
+            __asm__("" : "+r"(h), "+r"(cond) : "r"(w0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             if (cond) {
                 tmp = addr;
             }
             w0 = (w0 & ~0x7F) * (h & ~0x3F);
             e->tbp0 = tmp >> 6;
             if (overflow != 0) {
-                __asm__("");
+                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 w0 >>= 2;
             }
             addr += w0;

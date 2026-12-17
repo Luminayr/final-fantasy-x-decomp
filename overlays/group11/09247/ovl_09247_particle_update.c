@@ -61,7 +61,7 @@ void func_01B04280(Update *ctx)
             /* DEBT(REG): Keep start in $4 for the VU0_LQC2_INPUTS operands. */
             register float *start __asm__("$4") = o->col30;
             /* DEBT(ORDER): Require previous at this point to constrain instruction scheduling. */
-            __asm__ volatile("" : : "r"(previous));
+            __asm__("");
             framePair[0] = frames;
             framePair[1] = o->duration;
             __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(color), "r"(start), "r"(end) : "memory"); /* DEBT(ORDER) */

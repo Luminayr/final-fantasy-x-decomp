@@ -133,7 +133,7 @@ void func_01B0AA28(ControllerTask *a0)
                 m = &frame.u.m0;
                 __asm__ volatile("" : "+r"(c_r2), "+r"(m));
                 c_r2 = c_r2 + 0xD20;
-                __asm__("" : "+r"(c_r2));
+                __asm__("");
                 r2_2_1 = *(int *)(v1 + 0x908);
                 arg0 = m;
                 m->p[1] = c_r2;
@@ -151,7 +151,7 @@ void func_01B0AA28(ControllerTask *a0)
                 r2_4_1 = D_01B07350;
                 frame.u.m0.p[0] = r2_4_1;
                 r2_4_1 = (u8 *)m;
-                __asm__ volatile("");
+                __asm__("");
                 m->p[1] = c_r2;
                 func_01B14848(r2_4_1);
             }
@@ -160,9 +160,9 @@ void func_01B0AA28(ControllerTask *a0)
                 /* Position vector of D_01B07350 relative to the cached node address. */
                 P6Vec *v0 = (P6Vec *)((u32)position - 0xD0);
                 frame.u.m0.p[0] = actor;
-                __asm__ volatile("");
+                __asm__("");
                 r2_4_1 = (u8 *)m;
-                __asm__ volatile("");
+                __asm__("");
                 frame.u.m0.p[1] = v0;
                 func_01B10C68(r2_4_1);
             }
@@ -170,7 +170,7 @@ void func_01B0AA28(ControllerTask *a0)
             {
                 r2_5_1 = D_01B07350_b;
                 r2_6_1 = D_01B07770_b;
-                __asm__ volatile("" : "+r"(r2_5_1), "+r"(r2_6_1));
+                __asm__("" :  : "r"(r2_6_1));
                 ((P6Node30 *)r2_5_1)->v.w = f20;
                 frame.u.m0.p[0] = r2_6_1;
                 m->p[1] = c_r2;
@@ -188,9 +188,9 @@ void func_01B0AA28(ControllerTask *a0)
                     r2_4_1 = D_01B07350_c;
                     r2_5_1 = D_01B07FB0_c;
                     r2_3_1 = (u8 *)0x01B00000;
-                    __asm__("" : "+r"(r2_5_1), "+r"(r2_3_1));
+                    __asm__("" : "+r"(r2_3_1) : "r"(r2_5_1));
                     frame.u.s.m1.p[3] = r2_4_1;
-                    __asm__ volatile("");
+                    __asm__("");
                     m1 = &frame.u.s.m1;
                     frame.u.s.m1.p[0] = r2_5_1;
                     r2_3_1 += 0xAC0;
@@ -256,11 +256,11 @@ void func_01B0AA28(ControllerTask *a0)
                     tv1 = (u8 *)0x01B00000;
                     __asm__("" : "+r"(tv1)); /* DEBT(ORDER): Keep tv1 live in a register at this instruction boundary. */
                     m->p[1] = c_r1;
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `m->p[1] = c_r1`. */
+                    __asm__(""); /* DEBT(ORDER): Preserve scheduling after `m->p[1] = c_r1`. */
                     tv0 += 0x6BF0;
                     tv1 += 0x71A0;
                     r2_4_1 = m;
-                    __asm__ volatile(""); /* DEBT(ORDER): Preserve scheduling after `r2_4_1 = m`. */
+                    __asm__(""); /* DEBT(ORDER): Preserve scheduling after `r2_4_1 = m`. */
                     frame.u.m0.p[2] = tv0;
                     frame.u.m0.p[0] = tv1;
                     func_01B14D18(r2_4_1);
@@ -296,10 +296,10 @@ void func_01B0AA28(ControllerTask *a0)
                 void *arg0;
                 r2_3_1 = D_01B077A0_b;
                 frame.u.m0.p[3] = position;
-                __asm__ volatile("" : "+r"(r2_3_1));
+                __asm__("");
                 tv0 = -0x2000;
                 r2_5_1 = (u8 *)0x01B10000;
-                __asm__("" : "+r"(tv0), "+r"(r2_5_1));
+                __asm__("" : "+r"(r2_5_1) : "r"(tv0));
                 m->p[5] = c_r3;
                 ((P6RotNode30 *)r2_3_1)->v.y = tv0;
                 r2_5_1 -= 0x7F00;
@@ -385,31 +385,30 @@ void func_01B0AA28(ControllerTask *a0)
                 float f1;
                 float f2;
                 r2_f0_1 = 11.155029296875f;
-                __asm__ volatile("" : "+f"(r2_f0_1));
+                __asm__("");
                 r2_6_1 = D_01B08100_d;
-                __asm__ volatile("" : "+r"(r2_6_1));
+                __asm__("" :  : "r"(r2_6_1));
                 f3 = -2.0453100204467773f;
                 second->translation[2] = r2_f0_1;
-                __asm__ volatile("");
+                __asm__("");
                 tv1 = -0x3000;
                 ((P6Obj150 *)r2_6_1)->order = 0;
                 tv0 = 0x1000;
                 f1 = -35.29838562011719f;
-                __asm__ volatile("" : "+r"(tv0), "+f"(f1) : "f"(r2_f0_1));
+                __asm__("" :  : "r"(tv0), "f"(f1));
                 r2_6_1 = D_01B07FB0_b;
                 f2 = -14.0f;
-                __asm__ volatile("" : "+f"(f1), "+f"(f2) : "f"(r2_f0_1));
+                __asm__("" :  : "f"(r2_f0_1));
                 second->translation[0] = f3;
-                arg0 = 16;
+                position->v.x = 0.0f;
                 second->translation[1] = f1;
                 arg1 = &frame.count;
                 position->v.y = f2;
                 position->v.z = 0.0f;
-                __asm__ volatile("" : "+r"(arg0), "+r"(arg1));
                 second->source = (ComponentTransformNode *)r2_6_1;
                 first->translation[2] = f21;
                 r2_6_1 = D_01B077A0_c;
-                position->v.x = 0.0f;
+                arg0 = 16;
                 ((P6RotNode30 *)r2_6_1)->v.x = tv1;
                 ((P6RotNode30 *)r2_6_1)->v.y = tv0;
                 ((P6RotNode30 *)r2_6_1)->v.z = 0;
@@ -552,7 +551,7 @@ void func_01B0AA28(ControllerTask *a0)
 
         translation = second->translation;
         f50 = 50.0f;
-        __asm__ volatile("");
+        __asm__("");
         {
             r2_6_1 = D_01B06E10;
             func_002DD0B0(translation, r2_6_1 + 0x20);
@@ -580,18 +579,18 @@ void func_01B0AA28(ControllerTask *a0)
             {
                 r2_4_1 = D_01B07FB0_d;
                 r2_f0_1 = -400.0f;
-                __asm__ volatile("");
+                __asm__("");
                 r2_3_1 = (u8 *)&D_01B077A0;
-                __asm__ volatile("");
+                __asm__("");
                 first->source = (ComponentTransformNode *)r2_4_1;
                 ((P6RotNode30 *)r2_3_1)->v.z = 0;
-                __asm__ volatile("");
+                __asm__("");
                 second->translation[2] = r2_f0_1;
                 second->source = (ComponentTransformNode *)r2_4_1;
                 second->translation[1] = 0.0f;
                 second->translation[0] = f50;
                 ((P6RotNode30 *)r2_3_1)->v.x = 0;
-                __asm__ volatile("");
+                __asm__("");
                 ((P6RotNode30 *)r2_3_1)->v.y = 0;
             }
         }

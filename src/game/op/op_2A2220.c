@@ -70,7 +70,7 @@ u16 *func_002A2220(ScriptThread *th, u16 *instruction)
             OP_CLAMP_RGBA(rgba, sub, 0x40, r2);
             st->secondaryRgba = rgba;
             /* DEBT(ORDER): Store the packed color before reloading the thread flag. */
-            __asm__ volatile("" ::: "memory");
+            __asm__("");
             a1 = th->inBattle;
             goto call_rgb_set; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
@@ -115,7 +115,7 @@ u16 *func_002A2220(ScriptThread *th, u16 *instruction)
             s32 o2 = pc[2];
             r2 = (s32)OPUS_FLOAT_AT(sub, o2);
             /* DEBT(ORDER): Keep r2 live here to preserve instruction scheduling. */
-            __asm__("" : "+r"(r2), "+r"(pc) : "f"(f));
+            __asm__("" : "+r"(r2), "+r"(pc));
             f = *(float *)r2;
             a1 = pc[1];
         }
@@ -552,16 +552,16 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
                 u8 *clut_b = (u8 *)D_00703E20.clut;
                 u8 *tex_b = (u8 *)D_00703E20.tex;
                 /* DEBT(ORDER): Keep base, clut_b, tex_b live here to preserve instruction scheduling. */
-                __asm__ volatile("" : "+r"(base), "+r"(clut_b), "+r"(tex_b));
+                __asm__ volatile("" : "+r"(base));
                 base = base + idx;
                 /* DEBT(ORDER): Finish computing the used-byte address before storing the mask. */
                 {
                     int off0_c = off0;
                     /* DEBT(ORDER): Keep base, off0_c live here to preserve instruction scheduling. */
-                    __asm__("" : "+r"(base), "+r"(off0_c));
+                    __asm__("" : "+r"(off0_c));
                     *(s8 *)(base + offsetof(HandlePool, textureMask.used)) = bit;
                     /* DEBT(ORDER): Store the used mask before clearing either pair. */
-                    __asm__ volatile("");
+                    __asm__("");
                     {
                         r4 = off0 | sizeof(Oef2Texture *);
                         {
@@ -572,15 +572,15 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
                             c0 = (void **)((u32)off0_c + (u32)clut_b);
                             c1 = (void **)((u32)r4 + (u32)clut_b);
                             /* DEBT(ORDER): Keep c0, c1 live here to preserve instruction scheduling. */
-                            __asm__ volatile("" : "+r"(c0), "+r"(c1));
+                            __asm__ volatile("" : "+r"(c1) : "r"(c0));
                             t0 = (void **)((u32)off0_c + (u32)tex_b);
                             *t0 = 0;
                             /* DEBT(ORDER): Clear the first texture before forming the second texture address. */
-                            __asm__ volatile("");
+                            __asm__("");
                             {
                                 void **t1 = (void **)((u32)r4 + (u32)tex_b);
                                 /* DEBT(ORDER): Keep t1 live here to preserve instruction scheduling. */
-                                __asm__("" : "+r"(t1));
+                                __asm__("");
                                 *c0 = 0;
                                 *t1 = 0;
                                 *c1 = 0;
@@ -590,7 +590,7 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
                 }
             }
             /* DEBT(ORDER): Keep idx live here to preserve instruction scheduling. */
-            __asm__("" : : "r"(idx));
+            __asm__("");
             p += 2;
             break;
         }
@@ -641,7 +641,7 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
                     p_next = p + 2;
                     tp = (Oef2Texture **)((u32)off + (u32)tex_p);
                     /* DEBT(ORDER): Keep tp live here to preserve instruction scheduling. */
-                    __asm__ volatile("" : "+r"(pool), "+r"(tex_p), "+r"(tp));
+                    __asm__("" : "+r"(pool));
                     r4 = 0;
                     tp_cur = tp;
                     do {
@@ -652,7 +652,7 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
                             /* DEBT(REG): Reuse v0 for the palette store address. */
                             register u8 *cptr __asm__("$2") = pool + off;
                             /* DEBT(ORDER): Keep cptr live here to preserve instruction scheduling. */
-                            __asm__("" : "+r"(cptr));
+                            __asm__("" :  : "r"(cptr));
                             *tp_cur = tex;
                             *(Oef2Clut **)(cptr + offsetof(HandlePool, clut)) = clut;
                             break;
@@ -940,7 +940,7 @@ u16 *func_002A3678(ScriptThread *o, u16 *instruction)
 /* DEBT(ORDER)/DEBT(REG): the original builds this GS packet with every value in a fixed register and the stores
  * interleaved by hand-scheduled constants; B() pins a value and keeps the statement order (it emits nothing). */
 #define A38_B(x) __asm__ volatile("" : "+r"(x))
-#define A38_S() __asm__ volatile("")
+#define A38_S() __asm__("")
 #define A38_FTOI(r, off) \
     r = *(u32 *)(t + off); \
     VU0_QMTC2_NI(31, r); \
@@ -1052,7 +1052,7 @@ void func_002A38A0(ScriptThread *p, u8 *t, int flag)
     r15 = r5 - r3;
     f0 = 1.0f;
     /* DEBT(ORDER): Keep f0 live here to preserve instruction scheduling. */
-    __asm__ volatile("" : "+f"(f0));
+    __asm__("" :  : "f"(f0));
     r12 = 0x42;
     A38_B(r12);
     r2 = t[0xCB];

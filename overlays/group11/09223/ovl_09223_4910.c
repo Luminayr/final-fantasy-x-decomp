@@ -85,7 +85,7 @@ void func_01B04910(Sub4910 *a0) {
             a0_ = a0->unk850;
             vec[3] = f20;
             a2_ = vec;
-            __asm__ volatile("" : "+r"(a2_) : "m"(vec[3])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(a2_)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             vec[1] = f0;
             a1 += 0xA80;
             vec[2] = f1;
@@ -131,7 +131,7 @@ void func_01B04910(Sub4910 *a0) {
         {
             void *e = D_01B004D8;
             void *c = D_01B00C00;
-            __asm__ volatile("" : "+r"(e), "+r"(c)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(c)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
                 void *d = D_01B00610;
                 s1 = D_01B00E18;

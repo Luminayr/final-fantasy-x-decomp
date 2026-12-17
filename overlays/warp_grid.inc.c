@@ -39,7 +39,7 @@ void DRAW_WARP_GRID(float phase, int intensity)
     WarpQword *packet;
     WarpUV *uv;
     int x;
-    register int y __asm__("$16");
+    register int y __asm__("$16"); /* DEBT(REG): pin to match ee-gcc allocation */
     int bottom;
     int right;
     int top;
@@ -167,8 +167,8 @@ void DRAW_WARP_GRID(float phase, int intensity)
         int next_col_offset;
         WarpUV *column;
 
-        register int right_pixel __asm__("$4");
-        register int left_pixel __asm__("$3") = left;
+        register int right_pixel __asm__("$4"); /* DEBT(REG): pin to match ee-gcc allocation */
+        register int left_pixel __asm__("$3") = left; /* DEBT(REG): pin to match ee-gcc allocation */
         int col_offset;
         y = 0;
         next_x = x + 1;
@@ -182,7 +182,7 @@ void DRAW_WARP_GRID(float phase, int intensity)
         right_pixel <<= 4;
         right_x = right_pixel - 8;
         next_col_offset = col_offset + sizeof(WarpUV);
-        __asm__("" : "+r"(column), "+r"(left_x), "+r"(right_x) : "r"(next_col_offset));
+        __asm__("" : "+r"(column), "+r"(left_x), "+r"(right_x) : "r"(next_col_offset)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         for (; y < 32;) {
             int row_offset;
             int next_row_offset;

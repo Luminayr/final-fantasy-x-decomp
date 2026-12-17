@@ -73,7 +73,7 @@ static inline void oppRandomScaled(void)
 
     c2 = 0x40000000;
     c3 = 0x40400000;
-    __asm__ volatile("" : "+r"(c3)); /* DEBT(ORDER): Keep c3 live here before the update of c4. */
+    __asm__(""); /* DEBT(ORDER): Keep c3 live here before the update of c4. */
     c4 = 0x3FF19120;
     __asm__ volatile("vrnext.xyzw $vf31, R\n"
                      "vitof0.xyzw $vf30, $vf30\n"
@@ -98,25 +98,23 @@ static inline OppCmd16 *oppAddRandomScale(ScriptThread *o, OppCmd16 *p, AnimWork
     register s32 rv __asm__("$8"); /* DEBT(REG): rv in $8 holds the random vector result transferred into the integer assignment. */
     u16 *dst;
 
-    __asm__("" : "+r"(idx), "+r"(tbl), "+r"(arg)); /* DEBT(ORDER): Keep idx, tbl, arg live here before VU0_QMTC2_NI. */
+    __asm__("" : "+r"(arg)); /* DEBT(ORDER): Keep idx, tbl, arg live here before VU0_QMTC2_NI. */
     __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(arg));
     oppRandomScaled();
     __asm__ volatile("qmfc2.ni %0, $vf30\n"
                      "vrinit   R, $vf25w"
                      : "=r"(r));
     rv = r;
-    __asm__("" : "+r"(idx) : "r"(rv)); /* DEBT(ORDER): Keep idx, rv live here before the update of idx. */
+    __asm__(""); /* DEBT(ORDER): Keep idx, rv live here before the update of idx. */
     idx >>= 11;
     rv = (s16)rv;
     {
-        register s32 off __asm__("$4"); /* DEBT(REG): off in $4 holds the animation channel selector used to index the destination offsets. */
-        register OppCmd16 *p6 __asm__("$6") = p; /* DEBT(REG): p6 in $6 holds the animation output address selected by the command. */
+        s32 off;
+        OppCmd16 *p6 = p;
         OppCmd16 *ret;
         idx += (u32)tbl;
         off = *(s16 *)idx;
-        __asm__("" : "+r"(p6) : "r"(off)); /* DEBT(ORDER): Keep p6, off live here before the update of ret. */
         ret = p6 + 1;
-        __asm__("" : "+r"(off) : "r"(ret)); /* DEBT(ORDER): Keep off, ret live here before the update of dst. */
         dst = (u16 *)((u8 *)w + off);
         rv += *dst;
         *dst = rv;
@@ -277,7 +275,7 @@ u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
     ShapeAnimation *animation;
 
     cnt = t0->count;
-    __asm__("" : "+r"(t0), "+r"(w) : "r"(cnt), "r"(base)); /* DEBT(ORDER): Keep t0, cnt live here before the update of base. */
+    __asm__("" : "+r"(t0), "+r"(w)); /* DEBT(ORDER): Keep t0, cnt live here before the update of base. */
     base = t0->first;
     animation = w->animation;
     if (cnt == -1) {
@@ -291,7 +289,7 @@ u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
         register s32 res __asm__("$10"); /* DEBT(REG): res in $10 holds the randomized integer index offset returned by the VU. */
         __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(cnt));
         r3 = 0x3F800000;
-        __asm__ volatile("" : "+r"(r3)); /* DEBT(ORDER): Keep r3 live here before the update of c2. */
+        __asm__(""); /* DEBT(ORDER): Keep r3 live here before the update of c2. */
         c2 = 0x3FF19120;
         __asm__ volatile("vrnext.xyzw $vf31, R\n"
                          "vitof0.x $vf30, $vf30\n"
@@ -306,14 +304,14 @@ u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
                          : "=r"(res)
                          : "r"(r3), "r"(c2));
         cnt = res;
-        __asm__("" : "+r"(cnt)); /* DEBT(ORDER): Keep cnt live here before the update of cnt. */
+        __asm__("" :  : "r"(cnt)); /* DEBT(ORDER): Keep cnt live here before the update of cnt. */
         cnt = (s16)cnt;
     }
     r2 = 1;
     r3 = base + cnt;
     w->control.state.frameDelay = r2;
     r2 = (int)(t0 + 1);
-    __asm__("" : "+r"(w) : "r"(r2)); /* DEBT(ORDER): Keep w, r2 live here before the store to w->control.state.frame. */
+    __asm__("" :  : "r"(r2)); /* DEBT(ORDER): Keep w, r2 live here before the store to w->control.state.frame. */
     w->control.state.frame = r3;
     return (u8 *)r2;
 }
@@ -456,7 +454,7 @@ typedef struct {
 
 void func_002B2A80(OpChain10 *, int, int, int);
 
-#define OPP_SEQ() __asm__ volatile("") /* DEBT(ORDER): Separate GS packet stores from adjacent field calculations. */
+#define OPP_SEQ() __asm__("") /* DEBT(ORDER): Separate GS packet stores from adjacent field calculations. */
 #define OPP_KEEP(x) __asm__ volatile("" : "+r"(x)) /* DEBT(ORDER): Materialize the operand before subsequent packet fields are computed. */
 
 void func_002AEDC0(ScriptThread *o, OpusPool *b)

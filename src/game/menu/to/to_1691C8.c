@@ -1248,14 +1248,14 @@ void func_0016AC00(void)
                         {
                             u_long128 z1 = 0;
                             u_long128 z2;
-                            __asm__("" : "+r"(end), "+r"(etag) : "r"(d));
+                            __asm__("" : "+r"(end));
                             ((ToDmaQword *)end)->q = z1;
                             d = (u32)(end - pkt) >> 4;
                             etag = 0x70000000;
                             qwc = d - 1;
                             ((ToDmaQword *)end)->w[0] = etag;
                             d = 0x10000000;
-                            __asm__("" : "+r"(qwc), "+r"(d) : "m"(((ToDmaQword *)end)->w[0]));
+                            __asm__("");
                             tag = qwc | d;
                             z2 = 0;
                             ((ToDmaQword *)pkt)->q = z2;

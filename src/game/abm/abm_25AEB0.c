@@ -1059,7 +1059,7 @@ void func_0025CD18(void)
         col = col0;
     }
     c = D_00327820[sel].core;
-    __asm__ volatile(""); /* DEBT(ORDER): keep the table load ahead of the MMI colour scaling */
+    __asm__(""); /* DEBT(ORDER): keep the table load ahead of the MMI colour scaling */
     /* col = (rgba of c) * col >> 7, per byte */
     __asm__("pextlw %0, %1, %2" : "=r"(col) : "r"(col), "r"(col));
     __asm__("pextlw %0, %1, %2" : "=r"(col) : "r"(col), "r"(col));
@@ -1113,12 +1113,12 @@ void func_0025CD18(void)
                     register int t1 __asm__("$9");
                     register int t2 __asm__("$10");
 
-                    __asm__ volatile(""); /* DEBT(ORDER) */
+                    __asm__(""); /* DEBT(ORDER) */
                     tr = trans;
                     t3 = 1;
                     t0 = ent->x;
                     t1 = ent->y;
-                    __asm__ volatile(""); /* DEBT(ORDER) */
+                    __asm__(""); /* DEBT(ORDER) */
                     t2 = ent->z;
                     __asm__("pextlw %0, %1, %2" : "=r"(t0) : "r"(t2), "r"(t0));
                     __asm__("pextlw %0, %1, %2" : "=r"(t2) : "r"(t3), "r"(t1));
@@ -2614,7 +2614,7 @@ void func_0025F898(void)
         __asm__("" :  : "r"(x), "r"(c), "r"(ang)); /* DEBT(ORDER): no instruction; both temporaries are set up first */
         /* DEBT(FAKE): the original loads the two halves of the table address apart (lui here, addiu before the loop) */
         __asm__("lui %0, %%hi(D_003278F0)" : "=r"(thi));
-        __asm__("" : : "r"(c)); /* DEBT(ORDER): keep flags live through the split table address load */
+        __asm__(""); /* DEBT(ORDER): keep flags live through the split table address load */
         vp = x;
         z = 0.0f;
         hi16 = 0x10000;

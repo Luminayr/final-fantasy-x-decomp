@@ -207,19 +207,19 @@ void OVL_68A0_FUNC(Arg68A0 *arg0) {
                 void *ra = s7->f180;
                 void *rc = g_sym_1d60;
                 void *rd = g_sym_0860;
-                register void **m __asm__("$2");
+                register void **m __asm__("$2"); /* DEBT(REG): pin to match ee-gcc allocation */
                 u8 *rf;
-                __asm__("" : "+r"(ra) : : "$2");
+                __asm__("" : "+r"(ra) : : "$2"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 msg.p[4] = ra;
                 m = &msg.p[4];
-                __asm__("" : "+r"(m) : "m"(msg.p[4]));
-                __asm__("" : "+r"(rc), "+r"(rd) : "r"(m));
+                __asm__("" : "+r"(m) : "m"(msg.p[4])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(rc), "+r"(rd) : "r"(m)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 s7->f2F0 = 0;
                 s7->f2F4 = 0;
-                __asm__("" : "+r"(m) : "m"(s7->f2F0), "m"(s7->f2F4) : "memory");
+                __asm__("" : "+r"(m) : "m"(s7->f2F0), "m"(s7->f2F4) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 rf = g_sym_0890;
                 s7->f2F8 = 0;
-                __asm__("" : "+r"(rc), "+r"(rd), "+r"(m), "+r"(rf) : "m"(s7->f2F8));
+                __asm__("" : "+r"(rc), "+r"(rd), "+r"(m), "+r"(rf) : "m"(s7->f2F8)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 m[2] = rc;
                 m[3] = rd;
                 msg.p[8] = s7->f2D0;

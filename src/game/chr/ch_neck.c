@@ -200,14 +200,14 @@ void Ch_Neck(Chr *chr)
             {
                 double a0 = func_002E8C28(p13[2], p13[0]);
                 double hd;
-                __asm__ volatile("");
-                __asm__("" : : "r"(neck->m60));
+                __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : : "r"(neck->m60)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 {
                     float half = NECK_PI / 2.0f;
-                    __asm__("" : : "r"(vec));
+                    __asm__("" : : "r"(vec)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     hd = (double)half;
                 }
-                __asm__("" : : "r"(neck->m20));
+                __asm__("" : : "r"(neck->m20)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 ang = (float)(a0 + hd - chr->f164);
             }
             while (ang > NECK_PI) {
@@ -230,7 +230,7 @@ void Ch_Neck(Chr *chr)
             double hd;
             float ang;
             dx = dir[0];
-            __asm__("" :  : "f"(base_deg), "f"(dx));
+            __asm__("" :  : "f"(base_deg), "f"(dx)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
                 float half = NECK_PI / 2.0f;
                 dz = dir[2];
@@ -240,7 +240,7 @@ void Ch_Neck(Chr *chr)
             while (ang > NECK_PI) {
                 ang -= NECK_PI * 2.0f;
             }
-            __asm__("" :  : "f"(dz), "f"(f10));
+            __asm__("" :  : "f"(dz), "f"(f10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             while (ang < -NECK_PI) {
                 ang += NECK_PI * 2.0f;
             }

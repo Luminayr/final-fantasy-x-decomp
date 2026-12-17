@@ -42,10 +42,10 @@ typedef struct {
     float translated[4];
     float angles[4], ends[4], limit[4], velocity[4], acceleration[4];
     int remaining, duration, rotate, active;
-} State;
+} State_09493_integrate_motion;
 typedef struct {
     float mat00[12];
-    State motion;
+    State_09493_integrate_motion motion;
 } Item2258;
 
 static inline float lerp_ang(float a, float b, float t) {
@@ -66,7 +66,7 @@ void func_01B01C90(void) {
     it = (Item2258 *)(data + 0x4F50);
 
     for (i = 0; i < D_01B00880.count; i++, it++) {
-        State *m = &it->motion;
+        State_09493_integrate_motion *m = &it->motion;
         float *velocity = it->motion.velocity;
         if (m->remaining > 0) {
             m->remaining--;

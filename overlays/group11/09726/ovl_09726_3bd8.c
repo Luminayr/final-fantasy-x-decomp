@@ -3,7 +3,7 @@
 typedef struct {
     u8 pad0[0x54];
     int w54;
-} OvlTarget;
+} OvlTarget_09726_3bd8;
 
 typedef struct {
     u8 pad00[0x108];
@@ -30,9 +30,9 @@ typedef struct {
     float f584;
     int w588;
     int w58C;
-    OvlTarget *p590;
+    OvlTarget_09726_3bd8 *p590;
     u8 b594[0x10];
-} Ovl9726Eff;
+} Ovl9726Eff_09726_3bd8;
 
 extern void *g_ovl_ptr_814;
 extern u8 g_ovl_dat_0990[];
@@ -59,7 +59,7 @@ extern void fn_ovl_dd48(void *);
 void ovl_09726_3bd8(void **arg) {
     ComponentCommandBuffer message;
     void *end[15];
-    Ovl9726Eff *eff = (Ovl9726Eff *)arg[1];
+    Ovl9726Eff_09726_3bd8 *eff = (Ovl9726Eff_09726_3bd8 *)arg[1];
 
     eff->f580 += 1.0f / 30.0f;
     switch (eff->w58C) {

@@ -86,7 +86,7 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
             s32 c16 = 16;
             group = (P3MeshGroup *)((u8 *)mesh + off4);
             /* DEBT(ORDER): Keep the outer index live before testing the first packet type. */
-            __asm__ volatile("" : "+r"(i) : "r"(c16), "r"(off4) : "$3", "$4", "$5", "$7");
+            __asm__("" : "+r"(i) :  : "$3", "$4", "$5", "$7");
             if (group->type != c16) {
                 goto next_i; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
@@ -152,7 +152,7 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                         }
                         a1->nextSlot = (a1->nextSlot + 1) % a1->n;
                         /* DEBT(ORDER): Finish updating the fade ring index before writing the new center and vertices. */
-                        __asm__ volatile("" : : : "memory");
+                        __asm__("");
 
                         third = 0x3EAAAAAB;
                         __asm__ volatile("lqc2     $vf1, 0(%0)\n"

@@ -25,23 +25,23 @@ void PAIRED_STEP(void *a0)
     r = g_fn_c9d0(&g_sym_da20);
     g_fn_c9d0(&g_sym_da80);
     if (r == 0) {
-        register u_long128 c_7_0 __asm__("$7");
+        register u_long128 c_7_0 __asm__("$7"); /* DEBT(REG): pin to match ee-gcc allocation */
         {
             u_long128 *dst = &st->scene.transforms[0].r[3].q;
             u_long128 *src = &st->scene.poses[0].position.q;
-            __asm__("" : "+r"(dst), "+r"(src));
+            __asm__("" : "+r"(dst), "+r"(src)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             c_7_0 = *src;
             *dst = c_7_0;
         }
-        __asm__ volatile("");
+        __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             u_long128 *dst = &st->scene.transforms[1].r[3].q;
-            register u_long128 *src __asm__("$4") = &st->scene.poses[1].position.q;
-            __asm__("" : "+r"(dst), "+r"(src));
+            register u_long128 *src __asm__("$4") = &st->scene.poses[1].position.q; /* DEBT(REG): pin to match ee-gcc allocation */
+            __asm__("" : "+r"(dst), "+r"(src)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             c_7_0 = *src;
             *dst = c_7_0;
         }
-        __asm__ volatile("");
+        __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         g_fn_8040(g_sym_dae0);
         g_fn_8040(g_sym_db00);
         g_fn_afd0();

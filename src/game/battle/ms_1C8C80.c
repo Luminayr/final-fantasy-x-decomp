@@ -459,7 +459,7 @@ void func_001C9920(void)
                 if (ff == 1) {
                     fade = 0xC;
                     bgm = 0x8A;
-                    __asm__ volatile("" : "+r"(fade), "+r"(bgm) : "m"(g->ending.bytes.fanfare)); /* DEBT(ORDER): load both fanfare constants before setting the flag. */
+                    __asm__(""); /* DEBT(ORDER): load both fanfare constants before setting the flag. */
                     g->ending.bytes.fanfare = ff;
                     wait = 0xA;
                     goto set_bgm; /* DEBT(GOTO): preserve ee-gcc CFG */
@@ -698,7 +698,7 @@ int func_001CA248(void) {
     MsOrderInit();
     for (i = 0; i < 31; i++) {
         register BtlChr *c __asm__("$4") = MsGetChr(i);
-        __asm__ volatile("" : "+r"(c));
+        __asm__("" : "+r"(c));
         if (c->fAA6 == 0 && c->participation.bytes.active != 0 && c->condition.bytes.death == 0 && !((c->params.statusFlags >> 2) & 1) && c->params.f31C == 0 && c->fA96 != 0) {
             MsOrderRegist(i);
         }
@@ -1696,9 +1696,8 @@ int MsSetChrMimic(int id, BtlChr *c, BattleCommand *ent) {
             ret = one;
             __asm__("" : "+r"(ret) : : "memory"); /* DEBT(ORDER): initialize the return value before reading the copied count */
             actionCount = ent->actionCount;
-            __asm__("" : "+r"(id) : "r"(actionCount)); /* DEBT(ORDER): read the action count before preparing the caster argument */
+            __asm__(""); /* DEBT(ORDER): read the action count before preparing the caster argument */
             a0_id = id;
-            __asm__("" : : "r"(a0_id) : "memory"); /* DEBT(ORDER): prepare a0 before storing the new owner */
             ent->id = id;
             a1_ent = ent;
             __asm__("" : : "r"(a1_ent)); /* DEBT(ORDER): prepare a1 before testing the copied count */

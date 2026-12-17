@@ -71,7 +71,7 @@ void func_01B0A900(MsgA900 *a0)
     base = s5->f1C;
 
     frame.base = base;
-    __asm__ volatile("" : : "m"(frame.base) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__("" :  :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     p16E0 = base + 0x16E0;
     state = s5->state;
     if (state == k21) {
@@ -122,7 +122,7 @@ case_20:
         b = frame.base;
 
         frame.u.m0[0] = b;
-        __asm__ volatile("" : "+r"(a0_c20) : "m"(frame.u.m0[0])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__ volatile("" : "+r"(a0_c20)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         frame.u.m0[1] = 0;
         func_01B0D5F8(a0_c20);
     }
@@ -188,10 +188,10 @@ case_21:
                     walk = D_01B1B71C;
                     b = D_01B00D40;
                     frame.u.m0[1] = b;
-                    __asm__("" : "+r"(walk) : "m"(frame.u.m0[1]));
+                    __asm__("" : "+r"(walk));
                     d6f0 = D_01B1B6F0;
                     b = (u8 *)1;
-                    __asm__("" : "+r"(d6f0), "+r"(walk), "+r"(b));
+                    __asm__("" : "+r"(d6f0), "+r"(walk) : "r"(b));
                     frame.u.m0[0] = s6;
                     a0_0 = frame.u.m0;
 

@@ -17,7 +17,7 @@ void func_01B03A78(ParticleModel *s2)
     float m40[4][4];
     float v80[4];
     float v90[4];
-    register s32 i __asm__("$17");
+    register s32 i __asm__("$17"); /* DEBT(REG): pin to match ee-gcc allocation */
     s32 n;
 
     if (s2->frame >= 0x15) {
@@ -57,9 +57,9 @@ void func_01B03A78(ParticleModel *s2)
             p->accelerationScale = 1.0f;
             {
                 float sz = (func_002B3DB0(0.2f) + 1.0f) * 0.15f;
-                register float half __asm__("$f2") = 0.5f;
+                register float half __asm__("$f2") = 0.5f; /* DEBT(REG): pin to match ee-gcc allocation */
                 p->delay = 0;
-                __asm__("" : "+f"(sz), "+f"(half));
+                __asm__("" : "+f"(half) : "f"(sz)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 *(volatile float *)&p->scaleFactor = half;
                 *(volatile s32 *)&p->scaleDuration = 0x40;
                 *(volatile s32 *)&p->scaleFrame = 0;
@@ -72,7 +72,7 @@ void func_01B03A78(ParticleModel *s2)
     }
 
     n = s2->frame;
-    __asm__ volatile("" : "+r"(s2));
+    __asm__ volatile("" : "+r"(s2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     if (n < 0xB) {
         float *pos = s2->position;
         for (i = 0; i < 2; i++) {
@@ -102,11 +102,11 @@ void func_01B03A78(ParticleModel *s2)
                 s32 r2 = 0x18;
                 s32 r3 = 0xC;
                 s32 r4 = -0xC;
-                __asm__("" : "+f"(half), "+r"(r2), "+r"(r3) : "f"(sz));
-                __asm__("" : "+r"(r4), "+f"(sz) : "r"(r2));
+                __asm__("" : "+f"(half), "+r"(r2), "+r"(r3) : "f"(sz)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(r4), "+f"(sz) : "r"(r2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p->life = r2;
                 sz *= half;
-                __asm__("" : "+r"(r3) : "f"(sz));
+                __asm__("" : "+r"(r3) : "f"(sz)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 *(volatile s32 *)&p->colorDuration = r3;
                 *(volatile s32 *)&p->colorFrame = r4;
                 *(volatile s32 *)&p->delay = 0;

@@ -229,8 +229,8 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     register u8 *q2 __asm__("$7"); /* DEBT(REG): advance the third list in a3. */
     u8 *q3;
     register u32 half __asm__("$9"); /* DEBT(REG): reuse the list stride register for the first cursor. */
-    register u32 sh __asm__("$3"); /* DEBT(REG): isolate the group count shift before masking. */
-    register u32 cnt __asm__("$10"); /* DEBT(REG): retain the group limit through all four stores. */
+    u32 sh;
+    u32 cnt;
     int i;
     register u_long128 ones __asm__("$12"); /* DEBT(REG): keep the quadword fill value live across the loop. */
     int idx;
@@ -251,7 +251,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         *p++ = 0;
     }
     /* DEBT(ORDER): keeps the table pointer arithmetic after the clear loop (gcse would hoist it) */
-    __asm__ volatile("" : "+r"(q0), "+r"(half), "+r"(sh) : : "$12"); /* DEBT(ORDER): Reserve the fill register until after the list address calculations. */
+    __asm__ volatile("" : "+r"(half), "+r"(sh) :  : "$12"); /* DEBT(ORDER): Reserve the fill register until after the list address calculations. */
     q1 = q0 + half;
     cnt = sh & 0xFFFF;
     q2 = q1 + half;
@@ -292,7 +292,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         u_long128 k;
         obj->slots.count = n;
         k = 0x3F8000003F8000003F8000003F800000;
-        __asm__ volatile("" : "+r"(one), "+r"(m), "+r"(k)); /* DEBT(ORDER): prepare both initial counters before storing the capacity. */
+        __asm__("" :  : "r"(m), "r"(k)); /* DEBT(ORDER): prepare both initial counters before storing the capacity. */
         obj->cur_used = one;
         obj->slots.owner = obj;
         obj->slots.kind = kind;
@@ -1099,13 +1099,12 @@ int func_00298518(Chr *key, int off)
     p = &owu_chr_drawoff[characterIndex];
     old = *p;
     if (off == 0) {
-        register int clearIndex __asm__("$4") = characterIndex; /* DEBT(REG): keep a second character index in a0 for clearing the backup. */
+        int clearIndex = characterIndex;
         register u8 *back __asm__("$3") = owu_chr_drawoff_back; /* DEBT(REG): keep the backup table base in v1. */
         u8 *restore;
-        __asm__ volatile("" : "+r"(clearIndex), "+r"(back)); /* DEBT(ORDER): keep the two character indices distinct until address calculation. */
+        __asm__("" : "+r"(clearIndex)); /* DEBT(ORDER): keep the two character indices distinct until address calculation. */
         restore = (u8 *)(characterIndex + (int)back);
         clearIndex += (int)back;
-        __asm__ volatile("" : "+r"(restore), "+r"(clearIndex)); /* DEBT(ORDER): retain separate read and clear addresses for the backup byte. */
         r2 = *restore;
         *(u8 *)clearIndex = 0;
         *p = (u8)r2 | 0x80;
@@ -2197,7 +2196,7 @@ int opus_end_all_sub(int a)
         n = *(u16 *)(o + 0x34);
         i = 0;
         ones = -1;
-        __asm__ volatile("" : "+r"(ones));
+        __asm__("" :  : "r"(ones));
         n >>= 3;
         if (i < n) {
             u8 *p3 = *(u8 **)(o + 0x1C);

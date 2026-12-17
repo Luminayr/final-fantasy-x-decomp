@@ -115,7 +115,7 @@ s32 func_00180C58(YiVifCtx *ctx, u32 *packet, YiVifCode *code)
 
     vn_tmp >>= 2;
     addr = imm & 0x3FF;
-    __asm__("" : "+r"(imm), "+r"(addr), "+r"(vn_tmp));
+    __asm__("" : "+r"(imm), "+r"(vn_tmp));
     vn = vn_tmp & 3;
     if ((imm >> 15) == 1) {
         addr += ctx->tops;
@@ -526,11 +526,11 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
         register u32 c32 __asm__("$6");
         u8 *ep;
         total_qwc <<= 4;
-        __asm__("" : "+r"(total_qwc), "+r"(c192));
+        __asm__("");
         off = idx * c192;
         vout = (u8 *)dst + total_qwc;
         c68 = 0x68000;
-        __asm__("" : "+r"(off), "+r"(vout), "+r"(c68));
+        __asm__("" : "+r"(off) : "r"(vout));
         c32 = 0x20;
         ep = (u8 *)(off + (u32)arg0);
         {
@@ -539,9 +539,8 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
             dst->w00 = c1024;
             p = (u8 *)dst + 0x20;
             vbuf = vout;
-            __asm__ volatile("" : "+r"(dst), "+r"(vout), "+r"(c32) : "m"(dst->w00), "r"(p), "g"(vbuf));
             dst->w04 = c32;
-            __asm__("" : "+r"(ep), "+r"(dst) : "m"(dst->w04), "r"(node));
+            __asm__("" :  : "r"(c32));
             node = ((YiConvOff *)ep)->head;
             dst->w0C = 0; dst->w08 = 0;
             dst->h14 = 0; dst->h12 = 0; dst->h10 = 0; dst->w1C = 0;
@@ -606,7 +605,7 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
                 }
             }
         }
-        __asm__("" :: "r"(sub), "r"(sub), "r"(sub), "r"(sub), "r"(sub), "r"(sub), "r"(sub), "r"(sub));
+        __asm__("" :  : "r"(sub));
     }
     sub = (YiOmdSub2 *)p; p += 0x20;
     sub->b01 = -1; sub->h02 = 0; sub->w08 = 0; sub->w0C = 0; sub->w10 = 0; sub->w14 = 0;

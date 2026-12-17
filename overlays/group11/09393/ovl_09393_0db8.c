@@ -6,21 +6,21 @@
 #include "common.h"
 #include "vu0.h"
 
-typedef struct Vec4 {
+typedef struct Vec4_09393_0db8 {
     float x, y, z, w;
-} Vec4;
+} Vec4_09393_0db8;
 
 
 typedef struct Mat40 {
     u8 pad00[0x30];
-    Vec4 pos;
+    Vec4_09393_0db8 pos;
 } Mat40;
 
 typedef struct Work09393 {
     u8 pad0000[0x18F0];
     Mat40 unk18F0[3];    /* 0x18F0 */
-    Vec4 unk19B0[3];     /* 0x19B0 */
-    Vec4 unk19E0[3];     /* 0x19E0 */
+    Vec4_09393_0db8 unk19B0[3];     /* 0x19B0 */
+    Vec4_09393_0db8 unk19E0[3];     /* 0x19E0 */
     u8 pad1A10[0x250];
     int unk1C60;         /* 0x1C60 */
 } Work09393;
@@ -57,7 +57,7 @@ void func_01B00DB8(void *a0)
     /* DEBT(ORDER): Reload the work fields after the motion calls. */
     __asm__("" : "+r"(w) : : "memory");
     {
-        Vec4 *src = w->unk19E0;
+        Vec4_09393_0db8 *src = w->unk19E0;
         u8 *dp = (u8 *)&w->unk18F0[0].pos;
         for (i = 0; i < 3; ) {
             __asm__ volatile("lq       $7, 0(%1)\n"

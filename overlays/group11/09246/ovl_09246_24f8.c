@@ -12,7 +12,7 @@ typedef struct {
 typedef struct {
     P6TaskObj *node;
     Effect *effect;
-} Task;
+} Task_09246_24f8;
 #define TARGET_OFFSET ((int)&((P6ChrGroup *)0)->slots)
 
 extern int D_01B005C8, D_01B005CC, D_01B005D0;
@@ -75,7 +75,7 @@ typedef struct {
 
 /* DEBT(FAKE): This C reconstruction reproduces split overlay addresses,
  * stack-relative message setup and the original LO-to-v0 transfer by hand. */
-void func_01B024F8(Task *task)
+void func_01B024F8(Task_09246_24f8 *task)
 {
     register u32 r2 __asm__("$2");
     register u32 r3 __asm__("$3");
@@ -106,13 +106,13 @@ retry:
             r5 = *(int *)r2;
             r3 = 1;
             *(&s0->init.parent) = (P6Node *)r19;
-            __asm__ volatile("" : : "m"(*(&s0->init.parent)));
+            __asm__("");
             r2 = r18 + 0xA20;
             r17 = 0x01B00000;
             __asm__ volatile("" : "+r"(r17));
             stk.u.init.pool = (P6ChrGroup *)r2;
             s1 = (u8 *)(r17 + 0x1050);
-            __asm__ volatile("" : "+r"(s1));
+            __asm__("" :  : "r"(s1));
             a0 = s0;
             stk.u.init.source = (int)r5;
             stk.u.init.flags = (u8)r3;
@@ -139,13 +139,13 @@ retry:
             int id = D_01B005C8;
             float f0 = 1.0f;
             void *a0;
-            __asm__ volatile("" : "+r"(id), "+f"(f0));
+            __asm__("");
             r17 = 0x01B00000;
             __asm__ volatile("" : "+r"(r17));
             s2->v.w = f0;
             s0->setup.parent = (P6Node *)r19;
             s0->setup.resource = D_01B00780;
-            __asm__ volatile("" : : "m"(s0->setup.parent), "m"(s0->setup.resource));
+            __asm__("");
             s1 = (u8 *)(r17 + 0x9E8);
             s0->setup.position = s2;
             a0 = s0;
@@ -196,22 +196,20 @@ retry:
                 s2 = &D_01B00F90;
                 r2 = 0x01B00000;
                 s7 = &stk.u;
-                __asm__ volatile("" : "+r"(s2), "+r"(s7), "+r"(r2));
+                __asm__ volatile("" : "+r"(r2) : "r"(s7));
                 s3 = (P6Node *)(r2 + 0x9A8);
                 stk.u.pair.node = s2;
                 s4_h = 0x01B00000;
                 s1_h = 0x01B00000;
                 r16 = 0x01B00000;
-                __asm__ volatile("" : "+r"(s4_h), "+r"(s1_h), "+r"(r16) : "m"(stk.u.pair.node));
+                __asm__ volatile("" : "+r"(s4_h), "+r"(s1_h), "+r"(r16));
                 s1 = (P6Node30 *)(s1_h + 0x1120);
                 s4 = (P6Obj150 *)(s4_h + 0x1540);
                 c1050 = (u8 *)(r16 + 0x1050);
                 __asm__ volatile("" : "+r"(s1));
                 s7->pair.arg = s3;
                 func_01B07998(s7);
-                __asm__ volatile("");
                 f20 = 1.0f;
-                __asm__ volatile("" : "+f"(f20));
                 stk.u.pair.node = c1050;
                 s7->pair.arg = &s2->v;
                 func_01B046B8(s7);
@@ -223,7 +221,7 @@ retry:
                 void *v1_p2;
                 r4 = 0x01B00000;
                 r2 = 0x01B00000;
-                __asm__ volatile("" : "+r"(v1_p), "+r"(r4), "+r"(r2));
+                __asm__ volatile("" : "+r"(r4), "+r"(r2));
                 stk.u.link.obj = v1_p;
                 r5 = r4 + 0x720;
                 v0_p = (void *)(r2 + 0x780);
@@ -234,7 +232,6 @@ retry:
                 s8 = 0;
                 s7->link.n1 = s2;
                 s7->link.n2 = (void *)r5;
-                __asm__ volatile("" : : "m"(s7->link.n1), "m"(s7->link.n2));
                 s7->link.ringParent = s3;
                 func_01B08650((void *)r4);
             }
@@ -264,13 +261,13 @@ retry:
                 v1_p = (void *)(v1_h + 0x13F0);
                 stk.u.link.obj = s4;
                 v0_h = 0x01B00000;
-                __asm__ volatile("" : "+r"(v0_h), "+f"(f0) : "m"(stk.u.link.obj));
+                __asm__ volatile("" : "+r"(v0_h) : "f"(f0));
                 s0->v.y = f20;
-                __asm__ volatile("" : : "m"(s0->v.y));
+                __asm__("");
                 v0_p = (void *)(v0_h + 0x750);
                 s0->v.z = f1;
                 r4 = (u32)s7;
-                __asm__ volatile("" : "+r"(r4) : "m"(s0->v.z));
+                __asm__("" :  : "m"(s0->v.z));
                 s0->v.w = f0;
                 s7->link.ringParent = s3;
                 s7->link.parent = v1_p;
@@ -299,7 +296,7 @@ retry:
                 P6Obj150 *d12a0;
                 P6Node *s2_9a8;
                 r3 = (u32)&D_01B00A20;
-                __asm__ volatile("" : "+r"(r3));
+                __asm__("" :  : "r"(r3));
                 if (((P6ChrGroup *)r3)->count > 0) {
                     int off;
                     s5 = effect->pending;
@@ -317,7 +314,7 @@ retry:
                         a0_ph = 0x01B00000;
                         __asm__ volatile("" : "+r"(a0_ph));
                         r4 = a0_ph + 0xA20;
-                        __asm__ volatile("" : "+r"(r4));
+                        __asm__("" : "+r"(r4));
                         r3 = (u32)((P6ChrGroup *)r4)->count;
                         if (!(s8 < (int)r3))
                             break;
@@ -327,7 +324,7 @@ retry:
                     r16 = 0x01B00000;
                     r17 = 0x01B00000;
                     r19 = 0x01B00000;
-                    __asm__ volatile("" : "+r"(r16));
+                    __asm__("" : "+r"(r16));
                     r16 = r16 + 0xF60;
                 }
                 r2 = 0x01B00000;
@@ -335,27 +332,25 @@ retry:
                 s2_9a8 = (P6Node *)(r2 + 0x9A8);
                 stk.u.pair.node = (P6RotNode30 *)r16;
                 r4 = (u32)s7;
-                __asm__ volatile("" : "+r"(r4) : "m"(stk.u.pair.node));
                 s7->pair.arg = s2_9a8;
                 func_01B07998((void *)r4);
-                __asm__ volatile("");
                 {
                     void *a1_p;
                     void *v0_p;
                     d12a0 = (P6Obj150 *)(r17 + 0x12A0);
                     r4 = 0x01B00000;
                     stk.u.link.obj = d12a0;
-                    __asm__ volatile("" : "+r"(d12a0), "+r"(r4) : "m"(stk.u.link.obj));
+                    __asm__ volatile("" : "+r"(d12a0), "+r"(r4));
                     a1_p = (void *)(r4 + 0x720);
                     r3 = r19 + 0x6F0;
                     v0_p = (void *)&d12a0[1];
                     s7->link.ringParent = s2_9a8;
                     r4 = (u32)s7;
-                    __asm__ volatile("" : "+r"(r4) : "m"(s7->link.ringParent));
+                    __asm__ volatile("" : "+r"(r4));
                     s7->link.parent = v0_p;
                     s7->link.n0 = (void *)r3;
                     s7->link.n1 = (P6RotNode30 *)r16;
-                    __asm__ volatile("" : : "m"(s7->link.n1));
+                    __asm__("");
                     s7->link.n2 = a1_p;
                     ((P6RotNode30 *)r16)->v.y = 0;
                     ((P6RotNode30 *)r16)->v.z = 0;
@@ -378,7 +373,7 @@ retry:
         int i = 0;
         P6ChrGroup *v0_p = &D_01B00A20_2;
         int cnt;
-        __asm__ volatile("" : "+r"(v0_p));
+        __asm__("" :  : "r"(v0_p));
         cnt = v0_p->count;
         stk.any_pending = 0;
         if (cnt > 0) {
@@ -404,14 +399,14 @@ retry:
                     tptr = poolBytes + i * targetStride;
                     stk.u.pair.arg = stk.direction;
                     r4 = (u32)(sp_reg + (int)&((Frame *)0)->u);
-                    __asm__ volatile("" : "+r"(r4) : "m"(stk.u.pair.arg));
+                    __asm__("" :  : "r"(r4));
                 }
                 s2 = (float *)&D_01B010F0.v;
                 __asm__ volatile("" : "+r"(s2));
                 r3 = (u32)(i << 2);
                 pptr = (int *)((u8 *)s5 + r3);
                 stk.pendingOffset = (int)r3;
-                __asm__ volatile("" : "+r"(pptr) : "m"(stk.pendingOffset));
+                __asm__("");
                 stk.pend_ptr = pptr;
                 stk.u.pair.node = (P5Chr *)(tptr + TARGET_OFFSET);
                 func_01B045A0((void *)r4);
@@ -426,9 +421,9 @@ retry:
                 {
                     u32 a1_h = 0x01B00000;
                     float *a1_m;
-                    __asm__ volatile("" : "+r"(a1_h), "+r"(sp_reg));
+                    __asm__("" : "+r"(a1_h), "+r"(sp_reg));
                     a1_m = (float *)(a1_h + 0x1340);
-                    __asm__ volatile("" : "+r"(a1_m));
+                    __asm__("" :  : "r"(a1_m));
                     func_002DCEC8(stk.ref_ptr, a1_m);
                 }
                 {
@@ -456,13 +451,13 @@ retry:
                                 s3_h = 0x01B00000;
                                 s0 = (MsgBuf *)(sp_reg + (int)&((Frame *)0)->u);
                                 rv0 = rotationBytes + i * rotationStride;
-                                __asm__ volatile("" : "+r"(s0), "+r"(s3_h));
+                                __asm__ volatile("" : "+r"(s3_h) : "r"(s0));
                                 s3 = (P6Node *)(s3_h + 0x9A8);
-                                __asm__ volatile("" : "+r"(s3));
+                                __asm__("");
                                 s0->pair.arg = s3;
                                 r4 = (u32)s0;
                                 f20 = 1.0f;
-                                __asm__ volatile("" : "+r"(r4), "+f"(f20), "+r"(targetStride), "+r"(rotationStride) : "m"(s0->pair.arg));
+                                __asm__("" : "+f"(f20), "+r"(targetStride), "+r"(rotationStride) : "m"(s0->pair.arg));
                                 stk.u.pair.node = rv0;
                                 func_01B07998((void *)r4);
                             }
@@ -476,7 +471,7 @@ retry:
                                 stk.u.aim.target = tv0;
                                 stk.u.aim.angles = &rv1->v;
                                 func_01B046F0((void *)r4);
-                                __asm__ volatile("" : "+r"(targetStride), "+r"(rotationStride));
+                                __asm__("" : "+r"(targetStride), "+r"(rotationStride));
                             }
                             {
                                 u32 v0_h2;
@@ -492,14 +487,13 @@ retry:
                                 r3 = v1_h2 + 0x1180;
                                 s0->pair.arg = s3;
                                 r4 = (u32)s0;
-                                __asm__ volatile("" : "+r"(r4) : "m"(s0->pair.arg));
+                                __asm__("" :  : "r"(r4));
                                 s4 = (P6RotNode30 *)(r17 + v0_r);
                                 s2_pos = (P6Node30 *)(r17 + r3);
                                 r2 = (u32)s4->v.y;
-                                __asm__ volatile("" : "+r"(r2));
                                 v1_s = (u32)D_01B01210;
-                                __asm__ volatile("" : "+r"(v1_s));
                                 stk.u.pair.node = s2_pos;
+                                __asm__ volatile("" : "+r"(v1_s));
                                 r2 -= 0x2000;
                                 s1_scl = (P6Node30 *)(r17 + v1_s);
                                 s4->v.y = (int)r2;
@@ -517,7 +511,6 @@ retry:
                                 float f1 = s2_pos->v.y;
                                 float f0 = 0.1f;
                                 r4 = (u32)s0;
-                                __asm__ volatile("" : "+f"(f0) : "m"(s2_pos->v.w));
                                 s2_pos->v.w = f20;
                                 f1 = f1 - f0;
                                 stk.u.pair.node = s1_scl;
@@ -542,7 +535,7 @@ retry:
                                 s1_scl->v.y = f20;
                                 s1_scl->v.x = f20;
                                 func_01B08650((void *)r4);
-                                __asm__ volatile("" : "+r"(i));
+                                __asm__("" : "+r"(i));
                             }
                             {
                                 register void *xf __asm__("lo") = transformBytes + i * sizeof(P6Obj150);
@@ -555,13 +548,13 @@ retry:
                                 v1_b = (void *)(r4 + (i * sizeof(P6PartObj)));
                                 __asm__("" : "+r"(v1_b));
                                 r5 = (u32)D_01B009C8;
-                                __asm__("" : "+r"(v1_b), "+r"(r5));
+                                __asm__("" : "+r"(r5) : "r"(v1_b));
                                 a2_p = D_01B0CB50;
                                 a3_1 = 1;
                                 stk.u.part.transform = (void *)r2;
-                                __asm__ volatile("" : "+r"(a2_p), "+r"(a3_1) : "m"(stk.u.part.transform));
+                                __asm__ volatile("" : "+r"(a2_p));
                                 t0_p = D_01B0CB7C;
-                                __asm__ volatile("" : "=r"(r2), "+r"(t0_p) : "r"(v1_b), "r"(r5), "r"(a2_p), "r"(a3_1), "l"(xf), "r"(r4));
+                                __asm__("" :  : "r"(a3_1), "l"(xf), "r"(r4));
                                 r4 = (u32)*(P6Obj150 *volatile *)&stk.u.part.transform;
                                 v0_1 = 1;
                                 ((P6Obj150 *)r4)->order = v0_1;
@@ -592,7 +585,7 @@ retry:
                     int cond;
                     r4 = (u32)stk.pendingOffset;
                     i++;
-                    __asm__ volatile("" : "+r"(i), "+r"(targetStride));
+                    __asm__("" :  : "r"(targetStride));
                     pv0 = (int *)((u8 *)s5 + r4);
                     a0_h = 0x01B00000;
                     __asm__ volatile("" : "+r"(a0_h));
@@ -602,7 +595,7 @@ retry:
                     pval = *pv0;
                     ap = stk.any_pending;
                     cond = (i < pcnt);
-                    __asm__ volatile("" : "+r"(cond));
+                    __asm__("");
                     ap |= pval;
                     stk.any_pending = ap;
                     if (!cond)
@@ -616,7 +609,7 @@ retry:
             r4 = 0x01B00000;
             if ((int)r3 == 0)
                 effect->state++;
-            __asm__ volatile("" : "+r"(r4));
+            __asm__("" : "+r"(r4));
             rot = (P6RotNode30 *)(r4 + 0xF60);
             rot->v.y -= 0x1000;
         }

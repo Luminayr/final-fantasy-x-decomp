@@ -500,7 +500,7 @@ int func_01B010C8(void)
             D_01B00688 += 1;
         } else {
             /* DEBT(ORDER): keep this early return separate from the common exit. */
-            __asm__ volatile("");
+            __asm__("");
             return 0;
         }
     }

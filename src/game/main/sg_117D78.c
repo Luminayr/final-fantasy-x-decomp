@@ -155,7 +155,7 @@ void Sg_AccSetAlpha(int a, int b)
         } else {
             var_lo = (a16 - s->h6) / b;
         }
-        __asm__("");
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         b = var_lo;
         s->hA = b;
         if ((s16)b == 0) {
@@ -182,7 +182,7 @@ void Sg_FilterAdd(int a, int b, int c, int d)
         s->h4 = 1;
         s->b2 = b;
         s->b3 = c;
-        __asm__("");
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         s->h6 = d;
     } else {
         s->h4 = 0;

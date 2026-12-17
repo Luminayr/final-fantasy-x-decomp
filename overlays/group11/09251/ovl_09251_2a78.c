@@ -256,7 +256,7 @@ retry:
         s0 = &D_01B01200[0];
         s3 = &D_01B01010;
         s2 = (CharacterTransform *)(hs2 + 0x19B0);
-        __asm__ volatile("" : "+r"(s0), "+r"(s2), "+r"(s3));
+        __asm__("" :  : "r"(s2), "r"(s0), "r"(s3));
         s4 = &s0[1];
 
         msg.w[0] = pv0;
@@ -327,7 +327,7 @@ retry:
             s5->v.w = f1_20;
             msg.bind.parent = (P6Node *)hs1;
             msg.bind.position = s5;
-            __asm__ volatile("" : "+r"(s4), "+r"(a0p) : "m"(msg.bind.position));
+            __asm__ volatile("" : "+r"(a0p) : "r"(s4));
             msg.bind.rotation = s3;
             msg.bind.scale = s0;
             s5->v.y = 0.0f;
@@ -343,7 +343,7 @@ retry:
             __asm__ volatile("" : "+r"(hv1_1));
             r_5_1 = 1;
             p1 = (CharacterTransform *)(hv1_1 + 0x1B10);
-            __asm__ volatile("" : "+r"(p1));
+            __asm__("" :  : "r"(p1));
             p1->transform.order = r_5_1;
             h = MsGetChrHandle(arg1);
             {
@@ -357,10 +357,10 @@ retry:
                 arg2 = *(s32 *)(hv1 + 0x0580);
                 p2 = (CharacterTransform *)(r_5_1 + 0x1B10);
                 p2->w154 = 0x36;
-                __asm__ volatile("" : : "m"(p2->w154));
+                __asm__("" : : "m"(p2->w154));
                 p3 = &D_01B01B10_d;
                 cb3 = 0xB3;
-                __asm__ volatile("" : "+r"(cb3));
+                __asm__("" :  : "r"(cb3));
                 p3->character = h;
                 func_001CE050(arg2, cb3);
             }
@@ -383,11 +383,11 @@ retry:
             {
                 void *a0p;
                 r_5_1 = 0x01B10000;
-                __asm__ volatile("" : "+r"(r_5_1));
+                __asm__("");
                 s0 = D_01B01D70;
                 __asm__ volatile("" : "+r"(s0));
                 v0_0 = *(void **)(r_5_1 + 0x065C);
-                __asm__ volatile("" : "+r"(v0_0));
+                __asm__("");
                 hs1 = (u32)&D_01B019B0[0];
                 s4 = &D_01B00978;
                 s5 = &D_01B10630;
@@ -396,10 +396,9 @@ retry:
                 msg.part.obj = s0;
                 s2 = &D_01B01710;
                 s0 = &s0[3];
-                __asm__ volatile("" : "+r"(s0));
+                __asm__("" : "+r"(s0));
                 msg.part.res = v0_0;
                 msg.part.parent = s4;
-                __asm__ volatile("" : : "m"(msg.part.parent));
                 a0p = &msg;
                 __asm__ volatile("" : "+r"(a0p));
                 msg.part.transform = &((CharacterTransform *)hs1)->transform;
@@ -435,7 +434,7 @@ retry:
                 void *a0p;
                 r_5_1 = 0x01B00000;
                 v0 = D_01B1065C;
-                __asm__ volatile("" : "+r"(v0), "+r"(r_5_1));
+                __asm__ volatile("" : "+r"(r_5_1));
                 a1 = (P6PartObj *)(r_5_1 + 0x1E70);
                 a0p = &msg;
                 __asm__ volatile("" : "+r"(a0p));
@@ -452,7 +451,7 @@ retry:
                 P6Obj150 *p1860 = (P6Obj150 *)D_01B01860;
                 TransformCopy *a0p = &msg.copy;
                 msg.copy.parent = s3;
-                __asm__ volatile("" : "+r"(p1860), "+r"(a0p) : "m"(msg.copy.parent));
+                __asm__("" : "+r"(a0p) : "m"(msg.copy.parent));
                 msg.copy.source = &s7->transform;
                 msg.copy.target = p1860;
                 func_01B03BA8(a0p);
@@ -468,7 +467,7 @@ retry:
                 a0p = &msg;
                 __asm__ volatile("" : "+r"(a0p));
                 msg.part.obj = s0;
-                __asm__ volatile("" : : "m"(msg.part.obj));
+                __asm__("");
                 msg.part.res = r_2_1;
                 r_2_1 = (void *)3;
                 msg.part.parent = s4;
@@ -484,7 +483,7 @@ retry:
 
     case 22: {
         hv1_1 = 0x01B00000;
-        __asm__ volatile("" : "+r"(hv1_1));
+        __asm__("" :  : "r"(hv1_1));
         if (MsEffectCheckMotion(*(s32 *)(hv1_1 + 0x0580)) != 0) {
             CharacterTransform *s4;
             P6RotNode30 *s1;
@@ -508,17 +507,17 @@ retry:
                 hs1 = 0x01B00000;
                 p9a0->f6C = f0;
                 r_16_1 = 0x01B00000;
-                __asm__ volatile("" : "+r"(hs4), "+r"(hs1), "+r"(r_16_1) : "m"(p9a0->f30), "m"(msg.w[0]), "m"(p9a0->f6C));
+                __asm__ volatile("" : "+r"(hs4), "+r"(hs1), "+r"(r_16_1));
                 p9a0->f68 = f0;
                 hs5 = 0x01B00000;
-                __asm__ volatile("" : "+r"(hs5) : "m"(p9a0->f68));
+                __asm__ volatile("" : "+r"(hs5));
                 p9a0->f64 = f0;
                 s0 = (P6Node30 *)(r_16_1 + 0x1290);
                 p9a0->f60 = f0;
                 s1 = (P6RotNode30 *)(hs1 + 0x1040);
                 p9a0->f38 = f0;
                 s5 = (P6Obj150 *)(hs5 + 0x1470);
-                __asm__ volatile("" : "+r"(s0), "+r"(s1), "+r"(s5) : "m"(p9a0->f64), "m"(p9a0->f60), "m"(p9a0->f38));
+                __asm__ volatile("" : "+r"(s0) : "r"(s1), "r"(s5));
                 p9a0->f34 = f0;
                 s4 = (CharacterTransform *)(hs4 + 0x19B0);
 
@@ -526,13 +525,13 @@ retry:
                 __asm__ volatile("" : "+r"(a0p));
                 msg.w[1] = 0;
                 msg.f[2] = f21;
-                __asm__ volatile("" : : "m"(msg.f[2]));
+                __asm__("");
                 func_01B082D8(a0p);
             }
 
             s3 = &s0[2];
             f20 = 1.0f;
-            __asm__ volatile("" : "+f"(f20));
+            __asm__("");
             s2 = &D_01B00958;
             msg.w[0] = s3;
             msg.w[1] = s2;
@@ -589,12 +588,11 @@ retry:
                     s1b = &D_01B10630;
                     hv1_1 = (u32)D_01B02170;
                     r_5_1 = 1;
-                    __asm__ volatile("" : "+r"(hv1_1), "+r"(r_5_1));
+                    __asm__("");
                     msg.part.obj = (P6PartObj *)hv1_1;
+                    __asm__("");
                     msg.part.transform = s5;
-                    __asm__ volatile("" : : "m"(msg.part.transform));
                     a0p = &msg;
-                    __asm__ volatile("" : "+r"(a0p));
                     msg.part.res = v0;
                     msg.part.parent = s0b;
                     msg.part.heap = s1b;
@@ -619,15 +617,15 @@ retry:
                     hv1_1 = (u32)&D_01B01070;
                     v0_m3000 = -0xBB8;
                     r_5_1 = 0x01B00000;
-                    __asm__ volatile("" : "+r"(hv1_1), "+r"(v0_m3000), "+r"(r_5_1));
+                    __asm__("" : "+r"(r_5_1) : "r"(hv1_1), "r"(v0_m3000));
                     ((P6RotNode30 *)hv1_1)->v.x = 0;
                     r_5_1 += 0x12C0;
-                    __asm__ volatile("" : "+r"(r_5_1) : "m"(((P6RotNode30 *)hv1_1)->v.x));
+                    __asm__("");
                     ((P6RotNode30 *)hv1_1)->v.z = v0_m3000;
                     a0p = &msg;
                     ((P6RotNode30 *)hv1_1)->v.y = 0;
                     msg.w[0] = (P6Node30 *)r_5_1;
-                    __asm__ volatile("" : "+r"(a0p) : "m"(((P6RotNode30 *)hv1_1)->v.z), "m"(msg.w[0]));
+                    __asm__ volatile("" : "+r"(a0p));
                     msg.w[1] = s2;
                     func_01B08E60(a0p);
                 }
@@ -641,11 +639,11 @@ retry:
                     CharacterTransform *p1b10;
                     P6RotNode30 *p1070;
                     void *a0p;
-                    __asm__ volatile("" : "+r"(hv0), "+f"(f0));
+                    __asm__ volatile("" : "+r"(hv0) : "f"(f0));
                     p12c0 = (P6Node30 *)(hv0 + 0x12C0);
                     hv1 = 0x01B00000;
                     r_5_1 = 0x01B00000;
-                    __asm__ volatile("" : "+r"(p12c0), "+r"(hv1), "+r"(r_5_1));
+                    __asm__ volatile("" : "+r"(hv1), "+r"(r_5_1));
                     p12c0->v.x = f1;
                     p1b10 = (CharacterTransform *)(hv1 + 0x1B10);
                     p12c0->v.y = f0;
@@ -654,12 +652,12 @@ retry:
                     a0p = &msg;
                     msg.w[3] = p12c0;
                     msg.w[1] = s2;
-                    __asm__ volatile("" : "+r"(p1b10), "+r"(a0p) : "m"(p12c0->v.x), "m"(p12c0->v.w), "m"(msg.w[1]));
+                    __asm__ volatile("" : "+r"(a0p));
                     msg.w[2] = p1b10;
                     msg.w[4] = p1070;
                     msg.w[5] = s3;
                     p12c0->v.z = 0.0f;
-                    __asm__ volatile("" : : "m"(p12c0->v.z));
+                    __asm__("");
                     r_2_1 = &D_01B015C0;
                     msg.w[0] = r_2_1;
                     func_01B0B2C0(a0p);

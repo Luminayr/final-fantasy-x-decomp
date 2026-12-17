@@ -134,14 +134,14 @@ void func_00119840(void)
         return;
     }
     {
-        register u8 *b0 __asm__("$6") = (u8 *)0x2000000;
+        register u8 *b0 __asm__("$6") = (u8 *)0x2000000; /* DEBT(REG): pin to match ee-gcc allocation */
         u8 *b1;
         u8 *b2;
         s32 btn;
         btn = *(volatile s32 *)(b0 + 0x4ABC);
         b1 = (u8 *)0x2000000;
         b2 = (u8 *)0x2000000;
-        __asm__ volatile("" : "+r"(b2));
+        __asm__ volatile("" : "+r"(b2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         fx = *(float *)(b1 + 0x4AC0);
         fy = *(float *)(b2 + 0x4AC4);
         if (btn & 1) {

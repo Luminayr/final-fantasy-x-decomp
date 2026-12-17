@@ -59,7 +59,7 @@ void ovl_09341_29e8(Arg29E8_09341 *a)
     v1->fA4 = f0;
     v0 = v1->hB4 | 8;
     f0 = f0 / d;
-    __asm__ __volatile__("" : "+r"(v0));
+    __asm__ __volatile__("" : "+r"(v0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     h08 = a->h08;
     v1->hB4 = v0;
     v1->hB8 = h08;

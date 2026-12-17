@@ -228,11 +228,11 @@ retry:
             Msg2_58F0 *p;
             u32 ht1;
             void *a0p;
-            __asm__ volatile("" : "+f"(prod), "+f"(offset), "+r"(hv1), "+r"(flags) : "r"(cam) : "$4", "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" :  :  : "$4", "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             height = *(float *)(hv1 + 0x0670);
             resource = (u8 *)0x01B00000;
             state = D_01B01574;
-            __asm__ volatile("" : "+f"(height), "+r"(resource), "+r"(state) : "r"(hv1) : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(resource) :  : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             flags &= 0xfc;
             resource += 0x0B60;
             w200 = 0x1c78;
@@ -244,19 +244,19 @@ retry:
                 p12e0 = (u8 *)(hs1 + 0x12E0);
             }
             cam->w200 = w200;
-            __asm__ volatile("" : : "r"(resource), "r"(state), "m"(cam->w200) : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" :  :  : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p = &u20.m2;
             cam->w204 = w204;
-            __asm__ volatile("" : : "r"(resource), "m"(cam->w204)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             state++;
             cam->f1DC = height;
             ht1 = 0x01B00000;
-            __asm__ volatile("" : "+r"(ht1) : : "$3", "$4", "$6", "$8"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" :  :  : "$3", "$4", "$6", "$8"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             cam->p15C = resource;
             a0p = p;
             cam->f1A4 = offset;
             cam->f238 = prod;
-            __asm__ volatile("" : "+r"(a0p) : "r"(state), "m"(cam->f1A4), "m"(cam->f238)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(a0p) : "m"(cam->f238)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u20.m2.p0 = p12e0;
             *(s32 *)(ht1 + 0x1578) = 0;
             D_01B01574 = state;

@@ -223,12 +223,12 @@ void func_002B22F8(s32 x0, s32 n)
         p = buf + 0x100;
         tex = buf + k1;
         k0 |= 5;
-        __asm__ volatile("" : "+r"(k1), "+r"(k0), "+r"(p));
+        __asm__("" : "+r"(k1), "+r"(k0), "+r"(p));
         *(u32 *)p = k0;
-        __asm__ volatile("");
+        __asm__("");
     }
     *(u32 *)(p + 4) = (u32)(buf - (u8 *)0x80000000);
-    __asm__ volatile(""); /* DEBT(ORDER) */
+    __asm__(""); /* DEBT(ORDER) */
     c = (u8 *)(((s32)tex & 0x7FFFFFFF) + 0x3F0);
     for (k = 0x3F0; k >= 0; k -= 0x10) {
         *(u_long128 *)c = 0;
@@ -253,21 +253,21 @@ void func_002B22F8(s32 x0, s32 n)
             __asm__ volatile("sq $0, 0(%0)" : : "r"(p) : "memory");
             k0 = 0x10000004;
             *(u32 *)p = k0;
-            __asm__ volatile(""); /* DEBT(ORDER) */
+            __asm__(""); /* DEBT(ORDER) */
             *(u_long128 *)(p + 0x20) = *(u_long128 *)(buf + 0x10);
             *(u64 *)(p + 0x10) = tag;
             *(u64 *)(p + 0x18) = regs;
             *(u_long128 *)(p + 0x30) = *(u_long128 *)(buf + 0x40);
-            __asm__ volatile(""); /* DEBT(ORDER) */
+            __asm__(""); /* DEBT(ORDER) */
             *(u16 *)(p + 0x24) = x;
-            __asm__ volatile(""); /* DEBT(ORDER) */
+            __asm__(""); /* DEBT(ORDER) */
             *(u_long128 *)(p + 0x40) = *(u_long128 *)(buf + 0x50);
             __asm__ volatile("sq $0, 0x50(%0)" : : "r"(p) : "memory");
             k0 = 0x30000040;
-            __asm__ volatile("" : "+r"(k0));
+            __asm__("");
             *(u32 *)(p + 0x50) = k0;
             *(u32 *)(p + 0x54) = (u32)tex;
-            __asm__ volatile(""); /* DEBT(ORDER) */
+            __asm__(""); /* DEBT(ORDER) */
             x += 4;
             p += 0x60;
         }
@@ -280,7 +280,7 @@ void func_002B22F8(s32 x0, s32 n)
             u32 chcr;
             k0 = 0x70000000;
             *(u32 *)p = k0;
-            __asm__ volatile("");
+            __asm__("");
             addr = 0x80000100;
             addr = (u32)buf + addr;
             __asm__ volatile("" : "+r"(addr));
@@ -297,7 +297,7 @@ void func_002B22F8(s32 x0, s32 n)
                 /* DEBT(REG): n / 32 spelled out, with its -1 in $6 as in the original */
                 register s32 ge __asm__("$6");
                 s32 l;
-                __asm__ volatile("");
+                __asm__("");
                 ge = -1;
                 l = n + 31;
                 __asm__ volatile("" : "+r"(l));
@@ -340,12 +340,12 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
         p = (u32 *)(buf + 0x100);
         tex = buf + k1;
         k0 |= 5;
-        __asm__ volatile("" : "+r"(k1), "+r"(k0), "+r"(p));
+        __asm__("" : "+r"(k1), "+r"(k0), "+r"(p));
         p[0] = k0;
-        __asm__ volatile("");
+        __asm__("");
     }
     p[1] = buf - (u8 *)0x80000000;
-    __asm__ volatile(""); /* DEBT(ORDER) */
+    __asm__(""); /* DEBT(ORDER) */
     c = (s32)tex & 0x7FFFFFFF;
     r = col;
     g = col >> 8;
@@ -382,21 +382,21 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
             __asm__ volatile("sq $0, 0(%0)" : : "r"(q) : "memory");
             k = 0x10000004;
             *(u32 *)q = k;
-            __asm__ volatile(""); /* DEBT(ORDER) */
+            __asm__(""); /* DEBT(ORDER) */
             *(u_long128 *)(q + 0x20) = *(u_long128 *)(buf + 0x10);
             *(u64 *)(q + 0x10) = tag;
             *(u64 *)(q + 0x18) = regs;
             *(u_long128 *)(q + 0x30) = *(u_long128 *)(buf + 0x40);
-            __asm__ volatile(""); /* DEBT(ORDER) */
+            __asm__(""); /* DEBT(ORDER) */
             *(u16 *)(q + 0x24) = x;
-            __asm__ volatile(""); /* DEBT(ORDER) */
+            __asm__(""); /* DEBT(ORDER) */
             *(u_long128 *)(q + 0x40) = *(u_long128 *)(buf + 0x50);
             __asm__ volatile("sq $0, 0x50(%0)" : : "r"(q) : "memory");
             k = 0x30000030;
-            __asm__ volatile("" : "+r"(k));
+            __asm__("");
             *(u32 *)(q + 0x50) = k;
             *(u32 *)(q + 0x54) = (u32)tex;
-            __asm__ volatile(""); /* DEBT(ORDER) */
+            __asm__(""); /* DEBT(ORDER) */
             x += 4;
             q += 0x60;
         }
@@ -409,7 +409,7 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
             u32 chcr;
             k = 0x70000000;
             *(u32 *)q = k;
-            __asm__ volatile("");
+            __asm__("");
             addr = 0x80000100;
             addr = (u32)buf + addr;
             __asm__ volatile("" : "+r"(addr));
@@ -417,7 +417,7 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
             __asm__ volatile("" : "+r"(d));
             j = 4;
             chcr = 0x105;
-            __asm__ volatile("" : "+r"(j), "+r"(chcr));
+            __asm__ volatile("" : "+r"(chcr) : "r"(j));
             d[0x2020 / 4] = 0;
             d[0x2030 / 4] = addr;
             d[0x2000 / 4] = chcr;
@@ -425,7 +425,7 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
                 /* DEBT(REG): n / 32 spelled out, with its -1 in $6 as in the original */
                 register s32 ge __asm__("$6");
                 s32 l;
-                __asm__ volatile("");
+                __asm__("");
                 ge = -1;
                 l = n + 31;
                 __asm__ volatile("" : "+r"(l));
@@ -529,7 +529,7 @@ void func_002B2810(void) {
 static inline void init_bucket_tag(OpChain10 *bucket, u_long128 tag)
 {
     *(volatile u_long128 *)bucket = tag; /* DEBT(CAST): emit one aligned quadword store. */
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): write the full tag before linking it. */
+    __asm__(""); /* DEBT(ORDER): write the full tag before linking it. */
 }
 
 void func_002B2970(void)
@@ -552,15 +552,15 @@ void func_002B2970(void)
         bucket->next = next;
         remaining -= 1;
         bucket = next;
-        __asm__ volatile(""); /* DEBT(ORDER): keep the bucket advance out of the branch delay slot. */
+        __asm__(""); /* DEBT(ORDER): keep the bucket advance out of the branch delay slot. */
     } while (remaining >= 0);
     p1 = &D_00703B20;
     end = 0x70000000;
     *p1 = end;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): finish this end tag before loading the next address. */
+    __asm__(""); /* DEBT(ORDER): finish this end tag before loading the next address. */
     p2 = &D_00703C50;
     *p2 = end;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): finish this end tag before loading the next address. */
+    __asm__(""); /* DEBT(ORDER): finish this end tag before loading the next address. */
     p1 = &D_00703D10;
     *p1 = end;
 }
@@ -581,7 +581,7 @@ void func_002B29D8(void) {
         bucket->last = bucket;
         remaining -= 1;
         bucket = next;
-        __asm__ volatile(""); /* DEBT(ORDER): keep the bucket advance out of the branch delay slot. */
+        __asm__(""); /* DEBT(ORDER): keep the bucket advance out of the branch delay slot. */
     } while (remaining >= 0);
     D_00703C50 = 0x70000000;
 }
@@ -596,7 +596,7 @@ static inline int init_ordered_packet(OpChain10 *pkt, int qwc, int prio)
     __asm__ volatile("sq $0, 0x0(%0)" : : "r"(pkt) : "memory");
     pkt->tag = (qwc - 1) | 0x20000000;
     /* DEBT(ORDER): Keep both priority copies live until the packet tag has been stored. */
-    __asm__ volatile("" : "+r"(p), "+r"(r_prio) :  : "memory");
+    __asm__ volatile("" : "+r"(r_prio) : "r"(p));
     if (p <= 0) {
         r_prio = 0;
     }
@@ -623,10 +623,10 @@ static inline void link_ordered_packet(OpChain10 *pkt, int priority, OpChain10 *
     last = head->last;
     last->next = pkt;
     /* DEBT(ORDER): Link the previous tail before setting the new packet link. */
-    __asm__ volatile("" : : : "memory");
+    __asm__("");
     pkt->next = head + 1;
     /* DEBT(ORDER): Set the successor before publishing the new tail. */
-    __asm__ volatile("" : : : "memory");
+    __asm__("");
     head->last = pkt;
 }
 

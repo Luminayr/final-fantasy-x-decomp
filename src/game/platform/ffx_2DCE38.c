@@ -294,7 +294,7 @@ void func_002DD0C0(void *pa, void *pb)
     a[0] = t0;
     a[1] = t1;
     a[2] = t2;
-    __asm__ volatile("");
+    __asm__("");
     a[3] = t3;
 }
 

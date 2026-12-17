@@ -42,12 +42,11 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
     }
     {
         int bw_adj = (bw >= 0) ? bw : (bw + 63);
-        __asm__ volatile("" : "+r"(bw_adj));
+        __asm__("");
         tbw = bw_adj >> 6;
         __asm__("" : "+r"(tbw));
         qwc = stride >> 4;
     }
-    __asm__("" : "=g"(pad));
     if (psm_mode == 0) {
         if (flag == 0) {
             psm = 1;
@@ -104,16 +103,16 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
                         r6 = data;
                         t2_q = qwc;
                         a0_p2 = (u64 *)(p2 + 0x40);
-                        __asm__("" : "+r"(r6), "+r"(t2_q), "+r"(a0_p2));
+                        __asm__("" : "+r"(a0_p2) : "r"(r6), "r"(t2_q));
                         a1_z = 0;
                         a3_z = 0;
                         r8 = 3;
                         t1_z = 0;
-                        __asm__("" : "+r"(a1_z), "+r"(a3_z), "+r"(r8), "+r"(t1_z));
+                        __asm__("" : "+r"(a3_z), "+r"(r8), "+r"(t1_z) : "r"(a1_z));
                         func_0015BF00(a0_p2, a1_z, r6, a3_z, r8, t1_z, t2_q);
                         data += stride;
                     }
-                    __asm__ volatile("" : "+r"(p2));
+                    __asm__("" :  : "r"(p2));
                     p2 += 0x60;
                 }
                 if (step_y != 0) {
@@ -237,9 +236,9 @@ void func_0015C098(u32 tag, u32 data, int stride, int w, int h, int tbp, int psm
                     __asm__ volatile("" : "+r"(z5));
                     func_0015C020(a4, z5, xx, y << 4);
                 }
-                __asm__ volatile("" : : : "memory");
+                __asm__("");
                 x++;
-                __asm__ volatile("" : "+r"(x));
+                __asm__("");
                 func_0015C058((int *)(p2 + 0x20), 0);
                 {
                     int qw = qwc;
@@ -257,18 +256,18 @@ void func_0015C098(u32 tag, u32 data, int stride, int w, int h, int tbp, int psm
                     int a8;
                     int a9;
                     a10 = qwc;
-                    __asm__ volatile("" : "+r"(d), "+r"(a10));
+                    __asm__ volatile("" : "+r"(a10));
                     a4 = (u64 *)(p2 + 0x40);
                     a5 = 0;
                     a7 = 0;
-                    __asm__ volatile("" : "+r"(a4), "+r"(a5), "+r"(a7));
+                    __asm__("" : "+r"(a5) : "r"(a4));
                     a8 = 3;
                     a9 = 0;
-                    __asm__ volatile("" : "+r"(a8), "+r"(a9), "+r"(st));
+                    __asm__ volatile("" : "+r"(a8), "+r"(a9));
                     data += st;
                     func_0015BF00(a4, a5, d, a7, a8, a9, a10);
                 }
-                __asm__ volatile("" : "+r"(p2));
+                __asm__("");
             }
         }
     }

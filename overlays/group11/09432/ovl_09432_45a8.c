@@ -53,8 +53,8 @@ extern void func_01B0E710(void *);
 
 void func_01B045A8(Ctx45A8 *a0)
 {
-    register float t __asm__("$f2");
-    register float r_f3_1 __asm__("$f3");
+    register float t __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc allocation */
+    register float r_f3_1 __asm__("$f3"); /* DEBT(REG): pin to match ee-gcc allocation */
     float v00[4];
     float v10[4];
     union {
@@ -77,7 +77,7 @@ void func_01B045A8(Ctx45A8 *a0)
     void *arg50;
     void *arg54;
     Obj45A8 *s = a0->p04;
-    register int id __asm__("$3");
+    register int id __asm__("$3"); /* DEBT(REG): pin to match ee-gcc allocation */
 
     switch (s->state18) {
     case 0:

@@ -126,7 +126,7 @@ void func_002082B8(s32 arg0, u8 *arg1, TextItem *arg2) {
                     arg2->box.x0 += p[1] + 0xFF20;
                 }
             } else if (TOGetGroup(*p) == 3) {
-                { u8 *_a1 = p; __asm__ volatile("" : "+r"(_a1)); func_002082B8(arg0, _a1, arg2); }
+                { u8 *_a1 = p; __asm__ volatile("" : "+r"(_a1)); func_002082B8(arg0, _a1, arg2); } /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             } else {
                 func_00204CA8(p, D_00323930);
                 TOMakePktFont1612(arg2, D_00323930);

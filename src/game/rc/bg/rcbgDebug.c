@@ -647,10 +647,10 @@ void func_00191ED0(void *unused0, void *unused1)
 
             q->w[0] = uw;
             q->w[1] = uh;
-            __asm__ volatile("" : : "r"(w), "r"(h));
+            __asm__("");
             {
                 register R2Pkt *pktp __asm__("$4") = &pkt;
-                __asm__ volatile("" : "+r"(pktp));
+                __asm__("" :  : "r"(pktp));
                 q++;
                 q->w[0] = x1;
                 q->w[1] = y1;
@@ -1230,7 +1230,7 @@ void func_00193110(W3Voice *v, W3Pool *pool, float *rect)
         u64 ten = 0xA;
         float v5;
         v5 = rect[5];
-        __asm__ volatile("" : "+f"(v5));
+        __asm__("" :  : "f"(v5));
         t |= ten;
         clamp |= t;
         clamp |= func_002EA358(v5) << 24;

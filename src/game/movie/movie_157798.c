@@ -251,8 +251,8 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
     u32 hist;
     int sw;
     int sh;
-    register int tw __asm__("$7");
-    register int c6 __asm__("$5");
+    int tw;
+    int c6;
 
     trig = TkGetControlerTrigHist(1, 0, 0);
     hist = TkGetControlerHist(1, 0, 0);
@@ -538,7 +538,7 @@ int func_00158868(void)
         result = 0;
         break;
     }
-    __asm__("" : "+r"(result));
+    __asm__("");
     return result;
 }
 
@@ -860,7 +860,7 @@ void func_00159148(char *a0, char *a1, int arg2)
         __asm__("" : "+r"(f10) : "r"(a2)); /* DEBT(ORDER): load the group selector before writing the task group. */
         s0 += 0x1B00000;
         *(SaTaskGroup *volatile *)&D_0030D418 = t;
-        __asm__("" : "+r"(s0) : "r"(f10), "r"(t)); /* DEBT(ORDER): keep the work address calculation after the callback load. */
+        __asm__("" : "+r"(s0) : "r"(f10)); /* DEBT(ORDER): keep the work address calculation after the callback load. */
         p68 = (u8 *)0x590000;
         p6c = (u8 *)0x590000;
         __asm__("" : "+r"(p68), "+r"(p6c) : "r"(s0)); /* DEBT(ORDER): materialize separate bases for both playback counters. */

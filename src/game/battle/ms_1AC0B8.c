@@ -477,7 +477,7 @@ void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pit
         u32 mask = 0x7F800000;
         __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(ratio));
         exp = bits;
-        __asm__("" : "+r"(exp), "+f"(ratio));
+        __asm__("" :  : "r"(exp));
         exp &= mask;
         ratio2 = ratio;
         if (exp == mask) {
@@ -503,7 +503,7 @@ void MsVectorRect2Polar(const void *src, const void *org, float *yaw, float *pit
         u32 mask = 0x7F800000;
         __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(ratio));
         exp = bits;
-        __asm__("" : "+r"(exp));
+        __asm__("" :  : "r"(exp));
         exp &= mask;
         if (exp == mask) {
             if ((double)v[1] >= 0.0) {

@@ -73,7 +73,7 @@ void OVL_NODE_INIT_B_FUNC(InitArgsB *args)
         float one = 1.0f;
         void *p50r;
 
-        __asm__("" : "+r"(ap), "+r"(p4Cr), "+r"(p44r), "+r"(p48r), "+f"(one));
+        __asm__("" : "+r"(ap), "+r"(p4Cr), "+r"(p44r), "+r"(p48r), "+f"(one)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p50r = ap->p50;
         node->p4C = p4Cr;
         node->p44 = p44r;
@@ -86,6 +86,6 @@ void OVL_NODE_INIT_B_FUNC(InitArgsB *args)
         node->f24 = one;
         node->f20 = one;
         func_00282478(d30);
-        __asm__ volatile("");
+        __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     }
 }

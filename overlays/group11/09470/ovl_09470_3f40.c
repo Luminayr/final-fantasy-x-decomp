@@ -123,9 +123,9 @@ void func_01B03F40(void *ctxArg)
                                 v2 = tri->v2;
                                 while (*(volatile u32 *)0x1000A000 & 0x100) {
                                 }
-                                __asm__("" : "+r"(buf_start), "+r"(i0), "+r"(i1), "+r"(i2), "+r"(r6) :  : "memory"); /* DEBT(ORDER): compute buf_start-0x10 after wait */
+                                __asm__("" : "+r"(buf_start), "+r"(i0), "+r"(i1), "+r"(i2)); /* DEBT(ORDER): compute buf_start-0x10 after wait */
                                 r3 = (u32)(buf_start - 0x10);
-                                __asm__ volatile("" : "+r"(r3));
+                                __asm__("");
                                 {
                                     u32 madr = 0x80000000U;
                                     u32 qwc;
@@ -138,7 +138,7 @@ void func_01B03F40(void *ctxArg)
                                     c256 = 0x100;
                                     *d2_qwc = qwc;
                                     r5 = 0x1C00;
-                                    __asm__ volatile("" : "+r"(qwc), "+r"(c256) : "r"(r5));
+                                    __asm__ volatile("" : "+r"(c256) : "r"(r5), "r"(qwc));
                                     *d2_chcr = c256;
                                     toggle = spr->buf_toggle + 1;
                                     spr->buf_toggle = toggle;
@@ -233,5 +233,5 @@ flush_cur_live:
         }
     }
     func_002B39C0(sizeof(ChrSpr));
-    __asm__ volatile(""); /* DEBT(ORDER): prevent tail-call optimization */
+    __asm__(""); /* DEBT(ORDER): prevent tail-call optimization */
 }

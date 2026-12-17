@@ -1,4 +1,4 @@
-/* Mesh bounds, vertex centroid and face normals, shared by 9206 and 9630. */
+/* Mesh_09206_mesh_bounds bounds, vertex centroid and face normals, shared by 9206 and 9630. */
 #include "vu0.h"
 
 extern void func_01B01A08(float *, float *, float *, float *);
@@ -10,7 +10,7 @@ typedef struct {
     s32 packet_offset, vertex_offset;
     u8 padC[4];
     s16 face_count;
-} Mesh;
+} Mesh_09206_mesh_bounds;
 typedef struct {
     u8 pad;
     s8 type;
@@ -24,7 +24,7 @@ typedef struct {
 } TriangleRecord;
 typedef struct {
     s16 x, y, z;
-} Vertex;
+} Vertex_09206_mesh_bounds;
 
 static inline void extend_bounds(float *v, float *min, float *max)
 {
@@ -42,11 +42,11 @@ static inline void extend_bounds(float *v, float *min, float *max)
         max[2] = v[2];
 }
 
-void func_01B01550(Mesh *mesh, float *min, float *max, float *center, float *unused)
+void func_01B01550(Mesh_09206_mesh_bounds *mesh, float *min, float *max, float *center, float *unused)
 {
     float a[4], b[4], c[4], face[4], normal[4];
     Batch *batch;
-    Vertex *verts;
+    Vertex_09206_mesh_bounds *verts;
     int count, i;
     min[0] = 20000.0f;
     min[1] = 20000.0f;
@@ -58,7 +58,7 @@ void func_01B01550(Mesh *mesh, float *min, float *max, float *center, float *unu
     center[1] = 0.0f;
     center[2] = 0.0f;
     batch = (Batch *)((u8 *)mesh + mesh->packet_offset);
-    verts = (Vertex *)((u8 *)mesh + mesh->vertex_offset);
+    verts = (Vertex_09206_mesh_bounds *)((u8 *)mesh + mesh->vertex_offset);
     normal[0] = 0.0f;
     normal[1] = 0.0f;
     normal[2] = 0.0f;

@@ -90,9 +90,9 @@ typedef struct {
     P5Chr *object;
     s32 bone;
     float *position;
-} BonePositionMessage;
+} BonePositionMessage_09653_01b0b938;
 
-extern void func_01B10BE0(BonePositionMessage *);
+extern void func_01B10BE0(BonePositionMessage_09653_01b0b938 *);
 extern void func_01B110E8(CharacterNodeInit *);
 extern void func_01B11188(void *);
 extern void func_01B11290(void *);
@@ -120,7 +120,7 @@ typedef union {
     ParticleTrackerInit tracker;
     BlurNodeInit blur;
     SceneTranslationInit translation;
-    BonePositionMessage bonePosition;
+    BonePositionMessage_09653_01b0b938 bonePosition;
     P6Iter visit;
     ColorTransitionMessage color;
     ColorAndScalarFade colorFade;
@@ -352,7 +352,7 @@ retry:
             m->scaleInit.node = &p73a0->node;
             func_01B14B40(&m->scaleInit);
             {
-                BonePositionMessage *message = &m50.bonePosition;
+                BonePositionMessage_09653_01b0b938 *message = &m50.bonePosition;
                 m50.bonePosition.position = &p73a0->v.x;
                 m50.bonePosition.bone = D_01B00850[1];
                 message->object = p70a0;
@@ -397,7 +397,7 @@ retry:
                 c13 = &D_01B00AC0;
                 r2_3_1 = (u8 *)0x01B00000;
                 asm("" : "+r"(r2_3_1));
-                asm volatile("" : "+r"(c13));
+                asm("" :  : "r"(c13));
                 f13 = 1.0f;
                 r2_3_1 += 0x7BB0;
                 r2_5_1 = (u8 *)0x01B00000;
@@ -512,15 +512,15 @@ retry:
             {
                 float w = 0.4f;
                 SceneTranslation *pos;
-                (*(volatile u32 *)&D_01B09E08.state) = 10;
+                (D_01B09E08.state) = 10;
                 pos = p7140;
-                asm volatile("" : "+r"(pos));
+                asm("" : "+r"(pos));
                 (*(volatile float *)&p73d0->v.z) = 1.0f;
-                r2_2_1 = (u8 *)(*(volatile u32 *)&s4->state);
-                (*(volatile float *)&p73d0->v.w) = w;
+                r2_2_1 = (u8 *)(s4->state);
+                (p73d0->v.w) = w;
                 r2_2_1 = (u8 *)((u32)r2_2_1 + 1);
                 (*(volatile float *)&p73d0->v.x) = 1.0f;
-                (*(volatile u32 *)&s4->state) = (u32)r2_2_1;
+                (s4->state) = (u32)r2_2_1;
                 r2_2_1 = (u8 *)0x01B00000;
                 asm volatile("" : "+r"(r2_2_1));
                 (*(volatile float *)&p73d0->v.y) = 1.0f;
@@ -550,9 +550,9 @@ retry:
                 f1 = 1.0f;
                 r2_2_1 = (u8 *)0x01B00000;
                 f012 = 0.12f;
-                __asm__("" : "+f"(f1), "+m"(m50), "+r"(r2_2_1) :  : "$2", "$3");
+                __asm__("" : "+r"(r2_2_1) : "f"(f1), "m"(m50) : "$2", "$3");
                 r2_3_1 = (u8 *)0x01B00000;
-                __asm__("" : "+r"(r2_3_1), "+m"(m50), "+r"(r2_2_1) :  : "$4");
+                __asm__("" : "+r"(r2_3_1), "+r"(r2_2_1) : "m"(m50) : "$4");
                 *(volatile float *)(r2_7_1 + 0x28) = f1;
                 r2_2_1 += 0x6E00;
                 *(volatile float *)(r2_7_1 + 0x2C) = f012;
@@ -587,10 +587,9 @@ retry:
                 asm volatile("" : "+r"(r2_5_1), "+r"(r2_7_1));
                 message->data = r2_3_1;
                 r2_5_1 += -28224;
-                asm volatile("" : "+r"(r2_5_1));
                 r2_7_1 += 0x7E50;
                 r2_4_2 = (u8 *)message;
-                asm volatile("" : "+r"(r2_4_2));
+                asm("" : "+r"(r2_4_2));
                 *(void *volatile *)&m50.animation.object = r2_5_1;
                 m50.animation.transform = (ComponentTransformNode *)r2_7_1;
                 func_01B19338((AnimationNodeInit *)r2_4_2);
@@ -621,7 +620,7 @@ retry:
         case 51: {
             func_0014D3F0(7, 1, (s32)op_oef2_a_get(D_01B00848, 5, 0));
             /* DEBT(FAKE): Reserve s1 for the resource node so the header base stays in s2. */
-            asm volatile("" ::: "$17");
+            asm("" ::: "$17");
             p7280->v.x = 1.0f;
             p7280->v.y = 1.0f;
             p7280->v.z = 1.0f;
@@ -887,7 +886,7 @@ retry:
             break;
         case 10000:
             /* DEBT(ORDER): Keep the 9DD0 shutdown store last in the EE schedule. */
-            *(volatile u32 *)&D_01B09DD0.state = 10000;
+            D_01B09DD0.state = 10000;
             D_01B09BD8.state = 10000;
             D_01B09E08.state = 10000;
             D_01B09E50.state = 10000;

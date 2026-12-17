@@ -648,8 +648,8 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
         weight = *OPUS_FLOAT_AT(sub, weightOffset);
         if (heightOffset != 0) {
             float *q = OPUS_FLOAT_AT(sub, heightOffset);
-            register float k __asm__("$f1") = 0.0625f; /* DEBT(REG): convert the height from sixteenths in f1 */
-            __asm__ volatile("" : "+r"(q), "+f"(k)); /* DEBT(ORDER): prepare the height address and multiplier before loading the value */
+            float k = 0.0625f;
+            __asm__(""); /* DEBT(ORDER): prepare the height address and multiplier before loading the value */
             height = *q * k;
         } else {
             height = 0.0f;
@@ -667,7 +667,7 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
         u32 t4;
         u64 v;
         u32 w;
-        __asm__ volatile("" : "+r"(dst)); /* DEBT(ORDER): form the destination address before loading the second position */
+        __asm__("" : "+r"(dst)); /* DEBT(ORDER): form the destination address before loading the second position */
         end = s2->pos;
         scale = 0x39800000;
         __asm__ volatile("mfc1 %0, %1" : "=r"(t3) : "f"(weight));
@@ -871,9 +871,9 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
             register s32 idx __asm__("$4") = previous % capacity; /* DEBT(REG): keep the remainder in a0 for the point stride. */
             OpFifoPoint *entry;
             u32 f16;
-            __asm__("" : "+r"(idx)); /* DEBT(ORDER): keep the remainder in a0 before scaling the index. */
+            __asm__("" :  : "r"(idx)); /* DEBT(ORDER): keep the remainder in a0 before scaling the index. */
             entry = base + idx;
-            __asm__ volatile("" : "+r"(entry)); /* DEBT(ORDER): finish the point address before loading 16.0f. */
+            __asm__(""); /* DEBT(ORDER): finish the point address before loading 16.0f. */
             f16 = 0x41800000;
             __asm__ volatile("qmtc2.ni %0, $vf28\n"
                              "lqc2     $vf31, 0(%1)\n"
@@ -902,7 +902,7 @@ u16 *opu_v_etc(ScriptThread *th, u16 *pc)
             *(u64 *)sub->pos = v;
             __asm__ volatile("pexew %0, %1" : "=r"(w) : "r"(v) : "memory");
             *(u32 *)&sub->pos[2] = w;
-            __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): store Z before preparing the scale argument. */
+            __asm__(""); /* DEBT(ORDER): store Z before preparing the scale argument. */
             pc += 1;
             func_002B5978(sub->params[1].xyz, th->result.values[0], 16.0f);
         }
@@ -1186,7 +1186,7 @@ u16 *func_002A0010(ScriptThread *th, u16 *pc)
         *(u64 *)&sub->params[1] = v;
         __asm__ volatile("pexew %0, %1" : "=r"(v32) : "r"(v));
         *(u32 *)&sub->params[1].xyz[2] = v32;
-        __asm__ volatile("" : : : "memory");
+        __asm__("");
         func_002B5978(sub->pos, sub->params[1].xyz, 0.0625f);
         pc += 8;
         break;

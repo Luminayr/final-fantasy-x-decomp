@@ -709,7 +709,7 @@ void func_00252A88(int a, int b, int c, int d)
 void func_00252AB8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 v0 = arg3 << 8;
     s32 a3 = arg2;
-    __asm__ volatile("" : "+r"(v0), "+r"(arg1), "+r"(a3)); /* DEBT(ORDER): prepare the command arguments before combining the packed bytes. */
+    __asm__("" :  : "r"(a3)); /* DEBT(ORDER): prepare the command arguments before combining the packed bytes. */
     func_00251360(0x30, arg0, arg1, a3, (v0 | arg4) & 0xFFFF, 0, 0, 0);
 }
 

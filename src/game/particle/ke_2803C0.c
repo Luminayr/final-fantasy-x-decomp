@@ -520,7 +520,7 @@ int func_00281010(KeThDrawArg *a)
         s->clip = clip;
         s->cur = src;
         s->pkt = (KeQw *)pkt;
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): the count is read after the stores */
+        __asm__(""); /* DEBT(ORDER): the count is read after the stores */
         n = s->left;
         n--;
         s->left = n;
@@ -1055,7 +1055,7 @@ int func_00281010(KeThDrawArg *a)
         __asm__ volatile("sqc2 $vf31, 0xC0(%0)" : : "r"(pkt) : "memory");
         s->cur = src;
         s->pkt = (KeQw *)pkt;
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): the packet pointer is read back after the stores */
+        __asm__("" : : : "memory"); /* DEBT(ORDER): the packet pointer is read back after the stores */
         end = (u8 *)s->pkt;
         end += 0xD0;
         s->pkt = (KeQw *)end;

@@ -797,11 +797,11 @@ retry:
                     r_2 = (s32)D_01B1EB7C_c62b;
                     f025 = 0.025f;
                     /* DEBT(ORDER): Load the scale and program table before setting the transform position. */
-                    asm("" : "+f"(f025), "+r"(r_2) : : "$3");
+                    asm("" : "+r"(r_2) :  : "$3");
                     *(void *volatile *)&transform->position = target;
                     r_3 = 2;
                     /* DEBT(ORDER): Keep the index load before the scale store. */
-                    asm("" : "+f"(f025) : "r"(r_3), "r"(transform), "r"(particle));
+                    asm("" : "+f"(f025) : "r"(r_3), "r"(particle));
                     *(volatile float *)&scale->v.w = f025;
                     ((volatile AnimationNodeInit *)&m60.particle)->object = particle;
                     ((volatile AnimationNodeInit *)&m->particle)->parent = &D_01B00FB0;
@@ -875,7 +875,7 @@ retry:
             {
                 Msg60 *arg7a = m;
                 /* DEBT(ORDER): Keep the parent live while forming the scale address. */
-                asm("" : "+r"(r_19_p) : "r"(f70));
+                asm("" : "+r"(r_19_p));
                 /* DEBT(ORDER): Prepare the vector argument after the scale factor. */
                 asm("" : "+r"(arg7a) : "f"(f06));
                 m->p.p4 = f70;
@@ -992,7 +992,7 @@ retry:
                 Msg60 *arg981;
                 r_3 = (s32)position;
                 /* DEBT(ORDER): Keep the offset and position live while reserving v0 for rotation setup. */
-                asm("" : "+f"(five), "+r"(r_3) : : "$2");
+                asm("" : "+r"(r_3) : "f"(five) : "$2");
                 *(volatile float *)&((P6Node30 *)r_3)->v.x = 0.0f;
                 angle = &D_01B05150_c52;
                 *(volatile float *)&((P6Node30 *)r_3)->v.z = five;
@@ -1590,7 +1590,7 @@ retry:
                 /* DEBT(ORDER): Prepare the message base before consuming the table pointer. */
                 asm("" : "+r"(r_7) : "r"(message));
                 /* DEBT(ORDER): Prepare parent and source together after the resource load. */
-                asm("" : "+r"(parent), "+r"(r_5) : "r"(r_7));
+                asm("" : "+r"(parent) : "r"(r_7), "r"(r_5));
                 message->parent = parent;
                 m60.resource.source = (void *)r_5;
                 message->target = p0ca0_93;

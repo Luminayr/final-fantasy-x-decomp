@@ -135,7 +135,7 @@ void func_01B0AE80(P6Iter *visit)
                                     frame.delta[1] = height;
                                     frame.delta[0] = c10;
                                     /* DEBT(ORDER): Finish the XYZ stores before writing the homogeneous coordinate. */
-                                    __asm__ volatile("" :  : "r"(a1p), "f"(c10) : "memory");
+                                    __asm__("" :  : "f"(c10));
                                 }
                                 frame.delta[3] = f20;
                                 func_002DCE08(dst, a1p, a2p);
@@ -176,7 +176,7 @@ void func_01B0AE80(P6Iter *visit)
                                 trail_frame(&frame)->endpoint[3] = 1.0f;
                                 matr = (u8 *)(trail_frame(&frame)->inverse);
                                 /* DEBT(ORDER): Prepare the matrix before taking the translation row. */
-                                __asm__("" : "+r"(pos) : "r"(matr), "m"(frame.endpoint[3]));
+                                __asm__("" :  : "m"(frame.endpoint[3]));
                                 func_002DCE08(dest, matr, pos->world[3]);
                             }
                             {
@@ -200,7 +200,7 @@ void func_01B0AE80(P6Iter *visit)
                                 MdcHdr *model = trail->collision;
                                 s32 selection = selectMinimum;
                                 /* DEBT(ORDER): Preserve the fifth collision argument while addressing the stack vectors. */
-                                __asm__ volatile("" : : "r"(selection));
+                                __asm__("" : : "r"(selection));
                                 trail->hit = func_01B0A998(model, trail_frame(&frame)->direction,
                                                             trail_frame(&frame)->origin,
                                                             trail_frame(&frame)->endpoint, selection);
@@ -217,7 +217,7 @@ void func_01B0AE80(P6Iter *visit)
                                     u8 *matr = (u8 *)(trail_frame(&frame)->point);
                                     TrailTransform *pos = trail->tip;
                                     /* DEBT(ORDER): Set both vector arguments before adding the translation offset. */
-                                    __asm__("" : "+r"(dest), "+r"(matr), "+r"(pos));
+                                    __asm__("" :  : "r"(matr));
                                     func_002DD038(dest, matr, pos->world[3]);
                                 }
                                 {
@@ -225,7 +225,7 @@ void func_01B0AE80(P6Iter *visit)
                                     TrailTransform *matr = trail->tip;
                                     u8 *pos = (u8 *)(trail_frame(&frame)->delta);
                                     /* DEBT(ORDER): Keep the second vector address live before selecting the tip translation. */
-                                    __asm__("" : "+r"(dest), "+r"(matr), "+r"(pos));
+                                    __asm__("" :  : "r"(pos));
                                     func_002DD020(dest, matr->world[3], pos);
                                 }
                                 frame.point[3] = 1.0f;
@@ -257,7 +257,7 @@ void func_01B0AE80(P6Iter *visit)
                         u8 *matr = (u8 *)(trail_frame(&frame)->point);
                         TrailTransform *pos = trail->tip;
                         /* DEBT(ORDER): Set both vector arguments before adding the translation offset. */
-                        __asm__("" : "+r"(dest), "+r"(matr), "+r"(pos));
+                        __asm__("" :  : "r"(matr));
                         func_002DD038(dest, matr, pos->world[3]);
                     }
                     func_002DCEC8(trail->direction, trail_frame(&frame)->delta);
@@ -274,7 +274,7 @@ void func_01B0AE80(P6Iter *visit)
                                 u32 off = (u32)trail->sampleCount * sizeof(trail->samples[0]);
                                 float *src = trail_frame(&frame)->point;
                                 /* DEBT(ORDER): Scale the sample index before forming the history destination. */
-                                __asm__ volatile("" : : "r"(off), "r"(src));
+                                __asm__("" :  : "r"(src));
                                 func_002DD0B0((u8 *)trail->samples + off, src);
                             }
                             trail->sampleCount++;

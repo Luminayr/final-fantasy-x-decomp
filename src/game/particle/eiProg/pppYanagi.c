@@ -371,7 +371,7 @@ void func_002718A0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
         delay = k->draw.interval;
     }
     s->delay = delay - 1;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store the delay before restoring ra */
+    __asm__(""); /* DEBT(ORDER): store the delay before restoring ra */
 }
 
 
@@ -1830,7 +1830,7 @@ void func_00275388(ScriptWork *base, PropertyEvent *ev, T6_PrEnt *ctx)
 
     if (*w == 0) {
         func_00275360(ev, w);
-        __asm__ volatile(""); /* DEBT(ORDER): keep the callback from becoming a tail jump. */
+        __asm__(""); /* DEBT(ORDER): keep the callback from becoming a tail jump. */
     }
 }
 
@@ -2009,7 +2009,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     {
         b20 = &base->m10[1]; /* DEBT(REG): load the second basis vector through v1 */
         /* DEBT(ORDER): form the second basis address before storing scale[0]. */
-        __asm__ volatile("" : "+r"(b20));
+        __asm__("");
         scale[0] = len;
         VU0_LEN_275500(b20, tmp_p);
     }
@@ -2236,7 +2236,7 @@ void func_00275F00(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
         delay = k->draw.interval;
     }
     s->delay = delay - 1;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): store the delay before restoring ra */
+    __asm__(""); /* DEBT(ORDER): store the delay before restoring ra */
 }
 
 

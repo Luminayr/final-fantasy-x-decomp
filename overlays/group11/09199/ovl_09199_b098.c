@@ -439,18 +439,14 @@ next_chr:
                 /* DEBT(ORDER): Finish the target before setting effect Y. */
                 p7420->coord[1] = fm1;
                 /* DEBT(ORDER): Write effect Z after effect Y. */
-                __asm__("" : "+f"(fm1), "+f"(fm10) : "r"(a0b) : "memory");
+                __asm__("" : "+f"(fm10) : "f"(fm1) : "memory");
                 p7420->coord[2] = fm10;
                 p7220->translation[0] = z;
                 /* DEBT(ORDER): Reserve f3 until the target X store completes. */
                 __asm__("" : "+f"(z) : : "$f3", "memory");
                 rf3 = 60.0f;
-                /* DEBT(ORDER): Load the camera height before clearing origin X. */
-                __asm__("" : "+f"(z) : "f"(rf3));
-                p71d0->translation[0] = z;
-                /* DEBT(ORDER): Clear origin Y after X. */
-                __asm__("" : "+f"(z) : : "memory");
                 p71d0->translation[1] = z;
+                p71d0->translation[0] = z;
                 s1->f1C = rf3;
                 s1->f20 = f1;
                 vec40[0] = z;
@@ -628,7 +624,7 @@ next_chr:
         }
         p71d0->translation[1] = 0.0f;
         /* DEBT(ORDER): Separate the last position clear from loading the state 200 initialization constants. */
-        __asm__ volatile("");
+        __asm__("");
         {
             float f200 = 200.0f;
             s32 k1000 = 0x3E8;
@@ -645,7 +641,7 @@ next_chr:
 
             vp = vec40;
             /* DEBT(ORDER): Form the vector address after the 100.0 height. */
-            __asm__ volatile("" : "+f"(f200), "+f"(f40), "+r"(k1000), "+r"(m) : "r"(vp), "f"(f100));
+            __asm__ volatile("" : "+f"(f200), "+f"(f40) : "r"(vp), "f"(f100), "r"(k1000), "r"(m));
 
             s1->cameraAngle = k1000;
             a0 = m;

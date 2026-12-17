@@ -1,5 +1,5 @@
 /* Overlay 09621 func_01B05808 (0x01B05808..0x01B06960, 4440 bytes).
- * DEBT(asm-barrier, register-pin, volatile): uses empty __asm__ barriers, explicit register
+ * DEBT(ORDER): uses empty __asm__ barriers, explicit register
  * pins, and casts to match ee-gcc 2.9-991111 scheduling and reload1.c spill slots.
  */
 #include "common.h"
@@ -11,20 +11,20 @@ typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct {
     u8 pad00[0x20];
     Vec value;
-} VectorNode;
+} VectorNode_09621_5808;
 
 typedef struct {
     u8 pad00[0x20];
     s32 angles[3];
     u8 pad2C[4];
-} RotationNode;
+} RotationNode_09621_5808;
 
 typedef struct {
     u8 pad00[0x20];
     Vec position;
     Vec offset;
     u8 pad40[0x10];
-} PositionNode;
+} PositionNode_09621_5808;
 
 typedef struct {
     u8 pad00[0x134];
@@ -36,7 +36,7 @@ typedef struct {
     u8 pad00[0xF0];
     u32 flags;
     u8 padF4[0xC];
-} EffectNode;
+} EffectNode_09621_5808;
 
 typedef struct {
     u8 pad00[0x18];
@@ -51,27 +51,27 @@ typedef struct {
     Vec center;
     Vec direction;
     CameraNode camera;
-    VectorNode focus;
-    VectorNode glow;
-    VectorNode flareScale;
-    VectorNode flareOffset;
-    RotationNode cameraRotation;
-    RotationNode bodyRotation;
+    VectorNode_09621_5808 focus;
+    VectorNode_09621_5808 glow;
+    VectorNode_09621_5808 flareScale;
+    VectorNode_09621_5808 flareOffset;
+    RotationNode_09621_5808 cameraRotation;
+    RotationNode_09621_5808 bodyRotation;
     ComponentTransformNode cameraTransform;
     ComponentTransformNode bodyTransform;
     ComponentTransformNode flareTransform;
-    PositionNode eye;
-    PositionNode target;
-    EffectNode effect;
+    PositionNode_09621_5808 eye;
+    PositionNode_09621_5808 target;
+    EffectNode_09621_5808 effect;
     ResourceNode sound;
     void *actor;
     void *pulseTarget;
-} Work;
+} Work_09621_5808;
 
 typedef struct {
     void *task;
-    Work *work;
-} Task;
+    Work_09621_5808 *work;
+} Task_09621_5808;
 
 typedef struct {
     u8 pad00[0x2C];
@@ -83,20 +83,20 @@ typedef struct {
     float targetScalar;
     u8 pad68[8];
     void *source;
-} Blur;
+} Blur_09621_5808;
 
 typedef struct {
     void *target;
     float initialX, finalX, initialY, finalY, initialGain, finalGain, duration;
     int flags;
-} PulseArgs;
+} PulseArgs_09621_5808;
 
 typedef struct {
     void *object, *parent, *source;
 } NodeInit;
 
 typedef union {
-    PulseArgs pulse;
+    PulseArgs_09621_5808 pulse;
     struct {
         NodeInit init;
         ComponentTransformInit command __attribute__((aligned(16)));
@@ -117,7 +117,7 @@ typedef union {
 
 extern u8 D_01B00BB0[], D_01B00BD0[], D_01B00BF0[], D_01B00970[], D_01B00910[], D_01B00940[], D_01B008E0[],
     D_01B007C8[], D_01B00CE0;
-extern Blur D_01B00C60;
+extern Blur_09621_5808 D_01B00C60;
 extern AnimationPrograms *D_01B17EB4;
 extern void *D_01B17EB8;
 extern u8 D_01B17E88[];
@@ -138,7 +138,7 @@ extern void func_002DD038(void *, void *, void *);
 extern void func_002DD068(void *, void *, float);
 extern void func_002DD0B0(void *, void *);
 extern void func_01B0A6C8(void *);
-extern void func_01B0B758(PulseArgs *);
+extern void func_01B0B758(PulseArgs_09621_5808 *);
 extern void func_01B0BD80(void *);
 extern void func_01B0BDA0(void *);
 extern void func_01B0BE20(void *);
@@ -180,7 +180,7 @@ static __inline__ void start_effect(AnimationNodeInit *f, AnimationNodeInit *e, 
     e->index = index;
 }
 
-void func_01B05808(Task *task)
+void func_01B05808(Task_09621_5808 *task)
 {
     register s32 r_2_i __asm__("$2");
     register Args *p100 __asm__("$3");
@@ -189,7 +189,7 @@ void func_01B05808(Task *task)
     Vec v;
     Args a;
     void *release0, *release1, *release2, *release3, *release4;
-    Work *w = task->work;
+    Work_09621_5808 *w = task->work;
     int i, count;
 
 again:
@@ -224,7 +224,7 @@ again:
             q->parent = D_01B00BD0;
             p100 = (Args *)0x10000;
             q->scale = sc910;
-            __asm__("" : "+r"(comp), "+r"(p100) : : "memory");
+            __asm__("" : "+r"(comp) :  : "memory");
             w->bodyRotation.angles[1] = (s32)p100;
             q->componentData = comp;
             a.attach.command.rotation = &w->bodyRotation;
@@ -279,7 +279,7 @@ again:
             float f5;
             s32 a2v;
             float f4;
-            Blur *b;
+            Blur_09621_5808 *b;
             float f2;
             register s32 a1v __asm__("$5");
             void *a3v;
@@ -293,17 +293,17 @@ again:
             f5 = -25.0f;
             a2v = 0x3400;
             f4 = -12.0f;
-            __asm__("" : "+f"(f3), "+f"(f5), "+r"(a2v), "+f"(f4));
+            __asm__("" : "+r"(a2v) : "f"(f5), "f"(f4), "f"(f3));
             f2 = -40.0f;
             b = &D_01B00C60;
             __asm__("" : "+f"(f2) : "r"(a2v)); __asm__("" : "+r"(b), "+f"(f2), "=f"(r_f1_1), "=r"(a1v));
 
             r_f1_1 = -30.0f;
             a1v = -0x1000;
-            __asm__("" : "+f"(r_f1_1), "+r"(a1v), "=f"(r_f0_1), "=r"(a3v));
+            __asm__("" : "+f"(r_f1_1), "=f"(r_f0_1), "=r"(a3v));
             r_f0_1 = 2048.0f;
             a3v = &w->eye;
-            __asm__("" : "+f"(r_f0_1), "+r"(a3v), "=f"(f8));
+            __asm__("" : "+f"(r_f0_1), "=f"(f8));
             f8 = 70.0f;
             __asm__("" : "+f"(f8), "=r"(p100));
             p100 = &a;
@@ -334,10 +334,10 @@ again:
             *(volatile s32 *)&w->cameraRotation.angles[1] = a1v;
             *(volatile s32 *)&w->cameraRotation.angles[2] = 0;
             b->source = a3v;
-            __asm__("" : "=f"(f9), "=f"(f10), "=m"(((u8 *)&a.fade.object)[0]) : "m"(b->source));
+            __asm__("" : "=f"(f9), "=f"(f10), "=m"(((u8 *)&a.fade.object)[0]));
             f9 = 0.1f;
             f10 = 1.0f;
-            __asm__("" : "+f"(f9), "+f"(f10) : : "memory");
+            __asm__("" : "+f"(f9), "+f"(f10));
             a.fade.object = b;
             *(volatile float *)&p100->fade.colorRate = f9;
             *(volatile float *)&p100->fade.scalarRate = f10;
@@ -453,11 +453,11 @@ again:
             f60 = 60.0f;
             r_2_i = (s32)&D_01B00C60;
             a.fade.mode = 0;
-            ((Blur *)r_2_i)->alpha = f60;
+            ((Blur_09621_5808 *)r_2_i)->alpha = f60;
             a.fade.object = (void *)r_2_i;
-            *(volatile float *)&((Blur *)r_2_i)->targetAlpha = 0.0f;
-            *(volatile float *)&((Blur *)r_2_i)->scalar = 1.0f;
-            *(volatile float *)&((Blur *)r_2_i)->targetScalar = 1.0f;
+            *(volatile float *)&((Blur_09621_5808 *)r_2_i)->targetAlpha = 0.0f;
+            *(volatile float *)&((Blur_09621_5808 *)r_2_i)->scalar = 1.0f;
+            *(volatile float *)&((Blur_09621_5808 *)r_2_i)->targetScalar = 1.0f;
             p->fade.colorRate = 1.0f;
             p->fade.scalarRate = 1.0f;
             func_01B0A6C8(p);
@@ -469,9 +469,9 @@ again:
             float f1 = -50.0f;
             float f0 = 500.0f;
             Args *a0p;
-            __asm__("" : "+f"(f2), "+r"(a0), "+f"(f1), "+f"(f0) : : "memory");
+            __asm__("" : "+f"(f0) : "f"(f2), "f"(f1) : "memory");
             w->cameraRotation.angles[1] = 0;
-            __asm__("" : "=r"(a0p), "=m"(((u8 *)&w->cameraRotation.angles[2])[0]) : "m"(w->cameraRotation.angles[1]));
+            __asm__("" : "=r"(a0p), "=m"(((u8 *)&w->cameraRotation.angles[2])[0]));
             a0p = p;
             __asm__("" : "+r"(a0p), "=m"(((u8 *)&w->cameraRotation.angles[2])[1]));
             *(volatile s32 *)&w->cameraRotation.angles[2] = 0;
@@ -522,13 +522,12 @@ again:
                 r_f0_1 = 8.0f;
                 *(volatile float *)&p->pulse.initialY = f4;
                 *(volatile float *)&p->pulse.finalY = r_f0_1;
-                *(volatile float *)&p->pulse.initialX = f4;
+                p->pulse.initialX = f4;
                 *(volatile float *)&p->pulse.finalX = r_f0_1;
                 tgt_p = w->pulseTarget;
                 f1 = 1.0f;
-                __asm__("" : "+f"(f1) : "r"(tgt_p));
                 r_f0_1 = 35.0f;
-                __asm__("" : "+f"(r_f0_1), "=m"(*(u8 *)&a.pulse.initialGain) : "f"(f1) : "memory");
+                __asm__("" : "+f"(r_f0_1), "=m"(*(u8 *)&a.pulse.initialGain) : "f"(f1));
                 a.pulse.initialGain = 0.0f;
                 __asm__("" : "+r"(tgt_p) : "m"(a.pulse.initialGain));
                 a.pulse.target = tgt_p;
@@ -556,15 +555,15 @@ again:
                 r_f0_1 = 1.0f;
                 f4 = 4.0f;
                 r_f1_1 = 8.0f;
-                __asm__("" : "+f"(r_f0_1), "+f"(f4), "+f"(r_f1_1) : : "memory");
+                __asm__("" : "+f"(r_f0_1), "+f"(f4));
                 p->pulse.initialGain = r_f0_1;
                 tgt_p = w->pulseTarget;
-                __asm__("" : "+f"(f4) : "r"(tgt_p), "m"(p->pulse.initialGain));
+                __asm__("" : "+f"(f4) : "r"(tgt_p));
                 *(volatile float *)&p->pulse.initialY = f4;
                 *(volatile float *)&p->pulse.finalY = r_f1_1;
                 p->pulse.initialX = f4;
                 *(volatile float *)&p->pulse.finalX = r_f1_1;
-                __asm__("" : "=m"(*(u8 *)&a.pulse.finalGain) : "f"(r_f0_1), "m"(p->pulse.finalX) : "memory");
+                __asm__("" : "=m"(*(u8 *)&a.pulse.finalGain) : "f"(r_f0_1));
                 r_f0_1 = 30.0f;
                 __asm__("" : "+f"(r_f0_1) : : "memory");
                 a.pulse.finalGain = 0.0f;
@@ -616,17 +615,17 @@ again:
             srcp = D_01B00970;
             z = w->focus.value[0];
             tgtp = D_01B008E0;
-            __asm__("" : "+f"(z), "=r"(ang) : "r"(p100) : "memory");
+            __asm__("" : "+f"(z), "=r"(ang) :  : "memory");
             fm250 = -250.0f;
             ang = 0x1000;
-            __asm__("" : "+f"(fm250), "+r"(ang), "=r"(dly) : "f"(z));
+            __asm__("" : "+r"(ang) : "f"(fm250));
             fm50 = -50.0f;
             p100 = (Args *)((s32)p100 + 1);
-            __asm__("" : "+f"(fm50), "+r"(p100) : "r"(ang));
+            __asm__("" : "+r"(p100) : "r"(ang), "f"(fm50));
             fm3 = -3.0f;
             dly = 40;
             __asm__("" : "+f"(fm3), "+r"(dly) : "r"(p100));
-            __asm__("" : "+r"(par), "+r"(srcp), "+r"(tgtp) : "r"(dly) : "memory");
+            __asm__("" : "+r"(tgtp) : "r"(dly), "r"(par), "r"(srcp) : "memory");
             *(volatile s32 *)&w->delay = dly;
             *(volatile u32 *)&w->stage = (u32)p100;
             *(volatile s32 *)&w->cameraRotation.angles[1] = ang;
@@ -736,7 +735,7 @@ again:
         { void *d900 = D_01B00900; p = &a; { float *o = a.center.origin; __asm__("" : "+r"(o) : "r"(p), "r"(d900)); func_002DD0B0(o, d900); } }
         {
             float f1 = 1.0f;
-            __asm__("" : "+f"(f1) : : "memory");
+            __asm__("" : "+f"(f1));
             a.center.sum[0] = 0.0f;
             a.center.sum[1] = 0.0f;
             a.center.sum[2] = 0.0f;
@@ -807,10 +806,10 @@ again:
             fm80 = -80.0f;
             r_2_i = -0x2400;
             r_f0_1 = w->focus.value[0];
-            __asm__("" : "+r"(a1v), "+f"(fm80), "+r"(r_2_i), "+f"(r_f0_1) : : "memory");
+            __asm__("" : "+f"(fm80), "+f"(r_f0_1) : "r"(a1v) : "memory");
             r_f1_1 = -200.0f;
             act = w->actor;
-            __asm__("" : "+f"(r_f1_1), "+r"(act) : : "memory");
+            __asm__("" : "+r"(act) :  : "memory");
             *(volatile s32 *)&w->cameraRotation.angles[1] = a1v;
             *(volatile s32 *)&w->cameraRotation.angles[2] = r_2_i;
             *(volatile s32 *)&w->cameraRotation.angles[0] = 0;
@@ -838,7 +837,7 @@ again:
     case 10000:
         w->delay = 0;
         w->stage = 10001;
-        /* DEBT(asm-barrier): pad GCSE expression hash table size to M=529 (1056..1059 RTL insns)
+        /* DEBT(ORDER): pad GCSE expression hash table size to M=529 (1056..1059 RTL insns)
          * so reload1.c allocates the 4 GCSE-hoisted spill slots (104/108/112/116(sp)) at original offsets.
          * (Original pure C with 0 barriers hits M=481; any remaining barrier pushes M>=483.) */
         __asm__("");

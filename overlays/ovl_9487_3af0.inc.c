@@ -37,12 +37,12 @@ int OVL_9487_FUNC(Elem3AF0 *a0)
                     OVL_9487_D4 = OVL_9487_D3;
                 }
                 a = OVL_9487_D0;
-                __asm__("" : "+r"(a) : : "memory");
+                __asm__("" : "+r"(a) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 func_001C5E90((int)a, p->w00, 0);
             }
             if (p->w08 == 0) {
                 int dummy = OVL_9487_D4;
-                __asm__("" : : "r"(dummy));
+                __asm__("" : : "r"(dummy)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 OVL_9487_FN1(p->s20);
             }
         }

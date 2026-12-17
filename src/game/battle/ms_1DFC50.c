@@ -298,7 +298,7 @@ struct Chr;
 void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 
 void MsSetBallSpline(int id) {
-    register double _x __asm__("$2");
+    register double _x __asm__("$2"); /* DEBT(REG): pin to match ee-gcc allocation */
     float pos[4];
     float tmp[4];
     float opt[4];

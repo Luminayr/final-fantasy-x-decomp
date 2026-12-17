@@ -68,7 +68,7 @@ retry:
             break;
         case 10: {
             void *b = *(void **)(s + 0x38);
-            register void *a __asm__("$2") = s + 0x120; /* DEBT(REG): pin to match ee-gcc register allocation */
+            void *a = s + 0x120;
             Args3F *pf = &arg.pf;
             r2 = s + 0x120;
             arg.pf.a = r2;
@@ -158,13 +158,13 @@ retry:
                     float f0 = 1.0f;
                     {
                         register void *e __asm__("$2") = D_01B008C0; /* DEBT(REG): pin to match ee-gcc register allocation */
-                        register float f1 __asm__("$f1") = 0.8f; /* DEBT(REG): pin to match ee-gcc register allocation */
+                        float f1 = 0.8f;
                         {
                             register Args6 *q __asm__("$3") = &arg.u.q; /* DEBT(REG): pin to match ee-gcc register allocation */
                             __asm__("" : "+r"(q) : "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             arg.u.q.a = s5;
                             *(float *)(s + 0xE8) = f0;
-                            __asm__ volatile("" : "+f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             c8f0 = D_01B008F0;
                             *(float *)(s + 0xEC) = f1;
                             q->e = r2;
@@ -187,11 +187,11 @@ retry:
                     void *d = D_01B0FDFC;
                     void *b = D_01B00B38;
                     void *a = s + 0x430;
-                    __asm__ volatile("" : "+r"(d), "+r"(b), "+r"(a)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" :  : "r"(a)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {
                         void *e = D_01B0FDD0;
                         arg.p.a = a;
-                        __asm__ volatile("" : "+r"(e)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         p->b = b;
                         {
                             register void *f __asm__("$6") = (void *)2; /* DEBT(REG): pin to match ee-gcc register allocation */

@@ -155,7 +155,7 @@ retry:
                 func_01B0A708(a0p);
                 {
                     float *vp = vec;
-                    __asm__ volatile("" : "+r"(vp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" :  : "r"(vp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     func_002DCE08(s + 0x5DA0, mat, vp);
                 }
             }
@@ -164,7 +164,7 @@ retry:
                 void *e = D_01B00618;
                 void *c = D_01B007D0;
                 Args6 *q;
-                __asm__ volatile("" : "+r"(e), "+r"(c)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 q = &arg.u.q;
                 arg.u.q.d = s6;
                 q->b = D_01B009F8;
@@ -201,11 +201,11 @@ retry:
 
                 {
                     float f0 = 1.0f;
-                    __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {
                         void *c = D_01B007D0;
                         f1 = 0.3f;
-                        __asm__ volatile("" : "+f"(f1));
+                        __asm__("");
                         arg.p.a = s3;
                         {
                             void *d = s + 0x5D80;

@@ -9,7 +9,7 @@ extern void func_01B05228(void *);
 
 void func_01B02AF8(Matrix model)
 {
-    register int c28 __asm__("$3");
+    register int c28 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc allocation */
     OverlayDraw draw;
     float mat0[4][4];
     float mat1[4][4];

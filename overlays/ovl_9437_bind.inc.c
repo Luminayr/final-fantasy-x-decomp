@@ -44,7 +44,7 @@ void OVL_9437_FUNC(void)
     s1->pC4 = s0;
     func_00110648(s0, 0);
     {
-        register int c __asm__("$3") = s1->cnt + 1;
+        register int c __asm__("$3") = s1->cnt + 1; /* DEBT(REG): pin to match ee-gcc allocation */
         s1->cnt = c;
     }
     if (s2 != 0) {

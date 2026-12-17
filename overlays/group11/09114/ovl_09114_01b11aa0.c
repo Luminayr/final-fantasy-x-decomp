@@ -98,7 +98,7 @@ void func_01B11AA0(Visit11AA0 *ctx)
             if (n->flag54 & 1) {
                 u8 *p44 = n->p44;
                 msg.a = (u32)n;
-                __asm__("" : "+r"(hp), "+r"(p44));
+                __asm__("" : "+r"(hp), "+r"(p44)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 msg.b = (u32)(p44 + 0x20);
                 hp->c = (u32)vec.v;
                 fn_ovl_119a8(hp);
@@ -106,7 +106,7 @@ void func_01B11AA0(Visit11AA0 *ctx)
             }
         }
         {
-            register u8 *sp_p __asm__("$29");
+            register u8 *sp_p __asm__("$29"); /* DEBT(REG): pin to match ee-gcc allocation */
             func_002DCEC8((float *)(sp_p + 0x40), n->p48 + 0xA0);
         }
         vec.v[3] = 1.0f;

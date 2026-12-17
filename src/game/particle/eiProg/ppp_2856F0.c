@@ -532,7 +532,7 @@ void func_00286940(Req6630 *req)
         s16 count = *(s16 *)(hdr + 2);
         u8 *tri;
 
-        __asm__ volatile("" : "+r"(count)); /* DEBT(ORDER): keep lh count before hdr[1] branch */
+        __asm__(""); /* DEBT(ORDER): keep lh count before hdr[1] branch */
         if (hdr[1] != 0) {
             break;
         }
@@ -540,7 +540,7 @@ void func_00286940(Req6630 *req)
         {
             register s32 stride __asm__("$2");
             register s32 ofs __asm__("$3");
-            __asm__("" : "+r"(tri) : : "$2", "$3"); /* DEBT(ORDER): put addiu $s1, $fp, 0x10 in bnez delay slot before li $v0, 20 */
+            __asm__("" :  :  : "$2", "$3"); /* DEBT(ORDER): put addiu $s1, $fp, 0x10 in bnez delay slot before li $v0, 20 */
             stride = 0x14;
             ofs = count * stride;
             hdr = (u8 *)(ofs + (u32)tri);
@@ -801,7 +801,7 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, T6_PrEnt *ctx)
                     /* DEBT(FAKE): empty asm statement, emits nothing.  The original leaves the delay slot of the
                      * branch above empty (nop); without a barrier here the compiler moves the first instruction of
                      * the call below into it.  No C construct tried (loops, labels, flags, inline test) kept the nop. */
-                    __asm__ volatile("");
+                    __asm__("");
                     func_002EF240(D_00574450, ent->st[0][0], ent->st[0][1]);
                     func_002EF240(D_00574460, ent->st[1][0], ent->st[1][1]);
                     func_002EF240(D_00574470, ent->st[2][0], ent->st[2][1]);
@@ -1143,7 +1143,7 @@ static inline void keBmpSetup(const void *wk, const KeBmpReq *req)
  * label at the end of the body by itself; the compiler scheduled the block in front of that label as a unit and never
  * saw the branches (so it did not fill their delay slots from the loop decrement).  An empty asm statement on each
  * side of the C label gives the same two barriers. */
-#define KE_BMP_BARRIER() __asm__ volatile("")
+#define KE_BMP_BARRIER() __asm__("")
 
 extern s32 D_003730E0;
 extern char D_00574418[], D_00574420[], D_00574430[], D_00574440[], D_00574450[], D_00574460[], D_00574470[];
@@ -1283,7 +1283,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
                 packet = out + 0x10;
                 KE_BMP_EMIT_VERTEX(scratch, packet, wk, z, 0xD0, 0x180, 0x140, 0xE0, 0x1A0, 0x260, 0xC0, 0x180, 0x240, 0x330, 0x300, 0x320, 0x310);
                 KE_BMP_FACE_MARK(scratch, packet, wk);
-                __asm__ volatile("" : "=&r"(clip) : "r"(packet), "r"(wk) : "memory"); /* DEBT(ORDER): Keep clip, packet, wk live here before func_002B2AD8. */
+                __asm__(""); /* DEBT(ORDER): Keep clip, packet, wk live here before func_002B2AD8. */
             }
             func_002B2AD8(out, 0x39, wk->tw[2] / 0x3000, 0);
             out += 0x390;
