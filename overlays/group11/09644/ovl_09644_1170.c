@@ -1,3 +1,4 @@
+#include "effect_vector_copy.h"
 #include "vu0.h"
 #include "p8_motion.h"
 #include "p9_vm.h"
@@ -22,14 +23,14 @@ typedef struct {
     u_long128 vCC0;
     u8 padCD0[0x20C];
     int wEDC;
-} OvlWork_09644_1170;
+} Ovl09644Work;
 
 extern void *D_01B00CA4;
 extern P9Vm D_01B08990;
 extern P9Vm D_01B089F0;
 extern P8Motion D_01B08A50;
 extern P8Motion D_01B08A70;
-extern OvlWork_09644_1170 *D_01B08A90;
+extern Ovl09644Work *D_01B08A90;
 extern void *D_01B08A94;
 
 extern void func_01B01478(void);
@@ -48,7 +49,7 @@ static __inline__ void copy_q(u_long128 *dst, u_long128 *src)
 
 void ovl_09644_1170(void *s2)
 {
-    OvlWork_09644_1170 *s1 = D_01B08A90;
+    Ovl09644Work *s1 = D_01B08A90;
     int s0;
 
     func_01B05AA8();
@@ -88,17 +89,12 @@ void ovl_09644_1170(void *s2)
             /* DEBT(ORDER): Finish this vector copy before the next memory access. */
         }
         {
+            u_long128 *dst = &s1->vBC0;
             /* DEBT(REG): Keep the vector source in a0 through the quadword copy. */
             register u_long128 *src __asm__("$4") = &s1->vCC0;
-            u_long128 *dst = &s1->vBC0;
-            /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
-            register u_long128 _t __asm__("$7");
-            /* DEBT(ORDER): Materialize the source address before the vector load. */
-            __asm__("" : "+r"(src) : : "memory");
-            /* DEBT(ORDER): Materialize the destination address before the vector load. */
-            __asm__("" : "+r"(dst));
-            _t = *src;
-            *dst = _t;
+            /* DEBT(ORDER): Materialize both vector addresses before the vector load. */
+            __asm__("" : "+r"(src), "+r"(dst) : : "memory");
+            copyEffectVector(dst, src);
             /* DEBT(ORDER): Finish this vector copy before the next memory access. */
             __asm__("" : : : "memory");
         }

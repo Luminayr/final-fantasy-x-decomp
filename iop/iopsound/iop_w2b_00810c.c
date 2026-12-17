@@ -1,20 +1,8 @@
 #include "iopsound.h"
 
-typedef struct Track {
-    u8 *ptr;            /* 0x000 */
-    u8 pad004[0x54];
-    s32 unk58;          /* 0x058 */
-    s32 unk5C;          /* 0x05C */
-    s32 unk60;          /* 0x060 */
-    u8 pad064[0x7C];
-    s32 se_id;          /* 0x0E0 */
-    u8 pad0E4[0x58];
-} Track; /* size 0x13C = 316 */
+#include "types/Track.h" /* size 0x13C = 316 */
 
-typedef struct DriverState {
-    u8 pad000[0x720];
-    Track *se_tracks;   /* 0x720 */
-} DriverState;
+#include "types/DriverState.h"
 
 extern s32 D_019328;
 extern DriverState *D_01936C;
@@ -35,8 +23,8 @@ s32 func_00810C(s32 se_id, s32 time, s32 target) {
     do {
         if (trk->ptr != NULL) {
             if (se_id == -1 || trk->se_id == se_id) {
-                trk->unk5C = (target - trk->unk58) / time;
-                trk->unk60 = time;
+                trk->pitch_step = (target - trk->pitch) / time;
+                trk->pitch_cnt = time;
             }
         }
         trk++;

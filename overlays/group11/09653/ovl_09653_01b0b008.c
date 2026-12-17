@@ -65,10 +65,10 @@ typedef union {
     struct { P5Chr *character; float *position; } query;
     struct { SceneRotationNode *object; P6Node *parent; } rotation;
     CameraTarget camera;
-} SceneCommand;
+} SceneCommand_09653;
 
-extern void func_01B10F60(SceneCommand *);
-extern void func_01B156A8(SceneCommand *);
+extern void func_01B10F60(SceneCommand_09653 *);
+extern void func_01B156A8(SceneCommand_09653 *);
 
 extern void func_01B0D728(TargetGroupInit *);
 
@@ -105,20 +105,20 @@ static inline void initVectorNode(SceneVectorNode *object, P6Node *parent) {
 }
 
 static inline void queryInitialPosition(P5Chr *object, float *position) {
-    SceneCommand message = {{object, position}};
+    SceneCommand_09653 message = {{object, position}};
     func_01B10F60(&message);
 }
 
 static inline void queryPosition(P5Chr *object, float *position) {
-    SceneCommand message;
+    SceneCommand_09653 message;
     message.query.character = object;
     message.query.position = position;
     func_01B10F60(&message);
 }
 
 static inline void initRotation(SceneRotationNode *object, P6Node *parent) {
-    SceneCommand message;
-    SceneCommand *command = &message;
+    SceneCommand_09653 message;
+    SceneCommand_09653 *command = &message;
     *(SceneRotationNode *volatile *)&message.rotation.object = object;
     command->rotation.parent = parent;
     func_01B156A8(command);
@@ -188,12 +188,9 @@ static inline void initialize_target_group(TargetGroup *group, void *parent, s32
     TargetGroupInit message;
     TargetGroupInit *command;
 
-    /* DEBT(ORDER): Keep the D728 scalar and character-ID setup before the command address. */
-    __asm__("");
     /* DEBT(ORDER): Set up a0 before the resource and ID stores. */
-    command = &message; __asm__("" : "+r"(command));
-    /* DEBT(ORDER): Scheduling fence. Set up a0 before the resource and ID stores. */
-    __asm__("");
+    command = &message;
+    __asm__ volatile("" : "+r"(command));
     message.parent = parent;
     message.sourceId = sourceId;
     /* DEBT(ORDER): Schedule the byte flag before the scalar store at offset 0x14. */
@@ -249,14 +246,14 @@ static inline void set_camera_value_64(void *object, float value)
 }
 
 static inline void setCameraSource30(CameraTargetState *camera, void *target) {
-    SceneCommand message;
+    SceneCommand_09653 message;
     message.camera.object = camera;
     message.camera.target = target;
     func_01B0DFF0(&message.camera);
 }
 
 static inline void setCameraSource50(CameraTargetState *camera, void *target) {
-    SceneCommand message;
+    SceneCommand_09653 message;
     message.camera.object = camera;
     message.camera.target = target;
     func_01B0E010(&message.camera);
@@ -361,18 +358,9 @@ void func_01B0B008(ArgB008 *s0)
         float f1_0;
         float m40;
         {
-            /* DEBT(FAKE): Reserve v0 as a dummy output to reproduce register pressure before loading the character ID. */
-            /* DEBT(REG): Reserve v0 as a dummy output to reproduce register pressure before loading the character ID. */
-            s32 dv0;
-            /* DEBT(FAKE): Reserve v1 as a second dummy output before loading the character ID. */
-            /* DEBT(REG): Reserve v1 as a second dummy output before loading the character ID. */
-            s32 dv1;
-            u8 *base90c;
-            /* DEBT(FAKE): These empty outputs manufacture the v0/v1 dependencies for the ID-base expression. */
-            __asm__("" : "=r"(dv0), "=r"(dv1));
-            base90c = (u8 *)0x01B00000;
-            /* DEBT(FAKE): Consume the dummy outputs while forming the base used to load D_01B0090C. */
-            __asm__("" :  : "r"(dv0), "r"(dv1));
+            u8 *base90c = (u8 *)0x01B00000;
+            /* DEBT(ORDER): Reserve v0/v1 while forming the base used to load D_01B0090C. */
+            __asm__ volatile("" : "+r"(base90c) : : "$2", "$3");
             initCharacterNode(p70a0, &D_01B00D20, base90c, 0);
         }
         f1_0 = 1.0f;
@@ -407,7 +395,7 @@ void func_01B0B008(ArgB008 *s0)
             float f1 = -10.0f;
             float f0 = -18.0f;
             /* DEBT(ORDER): Prepare all three spatial components before writing the four-component vector. */
-            __asm__("" : "+f"(f0) : "f"(f28));
+            __asm__("" : "+f"(f1), "+f"(f0), "+f"(f28));
             /* DEBT(ORDER): Write the 7430 vector starting with the first spatial component. */
             *(volatile float *)&p7430->vector[0] = f1;
             /* DEBT(ORDER): Write the second component between the first and third. */

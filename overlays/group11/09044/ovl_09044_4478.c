@@ -23,7 +23,7 @@ typedef struct Sub100 {
     void *p2C;
 } Sub100;
 
-typedef struct NodeObj {
+typedef struct NodeObj_09044 {
     u8 pad00[0x18];
     u8 b18;
     u8 pad19[0x5];
@@ -38,7 +38,7 @@ typedef struct NodeObj {
     float f94;          /* 0x94 */
     u8 pad98[0x30];
     u32 wC8;            /* 0xC8 */
-} NodeObj;
+} NodeObj_09044;
 
 typedef struct CtxObj {
     u8 pad00[0x80];
@@ -50,7 +50,7 @@ typedef struct CtxObj {
     u8 pad21C[0x2];
     s8 b21E;            /* 0x21E */
     u8 pad21F[0x1];
-    NodeObj *p220;      /* 0x220 */
+    NodeObj_09044 *p220;      /* 0x220 */
     u8 pad224[0x9C];
     float mtx2C0[4][4]; /* 0x2C0 */
     u8 sub300[0x60];    /* 0x300 */
@@ -64,14 +64,14 @@ typedef struct CmdObj {
     s16 h06;
 } CmdObj;
 
-NodeObj *func_002960D0(void *a0, NodeObj *a1, s32 a2);
-ResObj *func_002B09F8(Sub100 *a0, CtxObj *a1, void *a2, NodeObj *a3, s32 a4);
-void func_002B0DC8(Sub100 *a0, CtxObj *a1, void *a2, NodeObj *a3, s16 *a4);
-void *func_002A48D8(CtxObj *a0, NodeObj *a1);
+NodeObj_09044 *func_002960D0(void *a0, NodeObj_09044 *a1, s32 a2);
+ResObj *func_002B09F8(Sub100 *a0, CtxObj *a1, void *a2, NodeObj_09044 *a3, s32 a4);
+void func_002B0DC8(Sub100 *a0, CtxObj *a1, void *a2, NodeObj_09044 *a3, s16 *a4);
+void *func_002A48D8(CtxObj *a0, NodeObj_09044 *a1);
 void func_002B56D8(void *dst, void *a1, void *a2);
 void func_002A6EB8(void *dst, u32 a1, float f0, float *a2, float *a3, s32 t0);
 void func_002A4318(s32 res, s16 id, void *out);
-void func_01B04818(void *a0, Sub100 *a1, NodeObj *a2, NodeObj *a3, void *t0);
+void func_01B04818(void *a0, Sub100 *a1, NodeObj_09044 *a2, NodeObj_09044 *a3, void *t0);
 int func_002B7CE8(ResObj *mdc, Sub100 *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
 
 void *func_01B04478(CtxObj *ctx, CmdObj *cmd)
@@ -81,13 +81,13 @@ void *func_01B04478(CtxObj *ctx, CmdObj *cmd)
     float mtx60[4][4];
     float mtxA0[4][4];
     void *s1 = ctx->sub300;
-    NodeObj *s5 = ctx->p220;
+    NodeObj_09044 *s5 = ctx->p220;
     float f20 = 256.0f;
     void *mtxC0;
     void *mtx80;
     ResObj *res;
     void *p236;
-    NodeObj *s6;
+    NodeObj_09044 *s6;
     u16 flags;
     Sub100 *s4;
     s32 alpha;

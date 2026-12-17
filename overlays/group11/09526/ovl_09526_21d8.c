@@ -3,7 +3,7 @@
 typedef struct {
     void *p0;
     void *work;
-} OvlTask_09526_21d8;
+} Ovl09526Task;
 
 typedef struct {
     u8 pad00[0x18];
@@ -143,9 +143,9 @@ static inline void call_2e78(void *p0, void *p4, void *p8, void *pC, u8 b10)
 {
     Arg2E78 a;
     a.p4 = p4;
-    *(volatile void **)&a.p0 = p0;
-    *(volatile void **)&a.p8 = p8;
-    *(volatile void **)&a.pC = pC;
+    a.p0 = p0;
+    a.p8 = p8;
+    a.pC = pC;
     a.b10 = b10;
     func_01B02E78(&a);
 }
@@ -286,7 +286,7 @@ static inline void set_ae0(Ovl9526ObjAE0 *o, float z, float p1, float one)
     o->f30 = one;
 }
 
-void func_01B021D8(OvlTask_09526_21d8 *task)
+void func_01B021D8(Ovl09526Task *task)
 {
     u32 pad[4];
     void *d0;

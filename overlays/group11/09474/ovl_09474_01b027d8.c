@@ -12,7 +12,7 @@ typedef struct {
     float rotC0[4];
     float pos[4];
     u8 padE0[0x50];
-} OvlObj_09474_01b027d8;
+} Ovl09474Obj_01b027d8;
 
 typedef struct {
     u8 pad0[0x0E];
@@ -24,10 +24,10 @@ typedef struct {
     OvlSub08 *p08;
     u8 pad0C[0x158];
     float *p164;
-} OvlArg_09474_01b027d8;
+} Ovl09474Arg;
 
 typedef struct {
-    OvlObj_09474_01b027d8 obj[9];
+    Ovl09474Obj_01b027d8 obj[9];
     u8 padAB0[0x120];
     float vecBD0[4][4];
     float vecC10[4][4];
@@ -37,10 +37,10 @@ typedef struct {
     float fEC8;
     int fECC;
     int fED0;
-} OvlState_09474_01b027d8;
+} Ovl09474State_01b027d8;
 
 extern u8 D_01B0A2F8;
-extern OvlState_09474_01b027d8 *D_01B0A480;
+extern Ovl09474State_01b027d8 *D_01B0A480;
 extern int D_01B0A48C;
 
 extern void func_002DD948(void *, void *);
@@ -49,7 +49,7 @@ extern void func_01B060D0(void *, void *, int, int, int, int, float);
 extern void func_01B09780(void *, int);
 
 void func_01B027D8(void) {
-    OvlState_09474_01b027d8 *s = D_01B0A480;
+    Ovl09474State_01b027d8 *s = D_01B0A480;
     D_01B0A48C = func_002B2E10(func_01B02598, 0, 0, 0);
     s->fECC = 50;
     s->fED0 = 0;
@@ -57,8 +57,8 @@ void func_01B027D8(void) {
 
 void func_01B02828(void) {
     int c[4];
-    OvlState_09474_01b027d8 *s = D_01B0A480;
-    OvlObj_09474_01b027d8 *obj;
+    Ovl09474State_01b027d8 *s = D_01B0A480;
+    Ovl09474Obj_01b027d8 *obj;
     u8 *p;
 
     obj = &s->obj[8];
@@ -89,10 +89,10 @@ void func_01B02828(void) {
     func_00173650(c);
 }
 
-void func_01B02928(OvlArg_09474_01b027d8 *a0, OvlObj_09474_01b027d8 *a1) {
+void func_01B02928(Ovl09474Arg *a0, Ovl09474Obj_01b027d8 *a1) {
     float mat[16];
     float v[4];
-    OvlState_09474_01b027d8 *s = D_01B0A480;
+    Ovl09474State_01b027d8 *s = D_01B0A480;
     int idx = a0->p08->b0E;
     float *src = a0->p164;
     float *dst1 = s->vecBD0[idx];

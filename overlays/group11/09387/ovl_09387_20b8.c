@@ -436,6 +436,7 @@ void func_01B020B8(Arg20B8 *arg)
             call_7d10_v(pa, pa48);
             one = 1.0f;
             call_4130(g_1090, &pa->f20);
+            one = 1.0f;
 
             pb = &g_11f0[1];
             call_7d10_pb(pb, g_a48, pa, one);

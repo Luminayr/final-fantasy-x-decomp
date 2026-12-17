@@ -17,11 +17,11 @@ typedef struct {
     s32 w108;
     s32 w10C;
     s32 w110;
-} Work09319_09319_0e80;
+} Work09319_09319;
 
 extern u8 D_01B006C0[];
 extern u8 D_01B04770[];
-extern Work09319_09319_0e80 *D_01B056EC;
+extern Work09319_09319 *D_01B056EC;
 extern u8 D_01B056F8[];
 extern P8PObj D_01B05740[];
 extern u8 D_01B0B310[];
@@ -32,17 +32,17 @@ extern void func_01B01360(P8Vec *, int);
 extern int func_01B016F8(int);
 extern float func_01B01788(int);
 extern void func_01B018B0(int, P8Vec *, int);
-extern void func_01B030A0(int, P8Vec *, Work09319_09319_0e80 *);
+extern void func_01B030A0(int, P8Vec *, Work09319_09319 *);
 extern void func_01B03958(void *, void *, void *);
 extern void func_01B03EF0(void *);
-extern void func_01B041D0(void *, P8PObj *, int, float, int, int, void *);
+extern int func_01B041D0(void *, P8PObj *, int, float, int, int, void *);
 
 void ovl_09319_0e80(void *task)
 {
     P8Vec mat[4];
     float scale[4];
     int alpha = 128;
-    Work09319_09319_0e80 *w = D_01B056EC;
+    Work09319_09319 *w = D_01B056EC;
     P8PObj *eff;
     float s = w->f104;
     s32 cnt;
@@ -62,11 +62,7 @@ void ovl_09319_0e80(void *task)
         if (cnt == 0) {
             eff = &D_01B05740[3];
             func_01B041D0(D_01B056F8, eff, 3, 0.1f, 85, 0, 0);
-            {
-                /* DEBT(REG): Keep the translation destination in v1. */
-                register P8Vec *v1 __asm__("$3") = &eff->trans;
-                VEC_COPY(v1, &w->v10);
-            }
+            VEC_COPY(&eff->trans, &w->v10);
             *(eff->trans.f + 1) -= 4.5f;
             *(eff->rot.f + 1) = w->f04;
             eff = &D_01B05740[0];
@@ -87,10 +83,9 @@ void ovl_09319_0e80(void *task)
             /* DEBT(ORDER): Keep both factors live before loading one. */
             f0 = 1.0f;
             /* DEBT(ORDER): Form the vector address before multiplying. */
-            f1 = f2 * f1;
-            /* DEBT(ORDER): Finish the product before subtraction. */
-            __asm__("" : "+f"(f0) : "f"(f1));
             f0 = f0 - f2;
+            /* DEBT(ORDER): Finish the product before subtraction. */
+            f1 = f2 * f1;
             s = s * (f0 + f1);
             scale[0] = s;
             scale[1] = s;

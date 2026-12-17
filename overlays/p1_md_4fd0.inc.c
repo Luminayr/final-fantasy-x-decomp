@@ -85,17 +85,16 @@ next_prim:
         P1_MD_UNPACK_PRIM_COLOR(prim, spr);
 #endif
         {
-            register u32 *uv_tab __asm__("$8") = D_003F3900;
-            register s32 uv_u __asm__("$19") = req->uv_u;
-            register s32 uv_v __asm__("$9") = req->uv_v;
-            P1_MD_UV_SCROLL_AND_KICK_STATE(spr, uv_tab, uv_u, uv_v);
-        }
-        {
-            register s32 *st __asm__("$8") = D_006F2E60;
+            register s32 *r8 __asm__("$8") = (s32 *)D_003F3900;
+            register s32 uv_v __asm__("$9");
             s32 prev;
+            count = req->uv_u;
+            uv_v = req->uv_v;
+            P1_MD_UV_SCROLL_AND_KICK_STATE(spr, r8, count, uv_v);
+            r8 = D_006F2E60;
             count = prim->tri_cnt;
-            prev = st[1];
-            st[1] = prev + count;
+            prev = r8[1];
+            r8[1] = prev + count;
         }
         prim++;
         P1_MD_DRAW_TRIS_4FD0(prim, count, vtx_buf, spr, P1_MD_4FD0_VTX_SHIFT);

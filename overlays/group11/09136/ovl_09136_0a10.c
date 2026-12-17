@@ -3,11 +3,10 @@
 /* 09136 unique init function (736 B). */
 #include "vu0.h"
 
-#define copy_vec(dst, src) { \
-    /* DEBT(REG): Keep _d in $3 to avoid an extra move. */ \
-    register P8Vec *_d __asm__("$3") = (dst); \
-    MMI_COPY_LQ_A3(_d, (src)); \
-    MMI_COPY_SQ_A3(_d); \
+static inline void copy_vec(P8Vec *dst, P8Vec *src)
+{
+    MMI_COPY_LQ_A3(dst, src);
+    MMI_COPY_SQ_A3(dst);
 }
 
 extern u8 g_heap_base[];
@@ -31,7 +30,7 @@ extern void fn_ovl_3a70(P8PppMgr *, void *, void *, int);
 extern float fn_ovl_1100(int);
 extern void fn_ovl_1228(int, P8Vec *, int);
 extern int fn_ovl_1b68(int);
-extern void fn_ovl_3b48(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
+extern int fn_ovl_3b48(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void fn_ovl_32d0(void *, void *, void *);
 extern float fn_ovl_1678(int);
 extern void fn_ovl_4648(float, float);

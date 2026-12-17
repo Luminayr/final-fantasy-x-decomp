@@ -3,6 +3,22 @@
 
 #include "vu0.h"
 
+/* Each projected point occupies four floats, including the homogeneous lane. */
+static __inline__ float *nextProjectionPoint(float *point)
+{
+    /* DEBT(FAKE): The handwritten VU loop advances each vector with trapping addi. */
+    MIPS_ADDI(point, 16);
+    return point;
+}
+
+static __inline__ int remainingProjectionPoints(int count)
+{
+    /* DEBT(FAKE): Keep the matching signed overflow trap on the loop counter. */
+    MIPS_ADDI(count, -1);
+    return count;
+}
+
+
 /* Evaluate the xyz terms for vf31 against the matrix in vf1 through vf4. */
 #define PROJECT_ACCUMULATE_XYZ() do {                       \
     VU0_OP("vmulax.xyzw ACC, $vf1, $vf31x");                \

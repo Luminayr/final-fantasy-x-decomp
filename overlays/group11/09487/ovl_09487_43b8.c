@@ -7,28 +7,6 @@ extern u8 D_01B00A00[];
 
 extern void func_002DD0B0(void *, void *);
 
-int func_01B042D0(Slot80 *a0)
-{
-    HeapCfg *cfg = D_01B007B0;
-    PppPdt **parts = cfg->parts;
-    float s;
-
-    SelectParticleHeap(&D_01B007B8);
-    func_00267658(a0, 0x1000, parts[0], 1);
-    func_002DD0B0(&a0->pose.position.x, D_01B00A00);
-    {
-        float y = a0->pose.position.y + 1.0f;
-        float f = D_01B00748;
-        /* DEBT(REG): Keep one in $2 to avoid an extra move. */
-        register int one __asm__("$2") = 1;
-        a0->pose.angles[3] = one;
-        a0->pose.angles[0] = 0;
-        a0->pose.angles[1] = 0;
-        a0->pose.position.y = y;
-        a0->pose.angles[2] = 0;
-        s = (float)((double)f * 0.057000000000000005);
-    }
-    a0->pose.scale[2] = a0->pose.scale[1] = a0->pose.scale[0] = s;
-    a0->pose.scale[3] = 1.0f;
-    return 1;
-}
+#define SHARED_FN func_01B042D0
+#include "shared/func_01B042D0_09487.inc.c"
+#undef SHARED_FN

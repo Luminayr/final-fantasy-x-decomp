@@ -1,3 +1,4 @@
+#include "effect_vector_copy.h"
 #include "vu0.h"
 #include "particle_step.h"
 /* Shared 09053-family ppp object update loop (TU rank 17, 912 B, 211 containers).
@@ -17,12 +18,9 @@ static __inline__ void copy_vec(P8Vec *dst, const P8Vec *src)
 {
     const u_long128 *sp = &src->q;
     u_long128 *dp = &dst->q;
-    /* DEBT(REG): Keep t in $7 to match the original register allocation. */
-    register u_long128 t __asm__("$7");
     /* DEBT(ORDER): preserve the SDK vector copy boundary. */
     __asm__ volatile("" : "+r"(sp) : "r"(dp) : "memory");
-    t = *sp;
-    *dp = t;
+    copyEffectVector(dp, sp);
     /* DEBT(ORDER): preserve the SDK vector copy boundary. */
     __asm__ volatile("" : : : "memory");
 }
@@ -87,25 +85,16 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
                         break;
                     case 2:
                         copy_vec(&m.r[0], &node->basis.mtx[0]);
+                        /* DEBT(ORDER): Keep row pointers distinct from set_m23. */
+                        __asm__ volatile("" : "+r"(m2), "+g"(m1), "+r"(m3) : "r"(mgr), "r"(list) : "memory");
                         rm1 = m1;
-                        {
-                            const u_long128 *_sp = &node->basis.mtx[1].q;
-                            /* DEBT(REG): Keep _t in $7 to match the original register allocation. */
-                            /* DEBT(ORDER): preserve the SDK vector copy boundary. */
-                            __asm__ volatile("" : "+r"(_sp), "+r"(rm1) : : "memory");
-                            MMI_COPY_LQ_A3(&(rm1->q), _sp);
-                            MMI_COPY_SQ_A3(&(rm1->q));
-                            /* DEBT(ORDER): preserve the SDK vector copy boundary. */
-                            __asm__ volatile("" : "+r"(m2), "+g"(m1), "+r"(m3) : "r"(mgr), "r"(list) : "memory");
-                        }
-                        /* DEBT(ORDER): Keep row moves before lq/sq and distinct from set_m23. */
+                        copy_vec(rm1, &node->basis.mtx[1]);
                         rm2 = m2;
                         copy_vec(m2, &node->basis.mtx[2]);
                         rm3 = m3;
                         /* DEBT(ORDER): Keep rm3 live at this point to preserve instruction scheduling. */
                         __asm__("" : "+r"(rm3));
                         copy_vec(m3, &unit.r[3]);
-                        /* DEBT(ORDER): Keep m3 live at this point to preserve instruction scheduling. */
                         break;
                     default:
                         func_002DD1C8(&m, punit, node->rot.f[2]);

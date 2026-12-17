@@ -561,7 +561,7 @@ extern s32 D_00693C58[16];
 extern s32 D_00693C98[16];
 extern char D_00571E10[];
 extern char D_00571E28[];
-void func_002377C8(void);
+int func_002377C8(void);
 int func_002EF240(const char *, ...);
 int func_00225648(int);
 void func_00225620(int, int);
@@ -591,7 +591,6 @@ loop:
         goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 2:
         func_002377C8();
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002377C8. */
         *statep = 3;
         state = 3;
         goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */

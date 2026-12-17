@@ -7,7 +7,7 @@ extern float D_01B02920[4];
 extern char D_01B02930[];
 extern char D_01B02940[];
 
-typedef union TtVec { float v[4]; double d[2]; } TtVec;
+#include "../../types/TtVec.h"
 
 void func_01B01F88(float *m)
 {
@@ -48,45 +48,17 @@ void func_01B02108(float *a, float *b)
     func_002DD0B0(b, tmp);
 }
 
-void func_01B02158(float *m, float *dir)
-{
-    float x[4];
-    float y[4];
-    float z[4];
-    TtVec up = *(const TtVec *)D_01B02920;
+#define SHARED_FN func_01B02158
+#define SHARED_S1 D_01B02920
+#include "shared/func_01B01DC8_09089.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
-    func_002DCEC8(z, dir);
-    func_002DCE80(x, &up, z);
-    func_002DCE80(y, z, x);
-    func_002DCEC8(x, x);
-    func_002DCEC8(y, y);
-    ((u_long128 *)m)[3] = 0;
-    m[0] = x[0]; m[1] = x[1]; m[2] = x[2]; m[3] = 0;
-    m[4] = y[0]; m[5] = y[1]; m[6] = y[2]; m[7] = 0;
-    m[8] = z[0]; m[9] = z[1]; m[10] = z[2]; m[11] = 0;
-    m[15] = 1.0f;
-}
-
-void func_01B02250(float *m, float *from, float *to)
-{
-    float delta[4];
-    float x[4];
-    float y[4];
-    float z[4];
-    TtVec up = *(const TtVec *)D_01B02920;
-
-    func_002DD038(delta, to, from);
-    func_002DCEC8(z, delta);
-    func_002DCE80(x, &up, z);
-    func_002DCE80(y, z, x);
-    func_002DCEC8(x, x);
-    func_002DCEC8(y, y);
-    ((u_long128 *)m)[3] = 0;
-    m[0] = x[0]; m[1] = x[1]; m[2] = x[2]; m[3] = 0;
-    m[4] = y[0]; m[5] = y[1]; m[6] = y[2]; m[7] = 0;
-    m[8] = z[0]; m[9] = z[1]; m[10] = z[2]; m[11] = 0;
-    m[15] = 1.0f;
-}
+#define SHARED_FN func_01B02250
+#define SHARED_S1 D_01B02920
+#include "shared/func_01B01EC0_09089.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
 float func_01B02370(float *v)
 {
@@ -126,51 +98,27 @@ void func_01B024D0(void)
 void func_01B024D8(void) {}
 void func_01B024E0(void) {}
 
-void func_01B024E8(TtRing *r, TtEnt *tbl, int n)
-{
-    int i;
-
-    func_01B02430(D_01B02930);
-    if (n > 32) {
-        func_01B02460(D_01B02930);
-    }
-    func_002EF0D0(r, 0, sizeof(*r));
-    r->entries = tbl;
-    r->count = n;
-    r->active = n;
-    for (i = 0; i < n; i++) {
-        r->slot[i].enabled = 1;
-    }
-}
+#define SHARED_FN func_01B024E8
+#define SHARED_S1 func_01B02430
+#define SHARED_S2 D_01B02930
+#define SHARED_S3 func_01B02460
+#include "shared/func_01B02158_09089.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
 
 int func_01B02598(TtRing *r)
 {
 #include "timed_effect_update.inc"
 }
 
-int func_01B026F0(TtRing *r)
-{
-    int i;
-    TtEnt *e;
-    TtSlot *sl;
-
-    func_01B02430(D_01B02940);
-
-    if (r->active == 0) {
-        return 0;
-    }
-    sl = r->slot;
-    e = r->entries;
-    for (i = 0; i < r->count; i++, sl++, e++) {
-        if (sl->enabled != 0) {
-            if (e->on_end != 0) {
-                e->on_end(e->arg);
-            }
-            sl->enabled = 0;
-            r->active = r->active - 1;
-        }
-    }
-    if (r->active != 0) {
-        func_01B02460(D_01B02940);
-    }
-}
+#define SHARED_FN func_01B026F0
+#define SHARED_S1 func_01B02430
+#define SHARED_S2 D_01B02940
+#define SHARED_S3 func_01B02460
+#include "shared/func_01B02360_09089.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3

@@ -31,9 +31,18 @@ typedef struct {
 typedef struct {
     void *p00;
     void *p04;
+    void *p08;
+    void *p0C;
+    void *p10;
+    void *p14;
+} MsgBC98;
+
+typedef struct {
+    void *p00;
+    void *p04;
     u16 h08;
     u16 pad0A;
-} MsgBC28_09431_01b1d1f0;
+} MsgBC28_09431;
 
 extern u8 g_sym_0b28[];
 extern void *g_ptr_2e0d4;
@@ -62,7 +71,7 @@ void ovl_09431_01b1d1f0(ArgD1F0 *arg)
     float col[4];       /* sp+0x00 */
     union {
         void *m0[6];
-        MsgBC28_09431_01b1d1f0 f8;
+        MsgBC28_09431 f8;
     } u;                /* sp+0x10 */
     void *c0[1];        /* sp+0x30 */
     void *c1[1];        /* sp+0x34 */
@@ -218,6 +227,6 @@ done:
         s32 tmr_m1 = tmr - 1;
         register s32 w20_m1 __asm__("$2") = w20 - 1; /* DEBT(REG): pin to match ee-gcc register allocation */
         o->timer = tmr_m1;
-        o->w20 = w20_m1;
+        o->w20 = tmr;
     }
 }

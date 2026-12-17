@@ -18,9 +18,8 @@ void func_01B0ABC8(ArgABC8 *a)
     a->obj->source = a->src;
     a->obj->ring.storage = a->buf;
     a->obj->ring.stride = a->stride;
-    a->obj->ring.readIndex = 0;
     a->obj->ring.usedCount = 0;
-    /* DEBT(ORDER): Clear the write index after the used count. */
-    __asm__ volatile("");
     a->obj->ring.writeIndex = 0;
+    /* DEBT(ORDER): Clear the write index after the used count. */
+    a->obj->ring.readIndex = 0;
 }

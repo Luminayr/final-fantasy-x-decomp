@@ -6,7 +6,7 @@
 typedef struct {
     u8 pad0[0xD38];
     int wD38;
-} Work9435_09435_0bf8;
+} Work9435_09435;
 
 extern u8 D_01B00040[];
 extern P9Word D_01B00628[];
@@ -17,7 +17,7 @@ extern int D_01B091C0;
 extern void *D_01B091C4;
 extern P9Vm D_01B091C8;
 extern P8Motion D_01B09228;
-extern Work9435_09435_0bf8 *D_01B09248;
+extern Work9435_09435 *D_01B09248;
 extern void *D_01B0924C;
 extern u8 D_01B0ED00[];
 extern u8 D_01B6F700[];
@@ -50,7 +50,7 @@ int func_01B00BF8(void)
     D_01B091C4 = base + 0x40000;
     D_01B091C0 = 0;
     D_01B0924C = base + 0x140000;
-    D_01B09248 = (Work9435_09435_0bf8 *)(base + 0x190000);
+    D_01B09248 = (Work9435_09435 *)(base + 0x190000);
     ctx->cfg = P8ParticleConfig(D_01B0ED00, 0);
     func_01B05420(ctx, D_01B00040, base, 0x40000);
     func_01B00E28();
@@ -68,7 +68,7 @@ int func_01B00BF8(void)
 
 void func_01B00D08(P8Task *a0)
 {
-    Work9435_09435_0bf8 *w = D_01B09248;
+    Work9435_09435 *w = D_01B09248;
     int r0;
     int r1;
 
@@ -85,7 +85,7 @@ void func_01B00D08(P8Task *a0)
 
 void func_01B00DA8(P8Task *task)
 {
-    Work9435_09435_0bf8 *w = D_01B09248;
+    Work9435_09435 *w = D_01B09248;
     int r = func_01B055D8(&D_01B09180, D_01B091C4);
 
     if (r == 1 && func_01B08CE0() == 0 && w->wD38 == 1) {

@@ -130,11 +130,7 @@ typedef struct {
     int used_sema_bitfield;          /* 0x30 */
 } sif_rpc_data_t;
 
-typedef struct {
-    SifCmdHeader_t header;
-    int index;
-    int value;
-} SifCmdSRegData_t;
+#include "../../iopsound/types/SifCmdSRegData_t.h"
 
 static int sif_rpc_init = 0;
 

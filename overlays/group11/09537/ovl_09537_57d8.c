@@ -138,6 +138,8 @@ void ovl_09537_57d8(OvlTask_09537_57d8 *task)
                 {
                     int off = st->idx * sizeof(OvlSub420);
                     u8 *p = (u8 *)st + off;
+                    *(float *)(p + 0x500) = 1.0f;
+                    *(float *)(p + 0x504) = 1.0f;
                     *(float *)(p + 0x508) = 1.0f;
                     __asm__("" : "+r"(off)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {

@@ -6,13 +6,7 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    void *thread;
-    u32 stacksize;
-    u32 priority;
-} iop_thread_t;
+#include "../types/iop_thread_t.h"
 
 typedef struct {
     u32 attr;
@@ -31,23 +25,11 @@ typedef struct {
     u32 reserved[4];
 } iop_thread_info_t;
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    u32 bits;
-} iop_event_t;
+#include "../types/iop_event_t.h"
 
-typedef struct {
-    u32 attr;
-    u32 option;
-} iop_mbx_t;
+#include "../types/iop_mbx_t.h"
 
-typedef struct {
-    void *src;
-    void *dest;
-    int size;
-    int attr;
-} SifDmaTransfer_t;
+#include "../types/SifDmaTransfer_t.h"
 
 typedef struct {
     u32 w[4];
@@ -57,9 +39,7 @@ typedef struct {
     u32 w[8];
 } SifRpcReceiveData_t;
 
-typedef struct {
-    u32 w[6];
-} SifRpcDataQueue_t;
+#include "../types/SifRpcDataQueue_t.h"
 
 typedef struct {
     u32 w[18];

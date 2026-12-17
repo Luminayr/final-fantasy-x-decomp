@@ -1,21 +1,8 @@
 #include "iopsound.h"
 
-typedef struct {
-    u32 unk00;
-    s32 spu_size;
-    u32 unk08;
-    u32 unk0C;
-    s32 spu_addr;
-} BankHdr;
+#include "types/BankHdr.h"
 
-typedef struct {
-    s32 idx;
-    s32 id;
-    s32 lru;
-    BankHdr *hdr;
-    s32 active;
-    s32 spu_addr;
-} BankSlot;
+#include "types/BankSlot.h"
 
 typedef struct {
     u32 unk00;
@@ -39,14 +26,7 @@ typedef struct {
     s32 offsets[1];
 } SebHdr;
 
-typedef struct {
-    u32 magic;
-    s16 id;
-    s16 bank_id;
-    u32 unk08;
-    u32 unk0C;
-    s32 size;
-} BgmHdr;
+#include "types/BgmHdr.h"
 
 typedef struct {
     s32 idx;

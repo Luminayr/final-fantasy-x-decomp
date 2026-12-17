@@ -136,19 +136,6 @@
     }
   },
   {
-    "src": "ovl_09632_1080.c",
-    "containers": [
-      9632
-    ],
-    "text_start": "0x01B01080",
-    "text_end": "0x01B0135C",
-    "functions": 1,
-    "discovered_code_bytes": 732,
-    "syms": {
-      "func_002E89C0": "0x002E89C0"
-    }
-  },
-  {
     "src": "ovl_09632_1b58.c",
     "containers": [
       9632

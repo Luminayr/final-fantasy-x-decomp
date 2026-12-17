@@ -27,21 +27,15 @@ void func_01B00D68(W3Task *t)
     float thirty;
     int n = 60;
     int i;
-    /* DEBT(REG): Keep dp in $21 for the assignment from a. */
-    register float *dp __asm__("$21");
     int clear;
     int caster = D_00313CB0.caster;
 
     func_001A3000(caster, 6, p);
     func_001A2E80(caster, 6, m);
     kf = -150.0f;
-    /* DEBT(ORDER): Require tmp, m + 8 at this point to constrain instruction scheduling. */
-    __asm__ volatile("" : : "r"(tmp), "r"(m + 8));
     VEC3_SCALE(tmp, m + 8, kf);
     VEC3_ADD(p, p, tmp);
     kf = 20.0f;
-    /* DEBT(ORDER): Require tmp, m + 4 at this point to constrain instruction scheduling. */
-    __asm__ volatile("" : : "r"(tmp), "r"(m + 4));
     VEC3_SCALE(tmp, m + 4, kf);
     VEC3_ADD(p, p, tmp);
     z = 0.0f;
@@ -54,12 +48,11 @@ void func_01B00D68(W3Task *t)
         VEC3_ADD(c, c, tmp);
     }
     VEC3_SCALE(c, c, 1.0f / (float)D_00313CB0.target_count);
-    dp = a;
+    VEC3_SUB(a, c, p);
     /* The original keeps this zero in s7 across the effect setup calls. */
     /* DEBT(FAKE): Handwritten template uses move to control the emitted instructions. */
     __asm__("move %0,$0" : "=r"(clear));
-    VEC3_SUB(dp, c, p);
-    VEC3_SCALE(dp, dp, 1.0f / (float)n);
+    VEC3_SCALE(a, a, 1.0f / (float)n);
     h = 0.1f;
     thirty = 30.0f;
     /* DEBT(ORDER): Keep h, thirty live across this point. */

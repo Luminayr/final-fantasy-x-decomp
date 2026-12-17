@@ -37,10 +37,10 @@ typedef struct {
     ScreenProjection sub5C0;
     u8 pad700[0x40];
     float f740;
-} Work09640_09640_11f8;
+} Work09640_09640;
 
 extern u8 D_01B087F8[];
-extern Work09640_09640_11f8 *D_01B08940;
+extern Work09640_09640 *D_01B08940;
 
 extern void Sg_SetFocus(int, int);
 extern void func_01B040E8(void *, void *, int, float, int, int, int);
@@ -51,7 +51,7 @@ extern void func_01B08350(void *, int);
 
 void ovl_09640_11f8(void)
 {
-    Work09640_09640_11f8 *s0 = D_01B08940;
+    Work09640_09640 *s0 = D_01B08940;
 
     Sg_SetFocus(0, 0x10000);
     Sg_SetFocus(1, 0x20000);
@@ -60,7 +60,7 @@ void ovl_09640_11f8(void)
 
 void ovl_09640_1250(void)
 {
-    Work09640_09640_11f8 *s1 = D_01B08940;
+    Work09640_09640 *s1 = D_01B08940;
     Eff260 *s2 = &s1->eff260;
     BlurTrack *a48c;
     ParticleShake *s0;
@@ -89,14 +89,14 @@ void ovl_09640_1250(void)
         f0 = f0 - f2;
         f9 = 9.0f;
         s0 = &s1->sub4D8;
-        *(volatile float *)&s2->fC4 = f3;
-        *(volatile BlurFinish *)&s1->sub48C.onFinish = 0;
-        *(volatile float *)&s2->vD0.y = f0;
-        *(s32 volatile *)&a48c->start = n40;
+        *(float *)&s2->fC4 = f3;
+        s1->sub48C.onFinish = 0;
+        *(float *)&s2->vD0.y = f0;
+        a48c->start = n40;
         y = s1->v450.y;
-        *(s32 volatile *)&a48c->delay = n50;
+        a48c->delay = n50;
         s1->v440.y = y;
-        *(s32 volatile *)&a48c->end = 0;
+        a48c->end = 0;
         s1->v420.y = y - f9;
         s1->v3C0.y = y - f9;
         func_01B07798(a48c, 1);
@@ -128,7 +128,7 @@ void ovl_09640_1250(void)
 
 void ovl_09640_13f0(void)
 {
-    Work09640_09640_11f8 *v1 = D_01B08940;
+    Work09640_09640 *v1 = D_01B08940;
     float y = v1->v450.y;
 
     v1->v420.y = y;

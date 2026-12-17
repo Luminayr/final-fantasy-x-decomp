@@ -1,9 +1,6 @@
 #include "common.h"
 
-typedef union {
-    u_long128 q;
-    float f[4];
-} Vec4Q;
+#include "../../types/Vec4Q.h"
 
 extern int func_001B8670(int id, int on, float f);
 extern void *func_01B05FA8(int);
@@ -11,22 +8,14 @@ extern void func_01B061F8(int, void *, int);
 extern void func_01B075B8(void *);
 extern void func_01B09848(void *, void *, void *);
 
-void func_01B01700(void)
-{
-    Vec4Q v0;
-    Vec4Q v1;
-    Vec4Q v2;
-    float ang;
-
-    func_01B061F8(-1, &v0, 0);
-    func_01B075B8(&v1);
-    func_01B09848(&v2, &v0, &v1);
-    ang = -v2.f[1] + 1.5707964f;
-    if (ang > 3.1415927f) {
-        ang -= 6.2831855f;
-    } else if (ang < -3.1415927f) {
-        ang += 6.2831855f;
-    }
-    v2.f[1] = ang;
-    func_001B8670((int)func_01B05FA8(-1), 1, v2.f[1]);
-}
+#define SHARED_FN func_01B01700
+#define SHARED_S1 func_01B061F8
+#define SHARED_S2 func_01B075B8
+#define SHARED_S3 func_01B09848
+#define SHARED_S4 func_01B05FA8
+#include "shared/func_01B01700_09351.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4

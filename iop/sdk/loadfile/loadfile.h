@@ -8,20 +8,9 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    void *thread;
-    u32 stacksize;
-    u32 priority;
-} iop_thread_t;
+#include "../types/iop_thread_t.h"
 
-typedef struct {
-    void *src;
-    void *dest;
-    int size;
-    int attr;
-} SifDmaTransfer_t;
+#include "../types/SifDmaTransfer_t.h"
 
 /* opaque here; the sizes are those of the SIFCMD structures */
 typedef struct {

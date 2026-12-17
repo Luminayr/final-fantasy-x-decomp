@@ -125,7 +125,7 @@ extern void fn_01b0d4f8(void *);
 extern void fn_01b0d628(void *);
 extern void fn_01b0d708(void *);
 extern void fn_01b0e1b0(void *);
-extern void fn_01b0fef0(void *);
+extern int fn_01b0fef0(void *);
 extern void fn_01b10ba8(void *);
 extern void fn_01b13d60(void *);
 
@@ -160,7 +160,7 @@ void ovl_09645_01b06780(Arg6780 *arg0) {
             func_001B6210(g_sym_0740, 0);
 
             {
-                register u8 *p26e0 __asm__("$3") = g_sym_26e0; /* DEBT(REG): pin to match ee-gcc register allocation */
+                u8 *p26e0 = g_sym_26e0;
                 msg.p[0] = p2830;
                 msg.p[1] = p26e0;
                 fn_01b0a058(&msg);
@@ -176,7 +176,7 @@ void ovl_09645_01b06780(Arg6780 *arg0) {
                 u8 *p0860 = g_sym_0860;
                 register u8 *p0890 __asm__("$19") = g_sym_0890; /* DEBT(REG): pin to match ee-gcc register allocation */
                 void **m = &msg.p[4];
-                msg.p[4] = p180;
+                msg.p[4] = fp->f180;
                 fp->f2F0 = 0;
                 fp->f2F4 = 0;
                 fp->f2F8 = 0;

@@ -9,13 +9,17 @@ void func_01B05C40(void) {
 
 void func_01B05C58(void) {
     /* DEBT(REG): Retain the manager in s1 across both particle starts. */
-    register P8PppMgr *d __asm__("$17") = &D_01B0DEB0;
+    P8PppMgr *d;
     FlightScene *s = D_01B0DF78;
     P8PObj *w = &s->objects[5];
 
+    d = &D_01B0DEB0;
     func_01B09F18(d, w, 5, 0, 0, 0, 0.4f);
-    MMI_COPY_LQ_A3(&w->trans, &s->origin);
-    MMI_COPY_SQ_A3(&w->trans);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&w->trans), "r"(&s->origin)
+                     : "$7", "memory");
     w->rot.v.y = s->yaw;
     w->offset.v.z = -5.0f;
 
@@ -30,7 +34,7 @@ void func_01B05D38(void) {
     P8PObj *w = &s->objects[16];
 
     func_01B09F18(&D_01B0DEB0, w, 0x10, 0, 0, 0, 0.2f);
-    MMI_COPY_LQ_A3(&w->trans, &s->origin);
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(&w->trans), "r"(&s->origin) : "$7", "memory");
     /* DEBT(ORDER): Keep the origin address live through the particle store. */
     __asm__ volatile("sq $7, 0(%0)" : : "r"(&w->trans), "r"(&s->origin) : "memory");
     w->rot.v.y = s->yaw;

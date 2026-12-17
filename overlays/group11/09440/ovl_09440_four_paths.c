@@ -10,10 +10,9 @@ extern void func_01B06018(PathTask *);
 /* DEBT(REG): The retail VU transfers use alternating integer registers. */
 #define INTERPOLATE(out, start, end, weight, reg) do { \
     /* DEBT(REG): Bind factor to the register selected by the macro parameter reg. */ \
-    register float factor __asm__(reg); \
+    register u32 factor __asm__(reg); \
     VECTOR_DELTA(out, start, end); \
-    /* DEBT(FAKE): The empty template supplies factor through the constrained inputs weight. */ \
-    __asm__("" : "=r"(factor) : "0"(weight)); \
+    factor = (weight); \
     SCALE_VECTOR(out, factor, "memory"); \
     addStart(out, start); \
 } while (0)
@@ -62,11 +61,11 @@ extern void func_01B06018(PathTask *);
     frame.offset.f[0] = (sign) * ((narrow) ? 10.0f : 20.0f); \
     frame.offset.w[2] = 0; \
     func_01B06FE8(rotation, frame.point.f, offset); \
-    INTERPOLATE(quarter, spline->control[0], end, 0.25f, qreg); \
+    INTERPOLATE(quarter, spline->control[0], end, 0x3E800000u, qreg); \
     BEND_POINT(spline->control[1], (narrow) ? 30.0f : 10.0f); \
-    INTERPOLATE(*middle, spline->control[0], end, 0.5f, mreg); \
+    INTERPOLATE(*middle, spline->control[0], end, 0x3F000000u, mreg); \
     BEND_POINT(spline->control[2], (narrow) ? 10.0f : 5.0f); \
-    INTERPOLATE(threeQuarter, spline->control[0], end, 0.75f, treg); \
+    INTERPOLATE(threeQuarter, spline->control[0], end, 0x3F400000u, treg); \
 } while (0)
 
 #define BEND_GENERAL(control, drop) do { \
@@ -82,17 +81,12 @@ extern void func_01B06018(PathTask *);
 
 /* DEBT(ORDER): The ten-unit bend reads Z after subtracting the height. */
 #define BEND_TEN(control) do { \
-    /* DEBT(REG): Keep x in $f2 for the assignment from (control)[0]. */ \
-    /* DEBT(REG): Keep y in $f1 for the assignment from (control)[1]. */ \
-    /* DEBT(REG): Keep z in $f3 for the assignment from (control)[2]. */ \
-    register float x __asm__("$f2"), y __asm__("$f1"), z __asm__("$f3"); \
+    float x, y, z; \
     y = (control)[1]; \
     x = (control)[0]; \
     /* DEBT(ORDER): Keep x, y live across this point. The memory clobber also constrains loads and stores. */ \
-    __asm__("" : "+f"(x), "+f"(y) : : "memory"); \
+    __asm__("" : "+f"(x), "+f"(y) : : "$f0", "memory"); \
     y -= 10.0f; \
-    /* DEBT(ORDER): Keep y live across this point. */ \
-     \
     z = (control)[2]; \
     (control)[1] = y; \
     (control)[0] = x + frame.point.f[0]; \
@@ -150,9 +144,10 @@ void func_01B02280(void)
         CurvedPath *path;
         int dispatch;
         int mode;
+        register int r3 __asm__("$3");
         int currentMode;
         /* DEBT(REG): Keep expectedMode in $3 for the assignment from 2. */
-        register int expectedMode __asm__("$3");
+        int expectedMode;
         PathTask *task;
         middle = (Vec *)((u8 *)work + middleOffset);
         path = cursor;
@@ -174,11 +169,11 @@ void func_01B02280(void)
             MAKE_PATH(1, 1, 1, "$2", "$3", "$2");
             {
                 /* DEBT(REG): Keep flag in $3 for the assignment to spline->center. */
-                register int flag __asm__("$3") = 1;
+                r3 = 1;
                 spline->mode = 0;
                 /* DEBT(ORDER): Require spline->mode at this point to constrain instruction scheduling. */
                 __asm__("" : : "m"(spline->mode));
-                spline->center = flag;
+                spline->center = r3;
             }
             break;
         case 1:
@@ -195,11 +190,11 @@ void func_01B02280(void)
             MAKE_PATH(0, 1, 0, "$2", "$3", "$2");
             {
                 /* DEBT(REG): Keep mode in $3 for the update spline->mode = mode. */
-                register int mode __asm__("$3") = i;
+                r3 = i;
                 spline->center = 0;
                 /* DEBT(ORDER): Require spline->center at this point to constrain instruction scheduling. */
                 __asm__("" : : "m"(spline->center));
-                spline->mode = mode;
+                spline->mode = r3;
             }
             break;
         default:
@@ -216,9 +211,9 @@ void func_01B02280(void)
             break;
         }
         copyPathPoint(path->spline.endCopy[0], endpoint);
+        expectedMode = 2;
         copyPathPoint(path->spline.endCopy[1], endpoint);
         currentMode = spline->mode;
-        expectedMode = 2;
         if (currentMode == expectedMode) {
             func_01B07758(path->sprite, shape, pathBase);
             record->scale = 0.5f;

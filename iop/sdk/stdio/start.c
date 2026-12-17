@@ -1,8 +1,5 @@
 /* STDIO (IOPRP234.IMG) - Sony SDK "Stdio" 2.2: module entry */
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
 ModuleInfo Module = { "Stdio", 0x0202 };
 

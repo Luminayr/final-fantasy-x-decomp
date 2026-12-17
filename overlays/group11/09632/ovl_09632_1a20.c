@@ -2,17 +2,9 @@
 #include "p9_vm.h"
 #include "common.h"
 
-static inline void copy_vec(void *src, void *dst)
+static inline void copy_vec(void *dst, void *src)
 {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-}
-
-static inline void copy_vec_a0(void *src, void *dst)
-{
-    void *s = src;
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(s) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
 typedef struct {
@@ -26,7 +18,7 @@ typedef struct {
     float vecC00[4];
     u8 padC10[0x20C];
     int wE1C;
-} OvlState_09632_1a20;
+} Ovl09632State;
 
 extern void *D_01B00D74;
 extern int D_01B09550;
@@ -36,7 +28,7 @@ extern P9Vm D_01B095A0;
 extern P9Vm D_01B09600;
 extern P8Motion D_01B09660;
 extern P8Motion D_01B09680;
-extern OvlState_09632_1a20 *D_01B096A0;
+extern Ovl09632State *D_01B096A0;
 extern void *D_01B096A4;
 
 extern void func_001CDDD8(int);
@@ -50,7 +42,7 @@ extern int func_01B088E0(P9Vm *);
 
 void func_01B01A20(void *a0)
 {
-    OvlState_09632_1a20 *s = D_01B096A0;
+    Ovl09632State *s = D_01B096A0;
     int r;
 
     func_01B066B8();
@@ -58,17 +50,8 @@ void func_01B01A20(void *a0)
     r = func_01B088E0(&D_01B095A0);
     func_01B088E0(&D_01B09600);
     if (r == 0) {
-        copy_vec(s->vecBE0, s->vecB00);
-        {
-            /* DEBT(REG): Keep the vector source in a0 through the quadword copy. */
-            register void *src __asm__("$4") = s->vecC00;
-            void *dst;
-            /* DEBT(ORDER): Materialize the source address before the vector load. */
-            __asm__("" : "+r"(src));
-            dst = s->vecB40;
-            __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-            __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-        }
+        copy_vec(s->vecB00, s->vecBE0);
+        copy_vec(s->vecB40, s->vecC00);
         func_01B044B0(&D_01B09660);
         func_01B044B0(&D_01B09680);
         func_01B06EE0();
@@ -81,7 +64,7 @@ void func_01B01A20(void *a0)
 
 void func_01B01AF0(void)
 {
-    OvlState_09632_1a20 *s = D_01B096A0;
+    Ovl09632State *s = D_01B096A0;
 
     if (func_01B05410(D_01B09558, D_01B0959C) == 1 && s->wE1C == 1) {
         func_001CDDD8(D_01B09550);

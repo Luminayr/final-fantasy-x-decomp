@@ -26,6 +26,7 @@ typedef struct {
 
 static __inline__ void submit(PacketWord *buffer, int count)
 {
+    register u32 words __asm__("$4");
     /* DEBT(REG): Keep channel in $2 for the update channel = (DmaChannel *)((u32)channel | 0xa000). */
     register DmaChannel *channel __asm__("$2") = (DmaChannel *)0x10000000;
     /* DEBT(REG): Use the architectural zero register for the constant zero operand without loading an immediate. */
@@ -51,32 +52,31 @@ static __inline__ void submit(PacketWord *buffer, int count)
     /* DEBT(ORDER): Keep busy live across this point. */
     {
         /* DEBT(REG): Keep words in $4 for the MIPS_ASM_DSLL_TO operands. */
-        register u32 words __asm__("$4");
         /* DEBT(FAKE): MIPS_ASM_DSLL_TO explicitly selects the instruction for words, count, 1. */
-        MIPS_ASM_DSLL_TO(words, count, 1);
+        __asm__ volatile("dsll %0, %1, 1" : "=r"(words) : "r"(count));
         words++;
         buffer->b[0] = words;
     }
     {
         int end;
         /* DEBT(REG): Keep address in $4 for the update address = (u32)buffer | address. */
-        register u32 address __asm__("$4") = 0x80000000;
-        address = (u32)buffer | address;
+        words = 0x80000000;
+        words = (u32)buffer | words;
         /* DEBT(FAKE): MIPS_ADDIU0 explicitly selects the instruction for end, -1. */
-        MIPS_ADDIU0(end, -1);
-        channel->tadr = address;
+        __asm__ volatile("addiu %0, $0, -1" : "=r"(end));
+        channel->tadr = words;
     }
 
     {
         /* DEBT(REG): Keep clearMode in $4 for the assignment from busy. */
-        register u32 clearMode __asm__("$4") = 0xFFFFFFF3;
-        /* DEBT(ORDER): Keep clearMode live across this point. */
-        __asm__("" : "+r"(busy), "+r"(clearMode));
+        words = 0xFFFFFFF3;
+        /* DEBT(ORDER): Keep words live across this point. */
+        __asm__("" : "+r"(busy), "+r"(words));
         /* Clear the GIF DMA quadword count after preparing the control mask. */
         /* DEBT(FAKE): Handwritten template uses sw to control the emitted instructions. */
-        __asm__ volatile("sw $0,32(%0)" : : "r"(channel), "r"(clearMode) : "memory");
-        clearMode &= busy;
-        channel->chcr.word = clearMode | 0x105;
+        __asm__ volatile("sw $0,32(%0)" : : "r"(channel), "r"(words) : "memory");
+        words &= busy;
+        channel->chcr.word = words | 0x105;
     }
 }
 
@@ -100,7 +100,6 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
     register PacketWord *work __asm__("$17");
     RingParticle *particle;
     /* DEBT(REG): Keep alphaRegister in $6 for the assignment from 0x42. */
-    register unsigned long alphaRegister __asm__("$6");
 
     transform = matrix;
     work = func_002B3888(0x1100);
@@ -115,7 +114,6 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
     setup = work + 256;
     setup->d[0] = setupDmaTag;
     alphaValue = 0x48;
-    alphaRegister = 0x42;
     setupGifTag = 0x1000000000008001ULL;
     /* DEBT(ORDER): Keep setupGifTag live across this point. */
     __asm__("" : "+r"(setupGifTag));
@@ -124,17 +122,11 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
     setup[1].d[0] = setupGifTag;
     setup[1].d[1] = setupRegisterList;
     setup[2].w[0] = alphaValue;
-    setup[2].d[1] = alphaRegister;
+    setup[2].d[1] = 0x42;
     func_002DA610(0, 0);
     {
         u32 segment = 0x80000000;
-        /* DEBT(REG): Keep slot in $3 for the MIPS_LUI_HI operands. */
-        register void **slot __asm__("$3");
-        DmaChannel *context;
-        /* DEBT(FAKE): MIPS_LUI_HI explicitly selects the instruction for slot, D_003F395C. */
-        MIPS_LUI_HI(slot, D_003F395C);
-        /* DEBT(FAKE): Handwritten template uses lw to control the emitted instructions. */
-        __asm__("lw %0,%%lo(D_003F395C)(%1)" : "=r"(context) : "r"(slot) : "memory");
+        DmaChannel *context = D_003F395C;
         func_002DBA28(context, (void *)((u32)setup | segment));
     }
     {
@@ -155,15 +147,15 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
     /* DEBT(ORDER): Prevent memory operations from moving across this point. */
     __asm__("");
     particle = ring->particles;
-    VU0_LQC2(16, 0, transform);
-    VU0_LQC2(17, 16, transform);
-    VU0_LQC2(18, 32, transform);
-    VU0_LQC2(19, 48, transform);
-    VU0_QMTC2(20, 0x3D800000);
+    __asm__ volatile("lqc2 $vf16, 0(%0)" : : "r"(transform) : "memory");
+    __asm__ volatile("lqc2 $vf17, 16(%0)" : : "r"(transform) : "memory");
+    __asm__ volatile("lqc2 $vf18, 32(%0)" : : "r"(transform) : "memory");
+    __asm__ volatile("lqc2 $vf19, 48(%0)" : : "r"(transform) : "memory");
+    __asm__ volatile("qmtc2 %0, $vf20" : : "r"(0x3D800000));
     /* LWU zero-extends the initial count for BLEZ. Subsequent 32-bit
        decrements sign-extend it before the next iteration. */
     /* DEBT(FAKE): MIPS_ASM_LWU explicitly selects the instruction for remaining, 0, ring. */
-    MIPS_ASM_LWU(remaining, 0, ring);
+    __asm__ volatile("lwu %0, 0(%1)" : "=r"(remaining) : "r"(ring) : "memory");
     {
         /* DEBT(REG): Keep buffer in $12 for the MIPS_ADD operands. */
         register PacketWord *buffer __asm__("$12");
@@ -176,10 +168,9 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
         batch = 0;
     next_batch:
         offset = batch & 1;
-        /* DEBT(FAKE): MIPS_ASM_DSLL explicitly selects the instruction for offset, 11. */
-        MIPS_ASM_DSLL(offset, 11);
+        offset <<= 11;
         /* DEBT(FAKE): MIPS_ADD explicitly selects the instruction for buffer, offset, work. */
-        MIPS_ADD(buffer, offset, work);
+        __asm__ volatile("add %0, %1, %2" : "=r"(buffer) : "r"(offset), "r"(work));
         out = buffer + 2;
         count = 0;
         for (;;) {
@@ -212,36 +203,35 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
                     goto alpha_ready; /* DEBT(GOTO): preserve ee-gcc CFG */
                 } else {
                     /* DEBT(REG): Keep distance in $3 for the assignment to alpha. */
-                    register int distance __asm__("$3");
                     /* DEBT(FAKE): Handwritten template uses addi to control the emitted instructions. */
-                    __asm__("addi %0,%1,-32" : "=r"(distance) : "r"(frame));
+                    __asm__("addi %0,%1,-32" : "=r"(active) : "r"(frame));
                     __asm__ volatile(".set reorder");
                     /* DEBT(FAKE): Handwritten template uses neg to control the emitted instructions. */
-                    __asm__ volatile("neg %0,%0" : "+r"(distance));
+                    __asm__ volatile("neg %0,%0" : "+r"(active));
                     factor = 8;
                     /* DEBT(ORDER): Keep factor live across this point. */
                     __asm__("" : "+r"(factor));
-                    alpha = distance * factor;
+                    alpha = active * factor;
                 }
             alpha_ready:
                 /* DEBT(ORDER): Keep the age increment at the join so GCC
                  * does not duplicate it in the rising-ramp branch slot. */
                 __asm__("");
                 particle->velocity.frame = frame + 1;
-                VU0_LQC2(24, 0, particle);
-                VU0_LQC2(31, 16, particle);
-                VU0_OP("vadd.xyz $vf24, $vf24, $vf31");
-                VU0_OP("vmulx.xyz $vf25, $vf24, $vf20x");
-                VU0_SQC2(24, 0, particle);
-                VU0_OP("vmulax.xyzw ACC, $vf16, $vf25x");
-                VU0_OP("vmadday.xyzw ACC, $vf17, $vf25y");
-                VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf25z");
-                VU0_OP("vmaddw.xyzw $vf31, $vf19, $vf0w");
-                VU0_OP("vdiv Q, $vf0w, $vf31w");
-                VU0_OP("vwaitq");
-                VU0_OP("vmulq.xyz $vf31, $vf31, Q");
-                VU0_OP("vftoi4.xyz $vf31, $vf31");
-                VU0_SQC2(31, 16, out);
+                __asm__ volatile("lqc2 $vf24, 0(%0)" : : "r"(particle) : "memory");
+                __asm__ volatile("lqc2 $vf31, 16(%0)" : : "r"(particle) : "memory");
+                __asm__ volatile("vadd.xyz $vf24, $vf24, $vf31");
+                __asm__ volatile("vmulx.xyz $vf25, $vf24, $vf20x");
+                __asm__ volatile("sqc2 $vf24, 0(%0)" : : "r"(particle) : "memory");
+                __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf25x");
+                __asm__ volatile("vmadday.xyzw ACC, $vf17, $vf25y");
+                __asm__ volatile("vmaddaz.xyzw ACC, $vf18, $vf25z");
+                __asm__ volatile("vmaddw.xyzw $vf31, $vf19, $vf0w");
+                __asm__ volatile("vdiv Q, $vf0w, $vf31w");
+                __asm__ volatile("vwaitq");
+                __asm__ volatile("vmulq.xyz $vf31, $vf31, Q");
+                __asm__ volatile("vftoi4.xyz $vf31, $vf31");
+                __asm__ volatile("sqc2 $vf31, 16(%0)" : : "r"(out) : "memory");
                 out[1].w[3] = 0;
                 MMI_OP2Z("pextlb", color, particle->position_09044_draw_ring.color);
                 MMI_OP2Z("pextlh", color, color);

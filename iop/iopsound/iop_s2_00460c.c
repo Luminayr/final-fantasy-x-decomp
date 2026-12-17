@@ -1,76 +1,10 @@
 #include "iopsound.h"
 
-typedef struct Seq {
-    u8 pad000[0x38C];
-    u8 unk38C;
-    u8 pad38D[2];
-    u8 unk38F;
-} Seq;
+#include "types/Seq.h"
 
-typedef struct Track {
-    u8 *ptr;            /* 0x000 */
-    u8 pad004[0x22];
-    u8 flags26;         /* 0x026 */
-    u8 pad027[0x31];
-    s32 unk58;          /* 0x058 */
-    u8 pad05C[0x08];
-    s32 lfo0_wave;      /* 0x064 */
-    s32 lfo0_rate;      /* 0x068 */
-    s32 lfo0_rate_step; /* 0x06C */
-    s32 lfo0_depth;     /* 0x070 */
-    s32 lfo0_depth_step;/* 0x074 */
-    u8 pad078[0x04];
-    s16 lfo0_rate_cnt;  /* 0x07C */
-    s16 lfo0_depth_cnt; /* 0x07E */
-    u16 lfo0_delay;     /* 0x080 */
-    s16 lfo0_fade;      /* 0x082 */
-    s32 lfo1_wave;      /* 0x084 */
-    s32 lfo1_rate;      /* 0x088 */
-    s32 lfo1_rate_step; /* 0x08C */
-    s32 lfo1_depth;     /* 0x090 */
-    s32 lfo1_depth_step;/* 0x094 */
-    u8 pad098[0x04];
-    s16 lfo1_rate_cnt;  /* 0x09C */
-    s16 lfo1_depth_cnt; /* 0x09E */
-    u16 lfo1_delay;     /* 0x0A0 */
-    s16 lfo1_fade;      /* 0x0A2 */
-    s32 lfo2_wave;      /* 0x0A4 */
-    s32 lfo2_rate;      /* 0x0A8 */
-    s32 lfo2_rate_step; /* 0x0AC */
-    s32 lfo2_depth;     /* 0x0B0 */
-    s32 lfo2_depth_step;/* 0x0B4 */
-    s32 lfo2_unkB8;     /* 0x0B8 */
-    s32 lfo2_unkBC;     /* 0x0BC */
-    s16 lfo2_rate_cnt;  /* 0x0C0 */
-    s16 lfo2_depth_cnt; /* 0x0C2 */
-    u8 pad0C4;
-    u8 unkC5;           /* 0x0C5 */
-    u8 unkC6;           /* 0x0C6 */
-    u8 pad0C7[0x05];
-    s32 unkCC;          /* 0x0CC */
-    s32 unkD0;          /* 0x0D0 */
-    s32 unkD4;          /* 0x0D4 */
-    s32 unkD8;          /* 0x0D8 */
-    s32 unkDC;          /* 0x0DC */
-    u8 pad0E0[0x08];
-    u32 flags;          /* 0x0E8 */
-    u8 pad0EC[0x34];
-    s16 unk120;         /* 0x120 */
-    s16 unk122;         /* 0x122 */
-    u8 pad124[0x02];
-    s16 unk126;         /* 0x126 */
-    s16 unk128;         /* 0x128 */
-    s16 unk12A;         /* 0x12A */
-    u8 pad12C[0x04];
-    s8 unk130;          /* 0x130 */
-    u8 pad131[0x02];
-    s8 unk133;          /* 0x133 */
-} Track;
+#include "types/Track.h"
 
-typedef struct VoiceInst {
-    u8 pad00[0x10];
-    s32 unk10;
-} VoiceInst;
+#include "types/VoiceInst.h"
 
 typedef struct VoiceLfo {
     s32 cur;

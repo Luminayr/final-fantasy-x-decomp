@@ -9,10 +9,7 @@ typedef struct {
     void (*fn1C)(TravArg *);
 } VTable_09341_2610;
 
-typedef union {
-    float v[4];
-    u_long128 q;
-} Vec128;
+#include "../../types/Vec128.h"
 
 struct Node_09341_2610 {
     VTable_09341_2610 *vtable;

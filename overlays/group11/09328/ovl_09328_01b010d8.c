@@ -40,8 +40,11 @@ void func_01B011C0(Flight *s)
     p = func_01B05B50();
     if (p != 0) {
         func_01B05458(&p->animation, func_002B49A0(D_01B0B8E0, 9, 0));
-        MMI_COPY_LQ_A3(&p->pos, &s->target);
-        MMI_COPY_SQ_A3(&p->pos);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&p->pos), "r"(&s->target)
+                         : "$7", "memory");
         if (p->pos.y >= -0.5f) {
             p->pos.y = -0.5f;
         }

@@ -13,8 +13,11 @@ extern void func_01B0BAA0(Burst *, s32);
 extern void func_00118098(s32, s32);
 
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 void func_01B04640(void) {
@@ -46,8 +49,11 @@ void func_01B04640(void) {
 
     s2++;
     func_01B076C8(&D_01B0BF48, s2, 0, 0, 0, 0, 0.00035f);
-    MMI_COPY_LQ_A3(s2->trans.f, s3->emissionPosition.f);
-    MMI_COPY_SQ_A3(s2->trans.f);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(s2->trans.f), "r"(s3->emissionPosition.f)
+                     : "$7", "memory");
     ang2 = s3->heading + -0.7853982f;
     if (ang2 > 3.1415927f) {
         ang2 -= 6.2831855f;
@@ -61,18 +67,24 @@ void func_01B04640(void) {
 
     if (s3->restorePose == 1) {
         func_01B06598(-1, s3->transforms[0].r, s3->poses[0].rotation.f);
-        MMI_COPY_LQ_A3(s3->poses[0].position.f, s3->restorePosition.f);
-        MMI_COPY_SQ_A3(s3->poses[0].position.f);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(s3->poses[0].position.f), "r"(s3->restorePosition.f)
+                         : "$7", "memory");
     }
 
     func_01B06018(2, s3->transforms[2].r);
-    MMI_COPY_LQ_A3(s3->poses[2].rotation.f, s3->poses[0].rotation.f);
-    MMI_COPY_SQ_A3(s3->poses[2].rotation.f);
-    MMI_COPY_LQ_A3(s3->poses[2].position.f, s3->poses[0].position.f);
-    MMI_COPY_SQ_A3(s3->poses[2].position.f);
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(s3->poses[2].rotation.f), "r"(s3->poses[0].rotation.f) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(s3->poses[2].rotation.f) : "memory");
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(s3->poses[2].position.f), "r"(s3->poses[0].position.f) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(s3->poses[2].position.f) : "memory");
     func_01B06598(2, s3->transforms[2].r, s3->poses[2].rotation.f);
-    MMI_COPY_LQ_A3(s3->transforms[2].r[3].f, s3->poses[2].position.f);
-    MMI_COPY_SQ_A3(s3->transforms[2].r[3].f);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(s3->transforms[2].r[3].f), "r"(s3->poses[2].position.f)
+                     : "$7", "memory");
     func_01B05E98(2, 1);
 
     {
@@ -92,19 +104,13 @@ void func_01B04640(void) {
     }
 
     {
-        /* DEBT(REG): Keep burst scale in f0 through the color stores. */
-        register float f0 __asm__("$f0") = 0.05f;
         Burst *v0 = &s3->burst;
-        /* DEBT(REG): Load burst mode into a1 before the duration. */
-        register u16 a1 __asm__("$5") = 4;
-        /* DEBT(REG): Keep burst alpha in v1 for the color packet. */
-        register u8 v1 __asm__("$3") = 0x30;
-        v0->mode = a1;
         v0->color[0] = 0x80;
         v0->color[1] = 0x80;
         v0->color[2] = 0x80;
-        v0->color[3] = v1;
-        v0->scale = f0;
+        v0->color[3] = 0x30;
+        v0->mode = 4;
+        v0->scale = 0.05f;
         v0->phase = 0;
         v0->timer = 0;
         v0->start = 0;

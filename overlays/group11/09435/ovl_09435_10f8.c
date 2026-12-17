@@ -10,7 +10,6 @@ int func_01B010F8(float *out, float *p1, float *p2, float radius)
     float ab2;
     float ac, bc;
     float disc1, disc2;
-    /* DEBT(FAKE): pin float temporaries for exact register allocation */
     register float x1 __asm__("$f22");
     register float z1 __asm__("$f21");
     float x2;

@@ -2,7 +2,7 @@
 
 typedef struct {
     void *task;
-} TaskArg;
+} TaskArg_09464;
 
 extern s32 D_01B00418;
 extern u16 D_01B016D8;
@@ -13,7 +13,7 @@ extern void func_001CE2F0(s32, s32);
 extern s32 func_001DC7C0(s32);
 extern void func_01B0E418(void *);
 
-void ovl_09464_25c8(TaskArg *ctx)
+void ovl_09464_25c8(TaskArg_09464 *ctx)
 {
     switch (D_01B016D8) {
     case 0:
@@ -39,7 +39,7 @@ void ovl_09464_25c8(TaskArg *ctx)
         break;
     case 4:
         if (func_001DC7C0(D_01B00418) != 0) {
-            TaskArg arg;
+            TaskArg_09464 arg;
             func_001CE2F0(D_01B00418, 0);
             arg.task = ctx->task;
             func_01B0E418(&arg);

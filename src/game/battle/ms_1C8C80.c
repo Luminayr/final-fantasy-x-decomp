@@ -396,7 +396,8 @@ extern void func_001CEAD8(int);
 
 void func_001C9920(void)
 {
-    register int st __asm__("$17") = D_003172F0.battlePhase; /* DEBT(REG): dispatch the phase switch through s1. */
+    register BtlChr *r_16_1 __asm__("$16");
+    int st = D_003172F0.battlePhase;
     switch (st) {
     case 1:
         if (MsGetEndBattleStatus(0) != 0) {
@@ -408,13 +409,14 @@ void func_001C9920(void)
             int st2 = MsGetEndBattleStatus(0);
             int f2118 = D_003172F0.f2118;
             if (f2118 != 0 && D_003172F0.f2141 == 0 && (st2 == 1 || st2 == 3)) {
-                register int m __asm__("$17") = MsCheckMegas(f2118); /* DEBT(REG): reuse s1 for the summon ID across the recovery calls. */
-                BtlChr *c = MsGetChr(m);
+                BtlChr *c;
+                st = MsCheckMegas(f2118);
+                c = MsGetChr(st);
                 MsSetPartyRelifeTime();
-                MsDeathYoujinbou(m);
+                MsDeathYoujinbou(st);
                 {
                     if (c->params.deathMode == 1) {
-                        MsInsertChrCommand(m, c->deathSourceId, 2);
+                        MsInsertChrCommand(st, c->deathSourceId, 2);
                     } else {
                         MsReturnSummon(0);
                         MsCommandReturnChrStatusAll(0);
@@ -448,16 +450,16 @@ void func_001C9920(void)
         TOAllCloseMessageWindow();
         {
             int wait = 0;
-            register int next __asm__("$17") = 0x1B; /* DEBT(REG): keep the next battle phase in s1 across the status checks. */
             int fade;
-            register int bgm __asm__("$3"); /* DEBT(REG): hold the selected music ID in v1 until the shared store. */
+            int bgm; /* DEBT(REG): hold the selected music ID in v1 until the shared store. */
+            st = 0x1B;
             switch (g->ending.bytes.result) {
             case 2: {
                 int ff = AtelGetPlayStatusFanfare();
                 if (ff == 1) {
                     fade = 0xC;
                     bgm = 0x8A;
-                    __asm__(""); /* DEBT(ORDER): store the fanfare flag before loading the wait interval. */
+                    __asm__ volatile("" : "+r"(fade), "+r"(bgm) : "m"(g->ending.bytes.fanfare)); /* DEBT(ORDER): load both fanfare constants before setting the flag. */
                     g->ending.bytes.fanfare = ff;
                     wait = 0xA;
                     goto set_bgm; /* DEBT(GOTO): preserve ee-gcc CFG */
@@ -468,21 +470,20 @@ void func_001C9920(void)
                 if (AtelGetPlayStatusGameOver() != 0) {
                     fade = 0x14;
                     bgm = 0x8C;
-                    __asm__(""); /* DEBT(ORDER): load both game over constants before setting the flag. */
+                    __asm__("" : "+r"(fade), "+r"(bgm)); /* DEBT(ORDER): load both game over constants before setting the flag. */
                     g->ending.bytes.gameOver = 1;
                     wait = 0x1E;
                 set_bgm:
-                    g->musicFadeFrames = fade;
-                    next = 0x19;
-                    __asm__(""); /* DEBT(ORDER): set the fade duration and next phase before storing the music ID. */
                     g->endMusic = bgm;
+                    g->musicFadeFrames = fade;
+                    st = 0x19;
                 }
                 break;
             case 4:
                 wait = 0x1E;
                 break;
             }
-            D_003172F0.battlePhase = next;
+            D_003172F0.battlePhase = st;
             D_003172F0.phaseDelay = wait;
         }
         break;
@@ -584,11 +585,8 @@ void func_001C9920(void)
         {
             int f24 = D_003172F0.ending.bytes.gameOver;
             if (f24 != 0 && D_003172F0.f30 == 0) {
-                int p1 = 1;
-                int m1;
-                m1 = -1;
-                D_003172F0.gameOverPhase = p1;
-                D_003172F0.previousPadButtons = m1;
+                D_003172F0.gameOverPhase = 1;
+                *(s32 *)&D_003172F0.previousPadButtons = -1;
             }
         }
     }
@@ -596,9 +594,9 @@ void func_001C9920(void)
         if (D_003172F0.ending.bytes.waitForEffects != 0) {
             int i;
             for (i = 0; i < 31; i++) {
-                register BtlChr *c __asm__("$16") = MsGetChr(i); /* DEBT(REG): retain the effect owner in s0 across the scan. */
-                __asm__("" : "+r"(c)); /* DEBT(ORDER): move the returned character before testing effect flags. */
-                if (c->fF2 != 0 || c->fF6 != 0) {
+                r_16_1 = MsGetChr(i); /* DEBT(REG): retain the effect owner in s0 across the scan. */
+                __asm__("" : "+r"(r_16_1)); /* DEBT(ORDER): move the returned character before testing effect flags. */
+                if (r_16_1->fF2 != 0 || r_16_1->fF6 != 0) {
                     break;
                 }
             }
@@ -609,10 +607,10 @@ void func_001C9920(void)
         if (D_003172F0.battleResult == 2 && D_003172F0.ending.bytes.fanfare != 0) {
             int i;
             for (i = 0; i < 18; i++) {
-                register BtlChr *c __asm__("$16") = MsGetChr(i); /* DEBT(REG): retain the character in s0 across the motion call. */
-                __asm__("" : "+r"(c)); /* DEBT(ORDER): move the returned character before testing motion flags. */
-                if (c->participation.bytes.active != 0 && c->fA92 != 0 && c->fFB != 0 && c->victoryMotionStarted == 0 && c->condition.bytes.stone == 0 && c->params.statusTurns[BTL_SLEEP] == 0 && c->condition.bytes.death == 0) {
-                    c->victoryMotionStarted = 1;
+                r_16_1 = MsGetChr(i); /* DEBT(REG): retain the character in s0 across the motion call. */
+                __asm__("" : "+r"(r_16_1)); /* DEBT(ORDER): move the returned character before testing motion flags. */
+                if (r_16_1->participation.bytes.active != 0 && r_16_1->fA92 != 0 && r_16_1->fFB != 0 && r_16_1->victoryMotionStarted == 0 && r_16_1->condition.bytes.stone == 0 && r_16_1->params.statusTurns[BTL_SLEEP] == 0 && r_16_1->condition.bytes.death == 0) {
+                    r_16_1->victoryMotionStarted = 1;
                     MsSetMotion(i, 0x2D, 0, 0, 1, 0, 0);
                 }
             }
@@ -700,7 +698,7 @@ int func_001CA248(void) {
     MsOrderInit();
     for (i = 0; i < 31; i++) {
         register BtlChr *c __asm__("$4") = MsGetChr(i);
-        __asm__("" : "+r"(c));
+        __asm__ volatile("" : "+r"(c));
         if (c->fAA6 == 0 && c->participation.bytes.active != 0 && c->condition.bytes.death == 0 && !((c->params.statusFlags >> 2) & 1) && c->params.f31C == 0 && c->fA96 != 0) {
             MsOrderRegist(i);
         }
@@ -900,7 +898,7 @@ void func_001CA480(void)
         }
         Sg_Blur(0);
         {
-            register int f1753 __asm__("$3") = D_003172F0.f1753;
+            int f1753 = D_003172F0.f1753;
             if (f1753 != 0 && (MsGetEndBattleStatus(0) == 0 || D_003172F0.commandQueue.inputCount != 0 || ret_sum != 0 || D_003172F0.f2143 != 0)) {
                 D_003172F0.f2030 = 0;
                 D_003172F0.f1753 = 0;
@@ -1153,7 +1151,7 @@ int func_001CAD60(void)
                         c->fAA5 = 0;
                         c->fAB0 = 2;
                         c->fAA9 = ret;
-                        c->fAB1 = kind;
+                        c->activeCommandSub = kind;
                         {
                             volatile GameState *gp = &D_003172F0;
                             gp->effects.bytes.stoneEnabled = 0;
@@ -1317,7 +1315,7 @@ int func_001CB560(int id, BattleCommand *e, int idx, int *out_far)
                     skip = 2;
                 }
                 if (skip == 0) {
-                    c->fAAD = id;
+                    c->actionSourceId = id;
                     mask |= 1 << i;
                     MsSetMotion(c->fE2, 0x1C, 0, 0, 1, 0, 0);
                     if (id != i && c->condition.bytes.death == 0 && MsAutoCommandStatusCheck(c, 1, 1, 1) != 0) {
@@ -1511,14 +1509,13 @@ int MsSetProvokingCommand(int id, BtlChr *c, BattleCommand *e, int arg) {
             return 0;
         }
         {
-            register int kind __asm__("$17") = -15;
-            register BattleActionData *t __asm__("$16");
-            int mask;
+            BattleActionData *t;
+            int mask = -15;
             if (MsGetRamChrMonster(prov_id) == 0) {
-                kind = -14;
+                mask = -14;
             }
             t = MsGetComData(k, 0);
-            mask = MsGetCursorTarget(id, kind, t, k, 1);
+            mask = MsGetCursorTarget(id, mask, t, k, 1);
             if ((mask >> prov_id) & 1) {
                 switch ((t->targeting >> 2) & 3) {
                 case 0:
@@ -1699,8 +1696,9 @@ int MsSetChrMimic(int id, BtlChr *c, BattleCommand *ent) {
             ret = one;
             __asm__("" : "+r"(ret) : : "memory"); /* DEBT(ORDER): initialize the return value before reading the copied count */
             actionCount = ent->actionCount;
-            __asm__(""); /* DEBT(ORDER): read the action count before preparing the caster argument */
+            __asm__("" : "+r"(id) : "r"(actionCount)); /* DEBT(ORDER): read the action count before preparing the caster argument */
             a0_id = id;
+            __asm__("" : : "r"(a0_id) : "memory"); /* DEBT(ORDER): prepare a0 before storing the new owner */
             ent->id = id;
             a1_ent = ent;
             __asm__("" : : "r"(a1_ent)); /* DEBT(ORDER): prepare a1 before testing the copied count */
@@ -1847,47 +1845,27 @@ s32 func_001CC7E8(s32 r) {
     return ret;
 }
 
-/* DEBT(GOTO) */
-s32 MsGetCommandTarget2(s32 id, s32 a, s32 b, s32 c) {
-    BattleActionData *temp_18;
-    s32 var_16;
-    /* DEBT(REG): Select the negative target code in v0. */
-    register s32 var_2 __asm__("$2");
-    /* DEBT(REG): Mask the cursor result in a1 before returning it. */
-    register s32 var_5 __asm__("$5");
-    s32 var_5_2;
-    s32 var_5_3;
-    s32 temp_ret;
-    s32 cond;
+s32 MsGetCommandTarget2(s32 id, s32 k, s32 mode, s32 arg) {
+    BattleActionData *t = MsGetComData(k, 0);
+    s32 r;
 
-    var_16 = b;
-    temp_18 = MsGetComData(a, 0);
-    if (var_16 >= 0) {
-        var_5_2 = var_16 & 0xFF;
-        if (var_16 & 0x200) {
-
-        } else {
-            goto block_4; /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
+    if (mode >= 0 && (mode & 0x200)) {
+        r = (u8)mode;
     } else {
-        var_16 = (((u16) temp_18->targeting >> 1) & 1) ^ 1;
-block_4:
-        temp_ret = MsGetRamChrMonster(id);
-        cond = var_16 & 0xFF;
-        if (temp_ret == 0) {
-            var_5_3 = -0xF;
-            var_2 = -0xE;
-        } else {
-            var_5_3 = -0xE;
-            var_2 = -0xF;
+        if (mode < 0) {
+            mode = ((t->targeting >> 1) & 1) ^ 1;
         }
-        var_5_2 = cond ? var_2 : var_5_3;
+        if (MsGetRamChrMonster(id) == 0) {
+            r = (u8)mode ? -14 : -15;
+        } else {
+            r = (u8)mode ? -15 : -14;
+        }
     }
-    var_5 = MsGetCursorTarget(id, var_5_2, temp_18, a, c);
-    if ((var_16 >= 0) && (var_16 & 0x100)) {
-        var_5 &= ~(1 << id);
+    r = MsGetCursorTarget(id, r, t, k, arg);
+    if (mode >= 0 && (mode & 0x100)) {
+        r &= ~(1 << id);
     }
-    return var_5;
+    return r;
 }
 
 int func_001CCA60(int a, int b, int mask, int k) {

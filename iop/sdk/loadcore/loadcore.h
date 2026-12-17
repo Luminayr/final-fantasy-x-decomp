@@ -48,10 +48,7 @@ typedef struct _module {
     u32 unused[2];
 } Module;
 
-typedef struct {
-    char *name;
-    u16 version;
-} ModuleId;
+#include "../types/ModuleId.h"
 
 typedef struct {
     int type;

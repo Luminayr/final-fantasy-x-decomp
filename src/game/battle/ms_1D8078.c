@@ -120,8 +120,11 @@ void MsCalcCursorPos(void)
         }
         {
             float h = c->f1A8;
-            MMI_COPY_LQ_T0(pos50, pos40);
-            MMI_COPY_SQ_T0(pos50);
+            __asm__ volatile("lq       $8, 0(%1)\n"
+                             "sq       $8, 0(%0)"
+                             :
+                             : "r"(pos50), "r"(pos40)
+                             : "$8", "memory");
             pos50[1] -= h;
         }
         w = func_001AC458(out60, mat, pos50, 1);

@@ -10,13 +10,13 @@ typedef struct {
 typedef struct {
     u8 pad00[0x20];
     float f20;
-} Sub40_09693_d6a0;
+} Sub40_09693;
 
 typedef struct {
     u8 pad00[0x30];
     Sub30 *p30;
     u8 pad34[0x0C];
-    Sub40_09693_d6a0 *p40;
+    Sub40_09693 *p40;
 } ObjF768;
 
 typedef struct {

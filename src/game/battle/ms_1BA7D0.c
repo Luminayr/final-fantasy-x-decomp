@@ -146,11 +146,11 @@ CtbListEntry *MsGetCTBlist(s32 *out_cnt)
     u8 spd[0x20];
     u8 slw[0x20];
     s32 order_cnt;
+    register u8 *ord_list __asm__("$18"); /* DEBT(REG): pin ord_list to $s2 */
+    int ord_idx;
     int cost = 3;
     int act_id = -1;
     int i, slot;
-    register int ord_idx __asm__("$17"); /* DEBT(REG): pin ord_idx to $s1 */
-    register u8 *ord_list __asm__("$18"); /* DEBT(REG): pin ord_list to $s2 */
     GameState *gs = &D_003172F0;
 
     if (gs->hasPreviewCommand != 0) {
@@ -184,16 +184,16 @@ CtbListEntry *MsGetCTBlist(s32 *out_cnt)
         if (order_cnt <= 0) {
             int min_val = -2;
             MsOrderInit();
-            for (i = 0; i < 0x1F; i++) {
-                if (ctb[i] >= 0) {
-                    if (ctb[i] < min_val || min_val < 0) {
-                        min_val = ctb[i];
+            for (ord_idx = 0; ord_idx < 0x1F; ord_idx++) {
+                if (ctb[ord_idx] >= 0) {
+                    if (ctb[ord_idx] < min_val || min_val < 0) {
+                        min_val = ctb[ord_idx];
                     }
                 }
             }
-            for (i = 0; i < 0x1F; i++) {
-                if (ctb[i] == min_val) {
-                    MsOrderRegist(i);
+            for (ord_idx = 0; ord_idx < 0x1F; ord_idx++) {
+                if (ctb[ord_idx] == min_val) {
+                    MsOrderRegist(ord_idx);
                 }
             }
             ord_list = MsOrderCalc(&order_cnt);

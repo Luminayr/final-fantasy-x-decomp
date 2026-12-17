@@ -116,19 +116,17 @@ void func_01B01F20(void) {
     obj = &work->objs[idx];
     func_01B05018(D_01B08D60, obj, idx, 0, 0, 0, 0.3f);
     obj->rot.v.y = work->unkFB4;
-    MMI_COPY_LQ_A3(obj->trans.f, work->vecFC0);
-    MMI_COPY_SQ_A3(obj->trans.f);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(obj->trans.f), "r"(work->vecFC0)
+                     : "$7", "memory");
     obj->trans.f[1] -= 0.5f;
 
     func_01B047A0(work->unk56D0, D_01B0F3A0, tbl);
     obj->attachment = work->unk56D0;
 
     fade = &work->fade;
-    {
-        /* DEBT(REG): Reset opacity through a1. */
-        register u8 c48 __asm__("$5") = 0x48;
-        fade->unk98 = c48;
-    }
     fade->a0 = 0x80;
     fade->b0 = 0x80;
     fade->g0 = 0x80;
@@ -138,6 +136,7 @@ void func_01B01F20(void) {
     fade->b1 = 0x80;
     fade->a1 = 0;
     fade->dur = 0;
+    fade->unk98 = 0x48;
     fade->unk99 = 0;
     func_01B086C8(fade, 20);
 
@@ -161,8 +160,11 @@ void func_01B01F20(void) {
         /* DEBT(REG): Keep duration in a1 for the frame counters. */
         register s32 dur __asm__("$5");
         func_01B02C48(i, item->mat40);
-        MMI_COPY_LQ_A3(item->vA0, item->v70);
-        MMI_COPY_SQ_A3(item->vA0);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(item->vA0), "r"(item->v70)
+                         : "$7", "memory");
         func_01B03968(i, item->mat40);
         dur = func_002EFD78() % 6 + 45;
         item->unkD0 = dur;
@@ -176,17 +178,20 @@ void func_01B01F20(void) {
             func_002DD318(mat40, mat40, ang90[1]);
             func_002DCE08(item->vB0, mat40, vec80);
             {
+                u32 raw;
                 float *pC0 = item->vC0;
                 float neg_d = -(float)item->unkD0;
                 /* DEBT(REG): Transfer MFC1 bits through v1 to QMTC2. */
-                register u32 raw __asm__("$3");
-                MIPS_MFC1(raw, neg_d);
-                VU0_LQC2(1, 0, item->vB0);
-                VU0_QMTC2_NI(2, raw);
-                VU0_OP("vdiv Q, $vf0w, $vf2x");
-                VU0_OP("vwaitq");
-                VU0_OP("vmulq.xyz $vf1, $vf1, Q");
-                VU0_SQC2(1, 0, pC0);
+                __asm__ volatile("mfc1     %0, %1\n"
+                                 "lqc2     $vf1, 0(%2)\n"
+                                 "qmtc2.ni %0, $vf2\n"
+                                 "vdiv     Q, $vf0w, $vf2x\n"
+                                 "vwaitq\n"
+                                 "vmulq.xyz $vf1, $vf1, Q\n"
+                                 "sqc2     $vf1, 0(%3)"
+                                 : "=&r"(raw)
+                                 : "f"(neg_d), "r"(item->vB0), "r"(pC0)
+                                 : "memory");
             }
             func_002DD0C0(item->mat00, item->mat40);
             item->v80[0] = 0;

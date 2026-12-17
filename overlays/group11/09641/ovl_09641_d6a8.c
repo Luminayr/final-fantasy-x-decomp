@@ -37,7 +37,7 @@ struct Node1168_09641_d6a8 {
     u8 pad9E[0x2E];
     float fCC;
     u8 padD0[0x1C];
-    u32 wEC;
+    float fEC;
     u8 padF0[0x38];
     u32 w128;
     u32 w12C;
@@ -112,14 +112,17 @@ void func_01B11168(Arg1168 *a)
     }
 
     v = n->vec20;
-    VU0_SQC2(0, 0x0, v);
-    VU0_SQC2(0, 0x10, v);
-    VU0_SQC2(0, 0x20, v);
-    VU0_SQC2(0, 0x30, v);
-    VU0_SQC2(0, 0x40, v);
-    VU0_SQC2(0, 0x90, v);
-    VU0_SQC2(0, 0xA0, v);
-    VU0_SQC2(0, 0xC0, v);
+    __asm__ volatile("sqc2     $vf0, 0x0(%0)\n"
+                     "sqc2     $vf0, 0x10(%0)\n"
+                     "sqc2     $vf0, 0x20(%0)\n"
+                     "sqc2     $vf0, 0x30(%0)\n"
+                     "sqc2     $vf0, 0x40(%0)\n"
+                     "sqc2     $vf0, 0x90(%0)\n"
+                     "sqc2     $vf0, 0xA0(%0)\n"
+                     "sqc2     $vf0, 0xC0(%0)"
+                     :
+                     : "r"(v)
+                     : "memory");
 
     n->w12C = 0;
     n->w128 = 0;
@@ -130,19 +133,14 @@ void func_01B11168(Arg1168 *a)
     n->h9C = 0;
     n->p134 = func_001CEA70(1, 0, 7);
     n->f6C = func_001AA038();
+    f = a->f08;
+    n->f68 = f;
+    n->fEC = 0.0f;
+    n->fCC = f;
+    func_001D9F08(1);
+    func_001A9DB8(n->p134, 0);
     {
-        int arg1 = 1;
-        int r;
-        f = a->f08;
-        __asm__("" : "+r"(arg1), "+f"(f) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        n->wEC = 0;
-        __asm__("" : : "m"(n->wEC)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        n->fCC = f;
-        __asm__("" : : "m"(n->fCC)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        n->f68 = f;
-        func_001D9F08(arg1);
-        func_001A9DB8(n->p134, 0);
-        r = func_001A9DB8(n->p134, 1);
-        __asm__("" : : "r"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        int r = func_001A9DB8(n->p134, 1);
+        __asm__("" : : "r"(r));
     }
 }

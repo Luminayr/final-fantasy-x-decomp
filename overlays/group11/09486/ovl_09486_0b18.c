@@ -32,7 +32,7 @@ extern s32 func_01B01738(s32);
 extern float func_01B01710(s32);
 extern void func_01B012C0(s32, P8Vec *, s32);
 extern float func_01B01198(s32);
-extern void func_01B03BE0(void *, void *, s32, s32, float, s32, void *);
+extern int func_01B03BE0(void *, void *, s32, s32, float, s32, void *);
 extern void func_01B03368(void *, void *, void *);
 extern void func_01B02CA8(int, P8Motion *, const P8MotCmd *);
 extern void func_01B04710(P8Fade *, float, float, s32, s32);
@@ -47,7 +47,7 @@ s32 ovl_09486_0b18(void)
     u8 *p = D_01B96640;
     P8PppMgr *mgr = &D_01B04A00;
     /* DEBT(REG): Keep ctx in $17 to avoid an extra move. */
-    register P8PObj *ctx __asm__("$17");
+    P8PObj *ctx;
     P8Fade *fade;
     s32 id;
     s32 found;
@@ -79,10 +79,13 @@ s32 ovl_09486_0b18(void)
     }
 
     ang = func_01B01198(-1);
-    delay = 0;
     ctx = D_01B04A40;
-    MMI_COPY_LQ_A3(&v1, &v0);
-    MMI_COPY_SQ_A3(&v1);
+    delay = 0;
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&v1), "r"(&v0)
+                     : "$7", "memory");
     n = D_01B00824.w0C;
     for (i = 0; i < n; i++) {
         float s;
@@ -91,12 +94,11 @@ s32 ovl_09486_0b18(void)
 
         s = (func_002B3DF8(0.2f) + 1.0f) * 0.27f;
         func_01B03BE0(mgr, ctx, 0, delay, s, 30, D_01B04180);
-        {
-            /* DEBT(REG): Keep vp in $3 to avoid an extra move. */
-            register P8Vec *vp __asm__("$3") = &ctx->trans;
-            MMI_COPY_LQ_A3(vp, &v1);
-            MMI_COPY_SQ_A3(vp);
-        }
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&ctx->trans), "r"(&v1)
+                         : "$7", "memory");
         ctx->rot.v.y = ang;
         off = (i << 6) + 0x140000;
         q = p + off;
@@ -105,12 +107,11 @@ s32 ovl_09486_0b18(void)
         ctx++;
 
         func_01B03BE0(mgr, ctx, 1, delay, s, 0, 0);
-        {
-            /* DEBT(REG): Keep vp in $3 to avoid an extra move. */
-            register P8Vec *vp __asm__("$3") = &ctx->trans;
-            MMI_COPY_LQ_A3(vp, &v1);
-            MMI_COPY_SQ_A3(vp);
-        }
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&ctx->trans), "r"(&v1)
+                         : "$7", "memory");
         ctx->rot.v.y = ang;
         delay += 75;
         ctx++;

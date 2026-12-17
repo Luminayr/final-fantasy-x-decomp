@@ -72,8 +72,8 @@ void ovl_09216_0db8(OvlCtx_09216_0970 *a0);
 
 static inline void copy_vec(Vec4 *dst, Vec4 *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
 int ovl_09216_0970(void)
@@ -179,13 +179,14 @@ void ovl_09216_0db8(OvlCtx_09216_0970 *a0)
     func_002DCE38(a0->mat80, a0->mat80, mat);
     {
         /* DEBT(REG): match a0/v0/v1 register allocation for trailing copy + byte store */
-        register Vec4 *dst __asm__("$4") = &a0->pos;
+        Vec4 *dst = &a0->pos;
         Vec4 *src = (Vec4 *)a0->mat80[3];
         /* DEBT(REG): Keep two in $3 to avoid an extra move. */
-        register u8 two __asm__("$3");
-        MMI_COPY_LQ_A3(dst, src);
-        MMI_COPY_SQ_A3(dst);
-        two = 2;
-        a0->b126 = two;
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(dst), "r"(src)
+                         : "$7", "memory");
+        a0->b126 = 2;
     }
 }

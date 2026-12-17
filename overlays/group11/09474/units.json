@@ -396,13 +396,28 @@
   {
     "src": "ovl_09474_13d0.c",
     "containers": [
-      9474
+      9474,
+      9632
     ],
     "text_start": "0x01B013D0",
     "text_end": "0x01B016AC",
     "discovered_code_bytes": 732,
     "functions": 1,
-    "syms": {}
+    "syms": {},
+    "container_layouts": [
+      {
+        "cid": 9474,
+        "text_start": "0x01B013D0",
+        "text_end": "0x01B016AC",
+        "syms": {}
+      },
+      {
+        "cid": 9632,
+        "text_start": "0x01B01080",
+        "text_end": "0x01B0135C",
+        "syms": {}
+      }
+    ]
   },
   {
     "src": "ovl_09474_2c88.c",

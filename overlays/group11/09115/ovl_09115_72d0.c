@@ -43,14 +43,13 @@ void func_01B072D0(P6Iter *arg)
         spawn.ring = &st->ring;
         func_01B07118(&spawn);
 
-        scale = 0.1f;
         center = 0.99f;
+        scale = 0.1f;
         /* DEBT(ORDER): Keep center live across this point. */
-        __asm__("" : "+f"(center));
         for (k = 0; k < 2; k++) {
             SpriteParticle *p = SpriteSegment(spawn.segments[k]);
             for (i = 0; i < (s32)spawn.lengths[k]; i++, p++) {
-                float r, size;
+                float r;
                 /* DEBT(REG): Keep rnd in $3 for the assignment from func_001ACEA0(). */
                 register u32 rnd __asm__("$3");
                 p->anim.frame = 0;
@@ -60,21 +59,13 @@ void func_01B072D0(P6Iter *arg)
                 p->anim.timer = rnd;
                 p->animationIndex = ((rnd & 3) == 0);
                 if (p->animationIndex) {
-                    /* DEBT(REG): Keep bias in $f1 for the assignment to size. */
-                    register float bias __asm__("$f1") = 0.05f;
-                    float term = r * scale;
-                    size = term + bias;
                     p->c.color = 0x80808080;
                     p->rot = 0;
-                    p->baseScale = (size * 0.2f + 0.2f) * 0.6f;
+                    p->baseScale = ((r * scale + 0.05f) * 0.2f + 0.2f) * 0.6f;
                 } else {
-                    /* DEBT(REG): Keep product in $f0 for the assignment from r * 0.75f. */
-                    register float product __asm__("$f0");
                     p->c.color = 0x40808080;
-                    product = r * 0.75f;
-                    size = product + 0.15f;
                     p->rot = p->anim.timer;
-                    p->baseScale = (size * 0.2f + 0.2f) * 0.6f;
+                    p->baseScale = ((r * 0.75f + 0.15f) * 0.2f + 0.2f) * 0.6f;
                 }
                 p->growth = 0.0f;
                 p->active = 1;
@@ -128,16 +119,19 @@ draw:
                 mat[0][0] = scale;
                 sc[0] = eff_sin_t[(rot >> 4) & 0xFFF];
                 sc[1] = eff_sin_t[((rot + 0x4000) >> 4) & 0xFFF];
-                VU0_LQC2(31, 0, sc);
-                VU0_LQC2(30, 0, mat);
-                VU0_LQC2(29, 0x10, mat);
-                VU0_OP("vmove.xyzw $vf28, $vf30");
-                VU0_OP("vmulay.xyzw ACC, $vf30, $vf31y");
-                VU0_OP("vmaddx.xyzw $vf30, $vf29, $vf31x");
-                VU0_SQC2(30, 0, mat);
-                VU0_OP("vmulay.xyzw ACC, $vf29, $vf31y");
-                VU0_OP("vmsubx.xyzw $vf29, $vf28, $vf31x");
-                VU0_SQC2(29, 0x10, mat);
+                __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                                 "lqc2     $vf30, 0(%1)\n"
+                                 "lqc2     $vf29, 0x10(%1)\n"
+                                 "vmove.xyzw $vf28, $vf30\n"
+                                 "vmulay.xyzw ACC, $vf30, $vf31y\n"
+                                 "vmaddx.xyzw $vf30, $vf29, $vf31x\n"
+                                 "sqc2     $vf30, 0(%1)\n"
+                                 "vmulay.xyzw ACC, $vf29, $vf31y\n"
+                                 "vmsubx.xyzw $vf29, $vf28, $vf31x\n"
+                                 "sqc2     $vf29, 0x10(%1)"
+                                 :
+                                 : "r"(sc), "r"(mat)
+                                 : "memory");
                 {
                     /* DEBT(FAKE): retail keeps the matrix address live in a callee-saved
                      * register across the loop but rebuilds it from sp for this call. */

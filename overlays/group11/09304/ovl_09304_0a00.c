@@ -50,7 +50,6 @@ int func_01B00A00(void)
     s32 *tbl;
     ParticleProjectile *proj;
     /* DEBT(REG): Hold the orbit offset in s5 across transform calls. */
-    register float *v60 __asm__("$21");
     float *v50;
     P8Task *p;
 
@@ -83,7 +82,6 @@ int func_01B00A00(void)
     vec60[1] = 0.0f;
     vec60[2] = -12.0f;
     func_01B04AA8(vec40, vec, vec60);
-    v60 = vec60;
     proj = g_proj_5a00;
     func_01B049A0(vec40, v50, vec);
 
@@ -101,12 +99,12 @@ int func_01B00A00(void)
         vec60[1] = func_002B3DB0(2.2f);
         vec60[2] = -2.0f;
         vec60[3] = 1.0f;
-        func_002DCE08(v60, mtx, v60);
+        func_002DCE08(vec60, mtx, vec60);
         vec60[3] = 0.0f;
 
-        func_002DD020(proj->object.trans.f, proj->object.trans.f, v60);
+        func_002DD020(proj->object.trans.f, proj->object.trans.f, vec60);
         func_002DD0B0(proj->target, v50);
-        func_002DD020(proj->target, proj->target, v60);
+        func_002DD020(proj->target, proj->target, vec60);
 
         proj->index = i;
         proj->manager = &g_mgr_7258;

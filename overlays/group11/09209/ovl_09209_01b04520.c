@@ -31,13 +31,9 @@ void ovl_09209_01b04520(void)
     }
     {
         BlurTrack *p = (BlurTrack *)(base + 0x5C9C);
-        /* DEBT(REG): Reuse a1 for the end strength before passing the duration. */
-        register s32 c __asm__("$5") = 0x14;
-        /* DEBT(ORDER): Load the end strength before clearing the callback. */
-        __asm__ volatile("" : "+r"(c));
-        ClearBlurCallback(p);
+        p->onFinish = 0;
         p->start = 0x50;
-        p->end = c;
+        p->end = 0x14;
         p->delay = 0;
         func_01B0AE68(p, 0x5A);
     }

@@ -15,24 +15,14 @@ int func_01B19F58(void)
     return 1;
 }
 
-int func_01B19F60(void)
-{
-    if (D_01B004E8 == 0) {
-        if (func_0029B830(0x2000) != 0) {
-            return 1;
-        }
-        D_01B004E8 = D_01B004E8 + 1;
-    }
-    if (D_01B004EC == 0) {
-        D_01B004EC = 1;
-        MsEffectReady(D_01B00504, 0);
-    }
-    if (D_01B004F0 == 0) {
-        if (MsEffectMotionLevel(D_01B00504) > 0) {
-            D_01B004F0 = D_01B004F0 + 1;
-            return D_01B004F0;
-        }
-        return 1;
-    }
-    return D_01B004F0;
-}
+#define SHARED_FN func_01B19F60
+#define SHARED_S1 D_01B004E8
+#define SHARED_S2 D_01B004EC
+#define SHARED_S3 D_01B00504
+#define SHARED_S4 D_01B004F0
+#include "shared/func_01B03510_09420.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4

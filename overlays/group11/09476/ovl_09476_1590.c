@@ -14,20 +14,20 @@ typedef struct {
     float fE0;
     float fE4;
     float fE8;
-} OvlSub_09476_1590;
+} Ovl09476Sub;
 
 typedef struct {
     u8 pad00[0x390];
-    OvlSub_09476_1590 sub;
+    Ovl09476Sub sub;
     u8 pad47C[0xAF4];
     u_long128 vF70;
     u8 fF80[0x2400];
     float f3380;
-} OvlWork_09476_1590;
+} Ovl09476Work_1590;
 
 extern void D_01B014F8(P8Task *);
 extern u8 D_01B087A0[];
-extern OvlWork_09476_1590 *D_01B08868;
+extern Ovl09476Work_1590 *D_01B08868;
 
 extern void func_01B00DC8(void *);
 extern P8Task *func_01B04430(P8TaskFn);
@@ -36,8 +36,8 @@ extern void func_01B04790(void *, void *, int, int, float, int, int);
 
 void ovl_09476_1590(void)
 {
-    OvlWork_09476_1590 *s1 = D_01B08868;
-    OvlSub_09476_1590 *s0 = &s1->sub;
+    Ovl09476Work_1590 *s1 = D_01B08868;
+    Ovl09476Sub *s0 = &s1->sub;
     float ang;
 
     func_01B04790(D_01B087A0, s0, 3, 4, 0.025f, 0, 0);

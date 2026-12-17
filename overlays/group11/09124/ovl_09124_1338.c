@@ -1,12 +1,11 @@
-typedef unsigned char u8;
-typedef unsigned short u16;
+#include "transform_node_init.h"
 
 extern void fn_ovl_12b8(void);
 extern void fn_ovl_9cc0(void *msg);
 extern void fn_ovl_a0c8(void *msg);
 extern void fn_ovl_2c88(void *msg);
 extern void fn_ovl_5a28(void *msg);
-extern void fn_ovl_6bb0(void *msg);
+extern void fn_ovl_6bb0(ComponentTransformInit *msg);
 extern int fn_ovl_0f68(int);
 extern void fn_ovl_29e8(void *msg);
 extern void fn_ovl_8d10(void *msg);
@@ -32,7 +31,7 @@ typedef struct {
     int c;
     u8 d;
     u8 pad[3];
-} Msg2c88_09124_1338;
+} Msg2c88;
 
 typedef struct {
     u8 pad00[0x20];
@@ -50,14 +49,12 @@ typedef struct {
     u8 b180[0x150];     /* 0x180 = 384 */
     int w2D0;           /* 0x2D0 = 720 */
     u16 h2D4;           /* 0x2D4 = 724 */
-} Ovl9124Eff_09124_1338;
+} Ovl9124Eff;
 
-void ovl_09124_1338(Ovl9124Eff_09124_1338 *eff)
+void ovl_09124_1338(Ovl9124Eff *eff)
 {
-    void *m0[10];
-    void **m16;
-    /* DEBT(FAKE): pin s0/s1/s2/s6 for eff sub-objects and g_ovl_dat_868 */
-    register u8 *p384 __asm__("$22") = eff->b180;
+    ComponentCommandBuffer message;
+    ComponentTransformInit *transform;
     u8 *p288 = eff->b120;
     u8 *p336 = eff->b150;
     u8 *p868 = g_ovl_dat_868;
@@ -66,114 +63,116 @@ void ovl_09124_1338(Ovl9124Eff_09124_1338 *eff)
     u8 *p8e0;
     u8 *p5b0;
 
-    m0[0] = eff;
-    m0[1] = (void *)fn_ovl_12b8;
-    m0[2] = eff;
-    fn_ovl_9cc0(m0);
+    message.words[0] = eff;
+    message.words[1] = (void *)fn_ovl_12b8;
+    message.words[2] = eff;
+    fn_ovl_9cc0(message.words);
 
-    m0[0] = g_ovl_dat_850;
-    m0[1] = eff;
-    fn_ovl_a0c8(m0);
+    message.words[0] = g_ovl_dat_850;
+    message.words[1] = eff;
+    fn_ovl_a0c8(message.words);
 
     eff->w2D0 = 0;
     eff->h2D4 = 0;
 
     p920 = g_ovl_dat_920;
-    ((Msg2c88_09124_1338 *)m0)->a = p920;
-    ((Msg2c88_09124_1338 *)m0)->b = p868;
-    ((Msg2c88_09124_1338 *)m0)->c = g_ovl_b_4a0;
-    ((Msg2c88_09124_1338 *)m0)->d = 0;
-    fn_ovl_2c88(m0);
+    ((Msg2c88 *)message.words)->a = p920;
+    ((Msg2c88 *)message.words)->b = p868;
+    ((Msg2c88 *)message.words)->c = g_ovl_b_4a0;
+    ((Msg2c88 *)message.words)->d = 0;
+    fn_ovl_2c88(message.words);
 
-    m0[0] = p336;
-    m0[1] = p868;
-    fn_ovl_5a28(m0);
+    message.words[0] = p336;
+    message.words[1] = p868;
+    fn_ovl_5a28(message.words);
 
-    m0[0] = p288;
-    m0[1] = p868;
-    fn_ovl_5a28(m0);
+    message.words[0] = p288;
+    message.words[1] = p868;
+    fn_ovl_5a28(message.words);
 
     {
-        /* DEBT(FAKE): pin f0/f1/v0/v1/a1 for 6bb0 message at 16(sp) */
-        float f0 = 1.0f;
+        float unit = 1.0f;
         void *p640 = g_ovl_dat_640;
-        register float f1 __asm__("$f1") = 1.1f;
-        void **v0;
-        __asm__("" : "+f"(f1) : "f"(f0));
-        v0 = m0 + 4;
-        *(void *volatile *)&m0[4] = p384;
-        *(volatile float *)&eff->f148 = f0;
+        /* DEBT(REG): Hold the fourth scale component in f1 across the node stores. */
+        register float scale __asm__("$f1") = 1.1f;
+        ComponentTransformInit *init;
+        /* DEBT(ORDER): Load both scale values before filling the transform command. */
+        __asm__("" : "+f"(scale) : "f"(unit));
+        init = &message.setup.transform;
+        *(ComponentTransformNode *volatile *)&init->object = (ComponentTransformNode *)eff->b180;
+        *(volatile float *)&eff->f148 = unit;
         {
+            /* DEBT(REG): Prepare the rotation node in a1 before storing the parent. */
             register void *p610 __asm__("$5") = g_ovl_dat_610;
-            __asm__("" : "+r"(p640), "+f"(f1) : "r"(v0));
-            *(volatile float *)&eff->f14C = f1;
-            *(void *volatile *)&v0[1] = p868;
-            v0[2] = p640;
-            m0[7] = p336;
-            v0[4] = p610;
+            /* DEBT(ORDER): Keep component data and scale live until the command address is ready. */
+            __asm__("" : "+r"(p640), "+f"(scale) : "r"(init));
+            *(volatile float *)&eff->f14C = scale;
+            *(void *volatile *)&init->parent = p868;
+            init->componentData = p640;
+            message.setup.transform.position = p336;
+            init->rotation = p610;
         }
-        *(void *volatile *)&m0[9] = p288;
-        *(volatile float *)&eff->f140 = f0;
-        __asm__("" : "+f"(f0) : "m"(eff->f140));
-        eff->f144 = f0;
-        m16 = v0;
+        message.setup.transform.scale = p288;
+        eff->f144 = unit;
+        eff->f140 = unit;
+        transform = init;
     }
-    fn_ovl_6bb0(m16);
+    fn_ovl_6bb0(transform);
 
     if (fn_ovl_0f68(g_ovl_b_4a0) != 0) {
-        m0[0] = p920;
-        m0[1] = &eff->f170;
-        m0[2] = 0;
-        fn_ovl_29e8(m0);
+        message.words[0] = p920;
+        message.words[1] = &eff->f170;
+        message.words[2] = 0;
+        fn_ovl_29e8(message.words);
 
-        m0[0] = eff->b20;
-        m0[1] = g_ovl_dat_888;
-        m0[2] = p384;
-        m0[3] = g_ovl_ptr_b0dc;
-        m0[4] = g_ovl_dat_b0b0;
-        m0[5] = (void *)1;
-        fn_ovl_8d10(m0);
+        message.words[0] = eff->b20;
+        message.words[1] = g_ovl_dat_888;
+        message.words[2] = eff->b180;
+        message.words[3] = g_ovl_ptr_b0dc;
+        message.words[4] = g_ovl_dat_b0b0;
+        message.words[5] = (void *)1;
+        fn_ovl_8d10(message.words);
     } else {
-        m0[0] = p920;
-        m0[1] = &eff->f170;
-        m0[2] = (void *)1;
-        fn_ovl_29e8(m0);
+        message.words[0] = p920;
+        message.words[1] = &eff->f170;
+        message.words[2] = (void *)1;
+        fn_ovl_29e8(message.words);
 
         eff->f174 -= 0.2f;
 
-        m0[0] = eff->b20;
-        m0[1] = g_ovl_dat_888;
-        m0[2] = p384;
-        m0[3] = g_ovl_ptr_b0dc;
-        m0[4] = g_ovl_dat_b0b0;
-        m0[5] = 0;
-        fn_ovl_8d10(m0);
+        message.words[0] = eff->b20;
+        message.words[1] = g_ovl_dat_888;
+        message.words[2] = eff->b180;
+        message.words[3] = g_ovl_ptr_b0dc;
+        message.words[4] = g_ovl_dat_b0b0;
+        message.words[5] = 0;
+        fn_ovl_8d10(message.words);
     }
 
     p8a8 = g_ovl_dat_8a8;
     p5b0 = g_ovl_dat_5b0;
     p8e0 = p8a8 + 56;
-    m0[0] = p8a8;
-    m0[1] = g_ovl_dat_868;
-    m0[2] = p384;
-    m0[3] = p5b0;
-    m0[4] = g_ovl_ptr_488;
-    m0[5] = 0;
-    fn_ovl_84a0(m0);
+    message.words[0] = p8a8;
+    message.words[1] = g_ovl_dat_868;
+    message.words[2] = eff->b180;
+    message.words[3] = p5b0;
+    message.words[4] = g_ovl_ptr_488;
+    message.words[5] = 0;
+    fn_ovl_84a0(message.words);
 
-    m0[0] = p8a8;
-    m0[1] = 0;
-    fn_ovl_8468(m0);
+    message.words[0] = p8a8;
+    message.words[1] = 0;
+    fn_ovl_8468(message.words);
 
-    m0[0] = p8e0;
-    m0[1] = g_ovl_dat_868;
-    m0[2] = p384;
-    m0[3] = p5b0;
-    m0[4] = g_ovl_ptr_488;
-    m0[5] = (void *)1;
-    fn_ovl_84a0(m0);
+    message.words[0] = p8e0;
+    message.words[1] = g_ovl_dat_868;
+    message.words[2] = eff->b180;
+    message.words[3] = p5b0;
+    message.words[4] = g_ovl_ptr_488;
+    message.words[5] = (void *)1;
+    fn_ovl_84a0(message.words);
 
-    m0[0] = p8e0;
-    m0[1] = 0;
-    fn_ovl_8468(m0);
+    message.words[0] = p8e0;
+    message.words[1] = 0;
+    fn_ovl_8468(message.words);
 }

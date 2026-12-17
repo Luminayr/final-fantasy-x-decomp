@@ -9,7 +9,7 @@ void func_001238B0(const u_long128 *src)
     register u_long128 value __asm__("$8"); /* DEBT(REG): value in $8 holds the fetched quadword until its aligned store to the global destination. */
     register Quad *dst __asm__("$9"); /* DEBT(REG): dst in $9 holds the address of the global quadword destination. */
 
-    MMI_LQV(value, 0, src);
+    __asm__ volatile("lq %0, 0(%1)" : "=r"(value) : "r"(src) : "memory");
     dst = &D_00580DF0;
     *(u_long128 *)dst = value;
 }
@@ -39,23 +39,24 @@ void func_00123BAC(SgVertexPair *dst, const u16 *indices, int count)
     register u_long128 normal __asm__("$10"); /* DEBT(REG): normal in $10 holds the fetched attribute quadword retained for output. */
     register int zero __asm__("$0"); /* DEBT(REG): zero in $0 holds the architectural zero operand of the loop branch. */
 
-    MIPS_LUI_HI(vertices, D_00580E00);
+    __asm__("lui %0, %%hi(D_00580E00)" : "=r"(vertices)); /* DEBT(FAKE) */
     __asm__ volatile("lw %0, %%lo(D_00580E00)(%0)" : "+r"(vertices) : : "memory");
-    MIPS_LUI_HI(normals, D_00580E04);
+    __asm__("lui %0, %%hi(D_00580E04)" : "=r"(normals)); /* DEBT(FAKE) */
     __asm__ volatile("lw %0, %%lo(D_00580E04)(%0)" : "+r"(normals) : : "memory");
     do {
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the update of index. */
         index = indices[0];
         src = (const u_long128 *)((index << 4) + vertices);
-        MMI_LQV(position, 0, src);
+        __asm__ volatile("lq %0, 0(%1)" : "=r"(position) : "r"(src) : "memory");
         index = indices[1];
         src = (const u_long128 *)((index << 4) + normals);
-        MMI_LQV(normal, 0, src);
+        __asm__ volatile("lq %0, 0(%1)" : "=r"(normal) : "r"(src) : "memory");
         dst->position = position;
         dst->normal = normal;
-        MIPS_ADDI(count, -1);
-        MIPS_ADDI(indices, 4);
-        MIPS_ADDI(dst, 0x30);
+        __asm__ volatile("addi     %0, %0, -1\n"
+                         "addi     %1, %1, 4\n"
+                         "addi     %2, %2, 0x30"
+                         : "+r"(count), "+r"(indices), "+r"(dst));
     } while (zero != count);
 }
 
@@ -69,7 +70,7 @@ int func_00123C60(void)
 {
     int status;
 
-    VU0_CFC2_NI(status, 28);
+    __asm__ volatile("cfc2.ni %0, $vi28" : "=r"(status));
     return status;
 }
 
@@ -85,25 +86,27 @@ void func_00123C78(Quad *dst, const u8 *indices, int count, int stride)
     register unsigned index __asm__("$8"); /* DEBT(REG): index in $8 holds the record selector used to address the next vertex. */
     register u8 *vertex __asm__("$9"); /* DEBT(REG): vertex in $9 holds the computed address of the indexed vertex data. */
 
-    MIPS_LUI_HI(vertices, D_00580E00);
+    __asm__("lui %0, %%hi(D_00580E00)" : "=r"(vertices)); /* DEBT(FAKE) */
     __asm__ volatile("lw %0, %%lo(D_00580E00)(%0)" : "+r"(vertices) : : "memory");
     do {
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the update of index. */
         index = *(const u16 *)indices;
-        indices += stride;
         vertex = (u8 *)((index << 4) + vertices);
-        VU0_LQC2(8, 0, vertex);
-        VU0_OP("vmulax.xyzw ACC, $vf4, $vf8x");
-        VU0_OP("vmadday.xyzw ACC, $vf5, $vf8y");
-        VU0_OP("vmaddaz.xyzw ACC, $vf6, $vf8z");
-        VU0_OP("vmaddw.xyzw $vf12, $vf7, $vf8w");
-        VU0_OP("vdiv Q, $vf0w, $vf12w");
-        VU0_OP("vwaitq");
-        VU0_OP("vmulq.xyzw $vf12, $vf12, Q");
-        VU0_OP("vftoi4.xyzw $vf13, $vf12");
-        VU0_SQC2(13, 0, dst);
-        MIPS_ADDI(dst, 0x10);
-        MIPS_ADDI(count, -1);
+        indices += stride;
+        __asm__ volatile("lqc2     $vf8, 0(%2)\n"
+                         "vmulax.xyzw ACC, $vf4, $vf8x\n"
+                         "vmadday.xyzw ACC, $vf5, $vf8y\n"
+                         "vmaddaz.xyzw ACC, $vf6, $vf8z\n"
+                         "vmaddw.xyzw $vf12, $vf7, $vf8w\n"
+                         "vdiv     Q, $vf0w, $vf12w\n"
+                         "vwaitq\n"
+                         "vmulq.xyzw $vf12, $vf12, Q\n"
+                         "vftoi4.xyzw $vf13, $vf12\n"
+                         "sqc2     $vf13, 0(%3)\n"
+                         "addi     %0, %0, 0x10\n"
+                         "addi     %1, %1, -1"
+                         : "+r"(dst), "+r"(count)
+                         : "r"(vertex), "r"(dst)
+                         : "memory");
     } while (zero != count);
 }
 

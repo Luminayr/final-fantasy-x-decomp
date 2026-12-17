@@ -2,7 +2,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
-typedef struct SpawnParticle_09521_main0 {
+typedef struct SpawnParticle_09521 {
     u8 pad00[0x10];
     float pos[3];       /* 0x10 */
     float f1c;          /* 0x1C */
@@ -16,7 +16,7 @@ typedef struct SpawnParticle_09521_main0 {
     float f74;          /* 0x74 */
     u8 pad78[0xC];
     float f84;          /* 0x84 */
-} SpawnParticle_09521_main0;
+} SpawnParticle_09521;
 
 typedef struct SceneVector_09521_main0 {
     float x, y, z, w;
@@ -60,7 +60,7 @@ extern char D_01B1B018[];
 extern char D_01B1B030[];
 extern char D_01B1B048[];
 
-SpawnParticle_09521_main0 *func_01B1AA88(void *, void *);
+SpawnParticle_09521 *func_01B1AA88(void *, void *);
 int func_01B1A348(char *, ...);
 struct Chr;
 void func_00107428(struct Chr *chr, int bone, struct SceneVector_09521_main0 *in, struct SceneVector_09521_main0 *out);
@@ -72,7 +72,7 @@ int func_01B187B8(void)
 
 void func_01B187C0(void *a0, void *a1, float *a2)
 {
-    SpawnParticle_09521_main0 *p = func_01B1AA88(a0, a1);
+    SpawnParticle_09521 *p = func_01B1AA88(a0, a1);
 
     if (p == 0) {
         return;
@@ -91,7 +91,7 @@ void func_01B187C0(void *a0, void *a1, float *a2)
 void func_01B18968(void *a0, void *a1, float *a2)
 {
     float v[4];
-    SpawnParticle_09521_main0 *p = func_01B1AA88(a0, a1);
+    SpawnParticle_09521 *p = func_01B1AA88(a0, a1);
     float r;
 
     if (p == 0) {
@@ -115,23 +115,19 @@ void func_01B18968(void *a0, void *a1, float *a2)
     p->f84 = 1.0f / 3.0f;
 }
 
-int func_01B18BE0(void)
-{
-    func_01B1A348(D_01B1AF48);
-    D_006A3924 = &D_01B00510;
-    func_00267658(&D_01B00540, 0x1000, D_01B0050C->parts[0], 1);
-    D_01B00540.pose.position.x = 0.0f;
-    D_01B00540.pose.position.y = 0.0f;
-    D_01B00540.pose.position.z = 0.0f;
-    D_01B00540.pose.position.w = 1.0f;
-    D_01B00540.pose.angles[0] = 0;
-    D_01B00540.pose.angles[1] = 0;
-    D_01B00540.pose.angles[2] = 0;
-    D_01B00540.pose.angles[3] = 1;
-    D_01B00540.pose.scale[2] = D_01B00540.pose.scale[1] = D_01B00540.pose.scale[0] = 0.0125f;
-    D_01B00540.pose.scale[3] = 1.0f;
-    return 1;
-}
+#define SHARED_FN func_01B18BE0
+#define SHARED_S1 func_01B1A348
+#define SHARED_S2 D_01B1AF48
+#define SHARED_S3 D_01B00510
+#define SHARED_S4 D_01B00540
+#define SHARED_S5 D_01B0050C
+#include "shared/func_01B18BE0_09521.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
 
 int func_01B18C90(void)
 {

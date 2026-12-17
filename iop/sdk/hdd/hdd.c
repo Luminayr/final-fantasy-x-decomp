@@ -1,10 +1,7 @@
 /* HDD.IRX - file operations of the "hdd" device and module start. */
 #include "hdd.h"
 
-typedef struct {
-    const char *name;
-    u16 version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
 typedef struct {
     iop_file_t *f;

@@ -474,7 +474,7 @@ extern char D_0056E140[];
 extern int MsEventEffectFree(void);
 extern int func_001B34B8(int, int *, int *);
 extern int func_001AE4A8(int, int);
-extern void Sg_Blur(int);
+extern int Sg_Blur(int);
 extern void MsScreenFocusResetAll(void);
 extern void func_00117E38(int);
 extern void func_00116030(int);
@@ -780,7 +780,7 @@ s8 MsBattleGetMapCircleOn(void) {
 }
 
 extern int brnd(int);
-extern void func_00117E28(int);
+extern s32 func_00117E28(int);
 
 
 int MsBattleEncountExe(int field_id, int enc, float dt)
@@ -834,7 +834,6 @@ int MsBattleEncountExe(int field_id, int enc, float dt)
                     if (r < sum) {
                         if (D_003172F0.f27 != 0) {
                             func_00117E28(3);
-                            __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_00117E28. */
                             D_003194D0.menu.battleCount++;
                         } else {
                             D_003172F0.f12 = 1;
@@ -1051,22 +1050,22 @@ void MsBtlBridgeBtl2Event(void) {
     int flag;
     int count;
     int i;
+    Chr *handle;
 
     for (i = 0; i < 0x1F; i++) {
         MsStatusEffectClear(i);
     }
     for (i = 0; i < 0x5D; i++) {
         register BtlChr *c __asm__("$3") = MsGetChr(i); /* DEBT(REG): move the returned battle record to v1 before loading its model. */
-        register Chr *h __asm__("$17"); /* DEBT(REG): retain the model in s1 across the reset calls. */
         __asm__("" : "+r"(c)); /* DEBT(ORDER): finish the record move before reading the model pointer. */
-        h = c->chr;
-        if (h != 0 && c->f12 == 0) {
-            Ch_SetThickness(h, -1.0f);
-            func_00117D58(h, 1);
-            Ch_ClutEnable(h, 0);
-            Ch_ClutDispose(h);
-            func_00110738(h, 0);
-            func_00110718(h, 0);
+        handle = c->chr;
+        if (handle != 0 && c->f12 == 0) {
+            Ch_SetThickness(handle, -1.0f);
+            func_00117D58(handle, 1);
+            Ch_ClutEnable(handle, 0);
+            Ch_ClutDispose(handle);
+            func_00110738(handle, 0);
+            func_00110718(handle, 0);
         }
     }
     func_001B51A0(6, 0);
@@ -1075,9 +1074,8 @@ void MsBtlBridgeBtl2Event(void) {
         int bind_id;
         int chr_idx;
         int char_id;
-        Chr *handle;
         int link;
-        register int pc __asm__("$18"); /* DEBT(REG): keep the bound player in s2 across the hide and party queries. */
+        int pc;
         int hide;
         int keep;
 
@@ -1122,15 +1120,15 @@ void MsBtlBridgeBtl2Event(void) {
             if (c != 0) {
                 int k;
                 if (keep != 0) {
-                    register int found __asm__("$19") = 0; /* DEBT(REG): keep the active party search result in s3. */
+                    char_id = 0;
                     for (j = 0; j < 3; j++) {
                         if (D_003172F0.activeParty[j] == c->f0C) {
-                            found = 1;
+                            char_id = 1;
                             break;
                         }
                     }
                     hide = -2;
-                    if (found != 0) {
+                    if (char_id != 0) {
                         hide = 0;
                     }
                 }
@@ -1158,9 +1156,8 @@ void MsBtlBridgeBtl2Event(void) {
                             } else {
                                 graphicLevelGetNameHash(attachment.character, 0);
                             }
-                            w->f22 = 0;
-                            __asm__("" : : "m"(w->f22)); /* DEBT(ORDER): clear the attachment state before releasing the model pointer. */
                             w->chr = 0;
+                            w->f22 = 0;
                         } else {
                             AtelSetEventElemHandleFromID(i, k, 0);
                             AtelSetEventElemPosFromID(i, k, 0);

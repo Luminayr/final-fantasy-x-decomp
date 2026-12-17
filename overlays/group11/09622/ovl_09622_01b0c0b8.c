@@ -113,7 +113,7 @@ loop:
                 if (func_001B4E18(a1.v[j]) == a2.v[i]) {
                     void **mp0 = args;
                     args[0] = ptrs[i];
-                    *(volatile void **)&mp0[1] = D_01B00978;
+                    mp0[1] = D_01B00978;
                     args[2] = (void *)a1.v[j];
                     *(u8 *)&args[3] = 0;
                     func_01B0EF90(mp0);
@@ -123,7 +123,7 @@ loop:
         }
 
         args[0] = &w->position;
-        *(volatile void **)&mp[1] = D_01B00978;
+        mp[1] = D_01B00978;
         func_01B11D30(mp);
 
         args[0] = &w->lead;
@@ -140,7 +140,7 @@ loop:
         func_01B0EF20(mp);
 
         args[0] = &w->scale;
-        *(volatile void **)&mp[1] = D_01B00978;
+        mp[1] = D_01B00978;
         func_01B11D30(mp);
 
         args[0] = &w->lead;
@@ -149,8 +149,8 @@ loop:
 
         {
             void **p5 = &args[P6_SECOND];
-            *(volatile void **)&args[P6_SECOND] = &w->transform;
-            *(volatile void **)&p5[2] = D_01B00750;
+            args[P6_SECOND] = &w->transform;
+            p5[2] = D_01B00750;
             *(volatile void **)&p5[1] = D_01B00978;
             args[P6_SECOND + 3] = &w->position;
             args[P6_SECOND + 4] = &w->rotation;
@@ -159,7 +159,7 @@ loop:
         }
 
         args[0] = &w->origins[0];
-        *(volatile void **)&mp[1] = D_01B00978;
+        mp[1] = D_01B00978;
         func_01B11D30(mp);
 
         args[0] = &w->actors[0];

@@ -119,21 +119,16 @@ void ovl_09138_1f18(Task9138 *a0)
                         void *pc90 = D_01B00C90;
                         __asm__("" : "+r"(p9e0), "+f"(f1) : "r"(v0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         *(volatile float *)&w->scale400.w = f1;
-                        *(void *volatile *)&v0[1] = D_01B00C08;
-                        __asm__("" : "+r"(v0) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                        {
-                            register void **a0_ __asm__("$4") = v0; /* DEBT(REG): pin to match ee-gcc register allocation */
-                            __asm__("" : "+r"(a0_) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                            v0[2] = p9e0;
-                            p[7] = sub350;
-                            v0[4] = pc90;
-                            m16 = a0_;
-                        }
+                        __asm__("" : "+r"(v0), "+r"(p9e0) : : "memory");
+                        v0[1] = D_01B00C08;
+                        v0[2] = p9e0;
+                        p[7] = sub350;
+                        v0[4] = pc90;
+                        m16 = v0;
                     }
                     p[9] = sub3E0;
-                    w->scale400.x = f0;
-                    __asm__("" : : "f"(f0) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     w->scale400.y = f0;
+                    w->scale400.x = f0;
                 }
                 func_01B09ED0(m16);
             }

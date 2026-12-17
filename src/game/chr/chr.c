@@ -518,13 +518,15 @@ ChrParam *Ch_BlkGetHandle(s32 id)
     }
     {
         ChrDbEnt *found = 0;
+        s32 idx;
         if ((id & 0xF000) == 0xF000) {
-        register s32 idx __asm__("$9") = id & 0xFFF; /* DEBT(REG): Keep the debug character index in t1 across both table lookups. */
         register char *fmt __asm__("$5"); /* DEBT(REG): Select the format in a1 before the shared formatting call. */
         register char *arg2 __asm__("$6"); /* DEBT(REG): Keep the first path component in a2 at the branch join. */
         register char *arg3 __asm__("$7"); /* DEBT(REG): Keep the second path component in a3 at the branch join. */
-        register s32 offset __asm__("$4") = idx * (CHR_NAME_STRIDE * sizeof(char *)); /* DEBT(REG): Multiply the byte stride in a0 before looking up the section. */
-        name = *(char **)((u8 *)D_0057CD90 + offset); /* DEBT(CAST): index D_0057CD90 with the register-pinned byte stride in a0. */
+        s32 offset;
+        idx = id & 0xFFF;
+        offset = idx * (CHR_NAME_STRIDE * sizeof(char *));
+        name = *(char **)((u8 *)D_0057CD90 + offset);
         sec = D_0057CD90[idx * CHR_NAME_STRIDE + CHR_SECTION];
         func_002F0008(buf1, D_00569200, sec, name);
         tag = D_00569220;
@@ -579,10 +581,10 @@ ChrParam *Ch_BlkGetHandle(s32 id)
     } else {
         if (ffx_debugmode != 0) {
             s32 grp = id >> 12;
-            register s32 sub __asm__("$9") = id & 0xFFF; /* DEBT(REG): Compare the database sub-ID in t1 during the scan. */
             s32 i;
+            idx = id & 0xFFF;
             for (i = 0; i < D_0057CD68[grp]; i++) {
-                if (D_0057CD48[grp][i].id == sub) {
+                if (D_0057CD48[grp][i].id == idx) {
                     found = &D_0057CD48[grp][i];
                 }
             }
@@ -782,9 +784,8 @@ void Ch_ReadMotionViewer(Chr *chr, char *a1, char *a2, char *a3)
         u64 f = chr->flags.raw | 0x40;
         s16 four = 4;
         chr->motionClip = &slot->clip;
-        chr->flags.raw = f;
-        __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): Publish the clip and flags before setting h75E. */
         chr->h75E = four;
+        chr->flags.raw = f;
     }
 }
 
@@ -964,7 +965,7 @@ void func_00102288(Chr *dst, Chr *src)
     dst->f1C0 = src->f1C0;
     dst->w404 = src->w404;
 
-    *(ChrBlkD0 *)&dst->b410 = *(ChrBlkD0 *)&src->b410;
+    *(ChrBlkD0 *)((u8 *)dst + 0x410) = *(ChrBlkD0 *)((u8 *)src + 0x410);
     *(ChrBlk10 *)&dst->b4E0 = *(ChrBlk10 *)&src->b4E0;
 
     dst->f4F0 = src->f4F0;
@@ -1102,16 +1103,16 @@ Chr *func_00102B98(s32 id)
             return 0;
         }
         blk = Ch_BlkGetHandle(1);
-        blk->bF8 = 1;
+        ((s8 *)blk)[0xF8] = 1;
     }
     D_0057CE80 = 0;
     func_002EF0D0(chr, 0, sizeof(Chr));
     chr->param = blk;
     chr->active = 1;
     func_00102AF8(chr, blk);
-    *(volatile s32 *)&chr->w1C4 = -1;
-    *(volatile s32 *)&chr->w7F0 = -1;
-    *(volatile s32 *)&chr->w19C = -1;
+    *(volatile s32 *)((u8 *)chr + 0x1C4) = -1;
+    *(volatile s32 *)((u8 *)chr + 0x7F0) = -1;
+    *(volatile s32 *)((u8 *)chr + 0x19C) = -1;
     Ch_SetPos3(chr, 0.0f, 0.0f, 0.0f);
     Ch_SetGravMode(chr, 1);
     func_001103A8(chr, 1.0f, 0);
@@ -1191,9 +1192,8 @@ Chr *func_00102B98(s32 id)
     func_00114A20(chr);
     {
         s16 *p = D_00300500;
-        register u32 j __asm__("$5"); /* DEBT(REG): Scan the character ID list with the counter in a1. */
         u32 k;
-        for (j = 0; j < 0x62; j++, p++) {
+        for (i = 0; (u32)i < 0x62; i++, p++) {
             if (chr->h00 == *p) {
                 chr->flags.raw |= 2;
             }
@@ -1324,11 +1324,11 @@ s32 Ch_MemMove(void)
     Ch_Check((s32)D_00569390, 0x4ED);
     moved = 0;
     for (c = D_00300664; c != D_00300664 + D_00300668; c++) {
-        if (c->active == 0) {
+        if (((s8 *)c)[2] == 0) {
             continue;
         }
         {
-            u64 f = c->flags.raw;
+            u64 f = *(u64 *)((u8 *)c + 0x1A0);
             if (((u32)(f >> 42) & 1) || ((u32)(f >> 43) & 1)) {
                 continue;
             }
@@ -1478,7 +1478,7 @@ void func_00103878(s32 *a0)
         register void *t7 __asm__("$15"); /* DEBT(REG): Pass the return-address slot in t7 to MIPS_STORE_RA. */
         __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): prevent move t7,sp hoisting into prologue */
         t7 = &ra_save;
-        MIPS_STORE_RA(t7);
+        __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     }
     func_002F0C10((u8 *)&D_0057CE90[D_0057CE8C], (void *)a0[1], 7);
     D_0057CE90[D_0057CE8C].ra = ra_save;

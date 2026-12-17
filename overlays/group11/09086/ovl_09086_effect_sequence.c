@@ -21,7 +21,7 @@ typedef struct {
 
 typedef union {
     void *p;
-} Msg1;
+} Msg1_09086;
 
 typedef struct {
     u8 pad00[0x58];
@@ -90,7 +90,7 @@ typedef struct {
     void *b;
     s32 c;
     u8 d;
-} MsgBB48_09086_effect_sequence;
+} MsgBB48_09086;
 
 typedef struct {
     void *a;
@@ -138,7 +138,7 @@ extern struct { u8 pad[0x2C]; u32 f2C; } D_01B026F8, D_01B02730;
 extern u8 D_01B17380[];
 extern void *D_01B173AC;
 
-extern void *func_0013B0F8(s32);
+extern struct Chr *func_0013B0F8(s32);
 extern void Ch_GetPos(void *, float *, float *, float *);
 extern void Ch_ResetMotion(void *);
 extern s32 graphicLevelGetNameHash(void *, s32);
@@ -196,7 +196,7 @@ DEF_CALL6(func_01B14FE8)
 
 static __inline__ void call_func_01B0BB48(void *a, void *b, s32 c, u8 d)
 {
-    MsgBB48_09086_effect_sequence m;
+    MsgBB48_09086 m;
     m.c = c;
     m.d = d;
     m.a = a;
@@ -427,7 +427,7 @@ again:
 
     case 31:
         if (D_01B02140.v20.f[1] <= D_01B01F30.v20.f[1]) {
-            Msg1 m56[1];
+            Msg1_09086 m56[1];
 
             D_01B01F30.v20.w[1] = 0;
             ((s32 *)w->n30.v20.f)[1] = 0;
@@ -455,7 +455,7 @@ again:
             break;
         }
         {
-            Msg1 m60[1];
+            Msg1_09086 m60[1];
 
             m60[0].p = &w->n60;
             func_01B119C0(m60);
@@ -478,8 +478,8 @@ again:
             break;
         }
         {
-            Msg1 m64[1];
-            Msg1 m68[1];
+            Msg1_09086 m64[1];
+            Msg1_09086 m68[1];
 
             m64[0].p = &w->n30;
             func_01B10168(m64);
@@ -516,7 +516,7 @@ again:
 
     case 202:
         {
-            Msg1 m72[1];
+            Msg1_09086 m72[1];
 
             call_func_01B12760(D_01B011D0, D_01B00B20, D_01B008F0, D_01B022F0, D_01B02170, D_01B00890);
             ((s32 *)w->n00.v20.f)[1] = 0;
@@ -589,7 +589,7 @@ again:
 
     case 10000:
         {
-            Msg1 m76[1];
+            Msg1_09086 m76[1];
 
             D_01B00B18 = 10000;
             m76[0].p = arg->f00;

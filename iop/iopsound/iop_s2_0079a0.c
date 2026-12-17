@@ -27,17 +27,9 @@ typedef struct Track {
     u8 pad138[0x04];
 } Track; /* size 0x13C = 316 */
 
-typedef struct Voice {
-    Track *trk;         /* 0x00 */
-    u8 pad04[0x64];
-    u32 flags68;        /* 0x68 */
-    u8 pad6C[0x08];
-} Voice; /* size 0x74 = 116 */
+#include "types/Voice.h"
 
-typedef struct DriverState {
-    u8 pad000[0x720];
-    Track *se_tracks;   /* 0x720 */
-} DriverState;
+#include "types/DriverState.h"
 
 extern SeHeader *D_01873C;
 extern SeEntry *D_01938C;

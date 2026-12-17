@@ -52,7 +52,7 @@ typedef union {
 
 typedef struct {
     u8 pad00[8];
-    volatile unsigned long q08;
+    unsigned long q08;
     float (*light_colors)[4];
     float (*light_directions)[4];
     u8 pad18[0x18];

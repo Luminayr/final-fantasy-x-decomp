@@ -44,8 +44,11 @@ extern void fn_ovl_5098(P8Fade *, float, float, int, int);
 
 static inline void copy_vec(float *dst, float *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 int ovl_09484_0a00(void)

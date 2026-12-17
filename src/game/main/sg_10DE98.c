@@ -77,7 +77,7 @@ void *func_0010E028(void *addr)
         bytes = qwc << 4;
         *(volatile u32 *)0x1000D080 = 0x2000;
         *(volatile u32 *)0x1000D020 = qwc;
-        (*(volatile s32 *)&D_0057EB3C)--;
+        D_0057EB3C--;
         do {
             u32 a = *(volatile u32 *)0x10009030;
             u32 b = *(volatile u32 *)0x1000D010;
@@ -104,7 +104,7 @@ void *func_0010E028(void *addr)
         bytes = qwc << 4;
         *(volatile u32 *)0x1000D080 = 0;
         *(volatile u32 *)0x1000D020 = qwc;
-        (*(volatile s32 *)&D_0057EB3C)--;
+        D_0057EB3C--;
         do {
             u32 a = *(volatile u32 *)0x10009030;
             u32 b = *(volatile u32 *)0x1000D010;
@@ -246,10 +246,8 @@ void Ch_EffectPacketCreateMain(ChrEnt *arg)
             cur_mode = (sub->flags >> 2) & 1;
         }
         if (prev_mode != cur_mode) {
-            func_00113958(cur_mode);
-            __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): separate packet mode switch from cached mode update. */
             prev_mode = cur_mode;
-            __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): keep the next reload after the cached mode update. */
+            func_00113958(cur_mode);
         }
         j = 0;
         if (sub->flags & 1) {

@@ -4,10 +4,7 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
 
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
 typedef struct {
     u32 attr;
@@ -26,20 +23,11 @@ typedef struct {
     u32 hi;
 } SysClock;
 
-typedef struct {
-    void *src;
-    void *dest;
-    int size;
-    int attr;
-} SifDmaTransfer_t;
+#include "../types/SifDmaTransfer_t.h"
 
-typedef struct {
-    u32 w[6];
-} SifRpcDataQueue_t;
+#include "../types/SifRpcDataQueue_t.h"
 
-typedef struct {
-    u32 w[17];
-} SifRpcServerData_t;
+#include "../types/SifRpcServerData_t.h"
 
 typedef struct {
     u8 trycount;

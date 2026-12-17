@@ -7,9 +7,9 @@ typedef struct {
 } Ovl9423Ctx;
 
 typedef struct { void *a, *b, *c, *d; u8 e; u8 pad[3]; } Msg2758;
-typedef struct { void *a, *b; } Msg2_09423_1e38;
-typedef struct { void *a, *b, *c; } Msg3_09423_1e38;
-typedef struct { void *a, *b, *c, *d, *e, *f; } Msg6_09423_1e38;
+typedef struct { void *a, *b; } Msg2_09423;
+typedef struct { void *a, *b, *c; } Msg3_09423;
+typedef struct { void *a, *b, *c, *d, *e, *f; } Msg6_09423;
 typedef struct { void *a, *b; float c; } Msg6bd8;
 typedef struct { void *a, *b; float c, d; } Msg6cb8;
 
@@ -57,20 +57,20 @@ extern u8 g_ovl_dat_16c0[];
 extern u8 g_ovl_dat_16f8[];
 
 static __inline__ void call_2758(void *a, void *b, void *c, void *d, u8 e) { Msg2758 m; m.a=a; m.b=b; m.c=c; m.d=d; m.e=e; fn_ovl_2758(&m); }
-static __inline__ void call_98f0(void *a, void *b) { Msg2_09423_1e38 m; m.a=a; m.b=b; fn_ovl_98f0(&m); }
-static __inline__ void call_86a0(void *a, void *b) { Msg2_09423_1e38 m; m.a=a; m.b=b; fn_ovl_86a0(&m); }
-static __inline__ void call_6aa8(void *a, void *b) { Msg2_09423_1e38 m; m.a=a; m.b=b; fn_ovl_6aa8(&m); }
-static __inline__ void call_7760(void *a, void *b) { Msg2_09423_1e38 m; m.a=a; m.b=b; fn_ovl_7760(&m); }
-static __inline__ void call_39f8(void *a, void *b) { Msg2_09423_1e38 m; m.a=a; m.b=b; fn_ovl_39f8(&m); }
-static __inline__ void call_a858(void *a, void *b, void *c, void *d, void *e, void *f) { Msg6_09423_1e38 m; m.a=a; m.b=b; m.c=c; m.d=d; m.e=e; m.f=f; fn_ovl_a858(&m); }
-static __inline__ void call_c9b8(void *a, void *b, void *c, void *d, void *e, void *f) { Msg6_09423_1e38 m; m.a=a; m.b=b; m.c=c; m.d=d; m.e=e; m.f=f; fn_ovl_c9b8(&m); }
-static __inline__ void call_c148(void *a, void *b, void *c, void *d, void *e, void *f) { Msg6_09423_1e38 m; m.a=a; m.b=b; m.c=c; m.d=d; m.e=e; m.f=f; fn_ovl_c148(&m); }
-static __inline__ void call_c110(void *a, void *b) { Msg2_09423_1e38 m; m.a=a; m.b=b; fn_ovl_c110(&m); }
+static __inline__ void call_98f0(void *a, void *b) { Msg2_09423 m; m.a=a; m.b=b; fn_ovl_98f0(&m); }
+static __inline__ void call_86a0(void *a, void *b) { Msg2_09423 m; m.a=a; m.b=b; fn_ovl_86a0(&m); }
+static __inline__ void call_6aa8(void *a, void *b) { Msg2_09423 m; m.a=a; m.b=b; fn_ovl_6aa8(&m); }
+static __inline__ void call_7760(void *a, void *b) { Msg2_09423 m; m.a=a; m.b=b; fn_ovl_7760(&m); }
+static __inline__ void call_39f8(void *a, void *b) { Msg2_09423 m; m.a=a; m.b=b; fn_ovl_39f8(&m); }
+static __inline__ void call_a858(void *a, void *b, void *c, void *d, void *e, void *f) { Msg6_09423 m; m.a=a; m.b=b; m.c=c; m.d=d; m.e=e; m.f=f; fn_ovl_a858(&m); }
+static __inline__ void call_c9b8(void *a, void *b, void *c, void *d, void *e, void *f) { Msg6_09423 m; m.a=a; m.b=b; m.c=c; m.d=d; m.e=e; m.f=f; fn_ovl_c9b8(&m); }
+static __inline__ void call_c148(void *a, void *b, void *c, void *d, void *e, void *f) { Msg6_09423 m; m.a=a; m.b=b; m.c=c; m.d=d; m.e=e; m.f=f; fn_ovl_c148(&m); }
+static __inline__ void call_c110(void *a, void *b) { Msg2_09423 m; m.a=a; m.b=b; fn_ovl_c110(&m); }
 static __inline__ void call_6bd8(void *a, void *b, float c) { Msg6bd8 m; m.a=a; m.b=b; m.c=c; fn_ovl_6bd8(&m); }
-static __inline__ void call_7c30(void *a, void *b, void *c) { Msg3_09423_1e38 m; m.a=a; m.b=b; m.c=c; fn_ovl_7c30(&m); }
-static __inline__ void call_8d78(void *a, void *b, void *c) { Msg3_09423_1e38 m; m.a=a; m.b=b; m.c=c; fn_ovl_8d78(&m); }
+static __inline__ void call_7c30(void *a, void *b, void *c) { Msg3_09423 m; m.a=a; m.b=b; m.c=c; fn_ovl_7c30(&m); }
+static __inline__ void call_8d78(void *a, void *b, void *c) { Msg3_09423 m; m.a=a; m.b=b; m.c=c; fn_ovl_8d78(&m); }
 static __inline__ void call_6cb8(void *a, void *b, float c, float d) { Msg6cb8 m; m.a=a; m.b=b; m.c=c; m.d=d; fn_ovl_6cb8(&m); }
-static __inline__ void call_3790(void *a, void *b, void *c) { Msg3_09423_1e38 m; m.a=a; m.b=b; m.c=c; fn_ovl_3790(&m); }
+static __inline__ void call_3790(void *a, void *b, void *c) { Msg3_09423 m; m.a=a; m.b=b; m.c=c; fn_ovl_3790(&m); }
 
 void ovl_09423_1e38(void **arg) {
     Ovl9423Ctx *ctx = (Ovl9423Ctx *)arg[1];

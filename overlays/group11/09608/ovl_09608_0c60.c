@@ -5,13 +5,13 @@
 typedef struct {
     u8 pad00[0x2C];
     void *w2C;
-} OvlMgr_09608_0c60;
+} Ovl09608Mgr;
 
 extern s32 D_01B00040[];
 extern void D_01B008B8(P8Task *);
 extern P8Motion D_01B04568[];
 extern s32 D_01B045C8[];
-extern OvlMgr_09608_0c60 D_01B045D8;
+extern Ovl09608Mgr D_01B045D8;
 extern u8 *D_01B04AE4;
 
 extern void func_01B01E18(int, int);

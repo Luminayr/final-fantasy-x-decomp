@@ -8,15 +8,6 @@ static inline void copy_vec(void *src, void *dst)
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
-static inline void copy_vec_v1(void *src, void *dst)
-{
-    /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-    register void *d __asm__("$3") = dst;
-    /* DEBT(FAKE): Hand-scheduled quadword copy keeps the value in a3 until the paired sq. */
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(d) : "memory");
-}
-
 typedef struct {
     u8 pad00[0x0C];
     float f0C;
@@ -45,10 +36,16 @@ typedef struct {
     int wE0C;
     int wE10;
     int wE14;
-} OvlState_09632_20a8;
+} Ovl09632State_20a8;
 
 extern u8 D_01B09558[];
-extern OvlState_09632_20a8 *D_01B096A0;
+extern Ovl09632State_20a8 *D_01B096A0;
+
+extern s32 func_0010D380(void *, int, int);
+extern s32 func_0010D3A8(void *, int, int);
+extern void func_0010D4A0(void *, int);
+extern void func_0010D4D8(void *, int);
+extern void func_00173650(void *);
 
 extern void *func_01B02858(int);
 extern void func_01B03748(int, int);
@@ -58,7 +55,7 @@ extern void func_01B04828(void *);
 extern P8Task *func_01B04FD0(P8TaskFn);
 extern void func_01B05050(void *);
 extern void func_01B05198(P8Task *);
-extern void func_01B05330(void *, void *, int, int, int, int, float);
+extern int func_01B05330(void *, void *, int, int, int, int, float);
 extern void func_01B057A0(void *, void *);
 extern void func_01B06168(float *, float *, float *);
 extern void func_01B08CA0(void *, int, int, float, float);
@@ -68,7 +65,7 @@ void func_01B02230(P8Task *);
 
 void func_01B020A8(void)
 {
-    OvlState_09632_20a8 *s = D_01B096A0;
+    Ovl09632State_20a8 *s = D_01B096A0;
     P8PObj *m1 = &s->sub130;
 
     func_01B05330(D_01B09558, m1, 1, 0, 0, 0, 0.01f);
@@ -77,7 +74,7 @@ void func_01B020A8(void)
     m1->trans.f[1] -= 3000.0f;
 
     func_01B05330(D_01B09558, &s->sub000, 0, 0, 0, 0, 0.02f);
-    copy_vec_v1(s->vecC10, s->sub000.trans.f);
+    copy_vec(s->vecC10, s->sub000.trans.f);
     s->sub000.rot.v.y = s->fE08;
     s->sub000.trans.f[1] -= 3000.0f;
 }
@@ -85,7 +82,7 @@ void func_01B020A8(void)
 void func_01B02198(void)
 {
     u8 buf[0x10];
-    OvlState_09632_20a8 *s = D_01B096A0;
+    Ovl09632State_20a8 *s = D_01B096A0;
     SubObjD80 *d = &s->subD80;
 
     func_01B08CA0(d, 1, 0, 0.0f, 0.3f);
@@ -100,7 +97,7 @@ void func_01B02198(void)
 
 void func_01B02230(P8Task *task)
 {
-    OvlState_09632_20a8 *s = D_01B096A0;
+    Ovl09632State_20a8 *s = D_01B096A0;
     P8PObj *m;
 
     s->wE14--;
@@ -113,7 +110,7 @@ void func_01B02230(P8Task *task)
         return;
     }
     func_01B05330(D_01B09558, m, 1, 0, 0, 0, 0.01f);
-    copy_vec_v1(s->vecC10, m->trans.f);
+    copy_vec(s->vecC10, m->trans.f);
     m->rot.v.y = s->fE08;
 
     m = func_01B094C0();
@@ -121,13 +118,13 @@ void func_01B02230(P8Task *task)
         return;
     }
     func_01B05330(D_01B09558, m, 0, 0, 0, 0, 0.02f);
-    copy_vec_v1(s->vecC10, m->trans.f);
+    copy_vec(s->vecC10, m->trans.f);
     m->rot.v.y = s->fE08;
 }
 
 void func_01B02320(void)
 {
-    OvlState_09632_20a8 *s = D_01B096A0;
+    Ovl09632State_20a8 *s = D_01B096A0;
     P8Task *t;
 
     s->wE14 = 1;
@@ -139,7 +136,7 @@ void func_01B02320(void)
 
 void func_01B02380(void)
 {
-    OvlState_09632_20a8 *s = D_01B096A0;
+    Ovl09632State_20a8 *s = D_01B096A0;
 
     if (s->taskE00 != 0) {
         func_01B05050(s->taskE00);
@@ -149,7 +146,7 @@ void func_01B02380(void)
 
 void func_01B023C0(void)
 {
-    OvlState_09632_20a8 *s = D_01B096A0;
+    Ovl09632State_20a8 *s = D_01B096A0;
 
     func_01B03C80(1, s->subB10);
     copy_vec(s->vecBD0, s->vecBF0);
@@ -173,7 +170,7 @@ void func_01B024A8(void)
 {
     float v0[4];
     float v1[4];
-    OvlState_09632_20a8 *s = D_01B096A0;
+    Ovl09632State_20a8 *s = D_01B096A0;
 
     v0[0] = 0.0f;
     v0[1] = s->fE08;

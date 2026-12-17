@@ -13,7 +13,7 @@ typedef struct {
     float fE4;
     float fE8;
     u8 padEC[0x44];
-} OvlCtx_09520_0bf8;
+} Ovl09520Ctx;
 
 typedef struct {
     s32 w00;
@@ -30,7 +30,7 @@ extern P8Fade D_01B04AD0[];
 extern u8 *D_01B04B50;
 extern s32 D_01B04B54;
 extern P8PppMgr D_01B04B58;
-extern OvlCtx_09520_0bf8 D_01B04BA0[];
+extern Ovl09520Ctx D_01B04BA0[];
 extern u8 *D_01B05060;
 extern u8 *D_01B05064;
 extern u8 D_01B0A2D0[];
@@ -66,7 +66,7 @@ int ovl_09520_0bf8(void)
     u8 *p = D_01B8F400;
     u8 *res;
     P8PppMgr *mgr;
-    OvlCtx_09520_0bf8 *ctx;
+    Ovl09520Ctx *ctx;
     Vec4 pos;
     float f20;
     void *chr;
@@ -87,28 +87,40 @@ int ovl_09520_0bf8(void)
 
     ctx = &D_01B04BA0[2];
     func_01B03D30(mgr, ctx, 0.4f, 2, 0, 0, 0);
-    MMI_COPY_LQ_A3(&ctx->pos, &pos);
-    MMI_COPY_SQ_A3(&ctx->pos);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&ctx->pos), "r"(&pos)
+                     : "$7", "memory");
     ctx->fC4 = f20;
     ctx->fE8 = -14.0f;
 
     ctx = &D_01B04BA0[0];
     func_01B03D30(mgr, ctx, 0.4f, 0, 30, 0, 0);
-    MMI_COPY_LQ_A3(&ctx->pos, &pos);
-    MMI_COPY_SQ_A3(&ctx->pos);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&ctx->pos), "r"(&pos)
+                     : "$7", "memory");
     ctx->fC4 = f20;
 
     ctx = &D_01B04BA0[3];
     func_01B03D30(mgr, ctx, 1.5f, 3, 150, 0, 0);
-    MMI_COPY_LQ_A3(&ctx->pos, &pos);
-    MMI_COPY_SQ_A3(&ctx->pos);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&ctx->pos), "r"(&pos)
+                     : "$7", "memory");
     ctx->fC4 = f20;
     ctx->pos.y += 40.0f;
 
     ctx = &D_01B04BA0[1];
     func_01B03D30(mgr, ctx, 0.6f, 1, 300, 0, 0);
-    MMI_COPY_LQ_A3(&ctx->pos, &pos);
-    MMI_COPY_SQ_A3(&ctx->pos);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&ctx->pos), "r"(&pos)
+                     : "$7", "memory");
     ctx->fC4 = f20;
 
     chr = func_01B01258(-1);

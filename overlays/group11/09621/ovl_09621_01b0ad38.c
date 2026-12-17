@@ -153,11 +153,14 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
         tmp[3] = (int)((float)n->iC0[3] * n->v20[3]);
         func_00173650(tmp);
 
-        VU0_LQC2_INPUTS(31, v50, n->v80, v50);
-        VU0_LQC2(30, 0x0, n->v80);
-        VU0_OP("vmul.xyzw $vf31, $vf31, $vf30");
-        VU0_OP("vftoi0.xyzw $vf31, $vf31");
-        VU0_SQC2(31, 0x0, tmp);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0x0(%1)\n"
+                         "vmul.xyzw $vf31, $vf31, $vf30\n"
+                         "vftoi0.xyzw $vf31, $vf31\n"
+                         "sqc2     $vf31, 0x0(%2)"
+                         :
+                         : "r"(v50), "r"(n->v80), "r"(tmp)
+                         : "memory");
         func_00173A38(tmp);
 
         if (n->flags & 8) {

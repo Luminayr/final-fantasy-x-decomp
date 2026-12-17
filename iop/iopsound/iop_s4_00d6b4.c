@@ -9,22 +9,7 @@ extern s32 D_018F98;
 extern s32 D_019318;
 extern s32 D_06D2E0;
 
-typedef struct {
-    u8 *f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s32 f1C;
-    s32 f20;
-    s32 f24;
-    u32 f28;
-    u8 pad2C[0x44 - 0x2C];
-    s32 f44;
-    u8 pad48[112 - 0x48];
-} StreamCh;
+#include "types/StreamCh.h"
 
 s32 func_00D6B4(s32 ch) {
     StreamCh *s = (StreamCh *)D_018754;

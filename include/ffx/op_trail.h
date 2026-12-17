@@ -251,7 +251,7 @@ typedef struct OpPointFifo {
 
 void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 parameter);
 void func_002B3EA8(OpPointFifo *fifo, u16 type, u16 flags, s32 capacity);
-void func_002B3ED0(OpPointFifo *fifo, const float *point, u16 parameter);
+int func_002B3ED0(OpPointFifo *fifo, const float *point, u16 parameter);
 
 /* String tables selected by func_002DE320 / func_002DE410. */
 extern char *D_00566348[8];

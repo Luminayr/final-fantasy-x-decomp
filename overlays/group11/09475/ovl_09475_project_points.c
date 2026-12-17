@@ -7,18 +7,15 @@ void func_01B019C0(float *matrix, float *src, float *dst, int n) {
     VU0_LQC2(3, 32, matrix);
     VU0_LQC2(4, 48, matrix);
     do {
-        VU0_LQC2(31, 0, src);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(src) : "memory");
         PROJECT_ACCUMULATE_XYZ();
         VU0_OP("vmaddw.xyzw $vf30, $vf4, $vf31w");
-        VU0_OP("vdiv Q, $vf0w, $vf30w");
-        VU0_OP("vwaitq");
-        VU0_OP("vmulq.xyz $vf30, $vf30, Q");
+        __asm__ volatile("vdiv Q, $vf0w, $vf30w");
+        __asm__ volatile("vwaitq");
+        __asm__ volatile("vmulq.xyz $vf30, $vf30, Q");
         VU0_SQC2(30, 0, dst);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for n, -1. */
-        MIPS_ADDI(n, -1);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for src, 16. */
-        MIPS_ADDI(src, 16);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for dst, 16. */
-        MIPS_ADDI(dst, 16);
+        n = remainingProjectionPoints(n);
+        src = nextProjectionPoint(src);
+        dst = nextProjectionPoint(dst);
     } while (zero != n);
 }

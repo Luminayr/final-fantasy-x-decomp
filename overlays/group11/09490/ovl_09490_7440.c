@@ -70,15 +70,18 @@ s32 func_01B07440(P8PppMgr *manager, u8 *packet) {
                         func_002DD3C0(&mat[0][0], id_p, cur->rot.f);
                         break;
                     case 2:
-                        MMI_COPY_LQ_A3(mat[0], cur->basis.matrix[0]);
-                        MMI_COPY_SQ_A3(mat[0]);
+                        __asm__ volatile("lq       $7, 0(%1)\n"
+                                         "sq       $7, 0(%0)"
+                                         :
+                                         : "r"(mat[0]), "r"(cur->basis.matrix[0])
+                                         : "$7", "memory");
                         /* DEBT(FAKE): hand-scheduled row copy uses the destination already in s2. */
                         __asm__ volatile("lq $7, 0(%1)" : : "r"(mat[1]), "r"(cur->basis.matrix[1]), "g"(mat[1]) : "$7");
                         __asm__ volatile("sq $7, 0($18)" : : : "memory");
-                        MMI_COPY_LQ_A3(mat[2], cur->basis.matrix[2]);
-                        MMI_COPY_SQ_A3(mat[2]);
-                        MMI_COPY_LQ_A3(mat[3], id_mat[3]);
-                        MMI_COPY_SQ_A3(mat[3]);
+                        __asm__ volatile("lq $7, 0(%1)" : : "r"(mat[2]), "r"(cur->basis.matrix[2]) : "$7", "memory");
+                        __asm__ volatile("sq $7, 0(%0)" : : "r"(mat[2]) : "memory");
+                        __asm__ volatile("lq $7, 0(%1)" : : "r"(mat[3]), "r"(id_mat[3]) : "$7", "memory");
+                        __asm__ volatile("sq $7, 0(%0)" : : "r"(mat[3]) : "memory");
                         break;
                     default:
                         func_002DD1C8(&mat[0][0], id_p, cur->rot.f[2]);
@@ -99,8 +102,11 @@ s32 func_01B07440(P8PppMgr *manager, u8 *packet) {
                     if (cur->slotCallbacks != 0) {
                         D_006A3BC8 = cur->slotCallbacks;
                     }
-                    MMI_COPY_LQ_A3(D_006A3BB0, cur->color.f);
-                    MMI_COPY_SQ_A3(D_006A3BB0);
+                    __asm__ volatile("lq       $7, 0(%1)\n"
+                                     "sq       $7, 0(%0)"
+                                     :
+                                     : "r"(D_006A3BB0), "r"(cur->color.f)
+                                     : "$7", "memory");
                     func_002DCE38(&D_006A39B0[0][0], &D_006A3970[0][0], &D_006A3930[0][0]);
                     func_002DCE38(&D_006A3AB0[0][0], &D_006A3A70[0][0], &D_006A39B0[0][0]);
 

@@ -93,11 +93,7 @@ extern s8 MsEffectGetTargetFlag(u8 id);
 extern int MsGetSaveChrSummon(int a);
 struct Oef2Hdr;
 
-typedef union {
-    void *p;
-    int i;
-    float f;
-} Word;
+#include "../../types/Word_09150.h"
 
 #define DEF_CALL1(name) static __inline__ void call_##name(void *a) { void *m[1]; m[0] = a; name(m); }
 #define DEF_CALL2(name) static __inline__ void call_##name(void *a, void *b) { void *m[2]; m[0] = a; m[1] = b; name(m); }
@@ -112,7 +108,7 @@ DEF_CALL2(func_01B04680)
 
 static __inline__ void start_group(Group_09247_summon_scene *group, void *parent, int actor, int mode)
 {
-    Word m[4];
+    Word_09150 m[4];
     m[0].p = group;
     m[1].p = parent;
     m[2].i = actor;
@@ -148,7 +144,7 @@ static __inline__ void show_actor(Actor *actor, u8 alpha)
 
 static __inline__ void start_sound(ResourceNode *sound, void *parent, void *source, void *target, void *resource, int index)
 {
-    Word m[6];
+    Word_09150 m[6];
     m[0].p = sound;
     m[1].p = parent;
     m[2].p = source;
@@ -160,40 +156,28 @@ static __inline__ void start_sound(ResourceNode *sound, void *parent, void *sour
 
 static __inline__ void play_sound(ResourceNode *sound, int delay)
 {
-    Word m[2];
+    Word_09150 m[2];
     m[0].p = sound;
     m[1].i = delay;
     func_01B0CB08(m);
 }
 
-static __inline__ void start_transform(void *node, void *parent, void *data, void *position, void *rotation, void *scale)
-{
-    void *m[6];
-    m[0] = node;
-    m[1] = parent;
-    m[2] = data;
-    m[3] = position;
-    m[4] = rotation;
-    m[5] = scale;
-    func_01B0B250(m);
-}
+#define SHARED_FN start_transform
+#define SHARED_S1 func_01B0B250
+#include "shared/start_transform_09150.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
-static __inline__ void start_particles(void *node, void *parent, void *transform, void *resource, void *data, int index)
-{
-    Word m[6];
-    m[0].p = node;
-    m[1].p = parent;
-    m[2].p = transform;
-    m[3].p = resource;
-    m[4].p = data;
-    m[5].i = index;
-    func_01B0D3B0(m);
-}
+#define SHARED_FN start_particles
+#define SHARED_S1 func_01B0D3B0
+#include "shared/start_particles_09150.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
 static __inline__ void start_lit_particles(void *node, void *parent, void *transform, void *resource, void *data,
                                            int index, Light *light)
 {
-    Word m[7];
+    Word_09150 m[7];
     m[0].p = node;
     m[1].p = parent;
     m[2].p = transform;
@@ -206,7 +190,7 @@ static __inline__ void start_lit_particles(void *node, void *parent, void *trans
 
 static __inline__ void fade_light(Light *light, int mode, float rate)
 {
-    Word m[4];
+    Word_09150 m[4];
     m[0].p = light;
     m[1].i = mode;
     m[2].f = rate;
@@ -215,7 +199,7 @@ static __inline__ void fade_light(Light *light, int mode, float rate)
 
 static __inline__ void restore_light(Light *light, int mode, float rate, float threshold)
 {
-    Word m[4];
+    Word_09150 m[4];
     m[0].p = light;
     m[1].i = mode;
     m[2].f = rate;
@@ -225,7 +209,7 @@ static __inline__ void restore_light(Light *light, int mode, float rate, float t
 
 static __inline__ void start_actor_group(void *node, void *parent, Actor *actor, Group_09247_summon_scene *group, int alpha)
 {
-    Word m[5];
+    Word_09150 m[5];
     m[0].p = node;
     m[1].p = parent;
     m[2].p = actor;
@@ -236,7 +220,7 @@ static __inline__ void start_actor_group(void *node, void *parent, Actor *actor,
 
 static __inline__ void set_motion(Actor *actor, int first, int second)
 {
-    Word m[3];
+    Word_09150 m[3];
     m[0].p = actor;
     m[1].i = first;
     m[2].i = second;
@@ -245,7 +229,7 @@ static __inline__ void set_motion(Actor *actor, int first, int second)
 
 static __inline__ void shake(void *node, float a, float b, float c, float d, float e, int mode)
 {
-    Word m[7];
+    Word_09150 m[7];
     m[0].p = node;
     m[1].f = a;
     m[2].f = b;
@@ -258,7 +242,7 @@ static __inline__ void shake(void *node, float a, float b, float c, float d, flo
 
 static __inline__ void blend_color(ColorTransition *transition, float step, int repetitions)
 {
-    Word m[3];
+    Word_09150 m[3];
     m[0].p = transition;
     m[1].f = step;
     m[2].i = repetitions;
@@ -267,7 +251,7 @@ static __inline__ void blend_color(ColorTransition *transition, float step, int 
 
 static __inline__ void fade_color(ColorTransition *transition, float step, int repetitions)
 {
-    Word m[3];
+    Word_09150 m[3];
     m[0].p = transition;
     m[1].f = step;
     m[2].i = repetitions;

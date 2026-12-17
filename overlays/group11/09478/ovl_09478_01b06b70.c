@@ -169,16 +169,19 @@ void ovl_09478_01b06e90(void)
     {
         float half = 0.5f;
         u32 bits;
-        MIPS_MFC1(bits, half);
-        VU0_LQC2(1, 0, v180);
-        VU0_QMTC2(2, bits);
-        VU0_OP("vmulx.xyzw $vf1xyzw, $vf1xyzw, $vf2x");
-        VU0_SQC2(1, 0, v180);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(half));
+        __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(v180) : "memory");
+        __asm__ volatile("qmtc2 %0, $vf2" : : "r"(bits));
+        __asm__ volatile("vmulx.xyzw $vf1xyzw, $vf1xyzw, $vf2x");
+        __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(v180) : "memory");
     }
-    VU0_LQC2(1, 0, g->scene.transforms[1].m[3]);
-    VU0_LQC2(2, 0, v180);
-    VU0_OP("vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz");
-    VU0_SQC2(1, 0, g->scene.transforms[1].m[3]);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz\n"
+                     "sqc2     $vf1, 0(%0)"
+                     :
+                     : "r"(g->scene.transforms[1].m[3]), "r"(v180)
+                     : "memory");
 
     v180[0] = 0.0f;
     v180[1] = g->scene.offsetY;
@@ -188,10 +191,13 @@ void ovl_09478_01b06e90(void)
     func_01B0C5E8(m00, g->scene.poses[1].rotation.f);
     func_002DCE08(v180, m00, v180);
     func_002DD0C0(m00, g->scene.transforms[1].m);
-    VU0_LQC2(1, 0, m00[3]);
-    VU0_LQC2(2, 0, v180);
-    VU0_OP("vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz");
-    VU0_SQC2(1, 0, m00[3]);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz\n"
+                     "sqc2     $vf1, 0(%0)"
+                     :
+                     : "r"(m00[3]), "r"(v180)
+                     : "memory");
 
     res = D_01B10300;
     func_01B0A620(st140);

@@ -36,8 +36,11 @@ void func_01B07030(Ovl7030Pool *pool, u32 count)
     pool->cursor = 0;
     it = pool->items;
     for (i = 0; i < pool->count; i++, it++) {
-        MMI_SQ_ZERO(0, it);
-        MMI_SQ_ZERO(16, it);
+        __asm__ volatile("sq       $0, 0(%0)\n"
+                         "sq       $0, 16(%0)"
+                         :
+                         : "r"(it)
+                         : "memory");
         it->v.s.h0C = 32;
         it->col.rgba = 0x80008080;
         it->col.b[2] = func_002B3D10(64) + 64;

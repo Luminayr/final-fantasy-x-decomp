@@ -64,23 +64,19 @@ int func_01B00BB8(void)
     return 1;
 }
 
-int func_01B00BC0(void)
-{
-    func_01B016A0(D_01B01A10);
-    D_006A3924 = &D_01B00498;
-    func_00267658(&D_01B004D0, 0x1000, D_01B00494->parts[0], 1);
-    D_01B004D0.pose.position.x = 0.0f;
-    D_01B004D0.pose.position.y = 0.0f;
-    D_01B004D0.pose.position.z = 0.0f;
-    D_01B004D0.pose.position.w = 1.0f;
-    D_01B004D0.pose.angles[0] = 0;
-    D_01B004D0.pose.angles[1] = 0;
-    D_01B004D0.pose.angles[2] = 0;
-    D_01B004D0.pose.angles[3] = 1;
-    D_01B004D0.pose.scale[2] = D_01B004D0.pose.scale[1] = D_01B004D0.pose.scale[0] = 0.0125f;
-    D_01B004D0.pose.scale[3] = 1.0f;
-    return 1;
-}
+#define SHARED_FN func_01B00BC0
+#define SHARED_S1 func_01B016A0
+#define SHARED_S2 D_01B01A10
+#define SHARED_S3 D_01B00498
+#define SHARED_S4 D_01B004D0
+#define SHARED_S5 D_01B00494
+#include "shared/func_01B18BE0_09521.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
 
 int func_01B00C70(void)
 {

@@ -1,7 +1,8 @@
-/* EE Battle-Effect Overlay: group 0x11, file 09065 (shared by ~129 p4/p2 overlays)
+/* EE Battle-Effect Overlay: group 0x11, file 09065 (shared by 131 p4/p2 overlays)
  * .text: 0x01B03E90..0x01B04048 (1 function, 440B).
  */
 #include "../../ring_mesh.h"
+#include "ffx/model_draw.h"
 
 #include "ovl_resident.h"
 typedef struct {
@@ -25,48 +26,39 @@ typedef struct {
 } Ovl3E90Ctx;
 
 extern void *func_01B04048(const P2Wave *, const P2Ring *, const P2Texture *, P2Mesh *, const Vec4 *, const Vec4 *, const Vec4 *);
-extern void *func_002B0178(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4);
-extern void func_002B0400(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
 extern void func_002B5830(void *dst, void *src);
-extern void func_002B7B20(P2Mesh *mesh, Ovl3E90Ctx *ctx);
+extern void func_002B56D8(void *dst, void *a, void *b);
+extern u8 *func_002B7B20(P2Mesh *mesh, Ovl3E90Ctx *ctx);
 
-void func_01B03E90(Ovl3E90Obj *a0, P2Wave *wave, const P2Ring *ring, const P2Texture *texture, int a4, void *a5, void *a6, void *a7)
+void func_01B03E90(Ovl3E90Obj *a0, P2Wave *wave, const P2Ring *ring, const P2Texture *texture, const s16 *lights,
+                   Vec4 *a5, Vec4 *a6, Vec4 *a7)
 {
-    u8 *buf;
+    ScriptThread *thread;
     P2Mesh *mesh;
-    Ovl3E90Ctx *ctx;
+    OpMdDrawReq *ctx;
 
-    buf = func_002B3888(0x400);
+    thread = func_002B3888(0x400);
     mesh = a0->mesh;
     func_01B04048(wave, ring, texture, mesh, a5, a6, a7);
 
-    ctx = (Ovl3E90Ctx *)(buf + 0x100);
-    func_002B0178(ctx, buf, a0, wave, -1);
+    ctx = &thread->scratch.draw;
+    func_002B0178(ctx, thread, (OpusPool *)a0, (ScriptSub *)wave, -1);
+
+    ctx->flags = 0x44C;
+    ctx->specular = 0;
+    ctx->workBuffer = (void *)0x01F80000;
+    func_002B0400(ctx, thread, (OpusPool *)a0, (ScriptSub *)wave, lights);
 
     {
-        /* DEBT(FAKE): pin 0x44C/0x01F80000 to v1/v0 to match ee-gcc register choice */
-        s32 w00 = 0x44C;
-        s32 w04 = 0x01F80000;
-        ctx->w00 = w00;
-        ctx->w1C = 0;
-        ctx->w04 = w04;
-    }
-    func_002B0400(ctx, buf, a0, wave, (void *)a4);
-
-    {
-        /* DEBT(FAKE): pin scissor constants to v1/a0/a1 and b4C temp to v0 */
-        s32 c0 = (int)(wave->drawParameter3C * 0.5f);
-        s16 h52 = 0x1FF;
-        s16 h50 = 1;
-        s16 h56 = 0x19F;
-        float f4c;
-        ctx->b4C = c0;
-        f4c = (*(volatile float *)&wave->drawParameter4C) * 0.5f;
-        *(volatile s16 *)&ctx->h52 = h52;
-        *(volatile s16 *)&ctx->h54 = h50;
-        *(volatile s16 *)&ctx->h56 = h56;
-        *(volatile s16 *)&ctx->h50 = h50;
-        ctx->b4D = (s8)(int)f4c;
+        /* DEBT(ORDER): Read the light level between the base level and ordered scissor stores. */
+        float lightLevel;
+        ctx->baseLevel = (int)(wave->params[0].w * 0.5f);
+        lightLevel = (*(volatile float *)&wave->params[1].w) * 0.5f;
+        *(volatile s16 *)&ctx->right = 0x1FF;
+        *(volatile s16 *)&ctx->top = 1;
+        *(volatile s16 *)&ctx->bottom = 0x19F;
+        *(volatile s16 *)&ctx->left = 1;
+        ctx->lightLevel = (u8)(int)lightLevel;
     }
 
     if ((texture->words[0] & 0x3FFF) >= 0x3400) {
@@ -75,9 +67,9 @@ void func_01B03E90(Ovl3E90Obj *a0, P2Wave *wave, const P2Ring *ring, const P2Tex
         mesh->flags = (mesh->flags | 0x10) & ~4;
     }
 
-    func_002B5830(buf + 0x80, a5);
-    func_002B56D8(buf + 0xC0, a6, buf + 0x80);
-    func_002B56D8(buf + 0xC0, a7, buf + 0xC0);
+    func_002B5830(thread->m80, a5);
+    func_002B56D8(thread->mC0, a6, thread->m80);
+    func_002B56D8(thread->mC0, a7, thread->mC0);
     func_002B7B20(mesh, ctx);
     func_002B39C0(0x400);
 }

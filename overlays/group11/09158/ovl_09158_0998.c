@@ -2,7 +2,7 @@
 #include "ovl_msg_types.h"
 /* Shared 09158/09159 effect initializer (520 B, 2 containers). */
 
-typedef struct { u8 pad00[0x64]; float f64; } OvlObj_09158_0998;
+#include "../../types/Ovl09158Obj.h"
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -17,7 +17,7 @@ extern P8PObj g_ovl_ctx[];
 
 extern void fn_ovl_37a8(void *, void *, void *, int);
 extern void fn_ovl_0f60(int, void *, int);
-extern OvlObj_09158_0998 *fn_ovl_3880(void *, void *, int, int, float, int, void *);
+extern Ovl09158Obj *fn_ovl_3880(void *, void *, int, int, float, int, void *);
 extern void fn_ovl_3008(void *, void *, void *);
 extern int fn_ovl_0d10(int);
 extern P8Task *fn_ovl_3520(P8TaskFn);
@@ -39,7 +39,7 @@ int ovl_09158_0998(void)
     ctx = g_ovl_ctx;
     for (i = 0; i < g_ovl_dat_0540.count; i++) {
         float pos[4];
-        OvlObj_09158_0998 *obj;
+        Ovl09158Obj *obj;
         u8 *q;
         fn_ovl_0f60(i, pos, 0);
         obj = fn_ovl_3880(mgr, ctx, 1, delay, 0.025f, 0, 0);

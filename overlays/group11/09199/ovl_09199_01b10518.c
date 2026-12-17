@@ -62,16 +62,19 @@ void ovl_09199_01b10518(VisitCtx10518 *ctx)
         Node10518 *n = ctx->node;
         float *v20 = n->v20;
         if (n->w58 != 0) {
-            VU0_LQC2_INPUTS(30, n->v40, v20, n->v50);
-            VU0_LQC2(31, 0, v20);
-            VU0_LQC2_INPUTS(29, n->v50, n->v40, n->v50);
-            VU0_OP("vmuly.xyzw $vf30xyzw, $vf30xyzw, $vf29y");
-            VU0_OP("vadd.xyzw $vf31xyzw, $vf31xyzw, $vf30xyzw");
-            VU0_SQC2(31, 0, v20);
-            VU0_OP("vftoi0.xyzw $vf31xyzw, $vf31xyzw");
-            VU0_SQC2(31, 0, col);
-            VU0_OP("vaddy.x $vf29x, $vf29x, $vf29y");
-            VU0_SQC2(29, 0, n->v50);
+            __asm__ volatile("lqc2     $vf30, 0(%0)\n"
+                             "lqc2     $vf31, 0(%1)\n"
+                             "lqc2     $vf29, 0(%2)\n"
+                             "vmuly.xyzw $vf30xyzw, $vf30xyzw, $vf29y\n"
+                             "vadd.xyzw $vf31xyzw, $vf31xyzw, $vf30xyzw\n"
+                             "sqc2     $vf31, 0(%1)\n"
+                             "vftoi0.xyzw $vf31xyzw, $vf31xyzw\n"
+                             "sqc2     $vf31, 0(%3)\n"
+                             "vaddy.x  $vf29x, $vf29x, $vf29y\n"
+                             "sqc2     $vf29, 0(%2)"
+                             :
+                             : "r"(n->v40), "r"(v20), "r"(n->v50), "r"(col)
+                             : "memory");
 
             if (n->v50[0] >= 0.999f) {
                 func_002DD0B0(v20, n->v30);

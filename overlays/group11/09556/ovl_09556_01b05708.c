@@ -59,8 +59,8 @@ void ovl_09556_01b05708(Obj5708 *s0, void *s3, void *s2, u32 a3)
         register u32 ta3 = a3;
         register u32 cmp __asm__("$3") = (ta3 < 1); /* DEBT(REG): pin to match ee-gcc register allocation */
         u.m[0] = s3;
-        u.m[2] = (void *)cmp;
         u.m[1] = s0->v2F0;
+        u.m[2] = (void *)cmp;
         func_01B07AB8(u.m);
     }
 
@@ -88,12 +88,12 @@ void ovl_09556_01b05708(Obj5708 *s0, void *s3, void *s2, u32 a3)
     {
         register float f = s0->v320[3];
         void **p1r;
-        *(void * volatile *)&u.m[4] = s0->sub30;
+        *(void **)&u.m[4] = s0->sub30;
 
         s6c0 = g_sym_06c0;
         f *= 0.08400001f;
-        *(void * volatile *)&u.m[7] = sub2d0;
-        *(void * volatile *)&u.m[9] = s0->sub300;
+        *(void **)&u.m[7] = sub2d0;
+        u.m[9] = s0->sub300;
 
         p1r = u.m + 4;
         *(volatile float *)&s0->v320[3] = f;

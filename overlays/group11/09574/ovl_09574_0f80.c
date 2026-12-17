@@ -29,19 +29,17 @@ int func_01B00F80(Slot80 *p)
         float s = D_01B00798;
         /* DEBT(REG): Keep one in $f0 to avoid an extra move. */
         register float one __asm__("$f0") = 1.0f;
-        /* DEBT(REG): Keep one_i in $3 to avoid an extra move. */
-        register int one_i __asm__("$3") = 1;
         p->pose.position.w = one;
-        p->pose.scale[3] = one;
-        p->pose.scale[0] = s;
-        p->pose.scale[1] = s;
-        p->pose.scale[2] = s;
+        p->pose.angles[3] = 1;
         p->pose.position.y = 0.0f;
         p->pose.position.z = 0.0f;
         p->pose.angles[0] = 0;
         p->pose.angles[1] = 0;
         p->pose.angles[2] = 0;
-        p->pose.angles[3] = one_i;
+        p->pose.scale[0] = s;
+        p->pose.scale[1] = s;
+        p->pose.scale[2] = s;
+        p->pose.scale[3] = one;
     }
 
     op_oef2_se_3d_on(D_01B007D0, (int)&mtx[12], 0x100);

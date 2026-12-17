@@ -13,33 +13,15 @@ int func_01B066D8(void *a0, void *a1);
 void func_01B06268(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
 void func_01B04B28(int a0, int a1, float f0);
 
-void func_01B02A78(P9Vm *a0)
-{
-    u8 *s1 = D_01B0A1E0;
-    int cnt = a0->reg[0].number;
-
-    cnt--;
-    if (cnt == 0) {
-        func_01B066D8(D_01B0A0B8, s1 + 0x390);
-        func_01B066D8(D_01B0A0B8, s1 + 0x4C0);
-        a0->state = P9_RUNNING;
-    } else {
-        int d = 10;
-        int val;
-        P8PObj *obj;
-
-        a0->reg[0].number = cnt;
-        val = (cnt << 12) / d;
-        obj = (P8PObj *)(s1 + 0x390);
-        obj->channels[2] = val;
-        obj->channels[1] = val;
-        obj->channels[0] = val;
-        obj = (P8PObj *)(s1 + 0x4C0);
-        obj->channels[2] = val;
-        obj->channels[1] = val;
-        obj->channels[0] = val;
-    }
-}
+#define SHARED_FN func_01B02A78
+#define SHARED_S1 D_01B0A1E0
+#define SHARED_S2 func_01B066D8
+#define SHARED_S3 D_01B0A0B8
+#include "shared/func_01B02C88_09212.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
 
 void func_01B02B28(void)
 {

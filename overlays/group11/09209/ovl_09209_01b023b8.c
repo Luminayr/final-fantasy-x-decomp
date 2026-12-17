@@ -10,12 +10,12 @@ typedef struct Ovl09209Work {
     float f6278;        /* 0x6278 */
 } Ovl09209Work;
 
-typedef struct Ovl09209E48_09209_01b023b8 {
+typedef struct Ovl09209E48_09209 {
     int w00;
     int count;          /* 0x04 */
-} Ovl09209E48_09209_01b023b8;
+} Ovl09209E48_09209;
 
-extern Ovl09209E48_09209_01b023b8 D_01B00E48;
+extern Ovl09209E48_09209 D_01B00E48;
 extern Ovl09209Work *D_01B0BD58;
 
 void func_01B05750(int a0, int a1);
@@ -27,8 +27,11 @@ P9Camera *func_01B093B0(int a0);
 
 static inline void copy_vec(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 void func_01B023B8(void)

@@ -1,0 +1,47 @@
+/* One function shared by containers 09557, 09621: the includer defines SHARED_FN and declares the types and externs. */
+void SHARED_FN(MsgB860 *a0)
+{
+    void *m0;
+    void *m1;
+    NodeB860 *node = a0->node;
+
+    if (node->tag == a0->tag) {
+        a0->flags = 0;
+    } else {
+        NodeB860 *c = node->first;
+        while (c != node) {
+            a0->node = c;
+            c = c->next;
+            ((void (*)(MsgB860 *))a0->node->vtable[7])(a0);
+        }
+        a0->node = node;
+        node->tag = a0->tag;
+        a0->flags = 1;
+    }
+
+    if (a0->flags & 1) {
+        node = a0->node;
+        if (node->flags & 1) {
+            if (node->f2C-- != 0.0f) {
+                float r = func_001ACED8() - 0.99f;
+                int s1 = 1 - (func_001ACEA0() & 2);
+                float x = (node->f1C + node->f20 * r) * (float)s1;
+                int s2i = 1 - (func_001ACEA0() & 2);
+                float y = (node->f24 + node->f28 * r) * (float)s2i;
+                float amp = node->f38 - (node->f2C / node->f30) * node->f3C;
+                node->f34 = amp;
+                func_001AAC18(x * amp, y * amp);
+            } else {
+                node->flags &= ~1;
+                if (node->flags & 2) {
+                    m0 = node;
+                    func_01B0BA60(&m0);
+                    m1 = node;
+                    func_01B0B840(&m1);
+                }
+            }
+        } else {
+            func_001AAC18(0.0f, 0.0f);
+        }
+    }
+}

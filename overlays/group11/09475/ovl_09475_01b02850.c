@@ -95,8 +95,7 @@ void func_01B029D0(void) {
     func_00110648(id, 0);
 
     {
-        /* DEBT(REG): Reuse v0 for the resource table count after the last initialization call. */
-        register s32 five __asm__("$2") = 5;
+        s32 five = 5;
         tbl->unk04 = five;
     }
     work = D_01B0A068;

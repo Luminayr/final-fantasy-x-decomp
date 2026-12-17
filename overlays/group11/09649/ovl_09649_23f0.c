@@ -10,7 +10,10 @@ void func_01B023F0(void)
     ParticleModel *model = &scene->originModel;
 
     func_01B069B8(D_01B0B130, model, 6, 0, 0, 0, 0.180000007f);
-    MMI_COPY_LQ_A3(model->position, scene->origin);
-    MMI_COPY_SQ_A3(model->position);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(model->position), "r"(scene->origin)
+                     : "$7", "memory");
     model->heading = scene->heading;
 }

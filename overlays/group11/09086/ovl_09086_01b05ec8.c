@@ -124,6 +124,7 @@ extern void func_001736F0(u32);
 extern void func_001AAC18(float, float);
 
 void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
+    register u8 *p180 __asm__("$3");
     union {
         void *p[10];
         MsgFade5EC8 mf;
@@ -351,7 +352,8 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
                 register void *p734 __asm__("$6") = g_sym_0734; /* DEBT(REG): pin to match ee-gcc register allocation */
                 register void *c3 __asm__("$5") = (void *)3; /* DEBT(REG): pin to match ee-gcc register allocation */
                 void **m = &msg.p[4];
-                m[3] = p860;
+                p180 = g_sym_0860;
+                m[3] = p180;
                 msg.p[8] = p734;
                 m[5] = c3;
                 msg.p[4] = &g_sym_2768;

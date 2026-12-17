@@ -26,50 +26,28 @@ void func_001A9EF0(int, int, float *, float *, float *);
 float func_01B01BA0(void *, void *);
 void func_002B41B0(const char *, ...);
 
-void func_01B02368(SceneCamera *s)
-{
-    float eye[4] __attribute__((aligned(16)));
-    float ref[4] __attribute__((aligned(16)));
-    int cam;
-
-    if (Sg_GetCurExecFrames() != 0) {
-        u8 mode;
-        func_01B03860(&s->refTrack, s->ref);
-        func_01B03860(&s->eyeTrack, s->eye);
-        func_01B03E70(&s->rollTrack, &s->roll);
-        func_01B04030(&s->depthTrack, &s->screenDepth);
-        mode = s->mode;
-        if (mode != 0) {
-            if (mode == 1) {
-                func_01B04248(s);
-            } else {
-                func_002EF240(D_01B0ADF0, mode);
-                func_01B01510(14, D_01B0AE10, 305);
-            }
-        }
-    }
-    if (s->active == 1) {
-        float *rp;
-        if (s->useMatrix == 0) {
-#include "scene_camera_copy.inc"
-        } else {
-            func_002DCE08(eye, s->transform, s->eye);
-            rp = ref;
-            func_002DCE08(rp, s->transform, s->ref);
-        }
-        cam = D_01B0B41C;
-        MsCameraSetRect(cam, 1, eye);
-        MsCameraSetRect(cam, 0, rp);
-        MsCameraSetRoll(cam, s->roll);
-        MsCameraSetScrDpt(cam, s->screenDepth);
-        ref[0] = 0.0f;
-        ref[1] = 0.0f;
-        ref[2] = 0.0f;
-        ref[3] = 1.0f;
-        func_01B021C8(rp);
-        func_001A9EF0(D_01B0B41C, 1, &eye[0], &eye[1], &eye[2]);
-        eye[3] = 1.0f;
-        eye[1] = 0.0f;
-        func_002B41B0(D_01B0AE20, (double)func_01B01BA0(rp, eye));
-    }
-}
+#define SHARED_FN func_01B02368
+#define SHARED_S1 func_01B03860
+#define SHARED_S2 func_01B03E70
+#define SHARED_S3 func_01B04030
+#define SHARED_S4 func_01B04248
+#define SHARED_S5 D_01B0ADF0
+#define SHARED_S6 func_01B01510
+#define SHARED_S7 D_01B0AE10
+#define SHARED_S8 D_01B0B41C
+#define SHARED_S9 func_01B021C8
+#define SHARED_S10 D_01B0AE20
+#define SHARED_S11 func_01B01BA0
+#include "shared/func_01B01B50_09563.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
+#undef SHARED_S8
+#undef SHARED_S9
+#undef SHARED_S10
+#undef SHARED_S11

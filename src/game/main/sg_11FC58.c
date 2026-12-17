@@ -135,7 +135,7 @@ void Sg_Assert(int flag, int msg, int file, int line, char *expr, int pc)
         register void *t7 __asm__("$15");
         __asm__ volatile("" : "+r"(rp));
         t7 = rp;
-        MIPS_STORE_RA(t7);
+        __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     }
     s_pc = (int)func_0011A330(pc);
     if (D_003080FC != 0) {

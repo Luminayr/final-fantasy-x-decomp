@@ -6,14 +6,14 @@
 #include "vu0.h"
 
 #include "ovl_vec.h"
-typedef struct OvlCtx_09393_1140 {
+typedef struct Ovl09393Ctx {
     u8 pad00[0xC4];
     float fC4;
     u8 padC8[0x08];
     Vec4 pos;
     Vec4 vecE0;
     u8 padF0[0x40];
-} OvlCtx_09393_1140;
+} Ovl09393Ctx;
 
 typedef struct Sub1A60 {
     u8 pad00[0x14];
@@ -22,7 +22,7 @@ typedef struct Sub1A60 {
 
 typedef struct Work09393_09393_1140 {
     u8 pad0000[0x4C0];
-    OvlCtx_09393_1140 ctx[5];       /* 0x4C0 */
+    Ovl09393Ctx ctx[5];       /* 0x4C0 */
     u8 pad0AB0[0xF64];
     float unk1A14;       /* 0x1A14 */
     u8 pad1A18[0x08];
@@ -44,7 +44,7 @@ void func_01B078A0(void *, int, int, float, float);
 void func_01B01140(void)
 {
     Work09393_09393_1140 *w = D_01B07C10;
-    OvlCtx_09393_1140 *ctx = w->ctx;
+    Ovl09393Ctx *ctx = w->ctx;
     Vec4 *vpos = &w->unk1A20;
     ParticleShake *sub = &w->unk1A30;
     Sub1A60 *sub2 = &w->unk1A60;
@@ -56,14 +56,20 @@ void func_01B01140(void)
         ctx->fC4 = w->unk1A14;
         {
             Vec4 *vp = &ctx->pos;
-            MMI_COPY_LQ_A3(vp, vpos);
-            MMI_COPY_SQ_A3(vp);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(vp), "r"(vpos)
+                             : "$7", "memory");
         }
         {
             Vec4 *ve = &ctx->vecE0;
             Vec4 *vs = &D_01B00590[i];
-            MMI_COPY_LQ_A3(ve, vs);
-            MMI_COPY_SQ_A3(ve);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(ve), "r"(vs)
+                             : "$7", "memory");
         }
         ctx++;
     }

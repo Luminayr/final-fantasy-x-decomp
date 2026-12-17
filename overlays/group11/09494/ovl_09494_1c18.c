@@ -25,7 +25,7 @@ typedef struct {
     int w1F1C;      /* 0x1F1C */
     u8 pad1F20[0x0C];
     int w1F2C;      /* 0x1F2C */
-} Ovl09494Work_09494_1c18;
+} Ovl09494Work_09494;
 
 extern void *D_01B00CF4;
 extern int D_01B0A220;
@@ -36,7 +36,7 @@ extern P8Motion D_01B0A2D0;
 extern int D_01B0A2E4;
 extern P8Motion D_01B0A2F0;
 extern int D_01B0A304;
-extern Ovl09494Work_09494_1c18 *D_01B0A310;
+extern Ovl09494Work_09494 *D_01B0A310;
 extern void *D_01B0A318;
 
 extern void func_01B00FD0(void);
@@ -55,7 +55,7 @@ void func_01B01DE8(void);
 
 void func_01B01C18(void *a0)
 {
-    Ovl09494Work_09494_1c18 *w = D_01B0A310;
+    Ovl09494Work_09494 *w = D_01B0A310;
     int r;
 
     func_01B07490();
@@ -77,7 +77,7 @@ void func_01B01C18(void *a0)
 
 void func_01B01D00(void)
 {
-    Ovl09494Work_09494_1c18 *w = D_01B0A310;
+    Ovl09494Work_09494 *w = D_01B0A310;
     int r;
 
     if (func_0011ABB8() == 0) {
@@ -93,7 +93,7 @@ void func_01B01D00(void)
 
 void func_01B01D80(void)
 {
-    Ovl09494Work_09494_1c18 *w = D_01B0A310;
+    Ovl09494Work_09494 *w = D_01B0A310;
 
     func_01B037E8(-1, &w->v1C10, 0);
     w->f1F10 = func_01B036C0(-1);
@@ -107,7 +107,7 @@ void func_01B01D80(void)
 
 void func_01B01DE8(void)
 {
-    Ovl09494Work_09494_1c18 *w = D_01B0A310;
+    Ovl09494Work_09494 *w = D_01B0A310;
 
     func_0011ABA8(0);
     func_00103208(func_01B03630(1));
@@ -118,7 +118,7 @@ void func_01B01DE8(void)
 
 void func_01B01E50(void)
 {
-    Ovl09494Work_09494_1c18 *w = D_01B0A310;
+    Ovl09494Work_09494 *w = D_01B0A310;
 
     func_01B04D80(0x4029);
     if (w->w1F1C != -1) {

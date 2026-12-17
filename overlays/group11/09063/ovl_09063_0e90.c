@@ -12,13 +12,13 @@ typedef struct {
     float f4D4;
     float f4D8;
     u8 pad4DC[0x14];
-} OvlObj_09063_0e90;
+} Ovl09063Obj;
 
-extern OvlObj_09063_0e90 *g_ptr_6008;
+extern Ovl09063Obj *g_ptr_6008;
 
-void ovl_09063_0e90(OvlObj_09063_0e90 *obj)
+void ovl_09063_0e90(Ovl09063Obj *obj)
 {
-    OvlObj_09063_0e90 *p;
+    Ovl09063Obj *p;
     float a;
 
     p = &g_ptr_6008[obj->idx];

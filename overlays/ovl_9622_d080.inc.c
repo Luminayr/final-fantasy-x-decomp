@@ -19,17 +19,16 @@ typedef struct {
 void func_01B0D0B8(ArgD0B8 *a)
 {
     OvlObj *v1 = a->obj;
+    float f0;
     float d = (float)a->w04;
-    register float f0 __asm__("$f0"); /* DEBT(REG): pin to match ee-gcc allocation */
-    register u16 v0 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc allocation */
     u16 h08;
+    u16 v0;
 
-    __asm__ __volatile__("" : "+r"(v1), "+f"(d)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     f0 = 1.0f;
     v1->fA4 = f0;
-    f0 = f0 / d;
     v0 = v1->hB4 | 8;
-    __asm__ __volatile__("" : "+r"(v0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    f0 = f0 / d;
+    __asm__ __volatile__("" : "+r"(v0));
     h08 = a->h08;
     v1->hB4 = v0;
     v1->hB8 = h08;

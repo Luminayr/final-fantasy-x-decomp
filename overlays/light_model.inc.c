@@ -78,7 +78,7 @@ int LIGHT_MODEL(MdcHdr *model, Matrix *world, Vec *out, float *minimum,
     scale[1] = 128.0f;
     scale[2] = 128.0f;
     scale[3] = 128.0f;
-    VU0_LQC2(19, 0, scale);
+    __asm__ volatile("lqc2 $vf19, 0(%0)" : : "r"(scale) : "memory");
 
     for (part_index = 0; part_index < model->count; part_index++, part++) {
         Submesh *mesh = meshPart(part);

@@ -1,10 +1,6 @@
 #include "iopsound.h"
 
-typedef struct {
-    s32 val;
-    s32 delta;
-    s32 cnt;
-} FadeParam;
+#include "types/FadeParam.h"
 
 extern s32 D_019328;
 extern FadeParam D_122440;

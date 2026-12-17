@@ -65,8 +65,11 @@ void func_01B04478(float *angles, float *position, s32 alpha) {
     mtx0[2][2] *= Ch_GetScaleZ(ch);
 
     func_01B082F0(mtx0, angles);
-    MMI_COPY_LQ_A3(mtx0[3], position);
-    MMI_COPY_SQ_A3(mtx0[3]);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(mtx0[3]), "r"(position)
+                     : "$7", "memory");
 
     func_01B06120(mtx2, mtx3);
     func_002DCE38(mtx1, mtx3, mtx0);

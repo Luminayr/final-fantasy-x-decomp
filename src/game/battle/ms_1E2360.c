@@ -836,10 +836,9 @@ int MsSetRikkuLimit(int id, BtlChr *c, BattleCommand *e)
         int cnt;
         u32 n = e->actionCount;
         int ff = 0xFF;
+        items[0] = ff;
         items[1] = ff;
         cnt = 0;
-        __asm__("" : : "r"(cnt), "r"(n)); /* DEBT(ORDER): load the action count before clearing the first item */
-        items[0] = ff;
         for (i = 0; i != (int)n;) {
             u16 *p = &e->actions[i].commandIds[0];
             for (j = 0; j < 2; j++, p++) {

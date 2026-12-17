@@ -177,18 +177,17 @@ void func_01B05150(register P5Args *a)
 
     c = a->c;
     if (c->flags & 1) {
-        goto end; /* DEBT(GOTO): -O0 jump-to-jump of the skipped block */
+    } else {
+        c->h96 = a->a[3].b;
+        c->f84 = a->a[0].f;
+        c->f7C = a->a[0].f;
+        c->f80 = a->a[1].f;
+        c->f88 = a->a[4].f;
+        c->f8C = a->a[2].f;
+        c->gravity = MsSetChrGravity(c->id, 0);
+        c->flags |= 0x40;
+        func_001B6790(c->id, &pos);
     }
-    c->h96 = a->a[3].b;
-    c->f84 = a->a[0].f;
-    c->f7C = a->a[0].f;
-    c->f80 = a->a[1].f;
-    c->f88 = a->a[4].f;
-    c->f8C = a->a[2].f;
-    c->gravity = MsSetChrGravity(c->id, 0);
-    c->flags |= 0x40;
-    func_001B6790(c->id, &pos);
-end:
     c->flags &= ~0x400;
 }
 
@@ -199,10 +198,9 @@ void func_01B05250(register P5Args *a)
 
     c = a->c;
     if (c->flags & 1) {
-        goto end; /* DEBT(GOTO) */
+    } else {
+        MsSetChrPos(c->id, a->a[0].v);
     }
-    MsSetChrPos(c->id, a->a[0].v);
-end:
     r = 0;
 }
 
@@ -223,12 +221,11 @@ void func_01B05340(register P5Args *a)
 
     c = a->c;
     if (c->flags & 1) {
-        goto end; /* DEBT(GOTO) */
+    } else {
+        Ch_SetOrgMatrix(c->chr, 0);
+        c->flags &= ~0x10;
+        MsSetChrPos(c->id, &c->org->posD0);
     }
-    Ch_SetOrgMatrix(c->chr, 0);
-    c->flags &= ~0x10;
-    MsSetChrPos(c->id, &c->org->posD0);
-end:
     r = 0;
 }
 
@@ -375,12 +372,11 @@ void func_01B05AF8(register P5Args *a)
 
     c = a->c;
     if (c->flags & 1) {
-        goto end; /* DEBT(GOTO) */
+    } else {
+        func_001B6790(c->id, &p);
+        func_002DD038(&p, a->a[0].v, &p);
+        func_001B6EF8(c->id, func_01B0C0E8(&p));
     }
-    func_001B6790(c->id, &p);
-    func_002DD038(&p, a->a[0].v, &p);
-    func_001B6EF8(c->id, func_01B0C0E8(&p));
-end:
     r = 0;
 }
 
@@ -391,10 +387,9 @@ void func_01B05BB8(register P5Args *a)
 
     c = a->c;
     if (c->flags & 1) {
-        goto end; /* DEBT(GOTO) */
+    } else {
+        func_001B6EF8(c->id, a->a[0].f);
     }
-    func_001B6EF8(c->id, a->a[0].f);
-end:
     r = 0;
 }
 

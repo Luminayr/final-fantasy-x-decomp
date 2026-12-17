@@ -9,7 +9,7 @@ typedef struct {
     u16 h0E;
     u16 h10;
     u8 b12;
-} Arg4DC8_09317_4dc8;
+} Arg4DC8_09317;
 
 typedef struct Node4E48 {
     void *vtbl;
@@ -26,11 +26,11 @@ typedef struct Node4E48 {
 typedef struct {
     Node4E48 *node;
     Node4E48 *parent;
-} Arg4E48_09317_4dc8;
+} Arg4E48_09317;
 
 extern u8 D_01B02890[];
 
-void func_01B04DC8(Arg4DC8_09317_4dc8 *a0)
+void func_01B04DC8(Arg4DC8_09317 *a0)
 {
     u8 *a3 = a0->p00;
     u8 flags = a3[0x2B] | 1;
@@ -52,7 +52,7 @@ void func_01B04DC8(Arg4DC8_09317_4dc8 *a0)
     }
 }
 
-void func_01B04E48(Arg4E48_09317_4dc8 *a0)
+void func_01B04E48(Arg4E48_09317 *a0)
 {
     Node4E48 *n = a0->node;
     Node4E48 *p = a0->parent;

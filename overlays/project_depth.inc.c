@@ -5,13 +5,11 @@
 void PROJECT_DEPTH(float *matrix, float *src, float *dst, int count,
                    float *secondary, float *secondaryMatrix, unsigned *depth) {
     /* DEBT(REG): a3 is reused for each depth result after the count moves to v0. */
-    /* DEBT(REG): Keep n in $2 for the MIPS_ADDI operands. */
     int n = count;
     /* DEBT(REG): Keep value in $7 for the VU0_QMFC2_NI operands. */
     register unsigned value __asm__("$7");
     /* DEBT(REG): Use the architectural zero register for the constant zero operand without loading an immediate. */
     register int zero __asm__("$0");
-    /* DEBT(ORDER): Keep n live across this point. */
     VU0_LQC2(1, 0, matrix);
     VU0_LQC2(2, 16, matrix);
     VU0_LQC2(3, 32, matrix);
@@ -21,7 +19,7 @@ void PROJECT_DEPTH(float *matrix, float *src, float *dst, int count,
     VU0_LQC2(11, 32, secondaryMatrix);
     VU0_LQC2(12, 48, secondaryMatrix);
     do {
-        VU0_LQC2(31, 0, src);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(src) : "memory");
         PROJECT_ACCUMULATE_XYZ();
         VU0_OP("vmaddw.xyzw $vf30, $vf4, $vf31w");
         VU0_OP("vdiv Q, $vf0w, $vf30w");
@@ -35,14 +33,10 @@ void PROJECT_DEPTH(float *matrix, float *src, float *dst, int count,
         PROJECT_SECONDARY(secondary);
         PROJECT_DIVIDE();
         VU0_SQC2(30, 0, dst);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for n, -1. */
-        MIPS_ADDI(n, -1);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for src, 16. */
-        MIPS_ADDI(src, 16);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for dst, 16. */
-        MIPS_ADDI(dst, 16);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for secondary, 16. */
-        MIPS_ADDI(secondary, 16);
+        n = remainingProjectionPoints(n);
+        src = nextProjectionPoint(src);
+        dst = nextProjectionPoint(dst);
+        secondary = nextProjectionPoint(secondary);
         /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for depth, 4. */
         MIPS_ADDI(depth, 4);
     } while (zero != n);

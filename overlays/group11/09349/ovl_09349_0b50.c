@@ -16,7 +16,7 @@ typedef struct {
     u8 pad108[0x8];
     void *p110;
     u8 pad114[0x1C];
-} OvlObj_09349_0b50;
+} Ovl09349Obj;
 
 typedef struct {
     u8 pad00[0xC4];
@@ -45,7 +45,7 @@ extern u8 *g_ptr_69d0;
 extern int g_69d4;
 extern int g_69d8;
 extern P8PppMgr g_mgr_69e0;
-extern OvlObj_09349_0b50 g_objs_6a20[4];
+extern Ovl09349Obj g_objs_6a20[4];
 extern OvlProj g_proj_65b0;
 extern u8 g_fade_6950[];
 extern P8Motion g_data_6588;
@@ -65,7 +65,7 @@ extern float fn_1b40(int);
 extern void fn_16f0(int, void *, int);
 extern void fn_4d40(void *, void *, void *);
 extern void fn_4e48(void *, void *, void *);
-extern void fn_4010(void *, void *, int, float, int, int, void *);
+extern int fn_4010(void *, void *, int, float, int, int, void *);
 extern void fn_3798(void *, void *, void *);
 extern void fn_5a48(void *, int, float);
 extern float fn_4ee8(void *, void *);
@@ -78,8 +78,11 @@ extern void fn_5fe0(void *, int);
 
 static inline void copy_vec(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 #define COPY_VEC(dst_ptr, src_ptr) copy_vec((dst_ptr), (src_ptr))
@@ -92,11 +95,10 @@ int ovl_09349_0b50(void)
     float v30[4];
     u8 *heap = g_heap_base;
     P8PppMgr *mgr;
-    OvlObj_09349_0b50 *obj;
+    Ovl09349Obj *obj;
     float y;
     int t;
     float ang;
-    u8 *buf;
     u8 *p;
 
     float *p10;
@@ -130,22 +132,13 @@ int ovl_09349_0b50(void)
     obj->fC4 = v00[1];
     obj->p104 = fn_1188;
 
-    obj = (OvlObj_09349_0b50 *)&g_proj_65b0;
+    obj = (Ovl09349Obj *)&g_proj_65b0;
     fn_4010(mgr, obj, 4, 0.1f, 24, 0, 0);
-    {
-        /* DEBT(REG): Keep the vector destination in v1 for the quadword copy. */
-        register void *d __asm__("$3") = ((OvlProj *)obj)->pos;
-        MMI_COPY_LQ_A3(d, p10);
-        MMI_COPY_SQ_A3(d);
-    }
+    MMI_COPY_LQ_A3(((OvlProj *)obj)->pos, p10);
+    MMI_COPY_SQ_A3(((OvlProj *)obj)->pos);
     ((OvlProj *)obj)->fC4 = v00[1];
-    {
-        /* DEBT(REG): Keep the heap offset in s0 for the buffer calculation. */
-        register int off __asm__("$16") = 0x168000;
-        buf = heap + off;
-    }
-    fn_3798(buf, &g_res_data, g_data_06a8);
-    ((OvlProj *)obj)->p110 = buf;
+    fn_3798(heap + 0x168000, &g_res_data, g_data_06a8);
+    ((OvlProj *)obj)->p110 = heap + 0x168000;
     COPY_VEC(((OvlProj *)obj)->pos2, p20);
     ((OvlProj *)obj)->mgr = mgr;
     ((OvlProj *)obj)->cb1 = fn_11a0;
@@ -173,22 +166,13 @@ int ovl_09349_0b50(void)
         ang += 6.2831855f;
     }
     obj->fC4 = ang;
-    {
-        /* DEBT(REG): Keep the heap offset in s0 for the buffer calculation. */
-        register int off __asm__("$16") = 0x168040;
-        buf = heap + off;
-    }
-    fn_3798(buf, &g_res_data, g_data_06c0);
-    obj->p110 = buf;
+    fn_3798(heap + 0x168040, &g_res_data, g_data_06c0);
+    obj->p110 = heap + 0x168040;
 
     obj = &g_objs_6a20[0];
     fn_4010(mgr, obj, 0, 0.25f, t + 47, 0, 0);
-    {
-        /* DEBT(REG): Keep the vector destination in v1 for the quadword copy. */
-        register void *d __asm__("$3") = obj->pos;
-        MMI_COPY_LQ_A3(d, p20);
-        MMI_COPY_SQ_A3(d);
-    }
+    MMI_COPY_LQ_A3(obj->pos, p20);
+    MMI_COPY_SQ_A3(obj->pos);
     obj->fE8 = -6.0f;
     ang = v00[1] + 3.1415927f;
     if (ang > 3.1415927f) {

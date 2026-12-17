@@ -343,8 +343,7 @@ void func_0022DB10(Task *t)
 
     TOMenuGetControlPadRep();
     trg = TOMenuGetControlPadTrg();
-    TkMn2CalcStatusBGRatio();
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TkMn2CalcStatusBGRatio. */
+    ((int (*)(void))TkMn2CalcStatusBGRatio)();
     st = &D_00693C00;
     s = D_00693C00;
 again:
@@ -354,8 +353,7 @@ again:
         s = 2;
         goto again; /* DEBT(GOTO): re-enter switch on state 0 -> 2 */
     case 1:
-        TMn2SetStatusBGDiff(-0x155);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after TMn2SetStatusBGDiff. */
+        SET_ANGLE_I(-0x155);
         *st = 2;
     case 2:
         TkMenuCtrlSelFileWindow(t);

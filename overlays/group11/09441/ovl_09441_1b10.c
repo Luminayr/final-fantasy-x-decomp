@@ -57,8 +57,11 @@ void func_01B01C80(void)
     {
         float *dst = s0->objects[0].trans.f;
         float *src = s0->origin;
-        MMI_COPY_LQ_A3(dst, src);
-        MMI_COPY_SQ_A3(dst);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(dst), "r"(src)
+                         : "$7", "memory");
     }
     s0->objects[0].on_tick = func_01B01BE0;
     s0->objects[0].rot.v.y = s0->targetYaw;

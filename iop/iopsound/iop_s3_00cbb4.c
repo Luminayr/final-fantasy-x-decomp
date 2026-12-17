@@ -1,12 +1,6 @@
 #include "iopsound.h"
 
-typedef struct {
-    u8 pad00[0x26];
-    u8 unk26;
-    u8 pad27[0x110];
-    u8 unk137;
-    u8 pad138[4];
-} Track;
+#include "types/Track.h"
 
 typedef struct {
     void *track;
@@ -39,17 +33,17 @@ s32 func_00CBB4(StreamCtrl *sc, s32 count) {
     if (tr != NULL) {
         Voice *v;
         sc->track = tr;
-        v = &D_0192F0[tr->unk137];
+        v = &D_0192F0[tr->voice_idx];
         v->track = NULL;
         v->unk16 = 2;
-        tr->unk26 |= 2;
+        tr->flags26 |= 2;
         v->unk4C &= ~13;
         v->unk60 = (v->unk60 & ~0x1F0000) | 4;
         if (count >= 2) {
             v++;
             v->track = NULL;
             v->unk16 = 2;
-            tr[1].unk26 |= 2;
+            tr[1].flags26 |= 2;
             v->unk4C &= ~13;
             v->unk60 = (v->unk60 & ~0x1F0000) | 4;
         }

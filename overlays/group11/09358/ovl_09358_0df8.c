@@ -5,7 +5,7 @@ typedef struct {
     float fD0;
     unsigned char padD4[0x4C];
     int w120;
-} OvlCtx_09358_0df8;
+} Ovl09358Ctx;
 
 typedef struct {
     unsigned char b[0x10];
@@ -14,7 +14,7 @@ typedef struct {
 extern OvlTblEntry g_ovl_tbl[];
 extern void fn_ovl_1680(int, int, void *, void *);
 
-void ovl_09358_0df8(OvlCtx_09358_0df8 *ctx)
+void ovl_09358_0df8(Ovl09358Ctx *ctx)
 {
     fn_ovl_1680(-1, 11, &g_ovl_tbl[ctx->w120], &ctx->fD0);
 }

@@ -15,8 +15,11 @@ void func_01B022D0(void)
     obj->active = 1;
     func_002DD128(obj->matrix);
     func_002DD318(obj->matrix, obj->matrix, scene->heading);
-    MMI_COPY_LQ_A3(obj->matrix[3], scene->front);
-    MMI_COPY_SQ_A3(obj->matrix[3]);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(obj->matrix[3]), "r"(scene->front)
+                     : "$7", "memory");
 }
 
 void func_01B02340(void)
@@ -27,19 +30,12 @@ void func_01B02340(void)
 extern u8 *D_01B0E830;
 extern void func_01B078C8(void *, void *);
 
-void func_01B023E0(MeshModel *mesh, float *matrix)
-{
-    float result[4][4];
-    float left[4][4];
-    float right[4][4];
-    OpMdDrawReq *draw;
-
-    func_01B078C8(left, right);
-    func_002DCE38(result, right, matrix);
-    func_002DCE38(result, left, result);
-    draw = mdcRequest(&D_01B0E828->draw);
-    draw->packet = D_01B0E830;
-    draw->matrix = result;
-    draw->secondMatrix = 0;
-    D_01B0E830 = func_002B7B20(mesh, draw);
-}
+#define SHARED_FN func_01B023E0
+#define SHARED_S1 func_01B078C8
+#define SHARED_S2 D_01B0E828
+#define SHARED_S3 D_01B0E830
+#include "shared/func_01B023E0_09351.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3

@@ -16,26 +16,40 @@ void func_01B01958(void);
 void func_01B08B28(P9Vm *, P9Word *);
 void func_01B05158(int);
 
-int func_01B01750(void)
-{
-    u8 *buf = D_01C01380;
-    P8PppMgr *mgr = &D_01B092E0;
-    P8Task *t;
-
-    D_01B09324 = buf + 0x40000;
-    D_01B093AC = buf + 0x140000;
-    D_01B093A8 = (SceneWork *)(buf + 0x1A8000);
-    D_01B09320 = buf;
-    mgr->cfg = op_oef2_a_get(&D_01B10250, 8, 0);
-    func_01B05B70(mgr, D_01B00040, D_01B09320, 0x40000);
-    func_01B01958();
-    func_01B08B28(&D_01B09328, D_01B005B0);
-    func_01B05158(1);
-    t = func_01B058E8(func_01B01850);
-    t->group = 1;
-    func_01B05AB0(t);
-    t = func_01B058E8(func_01B018E8);
-    t->group = 2;
-    func_01B05AB0(t);
-    return 0;
-}
+#define SHARED_FN func_01B01750
+#define SHARED_S1 D_01C01380
+#define SHARED_S2 D_01B092E0
+#define SHARED_S3 D_01B09324
+#define SHARED_S4 D_01B093AC
+#define SHARED_S5 D_01B093A8
+#define SHARED_S6 D_01B09320
+#define SHARED_S7 D_01B10250
+#define SHARED_S8 func_01B05B70
+#define SHARED_S9 func_01B01958
+#define SHARED_S10 func_01B08B28
+#define SHARED_S11 D_01B09328
+#define SHARED_S12 D_01B005B0
+#define SHARED_S13 func_01B05158
+#define SHARED_S14 func_01B058E8
+#define SHARED_S15 func_01B01850
+#define SHARED_S16 func_01B05AB0
+#define SHARED_S17 func_01B018E8
+#include "shared/func_01B015E8_09439.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
+#undef SHARED_S8
+#undef SHARED_S9
+#undef SHARED_S10
+#undef SHARED_S11
+#undef SHARED_S12
+#undef SHARED_S13
+#undef SHARED_S14
+#undef SHARED_S15
+#undef SHARED_S16
+#undef SHARED_S17

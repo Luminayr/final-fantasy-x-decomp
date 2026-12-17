@@ -37,10 +37,13 @@ void func_01B056E8(void)
             float sc;
 
             active++;
-            VU0_LQC2_INPUTS(1, &item->pos, item->velocity, &item->pos);
-            VU0_LQC2(2, 0, item->velocity);
-            VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-            VU0_SQC2(1, 0, &item->pos);
+            __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                             "lqc2     $vf2, 0(%1)\n"
+                             "vadd.xyz $vf1, $vf1, $vf2\n"
+                             "sqc2     $vf1, 0(%0)"
+                             :
+                             : "r"(&item->pos), "r"(item->velocity)
+                             : "memory");
 
             sc = item->scale;
             m0[2][2] = sc;

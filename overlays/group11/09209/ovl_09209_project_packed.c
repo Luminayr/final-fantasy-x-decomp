@@ -18,21 +18,19 @@ void func_01B01548(short *src, float *dst, int unused, int count) {
         x = src[0];
         y = src[1];
         z = src[2];
-        MMI_OP3V("pextlw", x, z, x);
-        MMI_OP3V("pextlw", z, one, y);
-        MMI_OP3V("pextlw", x, z, x);
-        VU0_QMTC2_NI(31, x);
-        VU0_OP("vitof0.xyzw $vf31, $vf31");
+        __asm__ volatile("pextlw %0, %1, %2" : "=r"(x) : "r"(z), "r"(x));
+        __asm__ volatile("pextlw %0, %1, %2" : "=r"(z) : "r"(one), "r"(y));
+        __asm__ volatile("pextlw %0, %1, %2" : "=r"(x) : "r"(z), "r"(x));
+        __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(x));
+        __asm__ volatile("vitof0.xyzw $vf31, $vf31");
         PROJECT_ACCUMULATE_XYZ();
         VU0_OP("vmaddw.xyzw $vf30, $vf4, $vf31w");
         VU0_OP("vdiv Q, $vf0w, $vf30w");
         PROJECT_DIVIDE();
         VU0_SQC2(30, 0, dst);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for n, -1. */
-        MIPS_ADDI(n, -1);
+        n = remainingProjectionPoints(n);
         /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for src, 6. */
         MIPS_ADDI(src, 6);
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for dst, 16. */
-        MIPS_ADDI(dst, 16);
+        dst = nextProjectionPoint(dst);
     } while (zero != n);
 }

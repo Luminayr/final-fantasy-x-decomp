@@ -54,22 +54,22 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
     RcModelHdr *hdr;
     u8 *ptr;
     RcDrawSetup *sub;
+    register u32 v0_tmp __asm__("$2");
 
     for (i = 0; i < desc->num_parts; i++) {
-        register s32 stride __asm__("$2") = sizeof(RcModelPartDesc); /* DEBT(REG): use v0 for the descriptor stride before multiplication */
         s32 off;
         u8 *tbl;
-        register RcModelPartDesc *p __asm__("$4"); /* DEBT(REG): load the descriptor through a0 before reusing it for the count */
+        register u32 a0_tmp __asm__("$4"); /* DEBT(REG): load the descriptor through a0 before reusing it for the count */
         s32 type;
-        register s32 cnt __asm__("$4"); /* DEBT(REG): replace the descriptor pointer with its count in a0 */
-        off = i * stride;
+        v0_tmp = sizeof(RcModelPartDesc);
+        off = i * (s32)v0_tmp;
         tbl = D_00313710;
-        p = (RcModelPartDesc *)((u32)off + (u32)desc->parts);
-        __asm__("" : "+r"(p)); /* DEBT(ORDER): keep the address calculation ahead of the type and count loads */
-        type = p->type;
-        cnt = p->count;
-        prim_size += *(u8 *)((u32)type + (u32)tbl) * cnt + 0x10;
-        total_prims += cnt;
+        a0_tmp = (u32)off + (u32)desc->parts;
+        __asm__("" : "+r"(a0_tmp)); /* DEBT(ORDER): keep the address calculation ahead of the type and count loads */
+        type = ((RcModelPartDesc *)a0_tmp)->type;
+        a0_tmp = ((RcModelPartDesc *)a0_tmp)->count;
+        prim_size += *(u8 *)((u32)type + (u32)tbl) * (s32)a0_tmp + 0x10;
+        total_prims += (s32)a0_tmp;
     }
     prim_size += 0x10;
     if (prim_size & 0xF) {
@@ -128,9 +128,7 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
             s8 neg1 = -1;
             s32 c1c;
             void *p30;
-            register u8 *p20_hi __asm__("$2"); /* DEBT(REG): build the matrix address in v0 before loading the draw ID */
-            u8 *p04_hi;
-            register void *p20 __asm__("$6"); /* DEBT(REG): retain the matrix pointer in a2 until the draw state stores */
+            void *p20;
             register s32 p04 __asm__("$5"); /* DEBT(REG): keep the packet address in a1 through the color setup */
             u8 c44;
             u8 c80;
@@ -139,15 +137,10 @@ void func_001950B0(S2Vt *o, RcModelDesc *desc) {
             __asm__ volatile("" : "+r"(c1c) : "r"(neg1)); /* DEBT(ORDER): materialize the flags between the two sentinel stores */
             ph->type = neg1;
             sub = &o->drawState.setup;
-            p30 = D_00313890;
             sub->w00 = c1c;
-            /* DEBT(FAKE): reproduce the split address loads for D_003138D0 and D_00303550. */
-            p20_hi = (u8 *)0x310000;
-            __asm__ volatile("" : "+r"(p20_hi)); /* DEBT(ORDER): separate the matrix base load from the low half addition */
-            p04_hi = (u8 *)0x300000;
-            p20 = p20_hi + 0x38D0;
-            __asm__ volatile("" : "+r"(p20)); /* DEBT(ORDER): finish the matrix address before fetching the packet pointer */
-            p04 = *(s32 *)(p04_hi + 0x3550);
+            p20 = D_003138D0;
+            p04 = (s32)D_00303550;
+            p30 = D_00313890;
             c44 = 0x44;
             o->data = hdr;
             c80 = 0x80;

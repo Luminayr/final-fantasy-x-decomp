@@ -214,12 +214,12 @@ void func_002708C8(ScriptWork *base, ConeForceKey *k, T6_PrEnt *ctx)
         w->force.radius = k->radius;
         w->force.spread = k->spread;
         r2 = w->force.radius * w->force.radius + w->force.spread * w->force.spread;
-        MIPS_MFC1(bits, r2);
-        VU0_QMTC2_NI(2, bits);
-        VU0_OP("vsqrt Q, $vf2x");
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf2, $vf0, Q");
-        VU0_QMFC2_NI(bits, 2);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(r2));
+        __asm__ volatile("qmtc2.ni %0, $vf2" : : "r"(bits));
+        __asm__ volatile("vsqrt Q, $vf2x");
+        __asm__ volatile("vwaitq");
+        __asm__ volatile("vaddq.x $vf2, $vf0, Q");
+        __asm__ volatile("qmfc2.ni %0, $vf2" : "=r"(bits));
         __asm__ volatile("mtc1 %1, %0" : "=f"(r) : "r"(bits) : "memory");
         w->force.minDot = w->force.radius / r;
         if (D_006A3BC4 == 0) {
@@ -245,7 +245,6 @@ void func_002709B0(ScriptWork *base, ConeForceEvent *param, T6_PrEnt *ctx)
     float *p0 = SLOT_WORK(float, base, ctx, 0);
     ConeForce *cone;
     float *origin;
-    int bits;
     float dist;
     float dot;
 
@@ -262,21 +261,23 @@ void func_002709B0(ScriptWork *base, ConeForceEvent *param, T6_PrEnt *ctx)
     vec[0] = p0[0] - origin[0];
     vec[1] = p0[1] - origin[1];
     vec[2] = p0[2] - origin[2];
-    VU0_LQC2(10, 0, vec);
-    VU0_OP("vadd.xyz $vf8, $vf0, $vf10");
-    VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-    VU0_OP("vmove.xyz $vf9, $vf10");
-    VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
-    VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
-    VU0_OP("vsqrt Q, $vf9z");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.x $vf10, $vf0, Q");
-    VU0_QMFC2_NI(bits, 10);
-    VU0_OP("vdiv Q, $vf0w, $vf10x");
-    VU0_OP("vwaitq");
-    VU0_OP("vmulq.xyz $vf9, $vf8, Q");
-    VU0_SQC2(9, 0, vec);
-    __asm__ volatile("mtc1 %1, %0" : "=f"(dist) : "r"(bits));
+    __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                     "vadd.xyz $vf8, $vf0, $vf10\n"
+                     "vmul.xyz $vf10, $vf10, $vf10\n"
+                     "vmove.xyz $vf9, $vf10\n"
+                     "vaddx.y  $vf9, $vf9, $vf9x\n"
+                     "vaddy.z  $vf9, $vf9, $vf9y\n"
+                     "vsqrt    Q, $vf9z\n"
+                     "vwaitq\n"
+                     "vaddq.x  $vf10, $vf0, Q\n"
+                     "qmfc2.ni %0, $vf10\n"
+                     "vdiv     Q, $vf0w, $vf10x\n"
+                     "vwaitq\n"
+                     "vmulq.xyz $vf9, $vf8, Q\n"
+                     "sqc2     $vf9, 0(%1)"
+                     : "=&r"(dist)
+                     : "r"(vec)
+                     : "memory");
     if (dist < cone->radius) {
         dot = func_002DCEA0(&cone->direction.vector, vec);
         if (dot > cone->minDot) {

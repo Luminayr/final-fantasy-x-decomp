@@ -19,7 +19,7 @@ void func_01B05958(P9Vm *arg0) {
     BounceFlight *obj;
     P9Vec *p270;
     /* DEBT(REG): Retain the position pointer in s3 across transform calls. */
-    register P9Vec *p260 __asm__("$19");
+    P9Vec *p260;
     P8Task *task;
     s32 idx;
 
@@ -32,8 +32,11 @@ void func_01B05958(P9Vm *arg0) {
     }
 
     if (sub->mode == 0) {
-        MMI_COPY_LQ_A3(&v0, &s->origin);
-        MMI_COPY_SQ_A3(&v0);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&v0), "r"(&s->origin)
+                         : "$7", "memory");
     } else {
         func_01B069A8(&v0);
     }
@@ -55,8 +58,11 @@ void func_01B05958(P9Vm *arg0) {
     }
 
     p260 = &obj->position;
-    MMI_COPY_LQ_A3(p260, &v0);
-    MMI_COPY_SQ_A3(p260);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(p260), "r"(&v0)
+                     : "$7", "memory");
 
     p270 = &obj->motion.destination;
     idx = s->current->targets[sub->next];

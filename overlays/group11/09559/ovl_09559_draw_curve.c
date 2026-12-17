@@ -38,8 +38,6 @@ extern int func_002EC198(double, double);
             model[0][0] = model[1][1] = model[2][2] = scale;                                       \
             row = translation_row;                                                                 \
             TRANSFORM_POINT(row, D_006A3970, v);                                                   \
-            /* DEBT(ORDER): Keep row live across this point. */ \
-                                                                  \
             projection = D_006A3A70;                                                               \
             VU0_ABM_MUL_MATRIX(projected, projection, model);                                      \
             shape = curve->shape;                                                                  \
@@ -52,7 +50,7 @@ void func_01B05780(void) {
     ShapeDraw draw;
     float model[4][4], projected[4][4], point[4];
     int i;
-    float *volatile translation_row;
+    float *translation_row;
     /* DEBT(REG): Keep v in $21 for the assignment from point. */
     register float *v __asm__("$21");
     draw.flags08 = 0;

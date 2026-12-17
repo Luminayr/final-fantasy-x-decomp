@@ -23,21 +23,21 @@ typedef struct {
     void *fn104;
     u8 pad108[0x1E];
     u8 b126;
-} OvlCtx_09715_0b20;
+} Ovl09715Ctx;
 
 extern u8 g_ovl_mgr[];
-extern OvlCtx_09715_0b20 g_ovl_ctx;
+extern Ovl09715Ctx g_ovl_ctx;
 extern int g_ovl_w6a14;
 extern int g_ovl_w6a18;
 
 extern void fn_ovl_2758(void *, void *);
 extern float fn_ovl_5510(void);
 extern void func_00117E28(int);
-extern void fn_ovl_39a8(void *, void *, int, int, float, int, int);
+extern int fn_ovl_39a8(void *, void *, int, int, float, int, int);
 extern void fn_ovl_0920(void *arg0, void *arg1);
 extern void fn_ovl_3e78(void *);
 
-void ovl_09715_0b20(OvlCtx_09715_0b20 *ctx)
+void ovl_09715_0b20(Ovl09715Ctx *ctx)
 {
     Vec4 mat0[4];
     Vec4 mat1[4];
@@ -61,17 +61,13 @@ void ovl_09715_0b20(OvlCtx_09715_0b20 *ctx)
 
 void ovl_09715_0bd0(void)
 {
-    OvlCtx_09715_0b20 *ctx;
+    Ovl09715Ctx *ctx;
 
     func_00117E28(1);
     ctx = &g_ovl_ctx;
     fn_ovl_39a8(g_ovl_mgr, ctx, 0, 30, 0.003f, 0, 0);
     ctx->fn104 = (void *)ovl_09715_0b20;
-    {
-        /* DEBT(FAKE): pin 2 to v0 to match register allocation */
-        register int two __asm__("$2") = 2;
-        ctx->b126 = two;
-    }
+    ctx->b126 = 2;
     g_ovl_w6a14 = func_002B2E10(fn_ovl_0920, 0, 0, 0);
 }
 

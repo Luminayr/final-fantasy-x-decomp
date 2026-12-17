@@ -14,11 +14,11 @@ typedef struct {
     u8 buf20[0x1E];
     u16 f3E;
     u8 pad40[0x60];
-} OvlObj_09563_01b04968;
+} Ovl09563Obj;
 
 typedef struct {
     u8 pad00[0x10];
-    OvlObj_09563_01b04968 objs[12];
+    Ovl09563Obj objs[12];
 } OvlGroup;
 
 extern float D_006A3970[16];
@@ -90,7 +90,7 @@ void func_01B04968(void *a0, float *a1, int a2) {
     func_002DCE08(a0, mat, a1);
 }
 
-void func_01B049C0(OvlObj_09563_01b04968 *a0, int a1, int a2, int a3, int a4,
+void func_01B049C0(Ovl09563Obj *a0, int a1, int a2, int a3, int a4,
                    float f0, float f1, float f2, float f3, float f4, float f5,
                    float f6, float f7, float f8) {
     a0->f00 = a2;
@@ -103,7 +103,7 @@ void func_01B049C0(OvlObj_09563_01b04968 *a0, int a1, int a2, int a3, int a4,
     func_01B00A90(a0->buf20, a1, f0, f1, f2, f3, f4, f5, f6, f7, f8);
 }
 
-void func_01B04A10(OvlObj_09563_01b04968 *a0) {
+void func_01B04A10(Ovl09563Obj *a0) {
     if (a0->f3E != 0) {
         D_006A3924 = &D_01B06068;
         func_00267530(a0->buf20);

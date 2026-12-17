@@ -18,23 +18,23 @@ void func_001243E8(Vec4 *vectors, int count)
     Vec4 *end;
     if (count != 0) {
         count <<= 4;
-        MIPS_ADD(end, count, vectors);
-        VU0_LQC2(4, 0, vectors);
+        __asm__ volatile("add %0, %1, %2" : "=r"(end) : "r"(count), "r"(vectors));
+        __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(vectors) : "memory");
         do {
-            VU0_OP("vmul.xyz $vf5, $vf4, $vf4");
-            VU0_OP("vaddy.x $vf5, $vf5, $vf5y");
-            VU0_OP("vaddz.x $vf5, $vf5, $vf5z");
-            VU0_OP("vsqrt Q, $vf5x");
+            __asm__ volatile("vmul.xyz $vf5, $vf4, $vf4\n"
+                             "vaddy.x  $vf5, $vf5, $vf5y\n"
+                             "vaddz.x  $vf5, $vf5, $vf5z\n"
+                             "vsqrt    Q, $vf5x");
             vectors++;
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf5, $vf0, Q");
-            VU0_OP("vdiv Q, $vf0w, $vf5x");
-            VU0_OP("vsub.xyzw $vf6, $vf0, $vf0");
-            VU0_OP("vmove.xyzw $vf5, $vf4");
-            VU0_LQC2(4, 0, vectors);
-            VU0_OP("vwaitq");
-            VU0_OP("vmulq.xyz $vf6, $vf5, Q");
-            VU0_SQC2(6, -16, vectors);
+            __asm__ volatile("vwaitq");
+            __asm__ volatile("vaddq.x $vf5, $vf0, Q");
+            __asm__ volatile("vdiv Q, $vf0w, $vf5x");
+            __asm__ volatile("vsub.xyzw $vf6, $vf0, $vf0");
+            __asm__ volatile("vmove.xyzw $vf5, $vf4");
+            __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(vectors) : "memory");
+            __asm__ volatile("vwaitq");
+            __asm__ volatile("vmulq.xyz $vf6, $vf5, Q");
+            __asm__ volatile("sqc2 $vf6, -16(%0)" : : "r"(vectors) : "memory");
         } while (vectors != end);
     }
 }

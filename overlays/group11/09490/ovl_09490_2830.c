@@ -14,19 +14,20 @@ void func_01B02830(void) {
     TrailScene *s = D_01B0B398;
     P8PObj *w = &s->objects[16];
     /* DEBT(REG): keep the translation address in a0 for the quadword copy. */
-    register P8Vec *dst __asm__("$4");
+    P8Vec *dst;
     P8Vec *src;
     /* DEBT(REG): use v1 for the high scene offset after the copy. */
-    register u32 off __asm__("$3");
     u8 *hi;
 
     func_01B07360(&D_01B0B2D0, w, 0x10, 0, 0, 0, 0.5f);
     dst = &w->trans;
     src = &s->origin;
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
-    off = 0x8000;
-    hi = (u8 *)s + off;
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
+    hi = (u8 *)s + 0x8000;
     *(w->rot.f + 1) = *(float *)(hi + (offsetof(TrailScene, yaw) - 0x8000));
     *(s32 *)(hi + (offsetof(TrailScene, bounce.mode) - 0x8000)) = 0;
 }
@@ -38,14 +39,18 @@ void func_01B028B0(BounceFlight *arg0, float *arg1) {
     idx = func_001C00A0(func_01B04838(-1)) - 0x4029;
     w = &arg0->impact;
     func_01B07360(&D_01B0B2D0, w, D_01B00B20[idx], 0, 0, D_01B07978, D_01B00B38[idx]);
-    MMI_COPY_LQ_A3(&w->trans, &arg0->motion.destination);
-    MMI_COPY_SQ_A3(&w->trans);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&w->trans), "r"(&arg0->motion.destination)
+                     : "$7", "memory");
     *w->rot.f = arg1[0];
     *(w->rot.f + 1) = arg1[1];
     w->param.chr = func_01B04838(arg0->target);
 }
 
 void func_01B02970(P8Task *arg0) {
+    float t;
     P9Vec prev;
     BounceFlight *obj;
     TrailScene *s;
@@ -65,22 +70,25 @@ void func_01B02970(P8Task *arg0) {
     }
 
     pos = &obj->position;
-    MMI_COPY_LQ_A3(&prev, pos);
-    MMI_COPY_SQ_A3(&prev);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&prev), "r"(pos)
+                     : "$7", "memory");
 
     vel = &obj->velocity;
     obj->velocity.y += 0.4f;
-    VU0_LQC2(1, 0, pos);
-    VU0_LQC2(2, 0, vel);
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, pos);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%0)"
+                     :
+                     : "r"(pos), "r"(vel)
+                     : "memory");
 
     floorY = s->origin.v.y - 2.0f;
     if (obj->position.y >= floorY) {
-        /* DEBT(REG): transfer the VU length through a3 to the FPU. */
-        register u32 lenBits __asm__("$7");
-        /* DEBT(REG): keep the transferred length in f3 for normalization. */
-        register float len __asm__("$f3");
+        float len;
 
         obj->motion.rebound.y = obj->velocity.y * -0.75f;
         obj->motion.rebound.x = obj->velocity.x * 0.95f;
@@ -107,35 +115,37 @@ void func_01B02970(P8Task *arg0) {
             }
         }
 
-        MMI_COPY_LQ_A3(vel, &obj->motion.rebound);
-        MMI_COPY_SQ_A3(vel);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(vel), "r"(&obj->motion.rebound)
+                         : "$7", "memory");
 
         if (obj->motion.rebound.y > 0.0f) {
-            /* DEBT(REG): keep the floor intersection fraction in f4. */
-            register float t __asm__("$f4");
-            t = (obj->position.y - floorY) / (obj->position.y - prev.y);
+            t = obj->position.y - floorY;
+            t /= obj->position.y - prev.y;
             obj->position.x = prev.x + (obj->position.x - prev.x) * t;
             obj->position.z = prev.z + (obj->position.z - prev.z) * t;
         }
         obj->position.y = floorY;
 
-        VU0_LQC2(1, 0, vel);
-        VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
-        VU0_OP("vaddy.x $vf1, $vf1, $vf1");
-        VU0_OP("vaddz.x $vf1, $vf1, $vf1");
-        VU0_OP("vsqrt Q, $vf1x");
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf1, $vf0, Q");
-        VU0_QMFC2(lenBits, 1);
-        MIPS_MTC1(len, lenBits);
+        __asm__ volatile("lqc2     $vf1, 0(%1)\n"
+                         "vmul.xyz $vf1, $vf1, $vf1\n"
+                         "vaddy.x  $vf1, $vf1, $vf1\n"
+                         "vaddz.x  $vf1, $vf1, $vf1\n"
+                         "vsqrt    Q, $vf1x\n"
+                         "vwaitq\n"
+                         "vaddq.x  $vf1, $vf0, Q\n"
+                         "qmfc2    $7, $vf1\n"
+                         "mtc1     $7, %0"
+                         : "=f"(len)
+                         : "r"(vel)
+                         : "$7", "memory");
 
         {
-            /* DEBT(REG): load the rebound weight into f2 before division. */
-            register float w __asm__("$f2") = obj->motion.rebound.w;
-            /* DEBT(REG): keep the normalization ratio in f4 for scaling. */
-            register float r __asm__("$f4") = len / w;
-            obj->angularVelocity.x *= r;
-            obj->angularVelocity.y *= r;
+            t = len / obj->motion.rebound.w;
+            obj->angularVelocity.x *= t;
+            obj->angularVelocity.y *= t;
         }
     }
 
@@ -185,7 +195,7 @@ void func_01B02CD0(P8Task *arg0) {
     P9Vec *v270;
     P9Vec *v260;
     /* DEBT(REG): preserve the angle pointer in s0 across the impact call. */
-    register P9Vec *anglesPtr __asm__("$16");
+    P9Vec *anglesPtr;
     float t;
     s32 i;
 
@@ -198,8 +208,8 @@ void func_01B02CD0(P8Task *arg0) {
     }
 
     v270 = &obj->motion.destination;
-    v260 = &obj->position;
     anglesPtr = &obj->angles;
+    v260 = &obj->position;
     {
         float *dst = &pos.x;
         float *p1 = &v260->x;
@@ -214,32 +224,33 @@ void func_01B02CD0(P8Task *arg0) {
     func_01B04478(&anglesPtr->x, &pos.x, 0x80);
 
     if (obj->remaining <= 0) {
-        /* DEBT(REG): keep the random z component in f3 through the threshold checks. */
-        register float rz __asm__("$f3");
-        /* DEBT(REG): transfer the VU length through a3 to the FPU. */
-        register u32 lenBits __asm__("$7");
         float len;
 
         func_01B028B0(obj, &anglesPtr->x);
-        MMI_COPY_LQ_A3(v260, &pos);
-        MMI_COPY_SQ_A3(v260);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(v260), "r"(&pos)
+                         : "$7", "memory");
 
         zero.x = 0.0f;
         zero.y = 0.0f;
         zero.z = 0.0f;
         zero.w = 1.0f;
-        MMI_COPY_LQ_A3(&obj->velocity, &zero);
-        MMI_COPY_SQ_A3(&obj->velocity);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&obj->velocity), "r"(&zero)
+                         : "$7", "memory");
 
         pos.x = func_002B3DB0(1.0f);
         pos.y = -(func_002B3DB0(1.0f) + 3.0f);
-        rz = func_002B3DB0(0.2f) + 0.1f;
-        if (rz < 0.05f && rz > -0.05f) {
-            rz = 0.1f;
+        t = func_002B3DB0(0.2f) + 0.1f;
+        if (t < 0.05f && t > -0.05f) {
+            t = 0.1f;
         }
         {
-            /* DEBT(REG): scale z in f0 before storing the vector. */
-            register float pz __asm__("$f0") = rz * 6.0f;
+            float pz = t * 6.0f;
             pos.z = -pz;
         }
         pos.w = 1.0f;
@@ -250,22 +261,31 @@ void func_01B02CD0(P8Task *arg0) {
         pos.y = 0.0f;
         pos.z = -0.7f;
         pos.w = 1.0f;
-        MMI_COPY_LQ_A3(&obj->direction, &zero);
-        MMI_COPY_SQ_A3(&obj->direction);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&obj->direction), "r"(&zero)
+                         : "$7", "memory");
         func_01B081D0(&rot, &obj->direction, &pos);
 
-        MMI_COPY_LQ_A3(v270, &obj->velocity);
-        MMI_COPY_SQ_A3(v270);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(v270), "r"(&obj->velocity)
+                         : "$7", "memory");
 
-        VU0_LQC2(1, 0, &obj->velocity);
-        VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
-        VU0_OP("vaddy.x $vf1, $vf1, $vf1");
-        VU0_OP("vaddz.x $vf1, $vf1, $vf1");
-        VU0_OP("vsqrt Q, $vf1x");
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf1, $vf0, Q");
-        VU0_QMFC2(lenBits, 1);
-        MIPS_MTC1(len, lenBits);
+        __asm__ volatile("lqc2     $vf1, 0(%1)\n"
+                         "vmul.xyz $vf1, $vf1, $vf1\n"
+                         "vaddy.x  $vf1, $vf1, $vf1\n"
+                         "vaddz.x  $vf1, $vf1, $vf1\n"
+                         "vsqrt    Q, $vf1x\n"
+                         "vwaitq\n"
+                         "vaddq.x  $vf1, $vf0, Q\n"
+                         "qmfc2    $7, $vf1\n"
+                         "mtc1     $7, %0"
+                         : "=f"(len)
+                         : "r"(&obj->velocity)
+                         : "$7", "memory");
         obj->motion.rebound.w = len;
 
         obj->angularVelocity.x = (func_002B3DB0(0.1f) + 0.05f) * 3.1415927f;

@@ -10,19 +10,11 @@ void func_01B04230(AnimatedParticle *p, float alpha)
     p->anim.alpha = alpha;
 }
 
-void func_01B04238(AnimatedParticlePool *p, AnimatedParticle *items, int n)
-{
-    int i;
-    func_002EF0D0(p, 0, sizeof(*p));
-    p->count = n;
-    p->items = items;
-    p->gravity_on = 0;
-    p->drag_on = 0;
-    p->matrix_on = 0;
-    for (i = 0; i < n; i++, items++) {
-        func_01B04000(items);
-    }
-}
+#define SHARED_FN func_01B04238
+#define SHARED_S1 func_01B04000
+#include "shared/func_01B023E0_09250.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
 void func_01B042B8(AnimatedParticlePool *p)
 {
@@ -40,28 +32,14 @@ void func_01B042B8(AnimatedParticlePool *p)
     }
 }
 
-AnimatedParticle *func_01B04400(AnimatedParticlePool *p, ShapeAnimation *a)
-{
-    int i;
-    AnimatedParticle *q = p->items;
-    for (i = 0; i < p->count; i++, q++) {
-        if (q->active == 0) {
-            func_01B03FA0(q, a);
-            return q;
-        }
-    }
-    return 0;
-}
+#define SHARED_FN func_01B04400
+#define SHARED_S1 func_01B03FA0
+#include "shared/func_01B02590_09250.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
-void *func_01B04460(AnimatedParticlePool *p, ShapeDrawParams *draw, void *packet, float depth)
-{
-    int i;
-    AnimatedParticle *q = p->items;
-    for (i = 0; i < p->count; i++, q++) {
-        if (q->active != 0) {
-            UpdateParticlePosition(p, q);
-            packet = func_01B03DB0(&q->anim, draw, packet, depth);
-        }
-    }
-    return packet;
-}
+#define SHARED_FN func_01B04460
+#define SHARED_S1 func_01B03DB0
+#include "shared/func_01B025F0_09250.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1

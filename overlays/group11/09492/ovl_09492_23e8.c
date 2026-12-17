@@ -15,6 +15,11 @@ extern void func_01B04770(P8Motion *, int);
 extern void func_01B04A40(void *, int, void *, int);
 extern float func_01B06358(float, float);
 
+static __inline__ void copy_vec4(void *dst, void *src)
+{
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
+}
+
 void func_01B023E8(P9Vm *a0)
 {
     float pos[4];
@@ -49,18 +54,8 @@ void func_01B023E8(P9Vm *a0)
             } else if (s->remaining == 0x17) {
                 func_01B02A30(-1, pos, 0);
                 func_01B04A40(D_01B0EA20, 2, pos, 0x100);
-                {
-                    /* DEBT(REG): Use a0 for the vector destination before the copy. */
-                    register void *d __asm__("$4") = s->turnRotation;
-                    /* DEBT(ORDER): Materialize the destination address before copying the vector. */
-                    __asm__("" : "+r"(d));
-                    copy_vec4_a3(d, s->targetRotation);
-                }
-                {
-                    /* DEBT(REG): Keep the countdown constant in v1 across the reset stores. */
-                    register int ten __asm__("$3") = 10;
-                    s->turnFrames = ten;
-                }
+                copy_vec4(s->turnRotation, s->targetRotation);
+                s->turnFrames = 10;
             }
         }
         break;

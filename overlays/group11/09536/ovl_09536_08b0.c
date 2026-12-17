@@ -5,7 +5,7 @@
 typedef struct {
     int pad0[121];
     int count;
-} OvlCtx_09536_08b0;
+} Ovl09536Ctx;
 
 typedef struct {
     float r0;
@@ -21,7 +21,7 @@ typedef struct {
     int id;
     int d2;
     unsigned short flags;
-} OvlColorFade_09536_08b0;
+} Ovl09536ColorFade;
 
 typedef struct {
     unsigned char pad0[0x04];
@@ -29,12 +29,12 @@ typedef struct {
     unsigned char pad08[0x0C];
     float f14;
     unsigned char pad18[0x28];
-} OvlFade_09536_08b0;
+} Ovl09536Fade;
 
 typedef struct {
     unsigned char pad0[0x18];
     unsigned char b18;
-} OvlTask_09536_08b0;
+} Ovl09536Task;
 
 extern unsigned char g_ovl_buf[];
 extern unsigned char *g_ovl_ptr_5c00;
@@ -42,11 +42,11 @@ extern unsigned char *g_ovl_ptr_5c04;
 extern unsigned char g_ovl_dat_0040[];
 extern unsigned char g_ovl_dat_0450[];
 extern P8MotCmd g_ovl_cam_cfg[];
-extern OvlCtx_09536_08b0 g_ovl_ctx;
+extern Ovl09536Ctx g_ovl_ctx;
 extern unsigned char g_ovl_dat_3f20[];
 extern P8Motion g_ovl_dat_4808;
-extern OvlFade_09536_08b0 g_ovl_fades[];
-extern OvlColorFade_09536_08b0 *g_ovl_cfade_p;
+extern Ovl09536Fade g_ovl_fades[];
+extern Ovl09536ColorFade *g_ovl_cfade_p;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_objs[];
 extern unsigned char g_ovl_dat_c870[];
@@ -61,12 +61,12 @@ extern int fn_ovl_2430(signed char *);
 extern void fn_ovl_2a28(int, P8Motion *, const P8MotCmd *);
 extern void fn_ovl_2e70(int);
 extern void fn_ovl_30e8(void *, void *, void *);
-extern OvlTask_09536_08b0 *fn_ovl_3600(int (*)(void));
-extern void fn_ovl_37c8(OvlTask_09536_08b0 *);
+extern Ovl09536Task *fn_ovl_3600(int (*)(void));
+extern void fn_ovl_37c8(Ovl09536Task *);
 extern void fn_ovl_3888(P8PppMgr *, void *, void *, int);
 extern void fn_ovl_3960(P8PppMgr *, P8PObj *, int, int, int, void *, float);
-extern void fn_ovl_4490(OvlFade_09536_08b0 *, float, float, int, int);
-extern void fn_ovl_46c8(OvlColorFade_09536_08b0 *);
+extern void fn_ovl_4490(Ovl09536Fade *, float, float, int, int);
+extern void fn_ovl_46c8(Ovl09536ColorFade *);
 
 int ovl_09536_08b0(void) {
     signed char targets[16];
@@ -76,9 +76,9 @@ int ovl_09536_08b0(void) {
     unsigned char *p;
     P8PppMgr *mgr;
     P8PObj *obj;
-    OvlColorFade_09536_08b0 *cf;
-    OvlFade_09536_08b0 *f;
-    OvlTask_09536_08b0 *t;
+    Ovl09536ColorFade *cf;
+    Ovl09536Fade *f;
+    Ovl09536Task *t;
     float base_f;
 
     p = g_ovl_buf;
@@ -90,7 +90,7 @@ int ovl_09536_08b0(void) {
     fn_ovl_2430(targets);
 
     obj = g_ovl_objs;
-    cf = (OvlColorFade_09536_08b0 *)(p + 0x140400);
+    cf = (Ovl09536ColorFade *)(p + 0x140400);
     delay = 0;
     base_f = fn_ovl_0f18(-1);
 

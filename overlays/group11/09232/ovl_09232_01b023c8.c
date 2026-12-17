@@ -15,23 +15,14 @@ extern int D_01B009C0;
 
 extern int func_01B02B00(void *);
 
-int func_01B023C8(void)
-{
-    if (D_01B007DC == 0) {
-        return 0;
-    }
-    D_006A3BC4 = 0;
-    if (Sg_GetCurExecFrames() == 0) {
-        D_006A3BC4 = 1;
-    }
-    D_006A3924 = D_01B00808;
-    func_001AACA0(D_006A3A70);
-    func_001A9EE0(D_006A3970);
-    D_006A3BCC = D_01B007E4;
-    if (func_01B02B00(D_01B00AB8) == 0) {
-        MsEffectTerminate(D_01B007F0);
-        return 1;
-    }
-    D_01B009C0++;
-    return 1;
-}
+#define SHARED_FN func_01B023C8
+#define SHARED_S1 D_01B00808
+#define SHARED_S2 func_01B02B00
+#define SHARED_S3 D_01B00AB8
+#define SHARED_S4 D_01B009C0
+#include "shared/func_01B023C8_09232.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4

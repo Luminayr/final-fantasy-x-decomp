@@ -556,8 +556,8 @@ void func_00179A10(R2Qw *buf, u32 v1, u32 v2, u32 v3, int flag)
 
     yi_set_gs_reg(p++, YI_GS_RGBAQ(c5.r, c5.g, c5.b, c5.a, 1), 1);
     {
-        register u64 y0 __asm__("$6") = (u64)((y + 2) << 4) << 16; /* DEBT(REG): pin to match ee-gcc allocation */
-        register u64 xyz0 __asm__("$6") = x0 | y0; /* DEBT(REG): pin to match ee-gcc allocation */
+        register u64 xyz0 __asm__("$6") = (u64)((y + 2) << 4) << 16;
+        xyz0 = x0 | xyz0;
         xyz0 |= (u64)0x800000 << 32;
         yi_set_gs_reg(p++, xyz0, 0xD);
     }

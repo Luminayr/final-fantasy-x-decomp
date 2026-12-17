@@ -1,9 +1,9 @@
 #include "common.h"
 
-typedef struct TaskArg_09196_01b064e8 {
+typedef struct TaskArg_09196 {
     void *task;
     void *work;
-} TaskArg_09196_01b064e8;
+} TaskArg_09196;
 
 typedef struct Work64E8 {
     u8 pad00[0x18];
@@ -19,13 +19,13 @@ typedef struct Work64E8 {
     int f154;       /* 0x154 */
 } Work64E8;
 
-extern void Sg_AccSetAlpha(int, int);
+extern int Sg_AccSetAlpha(int, int);
 extern void MsSetScreenInfo(int, int, int);
 extern int MsCameraFree(int id);
 extern void MsCameraSetRect(int h, int which, void *v);
 extern void func_01B183A8(void *);
 
-void func_01B064E8(TaskArg_09196_01b064e8 *s1)
+void func_01B064E8(TaskArg_09196 *s1)
 {
     Work64E8 *s0 = (Work64E8 *)s1->work;
 

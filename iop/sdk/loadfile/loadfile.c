@@ -1,9 +1,6 @@
 #include "loadfile.h"
 
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
 /* request packets sent by the EE */
 typedef struct {

@@ -31,10 +31,10 @@ void PARTICLE_UPDATE(void)
         {
             /* DEBT(REG): Keep angle in $f0 for the assignment from ANGLE(velocity, 0). */
             /* DEBT(REG): Keep spin in $f1 for the assignment from SPIN(velocity, 0). */
-            register float angle __asm__("$f0"), spin __asm__("$f1");
+            float angle __asm__("$f0"), spin;
             float next;
-            angle = ANGLE(velocity, 0);
             spin = SPIN(velocity, 0);
+            angle = ANGLE(velocity, 0);
             next = advance_angle(spin, angle);
             ANGLE(velocity, 0) = next;
         }
@@ -42,11 +42,11 @@ void PARTICLE_UPDATE(void)
             float *dst;
             /* DEBT(REG): Keep angle in $f0 for the assignment from ANGLE(velocity, 1). */
             /* DEBT(REG): Keep spin in $f1 for the assignment from SPIN(velocity, 1). */
-            register float angle __asm__("$f0"), spin __asm__("$f1");
+            float angle __asm__("$f0"), spin;
             float next;
             dst = &p->angles[1];
-            angle = ANGLE(velocity, 1);
             spin = SPIN(velocity, 1);
+            angle = ANGLE(velocity, 1);
             next = advance_angle(spin, angle);
             *dst = next;
         }

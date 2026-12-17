@@ -13,7 +13,7 @@ typedef struct {
     float f64;
     u8 pad68[0x44];
     s32 wAC;
-} CamObj_09347_0f38;
+} CamObj_09347;
 
 extern P8Motion D_01B07DD8;
 extern P9Vm D_01B07D18;
@@ -39,7 +39,7 @@ extern void func_00117E58(s32);
 extern void func_01B01670(s32, void *, s32);
 extern void func_01B017A0(s32, void *);
 extern P8PObj *func_01B03F90(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
-extern CamObj_09347_0f38 *func_01B068F8(s32);
+extern CamObj_09347 *func_01B068F8(s32);
 extern void func_01B06A10(void *, s32, void *, s32, s32);
 extern void func_01B069A8(void *, s32, void *, void *, s32);
 
@@ -108,19 +108,19 @@ void ovl_09347_1100(void)
 
 void ovl_09347_1178(void)
 {
-    CamObj_09347_0f38 *cam = func_01B068F8(0);
+    CamObj_09347 *cam = func_01B068F8(0);
     func_01B06A10(cam, 0, D_01B006B0, 5, 24);
 }
 
 void ovl_09347_11b0(void)
 {
-    CamObj_09347_0f38 *cam = func_01B068F8(0);
+    CamObj_09347 *cam = func_01B068F8(0);
     func_01B06A10(cam, 0, D_01B006F0, 4, 30);
 }
 
 void ovl_09347_11e8(void)
 {
-    CamObj_09347_0f38 *cam = func_01B068F8(0);
+    CamObj_09347 *cam = func_01B068F8(0);
 
     cam->f64 += 4.0f;
     cam->f50 = -0.0727f;
@@ -133,7 +133,7 @@ void ovl_09347_1248(void)
 {
     float a[4];
     float b[4];
-    CamObj_09347_0f38 *cam = func_01B068F8(0);
+    CamObj_09347 *cam = func_01B068F8(0);
 
     a[0] = 0.0f;
     a[1] = -0.36f;

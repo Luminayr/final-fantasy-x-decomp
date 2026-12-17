@@ -3,8 +3,8 @@
 
 #include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
 /* Subtract the interpolated position from the spline endpoint. */
@@ -46,19 +46,19 @@ typedef struct {
     int duration;
     int fade;
     int pad3CC;
-} Item1CA0_09493_spline_fade;
+} Item1CA0_09493;
 
 void func_01B01608(void) {
     float mat[16];
     float vec[4];
     u8 *s = D_01B08E28;
-    Item1CA0_09493_spline_fade *it;
+    Item1CA0_09493 *it;
     s32 i;
 
     func_002DD128(mat);
     func_01B05FC8(mat, 0.06f);
 
-    it = (Item1CA0_09493_spline_fade *)(s + 0x1250);
+    it = (Item1CA0_09493 *)(s + 0x1250);
     for (i = 0; i < 16; it++, i++) {
         int fade;
         float *endpoint;

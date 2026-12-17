@@ -30,10 +30,13 @@ void ovl_09360_01b01330(void)
     off[3] = 0.0f;
     func_002DCE08(off, &m1[0][0], off);
     {
-        VU0_LQC2(1, 0, base);
-        VU0_LQC2(2, 0, off);
-        VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, base);
+        __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                         "lqc2     $vf2, 0(%1)\n"
+                         "vadd.xyz $vf1, $vf1, $vf2\n"
+                         "sqc2     $vf1, 0(%0)"
+                         :
+                         : "r"(base), "r"(off)
+                         : "memory");
     }
 
     func_002DD128(&m0[0][0]);

@@ -21,3 +21,4 @@ external/
 # Scratch drafts stay local; finished code lives in src/ or overlays/group11/
 /wip/
 /overlays/wip/
+.dehack_*

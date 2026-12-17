@@ -33,7 +33,7 @@ typedef struct {
     u16 h124;
     u8 b126;
     u8 pad127[0x09];
-} OvlObj_09717_1a20;
+} Ovl09717Obj;
 
 typedef struct {
     u8 pad00[0xF0];
@@ -54,8 +54,8 @@ typedef struct {
 } OvlFadeObj;
 
 typedef struct {
-    OvlObj_09717_1a20 objs[0x2E];
-    OvlObj_09717_1a20 objs2[0x1C];
+    Ovl09717Obj objs[0x2E];
+    Ovl09717Obj objs2[0x1C];
     ColorTrack flashes[3];
     BlurTrack blur0;
     BlurTrack blur1;
@@ -65,7 +65,7 @@ typedef struct {
     u8 pad5EA8[0x18];
     float f5EC0;
     int w5EC4;
-} OvlWork_09717_1a20;
+} Ovl09717Work;
 
 typedef struct {
     float pos[4];
@@ -100,7 +100,7 @@ extern void *g_ovl_98c8;
 extern void *g_ovl_98cc;
 extern P9Vm g_ovl_98d0;
 extern P9Vm g_ovl_9930;
-extern OvlWork_09717_1a20 *g_ovl_998c;
+extern Ovl09717Work *g_ovl_998c;
 extern void *g_ovl_9990;
 extern u8 g_ovl_f140[];
 extern u8 g_work_1beb540[];
@@ -151,7 +151,7 @@ int ovl_09717_1a20(void)
     g_ovl_98c8 = p;
     g_ovl_98cc = p + 0x100000;
     g_ovl_9990 = p + 0x200000;
-    g_ovl_998c = (OvlWork_09717_1a20 *)(p + 0x230000);
+    g_ovl_998c = (Ovl09717Work *)(p + 0x230000);
     g_ovl_1540[0] = 20;
     g_ovl_1540[1] = 0;
     func_01B02618(g_ovl_9880);
@@ -173,7 +173,7 @@ int ovl_09717_1a20(void)
 
 void ovl_09717_1b60(P8Task *a0)
 {
-    OvlWork_09717_1a20 *w;
+    Ovl09717Work *w;
 
     w = g_ovl_998c;
     func_01B06610();
@@ -188,7 +188,7 @@ void ovl_09717_1b60(P8Task *a0)
 
 void ovl_09717_1be8(P8Task *task)
 {
-    OvlWork_09717_1a20 *w;
+    Ovl09717Work *w;
 
     w = g_ovl_998c;
     if (func_01B05368(&g_ovl_9888, g_ovl_98cc) == 1 && w->w5EC4 == 1) {
@@ -230,16 +230,19 @@ void ovl_09717_1c70(void)
     }
 }
 
-OvlObj_09717_1a20 *ovl_09717_1db8(int idx)
+Ovl09717Obj *ovl_09717_1db8(int idx)
 {
     OvlTbl660 *t;
-    OvlObj_09717_1a20 *obj;
+    Ovl09717Obj *obj;
 
     t = &g_tbl_0660[idx];
     obj = &g_ovl_998c->objs[idx];
     func_01B05288(&g_ovl_9888, obj, t->w18, 0, 0, 0, t->f10);
-    MMI_COPY_LQ_A3(obj->pos, t->pos);
-    MMI_COPY_SQ_A3(obj->pos);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(obj->pos), "r"(t->pos)
+                     : "$7", "memory");
     obj->fC4 = t->f14;
     return obj;
 }
@@ -254,7 +257,7 @@ void ovl_09717_1e48(OvlEvt *e)
     func_01B056F8(&g_ovl_9888, &g_ovl_998c->objs[e->w30]);
 }
 
-void ovl_09717_1e70(OvlObj_09717_1a20 *obj)
+void ovl_09717_1e70(Ovl09717Obj *obj)
 {
     float m0[16];
     float m1[16];
@@ -278,7 +281,7 @@ void ovl_09717_1e70(OvlObj_09717_1a20 *obj)
 
 void ovl_09717_1f20(void)
 {
-    OvlWork_09717_1a20 *w;
+    Ovl09717Work *w;
     ColorTrack *fl;
 
     w = g_ovl_998c;
@@ -327,7 +330,7 @@ void ovl_09717_1ff8(void)
     func_01B08938(fl, 45);
 }
 
-void ovl_09717_2048(OvlObj_09717_1a20 *obj, int n)
+void ovl_09717_2048(Ovl09717Obj *obj, int n)
 {
     int t;
     int v;
@@ -346,14 +349,14 @@ void ovl_09717_2048(OvlObj_09717_1a20 *obj, int n)
     }
 }
 
-void ovl_09717_20a0(OvlObj_09717_1a20 *obj)
+void ovl_09717_20a0(Ovl09717Obj *obj)
 {
     ovl_09717_2048(obj, 64);
 }
 
 void ovl_09717_20a8(int idx)
 {
-    OvlObj_09717_1a20 *obj;
+    Ovl09717Obj *obj;
 
     obj = ovl_09717_1db8(idx);
     obj->p104 = ovl_09717_20a0;
@@ -362,7 +365,7 @@ void ovl_09717_20a8(int idx)
 
 void ovl_09717_20d8(int idx)
 {
-    OvlObj_09717_1a20 *obj;
+    Ovl09717Obj *obj;
     float f;
 
     obj = ovl_09717_1db8(idx);
@@ -392,14 +395,14 @@ void ovl_09717_2198(void)
     ovl_09717_20a8(12);
 }
 
-void ovl_09717_21b8(OvlObj_09717_1a20 *obj)
+void ovl_09717_21b8(Ovl09717Obj *obj)
 {
     obj->fE4 = g_ovl_998c->f5EC0;
 }
 
 void ovl_09717_21d0(int idx)
 {
-    OvlObj_09717_1a20 *obj;
+    Ovl09717Obj *obj;
 
     obj = ovl_09717_1db8(idx);
     obj->p104 = ovl_09717_21b8;
@@ -407,7 +410,7 @@ void ovl_09717_21d0(int idx)
 
 void ovl_09717_21f8(int idx)
 {
-    OvlObj_09717_1a20 *obj;
+    Ovl09717Obj *obj;
 
     obj = ovl_09717_1db8(idx);
     obj->p104 = ovl_09717_20a0;
@@ -430,7 +433,7 @@ void ovl_09717_2228(void)
     ovl_09717_21d0(28);
 }
 
-void ovl_09717_2298(OvlObj_09717_1a20 *obj)
+void ovl_09717_2298(Ovl09717Obj *obj)
 {
     obj->fE4 = g_ovl_998c->f5EC0;
     ovl_09717_2048(obj, 16);
@@ -438,7 +441,7 @@ void ovl_09717_2298(OvlObj_09717_1a20 *obj)
 
 void ovl_09717_22b8(OvlEvt *e)
 {
-    OvlObj_09717_1a20 *obj;
+    Ovl09717Obj *obj;
     float *pos;
     int idx;
     int k;
@@ -450,13 +453,19 @@ void ovl_09717_22b8(OvlEvt *e)
     pos = g_tbl_0c20[idx];
     f = (func_002B3DB0(0.1f) + 1.0f) * 0.3f;
     func_01B05288(&g_ovl_9888, obj, 5, 0, 0, 0, f);
-    MMI_COPY_LQ_A3(obj->pos, pos);
-    MMI_COPY_SQ_A3(obj->pos);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(obj->pos), "r"(pos)
+                     : "$7", "memory");
     obj++;
     f = (func_002B3DB0(0.1f) + 1.0f) * 0.3f;
     func_01B05288(&g_ovl_9888, obj, 7, 30, 0, 0, f);
-    MMI_COPY_LQ_A3(obj->pos, pos);
-    MMI_COPY_SQ_A3(obj->pos);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(obj->pos), "r"(pos)
+                     : "$7", "memory");
     obj->p104 = ovl_09717_2298;
     obj->w120 = 36;
 }

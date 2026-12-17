@@ -1,8 +1,5 @@
 /* ROMDRV (IOPRP234.IMG) - Sony SDK "ROM_file_driver" 2.1: the rom0: read-only file system */
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
 typedef struct iop_device iop_device_t;
 

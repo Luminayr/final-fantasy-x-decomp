@@ -27,13 +27,9 @@ extern P8Task *func_01B05D70(P8TaskFn);
 extern void func_01B05DF0(void *);
 extern void func_01B05F38(P8Task *);
 
-static __inline__ void copy_q(void *dst, void *src)
-{
-    /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-    register void *d __asm__("$3") = dst;
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(d) : "memory");
-}
+#define SHARED_FN copy_q
+#include "shared/copy_q_09474.inc.c"
+#undef SHARED_FN
 
 void func_01B02F08(P8Task *task)
 {

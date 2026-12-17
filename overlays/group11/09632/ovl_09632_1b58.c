@@ -2,8 +2,7 @@
 
 static inline void copy_vec(float *src, float *dst)
 {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
 typedef struct {
@@ -22,9 +21,9 @@ typedef struct {
     float fE08;
     u8 padE0C[0x10];
     int wE1C;
-} OvlState_09632_1b58;
+} Ovl09632State_1b58;
 
-extern OvlState_09632_1b58 *D_01B096A0;
+extern Ovl09632State_1b58 *D_01B096A0;
 extern int D_01B09694;
 extern int D_01B09674;
 
@@ -39,25 +38,22 @@ void func_01B01B58(void)
 {
     float v0[4];
     float v1[4];
-    OvlState_09632_1b58 *s = D_01B096A0;
+    Ovl09632State_1b58 *s = D_01B096A0;
 
     func_01B02A10(-1, v0, 0);
     copy_vec(v0, s->vecC10);
 
     v1[0] = 0.0f;
     v1[1] = func_01B028E8(-1);
-    __asm__("" : : "m"(v1[1])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     {
         float *dst = s->vecBD0;
-        float *p;
         v1[2] = 0.0f;
-        p = v1;
         v1[3] = 0.0f;
-        copy_vec(p, dst);
+        copy_vec(v1, dst);
         copy_vec(v0, s->vecBE0);
 
         func_01B03C80(-1, s->vecAD0);
-        func_01B04200(-1, s->vecAD0, p);
+        func_01B04200(-1, s->vecAD0, v1);
     }
 
     copy_vec(s->vecBE0, s->vecB00);

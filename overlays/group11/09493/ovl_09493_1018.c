@@ -15,29 +15,28 @@ typedef struct {
     u8 padF80[0x46D0];
     u8 f5650[0xC0];
     float f5710;
-} OvlWork_09493_1018;
+} Ovl09493Work_1018;
 
 extern u8 D_01B00748[];
 extern u8 D_01B08D60[];
-extern OvlWork_09493_1018 *D_01B08E28;
+extern Ovl09493Work_1018 *D_01B08E28;
 extern u8 D_01B0F3A0[];
 
 extern void func_01B03968(int, void *);
 extern void func_01B03EE8(int, void *, void *);
 extern void func_01B047A0(void *, void *, void *);
-extern void func_01B05018(void *, void *, int, int, float, int, int);
+extern int func_01B05018(void *, void *, int, int, float, int, int);
 
 void ovl_09493_1018(void)
 {
-    OvlWork_09493_1018 *s0 = D_01B08E28;
+    Ovl09493Work_1018 *s0 = D_01B08E28;
     P8PObj *s1 = &s0->sub;
     u_long128 *src;
 
     func_01B05018(D_01B08D60, s1, 8, 0, 0.15f, 0, 0);
     src = &s0->vF70;
     {
-        /* DEBT(REG): Keep the translation destination in v1. */
-        register u_long128 *dst __asm__("$3") = &s1->trans.q;
+        u_long128 *dst = &s1->trans.q;
         /* DEBT(REG): Carry the quadword from LQ to SQ in a3. */
         /* DEBT(ORDER): Compute copy addresses before the load. */
         MMI_COPY_LQ_A3(dst, src);

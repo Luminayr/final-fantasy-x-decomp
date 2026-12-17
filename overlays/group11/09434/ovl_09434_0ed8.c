@@ -34,9 +34,9 @@ typedef struct {
     int fca0;
     int fca4;
     int done;
-} Work9434_09434_0ed8;
+} Work9434_09434;
 
-extern Work9434_09434_0ed8 *g_work;
+extern Work9434_09434 *g_work;
 extern u8 g_mgr[];
 extern u8 g_res_data[];
 extern u8 g_6a8[];
@@ -64,7 +64,7 @@ struct Chr;
 
 void ovl_09434_0ed8(void)
 {
-    Work9434_09434_0ed8 *w = g_work;
+    Work9434_09434 *w = g_work;
 
     w->fc9c = func_00297C28(ovl_get_se(-1), 0, 0, 0, 0, 0, 0);
 }
@@ -86,7 +86,7 @@ void ovl_09434_0fb0(void)
     float tmp[4];
     float v0[4];
     float v1[4];
-    Work9434_09434_0ed8 *w = g_work;
+    Work9434_09434 *w = g_work;
     int i;
     float d;
 
@@ -131,7 +131,7 @@ void ovl_09434_0fb0(void)
 void ovl_09434_11c8(void)
 {
     float pos[4];
-    Work9434_09434_0ed8 *w = g_work;
+    Work9434_09434 *w = g_work;
     float t;
     int i;
 
@@ -152,7 +152,7 @@ void ovl_09434_11c8(void)
 
 void ovl_09434_1360(void)
 {
-    Work9434_09434_0ed8 *w = g_work;
+    Work9434_09434 *w = g_work;
     int idx;
     void *tbl;
     SubObj9434 *obj;
@@ -191,7 +191,7 @@ void ovl_09434_1360(void)
 
 void ovl_09434_14c0(void)
 {
-    Work9434_09434_0ed8 *w = g_work;
+    Work9434_09434 *w = g_work;
 
     func_00297CE8((struct Chr *)w->fc9c);
     w->fc9c = -1;

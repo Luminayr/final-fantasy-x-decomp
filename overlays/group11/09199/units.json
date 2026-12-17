@@ -410,7 +410,8 @@
       9199,
       9208,
       9653,
-      9657
+      9657,
+      9621
     ],
     "text_start": "0x01B0ECC8",
     "text_end": "0x01B0ED18",
@@ -440,6 +441,12 @@
         "cid": 9657,
         "text_start": "0x01B0DF98",
         "text_end": "0x01B0DFE8",
+        "syms": {}
+      },
+      {
+        "cid": 9621,
+        "text_start": "0x01B0C020",
+        "text_end": "0x01B0C070",
         "syms": {}
       }
     ]

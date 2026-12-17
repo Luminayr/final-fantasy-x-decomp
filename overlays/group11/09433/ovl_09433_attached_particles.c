@@ -17,7 +17,7 @@ typedef struct {
     ShapeAnimation *anims[2];
     s32 live;
     u32 cooldown, finished;
-} State_09433_attached_particles;
+} State_09433;
 
 extern void *D_01B00048;
 extern float D_01B00810[16];
@@ -135,7 +135,7 @@ void func_01B04380(P6Iter *arg)
     }
 
     {
-        State_09433_attached_particles *st = (State_09433_attached_particles *)arg->cur;
+        State_09433 *st = (State_09433 *)arg->cur;
         {
             P5Chr *attached = st->attached;
             child.mark = arg->mark;
@@ -147,8 +147,7 @@ void func_01B04380(P6Iter *arg)
             /* DEBT(REG): retail keeps the random word in v1 and shifts it into v0. */
             register s32 random __asm__("$3");
             float center, amplitude;
-            /* DEBT(REG): retail ranks the size factor above the centre and keeps it in f23. */
-            register float sizeFactor __asm__("$f23");
+            float sizeFactor;
 
             if (--st->cooldown != (u32)-1)
                 goto draw; /* DEBT(GOTO): preserve ee-gcc CFG */
@@ -197,7 +196,7 @@ void func_01B04380(P6Iter *arg)
                     }
                     p->baseScale = (size * amplitude + amplitude) * sizeFactor;
                     /* DEBT(ORDER): retail stores the base scale before the growth and active flags. */
-                    __asm__("" : : "m"(p->baseScale));
+                    __asm__("" : : "m"(p->baseScale), "f"(sizeFactor));
                     p->growth = 0.0f;
                     p->active = 1;
                     p->vy = (func_001ACED8() - center) * 0.5f;
@@ -248,16 +247,16 @@ draw:
                     mat[0][0] = scale;
                     work.sc[0] = eff_sin_t[(rot >> 4) & 0xFFF];
                     work.sc[1] = eff_sin_t[((rot + 0x4000) >> 4) & 0xFFF];
-                    VU0_LQC2(31, 0, work.sc);
-                    VU0_LQC2(30, 0, mat);
-                    VU0_LQC2(29, 0x10, mat);
-                    VU0_OP("vmove.xyzw $vf28, $vf30");
-                    VU0_OP("vmulay.xyzw ACC, $vf30, $vf31y");
-                    VU0_OP("vmaddx.xyzw $vf30, $vf29, $vf31x");
-                    VU0_SQC2(30, 0, mat);
-                    VU0_OP("vmulay.xyzw ACC, $vf29, $vf31y");
-                    VU0_OP("vmsubx.xyzw $vf29, $vf28, $vf31x");
-                    VU0_SQC2(29, 0x10, mat);
+                    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(work.sc) : "memory");
+                    __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(mat) : "memory");
+                    __asm__ volatile("lqc2 $vf29, 0x10(%0)" : : "r"(mat) : "memory");
+                    __asm__ volatile("vmove.xyzw $vf28, $vf30");
+                    __asm__ volatile("vmulay.xyzw ACC, $vf30, $vf31y");
+                    __asm__ volatile("vmaddx.xyzw $vf30, $vf29, $vf31x");
+                    __asm__ volatile("sqc2 $vf30, 0(%0)" : : "r"(mat) : "memory");
+                    __asm__ volatile("vmulay.xyzw ACC, $vf29, $vf31y");
+                    __asm__ volatile("vmsubx.xyzw $vf29, $vf28, $vf31x");
+                    __asm__ volatile("sqc2 $vf29, 0x10(%0)" : : "r"(mat) : "memory");
                     to_screen(mtx, mat);
                     if (p->growth < 0.7f) {
                         p->growth += 0.07f;

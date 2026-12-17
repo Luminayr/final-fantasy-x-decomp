@@ -7,8 +7,8 @@
 #include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
 extern u8 D_01B0D2E0[];
@@ -112,14 +112,10 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
             p->angle = func_002B3DB0(3.1415927f);
             p->angularVelocity = 0.0f;
             p->scale = (func_002B3DF8(0.4f) + f1) * 0.006f;
-            {
-                /* DEBT(ORDER): Store alpha before the three frame counters. */
-                volatile BounceParticle *fade = p;
-                fade->endColor.rgba[3] = 0;
-                fade->life = six;
-                fade->colorDuration = six;
-                fade->colorFrame = 0;
-            }
+            p->life = six;
+            p->colorDuration = six;
+            p->colorFrame = 0;
+            p->endColor.rgba[3] = 0;
         } while (i < 4);
 
         {
@@ -129,12 +125,11 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
             /* DEBT(REG): Preserve the loop constant across random number calls. */
             register float f10_b __asm__("$f21") = f10;
             /* DEBT(REG): Keep the frame count in s5 across allocator calls. */
-            register s32 six3 __asm__("$21");
             /* DEBT(ORDER): Keep floating constants live across the burst loop. */
             __asm__ volatile("" : "+f"(f2_b), "+f"(f1_b), "+f"(f10_b), "+r"(i));
             i = 0;
             /* DEBT(ORDER): Keep the loop index live across particle initialization. */
-            six3 = 6;
+            six = 6;
             do {
                 ShapeParticle *p = func_01B05BC8();
                 if (p == 0) {
@@ -148,11 +143,10 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
                 i++;
                 func_01B054C0(&p->animation, func_002B49A0(D_01B0D2E0, 9, 2));
                 {
-                    /* DEBT(REG): Keep the position load in f1 before the height adjustment. */
-                    register float x10 __asm__("$f1") = v10[0];
+                    float x10 = v10[0];
                     float f4 = 4.0f;
                     /* DEBT(ORDER): Delay the constant until the particle allocation. */
-                    __asm__("" : "+f"(f10), "+f"(f4) : "r"(p));
+                    __asm__("" : "+f"(f10), "+f"(f4), "+f"(x10) : "r"(p));
                     p->position[0] = x10;
                     p->position[1] = v00[1] - f4;
                 }
@@ -163,14 +157,10 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
                 p->velocity[2] = func_002B3DB0(f2_b);
                 p->angle = func_002B3DB0(3.1415927f);
                 p->scale = (func_002B3DF8(0.4f) + f1_b) * 0.05f;
-                {
-                    /* DEBT(ORDER): Store alpha before the three frame counters. */
-                    volatile ShapeParticle *fade = p;
-                    fade->endColor.rgba[3] = 0;
-                    fade->life = six3;
-                    fade->colorDuration = six3;
-                    fade->colorFrame = 0;
-                }
+                p->life = six;
+                p->colorDuration = six;
+                p->colorFrame = 0;
+                p->endColor.rgba[3] = 0;
             } while (i < 3);
         }
     }

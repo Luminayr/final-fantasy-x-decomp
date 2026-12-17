@@ -59,8 +59,8 @@ void func_01B063B8(TaskArg63B8 *s2) {
             void **p = &args[P6_SECOND];
             /* DEBT(REG): Keep the fourth link argument in v1 across scale setup. */
             register u8 *dF80 __asm__("$3") = D_01B00F80;
-            *(volatile void **)&args[P6_SECOND] = s4 + 0x3C0;
-            *(volatile void **)&p[3] = dF80;
+            args[P6_SECOND] = s4 + 0x3C0;
+            p[3] = dF80;
             *(float *)(s4 + 0x3B0) = 1.0f;
             *(float *)(s4 + 0x3B4) = 1.0f;
             *(float *)(s4 + 0x3B8) = 1.0f;

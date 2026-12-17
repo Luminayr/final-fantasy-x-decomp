@@ -22,12 +22,9 @@ extern u8 D_01B08948[];
 extern EffObj_09644_1620 *func_01B088B0(void);
 extern void func_01B04720(void *, EffObj_09644_1620 *, int, int, int, int, float);
 
-static __inline__ void copy_q(void *dst, void *src)
-{
-    register void *d __asm__("$3") = dst; /* DEBT(REG): pin to match ee-gcc register allocation */
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(d) : "memory");
-}
+#define SHARED_FN copy_q
+#include "shared/copy_q_09474.inc.c"
+#undef SHARED_FN
 
 void func_01B01620(void)
 {

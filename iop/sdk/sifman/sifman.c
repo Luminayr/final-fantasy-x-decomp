@@ -3,17 +3,9 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
 
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
-typedef struct {
-    void *src;
-    void *dest;
-    int size;
-    int attr;
-} SifDmaTransfer_t;
+#include "../types/SifDmaTransfer_t.h"
 
 /* a SIF0 chain tag followed by the EE DMA tag the EE side receives */
 typedef struct {

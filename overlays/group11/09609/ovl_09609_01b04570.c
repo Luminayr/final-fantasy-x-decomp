@@ -21,18 +21,21 @@ void func_01B04570(P8Task *task) {
         float t = (float)item->remaining / (float)item->duration;
         float u = 1.0f - t;
         /* DEBT(REG): Keep the angle vector in s5 across transfer and impact calls. */
-        register float *p280 __asm__("$21");
+        float *p280;
         s32 i;
 
         for (i = 0; i < 3; i++) {
             pos[i] = item->end[i] * u + item->start[i] * t;
         }
         pos[3] = 1.0f;
-        func_01B04188(blk->mode, pos);
         p280 = item->angles;
+        func_01B04188(blk->mode, pos);
         func_01B06FA8(p280, pos, 0x80);
-        MMI_COPY_LQ_A3(item->moving.trans.f, pos);
-        MMI_COPY_SQ_A3(item->moving.trans.f);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(item->moving.trans.f), "r"(pos)
+                         : "$7", "memory");
         if (item->remaining == 0) {
             s32 mode;
             func_01B04478(item, p280, blk->mode);
@@ -52,8 +55,11 @@ void func_01B04570(P8Task *task) {
             return;
         }
         sub->steps--;
-        MMI_COPY_LQ_A3(pos, item->end);
-        MMI_COPY_SQ_A3(pos);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(pos), "r"(item->end)
+                         : "$7", "memory");
     }
 
     if (blk->mode == 0) {

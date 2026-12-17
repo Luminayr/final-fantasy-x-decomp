@@ -109,31 +109,29 @@ void MsBtlReadManage(void)
         break;
     case 7:
         func_002F8660(0);
-        if (MsBtlReadSetScene() == 10) {
-            goto state_10; /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
-    case 8:
-        D_003172F0.battlePhase = 9;
-        D_003172F0.f210A = 1;
-        {
-            int fld = (u16)D_003172F0.f1984 & 0x3FF;
-            if ((u16)D_003172F0.f1984 & 0x400) {
-                func_00173068(fld, 0);
-            } else {
-                func_00173010(fld, 0);
+        if (MsBtlReadSetScene() != 10) {
+        case 8:
+            D_003172F0.battlePhase = 9;
+            D_003172F0.f210A = 1;
+            {
+                int fld = (u16)D_003172F0.f1984 & 0x3FF;
+                if ((u16)D_003172F0.f1984 & 0x400) {
+                    func_00173068(fld, 0);
+                } else {
+                    func_00173010(fld, 0);
+                }
             }
-        }
-        break;
-    case 9:
-        if ((yiGetRenderStatus() & 0x20) != 0) {
             break;
+        case 9:
+            if ((yiGetRenderStatus() & 0x20) != 0) {
+                break;
+            }
+            if ((yiGetRenderStatus() & 0x40) != 0) {
+                break;
+            }
+            D_003172F0.battlePhase = 10;
+        case 10:
         }
-        if ((yiGetRenderStatus() & 0x40) != 0) {
-            break;
-        }
-        D_003172F0.battlePhase = 10;
-    case 10:
-    state_10:
         D_003172F0.f20FC = 1;
         MsCalcChrDirAll();
         D_003172F0.firstAttackMode = MsGetFirstAttack(0x20);
@@ -250,8 +248,7 @@ void MsBtlReadManage(void)
         if (func_001B0FE8() != 0) {
             break;
         }
-        func_0010AE48();
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010AE48. */
+        ((int (*)(void))func_0010AE48)();
         D_003172F0.battlePhase = 1;
         D_003172F0.f1752 = 1;
         MsAtelRequestSystemCheckExe(5, 1, 0, 0);

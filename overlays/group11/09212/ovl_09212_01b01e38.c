@@ -25,10 +25,8 @@ void func_01B01E38(ModelTrail *tr, TrailPoint4 *basis, TrailPoint4 *curPos)
     int remain;
     TrailPoint4 *m1 = mat1;
     TrailPoint4 *m2 = mat2;
-    /* DEBT(REG): Keep the basis in s7 throughout the interpolation loop. */
-    register TrailPoint4 *b __asm__("$23") = basis;
-    /* DEBT(REG): Carry the draw step in s2 between segments. */
-    register int i __asm__("$18");
+    TrailPoint4 *b = basis;
+    int i;
     int idx;
     float acc;
     float segLen;
@@ -59,8 +57,11 @@ done_anim:
         draw = &D_01B012F0;
         draw->matrix = mat0;
         draw->secondMatrix = 0;
-        MMI_COPY_LQ_A3(dst, curPos);
-        MMI_COPY_SQ_A3(dst);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(dst), "r"(curPos)
+                         : "$7", "memory");
     }
     tr->valid[tr->head] = 1;
     idx = tr->head;
@@ -77,7 +78,6 @@ done_anim:
     i = 0;
     if (tr->steps > 0) {
         int prev;
-        /* DEBT(REG): Compare the previous ring index against -1 in v1. */
         register int neg1 __asm__("$3") = -1;
         int c127 = 127;
         prev = idx - 1;
@@ -85,24 +85,25 @@ done_anim:
             prev = c127;
         }
         if (tr->valid[prev] != 0) {
-            /* DEBT(REG): Keep the first endpoint in s4 across vector calls. */
-            register TrailPoint4 *pp0 __asm__("$20") = &p0;
-next_seg:
-            {
-                /* DEBT(REG): Transfer the VU length to the FPU through a3. */
-                register u32 lenBits __asm__("$7");
-                MMI_COPY_LQ_A3(pp0, trailPosition(tr, idx));
-                MMI_COPY_SQ_A3(pp0);
-                func_002DD038(&diff, &tr->pos[prev], pp0);
-                VU0_LQC2(1, 0, &diff);
-                VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
-                VU0_OP("vaddy.x $vf1, $vf1, $vf1");
-                VU0_OP("vaddz.x $vf1, $vf1, $vf1");
-                VU0_OP("vsqrt Q, $vf1x");
-                VU0_OP("vwaitq");
-                VU0_OP("vaddq.x $vf1, $vf0, Q");
-                VU0_QMFC2_NI(lenBits, 1);
-                MIPS_MTC1(segLen, lenBits);
+            while (1) {
+                __asm__ volatile("lq       $7, 0(%1)\n"
+                                 "sq       $7, 0(%0)"
+                                 :
+                                 : "r"(&p0), "r"(trailPosition(tr, idx))
+                                 : "$7", "memory");
+                func_002DD038(&diff, &tr->pos[prev], &p0);
+                __asm__ volatile("lqc2     $vf1, 0(%1)\n"
+                                 "vmul.xyz $vf1, $vf1, $vf1\n"
+                                 "vaddy.x  $vf1, $vf1, $vf1\n"
+                                 "vaddz.x  $vf1, $vf1, $vf1\n"
+                                 "vsqrt    Q, $vf1x\n"
+                                 "vwaitq\n"
+                                 "vaddq.x  $vf1, $vf0, Q\n"
+                                 "qmfc2.ni $7, $vf1\n"
+                                 "mtc1     $7, %0"
+                                 : "=f"(segLen)
+                                 : "r"(&diff)
+                                 : "$7", "memory");
                 idx--;
                 if (idx < 0) {
                     idx = 127;
@@ -110,66 +111,62 @@ next_seg:
                 if (--remain <= 0) {
                     return;
                 }
-            }
-            if (segLen != 0.0f) {
+                if (segLen != 0.0f) {
 draw_step:
-                draw->color.channel[0] = (tr->endColor.rgba[0] * i + tr->startColor.rgba[0] * (tr->steps - i)) / tr->steps;
-                draw->color.channel[1] = (tr->endColor.rgba[1] * i + tr->startColor.rgba[1] * (tr->steps - i)) / tr->steps;
-                draw->color.channel[2] = (tr->endColor.rgba[2] * i + tr->startColor.rgba[2] * (tr->steps - i)) / tr->steps;
-                draw->color.channel[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
+                    draw->color.channel[0] = (tr->endColor.rgba[0] * i + tr->startColor.rgba[0] * (tr->steps - i)) / tr->steps;
+                    draw->color.channel[1] = (tr->endColor.rgba[1] * i + tr->startColor.rgba[1] * (tr->steps - i)) / tr->steps;
+                    draw->color.channel[2] = (tr->endColor.rgba[2] * i + tr->startColor.rgba[2] * (tr->steps - i)) / tr->steps;
+                    draw->color.channel[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
 
-                if (acc >= segLen) {
-                    MMI_COPY_LQ_A3(&interp, pp0);
-                    MMI_COPY_SQ_A3(&interp);
+                    if (acc >= segLen) {
+                        __asm__ volatile("lq       $7, 0(%1)\n"
+                                         "sq       $7, 0(%0)"
+                                         :
+                                         : "r"(&interp), "r"(&p0)
+                                         : "$7", "memory");
+                    } else {
+                        func_002DD998(&interp, &diff, acc / segLen);
+                        func_002DD020(&interp, &p0, &interp);
+                        acc += tr->spacing;
+                    }
+                    i++;
+
+                    {
+                        float t = (float)i / (float)tr->steps;
+                        float scale = tr->startScale * (1.0f - t) + tr->endScale * t;
+                        interp.w = 1.0f;
+                        func_002DD128(mat0);
+                        func_002DD998(&mat0[0], &b[0], scale);
+                        func_002DD998(&mat0[1], &b[1], scale);
+                        func_002DD998(&mat0[2], &b[2], scale);
+                        func_002DCE08(&mat0[3], m2, &interp);
+                        func_002DCE38(mat0, m1, mat0);
+                    }
+
+                    if (draw->color.channel[3] != 0) {
+                        draw->packet = func_002CD590((u8 *)tr->res + fr->shapeOffset, draw);
+                    }
                 } else {
-                    func_002DD998(&interp, &diff, acc / segLen);
-                    func_002DD020(&interp, pp0, &interp);
-                    acc += tr->spacing;
+                    i++;
                 }
-                i++;
-
                 {
-                    float t = (float)i / (float)tr->steps;
-                    float scale = tr->startScale * (1.0f - t) + tr->endScale * t;
-                    interp.w = 1.0f;
-                    func_002DD128(mat0);
-                    func_002DD998(&mat0[0], &b[0], scale);
-                    func_002DD998(&mat0[1], &b[1], scale);
-                    func_002DD998(&mat0[2], &b[2], scale);
-                    func_002DCE08(&mat0[3], m2, &interp);
-                    func_002DCE38(mat0, m1, mat0);
-                }
-
-                if (draw->color.channel[3] != 0) {
-                    draw->packet = func_002CD590((u8 *)tr->res + fr->shapeOffset, draw);
-                }
-            } else {
-                i++;
-            }
-
-            {
-                /* DEBT(REG): Reserve v0 for the loop bound comparison. */
-                register int cmp __asm__("$2");
-                int steps;
-                /* DEBT(FAKE): Reserve v0 with a dummy output during the steps reload. */
-                steps = tr->steps;
-                /* DEBT(ORDER): Release v0 before the comparison. */
-                __asm__("" : : "r"(cmp));
-                cmp = (i < steps);
-                if (cmp) {
+                    register int cmp __asm__("$2");
+                    int steps = tr->steps;
+                    __asm__("" : : "r"(cmp));
+                    cmp = (i < steps);
+                    if (!cmp) {
+                        break;
+                    }
                     if (!(acc >= segLen)) {
                         goto draw_step; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
-                    {
-                        int neg1_2 = -1;
-                        prev = idx - 1;
-                        if (prev <= neg1_2) {
-                            prev = 127;
-                        }
+                    prev = idx - 1;
+                    if (prev < 0) {
+                        prev = 127;
                     }
                     acc -= segLen;
-                    if (tr->valid[prev] != 0) {
-                        goto next_seg; /* DEBT(GOTO): preserve ee-gcc CFG */
+                    if (tr->valid[prev] == 0) {
+                        break;
                     }
                 }
             }

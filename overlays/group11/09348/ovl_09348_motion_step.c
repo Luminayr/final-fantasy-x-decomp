@@ -6,12 +6,12 @@ typedef struct {
     u16 spin[3];
     u8 pad26[2];
     int initialized;
-} Motion_09348_motion_step;
+} Motion_09348;
 
 typedef struct {
     float position[4];
     float direction[4];
-} Model;
+} Model_09348;
 
 extern void func_01B06FE0(float *, float *, float *);
 
@@ -22,7 +22,7 @@ extern void func_01B06FE0(float *, float *, float *);
                       "vadd.xyz $vf1, $vf1, $vf2\n\t" \
                       "sqc2 $vf1, 0(%0)" : : "r"(velocity), "r"(accel) : "memory")
 
-void func_01B02848(Motion_09348_motion_step *motion, Model *model, int rotation[3])
+void func_01B02848(Motion_09348 *motion, Model_09348 *model, int rotation[3])
 {
     float mat[16];
     float vec[4], angles[4];

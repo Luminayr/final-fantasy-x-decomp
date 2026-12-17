@@ -20,9 +20,9 @@ typedef struct {
     float f1F10;
     u8 pad1F14[0xC];
     int w1F20;
-} ObjA310_09494_24b8;
+} ObjA310_09494;
 
-extern ObjA310_09494_24b8 *D_01B0A310;
+extern ObjA310_09494 *D_01B0A310;
 extern void func_01B06F40(float *, float *, float *);
 extern void func_01B04FD8(int, void *, float *);
 extern void func_01B04A58(int, void *);
@@ -32,7 +32,7 @@ void func_01B024B8(void)
     float v0[4];
     float v1[4];
     float v2[4];
-    ObjA310_09494_24b8 *s2 = D_01B0A310;
+    ObjA310_09494 *s2 = D_01B0A310;
     float ang;
 
     copy_vec_sp(v0, s2->f1C10);

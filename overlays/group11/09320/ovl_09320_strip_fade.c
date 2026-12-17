@@ -22,10 +22,8 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
 {
     int left;
     int right;
-    /* DEBT(REG): Hold the upper screen bound in $16 for strip clipping. */
-    register int screenTop __asm__("$16");
-    /* DEBT(REG): Keep the final blit’s lower Y in $9 when writing the bottom-right vertex. */
-    register int bottomEdge __asm__("$9");
+    int top;
+    int bottomEdge;
     int textureWidth;
     u64 restoredTest;
     s32 info;
@@ -168,20 +166,16 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
     textureWidth = 0x2000;
     maxHeight++;
     for (; i < stripCount; i++) {
-        int leftOffset;
-        /* DEBT(REG): Keep the pixel coordinate in $3 while applying the random horizontal offset. */
-        register int pixel __asm__("$3");
         int v1;
         int bottom;
         int rawHeight;
         int spread;
-        int row, height, top;
+        int row, height;
         /* DEBT(REG): Keep the middle screen Y in $9 until both center vertices are written. */
-        register int mid __asm__("$9");
         int v0;
         int v2;
         /* DEBT(REG): Keep halfHeight in $2 while computing the middle screen and texture coordinates. */
-        register int halfHeight __asm__("$2");
+        int halfHeight;
         int upperDisplacement, lowerBase, middleBase;
 
         p = (StripQword *)((i & 1) == 0 ? 0x70000000 : 0x70002000);
@@ -190,13 +184,8 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
         row = func_002EFD78() % 417;
         rawHeight = func_002EFD78() % maxHeight;
         height = rawHeight + 1;
-        leftOffset = func_002EFD78() % horizontalJitter;
-        pixel = 0x700;
-        pixel -= leftOffset;
-        left = (pixel << 4) - 8;
-        pixel = func_002EFD78() % horizontalJitter;
-        pixel = 0x900 + pixel;
-        right = (pixel << 4) - 8;
+        left = ((0x700 - (func_002EFD78() % horizontalJitter)) << 4) - 8;
+        right = ((0x900 + (func_002EFD78() % horizontalJitter)) << 4) - 8;
         spread = func_002EFD78() % verticalJitter;
         v0 = row << 4;
         v2 = (row + height) << 4;
@@ -206,7 +195,7 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
         halfHeight = height / 2;
         top = ((row - upperDisplacement) << 4) - 8;
         middleBase = halfHeight + 0x730;
-        mid = ((row + middleBase) << 4) - 8;
+        bottomEdge = ((row + middleBase) << 4) - 8;
         v1 = (row + halfHeight) << 4;
         p->w[0] = 0;
         p->w[1] = v0;
@@ -221,22 +210,22 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
         p->w[0] = 0;
         p->w[1] = v1;
         p += 2;
-        setWords(p, left, mid, 0, 0);
+        setWords(p, left, bottomEdge, 0, 0);
         p++;
         p->w[0] = textureWidth;
         p->w[1] = v1;
         p += 2;
-        setWords(p, right, mid, 0, 0);
+        setWords(p, right, bottomEdge, 0, 0);
         p += 2;
         p->w[0] = 0;
         p->w[1] = v1;
         p += 2;
-        setWords(p, left, mid, 0, 0);
+        setWords(p, left, bottomEdge, 0, 0);
         p++;
         p->w[0] = textureWidth;
         p->w[1] = v1;
         p += 2;
-        setWords(p, right, mid, 0, 0);
+        setWords(p, right, bottomEdge, 0, 0);
         p++;
         p->w[0] = 0;
         p->w[1] = v2;
@@ -266,8 +255,8 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
     p->w[1] = 0;
     p++;
     left = 0x6FF8;
-    screenTop = 0x72F8;
-    setWords(p, left, screenTop, 0, 0);
+    top = 0x72F8;
+    setWords(p, left, top, 0, 0);
     p++;
     p->w[0] = 0x2000;
     p->w[1] = 0x1A00;

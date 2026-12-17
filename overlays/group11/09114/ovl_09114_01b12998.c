@@ -67,16 +67,19 @@ void ovl_09114_01b12998(Visit12998 *ctx)
             float *t = n->t;
             u32 p0, p1;
 
-            VU0_LQC2_INPUTS(30, s, c, t);
-            VU0_LQC2(31, 0, c);
-            VU0_LQC2(29, 0, t);
-            VU0_OP("vmuly.xyzw $vf30xyzw, $vf30xyzw, $vf29y");
-            VU0_OP("vadd.xyzw $vf31xyzw, $vf31xyzw, $vf30xyzw");
-            VU0_SQC2(31, 0, c);
-            VU0_OP("vftoi0.xyzw $vf31xyzw, $vf31xyzw");
-            VU0_SQC2(31, 0, rgba);
-            VU0_OP("vaddy.x $vf29x, $vf29x, $vf29y");
-            VU0_SQC2(29, 0, t);
+            __asm__ volatile("lqc2     $vf30, 0(%0)\n"
+                             "lqc2     $vf31, 0(%1)\n"
+                             "lqc2     $vf29, 0(%2)\n"
+                             "vmuly.xyzw $vf30xyzw, $vf30xyzw, $vf29y\n"
+                             "vadd.xyzw $vf31xyzw, $vf31xyzw, $vf30xyzw\n"
+                             "sqc2     $vf31, 0(%1)\n"
+                             "vftoi0.xyzw $vf31xyzw, $vf31xyzw\n"
+                             "sqc2     $vf31, 0(%3)\n"
+                             "vaddy.x  $vf29x, $vf29x, $vf29y\n"
+                             "sqc2     $vf29, 0(%2)"
+                             :
+                             : "r"(s), "r"(c), "r"(t), "r"(rgba)
+                             : "memory");
 
             p0 = rgba[0] | (rgba[3] << 24);
             p1 = (rgba[2] << 16) | (rgba[1] << 8);

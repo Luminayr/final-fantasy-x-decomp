@@ -11,7 +11,7 @@ int func_002DC580(void)
 {
     u32 st;
 
-    VU0_CFC2_NI(st, 29);
+    __asm__ volatile("cfc2.ni %0, $vi29" : "=r"(st));
     if ((st & 0xF) == 1) {
         return 1;
     }
@@ -29,14 +29,14 @@ void func_002DC5B0(u16 addr, V7VuQword *p)
     u64 hi = p->d[1];
     u64 lo = p->d[0];
     val.d[1] = hi;
-    VU0_CFC2_NI(vi1, 1);
+    __asm__ volatile("cfc2.ni %0, $vi1" : "=r"(vi1));
     val.d[0] = lo;
-    VU0_QMFC2_NI(vf1, 1);
-    VU0_QMTC2_NI(1, *(u_long128 *)&val);
-    VU0_CTC2_NI(1, addr);
-    VU0_OP("vsqi.xyzw $vf1, ($vi1++)");
-    VU0_CTC2_NI(1, vi1);
-    VU0_QMTC2_NI(1, vf1);
+    __asm__ volatile("qmfc2.ni %0, $vf1" : "=r"(vf1));
+    __asm__ volatile("qmtc2.ni %0, $vf1" : : "r"(*(u_long128 *)&val));
+    __asm__ volatile("ctc2.ni %0, $vi1" : : "r"(addr));
+    __asm__ volatile("vsqi.xyzw $vf1, ($vi1++)");
+    __asm__ volatile("ctc2.ni %0, $vi1" : : "r"(vi1));
+    __asm__ volatile("qmtc2.ni %0, $vf1" : : "r"(vf1));
 }
 
 #define VU0_CFC2_NI_NV(v, vi) __asm__("cfc2.ni %0, $vi" #vi : "=r"(v))
@@ -51,11 +51,11 @@ V7VuQword func_002DC5F0(u16 addr)
 
     VU0_CFC2_NI_NV(vi1, 1);
     VU0_QMFC2_NI_NV(vf1, 1);
-    VU0_CTC2_NI(1, addr);
-    VU0_OP("vlqi.xyzw $vf1, ($vi1++)");
-    VU0_QMFC2_NI(res, 1);
-    VU0_CTC2_NI(1, vi1);
-    VU0_QMTC2_NI(1, vf1);
+    __asm__ volatile("ctc2.ni %0, $vi1" : : "r"(addr));
+    __asm__ volatile("vlqi.xyzw $vf1, ($vi1++)");
+    __asm__ volatile("qmfc2.ni %0, $vf1" : "=r"(res));
+    __asm__ volatile("ctc2.ni %0, $vi1" : : "r"(vi1));
+    __asm__ volatile("qmtc2.ni %0, $vf1" : : "r"(vf1));
     *(u_long128 *)&val = res;
     return val;
 }

@@ -1,3 +1,4 @@
+#include "transform_node_init.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09141
  * .text: 0x01B01778..0x01B019E4 (1 function, 620B).
  */
@@ -46,7 +47,7 @@ extern void func_01B0C818(void *);
 extern void func_01B03138(void *);
 extern void func_01B06B90(void *);
 extern void func_01B02E98(void *);
-extern void func_01B09300(void *);
+extern void func_01B09300(ComponentTransformInit *msg);
 extern void func_01B0B460(void *);
 extern void func_01B0ABF0(void *);
 extern void func_01B0ABB8(void *);
@@ -56,95 +57,96 @@ extern void func_01B06008(void *);
 void func_01B01778(Ovl9141Eff *eff)
 {
     /* DEBT(PADDING): P6 message buffer with overlapping 16(sp) sub-message for 9300 */
-    void *m0[10];
-    void **m16;
+    ComponentCommandBuffer message;
+    ComponentTransformInit *command;
 
-    m0[0] = eff;
-    m0[1] = (void *)func_01B01668;
-    m0[2] = eff;
-    func_01B0C410(m0);
+    message.words[0] = eff;
+    message.words[1] = (void *)func_01B01668;
+    message.words[2] = eff;
+    func_01B0C410(message.words);
 
-    m0[0] = D_01B008A0;
-    m0[1] = eff;
-    func_01B0C818(m0);
+    message.words[0] = D_01B008A0;
+    message.words[1] = eff;
+    func_01B0C818(message.words);
 
     eff->f2D0 = 0.0f;
     eff->h2D4 = 0;
 
-    ((Ovl9141Msg3138 *)m0)->p0 = D_01B00B90;
-    ((Ovl9141Msg3138 *)m0)->p1 = D_01B008B8;
-    ((Ovl9141Msg3138 *)m0)->w2 = D_01B004F0;
-    ((Ovl9141Msg3138 *)m0)->b3 = 0;
-    func_01B03138(m0);
+    ((Ovl9141Msg3138 *)message.words)->p0 = D_01B00B90;
+    ((Ovl9141Msg3138 *)message.words)->p1 = D_01B008B8;
+    ((Ovl9141Msg3138 *)message.words)->w2 = D_01B004F0;
+    ((Ovl9141Msg3138 *)message.words)->b3 = 0;
+    func_01B03138(message.words);
 
-    m0[0] = eff->b120;
-    m0[1] = D_01B008B8;
-    func_01B06B90(m0);
+    message.words[0] = eff->b120;
+    message.words[1] = D_01B008B8;
+    func_01B06B90(message.words);
 
-    m0[0] = D_01B00B90;
-    m0[1] = eff->b140;
-    m0[2] = 0;
-    func_01B02E98(m0);
+    message.words[0] = D_01B00B90;
+    message.words[1] = eff->b140;
+    message.words[2] = 0;
+    func_01B02E98(message.words);
 
-    m0[0] = eff->b150;
-    m0[1] = D_01B008B8;
-    func_01B06B90(m0);
+    message.words[0] = eff->b150;
+    message.words[1] = D_01B008B8;
+    func_01B06B90(message.words);
 
     {
-        /* DEBT(FAKE): pin m16/D_01B00690/D_01B00940 to v1/v0/a1 */
+        /* DEBT(ORDER): Interleave the unit vector and command stores. */
         float f10 = 1.0f;
         void *p690 = D_01B00690;
-        void **p16 = m0 + 4;
+        ComponentTransformInit *p16 = &message.setup.transform;
+        /* DEBT(REG): Prepare the rotation pointer in a1 before storing the transform components. */
         register void *p940 __asm__("$5") = D_01B00940;
-        m0[4] = eff->b180;
+        message.setup.transform.object = (ComponentTransformNode *)eff->b180;
         *(volatile float *)&eff->f17C = f10;
-        p16[2] = p690;
-        *(void *volatile *)&m0[7] = eff->b120;
-        p16[4] = p940;
-        *(void *volatile *)&m0[9] = eff->b150;
+        p16->componentData = p690;
+        *(void *volatile *)&message.setup.transform.position = eff->b120;
+        p16->rotation = p940;
+        *(void *volatile *)&message.setup.transform.scale = eff->b150;
         *(volatile float *)&eff->f170 = f10;
         *(volatile float *)&eff->f174 = f10;
         *(volatile float *)&eff->f178 = f10;
-        p16[1] = D_01B008B8;
-        m16 = p16;
+        p16->parent = D_01B008B8;
+        command = p16;
     }
-    func_01B09300(m16);
+    func_01B09300(command);
 
-    m0[0] = eff->b20;
-    m0[1] = D_01B008D8;
-    m0[2] = eff->b180;
-    m0[3] = D_01B0D82C;
-    m0[4] = D_01B0D800;
-    m0[5] = 0;
-    func_01B0B460(m0);
+    message.words[0] = eff->b20;
+    message.words[1] = D_01B008D8;
+    message.words[2] = eff->b180;
+    message.words[3] = D_01B0D82C;
+    message.words[4] = D_01B0D800;
+    message.words[5] = 0;
+    func_01B0B460(message.words);
 
-    m0[0] = D_01B00B20;
-    m0[1] = D_01B008B8;
-    m0[2] = eff->b180;
-    m0[3] = D_01B00600;
-    m0[4] = D_01B004D8;
-    m0[5] = 0;
-    func_01B0ABF0(m0);
+    message.words[0] = D_01B00B20;
+    message.words[1] = D_01B008B8;
+    message.words[2] = eff->b180;
+    message.words[3] = D_01B00600;
+    message.words[4] = D_01B004D8;
+    message.words[5] = 0;
+    func_01B0ABF0(message.words);
 
-    m0[0] = D_01B00B20;
-    m0[1] = 0;
-    func_01B0ABB8(m0);
+    message.words[0] = D_01B00B20;
+    message.words[1] = 0;
+    func_01B0ABB8(message.words);
 
-    m0[0] = D_01B00B20 + 0x38;
-    m0[1] = D_01B008B8;
-    m0[2] = eff->b180;
-    m0[3] = D_01B00600;
-    m0[4] = D_01B004D8;
-    m0[5] = (void *)1;
-    func_01B0ABF0(m0);
+    message.words[0] = D_01B00B20 + 0x38;
+    message.words[1] = D_01B008B8;
+    message.words[2] = eff->b180;
+    message.words[3] = D_01B00600;
+    message.words[4] = D_01B004D8;
+    message.words[5] = (void *)1;
+    func_01B0ABF0(message.words);
 
-    m0[0] = D_01B00B20 + 0x38;
-    m0[1] = 0;
-    func_01B0ABB8(m0);
+    message.words[0] = D_01B00B20 + 0x38;
+    message.words[1] = 0;
+    func_01B0ABB8(message.words);
 
-    m0[0] = &D_01B00C30;
-    m0[1] = D_01B008D8;
-    func_01B05ED8(m0);
+    message.words[0] = &D_01B00C30;
+    message.words[1] = D_01B008D8;
+    func_01B05ED8(message.words);
 
     {
         float third = 1.0f / 3.0f;
@@ -152,8 +154,8 @@ void func_01B01778(Ovl9141Eff *eff)
         D_01B00C30.f34 = D_01B00C30.f38 = third;
         D_01B00C30.f30 = third;
     }
-    m0[0] = &D_01B00C30;
-    ((float *)m0)[2] = 0.1f;
-    m0[1] = 0;
-    func_01B06008(m0);
+    message.words[0] = &D_01B00C30;
+    ((float *)message.words)[2] = 0.1f;
+    message.words[1] = 0;
+    func_01B06008(message.words);
 }

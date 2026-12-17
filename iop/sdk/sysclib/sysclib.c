@@ -1,9 +1,6 @@
 #include "sysclib.h"
 
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
 typedef struct {
     unsigned int magic;

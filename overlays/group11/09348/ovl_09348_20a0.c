@@ -7,21 +7,29 @@
 } while (0)
 
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 static inline void copy_vec_s3(void *dst, void *src) {
     /* DEBT(REG): Hold the destination in s3 across the quadword copy. */
-    register void *d __asm__("$19") = dst;
-    MMI_COPY_LQ_A3(d, src);
-    MMI_COPY_SQ_A3(d);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 static inline void copy_vec_v1(void *dst, void *src) {
     void *d = dst;
-    MMI_COPY_LQ_A3(d, src);
-    MMI_COPY_SQ_A3(d);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(d), "r"(src)
+                     : "$7", "memory");
 }
 
 extern PartScene9348 *D_01B0AB88;
@@ -42,7 +50,6 @@ void ovl_09348_20a0(void) {
     float v2[4];
     PartScene9348 *s1 = D_01B0AB88;
     /* DEBT(REG): Keep the rotation vector in s2 across transform calls. */
-    register float *s2 __asm__("$18");
 
     fn_01b03990(0, v0, 0);
     copy_vec(s1->vec1570, v0);
@@ -51,21 +58,21 @@ void ovl_09348_20a0(void) {
     {
         void *p = s1->vec1530;
         v1[2] = 0.0f;
-        s2 = v1;
-        copy_vec(p, s2);
+        copy_vec(p, v1);
     }
     copy_vec_s3(s1->vec1540, v0);
     fn_01b04c00(0, s1->buf14B0);
-    fn_01b05180(0, s1->buf14B0, s2);
+    fn_01b05180(0, s1->buf14B0, v1);
     copy_vec(s1->vec14E0, s1->vec1540);
-    copy_vec_v1(s1->vec1550, s2);
+    copy_vec_v1(s1->vec1550, v1);
     copy_vec(s1->vec1560, v0);
     s1->vec1560[1] += 47.0f;
     {
         /* DEBT(REG): Preserve the second buffer in s0 across setup calls. */
-        register u8 *b14f0 __asm__("$16") = s1->buf14F0;
+        u8 *b14f0;
+        b14f0 = s1->buf14F0;
         fn_01b04c00(-1, b14f0);
-        fn_01b05180(-1, b14f0, s2);
+        fn_01b05180(-1, b14f0, v1);
     }
     copy_vec(s1->vec1520, s1->vec1560);
     fn_01b046f8(-1, 1);
@@ -75,7 +82,7 @@ void ovl_09348_20a0(void) {
     v2[0] = 0.0f;
     v2[1] = 0.0f;
     v2[2] = -5.0f;
-    fn_01b070e8(s2, s1->vec1580, v2);
+    fn_01b070e8(v1, s1->vec1580, v2);
     s1->finished = 0;
     D_01B0AB5C = 1;
     D_01B0AB7C = 1;

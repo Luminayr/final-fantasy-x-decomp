@@ -10,27 +10,14 @@ int func_01B01900(void)
     return 1;
 }
 
-int func_01B01908(void)
-{
-    if (Sg_GetCurExecFrames() == 0) {
-        return 0;
-    }
-    if (D_01B00570 == 0) {
-        if (func_0029B830(0x2000) != 0) {
-            return 1;
-        }
-        D_01B00570 = D_01B00570 + 1;
-    }
-    if (D_01B00574 == 0) {
-        D_01B00574 = 1;
-        MsEffectReady(D_01B0057C, 0);
-    }
-    if (D_01B00578 == 0) {
-        if (MsEffectMotionLevel(D_01B0057C) > 0) {
-            D_01B00578 = D_01B00578 + 1;
-            return D_01B00578;
-        }
-        return 1;
-    }
-    return D_01B00578;
-}
+#define SHARED_FN func_01B01908
+#define SHARED_S1 D_01B00570
+#define SHARED_S2 D_01B00574
+#define SHARED_S3 D_01B0057C
+#define SHARED_S4 D_01B00578
+#include "shared/func_01B010A0_09299.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4

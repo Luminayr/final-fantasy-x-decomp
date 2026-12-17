@@ -100,11 +100,11 @@ typedef union {
         Cmd6_09245_2e70 c6_10;
         u8 pad28[0x08];
     } s;
-} StackCmd;
+} StackCmd_09245;
 
 void func_01B02E70(Arg2E70 *arg)
 {
-    StackCmd sc;
+    StackCmd_09245 sc;
     void *p30;
     void *p34;
     Ctx2E70 *ctx = arg->ctx;

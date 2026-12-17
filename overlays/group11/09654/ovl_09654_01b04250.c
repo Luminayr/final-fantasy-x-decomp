@@ -21,6 +21,9 @@ void func_01B04250(void)
     func_002DD318(obj, obj, st->scene.heading);
     dst = (u8 *)obj->transform.m[3];
     src = st->scene.poses[0].position.f;
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }

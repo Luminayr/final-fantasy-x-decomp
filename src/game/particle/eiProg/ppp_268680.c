@@ -245,10 +245,10 @@ void func_00268CA8(void) {
 }
 
 void pppFpSetRotMatrix(Slot80 *slot, int order) {
+    s32 v4; /* DEBT(REG): pass the y scale to VU0 through a0 */
     float f0;
     ParticleModelMatrix *m;
     s32 v3;
-    register s32 v4 __asm__("$4"); /* DEBT(REG): pass the y scale to VU0 through a0 */
     Vec4 *p1;
     register Vec4 *p2 __asm__("$4"); /* DEBT(REG): reuse a0 for the z basis address */
 
@@ -278,28 +278,32 @@ void pppFpSetRotMatrix(Slot80 *slot, int order) {
     f0 = slot->pose.scale[0];
     __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): load scale before computing the row address */
     m = D_006A3930;
-    MIPS_MFC1(v3, f0);
-    VU0_QMTC2_NI(9, v3);
-    VU0_LQC2(10, 0, m);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, m);
+    __asm__ volatile("mfc1     %0, %1\n"
+                     "qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%2)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%2)"
+                     : "=&r"(v3)
+                     : "f"(f0), "r"(m)
+                     : "memory");
 
-    f0 = slot->pose.scale[1];
-    __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): load scale before computing the row address */
     p1 = &m->basis[1];
-    MIPS_MFC1(v4, f0);
-    VU0_QMTC2_NI(9, v4);
-    VU0_LQC2(10, 0, p1);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, p1);
+    f0 = slot->pose.scale[1];
+    __asm__ volatile("qmtc2.ni %0, $vf9" : : "r"(f0));
+    __asm__ volatile("lqc2 $vf10, 0(%0)" : : "r"(p1) : "memory");
+    __asm__ volatile("vmulx.xyz $vf10, $vf10, $vf9x");
+    __asm__ volatile("sqc2 $vf10, 0(%0)" : : "r"(p1) : "memory");
 
     f0 = slot->pose.scale[2];
     p2 = &m->basis[2];
-    MIPS_MFC1(v3, f0);
-    VU0_QMTC2_NI(9, v3);
-    VU0_LQC2(10, 0, p2);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, p2);
+    __asm__ volatile("mfc1     %0, %1\n"
+                     "qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%2)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%2)"
+                     : "=&r"(v3)
+                     : "f"(f0), "r"(p2)
+                     : "memory");
 
     {
         register float f1 __asm__("$f1") = slot->pose.position.x; /* DEBT(REG): copy x and z through f1 */
@@ -363,20 +367,29 @@ void func_00269050(Slot80 *s80, ParticleAttachment *attachment, FpPdtEntry *ent)
                 float *p2;
                 func_001072F8(attachment->target.character, attachment->boneIndex, m);
                 k = 0x447A0000;
-                VU0_QMTC2_NI(9, k);
-                VU0_LQC2(10, 0, m);
-                VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-                VU0_SQC2(10, 0, m);
+                __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                                 "lqc2     $vf10, 0(%1)\n"
+                                 "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                                 "sqc2     $vf10, 0(%1)"
+                                 :
+                                 : "r"(k), "r"(m)
+                                 : "memory");
                 p1 = m[1];
-                VU0_QMTC2_NI(9, k);
-                VU0_LQC2(10, 0, p1);
-                VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-                VU0_SQC2(10, 0, p1);
+                __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                                 "lqc2     $vf10, 0(%1)\n"
+                                 "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                                 "sqc2     $vf10, 0(%1)"
+                                 :
+                                 : "r"(k), "r"(p1)
+                                 : "memory");
                 p2 = m[2];
-                VU0_QMTC2_NI(9, k);
-                VU0_LQC2(10, 0, p2);
-                VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-                VU0_SQC2(10, 0, p2);
+                __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                                 "lqc2     $vf10, 0(%1)\n"
+                                 "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                                 "sqc2     $vf10, 0(%1)"
+                                 :
+                                 : "r"(k), "r"(p2)
+                                 : "memory");
             } else if (attachment->flags & FP_ATTACH_MAP) {
                 func_001742A0(attachment->target.objectId, (struct Blk64 *)m);
             } else if (attachment->flags & FP_ATTACH_DISPLAY) {
@@ -390,51 +403,60 @@ void func_00269050(Slot80 *s80, ParticleAttachment *attachment, FpPdtEntry *ent)
         }
         if (attachment->flags & FP_EXTRACT_SCALE) {
             u8 *gm = (u8 *)D_006A3930;
-            register float *out __asm__("$3"); /* DEBT(REG): keep the length result address in v1 */
+            float *out;
             register u8 *r1 __asm__("$4"); /* DEBT(REG): address the second basis vector through a0 */
             float v;
 
             func_002DD0C0(gm, attachment->mtx);
-            func_002DCE38(gm, m, gm);
+            ((s32 (*)(void *, void *, void *))func_002DCE38)(gm, m, gm);
             out = tmp;
-            VU0_LQC2(10, 0, gm);
-            VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-            VU0_OP("vmove.xyz $vf9, $vf10");
-            VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
-            VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
-            VU0_OP("vsqrt Q, $vf9z");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf10, $vf0, Q");
-            VU0_SQC2(10, 0, out);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "vmul.xyz $vf10, $vf10, $vf10\n"
+                             "vmove.xyz $vf9, $vf10\n"
+                             "vaddx.y  $vf9, $vf9, $vf9x\n"
+                             "vaddy.z  $vf9, $vf9, $vf9y\n"
+                             "vsqrt    Q, $vf9z\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf10, $vf0, Q\n"
+                             "sqc2     $vf10, 0(%1)"
+                             :
+                             : "r"(gm), "r"(out)
+                             : "memory");
             v = tmp[0];
             s80->pose.scale[0] = v;
 
             r1 = gm + 0x10;
-            VU0_LQC2(10, 0, r1);
-            VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-            VU0_OP("vmove.xyz $vf9, $vf10");
-            VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
-            VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
-            VU0_OP("vsqrt Q, $vf9z");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf10, $vf0, Q");
-            VU0_SQC2(10, 0, out);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "vmul.xyz $vf10, $vf10, $vf10\n"
+                             "vmove.xyz $vf9, $vf10\n"
+                             "vaddx.y  $vf9, $vf9, $vf9x\n"
+                             "vaddy.z  $vf9, $vf9, $vf9y\n"
+                             "vsqrt    Q, $vf9z\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf10, $vf0, Q\n"
+                             "sqc2     $vf10, 0(%1)"
+                             :
+                             : "r"(r1), "r"(out)
+                             : "memory");
             gm += 0x20;
             s80->pose.scale[1] = v;
-            VU0_LQC2(10, 0, gm);
-            VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-            VU0_OP("vmove.xyz $vf9, $vf10");
-            VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
-            VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
-            VU0_OP("vsqrt Q, $vf9z");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf10, $vf0, Q");
-            VU0_SQC2(10, 0, out);
+            __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                             "vmul.xyz $vf10, $vf10, $vf10\n"
+                             "vmove.xyz $vf9, $vf10\n"
+                             "vaddx.y  $vf9, $vf9, $vf9x\n"
+                             "vaddy.z  $vf9, $vf9, $vf9y\n"
+                             "vsqrt    Q, $vf9z\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf10, $vf0, Q\n"
+                             "sqc2     $vf10, 0(%1)"
+                             :
+                             : "r"(gm), "r"(out)
+                             : "memory");
             s80->pose.scale[2] = v;
         } else {
             u8 *gm = (u8 *)D_006A3930;
             func_002DCE38(gm, attachment->mtx, gm);
-            func_002DCE38(gm, m, gm);
+            ((s32 (*)(void *, void *, void *))func_002DCE38)(gm, m, gm);
         }
     } else if (attachment->flags & FP_USE_MATRIX) {
         func_002DD0C0(D_006A3930, attachment->mtx);
@@ -465,18 +487,21 @@ void pppFpInfPrint(void)
     } else {
         ply_pos.x = ply_pos.y = ply_pos.z = ply_pos.w = 0.0f;
     }
-    func_002DD038(&diff, &ply_pos, &cam_pos);
+    ((s32 (*)(void *, void *, void *))func_002DD038)(&diff, &ply_pos, &cam_pos);
     {
-        register Vec4 *out __asm__("$3") = &len_vec; /* DEBT(REG): use v1 for the VU length result */
-        VU0_LQC2(10, 0, &diff);
-        VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-        VU0_OP("vmove.xyz $vf9, $vf10");
-        VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
-        VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
-        VU0_OP("vsqrt Q, $vf9z");
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf10, $vf0, Q");
-        VU0_SQC2(10, 0, out);
+        Vec4 *out = &len_vec;
+        __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                         "vmul.xyz $vf10, $vf10, $vf10\n"
+                         "vmove.xyz $vf9, $vf10\n"
+                         "vaddx.y  $vf9, $vf9, $vf9x\n"
+                         "vaddy.z  $vf9, $vf9, $vf9y\n"
+                         "vsqrt    Q, $vf9z\n"
+                         "vwaitq\n"
+                         "vaddq.x  $vf10, $vf0, Q\n"
+                         "sqc2     $vf10, 0(%1)"
+                         :
+                         : "r"(&diff), "r"(out)
+                         : "memory");
     }
     dist = len_vec.x;
     func_002B4390(2, 2);
@@ -510,12 +535,9 @@ void pppFpLoop(void)
         return;
     }
     func_001AACA0(D_006A3A70);
-    func_001A9EE0(D_006A3970);
-    {
-        register s32 bill __asm__("$2") = D_006EA400; /* DEBT(REG): test the billboard flag in v0 */
-        if (bill != 0) {
-            func_00268CA8();
-        }
+    ((s32 (*)(void *))func_001A9EE0)(D_006A3970);
+    if (D_006EA400 != 0) {
+        func_00268CA8();
     }
     D_006A3BCC = D_003708E8;
     D_006A3924 = &D_006E7BD0;

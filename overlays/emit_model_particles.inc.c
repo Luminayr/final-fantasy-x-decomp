@@ -40,14 +40,12 @@ void EMIT_PARTICLES(void) {
     func_002DD270(matrix, matrix, ROTATION);
     func_002DCE38(effect->emitter.matrix, effect->emitter.matrix, matrix);
     /* DEBT(ORDER): Keep effect live across this point. */
-    __asm__("" : "+r"(effect));
+    __asm__ volatile("" : "+r"(effect), "+r"(emitter));
     /* DEBT(ORDER): Keep effect, emitter live across this point. */
-    __asm__("" : "+r"(effect), "+r"(emitter));
     if (--emitter->countdown == 0) {
+    register u32 c_2_0 __asm__("$2");
         float position_scale;
         int i;
-        /* DEBT(REG): Keep point_buffer in $17 for the assignment from point. */
-        register float *point_buffer __asm__("$17");
         /* DEBT(REG): Keep first in $19 for the assignment from &effect->colors[0]. */
         /* DEBT(REG): Keep second in $20 for the assignment from &effect->colors[1]. */
         register ColorTrack *first __asm__("$19"), *second __asm__("$20");
@@ -68,17 +66,17 @@ void EMIT_PARTICLES(void) {
         refs[0] = dst;
         refs[1] = src;
         p = emitter->particles;
-        point_buffer = point;
+        effect = (PARTICLE_SCENE *)point;
         for (i = 0; i < 18; i++, p++) {
             /* Keep the transform arguments live independently at the loop entry. */
             /* DEBT(ORDER): Require point_buffer at this point to constrain instruction scheduling. */
-            __asm__("" : : "r"(point_buffer));
+            __asm__("" : : "r"((float *)effect));
             /* DEBT(ORDER): Require transform at this point to constrain instruction scheduling. */
             __asm__("" : : "r"(transform));
             /* DEBT(ORDER): Require p at this point to constrain instruction scheduling. */
             __asm__("" : : "r"(p));
-            func_002DCE08(point_buffer, transform, p->offset);
-            func_002DD998(point_buffer, point_buffer, 0.045f);
+            func_002DCE08((float *)effect, transform, p->offset);
+            func_002DD998((float *)effect, (float *)effect, 0.045f);
             p->position[0] = point[0] * position_scale;
             p->position[1] = point[1] * position_scale;
             p->position[2] = point[2] * position_scale;
@@ -97,20 +95,21 @@ void EMIT_PARTICLES(void) {
         INIT_MODEL(RESOURCES, model, MODEL_ID, 0, 0, 0, 0.2f);
         {
             ParticleModelUpdate callback = MODEL_UPDATE;
-            /* DEBT(REG): Keep position in $2 for the assignment from refs[0]. */
-            register float *position __asm__("$2");
             int phase;
             {
                 /* DEBT(REG): Keep tag in $2 for the assignment to model->mode. */
-                register int tag __asm__("$2") = 2;
-                /* DEBT(ORDER): Require tag at this point to constrain instruction scheduling. */
-                model->mode = tag;
+                c_2_0 = 2;
+                /* DEBT(ORDER): Require c_2_0 at this point to constrain instruction scheduling. */
+                model->mode = c_2_0;
             }
             /* DEBT(ORDER): Prevent memory operations from moving across this point. */
             model->update = callback;
-            position = refs[0];
-            MMI_COPY_LQ_A3(position, refs[1]);
-            MMI_COPY_SQ_A3(position);
+            c_2_0 = (u32)refs[0];
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"((float *)c_2_0), "r"(refs[1])
+                             : "$7", "memory");
             phase = 2;
             emitter->phase = phase;
         }
@@ -137,8 +136,7 @@ void EMIT_PARTICLES(void) {
             /* DEBT(REG): Keep object_index in $21 for the test (object_index = 0; (stop = (object_index < OBJECTS.count)); object_index++). */
             register int object_index __asm__("$21");
             /* DEBT(REG): Keep stop in $2 for the test (object_index = 0; (stop = (object_index < OBJECTS.count)); object_index++). */
-            register int stop __asm__("$2");
-            for (object_index = 0; (stop = (object_index < OBJECTS.count)); object_index++) {
+            for (object_index = 0; (c_2_0 = (object_index < OBJECTS.count)); object_index++) {
                 SET_OBJECT(object_index, 6);
             }
         }

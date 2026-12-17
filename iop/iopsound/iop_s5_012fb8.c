@@ -25,13 +25,7 @@ typedef struct {
     u8 pad13a[0x02];
 } S_Voice; /* size 0x13c = 316 */
 
-typedef struct {
-    u8 pad00[0x1c];
-    s32 f1c;
-    u8 pad20[0x354];
-    s32 f374;
-    u8 pad378[0x18];
-} S_MusicSlot; /* size 0x390 = 912 */
+#include "types/S_MusicSlot.h"
 
 typedef struct {
     S_MusicSlot slot[2];
@@ -45,23 +39,9 @@ typedef struct {
     s32 f0c;
 } S_SeSep; /* size 16 */
 
-typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    u8 *f0c;
-    s32 f10;
-    s32 f14;
-} S_WaveInfo; /* size 24 */
+#include "types/S_WaveInfo.h"
 
-typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    u8 *f0c;
-    s32 f10;
-    s32 f14;
-} S_MusicInfo; /* size 24 */
+#include "types/S_MusicInfo.h"
 
 typedef s32 (*CmdFunc)(void *);
 typedef s32 (*RpcFunc)(void *, s32);

@@ -3,10 +3,7 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
 
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
 /* hardware counter registers; counters 0-2 are 16 bits wide, 3-5 are 32 bits wide */
 #define T_COUNT16(a) (*(volatile u16 *)(a))

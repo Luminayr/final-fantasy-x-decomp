@@ -1,11 +1,6 @@
 #include "iopsound.h"
 
-typedef struct {
-    s32 idx;
-    s32 id;
-    void *data;
-    s32 size;
-} SepSlot;
+#include "types/SepSlot.h"
 
 typedef struct {
     u32 unk00;

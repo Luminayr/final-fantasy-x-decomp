@@ -114,11 +114,11 @@ again:
         {
             /* DEBT(FAKE): pin f0/f1/v0/v1/a0 for 9650 message at 16(sp) */
             float f0 = 1.0f;
-            register float f1 __asm__("$f1") = 0.2f;
+            float f1 = 0.2f;
             register Args24 *v1 __asm__("$3");
             Args24 *a0r;
             void *p500;
-            __asm__("" : "+f"(f1) : "f"(f0));
+            __asm__("" : "+f"(f0), "+f"(f1));
             v1 = &args.s10.a10;
             args.s10.a10.p00 = st->sB0;
             p500 = D_01B00500;

@@ -18,15 +18,14 @@ void ovl_09431_1afd8(u8 *obj, void *source, void *target, void *parent)
     void *msg[12];
     register u8 *rotation __asm__("$19") = obj + 0x6440; /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *base = obj + 0x64A0;
-    register u8 *first __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register u8 *matrix __asm__("$21") = obj + 0x6620; /* DEBT(REG): pin to match ee-gcc register allocation */
+    register u32 s0_val __asm__("$16");
+    register u8 *matrix __asm__("$21") = obj + 0x6620;
     u8 *basis = obj + 0x68C0;
     u8 *common;
     register u8 *model __asm__("$23") = obj + 0x6A10; /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *owner = parent;
     register u8 *scale __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
     float *angles;
-    register int angleOffset __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *pos;
     int i;
 
@@ -38,12 +37,12 @@ void ovl_09431_1afd8(u8 *obj, void *source, void *target, void *parent)
     msg[1] = obj;
     func_01B2D050(msg);
     i = 0;
-    first = D_01B00B08;
+    s0_val = (u32)D_01B00B08;
 
     msg[0] = base;
-    msg[1] = first;
+    msg[1] = (void *)s0_val;
     func_01B27870(msg);
-    common = first;
+    common = (u8 *)s0_val;
     msg[0] = source;
     msg[1] = obj + 0x64C0;
     func_01B22728(msg);
@@ -60,14 +59,14 @@ void ovl_09431_1afd8(u8 *obj, void *source, void *target, void *parent)
         defaultScale = D_01B00880;
         msg[8] = base;
         q[5] = defaultScale;
-        q[1] = first;
+        q[1] = (void *)s0_val;
         scale = obj + 0x64D0;
         func_01B28CC0(q);
     }
     pos = obj + 0x6530;
     angles = D_01B006A8;
     while (i < 2) {
-        angleOffset = i * 4;
+        s0_val = i * 4;
         i++;
         msg[0] = pos;
         msg[1] = common;
@@ -85,12 +84,11 @@ void ovl_09431_1afd8(u8 *obj, void *source, void *target, void *parent)
         func_01B27870(msg);
         {
             int angle;
-            register int *angleEntry __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
             angle = -0x700;
             *(int *)(rotation + 0x20) = angle;
             *(int *)(rotation + 0x24) = 0;
-            angleEntry = (int *)((u8 *)D_01B006B0 + angleOffset);
-            *(int *)(rotation + 0x28) = *angleEntry;
+            s0_val = (u32)((u8 *)D_01B006B0 + s0_val);
+            *(int *)(rotation + 0x28) = *(int *)s0_val;
 
             msg[0] = scale;
             msg[1] = common;

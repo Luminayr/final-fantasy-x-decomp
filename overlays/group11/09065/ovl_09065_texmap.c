@@ -52,7 +52,7 @@ typedef struct P2TexObj_09065_texmap {
 int yiDObjToOMD(int a, int b);
 extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 void func_001AF2E8(float *v);
-void func_002967E8(void *thread, u16 *b);
+int func_002967E8(void *thread, u16 *b);
 void *op_malloc(void *heap, int size);
 void op_free(void *heap, void *p);
 void func_002B5318(void *dst, void *src, float *v);
@@ -135,7 +135,6 @@ s16 *func_01B026A8(P2TexObj_09065_texmap *th, s16 *pc)
         break;
     case 0x3000:
         func_002967E8(th, pc);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after the call. */
         src = (s16 *)((u8 *)pc + pc[1]);
         pc += 2;
         th->t.h[0] = src[0];

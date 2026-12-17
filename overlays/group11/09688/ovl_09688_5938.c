@@ -4,8 +4,11 @@
 
 static inline void copy_vec(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 extern u8 D_01B17B30[];
@@ -35,9 +38,10 @@ void func_01B05950(void)
 {
     Scene9688 *base = D_01B0DCA8;
     /* DEBT(REG): Keep the particle manager in s1 across setup calls. */
-    register P8PppMgr *dbe0 __asm__("$17") = &D_01B0DBE0;
+    P8PppMgr *dbe0;
     P8PObj *w = &base->items[5];
 
+    dbe0 = &D_01B0DBE0;
     func_01B09C48(dbe0, w, 5, 0, 0, 0, 0.4f);
     copy_vec(base->items[5].trans.f, base->origin);
     {

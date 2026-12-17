@@ -177,10 +177,9 @@ int func_0023D268(SaveFile *file, SaveData *src, int arg2)
     file->body = *src;
     TkSetEvSaveStatus(&file->body);
     {
-        register u32 old __asm__("$3") = D_0069A678; /* DEBT(REG): retain the original save sequence in v1. */
-        u32 tmp = old;
+        u32 tmp = D_0069A678;
         __asm__("" : "+r"(tmp)); /* DEBT(ORDER): keep the global increment separate from the capped count. */
-        cnt = old + 1;
+        cnt = D_0069A678 + 1;
         D_0069A678 = tmp + 1;
     }
     if (cnt > 0x80000000U) {
@@ -1298,8 +1297,7 @@ loop:
         if (trg & 0x20) {
             if (D_0069A660[D_0069A65C] != 0) {
                 PLAY_SE(0x80000001);
-                func_002D9030(D_0069A65C);
-                __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_002D9030. */
+                ((int (*)(int))func_002D9030)(D_0069A65C);
                 *state = 0x10;
             } else {
                 PLAY_SE(0x80000003);

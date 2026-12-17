@@ -21,50 +21,36 @@ extern int D_006A3BCC;
 
 extern int func_01B05220(void *);
 
-int func_01B049F8(void)
-{
-    if (func_00116068() == 0) {
-        return 0;
-    }
-    if (D_01B00784 == 0) {
-        if (func_0029B830(0x2000) != 0) {
-            return 1;
-        }
-        D_01B00784++;
-    }
-    if (D_01B00788 == 0) {
-        D_01B00788 = 1;
-        func_001CDC58(D_01B007A0, 1);
-    }
-    if (D_01B0078C == 0) {
-        if (func_001CDAF8(D_01B007A0) > 0) {
-            D_01B0078C++;
-        } else {
-            return 1;
-        }
-    }
-}
+#define SHARED_FN func_01B049F8
+#define SHARED_S1 D_01B00784
+#define SHARED_S2 D_01B00788
+#define SHARED_S3 D_01B007A0
+#define SHARED_S4 D_01B0078C
+#include "shared/func_01B02AD0_09142.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
 
-int func_01B04AB8(void)
-{
-    if (D_01B0078C == 0) {
-        return 0;
-    }
-    D_006A3BC4 = 0;
-    if (func_00116068() == 0) {
-        D_006A3BC4 = 1;
-    }
-    D_006A3924 = &D_01B007B8;
-    func_001AACA0(&D_006A3A70);
-    func_001A9EE0(&D_006A3970);
-    D_006A3BCC = D_01B00794;
-    if (func_01B05220(&D_01B032C8) == 0) {
-        func_001CDDD8(D_01B007A0);
-        return 1;
-    }
-    if (D_01B032C8 == 5) {
-        func_00294968(D_01B007A8, &D_01B00A00, 0x100);
-    }
-    D_01B009F0++;
-    return 1;
-}
+#define SHARED_FN func_01B04AB8
+#define SHARED_S1 D_01B0078C
+#define SHARED_S2 D_01B007B8
+#define SHARED_S3 D_01B00794
+#define SHARED_S4 func_01B05220
+#define SHARED_S5 D_01B032C8
+#define SHARED_S6 D_01B007A0
+#define SHARED_S7 D_01B007A8
+#define SHARED_S8 D_01B00A00
+#define SHARED_S9 D_01B009F0
+#include "shared/func_01B04BC0_09487.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
+#undef SHARED_S8
+#undef SHARED_S9

@@ -31,72 +31,25 @@ extern void func_01B025B0(void);
 extern void func_01B025D0(u32, u32, u32, u32, u64);
 extern void func_01B02758(s32 *, float *);
 
-void func_01B02770(void *mtx, float *p0, float *p1, u64 rgba)
-{
-    float cur[4];
-    float step[4];
-    float proj[4];
-    ClipVert vcur;
-    ClipVert vprev;
-    int i;
+#define SHARED_FN func_01B02770
+#define SHARED_S1 func_01B02570
+#define SHARED_S2 func_01B02758
+#define SHARED_S3 func_01B025D0
+#define SHARED_S4 func_01B025B0
+#include "shared/func_01B03680_09418.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
 
-    step[0] = (p1[0] - p0[0]) * 0.125f;
-    step[1] = (p1[1] - p0[1]) * 0.125f;
-    step[2] = (p1[2] - p0[2]) * 0.125f;
-    cur[0] = p0[0];
-    cur[1] = p0[1];
-    cur[2] = p0[2];
-    cur[3] = 1.0f;
-    func_01B02570();
-    i = 9;
-    do {
-        float w;
-        func_002DCE08(proj, mtx, cur);
-        w = proj[3];
-        if (w > 0.0f) {
-            func_002DCFD8(proj, proj, w);
-            if (func_002DD9B0(proj) == 0) {
-                func_01B02758(&vcur.x, proj);
-                vcur.f10 = proj[3];
-                vcur.clipped = 0;
-            } else {
-                vcur.clipped = 1;
-            }
-        } else {
-            vcur.clipped = 1;
-        }
-        if (i != 9 && vcur.clipped == 0 && vprev.clipped == 0) {
-            func_01B025D0(vprev.x, vprev.y, vcur.x, vcur.y, rgba);
-        }
-        i--;
-        vprev = vcur;
-        cur[0] += step[0];
-        cur[1] += step[1];
-        cur[2] += step[2];
-    } while (i != 0);
-    func_01B025B0();
-}
-
-void func_01B02920(void)
-{
-    float pts[6][4];
-    float mtx[16];
-    float *p = (float *)&D_01B06340;
-
-    pts[0][0] = pts[1][0] = pts[2][0] = pts[3][0] = pts[4][0] = pts[5][0] = p[0];
-    pts[0][1] = pts[1][1] = pts[2][1] = pts[3][1] = pts[4][1] = pts[5][1] = p[1];
-    pts[0][2] = pts[1][2] = pts[2][2] = pts[3][2] = pts[4][2] = pts[5][2] = p[2];
-    pts[0][0] -= 50.0f;
-    pts[1][0] += 50.0f;
-    pts[2][1] -= 50.0f;
-    pts[3][1] += 50.0f;
-    pts[4][2] -= 50.0f;
-    pts[5][2] += 50.0f;
-    func_002DCE38(mtx, D_006A3A70, D_006A3970);
-    func_01B02770(mtx, pts[0], pts[1], 0x3F800000FF8080FFULL);
-    func_01B02770(mtx, pts[2], pts[3], 0x3F800000FF80FF80ULL);
-    func_01B02770(mtx, pts[4], pts[5], 0x3F800000FF80FFFFULL);
-}
+#define SHARED_FN func_01B02920
+#define SHARED_S1 D_01B06340
+#define SHARED_S2 func_01B02770
+#include "shared/func_01B03830_09418.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
 
 void func_01B02A40(float (*m)[4], int n)
 {
@@ -124,41 +77,29 @@ void func_01B02B08(void *a0, float (*pts)[4], int n,
     func_002B5C18(a0, pts, n);
 }
 
-void func_01B02B90(void *a0, u_long128 *pts, int n)
-{
-    float mtx[16];
-    u_long128 *cur = &pts[D_01B00574];
-
-    D_01B06340 = *cur;
-    func_01B02000(&D_01B06340, 0, 0);
-    if (D_01B00568 != 0) {
-        if (D_01B0056C & 0x100) {
-            func_01B02A40((float (*)[4])pts, n);
-        } else if (D_01B0056E < 2) {
-            if (D_01B0056C & 2) {
-                D_01B00574++;
-                if (D_01B00574 >= n) {
-                    D_01B00574 = 0;
-                }
-            reload:
-                cur = &pts[D_01B00574];
-                D_01B06340 = *cur;
-            } else if (D_01B0056C & 1) {
-                D_01B00574--;
-                if (D_01B00574 < 0) {
-                    D_01B00574 = n - 1;
-                }
-                goto reload; /* DEBT(GOTO): preserve ee-gcc CFG */
-            }
-        }
-        *cur = D_01B06340;
-        func_002EF240(D_01B04708, ((float *)cur)[0], ((float *)cur)[1], ((float *)cur)[2]);
-        func_002B5C18(a0, pts, n);
-    }
-    func_01B02920();
-    func_002DCE38(mtx, D_006A3A70, D_006A3970);
-    func_002B33F8(pts, a0, n, mtx, D_01B04720);
-}
+#define SHARED_FN func_01B02B90
+#define SHARED_S1 D_01B00574
+#define SHARED_S2 D_01B06340
+#define SHARED_S3 func_01B02000
+#define SHARED_S4 D_01B00568
+#define SHARED_S5 D_01B0056C
+#define SHARED_S6 func_01B02A40
+#define SHARED_S7 D_01B0056E
+#define SHARED_S8 D_01B04708
+#define SHARED_S9 func_01B02920
+#define SHARED_S10 D_01B04720
+#include "shared/func_01B03AA0_09418.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
+#undef SHARED_S8
+#undef SHARED_S9
+#undef SHARED_S10
 
 void func_01B02D48(void)
 {

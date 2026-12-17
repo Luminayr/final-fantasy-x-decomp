@@ -1,28 +1,15 @@
 #include "common.h"
 
-typedef struct {
-    u8 pad00[0xC80];
-    u8 fC80[0x248];
-    float fEC8;
-} OvlWork_09644_1898;
+#include "../../types/Ovl09474Work_31e8.h"
 
-extern OvlWork_09644_1898 *D_01B08A90;
+extern Ovl09474Work_31e8 *D_01B08A90;
 
 extern void func_01B05558(void *, void *, void *);
 
-void ovl_09644_1898(void)
-{
-    float sp00[4];
-    float sp10[4];
-    OvlWork_09644_1898 *w = D_01B08A90;
-
-    sp00[0] = 0.0f;
-    sp00[1] = w->fEC8;
-    sp10[0] = -20.0f;
-    sp10[2] = -10.0f;
-    sp10[3] = 1.0f;
-    sp00[2] = 0.0f;
-    sp00[3] = 0.0f;
-    sp10[1] = 0.0f;
-    func_01B05558(sp00, w->fC80, sp10);
-}
+#define SHARED_FN ovl_09644_1898
+#define SHARED_S1 D_01B08A90
+#define SHARED_S2 func_01B05558
+#include "shared/func_01B03248_09474.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2

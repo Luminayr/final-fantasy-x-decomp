@@ -68,5 +68,6 @@ void ovl_09341_2a40(Arg2A40 *a)
         a2->w90 = 0;
         __asm__ __volatile__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         a2->w98 = 0;
+        a2->w90 = 0;
     }
 }

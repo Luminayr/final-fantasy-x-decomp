@@ -1,17 +1,8 @@
 #include "dev9.h"
 
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
-typedef struct {
-    const char *name;
-    unsigned int type;
-    unsigned int version;
-    const char *desc;
-    void *ops;
-} iop_device_t;
+#include "../types/iop_device_t.h"
 
 ModuleInfo Module = { "dev9", 0x0103 };
 

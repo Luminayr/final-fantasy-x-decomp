@@ -191,7 +191,7 @@ void func_01B00B20(W3Task *t)
         len = (int)(rcVec3fLength((Vec4 *)D_01B01790) * 0.125f);
         D_01B01750 = len;
         D_01B0174C = len;
-        MIPS_MFC1(ki, 1.0f / (float)len);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(1.0f / (float)len));
         VEC3_SCALE(D_01B01790, D_01B01790, ki);
         r = func_0019FF90(&D_00313CB0, func_01B014D8);
         D_01B01744 = r;
@@ -228,7 +228,7 @@ void func_01B00D18(W3Task *t)
     {
         int ki;
 
-        MIPS_MFC1(ki, 0.2f);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(0.2f));
         VEC3_SCALE(cp, cp, ki);
     }
     c0 = c[0];
@@ -367,11 +367,9 @@ void func_01B01228(W3Task *t)
     o->pos[3] = 0;
     VEC3_COPY(q, D_01B01740->vel);
     {
-        int ki;
 
-        MIPS_MFC1(ki, -0.2f);
         __asm__ volatile(".set push\n\t.set noreorder\n\tlqc2 $vf31, 0(%0)\n\tqmtc2.ni %1, $vf30\n\tvmulx.xyz $vf31, $vf31, $vf30x\n\tsqc2 $vf31, 0(%0)\n\t.set pop"
-                         : : "r"(q), "r"(ki) : "memory");
+                         : : "r"(q), "r"(-0.2f) : "memory");
     }
     q[0] += (float)func_002EFD78() * k * c12 - c06;
     q[1] += (float)func_002EFD78() * k * c12 - c06;

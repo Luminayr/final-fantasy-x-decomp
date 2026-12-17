@@ -190,31 +190,25 @@ void func_01B03138(void)
     float v[4];
     Obj9397_D *s0;
     Sub1400_9397_D *p;
-    /* DEBT(REG): Keep vp in $4 to avoid an extra move. */
-    register const u_long128 *vp __asm__("$4");
+    const u_long128 *vp;
     int one;
     int i;
 
-    float f3;
-
     vp = (const u_long128 *)v;
-    /* DEBT(ORDER): Keep vp live at this point to preserve instruction scheduling. */
     v[0] = 0.0f;
     v[1] = 0.0f;
     v[2] = -90000.0f;
     one = 1;
-    /* DEBT(ORDER): Keep one live at this point to preserve instruction scheduling. */
     s0 = D_01B09E00;
     p = s0->sub1400;
     i = 0;
-    /* DEBT(ORDER): Keep i live at this point to preserve instruction scheduling. */
     v[3] = 1.0f;
     do {
         /* DEBT(REG): Keep t in $7 to avoid an extra move. */
         register u_long128 t __asm__("$7") = *(const volatile u_long128 *)vp;
         p->q00 = t;
         /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
-        __asm__ volatile("" : "+r"(vp), "+r"(one), "+r"(i) :  : "memory");
+        __asm__ volatile("" : "+r"(i) : "r"(vp), "r"(one) : "memory");
         p->w28 = one;
         p->f20 = 0.0f;
         p->w30 = 0;

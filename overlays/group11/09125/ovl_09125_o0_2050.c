@@ -1,22 +1,6 @@
 /* Shared P6 -O0 helper: P6Node iterate children (212B, -O0). */
 #include "p6_overlay.h"
 
-void func_01B02050(register P6Iter *it)
-{
-    P6Node *root = it->cur;
-    P6Node *n;
-
-    if (root->mark == it->mark) {
-        it->done = 0;
-        return;
-    }
-    n = root->last;
-    while (n != root) {
-        it->cur = n;
-        n = n->prev;
-        it->cur->vt->fn[7](it);
-    }
-    it->cur = root;
-    root->mark = it->mark;
-    it->done = 1;
-}
+#define SHARED_FN func_01B02050
+#include "shared/func_01B03868_09047.inc.c"
+#undef SHARED_FN

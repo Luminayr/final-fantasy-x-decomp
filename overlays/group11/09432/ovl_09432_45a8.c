@@ -53,6 +53,8 @@ extern void func_01B0E710(void *);
 
 void func_01B045A8(Ctx45A8 *a0)
 {
+    register float t __asm__("$f2");
+    register float r_f3_1 __asm__("$f3");
     float v00[4];
     float v10[4];
     union {
@@ -75,19 +77,20 @@ void func_01B045A8(Ctx45A8 *a0)
     void *arg50;
     void *arg54;
     Obj45A8 *s = a0->p04;
+    register int id __asm__("$3");
 
     switch (s->state18) {
     case 0:
         {
             void **q = (void **)&u20;
             void *p24 = s->p24;
-            int id = 0x70;
             Sub45A8 *p0;
             Sub45A8 *p1;
             Sub45A8 *p2;
             Sub45A8 *p3;
             u8 *sub30;
             u8 *sub90;
+            id = 0x70;
             u20.s20.p08 = v00;
             u20.s20.p00 = p24;
             q[1] = (void *)id;
@@ -107,29 +110,17 @@ void func_01B045A8(Ctx45A8 *a0)
                 float z = v00[2] + (-60.0f) + func_001ACED8() * 40.0f;
                 float *vp10 = v10;
                 v10[2] = z;
-                {
-                    float r = func_001ACED8();
-                    __asm__("" : : "f"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                    func_01B04428(p0, vp10, r);
-                }
+                func_01B04428(p0, vp10, func_001ACED8());
 
                 v10[0] = v00[0] + (func_001ACED8() - 0.99f) * 50.0f;
                 v10[1] = v00[1] - (func_001ACED8() - 0.99f) * 50.0f;
                 v10[2] = v00[2] + (-60.0f) + func_001ACED8() * 40.0f;
-                {
-                    float r = func_001ACED8();
-                    __asm__("" : : "f"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                    func_01B04428(p1, vp10, r);
-                }
+                func_01B04428(p1, vp10, func_001ACED8());
 
                 v10[0] = v00[0] - (func_001ACED8() - 0.99f) * 50.0f;
                 v10[1] = v00[1] - (func_001ACED8() - 0.99f) * 50.0f;
                 v10[2] = v00[2] + (-60.0f) + func_001ACED8() * 40.0f;
-                {
-                    float r = func_001ACED8();
-                    __asm__("" : : "f"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                    func_01B04428(p2, vp10, r);
-                }
+                func_01B04428(p2, vp10, func_001ACED8());
 
                 v10[0] = v00[0] - (func_001ACED8() - 0.99f) * 50.0f;
                 v10[1] = v00[1] + (func_001ACED8() - 0.99f) * 50.0f;
@@ -144,11 +135,7 @@ void func_01B045A8(Ctx45A8 *a0)
             {
                 float c128 = 128.0f;
                 float c0 = 0.0f;
-                register float t __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 int one = 1;
-                void *a0_arg;
-                a0_arg = q;
-                __asm__ volatile("" : "+r"(a0_arg)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 s->f58 = c128;
                 s->f54 = c128;
                 s->f50 = c128;
@@ -161,7 +148,7 @@ void func_01B045A8(Ctx45A8 *a0)
                 u20.s20.p00 = sub30;
                 ((float *)q)[1] = t;
                 q[2] = (void *)one;
-                func_01B05B08(a0_arg);
+                func_01B05B08(q);
 
                 {
                     void **p = (void **)&u20.s30.p00;
@@ -193,7 +180,7 @@ void func_01B045A8(Ctx45A8 *a0)
         if (s->timer1C <= 0) {
             void **q = (void **)&u20;
             void *p24 = s->p24;
-            int id = 0x70;
+            id = 0x70;
             u20.s20.p08 = v00;
             u20.s20.p00 = p24;
             q[1] = (void *)id;
@@ -206,18 +193,9 @@ void func_01B045A8(Ctx45A8 *a0)
             func_01B04428(&s->sub[s->cnt20], v00, func_001ACED8() + 0.3f);
 
             {
-                register float c96 __asm__("$f0") = 96.0f; /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float c0 __asm__("$f1"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float c128 __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float t __asm__("$f3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                u8 *sub30;
-                void *a0_arg;
-                sub30 = s->sub30;
-                c0 = 0.0f;
-                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                a0_arg = q;
-                c128 = 128.0f;
-                __asm__("" : "+r"(a0_arg), "+f"(c128)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                float c96 = 96.0f;
+                float c0 = 0.0f;
+                float c128 = 128.0f;
                 s->f58 = c96;
                 s->f54 = c96;
                 s->f5C = c128;
@@ -226,12 +204,11 @@ void func_01B045A8(Ctx45A8 *a0)
                 s->f50 = c96;
                 s->f60 = c0;
                 s->f6C = c128;
-                t = 0.1f;
-                u20.s20.p00 = sub30;
-                ((float *)q)[1] = t;
-                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                r_f3_1 = 0.1f;
+                u20.s20.p00 = s->sub30;
+                ((float *)q)[1] = r_f3_1;
                 q[2] = (void *)1;
-                func_01B05B08(a0_arg);
+                func_01B05B08(q);
             }
 
             s->cnt20++;
@@ -244,7 +221,7 @@ void func_01B045A8(Ctx45A8 *a0)
         if (s->timer1C <= 0) {
             void **q = (void **)&u20;
             void *p24 = s->p24;
-            int id = 0x70;
+            id = 0x70;
             u20.s20.p08 = v00;
             u20.s20.p00 = p24;
             q[1] = (void *)id;
@@ -257,20 +234,9 @@ void func_01B045A8(Ctx45A8 *a0)
             func_01B04428(&s->sub[s->cnt20], v00, func_001ACED8() + 0.3f);
 
             {
-                register float c96 __asm__("$f0") = 96.0f; /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float c0 __asm__("$f1"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float c128 __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float t __asm__("$f3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                u8 *sub30;
-                int one;
-                register void *a0_arg __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                sub30 = s->sub30;
-                c0 = 0.0f;
-                one = 1;
-                c128 = 128.0f;
-                __asm__("" : "+f"(c128) : "r"(one), "r"(sub30)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                a0_arg = q;
-                __asm__("" : "+r"(a0_arg)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                float c96 = 96.0f;
+                float c0 = 0.0f;
+                float c128 = 128.0f;
                 s->f58 = c96;
                 s->f54 = c96;
                 s->f5C = c128;
@@ -279,12 +245,11 @@ void func_01B045A8(Ctx45A8 *a0)
                 s->f50 = c96;
                 s->f60 = c0;
                 s->f6C = c128;
-                t = 0.1f;
-                u20.s20.p00 = sub30;
-                ((float *)q)[1] = t;
-                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                q[2] = (void *)one;
-                func_01B05B58(a0_arg);
+                r_f3_1 = 0.1f;
+                u20.s20.p00 = s->sub30;
+                ((float *)q)[1] = r_f3_1;
+                q[2] = (void *)1;
+                func_01B05B58(q);
             }
 
             s->state18 = 10;

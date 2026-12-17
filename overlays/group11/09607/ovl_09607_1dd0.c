@@ -5,19 +5,15 @@ extern ParticleScene9607 *D_01B0BC98;
 extern void func_01B08D28(int);
 extern ParticleMeshTransform *func_01B09058(int);
 
-void func_01B01DD0(void)
-{
-    ParticleScene9607 *scene = D_01B0BC98;
-    ParticleMeshTransform *obj;
-
-    func_01B08D28(0);
-    obj = func_01B09058(0);
-    obj->active = 1;
-    func_002DD128(obj->matrix);
-    func_002DD318(obj->matrix, obj->matrix, scene->heading);
-    MMI_COPY_LQ_A3(obj->matrix[3], scene->start);
-    MMI_COPY_SQ_A3(obj->matrix[3]);
-}
+#define SHARED_FN func_01B01DD0
+#define SHARED_S1 D_01B0BC98
+#define SHARED_S2 func_01B08D28
+#define SHARED_S3 func_01B09058
+#include "shared/func_01B01DD0_09607.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
 
 void func_01B01E40(void)
 {
@@ -25,17 +21,10 @@ void func_01B01E40(void)
 }
 extern void func_01B060A0(void *, void *);
 
-void func_01B01EE0(MeshModel *mesh, float *matrix)
-{
-    float result[4][4];
-    float left[4][4];
-    float right[4][4];
-    OpMdDrawReq *draw;
-
-    func_01B060A0(left, right);
-    func_002DCE38(result, right, matrix);
-    func_002DCE38(result, left, result);
-    draw = mdcRequest(&D_01B0BC98->draw);
-    draw->matrix = result;
-    func_002B7B20(mesh, draw);
-}
+#define SHARED_FN func_01B01EE0
+#define SHARED_S1 func_01B060A0
+#define SHARED_S2 D_01B0BC98
+#include "shared/func_01B01EE0_09607.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2

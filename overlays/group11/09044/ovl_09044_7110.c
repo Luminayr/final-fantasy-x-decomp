@@ -47,52 +47,46 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
 
         func_002B56D8(mat, a3, sub->p04);
         {
-            /* DEBT(REG): Retail loads the scratchpad address into a1 before transforming vertices. */
-            register u32 dead_a1 __asm__("$5") = 0x70003F00;
+            u32 dead_a1 = 0x70003F00;
             /* DEBT(REG): The projection setup takes the output buffer in a2 before advancing a separate destination pointer. */
             register float (*vb_tmp)[4] __asm__("$6") = vbuf;
-            /* DEBT(REG): The transform setup materializes an unused 32-bit mask in t1. */
-            register u_long64 dead_t1 __asm__("$9");
-            /* DEBT(REG): The VU transform loop decrements the vertex count in t2. */
-            register u32 vcnt __asm__("$10");
+            u_long64 dead_t1;
+            u32 vcnt;
             /* DEBT(REG): The VU loop advances its input vector address in t0. */
             register u8 *src_p __asm__("$8");
-            /* DEBT(REG): The VU loop advances its output vector address in a3. */
-            register float (*dst_p)[4] __asm__("$7");
+            float (*dst_p)[4];
 
-            /* DEBT(FAKE): Retain the unused scratchpad address alongside the destination buffer in the projection setup. */
-            VU0_OP("vmove.xyzw $vf28, $vf0");
+            __asm__ volatile("vmove.xyzw $vf28, $vf0" : "+r"(dead_a1), "+r"(vb_tmp) : : "$2", "$3", "$4");
             dead_t1 = 0xFFFFFFFFULL;
-            /* DEBT(FAKE): Retain the unused mask load emitted by the original transform setup. */
-            __asm__ volatile("" : "+r"(dead_a1), "+r"(vb_tmp), "+r"(dead_t1));
-            VU0_LQC2(24, 0, mat);
-            VU0_LQC2(25, 0x10, mat);
-            VU0_LQC2(26, 0x20, mat);
-            VU0_LQC2(27, 0x30, mat);
+            __asm__ volatile("lqc2     $vf24, 0(%0)\n"
+                             "lqc2     $vf25, 0x10(%0)\n"
+                             "lqc2     $vf26, 0x20(%0)\n"
+                             "lqc2     $vf27, 0x30(%0)"
+                             :
+                             : "r"(mat), "r"(dead_t1)
+                             : "$2", "$3", "$4", "$5", "$7", "$8", "memory");
             vcnt = mesh->vtx_cnt;
             src_p = vsrc;
             dst_p = vb_tmp;
             do {
-                VU0_LQC2(28, 0, src_p);
-                VU0_OP("vmulax.xyzw ACC, $vf24, $vf28x");
-                VU0_OP("vmadday.xyzw ACC, $vf25, $vf28y");
-                VU0_OP("vmaddaz.xyzw ACC, $vf26, $vf28z");
-                VU0_OP("vmaddw.xyzw $vf31, $vf27, $vf0w");
+                __asm__ volatile("lqc2 $vf28, 0(%0)" : : "r"(src_p) : "memory");
+                __asm__ volatile("vmulax.xyzw ACC, $vf24, $vf28x");
+                __asm__ volatile("vmadday.xyzw ACC, $vf25, $vf28y");
+                __asm__ volatile("vmaddaz.xyzw ACC, $vf26, $vf28z");
+                __asm__ volatile("vmaddw.xyzw $vf31, $vf27, $vf0w");
                 vcnt--;
                 src_p += 16;
-                VU0_SQC2(31, 0, dst_p);
+                __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(dst_p), "r"(vb_tmp) : "$2", "$3", "$4", "$5", "$9", "memory");
                 dst_p++;
             } while ((s32)vcnt > 0);
         }
 
         {
-            /* DEBT(REG): The packet offset occupies a2 when computing the group pointer. */
-            register u32 off4 __asm__("$6") = mesh->u04;
-            /* DEBT(REG): The first packet type is compared with the literal 16 in t0. */
-            register s32 c16 __asm__("$8") = 16;
+            u32 off4 = mesh->u04;
+            s32 c16 = 16;
             group = (P3MeshGroup *)((u8 *)mesh + off4);
             /* DEBT(ORDER): Keep the outer index live before testing the first packet type. */
-            __asm__ volatile("" : "+r"(i));
+            __asm__ volatile("" : "+r"(i) : "r"(c16), "r"(off4) : "$3", "$4", "$5", "$7");
             if (group->type != c16) {
                 goto next_i; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
@@ -120,7 +114,6 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                     float y1;
                     float y2;
                     /* DEBT(REG): The mean-height division takes its divisor from f2. */
-                    register float c3 __asm__("$f2");
 
                     /* DEBT(ORDER): Fetch the first two vertex indices before forming their byte offsets. */
                     vb = vbuf;
@@ -135,13 +128,12 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                     v2 = (float *)((u8 *)vb + i2);
                     y2 = v2[1];
                     y0 += y1;
-                    c3 = 3.0f;
                     y0 += y2;
-                    y0 = y0 / c3;
+                    y0 = y0 / 3.0f;
                     if (y0 <= f12) {
                         P3FadeEnt *ent;
                         /* DEBT(REG): The VU center calculation transfers the float bits for one third from v0. */
-                        register u32 third __asm__("$2");
+                        u32 third;
                         /* DEBT(REG): The optional particle-emission test uses v1 after updating the slot. */
                         void *a2_chk;
 
@@ -152,7 +144,7 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                             s16 *ep;
                             s32 ev;
                             /* DEBT(FAKE): Select the original 32-bit address add for the evicted face map entry. */
-                            MMI_OP3("addu", ep, tbl, off);
+                            __asm__("addu %0, %1, %2" : "=r"(ep) : "r"(tbl), "r"(off));
                             ev = *ep;
                             if (ev >= 0) {
                                 *ep = -2;
@@ -163,21 +155,24 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                         __asm__ volatile("" : : : "memory");
 
                         third = 0x3EAAAAAB;
-                        VU0_LQC2(1, 0, v0);
-                        VU0_LQC2(2, 0, v1);
-                        VU0_LQC2(3, 0, v2);
-                        VU0_OP("vadd.xyzw $vf31, $vf1, $vf2");
-                        VU0_QMTC2(4, third);
-                        VU0_OP("vadd.xyzw $vf31, $vf31, $vf3");
-                        VU0_OP("vmulx.xyz $vf31, $vf31, $vf4x");
-                        VU0_OP("vsub.xyz $vf1, $vf1, $vf31");
-                        VU0_OP("vsub.xyz $vf2, $vf2, $vf31");
-                        VU0_OP("vsub.xyz $vf3, $vf3, $vf31");
-                        VU0_SQC2(31, 0, ent);
-                        VU0_SQC2(1, 0x20, ent);
-                        VU0_SQC2(2, 0x30, ent);
-                        VU0_SQC2(3, 0x40, ent);
-                        MMI_SQ_ZERO(0x50, ent);
+                        __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                                         "lqc2     $vf2, 0(%1)\n"
+                                         "lqc2     $vf3, 0(%2)\n"
+                                         "vadd.xyzw $vf31, $vf1, $vf2\n"
+                                         "qmtc2    %3, $vf4\n"
+                                         "vadd.xyzw $vf31, $vf31, $vf3\n"
+                                         "vmulx.xyz $vf31, $vf31, $vf4x\n"
+                                         "vsub.xyz $vf1, $vf1, $vf31\n"
+                                         "vsub.xyz $vf2, $vf2, $vf31\n"
+                                         "vsub.xyz $vf3, $vf3, $vf31\n"
+                                         "sqc2     $vf31, 0(%4)\n"
+                                         "sqc2     $vf1, 0x20(%4)\n"
+                                         "sqc2     $vf2, 0x30(%4)\n"
+                                         "sqc2     $vf3, 0x40(%4)\n"
+                                         "sq       $0, 0x50(%4)"
+                                         :
+                                         : "r"(v0), "r"(v1), "r"(v2), "r"(third), "r"(ent)
+                                         : "memory");
                         {
                             s32 c4096 = 4096;
                             ent->h1C = 0;
@@ -207,14 +202,9 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                 }
             }
             group = (P3MeshGroup *)tri;
-            {
-                s32 b1 = group->type;
-                /* DEBT(REG): The next packet header is compared with 16 in a2. */
-                register s32 c16_end __asm__("$6");
-                c16_end = 16;
-                if (b1 != c16_end) {
-                    break;
-                }
+            tri = (P3MeshFace *)16;
+            if ((s32)group->type != (s32)tri) {
+                break;
             }
         } while (1);
     next_i:

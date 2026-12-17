@@ -231,11 +231,11 @@ retry:
             void *a0p;
             __asm__ volatile("" : "+f"(prod), "+f"(offset), "+r"(hv1), "+r"(flags)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             height = *(float *)(hv1 + 0x0670);
-            ha1 = 0x01B00000;
+            resource = (u8 *)0x01B00000;
             state = D_01B01574;
             __asm__ volatile("" : "+f"(height), "+r"(ha1), "+r"(state)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             flags &= 0xfc;
-            resource = (u8 *)(ha1 + 0x0B60);
+            resource += 0x0B60;
             w200 = 0x1c78;
             __asm__ volatile("" : "+r"(w200)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             w204 = 0x400;

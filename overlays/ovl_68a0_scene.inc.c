@@ -207,28 +207,25 @@ void OVL_68A0_FUNC(Arg68A0 *arg0) {
                 void *ra = s7->f180;
                 void *rc = g_sym_1d60;
                 void *rd = g_sym_0860;
-                register void **m __asm__("$2"); /* DEBT(REG): pin to match ee-gcc allocation */
-                register void **a0 __asm__("$4"); /* DEBT(REG): pin to match ee-gcc allocation */
+                register void **m __asm__("$2");
                 u8 *rf;
-                __asm__("" : "+r"(ra) : : "$2"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(ra) : : "$2");
                 msg.p[4] = ra;
                 m = &msg.p[4];
-                __asm__("" : "+r"(m) : "m"(msg.p[4])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                __asm__("" : "+r"(rc), "+r"(rd) : "r"(m)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(m) : "m"(msg.p[4]));
+                __asm__("" : "+r"(rc), "+r"(rd) : "r"(m));
                 s7->f2F0 = 0;
                 s7->f2F4 = 0;
-                __asm__("" : "+r"(m) : "m"(s7->f2F0), "m"(s7->f2F4) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(m) : "m"(s7->f2F0), "m"(s7->f2F4) : "memory");
                 rf = g_sym_0890;
                 s7->f2F8 = 0;
-                __asm__("" : "+r"(rc), "+r"(rd), "+r"(m), "+r"(rf) : "m"(s7->f2F8)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(rc), "+r"(rd), "+r"(m), "+r"(rf) : "m"(s7->f2F8));
                 m[2] = rc;
-                a0 = m;
-                __asm__("" : "+r"(a0) : "m"(m[2])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 m[3] = rd;
                 msg.p[8] = s7->f2D0;
                 m[1] = g_sym_0b50;
                 m[5] = rf;
-                fn_01b14ac8(a0);
+                fn_01b14ac8(m);
             }
             s7->f2CC = 1;
             msg.p[0] = s7->f330;
@@ -273,47 +270,21 @@ void OVL_68A0_FUNC(Arg68A0 *arg0) {
             msg.p[1] = g_sym_0b90;
             fn_01b105b8(&msg);
 
-            {
-                float z = 0.0f;
-                float c12 = OVL_68A0_C12;
-                float c4 = 4000.0f;
-                register float c5 __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc allocation */
-                register float c10 __asm__("$f1"); /* DEBT(REG): pin to match ee-gcc allocation */
-                __asm__("" : "+f"(c4) : "f"(c12), "f"(z) : "$f2", "$f1"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                c5 = OVL_68A0_C5;
-                c10 = -10000.0f;
-                __asm__("" : "+f"(c10), "+f"(c12), "+f"(c4), "+f"(z), "+f"(c5) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                s7->f384 = c12;
-                s7->f350 = c4;
-                s7->f354 = c5;
-                s7->f358 = c10;
-                s7->f380 = z;
-                s7->f388 = z;
-                g_sym_0bd0.f170 = 1.0f;
-                {
-                    register float c02 __asm__("$f5"); /* DEBT(REG): pin to match ee-gcc allocation */
-                    __asm__("" : "+f"(z) : "m"(g_sym_0bd0.f170) : "$f5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                    c02 = 0.02f;
-                    __asm__("" : "+f"(c02), "+f"(z)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                    g_sym_28e0.f30 = z;
-                    __asm__("" : "+f"(c02), "+f"(z) : "m"(g_sym_28e0.f30) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                    msg.mf.f00 = &g_sym_28e0;
-                    __asm__("" : "+f"(c02), "+f"(z) : "m"(msg.mf.f00) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                    msg.mf.f08 = c02;
-                    g_sym_0bd0.f160 = g_sym_26f0;
-                    g_sym_0bd0.f164 = g_sym_26f0;
-                    __asm__("" : "+f"(z) : "m"(g_sym_0bd0.f164) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                    g_sym_28e0.f6C = z;
-                    g_sym_28e0.f68 = z;
-                    g_sym_28e0.f64 = z;
-                    g_sym_28e0.f60 = z;
-                    g_sym_28e0.f38 = z;
-                    __asm__("" : "+f"(z) : "m"(g_sym_28e0.f38) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                    g_sym_28e0.f34 = z;
-                }
-                msg.mf.f04 = 0;
-                fn_01b106e8(&msg);
-            }
+            s7->f380 = 0.0f;
+            s7->f384 = OVL_68A0_C12;
+            s7->f388 = 0.0f;
+            s7->f350 = 4000.0f;
+            s7->f354 = OVL_68A0_C5;
+            s7->f358 = -10000.0f;
+            g_sym_0bd0.f160 = g_sym_26f0;
+            g_sym_0bd0.f164 = g_sym_26f0;
+            g_sym_0bd0.f170 = 1.0f;
+            g_sym_28e0.f30 = g_sym_28e0.f34 = g_sym_28e0.f38 =
+            g_sym_28e0.f60 = g_sym_28e0.f64 = g_sym_28e0.f68 = g_sym_28e0.f6C = 0.0f;
+            msg.mf.f00 = &g_sym_28e0;
+            msg.mf.f04 = 0;
+            msg.mf.f08 = 0.02f;
+            fn_01b106e8(&msg);
 
             func_001B57F0(g_sym_0740, 1);
             func_001B5810(g_sym_0740, 0);

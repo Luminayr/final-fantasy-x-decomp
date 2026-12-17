@@ -40,8 +40,11 @@ void ovl_09314_1578(P8Task *a0)
             return;
         }
         func_01B058C0(s1, func_002B49A0(D_01B0E110, 9, 0));
-        MMI_COPY_LQ_A3(&s1->position, &v00);
-        MMI_COPY_SQ_A3(&s1->position);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&s1->position), "r"(&v00)
+                         : "$7", "memory");
         v20.y = func_002B3DB0(6.2831855f);
         v10.z = func_002B3DB0(10.0f) + 20.0f;
         func_01B05330(&v20, &s1->position, &v10);

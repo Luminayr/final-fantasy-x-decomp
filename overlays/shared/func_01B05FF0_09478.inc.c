@@ -1,0 +1,18 @@
+/* One function shared by containers 09478, 09654: the includer defines SHARED_FN and declares the types and externs. */
+void SHARED_FN(void)
+{
+    int i;
+
+    func_00103208(g_fn_63e8(0));
+    g_fn_7be8(0x3018);
+    for (i = 1; i < g_cnt_aa8[1]; i++) {
+        g_fn_7198(i);
+    }
+    if (g_state_db20->cleanedUp == 0) {
+        g_fn_7460(1);
+        g_fn_7810(-1, 0);
+        g_fn_82e0(g_sym_dae0, 0);
+        g_fn_73a8(1);
+        g_fn_af98();
+    }
+}

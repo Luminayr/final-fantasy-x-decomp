@@ -1,21 +1,8 @@
 #include "iopsound.h"
 
-typedef struct {
-    u32 unk00;
-    s32 spu_size;
-    u32 unk08;
-    u32 unk0C;
-    s32 spu_addr;
-} BankHdr;
+#include "types/BankHdr.h"
 
-typedef struct {
-    s32 idx;
-    s32 id;
-    s32 lru;
-    BankHdr *hdr;
-    s32 active;
-    s32 spu_addr;
-} BankSlot;
+#include "types/BankSlot.h"
 
 extern BankSlot *D_019308;
 

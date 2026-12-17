@@ -32,54 +32,47 @@ int func_01B00BC0(void)
     return 1;
 }
 
-int func_01B00BC8(void)
-{
-    if (Sg_GetCurExecFrames() == 0) {
-        return 0;
-    }
-    if (D_01B005B0 == 0) {
-        if (func_0029B830(0x2000) != 0) {
-            return 1;
-        }
-        D_01B005B0 = D_01B005B0 + 1;
-    }
-    if (D_01B005B4 == 0) {
-        D_01B005B4 = 1;
-        MsEffectReady(D_01B005C4, 0);
-    }
-    if (D_01B005B8 == 0) {
-        if (MsEffectMotionLevel(D_01B005C4) > 0) {
-            D_01B005B8 = D_01B005B8 + 1;
-            return D_01B005B8;
-        }
-        return 1;
-    }
-    return D_01B005B8;
-}
+#define SHARED_FN func_01B00BC8
+#define SHARED_S1 D_01B005B0
+#define SHARED_S2 D_01B005B4
+#define SHARED_S3 D_01B005C4
+#define SHARED_S4 D_01B005B8
+#include "shared/func_01B010A0_09299.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
 
-int func_01B00C80(void)
-{
-    if (D_01B005B8 == 0) {
-        return 0;
-    }
-    D_006A3924 = &D_01B005D0;
-    func_001AACA0(D_006A3A70);
-    func_001A9EE0(D_006A3970);
-    D_006A3BCC = (int)D_01B005C0;
-    if (func_0014AA50(0) != 0) {
-        func_01B01258(0x20, 0x1A);
-        func_01B01218(D_01B01588, D_01B00788.frame);
-        func_01B01318(&D_01B00788);
-    }
-    if (func_0014AA50(1) != 0) {
-        func_01B01470(&D_01B00788);
-        func_01B011C0(D_01B01598, D_01B00784);
-        MsEffectTerminate(D_01B005C4);
-        return 1;
-    }
-    D_01B00784 = D_01B00784 + 1;
-    return 1;
-}
+#define SHARED_FN func_01B00C80
+#define SHARED_S1 D_01B005B8
+#define SHARED_S2 D_01B005D0
+#define SHARED_S3 D_01B005C0
+#define SHARED_S4 func_01B01258
+#define SHARED_S5 func_01B01218
+#define SHARED_S6 D_01B01588
+#define SHARED_S7 D_01B00788
+#define SHARED_S8 func_01B01318
+#define SHARED_S9 func_01B01470
+#define SHARED_S10 func_01B011C0
+#define SHARED_S11 D_01B01598
+#define SHARED_S12 D_01B00784
+#define SHARED_S13 D_01B005C4
+#include "shared/func_01B00990_09337.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
+#undef SHARED_S8
+#undef SHARED_S9
+#undef SHARED_S10
+#undef SHARED_S11
+#undef SHARED_S12
+#undef SHARED_S13
 
 int func_01B00D70(void)
 {

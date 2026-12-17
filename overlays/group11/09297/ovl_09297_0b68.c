@@ -141,23 +141,29 @@ void ovl_09297_0f98(void)
 
     func_001B6790(s->characterId, pos);
     pos[3] = 1.0f;
-    MMI_COPY_LQ_A3(&s->origin, pos);
-    MMI_COPY_SQ_A3(&s->origin);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&s->origin), "r"(pos)
+                     : "$7", "memory");
 
     pos[1] += 300.0f;
-    MMI_COPY_LQ_A3(&s->destination, pos);
-    MMI_COPY_SQ_A3(&s->destination);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&s->destination), "r"(pos)
+                     : "$7", "memory");
 
     s->control[4].x = 0.0f;
     s->control[4].y = 300.0f;
     s->control[4].z = 0.0f;
     s->control[4].w = 1.0f;
-    MMI_COPY_LQ_A3(&s->control[1], &s->control[4]);
-    MMI_COPY_SQ_A3(&s->control[1]);
-    MMI_COPY_LQ_A3(&s->control[2], &s->control[4]);
-    MMI_COPY_SQ_A3(&s->control[2]);
-    MMI_COPY_LQ_A3(&s->control[3], &s->control[4]);
-    MMI_COPY_SQ_A3(&s->control[3]);
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(&s->control[1]), "r"(&s->control[4]) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(&s->control[1]) : "memory");
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(&s->control[2]), "r"(&s->control[4]) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(&s->control[2]) : "memory");
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(&s->control[3]), "r"(&s->control[4]) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(&s->control[3]) : "memory");
 
     s->remaining = 50;
     s->increment = 0.02f;

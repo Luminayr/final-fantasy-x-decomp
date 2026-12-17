@@ -17,62 +17,26 @@ P8Task *func_01B06158(P8TaskFn);
 void func_01B06320(P8Task *);
 void func_01B02F80(P8Task *);
 
-void func_01B02FA0(void)
-{
-    FadeScene *scene = (FadeScene *)D_01B0A8E8;
-    void *s4;
-    ModelTrail *trail;
-    FadeActor *first;
-    FadeActor *second;
-    float ang;
-    P8Task *t;
-    int i;
-
-    s4 = *func_01B06A48(D_01B0A7A0, 8);
-    trail = scene->set.trails;
-    for (i = 0; i < 4; i++) {
-        func_01B01DC8(trail, s4);
-        trail->steps = 0x96;
-        trail->spacing = 2.0f;
-        trail->startColor.rgba[3] = 0x18;
-        trail++;
-    }
-    scene->set.enabled = 1;
-    func_01B06928(D_01B0A7A0, &scene->actors[1]);
-    first = &scene->actors[6];
-    func_01B064B8(D_01B0A7A0, first, 6, 0, 0, 0, 0.3f);
-    {
-        u8 *dst = (u8 *)scene->actors[6].position;
-        u8 *src = (u8 *)scene->origin;
-        MMI_COPY_LQ_A3_M(src, dst);
-        MMI_COPY_SQ_A3_M(dst);
-    }
-    first->position[1] += -850.0f;
-    first->rotation[1] = scene->set.yaw;
-    first->scale[1] *= 1.5f;
-    second = &scene->actors[7];
-    func_01B064B8(D_01B0A7A0, second, 7, 0, 0, 0, 0.075f);
-    {
-        u8 *dst = (u8 *)scene->actors[7].position;
-        u8 *src = (u8 *)scene->origin;
-        MMI_COPY_LQ_A3_M(src, dst);
-        MMI_COPY_SQ_A3_M(dst);
-    }
-    second->position[1] += -1070.0f;
-    second->rotation[1] = scene->set.yaw;
-    scene->position[1] = scene->origin[1] - 1100.0f;
-    ang = scene->set.yaw + 2.8274333f;
-    if (ang > 3.1415927f) {
-        ang -= 6.2831855f;
-    } else if (ang < -3.1415927f) {
-        ang += 6.2831855f;
-    }
-    scene->angles[1] = ang;
-    func_01B05388(-1, scene->model, scene->angles);
-    INIT_TRAIL_LIGHTING(scene);
-    scene->set.state = 1;
-    scene->set.fadeFrames = 100;
-    t = func_01B06158(func_01B02F80);
-    scene->set.drawTask = t;
-    func_01B06320(t);
-}
+#define SHARED_FN func_01B02FA0
+#define SHARED_S1 D_01B0A8E8
+#define SHARED_S2 func_01B06A48
+#define SHARED_S3 D_01B0A7A0
+#define SHARED_S4 func_01B01DC8
+#define SHARED_S5 func_01B06928
+#define SHARED_S6 func_01B064B8
+#define SHARED_S7 func_01B05388
+#define SHARED_S8 func_01B06158
+#define SHARED_S9 func_01B02F80
+#define SHARED_S10 func_01B06320
+#include "shared/func_01B02FA0_09212.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
+#undef SHARED_S8
+#undef SHARED_S9
+#undef SHARED_S10

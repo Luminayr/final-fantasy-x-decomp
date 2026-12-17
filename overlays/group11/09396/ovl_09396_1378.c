@@ -8,13 +8,13 @@
 
 typedef unsigned long u64;
 
-typedef struct OvlCtx_09396_1378 {
+typedef struct Ovl09396Ctx_1378 {
     u8 pad00[0x104];
     void *p104;
     u8 pad108[0x1E];
     u8 b126;
     u8 pad127[0x09];
-} OvlCtx_09396_1378;
+} Ovl09396Ctx_1378;
 
 typedef struct RetCtx {
     u8 pad00[0x64];
@@ -41,11 +41,11 @@ typedef struct SubAC0 {
 
 typedef struct Work09396 {
     u8 pad000[0x130];
-    OvlCtx_09396_1378 ctx1;      /* 0x130 */
-    OvlCtx_09396_1378 ctx2;      /* 0x260 */
-    OvlCtx_09396_1378 ctx3;      /* 0x390 */
-    OvlCtx_09396_1378 ctx4;      /* 0x4C0 */
-    OvlCtx_09396_1378 ctx5;      /* 0x5F0 */
+    Ovl09396Ctx_1378 ctx1;      /* 0x130 */
+    Ovl09396Ctx_1378 ctx2;      /* 0x260 */
+    Ovl09396Ctx_1378 ctx3;      /* 0x390 */
+    Ovl09396Ctx_1378 ctx4;      /* 0x4C0 */
+    Ovl09396Ctx_1378 ctx5;      /* 0x5F0 */
     u8 pad720[0x280];
     ColorTrack sub9A0;    /* 0x9A0 */
     u8 padA40[0x80];
@@ -86,7 +86,7 @@ void func_01B01378(void)
     Qword *p;
     Work09396 *w;
     u8 *mgr;
-    OvlCtx_09396_1378 *ctx;
+    Ovl09396Ctx_1378 *ctx;
     float sc;
     float sc2;
     RetCtx *r;

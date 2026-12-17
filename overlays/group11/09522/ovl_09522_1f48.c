@@ -17,19 +17,19 @@ typedef struct {
     u8 *p40;
     u8 pad44[0x60];
     float fa4;
-} OvlObj_09522_1f48;
+} Ovl09522Obj;
 
 typedef struct {
     u32 w00;
-    OvlObj_09522_1f48 *obj;
-} OvlCtx_09522_1f48;
+    Ovl09522Obj *obj;
+} Ovl09522Ctx;
 
 extern int g_ovl_760;
 extern void fn_ovl_be88(void *);
 
-void ovl_09522_1f48(OvlCtx_09522_1f48 *a0)
+void ovl_09522_1f48(Ovl09522Ctx *a0)
 {
-    OvlObj_09522_1f48 *s0 = a0->obj;
+    Ovl09522Obj *s0 = a0->obj;
     u32 pad00[4];
     u32 arg10;
 

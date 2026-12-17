@@ -37,24 +37,30 @@ void ovl_09438_01b01d98(P8Task *a0)
     {
         float *acc = work->acc;
         vel = work->vel;
-        VU0_LQC2(1, 0, vel);
-        VU0_LQC2(2, 0, acc);
-        VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, vel);
+        __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(vel) : "memory");
+        __asm__ volatile("lqc2 $vf2, 0(%0)" : : "r"(acc) : "memory");
+        __asm__ volatile("vadd.xyz $vf1, $vf1, $vf2");
+        __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(vel) : "memory");
     }
 
     pos = work->pos;
-    VU0_LQC2(1, 0, pos);
-    VU0_LQC2(2, 0, vel);
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, pos);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%0)"
+                     :
+                     : "r"(pos), "r"(vel)
+                     : "memory");
 
     m = work->matrix;
     func_01B03E68(0, m);
     func_01B03F38(0, m, work->rot);
 
-    MMI_COPY_LQ_A3(&work->matrix[12], pos);
-    MMI_COPY_SQ_A3(&work->matrix[12]);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&work->matrix[12]), "r"(pos)
+                     : "$7", "memory");
 
     work->flightFrames--;
     if (work->flightFrames == 10) {

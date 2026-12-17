@@ -138,13 +138,7 @@ typedef struct {
     void *privdata;
 } iop_file_t;
 
-typedef struct iop_device {
-    const char *name;
-    u32 type;
-    u32 version;
-    const char *desc;
-    void *ops;
-} iop_device_t;
+#include "../types/iop_device_t.h"
 
 typedef struct {
     u32 mode;
@@ -168,19 +162,9 @@ typedef struct {
     u32 unknown;
 } iox_dirent_t;
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    int initial;
-    int max;
-} iop_sema_t;
+#include "../types/iop_sema_t.h"
 
-typedef struct {
-    int exists;
-    int has_packet;
-    u32 total_sectors;
-    u32 security_status;
-} ata_devinfo_t;
+#include "../types/ata_devinfo_t.h"
 
 typedef struct {
     apa_cache_t *next;

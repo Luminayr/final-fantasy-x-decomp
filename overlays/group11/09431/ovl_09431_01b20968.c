@@ -47,7 +47,7 @@ void func_01B20968(Arg20968 *arg)
     }
     {
         Node20968 *n = arg->node;
-        u32 col;
+        u32 col = 0x80800000;
         u32 w08;
         u8 *vt;
         u32 w0C;

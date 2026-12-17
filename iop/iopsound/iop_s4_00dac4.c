@@ -21,13 +21,7 @@ typedef struct {
     u8 pad28[112 - 40];
 } StreamCh;
 
-typedef struct {
-    s32 spu_l;
-    s32 spu_r;
-    s32 size;
-    s32 end_flag;
-    void *cb;
-} DmaSlot;
+#include "types/DmaSlot.h"
 
 s32 func_00DAC4(void) {
     s32 mask = 0;

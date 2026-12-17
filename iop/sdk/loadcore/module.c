@@ -1,6 +1,3 @@
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
 ModuleInfo Module = { "Module_Manager", 0x0202 };

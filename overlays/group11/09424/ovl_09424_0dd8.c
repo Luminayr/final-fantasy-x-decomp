@@ -108,8 +108,11 @@ void ovl_09424_0dd8(TaskDD8 *a0)
         float rate = (func_002B3DF8(0.25f) + 0.75f) * 0.1f;
         func_01B040E8(s2, s4, 3, s0, 0, D_01B012E8, rate);
     }
-    MMI_COPY_LQ_A3(&s4->vecD0, &s5->vec360);
-    MMI_COPY_SQ_A3(&s4->vecD0);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&s4->vecD0), "r"(&s5->vec360)
+                     : "$7", "memory");
 
     ang = s5->fC0 + 3.1415927f;
     if (ang > 3.1415927f) {

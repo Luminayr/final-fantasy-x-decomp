@@ -4,12 +4,7 @@
 #define SA_THPRI 1
 #define SA_IHTHPRI 0x100
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    int initial;
-    int max;
-} iop_sema_t;
+#include "../types/iop_sema_t.h"
 
 typedef struct {
     u32 attr;

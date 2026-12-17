@@ -11,10 +11,10 @@ typedef struct {
     u8 pad114[12];
     int handle;
     u8 pad124[12];
-} Effect_09215_sequence;
+} Effect_09215;
 
-typedef struct Burst_09215_sequence {
-    Effect_09215_sequence effect;
+typedef struct Burst_09215 {
+    Effect_09215 effect;
     u8 particle[0x213], mode;
     u8 pad344[4];
     float sizeX, sizeY, sizeZ;
@@ -22,47 +22,45 @@ typedef struct Burst_09215_sequence {
     float target[4];
     u8 pad370[0x10];
     void *manager;
-    void (*callback)(struct Burst_09215_sequence *);
+    void (*callback)(struct Burst_09215 *);
     int w388, pad38C;
     float rate;
     int w394, index;
     short h39C;
     u8 pad39E[2];
-} Burst_09215_sequence;
+} Burst_09215;
 
 extern Sequence D_01B06108;
 extern int D_01B005DC;
 extern const P8MotCmd D_01B00580[], D_01B00588[];
 extern u8 D_01B09348[];
-extern Effect_09215_sequence D_01B06140[], D_01B06AC0[];
-extern Burst_09215_sequence D_01B07440[];
+extern Effect_09215 D_01B06140[], D_01B06AC0[];
+extern Burst_09215 D_01B07440[];
 extern u8 D_01B09140[][64], D_01B0EBC0[], D_01B00568[];
 extern void func_01B02938(int, int, int);
 extern void func_01B03010(int, P8Motion *, const P8MotCmd *);
-extern void func_01B03F48(void *, void *, int, int, int, void (*)(Effect_09215_sequence *), float);
+extern void func_01B03F48(void *, void *, int, int, int, void (*)(Effect_09215 *), float);
 extern void func_01B01628(int, float *, int);
 extern float func_01B01500(int);
 extern int func_01B013D8(int);
 extern void func_01B036D0(void *, void *, void *);
 extern void func_01B04C78(float *, float *, float *);
 extern void func_01B04D80(float *, float *, float *);
-extern void func_01B01038(Burst_09215_sequence *);
-extern void func_01B04508(Effect_09215_sequence *);
+extern void func_01B01038(Burst_09215 *);
+extern void func_01B04508(Effect_09215 *);
 extern void **func_01B044D8(void *, int);
 extern void func_01B054F0(void *, void *, float *);
-extern void func_01B05980(Burst_09215_sequence *, int, float);
+extern void func_01B05980(Burst_09215 *, int, float);
 extern void func_002DD038(float *, float *, float *);
 
 void ovl_09215_sequence(void)
 {
     Sequence *state = &D_01B06108;
     int index, frames;
-    /* DEBT(REG): Transfer the VU distance through a3 before mtc1. */
-    register int bits __asm__("$7");
     float delta[4] __attribute__((aligned(16)));
     float distance;
-    Effect_09215_sequence *effect;
-    Burst_09215_sequence *burst;
+    Effect_09215 *effect;
+    Burst_09215 *burst;
     void *model;
 
     if (state->delay > 0)
@@ -137,11 +135,10 @@ void ovl_09215_sequence(void)
             "vsqrt Q, $vf1x\n\t"
             "vwaitq\n\t"
             "vaddq.x $vf1, $vf0, Q\n\t"
-            "qmfc2 %0, $vf1"
-            : "=&r"(bits)
-            : "r"(delta) : "memory");
-        /* DEBT(FAKE): Handwritten template uses mtc1 to control the emitted instructions. */
-        __asm__ volatile("mtc1 %1, %0" : "=f"(distance) : "r"(bits));
+            "qmfc2 $7, $vf1\n\t"
+            "mtc1 $7, %0"
+            : "=f"(distance)
+            : "r"(delta) : "$7", "memory");
         frames = (int)(distance / 6.0f);
         if (frames >= 2)
             frames--;

@@ -47,7 +47,7 @@ s32 func_002021F8(u8 *src, u8 *dst)
                 ret = 1;
             }
             *dst = 0;
-            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
+            return ret;
         } else {
             if ((u8)c < 0x30) {
                 *dst++ = c;
@@ -380,26 +380,19 @@ int _TOInitMessageWaitNormal(MenuCmd *win)
     return 0;
 }
 
-s32 func_00202A10(MenuCmd *arg0) {
-    /* DEBT(REG): keep the reloaded length in v0 before copying it for the clamp. */
-    register s32 temp_2 __asm__("$2");
-    s32 temp_4;
-    s32 temp_4_2;
-    s32 temp_5;
-    s32 var_3;
-    s32 var_3_2;
-
-    temp_4 = arg0->x98;
-    temp_5 = arg0->x90;
-    var_3 = temp_4;
-    if (temp_4 >= temp_5) {
-        var_3 = temp_5;
-        if (var_3 < 0) {
-            var_3 = 0;
-        }
+static inline s32 clamp_0(s32 x, s32 hi) {
+    if (x > hi) {
+        return hi;
     }
-    arg0->x90 = var_3;
-    if (var_3 >= temp_4) {
+    if (x < 0) {
+        return 0;
+    }
+    return x;
+}
+
+s32 func_00202A10(MenuCmd *arg0) {
+    arg0->x90 = clamp_0(arg0->x90, arg0->x98);
+    if (arg0->x90 >= arg0->x98) {
         arg0->sub = arg0->state = 2;
         if (*arg0->text == 0) {
             arg0->sub = 3;
@@ -408,18 +401,7 @@ s32 func_00202A10(MenuCmd *arg0) {
         arg0->fn[7] = func_00202A10;
     }
     func_00203FC0(arg0);
-    temp_2 = arg0->x98;
-    temp_4_2 = arg0->x90;
-    var_3_2 = temp_2;
-    /* DEBT(ORDER): keep both copies of the page length live through the comparison. */
-    __asm__ volatile("" : "+r"(temp_2), "+r"(var_3_2), "+r"(temp_4_2));
-    if (temp_2 >= temp_4_2) {
-        var_3_2 = temp_4_2;
-        if (var_3_2 < 0) {
-            var_3_2 = 0;
-        }
-    }
-    arg0->x90 = var_3_2;
+    arg0->x90 = clamp_0(arg0->x90, arg0->x98);
     return 0;
 }
 

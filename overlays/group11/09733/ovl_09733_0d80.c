@@ -7,13 +7,7 @@ typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
 
-typedef struct {
-    Vec4 pos;
-    float f10;
-    float f14;
-    int w18;
-    int w1C;
-} SpawnTbl_09733_0d80;
+#include "../../types/SpawnTbl.h"
 
 typedef struct {
     u8 pad00[0x70];
@@ -31,30 +25,33 @@ typedef struct {
     int w120;
     u16 h124;
     u8 pad126[0x0A];
-} OvlCtx_09733_0d80;
+} Ovl09733Ctx;
 
-extern OvlCtx_09733_0d80 *g_ovl_work;
-extern SpawnTbl_09733_0d80 g_ovl_tbl[];
+extern Ovl09733Ctx *g_ovl_work;
+extern SpawnTbl g_ovl_tbl[];
 extern u8 g_ovl_mgr[];
 
-extern void fn_ovl_3b88(void *, void *, int, int, float, int, int);
+extern int fn_ovl_3b88(void *, void *, int, int, float, int, int);
 
-OvlCtx_09733_0d80 *ovl_09733_0d80(int idx)
+Ovl09733Ctx *ovl_09733_0d80(int idx)
 {
-    SpawnTbl_09733_0d80 *e = &g_ovl_tbl[idx];
-    OvlCtx_09733_0d80 *ctx = &g_ovl_work[idx];
+    SpawnTbl *e = &g_ovl_tbl[idx];
+    Ovl09733Ctx *ctx = &g_ovl_work[idx];
     /* DEBT(FAKE): pin dst to v1 to match register allocation */
     register Vec4 *dst __asm__("$3");
 
     fn_ovl_3b88(g_ovl_mgr, ctx, e->w18, 0, e->f10, 0, 0);
     dst = &ctx->vD0;
-    MMI_COPY_LQ_A3(dst, &e->pos);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(&e->pos)
+                     : "$7", "memory");
     ctx->fC4 = e->f14;
     return ctx;
 }
 
-void ovl_09733_0e08(OvlCtx_09733_0d80 *ctx)
+void ovl_09733_0e08(Ovl09733Ctx *ctx)
 {
     int t = --ctx->w120;
 
@@ -74,7 +71,7 @@ void ovl_09733_0e08(OvlCtx_09733_0d80 *ctx)
 
 void ovl_09733_0e60(int idx, int delay)
 {
-    OvlCtx_09733_0d80 *ctx = ovl_09733_0d80(idx);
+    Ovl09733Ctx *ctx = ovl_09733_0d80(idx);
 
     ctx->w120 = delay + 164;
     ctx->fn104 = (void *)ovl_09733_0e08;

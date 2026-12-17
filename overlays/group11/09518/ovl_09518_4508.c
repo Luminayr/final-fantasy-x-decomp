@@ -1,15 +1,15 @@
 /* Shared 09518-family task spawner (64 B). */
 
-typedef struct { char pad[0x8C]; int w8C; int w90; int w94; } OvlObj_09518_4508;
-typedef struct { int pad[5]; void *arg; } OvlTask_09518_4508;
+typedef struct { char pad[0x8C]; int w8C; int w90; int w94; } Ovl09518Obj;
+#include "../../types/Ovl09145Task.h"
 
-extern OvlTask_09518_4508 *fn_ovl_36c0(void *);
-extern void fn_ovl_3888(OvlTask_09518_4508 *);
+extern Ovl09145Task *fn_ovl_36c0(void *);
+extern void fn_ovl_3888(Ovl09145Task *);
 extern void fn_ovl_4548(void);
 
-void ovl_09518_4508(OvlObj_09518_4508 *obj, int val)
+void ovl_09518_4508(Ovl09518Obj *obj, int val)
 {
-    OvlTask_09518_4508 *t;
+    Ovl09145Task *t;
 
     obj->w94 = 0;
     obj->w90 = val;

@@ -1,29 +1,16 @@
 #include "color_track.h"
 #include "common.h"
 
-typedef struct {
-    u8 pad00[0xFF0];
-    ColorTrack ff0;
-} OvlWork_09436_1c48;
+#include "../../types/Ovl09436Work.h"
 
-extern OvlWork_09436_1c48 *D_01B09358;
+extern Ovl09436Work *D_01B09358;
 
 extern void func_01B08BF8(void *, int);
 
-void func_01B01C48(void)
-{
-    ColorTrack *v0 = &D_01B09358->ff0;
-
-    v0->start[3] = 0x80;
-    v0->start[2] = 0xFF;
-    v0->start[1] = 0xFF;
-    v0->start[0] = 0xFF;
-    v0->end[0] = 0xFF;
-    v0->end[1] = 0xFF;
-    v0->end[2] = 0xFF;
-    v0->end[3] = 0;
-    v0->delay = 0x18;
-    v0->blend = 0x48;
-    v0->fix = 0;
-    func_01B08BF8(v0, 0x1E);
-}
+#define SHARED_FN func_01B01C48
+#define SHARED_S1 D_01B09358
+#define SHARED_S2 func_01B08BF8
+#include "shared/func_01B01C48_09436.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2

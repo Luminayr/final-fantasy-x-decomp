@@ -18,23 +18,19 @@ extern char D_01B02568[];
 int func_01B02170(char *, ...);
 void func_01B00BB8(float (*)[4], int, int, float, float);
 
-int func_01B00FB8(Slot80 *p)
-{
-    func_01B02170(D_01B02568, D_01B00A90);
-    D_006A3924 = &D_01B00658;
-    func_00267658(p, 0x1000, D_01B00654->parts[5], 1);
-    p->pose.position.x = 0.0f;
-    p->pose.position.y = 0.0f;
-    p->pose.position.z = 0.0f;
-    p->pose.position.w = 1.0f;
-    p->pose.angles[0] = 0;
-    p->pose.angles[1] = 0;
-    p->pose.angles[2] = 0;
-    p->pose.angles[3] = 1;
-    p->pose.scale[2] = p->pose.scale[1] = p->pose.scale[0] = 0.0599999987f;
-    p->pose.scale[3] = 1.0f;
-    return 1;
-}
+#define SHARED_FN func_01B00FB8
+#define SHARED_S1 func_01B02170
+#define SHARED_S2 D_01B02568
+#define SHARED_S3 D_01B00A90
+#define SHARED_S4 D_01B00658
+#define SHARED_S5 D_01B00654
+#include "shared/func_01B01378_09708.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
 
 int func_01B01068(Slot80 *p)
 {

@@ -1,12 +1,6 @@
 #include "iopsound.h"
 
-typedef struct Track {
-    u8 pad000[0x26];
-    u8 unk026;          /* 0x026 */
-    u8 pad027[0x110];
-    u8 unk137;          /* 0x137 */
-    u8 pad138[0x04];
-} Track;
+#include "types/Track.h"
 
 typedef struct Seq {
     u8 pad000[0x384];
@@ -30,16 +24,16 @@ Voice *func_001140(Track *trk) {
     Voice *best = NULL;
     Voice *v;
 
-    if (trk->unk026 & 0x11) {
-        if ((trk->unk026 & 1) || D_0192F0[trk->unk137].trk == NULL || D_0192F0[trk->unk137].trk == trk) {
-            v = &D_0192F0[trk->unk137];
+    if (trk->flags26 & 0x11) {
+        if ((trk->flags26 & 1) || D_0192F0[trk->voice_idx].trk == NULL || D_0192F0[trk->voice_idx].trk == trk) {
+            v = &D_0192F0[trk->voice_idx];
         } else {
             v = NULL;
         }
     } else {
         u32 min_env;
 
-        if (trk->unk026 & 0x20) {
+        if (trk->flags26 & 0x20) {
             v = D_0192F0;
         } else {
             v = &D_0192F0[D_019374->unk38c];

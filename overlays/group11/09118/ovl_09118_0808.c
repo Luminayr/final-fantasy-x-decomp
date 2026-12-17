@@ -40,14 +40,11 @@ s32 ovl_09118_0808(void)
     s32 i, j;
     s32 delay = 0;
 
-    P8PppMgr *m = &D_01B041B8;
+    P8PppMgr *m;
 
-    {
-        /* DEBT(REG): Keep end in $2 to avoid an extra move. */
-        register u8 *end __asm__("$2") = buf + 0x40000;
-        D_01B04B84 = end;
-    }
+    D_01B04B84 = buf + 0x40000;
     D_01B04B80 = buf;
+    m = &D_01B041B8;
     m->cfg = P8ParticleConfig(D_01B0B120, 0);
     func_01B035E0(m, D_01B00040, D_01B04B80, 0x40000);
 

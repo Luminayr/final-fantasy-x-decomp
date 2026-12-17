@@ -10,10 +10,10 @@ typedef struct {
     int w2C;
     int w30;
     u8 pad34[0x0C];
-} OvlSlot40_09063_0fe8;
+} Ovl09063Slot40;
 
 extern CoinEffect *g_ptr_6008;
-extern OvlSlot40_09063_0fe8 *g_ptr_600c;
+extern Ovl09063Slot40 *g_ptr_600c;
 extern P8PppMgr g_mgr_6420[];
 extern u8 g_ovl_63e0[];
 extern u8 g_res_c2b0[];
@@ -33,7 +33,7 @@ void ovl_09063_0fe8(ParticleProjectile *obj)
     float vec[4];
     CoinEffect *base;
     P8PObj *sub;
-    OvlSlot40_09063_0fe8 *s;
+    Ovl09063Slot40 *s;
     float ang;
 
     base = &g_ptr_6008[obj->index];
@@ -93,7 +93,7 @@ void ovl_09063_0fe8(ParticleProjectile *obj)
 
 void ovl_09063_1268(void)
 {
-    OvlSlot40_09063_0fe8 *s;
+    Ovl09063Slot40 *s;
     ParticleProjectile *obj;
     int i;
     float *p;

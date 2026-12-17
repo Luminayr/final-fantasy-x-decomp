@@ -99,7 +99,7 @@ int func_001C6050(int sourceId, int actionIndex, int id, int *out, int flags)
             continue;
         }
         chr->fC1E = flags & 0x7F;
-        chr->fAAD = sourceId;
+        chr->actionSourceId = sourceId;
         if (!(flags & 8)) {
             if (slot->itemPending != 0) {
                 MsMenuCloseTitleWindow(0);
@@ -343,7 +343,7 @@ void MsDamageSetMotion(int a, int kind, int arg)
         case 1:
             if (!(c->flags & 0x4000)) {
                 c->fF3 = 1;
-                c->fAAF = c->fAAD;
+                c->fAAF = c->actionSourceId;
                 func_001C69B8(id, c);
                 mot = 0xC;
             }
@@ -424,7 +424,7 @@ void MsDamageSetMotion(int a, int kind, int arg)
         c->fDC = 0;
         c->fDA = 1;
         MsResetChrPos(id, c);
-        if (c->fAAD == id) {
+        if (c->actionSourceId == id) {
             if (id == 5) {
                 MsSetMotion(0x1D, 0, 1, 0, arg, 0, 0);
             }

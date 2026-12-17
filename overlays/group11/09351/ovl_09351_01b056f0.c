@@ -6,10 +6,10 @@
 #include "ovl_resident.h"
 typedef unsigned int u128 __attribute__((mode(TI)));
 
-typedef union QWord {
+typedef union QWord_09351 {
     u128 q;
     float f[4];
-} QWord;
+} QWord_09351;
 
 extern ParticleScene9351 *D_01B0E828;
 extern s32 D_01B011F4;
@@ -32,7 +32,7 @@ extern AnimatedParticleSlot *func_01B0CD08(void);
 
 void ovl_09351_01b056f0(void)
 {
-    QWord sp00;
+    QWord_09351 sp00;
     ParticleModel *model;
     ParticleTarget *target;
     ParticleShake *shake;
@@ -82,8 +82,11 @@ void ovl_09351_01b056f0(void)
 
         {
             void *dst = model->position;
-            MMI_COPY_LQ_A3(dst, &sp00);
-            MMI_COPY_SQ_A3(dst);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(dst), "r"(&sp00)
+                             : "$7", "memory");
         }
         model->position[1] -= 2.0f;
         model->arg.value = i;
@@ -112,9 +115,9 @@ void ovl_09351_01b056f0(void)
 void ovl_09351_01b05948(void)
 {
     float mtx[16];
-    QWord sp40;
-    QWord sp50;
-    QWord sp60;
+    QWord_09351 sp40;
+    QWord_09351 sp50;
+    QWord_09351 sp60;
     ParticleScene9351 *scene = D_01B0E828;
     s32 i;
 
@@ -142,8 +145,11 @@ void ovl_09351_01b05948(void)
         sp60.f[2] = r;
         func_002DCE08(&sp50, mtx, &sp60);
 
-        MMI_COPY_LQ_A3(p, &sp40);
-        MMI_COPY_SQ_A3(p);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(p), "r"(&sp40)
+                         : "$7", "memory");
         p->pos[0] += func_002B3DB0(50.0f);
         p->pos[1] = scene->origin[1] - func_002B3DF8(10.0f) + 30.0f - 50.0f;
         p->pos[2] += func_002B3DB0(50.0f);
@@ -176,8 +182,11 @@ void ovl_09351_01b05948(void)
         sp60.f[2] = r;
         func_002DCE08(&sp50, mtx, &sp60);
 
-        MMI_COPY_LQ_A3(p, &sp40);
-        MMI_COPY_SQ_A3(p);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(p), "r"(&sp40)
+                         : "$7", "memory");
         p->pos[0] += func_002B3DB0(50.0f);
         p->pos[1] = scene->origin[1] - func_002B3DF8(10.0f) + 30.0f - 50.0f;
         p->pos[2] += func_002B3DB0(50.0f);

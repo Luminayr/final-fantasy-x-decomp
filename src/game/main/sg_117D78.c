@@ -118,7 +118,7 @@ s16 func_00117E48(void)
     return D_005803EE;
 }
 
-void Sg_Blur(int a)
+int Sg_Blur(int a)
 {
     D_005803E8.b0 = 1;
     D_00580428 |= 2;
@@ -150,11 +150,9 @@ void Sg_AccSetAlpha(int a, int b)
 
         s->h8 = a;
         diff = s->h6 - a16;
-        a = s->h6;
         if (diff >= 0) {
             var_lo = diff / b;
         } else {
-            __asm__("" : "+r"(a));
             var_lo = (a16 - s->h6) / b;
         }
         __asm__("");
@@ -166,7 +164,7 @@ void Sg_AccSetAlpha(int a, int b)
     } else {
         s->h6 = a;
     }
-    if ((s16)a != 0) {
+    if (s->h6 != 0) {
         if (s->h4 == 0) {
             s->h4 = 1;
         }

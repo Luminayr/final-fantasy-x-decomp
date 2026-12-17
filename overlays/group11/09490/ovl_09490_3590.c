@@ -31,8 +31,11 @@ void func_01B03590(P8Task *arg0) {
     pos[3] = 1.0f;
 
     func_01B04478(item->angles, pos, 0x80);
-    MMI_COPY_LQ_A3(item->moving.trans.f, pos);
-    MMI_COPY_SQ_A3(item->moving.trans.f);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(item->moving.trans.f), "r"(pos)
+                     : "$7", "memory");
 
     if (item->remaining <= 0) {
         s32 id;
@@ -47,8 +50,11 @@ void func_01B03590(P8Task *arg0) {
         }
         sub = &item->impact;
         func_01B07360(&D_01B0B2D0, sub, id, 0, 0, cb, 0.4f);
-        MMI_COPY_LQ_A3(item->impact.trans.f, item->end);
-        MMI_COPY_SQ_A3(item->impact.trans.f);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(item->impact.trans.f), "r"(item->end)
+                         : "$7", "memory");
         sub->rot.v.y = work->yaw;
         sub->trans.f[1] -= 0.5f;
         func_01B07828(&D_01B0B2D0, &item->moving);
@@ -81,10 +87,13 @@ void func_01B03758(void) {
     for (i = 0; i < 3; i++, item++) {
         P8Task *task;
 
-        MMI_COPY_LQ_A3(item->start, v0);
-        MMI_COPY_SQ_A3(item->start);
-        MMI_COPY_LQ_A3(item->end, v1);
-        MMI_COPY_SQ_A3(item->end);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)\n"
+                         "lq       $7, 0(%3)\n"
+                         "sq       $7, 0(%2)"
+                         :
+                         : "r"(item->start), "r"(v0), "r"(item->end), "r"(v1)
+                         : "$7", "memory");
 
         switch (i) {
             case 0:
@@ -117,8 +126,11 @@ void func_01B03758(void) {
         func_01B07360(&D_01B0B2D0, &item->moving, 3, 0, 0, 0, 0.08f);
         {
             float *c0 = item->moving.rot.f;
-            MMI_COPY_LQ_A3(c0, item->angles);
-            MMI_COPY_SQ_A3(c0);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(c0), "r"(item->angles)
+                             : "$7", "memory");
         }
         item->target = i;
         task = func_01B07000(func_01B03590);

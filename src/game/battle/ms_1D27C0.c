@@ -68,6 +68,7 @@ int MsCameraMoveCalc(int, float *, R2Fade *, float);
 
 void func_001D2958(int arg0)
 {
+    register float a0 __asm__("$f0");
     float pos[4];
     float target_pos[4];
     float vel[4];
@@ -142,8 +143,11 @@ void func_001D2958(int arg0)
         float ret = MsGetMoveTargetPos(arg0, chr, chr->fD5, tp, 0);
 
         if (arg0 == 0) {
-            MMI_COPY_LQ_T0(D_00662CA0, tp);
-            MMI_COPY_SQ_T0(D_00662CA0);
+            __asm__ volatile("lq       $8, 0(%1)\n"
+                             "sq       $8, 0(%0)"
+                             :
+                             : "r"(D_00662CA0), "r"(tp)
+                             : "$8", "memory");
         }
         if (chr->fD5 & 0x80) {
             register float d __asm__("$f1");
@@ -165,22 +169,19 @@ void func_001D2958(int arg0)
             }
             {
                 float cur = chr->moveYaw + d;
-                register float d2 __asm__("$f1");
-                register float a0 __asm__("$f0");
                 chr->moveYaw = cur;
                 a0 = ang;
-                d2 = a0 - cur;
+                d = a0 - cur;
                 if (chr->f112 > chr->f11A) {
                     int dt = chr->f112 - chr->f11A;
 
-                    a0 = d2 * dt;
-                    d2 = a0 / (chr->f11A * 4 + 1);
-                    d2 = cur + d2;
-                    chr->moveYaw = d2;
+                    a0 = d * dt;
+                    d = a0 / (chr->f11A * 4 + 1);
+                    d = cur + d;
+                    chr->moveYaw = d;
                 }
             }
             if (((s8 *)chr)[0x34] == 0) {
-                register float res __asm__("$f0");
 
                 chr->pitchSpeed += chr->pitchAccel;
                 pitch = MsNearRag(chr->movePitch, pitch);
@@ -191,13 +192,12 @@ void func_001D2958(int arg0)
                 if (d < -chr->pitchSpeed) {
                     d = -chr->pitchSpeed;
                 }
-                res = chr->movePitch + d;
-                chr->movePitch = res;
+                a0 = chr->movePitch + d;
+                chr->movePitch = a0;
             }
             func_001AC750(vel, 0, chr->moveYaw, chr->movePitch, chr->moveSpeed);
             func_001AC3D0(pos, pos, vel);
             if ((double)chr->f12C != 0.0) {
-                register float res __asm__("$f0");
 
                 ang = MsNearRag(chr->f150[0], chr->moveYaw);
                 d = ang - chr->f150[0];
@@ -207,9 +207,9 @@ void func_001D2958(int arg0)
                 if (d < -chr->f12C) {
                     d = -chr->f12C;
                 }
-                res = chr->f150[0] + d;
-                chr->f150[0] = res;
-                Ch_SetDirF(chr->chr, res);
+                a0 = chr->f150[0] + d;
+                chr->f150[0] = a0;
+                Ch_SetDirF(chr->chr, a0);
             }
             chr->f112 += 1;
             MsSetChrPos(arg0, pos);
@@ -335,7 +335,7 @@ float MsGetDirMode(int id, BtlChr *c, float *pos, int flag, s32 *out_s3, s32 *ou
         add_ang = 3.1415927f;
         /* fallthrough */
     case 5:
-        func_001B6790(c->fAAD, pos);
+        func_001B6790(c->actionSourceId, pos);
         r = -1;
         MsVectorRect2Polar(pos, self_pos, &ang, 0, 0);
         break;
@@ -354,7 +354,7 @@ float MsGetDirMode(int id, BtlChr *c, float *pos, int flag, s32 *out_s3, s32 *ou
         if (c->directionCached == 0 && flag != 0) {
             c->directionCached = 1;
             pos = c->directionTarget;
-            func_001B6790(c->fAAD, pos);
+            func_001B6790(c->actionSourceId, pos);
         } else {
             pos = c->directionTarget;
         }
@@ -659,12 +659,12 @@ float MsGetMoveTargetPos(int arg_id, BtlChr *c, int mode, float *arg_pos, int *o
         Ch_OptposGet(MsGetChrHandle(c->f14), 0xE, (int)pos);
         break;
     case 8:
-        func_001B6790(c->fAAD, pos);
+        func_001B6790(c->actionSourceId, pos);
         break;
     case 9:
         if (c->fD7 == 0) {
             c->fD7 = 1;
-            func_001B6790(c->fAAD, c->moveTargetPos);
+            func_001B6790(c->actionSourceId, c->moveTargetPos);
         }
         if (c->fD5 == 0) {
             func_001B6790(id, tmp);
@@ -852,8 +852,11 @@ void MsMoveSplineRegist(u32 idx, int chr_id, int mode, const float *pos)
             D_00662660[idx] = cnt + 1;
             dst = (u_long128 *)((u8 *)&D_00662670[idx] + (cnt + 1) * sizeof(Vec4));
             if (pos != 0) {
-                MMI_COPY_LQ_T0(dst, pos);
-                MMI_COPY_SQ_T0(dst);
+                __asm__ volatile("lq       $8, 0(%1)\n"
+                                 "sq       $8, 0(%0)"
+                                 :
+                                 : "r"(dst), "r"(pos)
+                                 : "$8", "memory");
             }
             MsGetMoveTargetPos(chr_id, MsGetChr(chr_id), mode, (float *)dst, 0);
         }
@@ -916,8 +919,11 @@ void MsGetChrPredictPos(int id, float *out)
     int cnt;
 
     if (((u8 *)chr)[0xE5] != 0) {
-        MMI_COPY_LQ_T0(out, (u8 *)chr + 0x80);
-        MMI_COPY_SQ_T0(out);
+        __asm__ volatile("lq       $8, 0(%1)\n"
+                         "sq       $8, 0(%0)"
+                         :
+                         : "r"(out), "r"((u8 *)chr + 0x80)
+                         : "$8", "memory");
         return;
     }
     func_001B6790(id, out);

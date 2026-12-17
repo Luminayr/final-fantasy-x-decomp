@@ -3,23 +3,13 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
 
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
 ModuleInfo Module = { "atad", 0x0103 };
 
-typedef struct {
-    u32 lo;
-    u32 hi;
-} iop_sys_clock_t;
+#include "../types/iop_sys_clock_t.h"
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    u32 bits;
-} iop_event_t;
+#include "../types/iop_event_t.h"
 
 extern int printf(const char *, ...);                              /* stdio 4 */
 extern void *memset(void *, int, unsigned int);                    /* sysclib 14 */
@@ -109,12 +99,7 @@ static const ata_cmd_info_t smart_cmd_table[] = {
     { 0xda, 1 }
 };
 
-typedef struct {
-    int exists;
-    int has_packet;
-    u32 total_sectors;
-    u32 security_status;
-} ata_devinfo_t;
+#include "../types/ata_devinfo_t.h"
 
 typedef struct {
     u32 type;

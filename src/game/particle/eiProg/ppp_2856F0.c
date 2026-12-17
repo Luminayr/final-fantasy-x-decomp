@@ -522,9 +522,8 @@ void func_00286940(Req6630 *req)
     }
     {
         u64 zbuf = req->x00;
-        __asm__("" : "+r"(zbuf)); /* DEBT(CSE): keep single ld + dsrl32 for zbuf */
-        *(s32 *)(spr + 0xC4) = (s32)(((zbuf >> 32) & 0xFFFF) - 8);
         *(s32 *)(spr + 0xC0) = (s32)((zbuf & 0xFFFF) - 8);
+        *(s32 *)(spr + 0xC4) = (s32)(((zbuf >> 32) & 0xFFFF) - 8);
     }
     refractMode = req->x24;
     PPP_REFRACT_INIT_VU0(req->x10, req->x14, req, spr, req->x30, req->x34);
@@ -606,67 +605,67 @@ void func_00286940(Req6630 *req)
 static inline void pppBuildTextureGradient(const void *buf)
 {
     PPP_LOAD_GRADIENT_ROW(30, 0, buf);
-    VU0_OP("vmul.xy $vf28, $vf30, $vf30");
-    VU0_OP("vaddy.x $vf28, $vf28, $vf28y");
-    VU0_OP("vsqrt Q, $vf28x");
+    __asm__ volatile("vmul.xy  $vf28, $vf30, $vf30\n"
+                     "vaddy.x  $vf28, $vf28, $vf28y\n"
+                     "vsqrt    Q, $vf28x");
     PPP_LOAD_GRADIENT_ROW(31, 1, buf);
-    VU0_OP("vmul.xy $vf27, $vf31, $vf31");
-    VU0_OP("vaddy.x $vf27, $vf27, $vf27y");
-    VU0_OP("vmove.xyzw $vf11, $vf31");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.x $vf29, $vf0, Q");
-    VU0_OP("vsqrt Q, $vf27x");
+    __asm__ volatile("vmul.xy  $vf27, $vf31, $vf31\n"
+                     "vaddy.x  $vf27, $vf27, $vf27y\n"
+                     "vmove.xyzw $vf11, $vf31\n"
+                     "vwaitq\n"
+                     "vaddq.x  $vf29, $vf0, Q\n"
+                     "vsqrt    Q, $vf27x");
     PPP_LOAD_GRADIENT_ROW(20, 2, buf);
     PPP_LOAD_GRADIENT_ROW(21, 3, buf);
     PPP_LOAD_GRADIENT_ROW(22, 4, buf);
-    VU0_OP("vitof0.xyzw $vf20, $vf20");
-    VU0_OP("vitof0.xyzw $vf21, $vf21");
-    VU0_OP("vitof0.xyzw $vf22, $vf22");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.y $vf29, $vf0, Q");
-    VU0_OP("vdiv Q, $vf29y, $vf29x");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.z $vf29, $vf0, Q");
-    VU0_OP("vdiv Q, $vf0w, $vf29x");
-    VU0_OP("vsub.xyz $vf21, $vf21, $vf22");
-    VU0_OP("vmulz.xyz $vf21, $vf21, $vf29z");
-    VU0_OP("vwaitq");
-    VU0_OP("vmulq.xy $vf30, $vf30, Q");
-    VU0_OP("vdiv Q, $vf0w, $vf29y");
-    VU0_OP("vwaitq");
-    VU0_OP("vmulq.xy $vf31, $vf31, Q");
-    VU0_OP("vmul.xy $vf30, $vf30, $vf31");
-    VU0_OP("vaddy.x $vf30, $vf30, $vf30y");
-    VU0_OP("vmulx.xyz $vf21, $vf21, $vf30x");
-    VU0_OP("vadd.xyz $vf21, $vf22, $vf21");
-    VU0_OP("vsub.xyz $vf22, $vf21, $vf20");
     /* Leave the winding sign in the VU status flags for the caller. */
-    VU0_OP("vsubz.y $vf0, $vf11, $vf11z");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
+    __asm__ volatile("vitof0.xyzw $vf20, $vf20\n"
+                     "vitof0.xyzw $vf21, $vf21\n"
+                     "vitof0.xyzw $vf22, $vf22\n"
+                     "vwaitq\n"
+                     "vaddq.y  $vf29, $vf0, Q\n"
+                     "vdiv     Q, $vf29y, $vf29x\n"
+                     "vwaitq\n"
+                     "vaddq.z  $vf29, $vf0, Q\n"
+                     "vdiv     Q, $vf0w, $vf29x\n"
+                     "vsub.xyz $vf21, $vf21, $vf22\n"
+                     "vmulz.xyz $vf21, $vf21, $vf29z\n"
+                     "vwaitq\n"
+                     "vmulq.xy $vf30, $vf30, Q\n"
+                     "vdiv     Q, $vf0w, $vf29y\n"
+                     "vwaitq\n"
+                     "vmulq.xy $vf31, $vf31, Q\n"
+                     "vmul.xy  $vf30, $vf30, $vf31\n"
+                     "vaddy.x  $vf30, $vf30, $vf30y\n"
+                     "vmulx.xyz $vf21, $vf21, $vf30x\n"
+                     "vadd.xyz $vf21, $vf22, $vf21\n"
+                     "vsub.xyz $vf22, $vf21, $vf20\n"
+                     "vsubz.y  $vf0, $vf11, $vf11z\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop");
 }
 
 static inline void pppReverseTextureGradient(void)
 {
-    VU0_OP("vnop");
-    VU0_OP("vsubw.x $vf31, $vf0, $vf0w");
-    VU0_OP("vmulx.xyz $vf22, $vf22, $vf31x");
+    __asm__ volatile("vnop\n"
+                     "vsubw.x  $vf31, $vf0, $vf0w\n"
+                     "vmulx.xyz $vf22, $vf22, $vf31x");
 }
 
 static inline void pppStoreTextureNormal(void *buf)
 {
-    VU0_OP("vmul.xyz $vf21, $vf22, $vf22");
-    VU0_OP("vaddy.x $vf21, $vf21, $vf21y");
-    VU0_OP("vaddz.x $vf21, $vf21, $vf21z");
-    VU0_OP("vsqrt Q, $vf21x");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.x $vf21, $vf0, Q");
-    VU0_OP("vdiv Q, $vf0w, $vf21x");
-    VU0_OP("vwaitq");
-    VU0_OP("vmulq.xyz $vf22, $vf22, Q");
+    __asm__ volatile("vmul.xyz $vf21, $vf22, $vf22\n"
+                     "vaddy.x  $vf21, $vf21, $vf21y\n"
+                     "vaddz.x  $vf21, $vf21, $vf21z\n"
+                     "vsqrt    Q, $vf21x\n"
+                     "vwaitq\n"
+                     "vaddq.x  $vf21, $vf0, Q\n"
+                     "vdiv     Q, $vf0w, $vf21x\n"
+                     "vwaitq\n"
+                     "vmulq.xyz $vf22, $vf22, Q");
     __asm__ volatile("sqc2 $vf22, 0x20(%1)" : "=m"(((u_long128 *)buf)[2]) : "r"(buf));
 }
 
@@ -808,7 +807,7 @@ void func_00287058(ScriptWork *base, Ev287058 *arg, T6_PrEnt *ctx)
                     func_002EF240(D_00574470, ent->st[2][0], ent->st[2][1]);
                 }
                 pppBuildTextureGradient(buf);
-                VU0_CFC2_NI(flag, 17);
+                __asm__ volatile("cfc2.ni %0, $vi17" : "=r"(flag));
                 if (flag & 0x40) {
                     pppReverseTextureGradient();
                 }
@@ -914,48 +913,55 @@ typedef struct {
 
 static inline void keBmpSetup(const void *wk, const KeBmpReq *req)
 {
-    const void *matrix = req->mtx;
-    register const void *projection __asm__("$6") = req->proj; /* DEBT(REG): projection in $6 holds the request field address kept live for the corresponding VU setup loads. */
-    register const void *color __asm__("$5") = req->col; /* DEBT(REG): color in $5 holds the request field address kept live for the corresponding VU setup loads. */
-    register const void *v1c __asm__("$4") = req->v1C; /* DEBT(REG): v1c in $4 holds the request vector at offset 0x1c for VU setup. */
-    register const void *light __asm__("$3") = req->light; /* DEBT(REG): light in $3 holds the request field address kept live for the corresponding VU setup loads. */
+    register const void *matrix __asm__("$7") = req->mtx; /* DEBT(REG): matrix in $7 holds the model matrix address across the VU unit-row loads. */
+    const void *projection = req->proj;
+    const void *color = req->col;
+    const void *v1c = req->v1C;
+    const void *light = req->light;
     register u32 bits __asm__("$2"); /* DEBT(REG): bits in $2 holds the scalar constants transferred into the VU setup vectors. */
     __asm__ volatile("lui %0, 0x4580" : "=&r"(bits)
                      : "r"(wk), "r"(matrix), "r"(projection), "r"(color), "r"(v1c), "r"(light) : "memory");
-    VU0_QMTC2_NI(31, bits);
-    VU0_OP("vaddx.xy $vf22, $vf0, $vf31x");
+    __asm__ volatile("qmtc2.ni %0, $vf31\n"
+                     "vaddx.xy $vf22, $vf0, $vf31x"
+                     :
+                     : "r"(bits));
     __asm__ volatile("lui %0, 0x3f00" : "=r"(bits));
-    VU0_QMTC2_NI(31, bits);
-    VU0_OP("vaddx.z $vf22, $vf0, $vf31x");
-    VU0_OP("vsubw.x $vf31, $vf0, $vf0w");
-    VU0_OP("vmr32.w $vf22, $vf31");
+    __asm__ volatile("qmtc2.ni %0, $vf31\n"
+                     "vaddx.z  $vf22, $vf0, $vf31x\n"
+                     "vsubw.x  $vf31, $vf0, $vf0w\n"
+                     "vmr32.w  $vf22, $vf31"
+                     :
+                     : "r"(bits));
     KE_BMP_UNIT_ROW(1, 0, matrix);
     KE_BMP_UNIT_ROW(2, 0x10, matrix);
     KE_BMP_UNIT_ROW(3, 0x20, matrix);
-    VU0_LQC2(16, 0x0, projection);
-    VU0_LQC2(17, 0x10, projection);
-    VU0_LQC2(18, 0x20, projection);
-    VU0_LQC2(19, 0x30, projection);
-    VU0_LQC2(26, 0x0, light);
-    VU0_OP("vmulw.xyzw $vf26, $vf26, $vf22w");
-    VU0_LQC2(4, 0xF0, wk);
-    VU0_OP("vdiv Q, $vf0w, $vf4x");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.x $vf4, $vf0, Q");
-    VU0_OP("vdiv Q, $vf0w, $vf4y");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.y $vf4, $vf0, Q");
-    VU0_LQC2(5, 0x0, wk);
-    VU0_LQC2(7, 0x20, wk);
-    VU0_LQC2(8, 0x30, wk);
-    VU0_LQC2(9, 0x40, wk);
-    VU0_LQC2(10, 0x50, wk);
-    VU0_LQC2(11, 0x60, wk);
-    VU0_LQC2(13, 0x80, wk);
-    VU0_LQC2(14, 0x90, wk);
-    VU0_LQC2(15, 0xA0, wk);
-    VU0_LQC2(23, 0x0, color);
-    VU0_LQC2(24, 0x0, v1c);
+    __asm__ volatile("lqc2     $vf16, 0x0(%0)\n"
+                     "lqc2     $vf17, 0x10(%0)\n"
+                     "lqc2     $vf18, 0x20(%0)\n"
+                     "lqc2     $vf19, 0x30(%0)\n"
+                     "lqc2     $vf26, 0x0(%1)\n"
+                     "vmulw.xyzw $vf26, $vf26, $vf22w\n"
+                     "lqc2     $vf4, 0xF0(%2)\n"
+                     "vdiv     Q, $vf0w, $vf4x\n"
+                     "vwaitq\n"
+                     "vaddq.x  $vf4, $vf0, Q\n"
+                     "vdiv     Q, $vf0w, $vf4y\n"
+                     "vwaitq\n"
+                     "vaddq.y  $vf4, $vf0, Q\n"
+                     "lqc2     $vf5, 0x0(%2)\n"
+                     "lqc2     $vf7, 0x20(%2)\n"
+                     "lqc2     $vf8, 0x30(%2)\n"
+                     "lqc2     $vf9, 0x40(%2)\n"
+                     "lqc2     $vf10, 0x50(%2)\n"
+                     "lqc2     $vf11, 0x60(%2)\n"
+                     "lqc2     $vf13, 0x80(%2)\n"
+                     "lqc2     $vf14, 0x90(%2)\n"
+                     "lqc2     $vf15, 0xA0(%2)\n"
+                     "lqc2     $vf23, 0x0(%3)\n"
+                     "lqc2     $vf24, 0x0(%4)"
+                     :
+                     : "r"(projection), "r"(light), "r"(wk), "r"(color), "r"(v1c)
+                     : "memory");
 }
 
 /* Stores the fixed part of the packet (GS setup, primitive tags, constants) at o and loads the face vector. */
@@ -1163,7 +1169,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
     s16 n;
     s32 clip;
     u64 tex0;
-    register s32 *dp __asm__("$3"); /* DEBT(REG): dp in $3 holds the debug data pointer tested for the selected request. */
+    register u8 *packet __asm__("$3"); /* DEBT(REG): packet in $3 holds the debug pointer during debug checks and the output packet cursor for the emitted vertex. */
 
     wk->tag[0] = 0xE02DC00000000001;
     wk->tag[1] = 0x412412412EEEEE;
@@ -1203,8 +1209,11 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
         fh = (OmdTexturedGroup *)&fc[n];
         wk->tw[0] = 1 << (s32)((tex0 >> 26) & 0xF);
         wk->tw[1] = 1 << (s32)((tex0 >> 30) & 0xF);
-        VU0_LQC2(6, 0x10, wk);
-        VU0_LQC2(12, 0x70, wk);
+        __asm__ volatile("lqc2     $vf6, 0x10(%0)\n"
+                         "lqc2     $vf12, 0x70(%0)"
+                         :
+                         : "r"(wk)
+                         : "memory");
         for (; n > 0; n--) {
             v = &vtx[tri->vi[0]];
             wk->pos[0][0] = v->x;
@@ -1219,7 +1228,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
             wk->pos[2][1] = v->y;
             wk->pos[2][2] = v->z;
             /* Keep the debug flag address in the register shared by both tests. */
-            if (n == req->dbg && *(dp = &D_003730E0) != n) {
+            if (n == req->dbg && *(s32 *)(packet = (u8 *)&D_003730E0) != n) {
                 func_002EF240(D_00574418);
                 func_002EF240(D_00574420, wk->pos[0][0], wk->pos[0][1], wk->pos[0][2]);
                 func_002EF240(D_00574430, wk->pos[1][0], wk->pos[1][1], wk->pos[1][2]);
@@ -1258,7 +1267,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
             wk->fn[0] = fc->normal[0];
             wk->fn[1] = fc->normal[1];
             wk->fn[2] = fc->normal[2];
-            if (n == req->dbg && *(dp = &D_003730E0) != n) {
+            if (n == req->dbg && *(s32 *)(packet = (u8 *)&D_003730E0) != n) {
                 func_002EF240(D_00574450, wk->uv[0][0], wk->uv[0][1]);
                 func_002EF240(D_00574460, wk->uv[1][0], wk->uv[1][1]);
                 func_002EF240(D_00574470, wk->uv[2][0], wk->uv[2][1]);
@@ -1270,8 +1279,8 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
             KE_BMP_TRI_NEXT(clip, out + 0x10, wk, KE_BMP_EMIT1, KE_BMP_LIGHT2, 2);
             if (clip & 0xC0) goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
             {
-                register u8 *packet __asm__("$3") = out + 0x10; /* DEBT(REG): packet in $3 holds the output packet cursor for the emitted vertex. */
                 s32 scratch;
+                packet = out + 0x10;
                 KE_BMP_EMIT_VERTEX(scratch, packet, wk, z, 0xD0, 0x180, 0x140, 0xE0, 0x1A0, 0x260, 0xC0, 0x180, 0x240, 0x330, 0x300, 0x320, 0x310);
                 KE_BMP_FACE_MARK(scratch, packet, wk);
                 __asm__ volatile("" : "=&r"(clip) : "r"(packet), "r"(wk) : "memory"); /* DEBT(ORDER): Keep clip, packet, wk live here before func_002B2AD8. */

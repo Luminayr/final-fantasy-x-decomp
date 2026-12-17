@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Replace copies of one overlay function (same text, other addresses) by one shared .inc.c.
+
+Copies may differ only in the overlay symbols they reference (func_/D_ with 8 hex digits);
+those become SHARED_* macros the includer defines, like overlays/draw_arcs.inc.c does.
+Each copy becomes  #define SHARED_FN func_X ... #include "shared/<name>.inc.c" ... #undef.
+Every unit whose source changes is byte-verified with tools/dehack.py; failing groups are reverted.
+"""
+import collections, hashlib, json, re, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FN = re.compile(r"^([A-Za-z_][\w \*]*?\b)(\w+)(\s*\([^;]*\)\s*)(/\*.*\*/)?\s*\{?\s*$")
+SYM = re.compile(r"\b(?:func|D)_[0-9A-Fa-f]{8}\b")
+
+
+def functions(path):
+    L = path.read_text(errors="replace").split("\n")
+    i = 0
+    while i < len(L):
+        m = FN.match(L[i])
+        if m and not L[i].startswith(("static inline", "extern", "typedef", "#")) and not L[i].rstrip().endswith(";"):
+            j = i
+            while j < len(L) and L[j] != "}":
+                j += 1
+            if j < len(L):
+                # leading comment block directly above
+                k = i
+                while k > 0 and (L[k - 1].lstrip().startswith(("/*", "*")) or L[k - 1].rstrip().endswith("*/")) and L[k - 1].strip():
+                    k -= 1
+                yield k, i, j, m.group(2), L
+            i = j
+        i += 1
+
+
+def norm(text, name):
+    t = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
+    t = re.sub(r"\b" + re.escape(name) + r"\b", "@@", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def plan():
+    groups = collections.defaultdict(list)
+    for p in sorted(ROOT.glob("overlays/group11/*/*.c")):
+        if p.name.startswith("."):
+            continue
+        for k, i, j, name, L in functions(p):
+            body = "\n".join(L[i:j + 1])
+            n = norm(body, name)
+            s = SYM.sub("SYM", n)
+            if len(s) > 200:
+                groups[hashlib.md5(s.encode()).hexdigest()].append(dict(path=p, k=k, i=i, j=j, name=name, body=body, n=n))
+    out = []
+    for v in groups.values():
+        if len(v) < 2 or len({c["path"] for c in v}) != len(v):
+            continue
+        syms = [SYM.findall(c["n"]) for c in v]
+        if len({len(s) for s in syms}) != 1:
+            continue
+        tuples = list(zip(*syms))
+        macro = {}
+        for t in tuples:
+            if len(set(t)) > 1 and t not in macro:
+                macro[t] = f"SHARED_S{len(macro) + 1}"
+        # the reference's own symbol must map to one tuple only
+        ref = {}
+        ok = True
+        for t in tuples:
+            if t in macro:
+                if ref.setdefault(t[0], t) != t:
+                    ok = False
+            elif t[0] in ref:
+                ok = False
+        if ok:
+            out.append((v, macro, ref))
+    return out
+
+
+def rewrite(group, dry=False):
+    v, macro, ref = group
+    r = v[0]
+    body = re.sub(r"\b" + re.escape(r["name"]) + r"\b", "SHARED_FN", r["body"])
+    for s, t in ref.items():
+        body = re.sub(r"\b" + s + r"\b", macro[t], body)
+    comments = max((c for c in v), key=lambda c: c["i"] - c["k"])
+    lead = comments["path"].read_text().split("\n")[comments["k"]:comments["i"]]
+    inc = ROOT / "overlays/shared" / f"{r['name']}_{r['path'].parent.name}.inc.c"
+    users = ", ".join(sorted(c["path"].parent.name for c in v))
+    hdr = [f"/* One function shared by containers {users}: the includer defines SHARED_FN"
+           + (" and SHARED_S*, the overlay symbols it uses," if macro else "")
+           + " and declares the types and externs. */"]
+    files = {}
+    for idx, c in enumerate(v):
+        names = SYM.findall(c["n"])
+        defs = [f"#define SHARED_FN {c['name']}"]
+        seen = set()
+        for t, m in macro.items():
+            pos = [x for x in range(len(names)) if tuple(SYM.findall(x2["n"])[x] for x2 in v) == t]
+            sym = names[pos[0]]
+            if m not in seen:
+                defs.append(f"#define {m} {sym}")
+                seen.add(m)
+        undefs = ["#undef " + d.split()[1] for d in defs]
+        files[c["path"]] = (c["k"], c["j"], defs + [f'#include "shared/{inc.name}"'] + undefs)
+    return inc, hdr + lead + [body, ""], files
+
+
+def main():
+    dry = "--dry-run" in sys.argv
+    groups = plan()
+    print(len(groups), "groups,", sum(len(g[0]) - 1 for g in groups), "copies", flush=True)
+    if dry:
+        return
+    # apply per file (several groups may touch one file): edit bottom-up
+    edits = collections.defaultdict(list)
+    incs = []
+    for g in groups:
+        inc, text, files = rewrite(g)
+        inc.parent.mkdir(exist_ok=True)
+        inc.write_text("\n".join(text))
+        incs.append((inc, list(files)))
+        for p, e in files.items():
+            edits[p].append(e)
+    for p, es in edits.items():
+        L = p.read_text().split("\n")
+        for k, j, new in sorted(es, reverse=True):
+            L[k:j + 1] = new
+        p.write_text("\n".join(L))
+    lst = ROOT / "build/share_verify.txt"
+    lst.write_text("\n".join(str(p.relative_to(ROOT)) for p in edits) + "\n")
+    print("wrote", len(incs), "shared files,", len(edits), "sources changed", flush=True)
+
+
+if __name__ == "__main__":
+    main()

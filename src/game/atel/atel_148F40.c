@@ -758,35 +758,24 @@ void func_0014A650(Actor *a, int id, float x, float y, float z)
 }
 
 void func_0014A730(Actor *a, s32 id) {
-    s32 remaining;
-    register s32 mask __asm__("$18"); /* DEBT(REG): retain the particle ID mask in s2 across cleanup calls */
+    s32 i;
 
     if (a->hdr->type == 1) {
         if (id == 0) {
-            mask = ~ATEL_PARTICLE_HAS_POSITION;
-            remaining = ATEL_PARTICLE_SLOTS - 1;
-            do {
-                int slot = ATEL_PARTICLE_SLOTS - 1 - remaining;
-
-                if (a->particles[slot].idAndFlags & mask) {
-                    a->particles[slot].idAndFlags = 0U;
+            for (i = 0; i < ATEL_PARTICLE_SLOTS; i++) {
+                if (a->particles[i].idAndFlags & ~ATEL_PARTICLE_HAS_POSITION) {
+                    a->particles[i].idAndFlags = 0U;
                     func_00269DA8(id);
                 }
-                remaining -= 1;
-            } while (remaining >= 0);
+            }
             return;
         }
-        mask = ~ATEL_PARTICLE_HAS_POSITION;
-        remaining = ATEL_PARTICLE_SLOTS - 1;
-        do {
-            int slot = ATEL_PARTICLE_SLOTS - 1 - remaining;
-
-            if ((a->particles[slot].idAndFlags & mask) == id) {
-                a->particles[slot].idAndFlags = 0U;
+        for (i = 0; i < ATEL_PARTICLE_SLOTS; i++) {
+            if ((a->particles[i].idAndFlags & ~ATEL_PARTICLE_HAS_POSITION) == id) {
+                a->particles[i].idAndFlags = 0U;
                 func_00269DA8(id);
             }
-            remaining -= 1;
-        } while (remaining >= 0);
+        }
     }
 }
 

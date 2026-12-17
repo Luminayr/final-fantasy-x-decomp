@@ -221,7 +221,9 @@
   {
     "src": "ovl_09622_01b0d080.c",
     "containers": [
-      9622
+      9622,
+      9629,
+      9693
     ],
     "text_start": "0x01B0D080",
     "text_end": "0x01B0D0C0",
@@ -229,7 +231,29 @@
     "functions": 1,
     "syms": {
       "func_01B0D0B8": "0x01B0D0B8"
-    }
+    },
+    "container_layouts": [
+      {
+        "cid": 9622,
+        "text_start": "0x01B0D080",
+        "text_end": "0x01B0D0C0",
+        "syms": {
+          "func_01B0D0B8": "0x01B0D0B8"
+        }
+      },
+      {
+        "cid": 9629,
+        "text_start": "0x01B04938",
+        "text_end": "0x01B04978",
+        "syms": {}
+      },
+      {
+        "cid": 9693,
+        "text_start": "0x01B0D0B8",
+        "text_end": "0x01B0D0F8",
+        "syms": {}
+      }
+    ]
   },
   {
     "src": "ovl_09622_01b0d0d8.c",

@@ -10,73 +10,29 @@ void func_00118098(int a0, int a1);
 void func_01B06928(void *a0, void *a1);
 void func_01B072F0(void *a0, void *a1, void *a2);
 void func_01B05388(int a0, void *a1, void *a2);
-void func_01B064B8(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
+void *func_01B064B8(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
 void func_01B09CD8(BlurTrack *a0, int a1);
 void func_01B09DE0(ParticleShake *a0, int a1);
 void func_01B05A08(int a0);
 
-void func_01B035E0(void)
-{
-    float rot[4];
-    float ofs[4];
-    u8 *s0;
-    u8 *s2;
-    u8 *s3;
-    BlurTrack *v0;
-    ParticleShake *q;
-
-    func_00118098(0, 0x10000);
-    func_00118098(1, 0x20000);
-    s0 = D_01B0A8E8;
-    s2 = s0 + 0x260;
-    s3 = s0 + 0xAC0;
-    func_01B06928(D_01B0A7A0, s0 + 0x720);
-    func_01B06928(D_01B0A7A0, s0 + 0x850);
-    rot[0] = 0.0f;
-    rot[1] = *(float *)(s0 + 0x31C8);
-    rot[2] = 0.0f;
-    rot[3] = 0.0f;
-    ofs[0] = 0.0f;
-    ofs[1] = 0.0f;
-    ofs[2] = -50.0f;
-    ofs[3] = 1.0f;
-    func_01B072F0(rot, s0 + 0xA90, ofs);
-    *(float *)(s0 + 0xAA4) = *(float *)(s0 + 0x31C8);
-    *(float *)(s0 + 0xAB4) = *(float *)(s0 + 0xAC4);
-    func_01B05388(-1, s0 + 0x9C0, s0 + 0xAA0);
-    func_01B064B8(D_01B0A7A0, s2, 2, 0x15, 0, 0, 0.15f);
-    {
-        /* DEBT(REG): Keep the third object translation destination in v1. */
-        register u8 *dst __asm__("$3") = s0 + 0x330;
-        MMI_COPY_LQ_A3(dst, s3);
-        MMI_COPY_SQ_A3(dst);
-    }
-    *(float *)(s2 + 0xC4) = *(float *)(s0 + 0x31C8);
-    *(float *)(s2 + 0xD4) = *(float *)(s0 + 0xAB4) - 120.0f;
-    func_01B064B8(D_01B0A7A0, s0, 0, 0x3A, 0, 0, 0.22500001f);
-    {
-        /* DEBT(REG): Keep the first object translation destination in v1. */
-        register u8 *dst __asm__("$3") = s0 + 0xD0;
-        MMI_COPY_LQ_A3(dst, s3);
-        MMI_COPY_SQ_A3(dst);
-    }
-    *(float *)(s0 + 0xC4) = *(float *)(s0 + 0x31C8);
-    *(float *)(s0 + 0xD4) -= 1.0f;
-    v0 = (BlurTrack *)(s0 + 0xC5C);
-    v0->onFinish = 0;
-    v0->start = 0x28;
-    v0->delay = 0x28;
-    v0->end = 0;
-    func_01B09CD8(v0, 0x96);
-    q = (ParticleShake *)(s0 + 0xC78);
-    func_01B09DE0(q, 0x1E);
-    q->curve[0][0] = 1.0f;
-    q->curve[0][1] = 1.0f;
-    q->curve[1][0] = 4.0f;
-    q->curve[1][1] = 2.0f;
-    q->delay = 0x3A;
-    q->curve[0][2] = 0.0f;
-    q->curve[1][2] = 0.0f;
-    q->flags |= 3;
-    func_01B05A08(1);
-}
+#define SHARED_FN func_01B035E0
+#define SHARED_S1 D_01B0A8E8
+#define SHARED_S2 func_01B06928
+#define SHARED_S3 D_01B0A7A0
+#define SHARED_S4 func_01B072F0
+#define SHARED_S5 func_01B05388
+#define SHARED_S6 func_01B064B8
+#define SHARED_S7 func_01B09CD8
+#define SHARED_S8 func_01B09DE0
+#define SHARED_S9 func_01B05A08
+#include "shared/func_01B035E0_09212.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
+#undef SHARED_S8
+#undef SHARED_S9

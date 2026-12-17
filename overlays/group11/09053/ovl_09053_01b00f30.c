@@ -23,8 +23,8 @@ static __inline__ void addPosition(float *out, float *left, float *right)
         "lqc2 $vf1, 0(%0)\n\t"
         "lqc2 $vf2, 0(%1)"
         : : "r"(left), "r"(right) : "memory");
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, out);
+    __asm__ volatile("vadd.xyz $vf1, $vf1, $vf2");
+    __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(out) : "memory");
 }
 
 void func_01B00F30(void *task)
@@ -87,8 +87,8 @@ void func_01B00F30(void *task)
             point = active->position;
             /* DEBT(ORDER): Materialize the destination address before copying the transformed position. */
             __asm__("" : "+r"(point));
-            MMI_COPY_LQ_A3(active->position, position);
-            MMI_COPY_SQ_A3(point);
+            __asm__ volatile("lq $7, 0(%1)" : : "r"(active->position), "r"(position) : "$7", "memory");
+            __asm__ volatile("sq $7, 0(%0)" : : "r"(point) : "memory");
             D_01B007A0.draw.color.word = active->color.packed;
             func_002DD128(object);
             func_002DD998(object[0], object[0], active->scale);

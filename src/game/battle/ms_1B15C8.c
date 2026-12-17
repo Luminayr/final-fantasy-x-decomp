@@ -184,9 +184,9 @@ MsAtelTarget *func_001B1BD8(MsAtelRequestTable *p, int idx, int *out) {
                 int n;
                 int r;
 
-                __asm__("" :  : "r"(ent_off)); /* DEBT(ORDER): add the padded map length before scaling the target index. */
+                __asm__("" : "+r"(aligned), "+r"(ent_off)); /* DEBT(ORDER): add the padded map length before scaling the target index. */
                 ent_off *= (int)sizeof(MsAtelTarget);
-                __asm__(""); /* DEBT(ORDER): finish scaling before adding the two-byte header. */
+                __asm__("" : "+r"(ent_off)); /* DEBT(ORDER): finish scaling before adding the two-byte header. */
                 ent_base = aligned + offsetof(MsAtelRequestTable, map);
                 ent = (MsAtelTarget *)(ent_base + ent_off);
                 off = ent->listOffset;
@@ -202,7 +202,7 @@ MsAtelTarget *func_001B1BD8(MsAtelRequestTable *p, int idx, int *out) {
 store:
                     {
                         MsAtelTarget *ret = ent;
-                        __asm__("" : "+r"(r)); /* DEBT(ORDER): keep the return pointer live before the output store. */
+                        __asm__("" : "+r"(r) : "r"(ret)); /* DEBT(ORDER): keep the return pointer live before the output store. */
                         *out = r;
                         return ret;
                     }
@@ -679,13 +679,12 @@ int MsAtelRequestMagicCamera(int a, int b, int c, int d, int e, int f, int g, Ac
 }
 
 s32 MsGetVoiceEventFlag(void) {
-    register s32 var_2 __asm__("$2"); /* DEBT(REG): share v0 between the disabled default and the voice flag result. */
-
-    var_2 = 0;
     if (D_003172F0.sceneBanks[1].scene->flags != 0) {
-        var_2 = D_003172F0.f20FE == 0;
+        if (D_003172F0.f20FE == 0) {
+            return 1;
+        }
     }
-    return var_2;
+    return 0;
 }
 
 extern u8 D_00317305;
@@ -817,31 +816,23 @@ int func_001B3278(BattleEffectScript *o) {
     return 0;
 }
 
-/* DEBT(FAKE): reproduce the original high-half load schedule for the
- * camera registry and D_00661910/14/18 until symbolic stores match. */
 void MsAtelCamInit(void) {
     MsAtelRegistry *registry;
-    s32 v0;
-    register s32 a1 __asm__("$5"); /* DEBT(REG): address the camera active byte through a1. */
-    register s32 v1 __asm__("$3"); /* DEBT(REG): use v1 for the camera script pointer store. */
-    s32 a0;
+    s32 v0 = 0x660000;
+    register s32 a1 __asm__("$5") = 0x660000; /* DEBT(REG): address the camera active byte through a1. */
+    register s32 v1 __asm__("$3") = 0x660000; /* DEBT(REG): use v1 for the camera script pointer store. */
 
-    v0 = 0x660000;
-    a1 = 0x660000;
-    v1 = 0x660000;
-    __asm__ volatile("" : "+r"(v0), "+r"(v1) : "r"(a1)); /* DEBT(ORDER): issue three independent high-half loads before the registry adjustment. */
+    __asm__ volatile("" : "+r"(v0), "+r"(a1), "+r"(v1)); /* DEBT(ORDER): issue three independent high-half loads before the registry adjustment. */
     registry = (MsAtelRegistry *)(v0 - 120); /* DEBT(CAST): address of D_0065FF88. */
+    __asm__ volatile("" : "+r"(registry)); /* DEBT(ORDER): finish the registry adjustment before clearing the active byte. */
     *(u8 *)(a1 + 6416) = 0;
-    a0 = 0x660000;
-    __asm__("" :  : "r"(a0)); /* DEBT(ORDER): materialize the last base after clearing the active byte. */
     *(ScrBlobQ **)(v1 + 6420) = 0;
-    *(MsAtelRequestTable **)(a0 + 6424) = 0;
-    registry[2].localBytes = 0;
+    D_00661918 = 0;
     registry[2].count = 0;
     registry[2].actorWork = 0;
     registry[2].actorBytes = 0;
-    __asm__(""); /* DEBT(ORDER): keep the local work pointer store in the return delay slot. */
     registry[2].localWork = 0;
+    registry[2].localBytes = 0;
 }
 
 void MsAtelCamFree(void) {

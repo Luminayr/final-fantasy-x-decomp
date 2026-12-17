@@ -6,7 +6,7 @@
 typedef struct {
     u8 pad00[0xD0];
     u8 pos[0x10];
-} OvlObj_09349_11a0;
+} Ovl09349Obj_11a0;
 
 extern u8 g_ovl_mgr[];
 
@@ -15,7 +15,7 @@ extern ShapeAnimation **fn_ovl_45a0(void *, int);
 extern void fn_ovl_53d8(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *fn_ovl_6078(void);
 
-void ovl_09349_11a0(OvlObj_09349_11a0 *obj)
+void ovl_09349_11a0(Ovl09349Obj_11a0 *obj)
 {
     u8 *pos = obj->pos;
     int i;
@@ -26,8 +26,11 @@ void ovl_09349_11a0(OvlObj_09349_11a0 *obj)
             break;
         }
         fn_ovl_53d8(&part->animation, *fn_ovl_45a0(g_ovl_mgr, 3));
-        MMI_COPY_LQ_A3(part, pos);
-        MMI_COPY_SQ_A3(part);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(part), "r"(pos)
+                         : "$7", "memory");
         part->pos[0] += func_002B3DB0(4.0f);
         part->pos[1] += func_002B3DB0(4.0f);
         part->pos[2] += func_002B3DB0(4.0f);

@@ -7,8 +7,11 @@
 } while (0)
 
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 extern u8 *D_01B0A480;
@@ -31,6 +34,7 @@ void func_01B01F98(void) {
     register u8 *s __asm__("$17") = D_01B0A480; /* DEBT(REG): pin to match ee-gcc register allocation */
     register float *v1_p __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
+    s = D_01B0A480;
     func_01B037B0(0, v0, 0);
     copy_vec(s + 0xCD0, v0);
     v1[0] = 0.0f;
@@ -38,8 +42,8 @@ void func_01B01F98(void) {
     {
         u8 *pc50 = s + 0xC50;
         v1[2] = 0.0f;
-        v1[3] = 0.0f;
         v1_p = v1;
+        v1[3] = 0.0f;
         copy_vec_m(pc50, v1_p);
     }
     copy_vec(s + 0xC60, v0);

@@ -328,7 +328,7 @@ int func_001C14F0(int a0, u8 *a1, u8 *a2, BattleActionData *a3, int a4, int *a5,
             if (sp0 != 0xFF) {
                 new_mask |= 1 << sp0;
                 a1[sp0]++;
-                MsGetChr(sp0)->fAAD = a0;
+                MsGetChr(sp0)->actionSourceId = a0;
             }
         }
     }
@@ -1198,7 +1198,7 @@ int func_001C3688(int flag, int a, BtlChr *c, int b, BtlChr *c2, BattleActionDat
     int r = 0;
     int mode = act->flags20 & 3;
     if (((act->targeting >> 2) & 3) == 0) {
-        if (c->fAB1 != 0) goto end; /* DEBT(GOTO): an early return r gets folded to return 0 */
+        if (c->activeCommandSub != 0) goto end; /* DEBT(GOTO): an early return r gets folded to return 0 */
         if (a != b && *(s8 *)&D_00319432 != 0 /* DEBT(TYPE): read as signed here */) {
             if (mode == 1) {
                 if ((c2->params.abilityFlags[0] >> 4) & 1) {
@@ -1895,6 +1895,8 @@ int func_001C4EF0(int x) {
 
 int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData *cmd, BattleEffectCounts *applied, BattleEffectCounts *cleared, BtlDamageEntry *out,
                   int ret_val, int *damage, int mask) {
+    register int t2 __asm__("$3");
+    register int t1 __asm__("$2");
     register BtlChr *c_r __asm__("$19") = c; /* DEBT(REG): keep the target in s3 across status checks */
     int i;
     int st;
@@ -1910,21 +1912,19 @@ int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData 
         }
     }
     {
-        register int t8 __asm__("$3") = (mask >> 8) & 1; /* DEBT(REG): test bit 8 in v1 before the status loop */
-        register int t1 __asm__("$2") = (mask >> 1) & 1; /* DEBT(REG): preserve bit 1 in v0 until the loop index is initialized */
-        __asm__ volatile("" : "+r"(t8), "+r"(t1)); /* DEBT(ORDER): evaluate both mask bits before initializing the loop */
-        m8 = t8;
+        t1 = (mask >> 1) & 1; /* DEBT(REG): preserve bit 1 in v0 until the loop index is initialized */
+        m8 = ((mask >> 8) & 1);
         i = 0;
         m1 = t1;
     }
     {
-        register int t2 __asm__("$3") = mask >> 2; /* DEBT(REG): shift the mask in v1 before testing bit 2 */
+        t2 = mask >> 2; /* DEBT(REG): shift the mask in v1 before testing bit 2 */
         m2 = t2 & 1;
     }
     for (; i < 16; i++) {
         int bit = 1 << i;
-        register int mb __asm__("$2") = mask & bit; /* DEBT(REG): retain the masked bit in v0 across the status test */
-        if (mb) {
+        t1 = mask & bit; /* DEBT(REG): retain the masked bit in v0 across the status test */
+        if (t1) {
             int added = 0;
             int removed = 0;
             st = MsCheckStat2(i);
@@ -1964,8 +1964,8 @@ int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData 
                                 out->statusFlags &= 0xF7FF;
                             } else if ((bit >> 9) & 1) {
                                 if (func_001C2800(caster, cmd, 0, 0) != 0) {
-                                    register int one __asm__("$3") = 1; /* DEBT(REG): use v1 for the applied status byte */
-                                    c_r->params.f28A = one;
+                                    t2 = 1; /* DEBT(REG): use v1 for the applied status byte */
+                                    c_r->params.f28A = t2;
                                 }
                             }
                             out->statusFlags2 |= bit;
@@ -1974,9 +1974,8 @@ int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData 
                 }
             }
             if (added == 0 && removed == 0) {
-                int res_r = resisted;
-                __asm__("" : "+r"(res_r)); /* DEBT(ORDER): test resistance after updating the hit counters */
-                if (res_r != 0) {
+                t1 = resisted;
+                if (t1 != 0) {
                     applied->immune++;
                 } else {
                     applied->missed++;

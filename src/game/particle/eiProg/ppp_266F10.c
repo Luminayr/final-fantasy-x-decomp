@@ -46,11 +46,9 @@ void func_00267028(HHead *heap, HHead *sub, void *p)
 
     if (p != 0) {
         if (blk <= heap->last) {
-            pppFree(heap, p);
-            __asm__ volatile(""); /* DEBT(ORDER): keep the primary free from becoming a tail call. */
+            ((int (*)(HHead *, void *))pppFree)(heap, p);
         } else {
-            pppFree(sub, p);
-            __asm__ volatile(""); /* DEBT(ORDER): keep the secondary free from becoming a tail call. */
+            ((int (*)(HHead *, void *))pppFree)(sub, p);
         }
     }
 }
@@ -237,33 +235,37 @@ void pppSetMatrix(Slot80 *slot)
     ParticleModelMatrix *matrix = D_006A3930;
     Vec4 *y;
     Vec4 *z;
-    register float outer __asm__("$f1"); /* DEBT(REG): copy the x and z components through f1 */
-    float yPos;
 
     pppGetRotMatrixXYZ(matrix, slot->pose.angles);
-    VU0_QMTC2_NI(9, slot->pose.scale[0]);
-    VU0_LQC2(10, 0, matrix);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, matrix);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(slot->pose.scale[0]), "r"(matrix)
+                     : "memory");
 
     y = &matrix->basis[1];
-    VU0_QMTC2_NI(9, slot->pose.scale[1]);
-    VU0_LQC2(10, 0, y);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, y);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(slot->pose.scale[1]), "r"(y)
+                     : "memory");
 
     z = &matrix->basis[2];
-    VU0_QMTC2_NI(9, slot->pose.scale[2]);
-    VU0_LQC2(10, 0, z);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, z);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(slot->pose.scale[2]), "r"(z)
+                     : "memory");
 
-    outer = slot->pose.position.x;
-    matrix->x = outer;
-    yPos = slot->pose.position.y;
-    matrix->y = yPos;
-    outer = slot->pose.position.z;
-    matrix->z = outer;
+    matrix->x = slot->pose.position.x;
+    matrix->y = slot->pose.position.y;
+    matrix->z = slot->pose.position.z;
 }
 
 typedef union PdtCallback {

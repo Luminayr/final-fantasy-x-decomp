@@ -234,23 +234,21 @@ void func_01B027F8(Task_09307_01b027f8 *task)
                 obj14C0 = D_01B014C0;
                 obj0A78 = D_01B00A78;
                 obj14F0 = obj14C0 + 0x30;
-                __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                __asm__("" : "+r"(obj14F0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 obj1F10 = D_01B01F10;
                 obj1AC0 = D_01B01AC0;
 
                 p.word[0] = obj14F0;
                 p.word[1] = obj0A78;
                 func_01B08360(p.word);
-                F32(obj14F0, 0x28) = 1.0f;
                 F32(obj14F0, 0x2C) = 0.28f;
                 p.word[1] = obj0A78;
                 p.word[2] = D_01B00850;
                 p.word[3] = obj14C0;
                 p.word[4] = D_01B00820;
                 p.word[5] = obj14F0;
+                F32(obj14F0, 0x20) = 1.0f;
                 F32(obj14F0, 0x24) = 1.0f;
-                *(float *)(obj14F0 + 0x20) = 1.0f;
+                F32(obj14F0, 0x28) = 1.0f;
                 p.word[0] = obj1AC0;
                 func_01B0B200(p.word);
                 p.word[0] = obj1F10;

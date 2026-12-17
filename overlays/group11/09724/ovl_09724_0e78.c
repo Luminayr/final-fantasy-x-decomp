@@ -18,14 +18,14 @@ typedef struct {
 typedef struct {
     u8 pad00[0x06];
     u16 h06;
-} OvlSub_09724_0e78;
+} Ovl09724Sub;
 
 typedef struct {
     u8 pad00[0x50];
     u8 s50[0xC0];
-    OvlSub_09724_0e78 sub110;
+    Ovl09724Sub sub110;
     u8 pad118[0x18];
-    OvlSub_09724_0e78 sub130;
+    Ovl09724Sub sub130;
 } OvlCbObj;
 
 extern OvlSys *D_006A3924;
@@ -39,7 +39,7 @@ extern void fn_ovl_4868(void *, void *, long, int, int);
 void ovl_09724_0e78(OvlCbObj *a0)
 {
     void *p50;
-    OvlSub_09724_0e78 *sub;
+    Ovl09724Sub *sub;
     OvlGfx *gfx;
     long *p;
 
@@ -54,7 +54,7 @@ void ovl_09724_0e78(OvlCbObj *a0)
 void ovl_09724_0f08(OvlCbObj *a0)
 {
     void *p50;
-    OvlSub_09724_0e78 *sub;
+    Ovl09724Sub *sub;
     OvlGfx *gfx;
     long *p;
 

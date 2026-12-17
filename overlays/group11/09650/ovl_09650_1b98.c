@@ -2,10 +2,9 @@
 #include "p9_vm.h"
 #include "common.h"
 
-static inline void copy_vec(void *src, void *dst)
+static inline void copy_vec(void *dst, void *src)
 {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
 typedef struct {
@@ -15,7 +14,7 @@ typedef struct {
     float vec9D0[4];
     u8 pad9E0[0x58AC];
     int w628C;
-} OvlState_09650_1b98;
+} Ovl09650State;
 
 extern void *D_01B00B74;
 extern int D_01B0A348;
@@ -24,7 +23,7 @@ extern void *D_01B0A394;
 extern P9Vm D_01B0A398;
 extern P9Vm D_01B0A3F8;
 extern P8Motion D_01B0A458;
-extern OvlState_09650_1b98 *D_01B0A478;
+extern Ovl09650State *D_01B0A478;
 extern void *D_01B0A480;
 
 extern void func_001CDDD8(int);
@@ -38,7 +37,7 @@ extern int func_01B097B0(P9Vm *);
 
 void func_01B01B98(void *a0)
 {
-    OvlState_09650_1b98 *s = D_01B0A478;
+    Ovl09650State *s = D_01B0A478;
     int r;
 
     func_01B07588();
@@ -46,15 +45,7 @@ void func_01B01B98(void *a0)
     r = func_01B097B0(&D_01B0A398);
     func_01B097B0(&D_01B0A3F8);
     if (r == 0) {
-        {
-            void *src = s->vec9D0;
-            void *dst;
-            /* DEBT(ORDER): Materialize the source address before the vector load. */
-            __asm__("" : "+r"(src));
-            dst = s->vec9B0;
-            __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-            __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
-        }
+        copy_vec(s->vec9B0, s->vec9D0);
         func_01B05380(&D_01B0A458);
         func_01B07DB0();
     } else {
@@ -66,7 +57,7 @@ void func_01B01B98(void *a0)
 
 void func_01B01C48(void)
 {
-    OvlState_09650_1b98 *s = D_01B0A478;
+    Ovl09650State *s = D_01B0A478;
 
     if (func_01B062E0(D_01B0A350, D_01B0A394) == 1 && s->w628C == 1) {
         func_001CDDD8(D_01B0A348);

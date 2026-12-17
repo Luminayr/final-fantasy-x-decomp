@@ -1,4 +1,5 @@
 /* tu_233 0x20d058-0x20dfc8: low; ~TOSetEnvMovieMessage (config/tu_map.tsv) */
+#define func_001EF940 _hdr_func_001EF940
 #include "common.h"
 #include "ffx/menu_queue.h"
 #include "ffx/menu_to_ext.h"
@@ -7,6 +8,8 @@
 #include "ffx/menu_track.h"
 #include "ffx/menu_layout.h"
 #include "ffx/menu_popup.h"
+#undef func_001EF940
+void func_001EF940(void);
 
 void TOSetEnvMovieMessage(void)
 {
@@ -74,7 +77,6 @@ void TODrawMovieMessage(void)
         TODrawKick();
         if (Sg_GetDispMode() != 0 && Sg_GetDispMode() != 6) {
             func_001EF940();
-            __asm__ volatile("" ::: "$3"); /* DEBT(ORDER): keep the display buffer parity test in v0. */
             if ((dc & 1) == 0) {
                 func_001F1E18(db->page[0].draw[0].bits.frame.FBP, db->page[0].draw[0].bits.frame.FBW, db->page[0].draw[0].bits.frame.PSM, (s32)db->page[0].draw[0].bits.frame.FBMSK);
             } else {
@@ -111,7 +113,7 @@ extern s8 _to_D_003238C8 __asm__("D_003238C8");
 extern s8 _to_D_003238C9 __asm__("D_003238C9");
 extern s8 _to_D_003238CA __asm__("D_003238CA");
 
-void func_0020D468(void)
+int func_0020D468(void)
 {
     ToGsPmode pmode;
 

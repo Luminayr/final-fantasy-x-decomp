@@ -6,11 +6,11 @@ typedef struct {
     RingNode_09431_1f340 *node;
     u8 flags, mark;
     u8 pad06[10];
-} Visit_09431_1f340;
+} Visit_09431;
 
 typedef struct {
     void *unused[7];
-    void (*visit)(Visit_09431_1f340 *);
+    void (*visit)(Visit_09431 *);
 } RingVtable;
 
 struct RingNode_09431_1f340 {
@@ -33,20 +33,20 @@ typedef struct {
     u16 count;
     u8 pad06[6];
     float (*samples)[4];
-} SampleRequest_09431_1f340;
+} SampleRequest_09431;
 extern int D_01B00040;
 extern void (*D_01B19C80)(void *, void *);
 extern float D_01B00738;
-extern void func_01B28D48(Visit_09431_1f340 *);
-extern void func_01B1F680(SampleRequest_09431_1f340 *);
+extern void func_01B28D48(Visit_09431 *);
+extern void func_01B1F680(SampleRequest_09431 *);
 
-static __inline__ void update_ring_samples(Visit_09431_1f340 *ctx)
+static __inline__ void update_ring_samples(Visit_09431 *ctx)
 {
     float matrix[16], matrix1[16], matrix2[16];
     float point[4], step[4], scratch0[4], scratch1[4];
     int delta[4];
-    Visit_09431_1f340 visit;
-    SampleRequest_09431_1f340 request;
+    Visit_09431 visit;
+    SampleRequest_09431 request;
     int scratch2[4];
     RingNode_09431_1f340 *n = ctx->node;
     if (n->mark == ctx->mark) {
@@ -102,4 +102,4 @@ static __inline__ void update_ring_samples(Visit_09431_1f340 *ctx)
         }
     }
 }
-void ovl_09431_1f340(Visit_09431_1f340 *ctx) { update_ring_samples(ctx); }
+void ovl_09431_1f340(Visit_09431 *ctx) { update_ring_samples(ctx); }

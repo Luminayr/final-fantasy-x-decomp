@@ -78,8 +78,8 @@ void func_01B045A8(SecondaryEffect *s6, P6Obj150 *s8, void *s7, P6Node30 *a3, s3
     {
         float f0 = (func_001ACED8() - 0.99f) + 0.5f;
         void **link = &args[LINK_START];
-        *(volatile void **)&args[LINK_START + LINK_TRANSFORM] = &s6->transform;
-        *(volatile void **)&link[LINK_PARENT] = D_01B00B98;
+        args[LINK_START + LINK_TRANSFORM] = &s6->transform;
+        link[LINK_PARENT] = D_01B00B98;
         link[LINK_SOURCE] = D_01B00970;
         args[LINK_START + LINK_ORIGIN] = &s6->origin;
         *(float *)&s6->scale.v.w = f0;

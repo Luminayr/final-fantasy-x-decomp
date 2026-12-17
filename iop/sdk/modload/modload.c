@@ -4,10 +4,7 @@
  * flag); calls made from the worker thread itself run directly. */
 #include "modload.h"
 
-typedef struct {
-    const char *name;
-    u16 version;
-} ModuleId;
+#include "../types/ModuleId.h"
 
 ModuleId Module = { "Moldule_File_loader", 0x0205 };
 
@@ -100,29 +97,9 @@ typedef struct {
     u16 e_shstrndx;
 } Elf32_Ehdr;
 
-typedef struct {
-    u32 p_type;
-    u32 p_offset;
-    u32 p_vaddr;
-    u32 p_paddr;
-    u32 p_filesz;
-    u32 p_memsz;
-    u32 p_flags;
-    u32 p_align;
-} Elf32_Phdr;
+#include "../../iopsound/types/Elf32_Phdr.h"
 
-typedef struct {
-    u32 sh_name;
-    u32 sh_type;
-    u32 sh_flags;
-    u32 sh_addr;
-    u32 sh_offset;
-    u32 sh_size;
-    u32 sh_link;
-    u32 sh_info;
-    u32 sh_addralign;
-    u32 sh_entsize;
-} Elf32_Shdr;
+#include "../../iopsound/types/Elf32_Shdr.h"
 
 typedef struct {
     u32 r_offset;

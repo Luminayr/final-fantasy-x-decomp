@@ -21,26 +21,40 @@ extern void func_01B04E80(P8Task *);
 extern void func_01B04F40(void *, void *, void *, int);
 extern void func_01B085A8(P9Vm *, P9Word *);
 
-int ovl_09493_0d68(void)
-{
-    u8 *p = D_01BD8DC0;
-    P8PppMgr *mgr = &D_01B08D60;
-    P8Task *t;
-
-    D_01B08DA0 = 0;
-    D_01B08DA4 = p + 0x40000;
-    D_01B08E2C = p + 0x140000;
-    D_01B08E28 = p + 0x1C0000;
-    mgr->cfg = P8ParticleConfig(D_01B0F3A0, 0);
-    func_01B04F40(mgr, D_01B00040, p, 0x40000);
-    func_01B00F90();
-    func_01B085A8(&D_01B08DA8, D_01B007A8);
-    func_01B04528(1);
-    t = func_01B04CB8(D_01B00E68);
-    t->group = 1;
-    func_01B04E80(t);
-    t = func_01B04CB8(D_01B00F18);
-    t->group = 2;
-    func_01B04E80(t);
-    return 0;
-}
+#define SHARED_FN ovl_09493_0d68
+#define SHARED_S1 D_01BD8DC0
+#define SHARED_S2 D_01B08D60
+#define SHARED_S3 D_01B08DA0
+#define SHARED_S4 D_01B08DA4
+#define SHARED_S5 D_01B08E2C
+#define SHARED_S6 D_01B08E28
+#define SHARED_S7 D_01B0F3A0
+#define SHARED_S8 func_01B04F40
+#define SHARED_S9 func_01B00F90
+#define SHARED_S10 func_01B085A8
+#define SHARED_S11 D_01B08DA8
+#define SHARED_S12 D_01B007A8
+#define SHARED_S13 func_01B04528
+#define SHARED_S14 func_01B04CB8
+#define SHARED_S15 D_01B00E68
+#define SHARED_S16 func_01B04E80
+#define SHARED_S17 D_01B00F18
+#include "shared/func_01B00EC8_09436.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
+#undef SHARED_S8
+#undef SHARED_S9
+#undef SHARED_S10
+#undef SHARED_S11
+#undef SHARED_S12
+#undef SHARED_S13
+#undef SHARED_S14
+#undef SHARED_S15
+#undef SHARED_S16
+#undef SHARED_S17

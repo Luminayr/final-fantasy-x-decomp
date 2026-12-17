@@ -1,8 +1,5 @@
 /* FILEIO - Sony SDK "FILEIO_service" 2.11: entry point, starts the file I/O and IOP heap RPC threads. */
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
 ModuleInfo Module = { "FILEIO_service", 0x020b };
 

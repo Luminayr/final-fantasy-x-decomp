@@ -1,8 +1,5 @@
 /* EESYNC.IRX (IOPRP234.IMG) - Sony SDK "SyncEE" 2.1 */
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
 ModuleInfo Module = { "SyncEE", 0x0201 };
 

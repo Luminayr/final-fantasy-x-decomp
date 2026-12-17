@@ -1,3 +1,4 @@
+#include "effect_vector_copy.h"
 #include "p8_motion.h"
 #include "particle_flight.h"
 #include "vu0.h"
@@ -53,12 +54,9 @@ void ovl_09328_0ed8(Flight *s0)
         {
             u_long128 *dst = (u_long128 *)&s0->target;
             u_long128 *src = (u_long128 *)&s0->pos;
-            /* DEBT(REG): Use a3 for the quadword stored in the allocation call delay slot. */
-            register u_long128 value __asm__("$7");
             /* DEBT(ORDER): Form both addresses before the allocation call. */
             __asm__ volatile("" : "+r"(dst), "+r"(src) :  : "memory");
-            value = *src;
-            *dst = value;
+            copyEffectVector(dst, src);
             obj = func_01B06418();
             if (obj != 0) {
                 u_long128 *out;
@@ -67,8 +65,7 @@ void ovl_09328_0ed8(Flight *s0)
                 out = (u_long128 *)&obj->trans;
                 /* DEBT(ORDER): Compute the translation address before reloading the impact position. */
                 __asm__("" : "+r"(out));
-                value = *dst;
-                *out = value;
+                copyEffectVector(out, dst);
             }
         }
         s0->cbMove = 0;

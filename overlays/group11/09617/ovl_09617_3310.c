@@ -36,11 +36,7 @@ typedef struct {
     float c;
 } Args3F;
 
-typedef struct {
-    void *a;
-    u8 pad04;
-    u8 b;
-} Args2B;
+#include "../../types/Args2B.h"
 
 void func_01B03310(Ctx3310 *a0) {
     float vec[4];
@@ -56,6 +52,7 @@ void func_01B03310(Ctx3310 *a0) {
     void *tmp0;
     void *tmp1;
     u8 *s = a0->p04;
+    register void *r2 __asm__("$2");
 
 retry:
     switch (*(u32 *)(s + 0x18)) {
@@ -73,7 +70,8 @@ retry:
             void *b = *(void **)(s + 0x38);
             register void *a __asm__("$2") = s + 0x120; /* DEBT(REG): pin to match ee-gcc register allocation */
             Args3F *pf = &arg.pf;
-            arg.pf.a = a;
+            r2 = s + 0x120;
+            arg.pf.a = r2;
             arg.pf.b = b;
             pf->c = 0.25f;
             func_01B04698(pf);
@@ -146,7 +144,7 @@ retry:
             func_002DD0B0(s + 0xB0, s + 0x2C0);
 
             {
-                float y = *(volatile float *)(s + 0xB4);
+                float y = *(float *)(s + 0xB4);
                 arg.p.a = s4;
                 y -= 0.2f;
                 p->b = D_01B00B18;
@@ -165,11 +163,11 @@ retry:
                             register Args6 *q __asm__("$3") = &arg.u.q; /* DEBT(REG): pin to match ee-gcc register allocation */
                             __asm__("" : "+r"(q) : "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             arg.u.q.a = s5;
-                            *(volatile float *)(s + 0xE8) = f0;
+                            *(float *)(s + 0xE8) = f0;
                             __asm__ volatile("" : "+f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             c8f0 = D_01B008F0;
                             *(float *)(s + 0xEC) = f1;
-                            q->e = e;
+                            q->e = r2;
                             {
                                 Args6 *a0q = q;
                                 __asm__ volatile("" : "+r"(a0q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */

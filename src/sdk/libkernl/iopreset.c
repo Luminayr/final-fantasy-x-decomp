@@ -140,13 +140,13 @@ int func_00300280(void)
     int initialStatus;
     int status;
 
-    COP0_MFC0_STATUS(initialStatus);
+    __asm__ volatile("mfc0 %0, $12" : "=r"(initialStatus));
     initialStatus &= 0x10000;
     if (initialStatus) {
         do {
             DI();
             SYNC_P();
-            COP0_MFC0_STATUS(status);
+            __asm__ volatile("mfc0 %0, $12" : "=r"(status));
         } while (status & 0x10000);
     }
     return initialStatus != 0;
@@ -156,7 +156,7 @@ int func_003002C8_(void) __asm__("func_003002C8"); /* the header declares it voi
 int func_003002C8_(void)
 {
     int st;
-    COP0_MFC0_STATUS(st);
+    __asm__ volatile("mfc0 %0, $12" : "=r"(st));
     st &= 0x10000;
     EI();
     return st != 0;

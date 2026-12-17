@@ -14,16 +14,17 @@ typedef struct {
     float f74;
     int w78, w7C, w80;
     u8 pad84[0x3C];
-} PtObj_09419_1658;
+} PtObj_09419;
 
 extern char D_01B04028[];
 
 extern int func_01B03408(char *, ...);
-extern PtObj_09419_1658 *func_01B03B48(void *, void *);
+extern PtObj_09419 *func_01B03B48(void *, void *);
+extern float func_002D56C0(float);
 
-PtObj_09419_1658 *func_01B01658(void *pool, void *tex, float *pos)
+PtObj_09419 *func_01B01658(void *pool, void *tex, float *pos)
 {
-    PtObj_09419_1658 *p = func_01B03B48(pool, tex);
+    PtObj_09419 *p = func_01B03B48(pool, tex);
     if (p == 0) {
         func_01B03408(D_01B04028);
         return 0;
@@ -45,9 +46,9 @@ PtObj_09419_1658 *func_01B01658(void *pool, void *tex, float *pos)
     return p;
 }
 
-PtObj_09419_1658 *func_01B018D0(void *pool, void *tex, float *pos)
+PtObj_09419 *func_01B018D0(void *pool, void *tex, float *pos)
 {
-    PtObj_09419_1658 *p = func_01B03B48(pool, tex);
+    PtObj_09419 *p = func_01B03B48(pool, tex);
     if (p == 0) {
         func_01B03408(D_01B04028);
         return 0;

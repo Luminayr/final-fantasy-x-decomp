@@ -1811,7 +1811,9 @@
       9197,
       9433,
       9577,
-      9614
+      9614,
+      9614,
+      9115
     ],
     "text_start": "0x01B0FD40",
     "text_end": "0x01B0FDC0",
@@ -1871,6 +1873,12 @@
         "cid": 9614,
         "text_start": "0x01B0F938",
         "text_end": "0x01B0F9B8",
+        "syms": {}
+      },
+      {
+        "cid": 9115,
+        "text_start": "0x01B07248",
+        "text_end": "0x01B072C8",
         "syms": {}
       }
     ]
@@ -2784,7 +2792,8 @@
       9199,
       9208,
       9431,
-      9653
+      9653,
+      9693
     ],
     "text_start": "0x01B11CE0",
     "text_end": "0x01B11D50",
@@ -2832,6 +2841,14 @@
         "text_end": "0x01B0F140",
         "syms": {
           "g_vtable_1ce0": "0x01B09F60"
+        }
+      },
+      {
+        "cid": 9693,
+        "text_start": "0x01B0D430",
+        "text_end": "0x01B0D4A0",
+        "syms": {
+          "g_vtable_1ce0": "0x01B0AA10"
         }
       }
     ]
@@ -2963,7 +2980,11 @@
     "src": "ovl_09114_01b0fc10.c",
     "containers": [
       9114,
-      9614
+      9114,
+      9614,
+      9614,
+      9115,
+      9115
     ],
     "text_start": "0x01B0FC10",
     "text_end": "0x01B0FD40",
@@ -2993,6 +3014,18 @@
         "cid": 9614,
         "text_start": "0x01B0F808",
         "text_end": "0x01B0F938",
+        "syms": {}
+      },
+      {
+        "cid": 9115,
+        "text_start": "0x01B06D60",
+        "text_end": "0x01B06E90",
+        "syms": {}
+      },
+      {
+        "cid": 9115,
+        "text_start": "0x01B07118",
+        "text_end": "0x01B07248",
         "syms": {}
       }
     ]

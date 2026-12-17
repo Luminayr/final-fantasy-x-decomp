@@ -16,19 +16,13 @@ void func_01B005A0(W3Task *t)
     int targetCount;
     int index;
     float *secondStep;
-    float step;
-    float inverseFrames;
     float *center;
-    float distance;
-    /* DEBT(REG): Keep frames in $2 for the assignment from (int)(rcVec3fLength((Vec4 *)delta) / 1.8f). */
-    register int frames __asm__("$2");
+    int frames;
     float *firstStep;
     int halfFrames;
-    int scaleBits;
     float count;
     float delta[4];
     float frameCount;
-    float *direction;
 
     func_001A2F00(caster, 0x119, D_01B013B0);
     func_001A2E80(caster, 0, D_01B01400);
@@ -40,20 +34,11 @@ void func_01B005A0(W3Task *t)
     }
     count = (float)targetCount;
     center = D_01B013C0;
-    /* DEBT(FAKE): MIPS_MFC1 explicitly selects the instruction for scaleBits, 1.0f / count. */
-    MIPS_MFC1(scaleBits, 1.0f / count);
-    VEC3_SCALE(center, center, scaleBits);
-    distance = -100.0f;
-    /* DEBT(ORDER): Require distance at this point to constrain instruction scheduling. */
-    __asm__ volatile("" : : "f"(distance));
-    direction = D_01B01420;
-    /* DEBT(FAKE): MIPS_MFC1 explicitly selects the instruction for scaleBits, distance. */
-    MIPS_MFC1(scaleBits, distance);
-    VEC3_SCALE(delta, direction, scaleBits);
+    VEC3_SCALE(center, center, 1.0f / count);
+    VEC3_SCALE(delta, D_01B01420, -100.0f);
     RC_VEC3_ADD(D_01B013C0, D_01B013C0, delta);
     VEC3_SUB(delta, D_01B013C0, D_01B013B0);
-    frames = (int)(rcVec3fLength((Vec4 *)delta) / 1.8f);
-    frames = (frames + 5) / 6 * 6;
+    frames = ((int)(rcVec3fLength((Vec4 *)delta) / 1.8f) + 5) / 6 * 6;
     halfFrames = frames >> 1;
     D_01B01398 = frames;
     D_01B0139C = halfFrames;
@@ -63,26 +48,14 @@ void func_01B005A0(W3Task *t)
     if (D_01B013A0 < 1.0f) {
         D_01B013A0 = 1.0f;
     }
-    inverseFrames = 1.0f / frameCount;
-    /* Preserve load and divide scheduling before doubling the clamped step. */
-    /* DEBT(ORDER): Keep D_01B013A0 live across this point. */
-    __asm__ volatile("" : "+m"(D_01B013A0));
-    step = D_01B013A0;
-    /* DEBT(ORDER): Keep step live across this point. */
-    __asm__("" : "+f"(step));
-    step += step;
-    D_01B013A4 = step;
+    D_01B013A4 = D_01B013A0 + D_01B013A0;
     firstStep = D_01B013D0;
-    /* DEBT(ORDER): Require frameCount at this point to constrain instruction scheduling. */
-    __asm__ volatile("" : : "f"(frameCount));
-    VEC3_SCALE(firstStep, delta, inverseFrames);
+    VEC3_SCALE(firstStep, delta, 1.0f / frameCount);
     secondStep = D_01B013E0;
     VEC3_SCALE(secondStep, firstStep, 1.0f / (float)(D_01B0139C - D_01B01394));
     D_01B013F0 = 400.0f / (float)((D_01B01394 * D_01B01394 + D_01B01394) / 2);
     D_01B013F4 = D_01B013F0 * -0.5f;
     func_001A4310(2);
-    /* DEBT(ORDER): Keep D_01B0139C live across this point. */
-    __asm__ volatile("" : "+m"(D_01B0139C));
     func_0019FF90(&D_00313CB0, func_01B00B10);
     func_001A1D08(t, func_01B008E8);
     func_001A1DF0(t, 5);

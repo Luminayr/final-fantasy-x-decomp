@@ -251,6 +251,8 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
     u32 hist;
     int sw;
     int sh;
+    register int tw __asm__("$7");
+    register int c6 __asm__("$5");
 
     trig = TkGetControlerTrigHist(1, 0, 0);
     hist = TkGetControlerHist(1, 0, 0);
@@ -295,7 +297,6 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
 
     if (D_0030D41C == 0) {
         u64 tex0;
-        register int tw __asm__("$7");
 
         if (!(hist & 0x80)) {
             if (hist & 0x1000) {
@@ -311,22 +312,10 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
                 D_0030D420 = 0xFF;
             }
         }
-        {
-            int cond1 = (w <= 0x10);
-            int c1;
-            int cond2;
-            register int c2 __asm__("$5");
-            __asm__("" :  : "r"(cond1));
-            c1 = 5;
-            tw = 1;
-            __asm__ volatile("" : "+r"(tw));
-            cond2 = (w <= 0x20);
-            __asm__("" : "+r"(cond2));
-            if (!cond1) tw = c1;
-            c2 = 6;
-            if (!cond2) tw = c2;
-        }
-        { int cond = (w <= 0x40); int c; __asm__ volatile("" : "+r"(cond)); c = 7; if (!cond) tw = c; }
+        tw = 1;
+        { int c = 5; if (w > 0x10) tw = c; }
+        c6 = 6; if (w > 0x20) tw = c6;
+        { int c = 7; if (w > 0x40) tw = c; }
         { int c = 8; if (w > 0x80) tw = c; }
         { int c = 9; if (w > 0x100) tw = c; }
         { int c = 10; if (w > 0x200) tw = c; }
@@ -351,17 +340,13 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
         p[15].q = 0;
         p[15].w.w0 = 0x70000000;
     } else {
-        register int tw __asm__("$7");
-
-        int c9 = 9;
-
         tw = 1;
         { int c = 5; if (w > 0x10) tw = c; }
-        { register int c __asm__("$5") = 6; tw = (w > 0x20) ? c : tw; }
+        c6 = 6; if (w > 0x20) tw = c6;
         { int c = 7; if (w > 0x40) tw = c; }
         { int c = 8; if (w > 0x80) tw = c; }
-        if (w > 0x100) tw = c9;
-        if (w > 0x200) tw = 10;
+        { int c = 9; if (w > 0x100) tw = c; }
+        { int c = 10; if (w > 0x200) tw = c; }
 
         p[0].q = 0;
         p[0].w.w0 = 0x1000000B;
@@ -553,7 +538,7 @@ int func_00158868(void)
         result = 0;
         break;
     }
-    __asm__("");
+    __asm__("" : "+r"(result));
     return result;
 }
 
@@ -645,23 +630,22 @@ int func_00158AA8(void)
         case 2:
             if (D_0058FE54->b5075D != 0) {
                 D_0030D407 = 10;
-                goto step10; /* DEBT(GOTO): preserve ee-gcc CFG */
+            } else {
+                if (D_0058FE54->b5075C != 0) {
+                    D_0030D407 = 30;
+                    goto step30;
+                }
+                D_0030D407 = 3;
+                /* fallthrough */
+            case 3:
+                if (func_0015C9B0(D_0058FE54) != 0) {
+                    break;
+                }
+                ((int (*)(int))func_206C630)(D_0058FE54->w50544);
+                D_0030D407 = 40;
+                goto step40;
+            case 10:
             }
-            if (D_0058FE54->b5075C != 0) {
-                D_0030D407 = 30;
-                goto step30; /* DEBT(GOTO): preserve ee-gcc CFG */
-            }
-            D_0030D407 = 3;
-            /* fallthrough */
-        case 3:
-            if (func_0015C9B0(D_0058FE54) != 0) {
-                break;
-            }
-            ((int (*)(int))func_206C630)(D_0058FE54->w50544);
-            D_0030D407 = 40;
-            goto step40; /* DEBT(GOTO): preserve ee-gcc CFG */
-        case 10:
-        step10:
             if (func_0015C968(D_0058FE54) != 0) {
                 break;
             }
@@ -687,20 +671,19 @@ int func_00158AA8(void)
             D_0058FE54->w50544 = -1;
             if (D_0058FE54->w50714 == 0) {
                 D_0030D407 = 100;
-                goto step100; /* DEBT(GOTO): preserve ee-gcc CFG */
+            } else {
+                func_002D5F58(1);
+                D_0030D407 = 50;
+                /* fallthrough */
+            case 50:
+                if (func_002D64E0(0) != 0) {
+                    break;
+                }
+                D_0030D407 = 100;
+                D_0058FE54->w50714 = 0;
+                /* fallthrough */
+            case 100:
             }
-            func_002D5F58(1);
-            D_0030D407 = 50;
-            /* fallthrough */
-        case 50:
-            if (func_002D64E0(0) != 0) {
-                break;
-            }
-            D_0030D407 = 100;
-            D_0058FE54->w50714 = 0;
-            /* fallthrough */
-        case 100:
-        step100:
             ((void (*)(s32 *))Sg_GetDBuffDC)(&dc);
             if (!(dc & 1)) {
                 break;
@@ -877,7 +860,7 @@ void func_00159148(char *a0, char *a1, int arg2)
         __asm__("" : "+r"(f10) : "r"(a2)); /* DEBT(ORDER): load the group selector before writing the task group. */
         s0 += 0x1B00000;
         *(SaTaskGroup *volatile *)&D_0030D418 = t;
-        __asm__("" : "+r"(s0) : "r"(f10)); /* DEBT(ORDER): keep the work address calculation after the callback load. */
+        __asm__("" : "+r"(s0) : "r"(f10), "r"(t)); /* DEBT(ORDER): keep the work address calculation after the callback load. */
         p68 = (u8 *)0x590000;
         p6c = (u8 *)0x590000;
         __asm__("" : "+r"(p68), "+r"(p6c) : "r"(s0)); /* DEBT(ORDER): materialize separate bases for both playback counters. */
@@ -1246,6 +1229,7 @@ void func_00159E80(int c, int *a, int *b)
 
 int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
 {
+    register MovieWork *r_3_1 __asm__("$3");
     int v0;
     int v4;
     int flags;
@@ -1272,16 +1256,16 @@ int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
     D_0058FE5C = (s32)user_malloc(size + 0x3F, 10, D_0056B5C0, 0x782);
     {
         s32 buf = D_0058FE5C;
-        register MovieWork *p3 __asm__("$3") = (MovieWork *)((D_0058FE58 + 0x3F) & 0xFFFFFFC0U); /* DEBT(REG): keep the aligned allocation in v1 for the initial stores. */
-        D_0058FE60 = p3;
-        p3->stop = 0;
-        p3->bytes = size;
-        p3->buffer = (MovieHeader *)((buf + 0x3F) & 0xFFFFFFC0U);
+        r_3_1 = (MovieWork *)((D_0058FE58 + 0x3F) & 0xFFFFFFC0U); /* DEBT(REG): keep the aligned allocation in v1 for the initial stores. */
+        D_0058FE60 = r_3_1;
+        r_3_1->stop = 0;
+        r_3_1->bytes = size;
+        r_3_1->buffer = (MovieHeader *)((buf + 0x3F) & 0xFFFFFFC0U);
     }
     {
-        register MovieWork *p3b __asm__("$3") = D_0058FE60; /* DEBT(REG): reload the work pointer in v1 for the ownership flag. */
         int keep5;
-        p3b->ownsBuffers = one;
+        r_3_1 = D_0058FE60; /* DEBT(REG): reload the work pointer in v1 for the ownership flag. */
+        r_3_1->ownsBuffers = one;
         D_0058FE60->group = v0;
     }
     task = D_0030D418->call.movie(func_0015FC20, 0, 0);

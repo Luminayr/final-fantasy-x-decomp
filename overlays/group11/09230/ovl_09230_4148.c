@@ -1,13 +1,13 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-typedef struct Node_09230_4148 {
+typedef struct Node_09230 {
     void *vtbl;
-    struct Node_09230_4148 *prev;
-    struct Node_09230_4148 *next;
-    struct Node_09230_4148 *head;
-    struct Node_09230_4148 *tail;
-    struct Node_09230_4148 *parent;
+    struct Node_09230 *prev;
+    struct Node_09230 *next;
+    struct Node_09230 *head;
+    struct Node_09230 *tail;
+    struct Node_09230 *parent;
     u16 count;
     u8 b1A;
     u8 b1B;
@@ -36,17 +36,17 @@ typedef struct Node_09230_4148 {
     int w1FC;
     int w200;
     int w204;
-} Node_09230_4148;
+} Node_09230;
 
 typedef struct {
-    Node_09230_4148 *n;
+    Node_09230 *n;
     float f04;
     int w08;
 } Arg4148;
 
 typedef struct {
-    Node_09230_4148 *n;
-    Node_09230_4148 *p;
+    Node_09230 *n;
+    Node_09230 *p;
     int w08;
     int w0C;
     int w10;
@@ -56,14 +56,14 @@ typedef struct {
 } Arg4178_09230_4148;
 
 typedef struct {
-    Node_09230_4148 *n;
+    Node_09230 *n;
 } Arg42B8;
 
 extern u8 D_01B020E0[];
 struct Chr;
 extern void func_00110C30(struct Chr *chr, s32 i, float v);
 
-static inline void init_node(Node_09230_4148 *n, Node_09230_4148 *p, void *vtbl)
+static inline void init_node(Node_09230 *n, Node_09230 *p, void *vtbl)
 {
     n->vtbl = vtbl;
     n->b1A = 0xFF;
@@ -86,7 +86,7 @@ static inline void init_node(Node_09230_4148 *n, Node_09230_4148 *p, void *vtbl)
 
 void func_01B04148(Arg4148 *a)
 {
-    Node_09230_4148 *n = a->n;
+    Node_09230 *n = a->n;
     n->w1FC = 1;
     n->w200 = 0;
     n->f1E4 = a->f04 - n->f1E8;

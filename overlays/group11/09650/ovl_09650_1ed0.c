@@ -57,9 +57,9 @@ void ovl_09650_1ed0(void)
         s1 = s3;
     }
 
-    s0 = work + 0xA00;
     span_z = max_z - min_z;
     func_002DD128(mtx0);
+    s0 = work + 0xA00;
     func_002DD318(mtx0, mtx0, *(float *)(work + 0x6278));
     vec90[0] = 0.0f;
     vec90[1] = 0.0f;

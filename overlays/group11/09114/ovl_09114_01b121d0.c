@@ -24,19 +24,8 @@ void func_01B121D0(BlurNodeInit *message)
         parent->last = node;
         parent->count++;
     }
-    {
-        BlurNode *blur = message->object;
-        int flags = 2;
-        /* DEBT(REG): Reuse the message register a0 for its transform before linking the position. */
-        register ComponentTransformNode *transform __asm__("$4") = message->transform;
-        BlurPositionNode *position = message->position;
-        blur->bufferOffset = 0;
-        /* DEBT(ORDER): Clear the buffer selector before publishing the transform. */
-        __asm__("" : : "m"(blur->bufferOffset));
-        blur->transform = transform;
-        /* DEBT(ORDER): Store the transform before the position node. */
-        __asm__("" : : "m"(blur->transform));
-        blur->position = position;
-        message->object->fade.flags = flags;
-    }
+    message->object->transform = message->transform;
+    message->object->position = message->position;
+    message->object->bufferOffset = 0;
+    message->object->fade.flags = 2;
 }

@@ -3,9 +3,9 @@
 typedef struct {
     u8 pad00[0xF80];
     Ribbon ribbon;
-} OvlWork_09476_14f8;
+} Ovl09476Work_14f8;
 
-extern OvlWork_09476_14f8 *D_01B08868;
+extern Ovl09476Work_14f8 *D_01B08868;
 
 extern void func_01B00DF0(Ribbon *, RibbonVector *, RibbonVector *);
 extern void func_01B02370(int, int, void *);
@@ -15,7 +15,7 @@ void ovl_09476_14f8(void *a0)
 {
     RibbonVector right;
     RibbonVector left;
-    OvlWork_09476_14f8 *w = D_01B08868;
+    Ovl09476Work_14f8 *w = D_01B08868;
     Ribbon *ribbon;
 
     func_01B02370(-1, 0xC, &right);

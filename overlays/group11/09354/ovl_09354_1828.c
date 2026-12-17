@@ -84,8 +84,8 @@ void ovl_09354_1828(Ovl9354Ctx *ctx) {
             fn_ovl_5f50(m0);
 
             {
-                /* DEBT(FAKE): pin v0/v1/f0/a0 for 70d8 message at 16(sp) */
-                void **m16;
+                /* DEBT(FAKE): pin v0/v1/f0 for 70d8 message at 16(sp) */
+                register void **m16 __asm__("$2");
                 float f0 = 0.09900001f;
                 __asm__("" : "+f"(f0));
                 {
@@ -97,18 +97,12 @@ void ovl_09354_1828(Ovl9354Ctx *ctx) {
                     *(volatile float *)(p980 + 44) = f0;
                     m16[2] = v1;
                     *(void *volatile *)&m0[7] = p950;
-                    {
-                        void **a0;
-                        __asm__("" : "+r"(m16) : "m"(m0[7]));
-                        a0 = m16;
-                        __asm__("" : "+r"(m16) : "r"(a0));
-                        m16[4] = g_ovl_dat_0550;
-                        *(void *volatile *)&m0[9] = p980;
-                        *(volatile float *)(p980 + 32) = 1.0f;
-                        *(volatile float *)(p980 + 36) = 1.0f;
-                        m16[1] = p7a8;
-                        fn_ovl_70d8(a0);
-                    }
+                    m16[4] = g_ovl_dat_0550;
+                    *(void *volatile *)&m0[9] = p980;
+                    *(volatile float *)(p980 + 32) = 1.0f;
+                    *(volatile float *)(p980 + 36) = 1.0f;
+                    m16[1] = p7a8;
+                    fn_ovl_70d8(m16);
                 }
             }
 

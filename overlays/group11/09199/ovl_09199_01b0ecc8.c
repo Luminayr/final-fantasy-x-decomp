@@ -11,8 +11,7 @@ void func_01B0ECC8(ArgECC8_09199_01b0ecc8 *a)
     u8 *o = a->obj;
     float f = (float)(v << 15) / 3.1415927f;
     *(u32 *)(o + 0x78) = 0;
-    *(float *)(o + 0x7C) = (float)v;
-    __asm__("" : : "m"(*(float *)(o + 0x7C))); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     *(float *)(o + 0x8C) = (float)v;
+    *(float *)(o + 0x7C) = (float)v;
     *(s16 *)(o + 0x94) = (s16)f;
 }

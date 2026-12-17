@@ -13,10 +13,10 @@ typedef struct {
     float matrix[16];
     float colors[4][4];
     float positions[20];
-} DrawFrame_09558_5fa0;
+} DrawFrame_09558;
 
 void func_01B05FA0(P6Iter *visit) {
-    DrawFrame_09558_5fa0 frame;
+    DrawFrame_09558 frame;
     NodeDrawRequest pkt;
     P6Iter transformVisit;
     P6Iter lightVisit;
@@ -39,7 +39,7 @@ void func_01B05FA0(P6Iter *visit) {
                 func_0010D4A0(draw->source->character, -1);
                 {
                     /* DEBT(REG): Address the light buffer through sp without an extra saved register. */
-                    register DrawFrame_09558_5fa0 *base __asm__("$29") = &frame;
+                    register DrawFrame_09558 *base __asm__("$29") = &frame;
                     /* DEBT(FAKE): Keep the stack base live across the character call so the positions address is recomputed. */
                     __asm__("" : "+r"(base));
                     func_0010D4D8(draw->source->character, -1);

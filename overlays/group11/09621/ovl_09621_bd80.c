@@ -1,18 +1,8 @@
 #include "common.h"
 
-typedef struct {
-    u8 pad00[0x128];
-    u32 u128;
-    u32 u12C;
-} Obj0CE8_09621_bd80;
+#include "../../types/Obj0CE8.h"
 
-typedef union Arg0CE8 {
-    struct {
-        union Arg0CE8 *obj;
-        void *val;
-    } arg;
-    Obj0CE8_09621_bd80 obj;
-} Arg0CE8;
+#include "../../types/Arg0CE8.h"
 
 void func_01B10CE8(Arg0CE8 *a)
 {

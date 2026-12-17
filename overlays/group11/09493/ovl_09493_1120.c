@@ -1,3 +1,4 @@
+#include "effect_vector_copy.h"
 #include "common.h"
 
 typedef struct {
@@ -13,9 +14,9 @@ typedef struct {
     int w5720;
     int w5724;
     int w5728;
-} OvlWork_09493_1120;
+} Ovl09493Work_1120;
 
-extern OvlWork_09493_1120 *D_01B08E28;
+extern Ovl09493Work_1120 *D_01B08E28;
 
 extern int func_00297C28(int, int, int, int, int, int, int);
 extern int func_01B02540(int);
@@ -31,7 +32,7 @@ void ovl_09493_1120(void)
         float sp10[4];
         float sp20[4];
     } s;
-    OvlWork_09493_1120 *s0 = D_01B08E28;
+    Ovl09493Work_1120 *s0 = D_01B08E28;
 
     {
         register u_long128 *src __asm__("$3") = &s0->vF70; /* DEBT(REG): pin to match ee-gcc register allocation */

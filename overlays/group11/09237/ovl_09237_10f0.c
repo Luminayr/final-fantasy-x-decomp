@@ -15,20 +15,11 @@ void func_01B004B8(W3Task *t);
 void func_01B00B00(W3Task *t);
 void func_01B01210(W3Task *t);
 
-void func_01B010F0(W3Task *t)
-{
-    RcefObj *o = (RcefObj *)t;
-
-    func_001A13A0(o, D_00313CB0.targets[t->frame[t->sp].count], 6);
-    func_001A1420(o, 0x10);
-    o->scale[3] = 0;
-    o->scale[0] = 0.15f;
-    o->scale[1] = 0.15f;
-    o->scale[2] = 0.15f;
-    func_0019FFD0(&D_00313CB0, o, 0, 0);
-    func_001A1D08(t, func_01B00B00);
-    func_001A1D50(t, func_001A20D8);
-}
+#define SHARED_FN func_01B010F0
+#define SHARED_S1 func_01B00B00
+#include "shared/func_01B010F0_09237.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
 void func_01B011A0(W3Task *t)
 {

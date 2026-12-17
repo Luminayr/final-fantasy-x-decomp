@@ -103,16 +103,9 @@ int func_01B00898(void)
     return 0;
 }
 
-void func_01B008A0(void *chr, void *buf, int frame, int start, int len, int v0, int v1)
-{
-    int val;
-
-    frame -= start;
-    if (frame > 0 && frame <= len) {
-        val = ((v1 - v0) * frame) / len + v0;
-        op_chara_hsv(chr, buf, 0, -val, val, 0);
-    }
-}
+#define SHARED_FN func_01B008A0
+#include "shared/func_01B008A0_09744.inc.c"
+#undef SHARED_FN
 
 int func_01B008F0(void)
 {

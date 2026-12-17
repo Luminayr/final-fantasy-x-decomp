@@ -38,28 +38,34 @@ int func_0019A8A8(char *m, char *v, int n) {
     register int f __asm__("$2");
     int c;
 
-    VU0_LQC2(4, 0, m);
-    VU0_LQC2(5, 0x10, m);
-    VU0_LQC2(6, 0x20, m);
-    VU0_LQC2(7, 0x30, m);
+    __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                     "lqc2     $vf5, 0x10(%0)\n"
+                     "lqc2     $vf6, 0x20(%0)\n"
+                     "lqc2     $vf7, 0x30(%0)"
+                     :
+                     : "r"(m)
+                     : "memory");
     f = 0x3F;
 loop:
-    VU0_LQC2(8, 0, v);
-    MIPS_ADDI(v, 0x10);
-    VU0_OP("vmulax.xyzw ACC, $vf4, $vf8x");
-    VU0_OP("vmadday.xyzw ACC, $vf5, $vf8y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf6, $vf8z");
-    VU0_OP("vmaddw.xyzw $vf9, $vf7, $vf8w");
-    VU0_OP("vclipw.xyz $vf9, $vf9w");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_CFC2_NI(c, 18);
+    __asm__ volatile("lqc2     $vf8, 0(%2)\n"
+                     "addi     %0, %0, 0x10\n"
+                     "vmulax.xyzw ACC, $vf4, $vf8x\n"
+                     "vmadday.xyzw ACC, $vf5, $vf8y\n"
+                     "vmaddaz.xyzw ACC, $vf6, $vf8z\n"
+                     "vmaddw.xyzw $vf9, $vf7, $vf8w\n"
+                     "vclipw.xyz $vf9, $vf9w\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "cfc2.ni  %1, $vi18"
+                     : "+r"(v), "=r"(c)
+                     : "r"(v)
+                     : "memory");
     f &= c;
     if (f != 0) {
-        MIPS_ADDI(n, -1);
+        __asm__ volatile("addi %0, %0, -1" : "+r"(n));
         if (n > 0) {
             goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
@@ -72,13 +78,16 @@ void func_0019A910(FieldParticleEntry *e, void *sub)
     float v[4];
     float k = 11.3777781f; /* 0x41360B61 */
     Vec4 *p = &e->rotation;
-    register int ki __asm__("$3"); /* DEBT(REG): pass the angle factor from FPU to VU0 through v1. */
+    int ki; /* DEBT(REG): pass the angle factor from FPU to VU0 through v1. */
 
-    MIPS_MFC1(ki, k);
-    VU0_LQC2(31, 0, p);
-    VU0_QMTC2_NI(30, ki);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, v);
+    __asm__ volatile("mfc1     %0, %1\n"
+                     "lqc2     $vf31, 0(%2)\n"
+                     "qmtc2.ni %0, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%3)"
+                     : "=&r"(ki)
+                     : "f"(k), "r"(p), "r"(v)
+                     : "memory");
     func_002DD128(sub);
     rcMat4fSetScaleVec3f(sub, &e->scale);
     op_rt_m_yxz(sub, sub, v, &e->position);
@@ -90,18 +99,18 @@ void func_0019A988(float *v, Chr *chr, int i)
 
     func_001072F8(chr, i, v);
     k = 0x41200000; /* 10.0f */
-    VU0_LQC2(31, 0, v);
-    VU0_QMTC2_NI(30, k);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, v);
-    VU0_LQC2(31, 0, v + 4);
-    VU0_QMTC2_NI(30, k);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, v + 4);
-    VU0_LQC2(31, 0, v + 8);
-    VU0_QMTC2_NI(30, k);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, v + 8);
+    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(v) : "memory");
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(k));
+    __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(v) : "memory");
+    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(v + 4) : "memory");
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(k));
+    __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(v + 4) : "memory");
+    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(v + 8) : "memory");
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(k));
+    __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(v + 8) : "memory");
 }
 
 int func_0019A9F8(FieldParticleEntry *e, int n) {
@@ -294,10 +303,13 @@ void func_0019ADC0(FPm097 *o)
         {
             float *pv = rot;
             f = 651.8986f;
-            VU0_LQC2_AFTER2(31, pv, ang, f);
-            VU0_QMTC2_NI(30, f);
-            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-            VU0_SQC2(31, 0, pv);
+            __asm__ volatile("lqc2     $vf31, 0(%1)\n"
+                             "qmtc2.ni %2, $vf30\n"
+                             "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                             "sqc2     $vf31, 0(%0)"
+                             :
+                             : "r"(pv), "r"(ang), "r"(f)
+                             : "memory");
             zero = 0.0f;
             pa = &o->a;
             pb = &o->b;
@@ -318,16 +330,19 @@ void func_0019ADC0(FPm097 *o)
                     chr = rcuiMotionProc(e->arg);
                     if (chr != 0) {
                         func_002DD128(ma);
-                        VU0_LQC2_AFTER(31, ma_row3, &e->position);
-                        VU0_SQC2(31, 0, ma_row3);
+                        __asm__ volatile("lqc2     $vf31, 0(%1)\n"
+                                         "sqc2     $vf31, 0(%0)"
+                                         :
+                                         : "r"(ma_row3), "r"(&e->position)
+                                         : "memory");
                         ma[15] = 1.0f;
                         {
                             Vec4 *src = &e->rotation;
                             float *dst = rot;
-                            VU0_LQC2_AFTER2(31, dst, src, 11.3777781f);
-                            VU0_QMTC2_NI(30, 11.3777781f);
-                            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-                            VU0_SQC2(31, 0, dst);
+                            __asm__ volatile("lqc2 $vf31, 0(%1)" : : "r"(dst), "r"(src), "r"(11.3777781f) : "memory");
+                            __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(11.3777781f));
+                            __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+                            __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(dst) : "memory");
                         }
                         f = func_00110288(chr) * 651.8986f + 1024.0f;
                         rot[1] = rot[1] - f;
@@ -341,8 +356,11 @@ void func_0019ADC0(FPm097 *o)
                         m160[13] = o->f14;
                         func_002DD128(m120);
                         VU0_RELOAD_FIRST_A0(m120_row3); /* DEBT(REG) */
-                        VU0_LQC2(31, 0, m160_row3);
-                        VU0_SQC2(31, 0, m120_row3);
+                        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                                         "sqc2     $vf31, 0(%1)"
+                                         :
+                                         : "r"(m160_row3), "r"(m120_row3)
+                                         : "memory");
                         func_002DCE38(m160, me, ma);
                         func_002DCE38(m160, m120, m160);
                         func_002DCE38(m160, m0, m160);

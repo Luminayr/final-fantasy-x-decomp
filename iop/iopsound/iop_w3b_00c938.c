@@ -29,13 +29,7 @@ typedef struct {
     u8 pad17[116 - 0x17];
 } Voice;
 
-typedef struct {
-    s32 spu_l;
-    s32 spu_r;
-    s32 size;
-    s32 end_flag;
-    void *cb;
-} DmaSlot;
+#include "types/DmaSlot.h"
 
 typedef struct {
     s32 mask;

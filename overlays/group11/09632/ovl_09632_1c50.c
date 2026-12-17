@@ -13,11 +13,11 @@ typedef struct {
     float vecBE0[4];
     u8 padBF0[0x218];
     float fE08;
-} OvlState_09632_1c50;
+} Ovl09632State_1c50;
 
 extern u8 D_01B09558[];
 extern u8 D_01B09660[];
-extern OvlState_09632_1c50 *D_01B096A0;
+extern Ovl09632State_1c50 *D_01B096A0;
 
 extern int func_001B57F0(int, int);
 
@@ -36,7 +36,7 @@ extern P9Camera *func_01B07098(int);
 
 void func_01B01C50(void)
 {
-    OvlState_09632_1c50 *s = D_01B096A0;
+    Ovl09632State_1c50 *s = D_01B096A0;
     P9Camera *m;
 
     func_01B06D68(0);

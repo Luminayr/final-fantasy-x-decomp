@@ -222,14 +222,10 @@ void func_00162CD8(u8 v) {
     D_0030DE25 = v;
 }
 
-extern char _cd_file_name[] __asm__("D_0056BB20");
-
 void func_00162CE8(void) {
-    HddInstallEntry **p = &D_00595F6C; /* DEBT(FAKE): local pointer so gcc keeps %hi(D_00595F6C) in s0 across the call */
-
     D_0030DE30 = 0;
-    *p = user_malloc(512 * sizeof(HddInstallEntry), 10, _cd_file_name, 0x203);
-    func_002EF0D0(*p, 0, 512 * sizeof(HddInstallEntry));
+    D_00595F6C = user_malloc(512 * sizeof(HddInstallEntry), 10, D_0056BB20, 0x203);
+    func_002EF0D0(D_00595F6C, 0, 512 * sizeof(HddInstallEntry));
 }
 
 void func_00162D38(void) {
@@ -365,14 +361,13 @@ int func_001630B0(int i)
 int func_00163110(int i)
 {
     u32 *p = (u32 *)((D_0078E498.groupBase + i) * 4 + (int)D_0078E498.fat);
-    register int ret __asm__("$2") = 0;
 
     if (!(*p & 0x800000)) {
         if (*p & 0x400000) {
-            ret = 1;
+            return 1;
         }
     }
-    return ret;
+    return 0;
 }
 
 
@@ -666,6 +661,7 @@ HddInstallEntry *func_00165D20(int type, int id);
 
 void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
 {
+    register int aligned __asm__("$17");
     SysVt *vcd = cd;
     CdReadRequest *vrec = rec;
     int start_tick;
@@ -699,7 +695,7 @@ void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
             Sa_CdRead_task(vrec->lsn, len, vrec->buffer.dst, &_mscd_D_0030DE18_v, vrec->file_type);
             func_002F8660(0);
             if (*(s8 *)vrec->buffer.dst == 0) {
-                register int aligned __asm__("$17") = s4 << 11;
+                aligned = s4 << 11;
 
                 func_002EEF1C(vrec->buffer.dst, vrec->buffer.dst + 5, aligned);
                 len -= aligned;
@@ -734,13 +730,12 @@ void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
     copy_rem:
         {
             int rem0 = len & 0x7FF;
-            register int rem __asm__("$17");
             int a2;
             func_002F8660(0);
             __asm__("" : "+r"(rem0));
-            rem = rem0;
-            a2 = rem;
-            func_002EEF1C(vrec->buffer.dst + len - rem, (void *)D_00595F50, a2);
+            aligned = rem0;
+            a2 = aligned;
+            func_002EEF1C(vrec->buffer.dst + len - aligned, (void *)D_00595F50, a2);
         }
     }
     if (vrec->compressed != 0) {
@@ -1581,6 +1576,8 @@ void func_00165828(char *fmt, va_list ap)
 {
     char buf[0x200];
     char *slot;
+    int matched;
+    int i;
 
     func_002F46B0(buf, fmt, ap);
     slot = _log_D_00596070[_log_D_0030DE48];
@@ -1591,8 +1588,8 @@ void func_00165828(char *fmt, va_list ap)
         if (D_00597470[0] == 0) {
             func_001715C0(buf);
         } else {
-            int matched = 0;
-            int i = 0;
+            matched = 0;
+            i = 0;
             while (slot[i] != 0) {
                 if (D_00597470[i] == 0) {
                     matched = 1;
@@ -1611,8 +1608,8 @@ void func_00165828(char *fmt, va_list ap)
         if (D_00597470[0] == 0) {
             func_001715C0(buf);
         } else {
-            register int matched __asm__("$6") = 0; /* DEBT(REG): matches $a2 for prefix-match flag */
-            int i = 0;
+            matched = 0;
+            i = 0;
             while (slot[i] != 0) {
                 if (D_00597470[i] == 0) {
                     matched = 1;

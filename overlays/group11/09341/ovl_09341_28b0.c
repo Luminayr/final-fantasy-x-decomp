@@ -24,9 +24,9 @@ typedef struct {
     void *w04;
     u32 w08;
     u32 w0C;
-    u32 w10;
+    void *w10;
     u32 w14;
-    u32 w18;
+    void *w18;
     s32 w1C;
 } Arg28B0;
 

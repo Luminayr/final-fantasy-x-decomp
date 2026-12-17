@@ -9,17 +9,6 @@
 #define MESH_FIRST_MODEL 17
 #include "draw_model_particles.h"
 
-void ovl_09607_01b01f70(void)
-{
-    float mtx[4][4];
-    float rotatedCenter[4];
-    MESH_SCENE *scene;
-    Particle *particle;
-    s32 i;
-    MeshModelEntry *entry;
-    float *displacement;
-
-    MESH_PREPARE();
-    scene = MESH_WORK;
-#include "draw_model_particles.inc"
-}
+#define SHARED_FN ovl_09607_01b01f70
+#include "shared/ovl_09351_01b02488_09351.inc.c"
+#undef SHARED_FN

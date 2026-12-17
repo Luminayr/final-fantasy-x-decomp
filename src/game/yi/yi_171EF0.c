@@ -188,13 +188,12 @@ int func_00172450(YiMapHeader *hdr, int n, int total)
         __asm__("" : "+r"(p)); /* DEBT(ORDER): keep the offset table base live across the scan. */
         do {
             if (*(int *)((i << 2) + (u8 *)p) != 0) {
-                goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
+                return p[i] - *(int *)((n << 2) + (u8 *)p);
             }
             i++;
             __asm__("" : "+r"(i)); /* DEBT(ORDER): increment the index before testing the section limit. */
         } while (i < YI_MAP_SECTIONS);
-        goto not_found; /* DEBT(GOTO): preserve ee-gcc CFG */
-    found:
+        goto not_found;
         return p[i] - *(int *)((n << 2) + (u8 *)p);
     } else {
         __asm__("" : "+r"(p)); /* DEBT(ORDER): keep the last-section path using the same table base. */
@@ -390,8 +389,7 @@ void yiObjReadCallback(CdReadRequest *req)
     } else {
         D_00597F00.w67F24 = 0xFFFFFFF7;
     }
-    yiAnimAttachDefault(&D_00597F00);
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after yiAnimAttachDefault. */
+    ((int (*)(void *))yiAnimAttachDefault)(&D_00597F00);
     D_00597F00.w67F48 = req->user.model.index;
     D_00597F00.w67F20 &= 0xFFFFFFDF;
     D_00597F00.w67F20 &= 0xFFFFFF7F;

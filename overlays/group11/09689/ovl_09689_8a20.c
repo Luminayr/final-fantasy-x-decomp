@@ -42,21 +42,21 @@ typedef struct {
     void *b;
     s32 c;
     u8 d;
-} Args4B_09689_8a20;
+} Args4B_09689;
 
 typedef struct {
     void *a;
     float b;
     s32 c;
-} Args3F_09689_8a20;
+} Args3F_09689;
 
 void func_01B08A20(Ctx8A20 *a0) {
     float mat[16];
     float vec[4];
     union {
         Args6 p;
-        Args4B_09689_8a20 pb;
-        Args3F_09689_8a20 pf;
+        Args4B_09689 pb;
+        Args3F_09689 pf;
         struct {
             u8 pad[0x10];
             Args6 q;
@@ -64,13 +64,14 @@ void func_01B08A20(Ctx8A20 *a0) {
     } arg;
     void *tmp0, *tmp1, *tmp2, *tmp3, *tmp4;
     u8 *s = a0->p04;
+    float f1;
 
 retry:
     switch (*(u32 *)(s + 0x18)) {
         case 0: {
             Args6 *p = &arg.p;
-            Args4B_09689_8a20 *pb = &arg.pb;
-            Args3F_09689_8a20 *pf = &arg.pf;
+            Args4B_09689 *pb = &arg.pb;
+            Args3F_09689 *pf = &arg.pf;
             u8 *s2 = s + 0x5970;
             u8 *s3 = s + 0x5A10;
             u8 *s4 = s + 0x6670;
@@ -124,10 +125,10 @@ retry:
                 *(volatile float *)(s + 0x66AC) = 128.0f;
                 *(volatile float *)(s + 0x6698) = 255.0f;
                 *(volatile float *)(s + 0x6694) = 255.0f;
-                *(volatile float *)(s + 0x669C) = 128.0f;
-                *(volatile float *)(s + 0x66A8) = fz;
-                *(volatile float *)(s + 0x66A4) = fz;
-                *(volatile float *)(s + 0x66A0) = fz;
+                *(float *)(s + 0x669C) = 128.0f;
+                *(float *)(s + 0x66A8) = fz;
+                *(float *)(s + 0x66A4) = fz;
+                *(float *)(s + 0x66A0) = fz;
 
                 {
                     register float f2 __asm__("$f2") = 0.025f; /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -143,15 +144,13 @@ retry:
             func_01B0D668(p);
 
             {
-                float f1 = -1000.0f;
                 Args6 *a0p = p;
-                register float f0 __asm__("$f0") = 1.0f; /* DEBT(REG): pin to match ee-gcc register allocation */
-                __asm__ volatile("" : "+f"(f1), "+r"(a0p), "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                *(volatile float *)&vec[1] = fz;
-                *(volatile float *)&vec[2] = f1;
-                *(volatile float *)&vec[3] = f0;
+                f1 = -1000.0f;
+                vec[0] = fz;
+                vec[1] = fz;
+                vec[2] = f1;
+                vec[3] = 1.0f;
                 arg.p.a = s2;
-                *(volatile float *)&vec[0] = fz;
                 arg.p.b = mat;
                 func_01B0A708(a0p);
                 {
@@ -205,8 +204,8 @@ retry:
                     __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {
                         void *c = D_01B007D0;
-                        register float f1 __asm__("$f1") = 0.3f; /* DEBT(REG): pin to match ee-gcc register allocation */
-                        __asm__ volatile("" : "+f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        f1 = 0.3f;
+                        __asm__ volatile("" : "+f"(f1));
                         arg.p.a = s3;
                         {
                             void *d = s + 0x5D80;
@@ -269,7 +268,7 @@ retry:
             }
             break;
         case 10000: {
-            Args3F_09689_8a20 *pf = &arg.pf;
+            Args3F_09689 *pf = &arg.pf;
             u8 *s0 = s + 0x5970;
             pf->b = 1.0f;
             arg.pf.a = s0;

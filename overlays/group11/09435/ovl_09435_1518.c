@@ -21,15 +21,8 @@ typedef struct {
     s32 w97C;
 } State9435_1518;
 
-#define COPY_VEC4(dst, src) do { \
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory"); \
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory"); \
-} while (0)
-
-#define COPY_VEC4_BOTH(dst, src) do { \
-    MMI_COPY_LQ_A3(dst, src); \
-    MMI_COPY_SQ_A3(dst); \
-} while (0)
+#define COPY_VEC4(dst, src) __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory")
+#define COPY_VEC4_BOTH(dst, src) COPY_VEC4(dst, src)
 
 extern float D_01B00500[][4];
 extern float D_01B005D0[][4];
@@ -84,47 +77,17 @@ void func_01B01518(State9435_1518 *s1)
         v1[2] = p0[1];
     }
 
-    /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
     COPY_VEC4(v0, s1->v7A0);
-    {
-        float f0 = v0[1];
-        /* DEBT(REG): Keep a0 in $4 to avoid a register copy during setup. */
-        register float *a0 __asm__("$4") = v3;
-        float one;
-        float *a2;
-        float *a1;
-        __asm__ volatile("" : "+r"(p0), "+f"(f0), "+r"(a0));
-        one = 1.0f;
-        a2 = v1;
-        v1[1] = f0;
-        a1 = v0;
-        v1[3] = one;
-        func_01B06228(a0, a1, a2);
-        *(float *)&v3[0] = 0.0f;
-        {
-            float *p760;
-            register float *pv2 __asm__("$3");
-            float half;
-            float f2;
-            register float f1 __asm__("$f1");
-            p760 = s1->v760;
-            *(float *)&v3[2] = 0.0f;
-            pv2 = v2;
-            half = 0.5f;
-            f2 = p0[0];
-            v2[0] = f2 + (p0[2] - f2) * half;
-            f1 = v0[1];
-            v2[1] = f1;
-            f1 = p0[1];
-            {
-                float p03 = p0[3];
-                v2[3] = one;
-                __asm__ volatile("" : "+f"(p03) :  : "memory");
-                v2[2] = f1 + (p03 - f1) * half;
-            }
-            COPY_VEC4_BOTH(p760, pv2);
-        }
-    }
+    v1[1] = v0[1];
+    v1[3] = 1.0f;
+    func_01B06228(v3, v0, v1);
+    v3[0] = 0.0f;
+    v3[2] = 0.0f;
+    v2[0] = p0[0] + (p0[2] - p0[0]) * 0.5f;
+    v2[1] = v0[1];
+    v2[2] = p0[1] + (p0[3] - p0[1]) * 0.5f;
+    v2[3] = 1.0f;
+    COPY_VEC4_BOTH(s1->v760, v2);
     COPY_VEC4_BOTH(s1->v750, v1);
 
     s1->v720[0] = 0.0f;

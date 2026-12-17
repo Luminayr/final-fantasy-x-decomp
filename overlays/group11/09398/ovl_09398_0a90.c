@@ -70,12 +70,9 @@ int ovl_09398_0a90(void)
     o6360->motion.done = 1;
     o6360->onStep = D_01B00F08;
     func_01B04BF8(&v2, &v0, &v1);
-    /* DEBT(ORDER): Keep s0 live through the access to v2. */
-    __asm__("" : "+r"(s0) : "m"(v2));
     v2.v.x = 0.0f;
-    s0 -= 20;
-    D_01B06480 = s0;
-    if (s0 <= 0) {
+    D_01B06480 = s0 - 20;
+    if (D_01B06480 <= 0) {
         D_01B06480 = 1;
     }
     D_01B06484 = 0;

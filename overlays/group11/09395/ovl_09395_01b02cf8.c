@@ -12,17 +12,11 @@ extern void func_0010D728(int);
 extern void func_0010DB58(int, float, float, float, int, int, int, int, float);
 struct Chr;
 
-int func_01B02CF8(void)
-{
-    func_0010D728(4);
-    func_0010DB58(0, 0.0f, 0.0f, 0.0f, 0xFF, 0xFF, 0xFF, 0, 100.0f);
-    func_0010DB58(1, 0.0f, 0.0f, 0.0f, 1, 1, 1, 1, 100.0f);
-    func_0010DB58(2, 0.0f, 0.0f, 0.0f, 1, 1, 1, 2, 100.0f);
-    func_0010DB58(3, 0.0f, 0.0f, 0.0f, 1, 1, 1, 3, 100.0f);
-    func_0010DC38((struct Chr *)D_01B00788, 0xF);
-    func_00107BE8(D_01B00788, 1);
-    return 1;
-}
+#define SHARED_FN func_01B02CF8
+#define SHARED_S1 D_01B00788
+#include "shared/func_01B01E50_09232.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
 int func_01B02E00(void)
 {

@@ -9,8 +9,11 @@
 #include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 typedef struct {
@@ -215,10 +218,11 @@ void ovl_09633_17c8(void)
     float v00[4];
     float v10[4];
     /* DEBT(REG): Keep w in $16 to avoid an extra move. */
-    register Work9633 *w __asm__("$16") = D_01B0A270;
+    Work9633 *w;
     /* DEBT(REG): Keep p10 in $18 to avoid an extra move. */
-    register float *p10 __asm__("$18");
+    float *p10;
 
+    w = D_01B0A270;
     func_01B032E8(-1, v00, 0);
     copy_vec(w->v1A00, v00);
     v10[0] = 0.0f;
@@ -226,8 +230,8 @@ void ovl_09633_17c8(void)
     {
         float *dst = w->v1940;
         v10[2] = 0.0f;
-        p10 = v10;
         v10[3] = 0.0f;
+        p10 = v10;
         copy_vec(dst, p10);
     }
     copy_vec(w->v1950, v00);
@@ -316,8 +320,7 @@ void ovl_09633_1a80(void)
     func_00110648(p, 0);
 
     {
-        /* DEBT(REG): Keep tmp in $3 to avoid an extra move. */
-        register s32 tmp __asm__("$3") = f98->w04;
+        s32 tmp = f98->w04;
         f98->w04 = tmp + 3;
     }
 

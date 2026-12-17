@@ -324,13 +324,14 @@ void func_0014CB90(u32 val, char *dst, int base_char)
     u32 d = *tbl++;
 
     while (d != 0) {
-        register s32 digit __asm__("$7") = 0; /* DEBT(REG): digit counter stays in a3 */
+        s32 digit = 0;
 
         while (val >= d) {
             val -= d;
             digit++;
         }
-        *dst++ = digit + base_char;
+        digit += base_char;
+        *dst++ = digit;
         d = *tbl++;
     }
     *dst = 0;
@@ -344,12 +345,13 @@ void func_0014CC10(s64 val, char *dst, int base_char)
     u32 d = *tbl++;
 
     while (d != 0) {
-        register s32 digit __asm__("$3") = 0;
+        s32 digit = 0;
         while (val >= (s64)d) {
             val -= d;
             digit++;
         }
-        *dst++ = digit + base_char;
+        digit += base_char;
+        *dst++ = digit;
         d = *tbl++;
     }
     *dst = 0;

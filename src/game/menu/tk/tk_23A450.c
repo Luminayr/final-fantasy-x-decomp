@@ -136,83 +136,85 @@ void func_0023AA90(Task *o)
     st = o->state;
     state = &o->state;
     /* DEBT(GOTO): state machine re-dispatches with goto (no loop alignment in the original) */
-again:
-    {
-        switch (st) {
-        case 0:
-            *state = 1;
-            return;
-        case 1:
-            st = 2;
-            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
-        case 2:
-            *state = 3;
-        case 3:
-            if (trig & 0x20) {
-                st = 4;
-                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
-            }
-            if (trig & 0x40) {
-                st = 6;
-                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
-            }
-            if (held & 0x4000) {
-                if (o->selection < 2) {
+    for (;;) {
+        {
+            switch (st) {
+            case 0:
+                *state = 1;
+                return;
+            case 1:
+                st = 2;
+                continue;
+            case 2:
+                *state = 3;
+            case 3:
+                if (trig & 0x20) {
+                    st = 4;
+                    continue;
+                }
+                if (trig & 0x40) {
+                    st = 6;
+                    continue;
+                }
+                if (held & 0x4000) {
+                    if (o->selection < 2) {
+                        return;
+                    }
+                    PLAY_SE(0x80000001);
+                    o->selection -= 10;
+                    if (o->selection > 0) {
+                        return;
+                    }
+                    o->selection = 1;
                     return;
                 }
-                PLAY_SE(0x80000001);
-                o->selection -= 10;
-                if (o->selection > 0) {
+                if (held & 0x1000) {
+                    if (o->selection >= n) {
+                        return;
+                    }
+                    PLAY_SE(0x80000001);
+                    o->selection += 10;
+                    if (n < o->selection) {
+                        o->selection = n;
+                    }
                     return;
                 }
-                o->selection = 1;
+                if (held & 0x8000) {
+                    if (o->selection < 2) {
+                        return;
+                    }
+                    PLAY_SE(0x80000001);
+                    o->selection -= 1;
+                    return;
+                }
+                if (held & 0x2000) {
+                    if (o->selection >= n) {
+                        return;
+                    }
+                    PLAY_SE(0x80000001);
+                    o->selection += 1;
+                }
+                return;
+            case 4:
+                o->selectionStep = 1;
+                PLAY_SE(0x8000000E);
+                MsSaveItemUse(MENU_SHOP(o)->item, o->selection);
+                MsPayGIL(o->selection * MENU_SHOP(o)->price);
+                st = 5;
+                break;
+            case 6:
+                o->selectionStep = -1;
+                PLAY_SE(0x80000004);
+                st = 7;
+                break;
+            case 5:
+            case 7:
+            default:
                 return;
             }
-            if (held & 0x1000) {
-                if (o->selection >= n) {
-                    return;
-                }
-                PLAY_SE(0x80000001);
-                o->selection += 10;
-                if (n < o->selection) {
-                    o->selection = n;
-                }
-                return;
-            }
-            if (held & 0x8000) {
-                if (o->selection < 2) {
-                    return;
-                }
-                PLAY_SE(0x80000001);
-                o->selection -= 1;
-                return;
-            }
-            if (held & 0x2000) {
-                if (o->selection >= n) {
-                    return;
-                }
-                PLAY_SE(0x80000001);
-                o->selection += 1;
-            }
-            return;
-        case 4:
-            o->selectionStep = 1;
-            PLAY_SE(0x8000000E);
-            MsSaveItemUse(MENU_SHOP(o)->item, o->selection);
-            MsPayGIL(o->selection * MENU_SHOP(o)->price);
-            st = 5;
-            break;
-        case 6:
-            o->selectionStep = -1;
-            PLAY_SE(0x80000004);
-            st = 7;
-            break;
-        case 5:
-        case 7:
-        default:
-            return;
+            *state = st;
         }
-        *state = st;
+        break;
     }
 }
 
@@ -273,83 +275,85 @@ void func_0023AE38(Task *o)
     n = MENU_SHOP(o)->owned;
     st = o->state;
     /* DEBT(GOTO): state machine re-dispatches with goto (no loop alignment in the original) */
-again:
-    {
-        switch (st) {
-        case 0:
-            *state = 1;
-            return;
-        case 1:
-            st = 2;
-            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
-        case 2:
-            *state = 3;
-        case 3:
-            if (trig & 0x20) {
-                st = 4;
-                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
-            }
-            if (trig & 0x40) {
-                st = 6;
-                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
-            }
-            if (held & 0x4000) {
-                if (o->selection < 2) {
+    for (;;) {
+        {
+            switch (st) {
+            case 0:
+                *state = 1;
+                return;
+            case 1:
+                st = 2;
+                continue;
+            case 2:
+                *state = 3;
+            case 3:
+                if (trig & 0x20) {
+                    st = 4;
+                    continue;
+                }
+                if (trig & 0x40) {
+                    st = 6;
+                    continue;
+                }
+                if (held & 0x4000) {
+                    if (o->selection < 2) {
+                        return;
+                    }
+                    PLAY_SE(0x80000001);
+                    o->selection -= 10;
+                    if (o->selection > 0) {
+                        return;
+                    }
+                    o->selection = 1;
                     return;
                 }
-                PLAY_SE(0x80000001);
-                o->selection -= 10;
-                if (o->selection > 0) {
+                if (held & 0x1000) {
+                    if (o->selection >= n) {
+                        return;
+                    }
+                    PLAY_SE(0x80000001);
+                    o->selection += 10;
+                    if (n < o->selection) {
+                        o->selection = n;
+                    }
                     return;
                 }
-                o->selection = 1;
+                if (held & 0x8000) {
+                    if (o->selection < 2) {
+                        return;
+                    }
+                    PLAY_SE(0x80000001);
+                    o->selection -= 1;
+                    return;
+                }
+                if (held & 0x2000) {
+                    if (o->selection >= n) {
+                        return;
+                    }
+                    PLAY_SE(0x80000001);
+                    o->selection += 1;
+                }
+                return;
+            case 4:
+                o->selectionStep = 1;
+                PLAY_SE(0x8000000E);
+                MsSaveItemUse(MENU_SHOP(o)->item, -o->selection);
+                MsPayGIL(o->selection * -MENU_SHOP(o)->price);
+                st = 5;
+                break;
+            case 6:
+                o->selectionStep = -1;
+                PLAY_SE(0x80000004);
+                st = 7;
+                break;
+            case 5:
+            case 7:
+            default:
                 return;
             }
-            if (held & 0x1000) {
-                if (o->selection >= n) {
-                    return;
-                }
-                PLAY_SE(0x80000001);
-                o->selection += 10;
-                if (n < o->selection) {
-                    o->selection = n;
-                }
-                return;
-            }
-            if (held & 0x8000) {
-                if (o->selection < 2) {
-                    return;
-                }
-                PLAY_SE(0x80000001);
-                o->selection -= 1;
-                return;
-            }
-            if (held & 0x2000) {
-                if (o->selection >= n) {
-                    return;
-                }
-                PLAY_SE(0x80000001);
-                o->selection += 1;
-            }
-            return;
-        case 4:
-            o->selectionStep = 1;
-            PLAY_SE(0x8000000E);
-            MsSaveItemUse(MENU_SHOP(o)->item, -o->selection);
-            MsPayGIL(o->selection * -MENU_SHOP(o)->price);
-            st = 5;
-            break;
-        case 6:
-            o->selectionStep = -1;
-            PLAY_SE(0x80000004);
-            st = 7;
-            break;
-        case 5:
-        case 7:
-        default:
-            return;
+            *state = st;
         }
-        *state = st;
+        break;
     }
 }
 
@@ -1002,13 +1006,8 @@ void func_0023C468(void) {
 void func_0023C4B0(void) {
 }
 
-void func_0023A1F8(char *label, Task *t);
+s32 func_0023A1F8(char *label, Task *t);
 void func_0023A250(char *label, V5Proc *p);
-
-/* DEBT(ORDER): keep v0 unavailable while loading the next task pointer. */
-#define PRINT_TASK_ROW(label, task) \
-    func_0023A1F8(label, task); \
-    __asm__ volatile("" ::: "$2")
 
 void func_0023C4B8(void)
 {
@@ -1024,21 +1023,17 @@ void func_0023C4B8(void)
         TODapsPrintf(D_00572B10);
         TODapsPrintf(D_00572B18, func_00224930());
         TODapsPrintf(D_00572B28, func_00243450());
-        TODapsPrintf(D_00572B38, func_00242040());
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): splits the reload round-robin of the global address regs */
+        ((void (*)(const char *, ...))TODapsPrintf)(D_00572B38, func_00242040());
         TODapsPrintf(D_00572B48, D_00694110);
         TODapsPrintf(D_00572B58, func_0014B0A0());
         TODapsPrintf(D_00572B68, pad);
         TODapsPrintf(D_00572B78, rep);
-        TODapsPrintf(D_00572B88, trg);
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): splits the reload round-robin of the global address regs */
-        PRINT_TASK_ROW(D_00572B98, D_00326030);
-        PRINT_TASK_ROW(D_00572BA0, D_00694124);
-        PRINT_TASK_ROW(D_00572BA8, D_00694128);
-        PRINT_TASK_ROW(D_00572BB0, D_0069412C);
+        ((void (*)(const char *, ...))TODapsPrintf)(D_00572B88, trg);
+        func_0023A1F8(D_00572B98, D_00326030);
+        func_0023A1F8(D_00572BA0, D_00694124);
+        func_0023A1F8(D_00572BA8, D_00694128);
+        func_0023A1F8(D_00572BB0, D_0069412C);
         func_0023A1F8(D_00572BB8, D_00694130);
         func_0023A250(D_00572BC0, &D_00326148);
     }
 }
-
-#undef PRINT_TASK_ROW

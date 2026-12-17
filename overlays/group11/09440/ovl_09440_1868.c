@@ -149,8 +149,11 @@ void func_01B01AF8(void)
         {
             float *dst = s1->trans.f;
             float *src = w->origin;
-            MMI_COPY_LQ_A3(dst, src);
-            MMI_COPY_SQ_A3(dst);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(dst), "r"(src)
+                             : "$7", "memory");
         }
         s1->trans.f[1] -= 14.8f;
         s1->offset.f[0] = 0.5f;
@@ -240,8 +243,11 @@ void func_01B01E60(void)
     {
         float *dst = s0->trans.f;
         float *src = w->origin;
-        MMI_COPY_LQ_A3(dst, src);
-        MMI_COPY_SQ_A3(dst);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(dst), "r"(src)
+                         : "$7", "memory");
     }
     s0->trans.f[1] -= 0.5f;
     s0->offset.f[2] = -20.0f;
@@ -276,9 +282,7 @@ void func_01B01FF0(PathTask *arg)
 {
     float m[4][4];
     float pos[4];
-    /* DEBT(REG): Keep the task in $19 across spline evaluation so the effect table uses $20. */
-    register PathTask *task __asm__("$19") = arg;
-    CurvedPath *path = task->work;
+    CurvedPath *path = arg->work;
 
     if (path->spline.delay > 0) {
         path->spline.delay--;
@@ -297,15 +301,22 @@ void func_01B01FF0(PathTask *arg)
                 func_01B06EE0(path->moving.rot.f, path->moving.trans.f, pos);
             }
         }
-        MMI_COPY_LQ_A3(path->moving.trans.f, pos);
-        MMI_COPY_SQ_A3(path->moving.trans.f);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(path->moving.trans.f), "r"(pos)
+                         : "$7", "memory");
     } else {
         if (path->intensity < 2) {
-            goto kill; /* DEBT(GOTO): preserve ee-gcc CFG */
+            func_01B05ED0(arg);
+            return;
         }
         path->intensity -= 2;
-        MMI_COPY_LQ_A3(pos, path->moving.trans.f);
-        MMI_COPY_SQ_A3(pos);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(pos), "r"(path->moving.trans.f)
+                         : "$7", "memory");
     }
     if (path->spline.mode == 2) {
         func_002DD128(m);
@@ -335,12 +346,14 @@ void func_01B01FF0(PathTask *arg)
         impact->rot.f[1] = path->moving.rot.f[1];
         {
             float *dst = path->impact.trans.f;
-            MMI_COPY_LQ_A3(dst, pos);
-            MMI_COPY_SQ_A3(dst);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(dst), "r"(pos)
+                             : "$7", "memory");
         }
         if (path->spline.mode != 2) {
-        kill:
-            func_01B05ED0(task);
+            func_01B05ED0(arg);
         } else {
             path->spline.frames = -1;
         }

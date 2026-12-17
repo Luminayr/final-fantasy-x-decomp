@@ -237,48 +237,23 @@ void func_01B00D08(W3Task *t)
     func_001A1DF0(t, 18);
 }
 
-void func_01B00D80(W3Task *t)
-{
-    int tgt = D_00313CB0.targets[0];
-    int hnd;
-    float ang;
-    float p[4];
-    float m[16];
-
-    hnd = func_001A3080(tgt, 6);
-    if (D_01B01420 < 20) {
-        ang = func_001A3620(2, 0.0f, 3.1415927f, (float)D_01B01420 / 20.0f);
-    } else {
-        ang = 3.1415927f;
-    }
-    p[0] = 0;
-    p[1] = func_001A31D0(tgt);
-    p[2] = ang;
-    func_001A3C50(tgt, hnd, D_01B01430, p);
-    VEC3_ADD(D_01B01430 + 48, D_01B01430 + 48, D_01B01470);
-    VEC3_ADD(D_01B01470, D_01B01470, D_01B01480);
-    VEC3_ADD(D_01B01480, D_01B01480, D_01B01490);
-    func_001A3A40(tgt, (float *)D_01B01430, 0);
-    D_01B01420++;
-    if (D_01B01420 >= 21) {
-        int caster = D_00313CB0.caster;
-        int ki;
-        float k;
-
-        func_001A3800(tgt, 28);
-        D_01B01470[1] -= D_01B014B0[1] * 4.0f;
-        D_01B01420 = 0;
-        func_001A3848(2, 64, 30);
-        func_001A2E80(caster, 0, m);
-        k = -100.0f;
-        __asm__ volatile("" : : "f"(k)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        __asm__ volatile("" : : "f"(k)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        VEC3_SCALEF(D_01B01480, m + 8, k, ki);
-        D_01B01490[0] = D_01B01490[1] = D_01B01490[2] = D_01B01490[3] = 0;
-        func_001A4310(1);
-        func_001A1D08(t, func_01B00FB0);
-    }
-}
+#define SHARED_FN func_01B00D80
+#define SHARED_S1 D_01B01420
+#define SHARED_S2 D_01B01430
+#define SHARED_S3 D_01B01470
+#define SHARED_S4 D_01B01480
+#define SHARED_S5 D_01B01490
+#define SHARED_S6 D_01B014B0
+#define SHARED_S7 func_01B00FB0
+#include "shared/func_01B00D30_09356.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
+#undef SHARED_S5
+#undef SHARED_S6
+#undef SHARED_S7
 
 void func_01B00FB0(W3Task *t)
 {

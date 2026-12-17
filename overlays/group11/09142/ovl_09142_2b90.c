@@ -33,7 +33,7 @@ s32 func_01B02B90(void) {
     }
     {
         void *h = D_01B00878;
-        *(volatile void **)&D_006A3924 = h;
+        *(void **)&D_006A3924 = h;
     }
     func_001AACA0(D_006A3A70);
     func_001A9EE0(D_006A3970);

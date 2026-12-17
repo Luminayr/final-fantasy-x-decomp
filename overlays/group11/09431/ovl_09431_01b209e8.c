@@ -50,7 +50,7 @@ extern float g_mtx_0ab0[16];
 extern void *D_00303550;
 
 extern void func_002DCE38(void *, void *, void *);
-extern void *func_002B7B20(void *, DrawCtx209F0 *);
+extern u8 *func_002B7B20(void *, DrawCtx209F0 *);
 
 void ovl_09431_01b209e8(void)
 {

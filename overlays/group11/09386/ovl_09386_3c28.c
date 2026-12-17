@@ -7,32 +7,33 @@ extern void fn_sys_1cdc58(void *, int);
 extern int fn_sys_1cdaf8(void *);
 
 int ovl_09386_3c28(void) {
-retry:
-    switch (g_ovl_state_44) {
-    case 0:
-        if (fn_sys_29b830(2) == 0) {
-            g_ovl_state_44 += 1;
-            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
-        return 0;
-    case 1:
-        if (fn_sys_2d0570(2) == 0) {
-            g_ovl_state_44 += 1;
-            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
-        return 0;
-    case 2:
-        if (fn_sys_294578(2) != 0) {
+    for (;;) {
+        switch (g_ovl_state_44) {
+        case 0:
+            if (fn_sys_29b830(2) == 0) {
+                g_ovl_state_44 += 1;
+                continue;
+            }
             return 0;
-        }
-        fn_sys_1cdc58(g_ovl_ptr_374, 1);
-        g_ovl_state_44 += 1;
-        goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
-    case 3:
-        if (fn_sys_1cdaf8(g_ovl_ptr_374) > 0) {
+        case 1:
+            if (fn_sys_2d0570(2) == 0) {
+                g_ovl_state_44 += 1;
+                continue;
+            }
+            return 0;
+        case 2:
+            if (fn_sys_294578(2) != 0) {
+                return 0;
+            }
+            fn_sys_1cdc58(g_ovl_ptr_374, 1);
             g_ovl_state_44 += 1;
+            continue;
+        case 3:
+            if (fn_sys_1cdaf8(g_ovl_ptr_374) > 0) {
+                g_ovl_state_44 += 1;
+            }
+            break;
         }
-        break;
+        return 0;
     }
-    return 0;
 }

@@ -1,7 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-typedef struct ChrInfo {
+typedef struct ChrInfo_09711 {
     int id;            /* 0x00 */
     void *hnd;         /* 0x04 */
     u8 pad08[0x0C];
@@ -17,7 +17,7 @@ typedef struct ChrInfo {
     u_long128 pos1;    /* 0x40 */
     float mtx0[16];    /* 0x50 */
     float mtx1[16];    /* 0x90 */
-} ChrInfo;
+} ChrInfo_09711;
 
 extern double D_01B0B060;
 
@@ -30,7 +30,7 @@ float MsGetChrHeight(int);
 int MsGetChrScale(int, float *);
 float func_00110AF0(void *);
 
-void func_01B05010(ChrInfo *c)
+void func_01B05010(ChrInfo_09711 *c)
 {
     float sc[4];
     int ang;

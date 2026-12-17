@@ -6,9 +6,9 @@ typedef struct {
     int delay;
     int timer;
     int state;
-} FadeState_09320_0c18;
+} FadeState_09320;
 
-extern FadeState_09320_0c18 g_fade_6060;
+extern FadeState_09320 g_fade_6060;
 extern int g_fade_done_606c;
 
 extern void func_01B00E58(int, int, int, int, int, int, int, int);

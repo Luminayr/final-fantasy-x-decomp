@@ -112,7 +112,7 @@ void func_00277188(Particle *p, PtEmitterB *k, T6_PSysB *s)
     p->frame = 0;
     p->age = 0;
     p->flags |= 1;
-    VU0_SQC2(0, 0, &p->position);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->position) : "memory");
     p->vel.x = k->velocity.x;
     p->vel.y = k->velocity.y;
     p->vel.z = k->velocity.z;
@@ -127,52 +127,41 @@ void func_00277188(Particle *p, PtEmitterB *k, T6_PSysB *s)
     p->scaleStep.y = k->scaleStep.y;
     p->scaleStep.z = k->scaleStep.z;
     p->scaleStep.w = 0.0f;
-    VU0_SQC2(0, 0, &p->rotation);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->rotation) : "memory");
     func_00270E40(&p->rotation.x, k->rotationRange, 0);
     func_002DD128(p->transform);
     op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);
 }
 
 extern u8 D_006A3970[];
+void func_002DCF48(void *, void *);
 
 void func_00277298(struct T6_PObj *o, struct PtEmitterB *k, T6_PrEnt *ctx)
 {
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
     float mat[4][4];
-    register int i __asm__("$19"); /* DEBT(REG): keep the burst counter in s3 across calls */
+    int i;
 
-    if (s->delay == 0) {
-        register u32 cnt __asm__("$2"); /* DEBT(REG): test the initial burst size in v0 */
-        func_002DCF48(mat, D_006A3970);
-        i = 0;
-        cnt = k->draw.burst;
-        if (cnt != 0) {
-            do {
-                Particle *p = &s->parts[s->next];
-                float *q;
-                u32 idx;
-                func_00277188(p, k, s);
-                q = &p->position.x;
-                VU0_LQC2(31, 0, &mat[3][0]);
-                VU0_SQC2(31, 0, q);
-                func_00270E40(q, k->spread, k->spreadMode);
-                idx = s->next + 1;
-                s->next = idx;
-                if (idx >= (u32)k->count) {
-                    s->next = 0;
-                }
-                {
-                    register int lim __asm__("$2") = k->draw.burst; /* DEBT(REG): compare the reloaded burst limit in v0 */
-                    if (++i >= lim) {
-                        break;
-                    }
-                }
-            } while (1);
-        }
-        s->delay = k->draw.interval - 1;
-    } else {
+    if (s->delay != 0) {
         s->delay--;
+        return;
     }
+    func_002DCF48(mat, D_006A3970);
+    for (i = 0; i < k->draw.burst; i++) {
+        Particle *p = &s->parts[s->next];
+        func_00277188(p, k, s);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(&mat[3][0]), "r"(&p->position.x)
+                         : "memory");
+        func_00270E40(&p->position.x, k->spread, k->spreadMode);
+        s->next++;
+        if ((u32)s->next >= (u32)k->count) {
+            s->next = 0;
+        }
+    }
+    s->delay = k->draw.interval - 1;
 }
 
 

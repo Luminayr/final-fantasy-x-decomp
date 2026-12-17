@@ -1,9 +1,6 @@
 #include "sifcmd.h"
 
-typedef struct {
-    const char *name;
-    unsigned short version;
-} ModuleInfo;
+#include "../types/ModuleInfo.h"
 
 typedef struct {
     void *pktbuf;                          /* 0x00 command packets from the EE arrive here */
@@ -24,11 +21,7 @@ typedef struct {
     void *newaddr;
 } SifCmdCSData_t;
 
-typedef struct {
-    SifCmdHeader_t header;
-    int index;
-    int value;
-} SifCmdSRegData_t;
+#include "../../iopsound/types/SifCmdSRegData_t.h"
 
 ModuleInfo Module = { "IOP_SIF_rpc_interface", 0x0207 };
 

@@ -71,29 +71,17 @@ int func_01B03128(void)
     return 1;
 }
 
-int func_01B03130(void)
-{
-    if (func_00116068() == 0) {
-        return 0;
-    }
-    if (D_01B01048 == 0) {
-        if (func_0029B830(0x2000) != 0) {
-            return 1;
-        }
-        D_01B01048++;
-    }
-    if (D_01B0104C == 0) {
-        D_01B0104C = 1;
-        func_001CDC58(D_01B0105C, 0);
-    }
-    if (D_01B01050 == 0) {
-        if (func_001CDAF8(D_01B0105C) > 0) {
-            return ++D_01B01050;
-        }
-        return 1;
-    }
-    return D_01B01050;
-}
+#define SHARED_FN func_01B03130
+#define SHARED_S1 D_01B01048
+#define SHARED_S2 D_01B0104C
+#define SHARED_S3 D_01B0105C
+#define SHARED_S4 D_01B01050
+#include "shared/func_01B01A08_09089.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
 
 int func_01B031E8(void)
 {

@@ -14,15 +14,13 @@ int func_01B09E20(void)
 top:
     switch (D_01B00044) {
     case 0:
-        if (func_0029B830(2) == 0) {
-            goto inc; /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
-        return 0;
-    case 1:
-        if (func_002D0570(2) != 0) {
+        if (func_0029B830(2) != 0) {
             return 0;
+        case 1:
+            if (func_002D0570(2) != 0) {
+                return 0;
+            }
         }
-    inc:
         D_01B00044++;
         goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 2:

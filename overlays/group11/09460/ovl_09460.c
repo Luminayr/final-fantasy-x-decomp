@@ -197,53 +197,17 @@ void func_01B00BA8(W3Task *t)
     func_001A1D50(t, func_001A20D8);
 }
 
-void func_01B00C50(W3Task *t)
-{
-    RcefObj *o = (RcefObj *)t;
-    float ang;
-    float sc;
-    float spd;
-    float s;
-
-    t->frame[t->sp].count = 0;
-    t->frame[t->sp].arg1 = func_002EFD78() % 256;
-    *(int *)((t->sp << 4) + (int)t + 0x34) = 0;
-    ang = (float)func_002EFD78() * 4.656612873077393e-10f * 360.0f;
-    sc = (float)func_002EFD78() * 4.656612873077393e-10f * 0.2f + 0.1f;
-    spd = 0.2f / (float)D_01B014C4;
-    o->flagsBC |= 0x4000;
-    o->pos[0] = D_01B014E0[0];
-    o->pos[1] = D_01B014E0[1];
-    o->pos[2] = D_01B014E0[2];
-    o->pos[3] = 0;
-    o->rot[0] = 0;
-    o->rot[1] = 0;
-    o->rot[2] = ang;
-    o->rot[3] = 0;
-    o->scale[0] = sc;
-    o->scale[1] = sc;
-    o->scale[2] = sc;
-    o->scale[3] = 0;
-    o->scale_vel[0] = spd;
-    o->scale_vel[1] = spd;
-    o->scale_vel[2] = spd;
-    o->scale_vel[3] = 0;
-    s = (float)func_002EFD78() * 4.656612873077393e-10f * 0.4f + 0.6f;
-    o->vel[0] = D_01B01500[0] * s;
-    o->vel[1] = D_01B01500[1] * s;
-    o->vel[2] = D_01B01500[2] * s;
-    o->vel[3] = 0;
-    o->rgba_vel[3] = 0;
-    o->rgba[0] = 0.609375f;
-    o->rgba[1] = 0.6640625f;
-    o->rgba[2] = 0.4140625f;
-    o->rgba[3] = 1.0f;
-    o->rgba_vel[0] = -0.546875f / (float)D_01B014C4;
-    o->rgba_vel[1] = -0.5859375f / (float)D_01B014C4;
-    o->rgba_vel[2] = -0.390625f / (float)D_01B014C4;
-    func_001A0000(&D_00313CB0, o, 0);
-    func_001A1D20(t, func_01B00EA8);
-}
+#define SHARED_FN func_01B00C50
+#define SHARED_S1 D_01B014C4
+#define SHARED_S2 D_01B014E0
+#define SHARED_S3 D_01B01500
+#define SHARED_S4 func_01B00EA8
+#include "shared/func_01B00BB8_09237.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
 
 void func_01B00EA8(W3Task *t)
 {
@@ -258,7 +222,6 @@ void func_01B00EA8(W3Task *t)
     float e;
     /* DEBT(REG): Keep k in $f1 to avoid a register copy during setup. */
     register float k __asm__("$f1");
-    register float a __asm__("$f1");
     /* DEBT(REG): Keep g in $f2 to avoid a register copy during setup. */
     register float g __asm__("$f2");
     float dy;
@@ -267,8 +230,8 @@ void func_01B00EA8(W3Task *t)
     int n;
     float *po;
 
-    a = (float)t->frame[t->sp].arg1;
-    e = D_01B01520 * a / 255.0f;
+    k = (float)t->frame[t->sp].arg1;
+    e = D_01B01520 * k / 255.0f;
     g = D_01B01524;
     i = t->frame[t->sp].count;
     k = g + e;
@@ -331,20 +294,11 @@ void func_01B00EA8(W3Task *t)
     }
 }
 
-void func_01B01178(W3Task *t)
-{
-    RcefObj *o = (RcefObj *)t;
-
-    func_001A13A0(o, D_00313CB0.targets[t->frame[t->sp].count], 6);
-    func_001A1420(o, 0x10);
-    o->scale[3] = 0;
-    o->scale[0] = 0.15f;
-    o->scale[1] = 0.15f;
-    o->scale[2] = 0.15f;
-    func_0019FFD0(&D_00313CB0, o, 0, 0);
-    func_001A1D08(t, func_01B00B98);
-    func_001A1D50(t, func_001A20D8);
-}
+#define SHARED_FN func_01B01178
+#define SHARED_S1 func_01B00B98
+#include "shared/func_01B010F0_09237.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
 void func_01B01228(W3Task *t)
 {

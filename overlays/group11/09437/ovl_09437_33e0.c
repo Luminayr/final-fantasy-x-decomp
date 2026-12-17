@@ -21,10 +21,10 @@ typedef struct {
     u8 padCC[0x4];
     Vec4 pos;
     u8 padE0[0x50];
-} OvlObj_09437_33e0; /* size 0x130 */
+} Ovl09437Obj; /* size 0x130 */
 
 typedef struct {
-    OvlObj_09437_33e0 obj[22]; /* 0x0000..0x1A20 */
+    Ovl09437Obj obj[22]; /* 0x0000..0x1A20 */
     u8 pad1A20[0x170];
     Vec4 v1B90;     /* 0x1B90 */
     Vec4 v1BA0;     /* 0x1BA0 */
@@ -47,7 +47,7 @@ extern void func_01B09C50(void *, s32, s32, float, float);
 
 void func_01B033E0(void) {
     Ovl09437Work *w = D_01B0A5F0;
-    OvlObj_09437_33e0 *o;
+    Ovl09437Obj *o;
 
     copy_vec(&w->v1BA0, &w->v1C10);
     o = &w->obj[9];

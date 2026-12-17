@@ -17,6 +17,7 @@ void func_01B00D38(void);
 
 void func_01B00FF8(void *arg0, void *arg1)
 {
+    u32 yc;
     DmaChannel *ch;
     Qword *p;
     int n;
@@ -71,9 +72,8 @@ void func_01B00FF8(void *arg0, void *arg1)
     p->w[3] = 0;
     p++;
     {
-        register u32 yc __asm__("$8") = 0x8CF8; /* DEBT(REG): pin to match ee-gcc register allocation */
+        yc = 0x8CF8;
         p->w[1] = yc;
-        __asm__("" : "+m"(*p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p->w[0] = 0x8FF8;
         p->w[2] = 0;
         p->w[3] = 0;
@@ -99,34 +99,34 @@ void func_01B00FF8(void *arg0, void *arg1)
     p->w[0] = 0x8FF8; p->w[1] = y; p->w[2] = 0; p->w[3] = 0;
     y = 0x87F8;
     {
-        register u32 yt __asm__("$8") = 0x77F8; /* DEBT(REG): pin to match ee-gcc register allocation */
+        yc = 0x77F8;
         p++;
         p->w[0] = 0; p->w[1] = 0; p->w[2] = 0; p->w[3] = 0;
         p++;
-        p->w[0] = 0x6FF8; p->w[1] = yt; p->w[2] = 0; p->w[3] = 0;
+        p->w[0] = 0x6FF8; p->w[1] = yc; p->w[2] = 0; p->w[3] = 0;
         p++;
         p->w[0] = 0; p->w[1] = 0; p->w[2] = 0; p->w[3] = 0;
         p++;
-        p->w[0] = 0x8FF8; p->w[1] = yt; p->w[3] = 0;
-        yt = 0x8CF8;
-        __asm__("" : "+r"(yt) : "m"(p->w[3])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        p->w[0] = 0x8FF8; p->w[1] = yc; p->w[3] = 0;
+        yc = 0x8CF8;
+        __asm__("" : "+r"(yc) : "m"(p->w[3]));
         p->w[2] = 0;
         p++;
         p->w[0] = 0;  p->w[1] = 0;  p->w[3] = 0;  p->w[2] = 0;
         p++;
         p->w[0] = 0x6FF8;  p->w[1] = y; p->w[2] = 0; p->w[3] = 0;
         p++;
-        p->w[0] = 0;  p->w[1] = 0;  p->w[3] = 0; __asm__("" : "+m"(*p)); p->w[2] = 0; /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        p->w[0] = 0;  p->w[1] = 0;  p->w[3] = 0;  p->w[2] = 0;
         p++;
-        p->w[1] = y; __asm__("" : "+m"(*p)); p->w[0] = 0x8FF8; p->w[2] = 0; p->w[3] = 0; /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        p->w[1] = y;  p->w[0] = 0x8FF8; p->w[2] = 0; p->w[3] = 0;
         p++;
-        p->w[0] = 0;  p->w[1] = 0;  p->w[3] = a; __asm__("" : "+m"(*p)); p->w[2] = 0; /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        p->w[0] = 0;  p->w[1] = 0;  p->w[3] = a;  p->w[2] = 0;
         p++;
-        p->w[0] = 0x6FF8; p->w[1] = yt; p->w[3] = 0;  p->w[2] = 0;
+        p->w[0] = 0x6FF8; p->w[1] = yc; p->w[3] = 0;  p->w[2] = 0;
         p++;
         p->w[0] = 0;  p->w[1] = 0; __asm__("" : "+m"(*p)); p->w[3] = a;  p->w[2] = 0; /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p++;
-        p->w[0] = 0x8FF8; p->w[1] = yt; p->w[3] = 0; p->w[2] = 0;
+        p->w[0] = 0x8FF8; p->w[1] = yc; p->w[3] = 0; p->w[2] = 0;
     }
     func_002DBA28(ch, (void *)0xF0000000U);
     func_002DA610(0, 0);

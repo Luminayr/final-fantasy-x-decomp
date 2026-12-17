@@ -14,20 +14,6 @@ extern void g_fn_82e0(void *, int);
 extern void g_fn_73a8(int);
 extern void g_fn_af98(void);
 
-void func_01B042C0(void)
-{
-    int i;
-
-    func_00103208(g_fn_63e8(0));
-    g_fn_7be8(0x3018);
-    for (i = 1; i < g_cnt_aa8[1]; i++) {
-        g_fn_7198(i);
-    }
-    if (g_state_db20->cleanedUp == 0) {
-        g_fn_7460(1);
-        g_fn_7810(-1, 0);
-        g_fn_82e0(g_sym_dae0, 0);
-        g_fn_73a8(1);
-        g_fn_af98();
-    }
-}
+#define SHARED_FN func_01B042C0
+#include "shared/func_01B05FF0_09478.inc.c"
+#undef SHARED_FN

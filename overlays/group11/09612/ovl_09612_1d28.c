@@ -33,11 +33,7 @@ void func_01B01D28(void *a0) {
     r = func_01B09260(&D_01B0A488);
     func_01B09260(&D_01B0A4E8);
     if (r == 0) {
-        /* DEBT(REG): Keep the saved vector destination in v1. */
-        register float *dst __asm__("$3") = s->vec14E0;
-        float *src = s->vec1500;
-        __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-        __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+        __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(s->vec14E0), "r"(s->vec1500) : "$7", "memory");
         func_01B04E30(&D_01B0A548);
         func_01B07860();
     } else {

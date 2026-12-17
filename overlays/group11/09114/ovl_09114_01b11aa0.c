@@ -93,28 +93,20 @@ void func_01B11AA0(Visit11AA0 *ctx)
 
     if (ctx->visited & 1) {
         Node11AA0 *n = ctx->node;
-        if (n->flag54 & 1) {
+        {
             Msg11AA0 *hp = &msg;
-            u8 *p44;
-            u8 *pos;
-            p44 = n->p44;
-            __asm__("" : : "r"(vec.v)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            msg.a = (u32)n;
-            __asm__("" : "+r"(p44) : "m"(msg.a)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            pos = p44 + 0x20;
-            __asm__("" : "+r"(hp) : "r"(pos)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            {
-                Msg11AA0 *a0 = hp;
-                __asm__("" : "+r"(pos), "+r"(hp) : "r"(a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                msg.b = (u32)pos;
+            if (n->flag54 & 1) {
+                u8 *p44 = n->p44;
+                msg.a = (u32)n;
+                __asm__("" : "+r"(hp), "+r"(p44));
+                msg.b = (u32)(p44 + 0x20);
                 hp->c = (u32)vec.v;
-                fn_ovl_119a8(a0);
+                fn_ovl_119a8(hp);
+                n->flag54 &= 0xFE;
             }
-            n->flag54 &= 0xFE;
         }
         {
-            register u8 *sp_p __asm__("$29") = unused; /* DEBT(REG): pin to match ee-gcc register allocation */
-            __asm__("" : "+r"(sp_p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            register u8 *sp_p __asm__("$29");
             func_002DCEC8((float *)(sp_p + 0x40), n->p48 + 0xA0);
         }
         vec.v[3] = 1.0f;

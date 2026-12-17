@@ -7,7 +7,7 @@
 #include "ovl_vec_helpers.h"
 #include "ovl_resident.h"
 extern float D_01B01850[4];
-typedef union TtVec { float v[4]; double d[2]; } TtVec;
+#include "../../types/TtVec.h"
 
 void func_01B00D88(float *dst, float *src)
 {
@@ -41,45 +41,17 @@ void func_01B00EA8(float *a, float *b)
     func_002DD0B0(b, tmp);
 }
 
-void func_01B00EF8(float *m, float *dir)
-{
-    float x[4];
-    float y[4];
-    float z[4];
-    TtVec up = *(const TtVec *)D_01B01850;
+#define SHARED_FN func_01B00EF8
+#define SHARED_S1 D_01B01850
+#include "shared/func_01B01DC8_09089.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
-    func_002DCEC8(z, dir);
-    func_002DCE80(x, &up, z);
-    func_002DCE80(y, z, x);
-    func_002DCEC8(x, x);
-    func_002DCEC8(y, y);
-    ((u_long128 *)m)[3] = 0;
-    m[0] = x[0]; m[1] = x[1]; m[2] = x[2]; m[3] = 0;
-    m[4] = y[0]; m[5] = y[1]; m[6] = y[2]; m[7] = 0;
-    m[8] = z[0]; m[9] = z[1]; m[10] = z[2]; m[11] = 0;
-    m[15] = 1.0f;
-}
-
-void func_01B00FF0(float *m, float *from, float *to)
-{
-    float delta[4];
-    float x[4];
-    float y[4];
-    float z[4];
-    TtVec up = *(const TtVec *)D_01B01850;
-
-    func_002DD038(delta, to, from);
-    func_002DCEC8(z, delta);
-    func_002DCE80(x, &up, z);
-    func_002DCE80(y, z, x);
-    func_002DCEC8(x, x);
-    func_002DCEC8(y, y);
-    ((u_long128 *)m)[3] = 0;
-    m[0] = x[0]; m[1] = x[1]; m[2] = x[2]; m[3] = 0;
-    m[4] = y[0]; m[5] = y[1]; m[6] = y[2]; m[7] = 0;
-    m[8] = z[0]; m[9] = z[1]; m[10] = z[2]; m[11] = 0;
-    m[15] = 1.0f;
-}
+#define SHARED_FN func_01B00FF0
+#define SHARED_S1 D_01B01850
+#include "shared/func_01B01EC0_09089.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
 
 float func_01B01110(float *v)
 {
@@ -142,24 +114,6 @@ int func_01B01308(TtRing *r)
 #include "timed_effect_update.inc"
 }
 
-int func_01B01460(TtRing *r)
-{
-    int i;
-    TtEnt *e;
-    TtSlot *sl;
-
-    if (r->active == 0) {
-        return 0;
-    }
-    sl = r->slot;
-    e = r->entries;
-    for (i = 0; i < r->count; i++, sl++, e++) {
-        if (sl->enabled != 0) {
-            if (e->on_end != 0) {
-                e->on_end(e->arg);
-            }
-            sl->enabled = 0;
-            r->active = r->active - 1;
-        }
-    }
-}
+#define SHARED_FN func_01B01460
+#include "shared/func_01B034E0_09142.inc.c"
+#undef SHARED_FN

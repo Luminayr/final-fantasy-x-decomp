@@ -91,22 +91,13 @@ void func_01B00638(W3Task *t)
 
 void func_01B006B0(W3Task *t)
 {
-    register int caster __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    int idx;
-    int *cp;
-    register RcefMainCtx *cx __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    int cnt;
+    int caster = D_00313CB0.caster;
 
-    cp = &D_01B011B0;
-    cx = &D_00313CB0;
-    idx = *cp + 1;
-    cnt = cx->target_count;
-    caster = cx->caster;
-    *cp = idx;
-    if (idx < cnt) {
-        caster = 40 / (cnt - 1);
+    D_01B011B0++;
+    if (D_01B011B0 < D_00313CB0.target_count) {
+        int delay = 40 / (D_00313CB0.target_count - 1);
         func_001A1D08(t, func_01B00638);
-        func_001A1DF0(t, caster);
+        func_001A1DF0(t, delay);
     } else {
         func_001A2B80(caster, 0xC2);
         func_001A2CA0(caster, 2, 4);
@@ -158,12 +149,13 @@ void func_01B00898(W3Task *t)
     float c[4];
     int n;
     float k;
-    register int ki __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    W3Frame *fp;
     int cn;
     int tgt;
     float len;
 
-    cn = t->frame[t->sp].count;
+    fp = (W3Frame *)((char *)t + t->sp * 16);
+    cn = *(int *)((char *)fp + 0x2C);
     tgt = D_00313CB0.targets[cn];
     func_001A2F00(D_00313CB0.caster, 0xB, a);
     if (func_001AF358() == 0x2380000) {
@@ -177,8 +169,11 @@ void func_01B00898(W3Task *t)
     }
     n = (int)(len / 6.0f);
     k = 1.0f / (float)n;
-    MIPS_MFC1(ki, k);
-    VEC3_SCALE(c, c, ki);
+    {
+        register int ki __asm__("$2");
+        __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(k));
+        VEC3_SCALE(c, c, ki);
+    }
     o->pos[0] = a[0];
     o->pos[1] = a[1];
     o->pos[2] = a[2];
@@ -234,7 +229,7 @@ void func_01B00B90(W3Task *t)
     VEC3_COPY(v, s->pos);
     VEC3_COPY(&v[4], s->vel);
     k = 0.06f;
-    MIPS_MFC1(ki, k);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(k));
     VEC3_SCALE_L(&v[4], &v[4], ki);
     u = (float)func_002EFD78() * 4.656612873077393e-10f * 0.1f + 0.1f;
     v[5] -= u;
@@ -291,7 +286,7 @@ void func_01B00D98(W3Task *t)
     VEC3_COPY(v, s->pos);
     VEC3_COPY(&v[4], s->vel);
     k = 0.1f;
-    MIPS_MFC1(ki, k);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(k));
     VEC3_SCALE(&v[4], &v[4], ki);
     o->rot[2] = ang;
     o->pos[3] = 0;

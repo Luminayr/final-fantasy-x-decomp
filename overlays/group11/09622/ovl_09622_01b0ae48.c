@@ -108,8 +108,8 @@ loop:
 
         {
             void **p = args;
-            *(volatile void **)&p[1] = D_01B00978;
-            *(volatile void **)&p[2] = D_01B00750;
+            p[1] = D_01B00978;
+            p[2] = D_01B00750;
             p[3] = s4->common.secondOrigin;
             p[4] = D_01B00720;
             p[5] = s1;

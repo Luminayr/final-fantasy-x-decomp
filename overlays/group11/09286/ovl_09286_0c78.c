@@ -10,9 +10,9 @@ typedef struct {
     float f20;
     int w24;
     int w28;
-} OvlState_09286_0c78;
+} Ovl09286State_0c78;
 
-extern OvlState_09286_0c78 g_ovl_state;
+extern Ovl09286State_0c78 g_ovl_state;
 extern P8PObj g_ovl_ctx;
 extern u8 g_ovl_mgr[];
 
@@ -27,7 +27,7 @@ extern void fn_ovl_4f78(void *, int);
 
 void ovl_09286_0c78(void *arg0)
 {
-    OvlState_09286_0c78 *st = &g_ovl_state;
+    Ovl09286State_0c78 *st = &g_ovl_state;
     P8PObj *ctx;
     int i;
 

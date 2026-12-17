@@ -2,7 +2,7 @@
 
 typedef unsigned long u64;
 
-typedef struct Part30_09525_2fd0 {
+typedef struct Part30_09525 {
     float pos[4];
     float vel[4];
     float f20;
@@ -10,7 +10,7 @@ typedef struct Part30_09525_2fd0 {
     u16 h26;
     s16 h28;
     u8 pad2A[6];
-} Part30_09525_2fd0;
+} Part30_09525;
 
 typedef struct WorkC0 {
     u16 h00;
@@ -35,7 +35,7 @@ typedef struct ResPtr {
     u8 *p04;
 } ResPtr;
 
-extern Part30_09525_2fd0 D_01B00660[128];
+extern Part30_09525 D_01B00660[128];
 extern int D_01B057E0;
 extern int D_01B0629C;
 extern void *D_01B062A0;
@@ -75,7 +75,7 @@ extern void func_01B02D48(void);
 
 void func_01B02FD0(void)
 {
-    Part30_09525_2fd0 *p = D_01B00660;
+    Part30_09525 *p = D_01B00660;
     WorkC0 *w = (WorkC0 *)func_002B3888(0xC0);
     int i;
 

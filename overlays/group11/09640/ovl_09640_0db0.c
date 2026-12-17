@@ -143,16 +143,13 @@ void ovl_09640_1008(void)
     /* DEBT(REG): Keep pv1 in $18 to avoid an extra move. */
     register Vec4 *pv1 __asm__("$18");
     Vec4 *p420;
-    /* DEBT(REG): Keep p440 in $20 to avoid an extra move. */
-    register Vec4 *p440 __asm__("$20");
-    /* DEBT(REG): Keep sub in $16 to avoid an extra move. */
-    register u8 *sub __asm__("$16");
+    Vec4 *p440;
 
     {
         int z = 0;
         Vec4 *p0 = &v0;
         /* DEBT(ORDER): Keep z live at this point to preserve instruction scheduling. */
-        __asm__("" : "+r"(z), "+r"(p0) : "r"(s1));
+        __asm__("" : "+r"(z), "+r"(p0), "+r"(s1));
         /* DEBT(ORDER): Keep p0, s1 live at this point to preserve instruction scheduling. */
         func_01B017C8(z, p0, 0);
     }
@@ -167,24 +164,26 @@ void ovl_09640_1008(void)
     }
     p420 = &s1->v420;
     VEC_COPY(p420, &v0);
-    sub = s1->sub390;
-    /* DEBT(ORDER): Keep sub live at this point to preserve instruction scheduling. */
-    __asm__("" : "+r"(sub));
-    func_01B02A38(0, sub);
-    func_01B02FB8(0, sub, pv1);
+    {
+        u8 *sub1 = s1->sub390;
+        /* DEBT(ORDER): Keep sub1 live at this point to preserve instruction scheduling. */
+        __asm__("" : "+r"(sub1), "+r"(pv1), "+r"(p420));
+        func_01B02A38(0, sub1);
+        func_01B02FB8(0, sub1, pv1);
+    }
     VEC_COPY(&s1->v3C0, p420);
     VEC_COPY(&s1->v430, pv1);
     p440 = &s1->v440;
     VEC_COPY(p440, &v0);
     {
         float fy = s1->v440.y;
-        sub = s1->sub3D0;
+        u8 *sub2 = s1->sub3D0;
         /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
-        __asm__ volatile("");
+        __asm__ volatile("" : "+r"(sub2) : "r"(pv1), "r"(p420));
         s1->v440.y = fy + 47.0f;
+        func_01B02A38(-1, sub2);
+        func_01B02FB8(-1, sub2, pv1);
     }
-    func_01B02A38(-1, sub);
-    func_01B02FB8(-1, sub, pv1);
     VEC_COPY(&s1->v400, p440);
     func_01B02530(-1, 1);
     func_01B02490(-1, 0);
@@ -193,7 +192,7 @@ void ovl_09640_1008(void)
         s1->f740 = v1.y;
         VEC_COPY(p460, p420);
         /* DEBT(ORDER): Keep pv1 live at this point to preserve instruction scheduling. */
-        __asm__("" : "+r"(pv1));
+        __asm__("" : "+r"(pv1), "=m"(v2.x) : "r"(p440));
         v2.x = 0.0f;
         v2.y = 0.0f;
         v2.z = -5.0f;

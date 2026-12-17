@@ -1,7 +1,7 @@
 /* Overlay 09395: ring helpers; ee-gcc 2.96 with period assembler. */
 #include "ffx/types.h"
 
-typedef union TtVec { float v[4]; double d[2]; } TtVec;
+#include "../../types/TtVec.h"
 
 int func_01B03C10(char *fmt, ...)
 {

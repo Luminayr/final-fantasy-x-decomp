@@ -40,8 +40,11 @@ void func_01B0B6B8(AnimatedTrail *tr, P9Vec *basis, P9Vec *curPos)
     }
     {
         P9Vec *dst = ShapeTrailSample(tr, tr->head);
-        MMI_COPY_LQ_A3(dst, curPos);
-        MMI_COPY_SQ_A3(dst);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(dst), "r"(curPos)
+                         : "$7", "memory");
     }
 
     remain = 32;
@@ -51,24 +54,28 @@ void func_01B0B6B8(AnimatedTrail *tr, P9Vec *basis, P9Vec *curPos)
     for (i = 0; i < tr->steps; i++) {
         if (acc >= segLen) {
             int prev = idx - 1;
-            /* DEBT(REG): Transfer the VU length bits through a3 before mtc1. */
-            register u32 lenBits __asm__("$7");
             if (prev < 0) {
                 prev = 31;
             }
             acc -= segLen;
-            MMI_COPY_LQ_A3(&p0, ShapeTrailSample(tr, idx));
-            MMI_COPY_SQ_A3(&p0);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(&p0), "r"(ShapeTrailSample(tr, idx))
+                             : "$7", "memory");
             func_002DD038(&diff, &tr->position[prev], &p0);
-            VU0_LQC2(1, 0, &diff);
-            VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
-            VU0_OP("vaddy.x $vf1, $vf1, $vf1");
-            VU0_OP("vaddz.x $vf1, $vf1, $vf1");
-            VU0_OP("vsqrt Q, $vf1x");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf1, $vf0, Q");
-            VU0_QMFC2(lenBits, 1);
-            MIPS_MTC1(segLen, lenBits);
+            __asm__ volatile("lqc2     $vf1, 0(%1)\n"
+                             "vmul.xyz $vf1, $vf1, $vf1\n"
+                             "vaddy.x  $vf1, $vf1, $vf1\n"
+                             "vaddz.x  $vf1, $vf1, $vf1\n"
+                             "vsqrt    Q, $vf1x\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf1, $vf0, Q\n"
+                             "qmfc2    $7, $vf1\n"
+                             "mtc1     $7, %0"
+                             : "=f"(segLen)
+                             : "r"(&diff)
+                             : "$7", "memory");
             idx--;
             if (idx < 0) {
                 idx = 31;
@@ -87,8 +94,11 @@ void func_01B0B6B8(AnimatedTrail *tr, P9Vec *basis, P9Vec *curPos)
         draw->color.channel[3] = (tr->endColor.rgba[3] * i + tr->startColor.rgba[3] * (tr->steps - i)) / tr->steps;
 
         if (acc >= segLen) {
-            MMI_COPY_LQ_A3(&interp, &p0);
-            MMI_COPY_SQ_A3(&interp);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(&interp), "r"(&p0)
+                             : "$7", "memory");
         } else {
             func_002DD998(&interp, &diff, acc / segLen);
             func_002DD020(&interp, &p0, &interp);

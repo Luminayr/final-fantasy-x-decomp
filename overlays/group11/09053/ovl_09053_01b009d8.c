@@ -63,8 +63,11 @@ int func_01B009D8(void)
 
     p = &D_01B05D20;
     func_01B04108(mgr, p, 1, 0, 0, D_01B046C8, 0.07f);
-    MMI_COPY_LQ_A3(p->trans.f, v20);
-    MMI_COPY_SQ_A3(p->trans.f);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(p->trans.f), "r"(v20)
+                     : "$7", "memory");
     ang = v00[1] + 3.1415927f;
     if (ang > 3.1415927f) {
         ang -= 6.2831855f;
@@ -76,8 +79,11 @@ int func_01B009D8(void)
 
     p = &D_01B05BF0;
     func_01B04108(mgr, p, 0, 0x12, 0, D_01B046C8, 0.06f);
-    MMI_COPY_LQ_A3(p->trans.f, v30);
-    MMI_COPY_SQ_A3(p->trans.f);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(p->trans.f), "r"(v30)
+                     : "$7", "memory");
     p->rot.v.y = v00[1];
     p->param.chr = func_01B01598(-1);
 

@@ -3,20 +3,20 @@
 #include "ovl_resident.h"
 typedef struct {
     u8 bytes[0x290];
-} Target_09208_target_center;
+} Target_09208;
 
 typedef struct {
     u8 pad00[0xB0];
     float origin[4];
-    Target_09208_target_center targets[8];
-    u8 gap[0x1720 - 0xC0 - 8 * sizeof(Target_09208_target_center)];
+    Target_09208 targets[8];
+    u8 gap[0x1720 - 0xC0 - 8 * sizeof(Target_09208)];
     int count;
     u8 pad1724[0x10];
     u8 flags;
-} TargetGroup_09208_target_center;
+} TargetGroup_09208;
 
 typedef struct {
-    Target_09208_target_center *target;
+    Target_09208 *target;
     float *result;
 } PositionQuery;
 
@@ -28,7 +28,7 @@ typedef struct {
 } __attribute__((aligned(16))) CenterFrame;
 
 typedef struct {
-    TargetGroup_09208_target_center *group;
+    TargetGroup_09208 *group;
     float *result;
     const float *origin;
 } CenterCommand;
@@ -42,7 +42,7 @@ void func_01B100E8(CenterCommand *cmd)
     /* DEBT(REG): Keep frame in $29 for the assignment from &buffers. */
     register CenterFrame *frame __asm__("$29");
     CenterCommand *command = cmd;
-    TargetGroup_09208_target_center *group = command->group;
+    TargetGroup_09208 *group = command->group;
     int i;
     float *result;
     float inverseCount;
@@ -54,37 +54,36 @@ void func_01B100E8(CenterCommand *cmd)
         result = command->result;
     } else {
         i = 0;
-        frame = &buffers;
-        /* DEBT(ORDER): Keep frame live across this point. */
-        __asm__("" : "+r"(frame));
         func_002DD0B0(frame->origin, command->origin);
+        /* DEBT(ORDER): Keep frame live across this point. */
+        frame = &buffers;
         buffers.sum[0] = 0.0f;
         buffers.sum[1] = 0.0f;
         buffers.sum[2] = 0.0f;
         buffers.sum[3] = 1.0f;
         for (; i < group->count; i++) {
             /* DEBT(REG): Keep current in $29 for the func_01B13A60 operands. */
-            register CenterFrame *current __asm__("$29") = &buffers;
+            frame = &buffers;
             {
                 /* DEBT(REG): retain the EE query setup and target stride scheduling. */
-                int stride = sizeof(Target_09208_target_center);
+                int stride = sizeof(Target_09208);
                 int offset;
-                TargetGroup_09208_target_center *entry;
+                TargetGroup_09208 *entry;
                 buffers.query.result = buffers.position;
                 offset = i * stride;
-                entry = (TargetGroup_09208_target_center *)((unsigned)offset + (unsigned)group);
+                entry = (TargetGroup_09208 *)((unsigned)offset + (unsigned)group);
                 buffers.query.target = entry->targets;
             }
-            func_01B13A60(&current->query);
+            func_01B13A60(&frame->query);
             OVL_VEC3_OP("vsub", buffers.position, buffers.position, buffers.origin);
             OVL_VEC3_OP("vadd", buffers.sum, buffers.sum, buffers.position);
         }
         inverseCount = 1.0f / group->count;
-        VU0_LQC2(31, 0, buffers.sum);
-        VU0_LQC2(29, 0, buffers.position);
-        VU0_QMTC2(30, inverseCount);
-        VU0_OP("vmulx.xyz $vf29, $vf31, $vf30x");
-        VU0_SQC2(29, 0, buffers.position);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(buffers.sum) : "memory");
+        __asm__ volatile("lqc2 $vf29, 0(%0)" : : "r"(buffers.position) : "memory");
+        __asm__ volatile("qmtc2 %0, $vf30" : : "r"(inverseCount));
+        __asm__ volatile("vmulx.xyz $vf29, $vf31, $vf30x");
+        __asm__ volatile("sqc2 $vf29, 0(%0)" : : "r"(buffers.position) : "memory");
         result = command->result;
         OVL_VEC3_OP("vadd", result, buffers.origin, buffers.position);
     }

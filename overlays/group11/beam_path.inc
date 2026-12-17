@@ -19,8 +19,7 @@ void BEAM_PATH_INIT(BeamPath *path, float *start, float *end, float bend)
     float offset[4];
     float angles[4];
     float dx, dz;
-    /* DEBT(REG): Keep dy in $f3 through the two control point calculations. */
-    register float dy __asm__("$f3");
+    float dy;
     float *v0;
     float *v1;
 
@@ -36,8 +35,7 @@ void BEAM_PATH_INIT(BeamPath *path, float *start, float *end, float bend)
 
     {
         float x0 = start[0];
-        /* DEBT(REG): Keep x1 in $f1 while loading the Y and Z coordinates. */
-        register float x1 __asm__("$f1") = end[0] - x0;
+        float x1 = end[0] - x0;
         float y1 = end[1];
         /* DEBT(REG): Keep y0 in $f2 until the Y difference is computed. */
         register float y0 __asm__("$f2");

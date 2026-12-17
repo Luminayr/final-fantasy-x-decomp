@@ -7,7 +7,7 @@
 #include "vu0.h"
 
 #include "ovl_vec.h"
-typedef struct OvlCtx_09244_0820 {
+typedef struct Ovl09244Ctx {
     u8 pad00[0xC0];
     float fC0;
     float fC4;
@@ -20,14 +20,14 @@ typedef struct OvlCtx_09244_0820 {
     u8 padEC[0x34];
     int w120;
     u8 pad124[0x0C];
-} OvlCtx_09244_0820;
+} Ovl09244Ctx;
 
 extern u8 D_01B00040[];
 extern int D_01B00388[4];
 extern u8 D_01B00398[];
 extern const P8MotCmd D_01B003C8[];
 extern P8Motion D_01B05128;
-extern OvlCtx_09244_0820 D_01B05150[4];
+extern Ovl09244Ctx D_01B05150[4];
 extern P8CharacterPath D_01B05610[2];
 extern P8SoundFollower D_01B05790;
 extern int D_01B057F0;
@@ -44,7 +44,7 @@ extern void func_01B03ED0(void);
 float func_002B3DB0(float);
 void func_01B03828(void *, void *, void *, int);
 void func_01B00FE0(int, void *, int);
-void func_01B03900(void *, void *, int, int, float, int, void *);
+void *func_01B03900(void *, void *, int, int, float, int, void *);
 int func_01B00D90(int);
 void func_01B04630(void *, void *, void *);
 void func_01B04738(void *, void *, void *);
@@ -61,7 +61,7 @@ int func_01B00820(void)
     Vec4 v2;
     u8 *buf = D_01B76600;
     P8PppMgr *mgr;
-    OvlCtx_09244_0820 *ctx;
+    Ovl09244Ctx *ctx;
     int i;
     u8 *t;
 
@@ -77,10 +77,12 @@ int func_01B00820(void)
         func_01B03900(mgr, ctx, 0, D_01B00388[i], 0.15f, 0,
                       (i == 3) ? func_01B03EC0 : func_01B03ED0);
         {
-            /* DEBT(REG): Keep vp in $3 to match the original register allocation. */
-            register Vec4 *vp __asm__("$3") = &ctx->pos;
-            MMI_COPY_LQ_A3(vp, &v0);
-            MMI_COPY_SQ_A3(vp);
+            Vec4 *vp = &ctx->pos;
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(vp), "r"(&v0)
+                             : "$7", "memory");
         }
         ctx->fC0 = func_002B3DB0(6.2831855f);
         ctx->fC4 = func_002B3DB0(6.2831855f);

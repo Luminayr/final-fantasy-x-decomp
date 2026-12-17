@@ -132,30 +132,17 @@ int func_01B00B78(void)
     return 1;
 }
 
-int func_01B00B80(void)
-{
-    if (Sg_GetCurExecFrames() == 0) {
-        return 0;
-    }
-    if (D_01B005D0 == 0) {
-        if (func_0029B830(0x2000) != 0) {
-            return 1;
-        }
-        D_01B005D0 = D_01B005D0 + 1;
-    }
-    if (D_01B005D4 == 0) {
-        D_01B005D4 = 1;
-        MsEffectReady(D_01B005DC, 0);
-    }
-    if (D_01B005D8 == 0) {
-        if (MsEffectMotionLevel(D_01B005DC) > 0) {
-            D_01B005D8 = D_01B005D8 + 1;
-            return D_01B005D8;
-        }
-        return 1;
-    }
-    return D_01B005D8;
-}
+#define SHARED_FN func_01B00B80
+#define SHARED_S1 D_01B005D0
+#define SHARED_S2 D_01B005D4
+#define SHARED_S3 D_01B005DC
+#define SHARED_S4 D_01B005D8
+#include "shared/func_01B010A0_09299.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
+#undef SHARED_S4
 
 int func_01B00C38(void)
 {
@@ -222,49 +209,25 @@ void func_01B00E88(int a, int b)
 {
 }
 
-void func_01B00E90(TtRing *r, TtEnt *tbl, int n)
-{
-    int i;
-
-    func_01B00DF0(D_01B011C0);
-    if (n > 32) {
-        func_01B00E20(D_01B011C0);
-    }
-    func_002EF0D0(r, 0, sizeof(*r));
-    r->entries = tbl;
-    r->count = n;
-    r->active = n;
-    for (i = 0; i < n; i++) {
-        r->slot[i].enabled = 1;
-    }
-}
+#define SHARED_FN func_01B00E90
+#define SHARED_S1 func_01B00DF0
+#define SHARED_S2 D_01B011C0
+#define SHARED_S3 func_01B00E20
+#include "shared/func_01B02158_09089.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2
+#undef SHARED_S3
 
 int func_01B00F40(TtRing *r)
 {
 #include "timed_effect_update.inc"
 }
 
-int func_01B01098(TtRing *r)
-{
-    int i;
-    TtEnt *e;
-    TtSlot *sl;
-
-    if (r->active == 0) {
-        return 0;
-    }
-    sl = r->slot;
-    e = r->entries;
-    for (i = 0; i < r->count; i++, sl++, e++) {
-        if (sl->enabled != 0) {
-            if (e->on_end != 0) {
-                e->on_end(e->arg);
-            }
-            sl->enabled = 0;
-            r->active = r->active - 1;
-        }
-    }
-    if (r->active != 0) {
-        func_01B00E20(D_01B011D0);
-    }
-}
+#define SHARED_FN func_01B01098
+#define SHARED_S1 func_01B00E20
+#define SHARED_S2 D_01B011D0
+#include "shared/func_01B01098_09336.inc.c"
+#undef SHARED_FN
+#undef SHARED_S1
+#undef SHARED_S2

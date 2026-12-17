@@ -185,45 +185,49 @@ void pppKeOfsMatXYZ(ScriptWork *base, PropertyEvent *event, T6_PrEnt *ctx)
     Vec4 transformed;
     Vec4 *matrix = base->m10;
     s32 *slots = ctx->slot;
-    s32 scaleOffset = slots[2];
-    register s32 workOffset __asm__("$18") = slots[0]; /* DEBT(REG): start the pivot offset in s2. */
-    s32 angleOffset = slots[1];
+    s32 scaleOffset = slots[2] + sizeof(ScriptWork);
+    register s32 workOffset __asm__("$18") = slots[0] + sizeof(ScriptWork); /* DEBT(REG): start the pivot offset in s2. */
+    s32 angleOffset = slots[1] + sizeof(ScriptWork);
     Vec4 *scale;
-    register KeOfsPtWork *work __asm__("$18"); /* DEBT(REG): reuse s2 for the resolved pivot. */
+    KeOfsPtWork *work;
     Vec4 *row;
     float zero;
     float one;
     Vec4 *offset;
     Vec4 *sum;
     Vec4 *center;
-    register float scaleZ __asm__("$f1"); /* DEBT(REG): z scale crosses into the VU through f1. */
 
-    scaleOffset += sizeof(ScriptWork);
-    workOffset += sizeof(ScriptWork);
     /* DEBT(ORDER): compute both work offsets before adding the object base. */
     scale = (Vec4 *)((char *)base + scaleOffset);
-    angleOffset += sizeof(ScriptWork);
     /* DEBT(ORDER): form the rotation address in the delay slot of the call. */
     work = (KeOfsPtWork *)((char *)base + workOffset);
-    __asm__("" : "+r"(scale), "+r"(angleOffset), "+r"(work) : "r"(workOffset)); /* DEBT(ORDER): finish resolving the pivot first. */
+    __asm__("" : "+r"(scale), "+r"(angleOffset), "+r"(work)); /* DEBT(ORDER): finish resolving the pivot first. */
     pppGetRotMatrixXYZ(matrix, (s32 *)((char *)base + angleOffset));
-    VU0_QMTC2_NI(9, scale->x);
-    VU0_LQC2(10, 0, matrix);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, matrix);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(scale->x), "r"(matrix)
+                     : "memory");
 
     row = &matrix[1];
-    VU0_QMTC2_NI(9, scale->y);
-    VU0_LQC2(10, 0, row);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, row);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(scale->y), "r"(row)
+                     : "memory");
 
-    scaleZ = scale->z;
     row = &matrix[2];
-    VU0_QMTC2_NI(9, scaleZ);
-    VU0_LQC2(10, 0, row);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, row);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(scale->z), "r"(row)
+                     : "memory");
 
     one = 1.0f;
     center = &work->center;
@@ -231,11 +235,9 @@ void pppKeOfsMatXYZ(ScriptWork *base, PropertyEvent *event, T6_PrEnt *ctx)
     offset = &work->pivotOffset;
     base->position.vector.w = one;
     sum = &pivot;
-    __asm__ volatile("" : "+r"(offset), "+r"(sum), "+f"(zero) :  : "memory"); /* DEBT(ORDER): set W before clearing XYZ. */
-    base->position.vector.x = zero;
     base->position.vector.z = zero;
-    __asm__ volatile("" : "+f"(zero) : "r"(sum), "r"(center), "r"(offset) : "memory"); /* DEBT(ORDER): store y in the vector add delay slot. */
     base->position.vector.y = zero;
+    base->position.vector.x = zero;
     func_002DD020(sum, center, offset);
     func_002DCE08(&transformed, matrix, &pivot);
     base->position.vector.x = (pivot.x + work->translation.x) - transformed.x;
@@ -579,8 +581,7 @@ void func_002928A0(ScriptWork *base, const ScriptWorkRef *param, float *out)
         return;
     }
     {
-        register T6_ColMgr *mng __asm__("$4") = ppvMng; /* DEBT(REG): reuse a0 for the class table lookup after saving the object */
-        src = SCRIPT_WORK_FIELD(mng->classes[param->classIndex].first, param);
+        src = SCRIPT_WORK_FIELD(ppvMng->classes[param->classIndex].first, param);
     }
     objectPosition = &base->position.vector;
     p = src->pos;
@@ -588,16 +589,19 @@ void func_002928A0(ScriptWork *base, const ScriptWorkRef *param, float *out)
     pos.vec.x = p->x;
     pos.vec.y = p->y;
     pos.vec.z = p->z;
-    VU0_LQC2(9, 0, &pos);
-    VU0_LQC2(10, 0, objectPosition);
-    VU0_OP("vsub.xyz $vf10, $vf10, $vf9");
-    VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-    VU0_OP("vaddy.x $vf10, $vf10, $vf10y");
-    VU0_OP("vaddz.x $vf10, $vf10, $vf10z");
-    VU0_OP("vsqrt Q, $vf10x");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.x $vf10, $vf0, Q");
-    VU0_QMFC2_NI(dist, 10);
+    __asm__ volatile("lqc2     $vf9, 0(%1)\n"
+                     "lqc2     $vf10, 0(%2)\n"
+                     "vsub.xyz $vf10, $vf10, $vf9\n"
+                     "vmul.xyz $vf10, $vf10, $vf10\n"
+                     "vaddy.x  $vf10, $vf10, $vf10y\n"
+                     "vaddz.x  $vf10, $vf10, $vf10z\n"
+                     "vsqrt    Q, $vf10x\n"
+                     "vwaitq\n"
+                     "vaddq.x  $vf10, $vf0, Q\n"
+                     "qmfc2.ni %0, $vf10"
+                     : "=r"(dist)
+                     : "r"(&pos), "r"(objectPosition)
+                     : "memory");
     r = src->radius.value;
     if (r < dist) {
         dist = (r / dist) * (1.0 / 64.0);

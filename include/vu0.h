@@ -3,9 +3,9 @@
 
 #include "common.h"
 
-/* Tier-1 hardware macros (docs/ASM_POLICY.md section 4): one macro is one VU0 macro-mode, MMI, COP0 or R5900 instruction.
- * They are `asm volatile`, so they keep their order relative to each other and (memory clobber) to C loads/stores.
- * VU0 register numbers are literals: VU0_LQC2(4, 0x10, p) is `lqc2 $vf4, 0x10(p)`. */
+/* Legacy single-instruction wrappers, still used by some helper macros. New code writes VU0/MMI instructions as
+ * plain __asm__ blocks, one per original asm sequence (docs/ASM_POLICY.md §4); the named multi-instruction helpers
+ * further down are the shared fixed operations. */
 
 #define VU0_LQC2(vf, off, p) __asm__ volatile("lqc2 $vf" #vf ", " #off "(%0)" : : "r"(p) : "memory")
 #define VU0_SQC2(vf, off, p) __asm__ volatile("sqc2 $vf" #vf ", " #off "(%0)" : : "r"(p) : "memory")
@@ -21,7 +21,6 @@
 #define VU0_OP(s) __asm__ volatile(s)
 /* MMI three-operand ALU on 128-bit values: MMI_OP3("pextlw", d, a, b) is `pextlw d, a, b` (u_long128 operands) */
 #define MMI_OP3(name, d, a, b) __asm__("" name " %0, %1, %2" : "=r"(d) : "r"(a), "r"(b))
-#define MMI_OP2(name, d, a) __asm__("" name " %0, %1" : "=r"(d) : "r"(a))
 /* `sq $zero, off(p)`: 128-bit zero store (ee-gcc would emit por+sq for a TI zero) */
 #define MMI_SQ_ZERO(off, p) __asm__ volatile("sq $0, " #off "(%0)" : : "r"(p) : "memory")
 /* MMI with $zero as the first source: MMI_OP2Z("pextlb", d, b) is `pextlb d, $zero, b` (operands are plain GPR-sized values) */
@@ -35,29 +34,16 @@
 #define MIPS_ADDI(v, imm) __asm__ volatile("addi %0, %0, " #imm : "+r"(v))
 /* addiu d, $0, imm (li) */
 #define MIPS_ADDIU0(d, imm) __asm__ volatile("addiu %0, $0, " #imm : "=r"(d))
-/* ori d, $0, imm with d also an input (keeps a preceding write to d alive) */
-#define MIPS_ORI0(d, imm) __asm__ volatile("ori %0, $0, " #imm : "+r"(d))
-/* ori d, $0, imm as an instruction of its own: a constant load that stays where it is written */
-#define MIPS_ORI0_OUT(d, imm) __asm__ volatile("ori %0, $0, " #imm : "=r"(d))
 /* FPU -> GPR raw bit move (mfc1): lets the float constant be moved to a GPR before the first VU0 macro, as in the original code */
 #define MIPS_MFC1(v, f) __asm__ volatile("mfc1 %0, %1" : "=r"(v) : "f"(f))
 /* same with $zero as the first source: MMI_OP3Z("pextlh", d, b) is `pextlh d, $0, b` */
 #define MMI_OP3Z(name, d, b) __asm__("" name " %0, $0, %1" : "=r"(d) : "r"(b))
-/* COP0 Status read (one instruction) */
-#define COP0_MFC0_STATUS(v) __asm__ volatile("mfc0 %0, $12" : "=r"(v))
 /* EE kernel call: EE_LI_V1(n) is `addiu $3, $0, n`, EE_SYSCALL(r, a) is `syscall 0` (arg stays in $4, result r pinned to $2) */
 #define EE_LI_V1(n) __asm__ volatile("addiu $3, $0, " #n : : : "$3")
 #define EE_SYSCALL(r, a) __asm__ volatile("syscall 0" : "=r"(r) : "r"(a) : "$3", "memory")
-/* COP0 TagLo (c0_taglo = $28) read and the single `cache op, off(reg)` instruction */
-#define COP0_MFC0_TAGLO(v) __asm__ volatile("mfc0 %0, $28" : "=r"(v))
-#define CACHE_OP(op, off, p) __asm__ volatile("cache " #op ", " #off "(%0)" : : "r"(p) : "memory")
 
 /* Capture the caller address before a C dispatcher makes any calls. */
 #define MIPS_STORE_RA(p) __asm__ volatile("sw $31, 0(%0)" : : "r"(p) : "memory")
-/* DEBT(ORDER): retain both addresses of the SDK quad-copy instruction pair.
- * Each macro emits one instruction; t0 carries the quad between them. */
-#define MMI_COPY_LQ_T0(dst, src) __asm__ volatile("lq $8, 0(%1)" : : "r"(dst), "r"(src) : "$8", "memory")
-#define MMI_COPY_SQ_T0(dst) __asm__ volatile("sq $8, 0(%0)" : : "r"(dst) : "memory")
 #define MMI_COPY_LQ_A3(dst, src) __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory")
 #define MMI_COPY_SQ_A3(dst) __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory")
 
@@ -66,25 +52,8 @@
 /* MMI shift by immediate: MMI_OPI("psrlw", d, a, 7) is `psrlw d, a, 7` */
 #define MMI_OPI(name, d, a, n) __asm__("" name " %0, %1, " #n : "=r"(d) : "r"(a))
 
-/* DEBT(ORDER): quad copy through t0, one instruction per macro; the store keeps the source address live as in the original code */
-#define MMI_LQ_T0(src) __asm__ volatile("lq $8, 0(%0)" : : "r"(src) : "$8", "memory")
-#define MMI_COPY_SQ_T0_SRC(dst, src) __asm__ volatile("sq $8, 0(%0)" : : "r"(dst), "r"(src) : "memory")
-
-/* DEBT(ORDER): lqc2 that also takes the scale factor of the following qmtc2 as an input, so its FPU->GPR move is
- * placed before the lqc2 as in the original code (which had both instructions in one asm statement). */
-#define VU0_LQC2_WITH(vf, p, v) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(v) : "memory")
-
 /* MMI_OP3 as a volatile statement (keeps its place among the surrounding statements) */
 #define MMI_OP3V(name, d, a, b) __asm__ volatile("" name " %0, %1, %2" : "=r"(d) : "r"(a), "r"(b))
-/* register move (`move d, s`); d never shares a register with s */
-#define MIPS_MOVE(d, s) __asm__ volatile("move %0, %1" : "=&r"(d) : "r"(s))
-/* DEBT(ORDER): same instruction with a second value kept as an input, so that both operands are loaded before the move */
-#define MIPS_MOVE_IN(d, s, e) __asm__ volatile("move %0, %1" : "=&r"(d) : "r"(s), "r"(e))
-
-/* lh d, off(p): one halfword load that keeps its own address register (not folded into a base+offset) */
-#define MIPS_LH(d, off, p) __asm__ volatile("lh %0, " #off "(%1)" : "=r"(d) : "r"(p))
-/* DEBT(ORDER): same load, with the other address of the inline VU operation prepared together */
-#define MIPS_LH_INPUTS(d, off, p, p1) __asm__ volatile("lh %0, " #off "(%1)" : "=r"(d) : "r"(p), "r"(p1))
 
 /* DEBT(ORDER): lqc2 that also names the other operand of the inline VU operation it starts, so both are prepared together */
 #define VU0_LQC2_IN1(vf, p, p1) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1) : "memory")
@@ -98,13 +67,8 @@
  * are only listed so that they are evaluated (in this order) before it. */
 #define VU0_LQC2_IN5(vf, n, a, b, c, d, e) \
     __asm__ volatile("lqc2 $vf" #vf ", 0(%" #n ")" : : "r"(a), "r"(b), "r"(c), "r"(d), "r"(e) : "memory")
-#define VU0_LQC2_IN4(vf, n, a, b, c, d) \
-    __asm__ volatile("lqc2 $vf" #vf ", 0(%" #n ")" : : "r"(a), "r"(b), "r"(c), "r"(d) : "memory")
 #define VU0_LQC2_IN3(vf, n, a, b, c) \
     __asm__ volatile("lqc2 $vf" #vf ", 0(%" #n ")" : : "r"(a), "r"(b), "r"(c) : "memory")
-/* same for sqc2: the single `sqc2 $vf, 0(<operand n>)` with three more operands that are only evaluated */
-#define VU0_SQC2_IN4(vf, n, a, b, c, d) \
-    __asm__ volatile("sqc2 $vf" #vf ", 0(%" #n ")" : : "r"(a), "r"(b), "r"(c), "r"(d) : "memory")
 /* explicit `nop` written inside an original VU0 asm sequence (one instruction) */
 #define MIPS_NOP() __asm__ volatile("nop")
 /* Integer load/store/shift instructions that the original wrote inside a VU0 asm sequence (one instruction each;
@@ -112,21 +76,13 @@
 #define MIPS_ASM_LW(d, off, p) __asm__ volatile("lw %0, " #off "(%1)" : "=r"(d) : "r"(p) : "memory")
 #define MIPS_ASM_SW(v, off, p) __asm__ volatile("sw %0, " #off "(%1)" : : "r"(v), "r"(p) : "memory")
 #define MIPS_ASM_SB(v, off, p) __asm__ volatile("sb %0, " #off "(%1)" : : "r"(v), "r"(p) : "memory")
-#define MIPS_ASM_ADDIU(v, imm) __asm__ volatile("addiu %0, %0, " #imm : "+r"(v))
 #define MIPS_ASM_DSLL(v, sa) __asm__ volatile("dsll %0, %0, " #sa : "+r"(v))
 /* dsll d, s, sa as an instruction of its own (a C shift would be moved into the delay slot of the branch before it) */
 #define MIPS_ASM_DSLL_TO(d, s, sa) __asm__ volatile("dsll %0, %1, " #sa : "=r"(d) : "r"(s))
-#define MIPS_ASM_DSRL(v, sa) __asm__ volatile("dsrl %0, %0, " #sa : "+r"(v))
 /* DEBT(FAKE): the two halves of a symbol address as separate instructions (`lui d, %hi(sym)` / `addiu d, s, %lo(sym)`),
  * for places where the original keeps the high part in another register than the compiler would choose.
  * Not volatile: the scheduler may place other instructions between them, as in the original. */
 #define MIPS_LUI_HI(d, sym) __asm__("lui %0, %%hi(" #sym ")" : "=r"(d))
-/* DEBT(FAKE): Schedule the high half after the integer and floating-point inputs are ready. */
-#define MIPS_LUI_HI_AFTER_RF(d, sym, ptr, value) \
-    __asm__("lui %0, %%hi(" #sym ")" : "=r"(d) : "r"(ptr), "f"(value))
-#define MIPS_ADDIU_LO(d, s, sym) __asm__("addiu %0, %1, %%lo(" #sym ")" : "=r"(d) : "r"(s))
-/* `sw $reg, off(p)` with a literal register number: one line of an original debug register-dump sequence */
-#define MIPS_SW_REG(reg, off, p) __asm__ volatile("sw $" #reg ", " #off "(%0)" : : "r"(p) : "memory")
 /* DEBT(REG): 128-bit copy instructions of an original asm block that names its scratch registers ($2..$5).
  * One instruction each: MMI_ASM_LQ(2, 0x10, p) is `lq $2, 0x10(p)`, MMI_ASM_SQ(2, 0x10, p) is `sq $2, 0x10(p)`.
  * MMI_ASM_LQ_IN2(r, off, n, a, b) is the lq from operand n (0 = a, 1 = b) with both pointers prepared before it. */
@@ -136,23 +92,11 @@
 #define MMI_ASM_SQ(r, off, p) __asm__ volatile("sq $" #r ", " #off "(%0)" : : "r"(p) : "memory")
 /* add d, a, b (trapping add, never emitted by the compiler) */
 #define MIPS_ADD(d, a, b) __asm__ volatile("add %0, %1, %2" : "=r"(d) : "r"(a), "r"(b))
-/* More single MMI instructions as volatile statements: two-operand form (`prot3w d, a`), HI/LO producers without
- * destination (`pdivw a, b`) and HI/LO readers (`pmflo d`, `pmfhi d`) */
-#define MMI_OP2V(name, d, a) __asm__ volatile("" name " %0, %1" : "=r"(d) : "r"(a))
-#define MMI_IN2V(name, a, b) __asm__ volatile("" name " %0, %1" : : "r"(a), "r"(b))
-#define MMI_OUT1V(name, d) __asm__ volatile("" name " %0" : "=r"(d))
-/* PDIVW divides the two even signed word lanes. Expose the low quotient and
- * describe both remainders and the unused high-lane quotient to the compiler. */
-#define MMI_PDIVW_LOW(quotient, numerator, divisor) \
-    __asm__("pdivw %1, %2" : "=l"(quotient) : "r"(numerator), "r"(divisor) : "hi", "hi1", "lo1")
 /* `sq v, off(p)` of a 128-bit register value as a volatile statement (one instruction; stays in place between other
  * asm statements and out of branch delay slots) */
 #define MMI_SQV(v, off, p) __asm__ volatile("sq %0, " #off "(%1)" : : "r"(v), "r"(p) : "memory")
 /* lq d, off(p) as an instruction of its own, the load counterpart of MMI_SQV */
 #define MMI_LQV(d, off, p) __asm__ volatile("lq %0, " #off "(%1)" : "=r"(d) : "r"(p) : "memory")
-/* second explicit `nop` of a pair (same encoding, spelled `sll $0, $0, 0`): the compiler folds two adjacent identical
- * `asm volatile("nop")` statements into one */
-#define MIPS_NOP_B() __asm__ volatile("sll $0, $0, 0")
 /* DEBT(FAKE): MMI_ASM_LQ/MMI_ASM_SQ without the "memory" clobber and not volatile, as the original copy macro was
  * written: the compiler keeps treating loads around the copy as loop invariants (op_2point_shadow). */
 #define MMI_ASM_LQ_NM(r, off, p) __asm__("lq $" #r ", " #off "(%0)" : : "r"(p) : "$" #r)
@@ -160,37 +104,15 @@
 /* VU0_LQC2_IN3 with a displacement: `lqc2 $vf, off(<operand n>)`, the other operands only prepared before it */
 #define VU0_LQC2_OFF_IN3(vf, off, n, a, b, c) \
     __asm__ volatile("lqc2 $vf" #vf ", " #off "(%" #n ")" : : "r"(a), "r"(b), "r"(c) : "memory")
-/* DEBT(FAKE): `sw v, %lo(sym)(hi)`: the store half of a symbol access whose `lui` (MIPS_LUI_HI) the original separates
- * from it by other instructions (one instruction) */
-#define MIPS_SW_LO(v, hi, sym) __asm__ volatile("sw %0, %%lo(" #sym ")(%1)" : : "r"(v), "r"(hi) : "memory")
 /* DEBT(REG): float -> int conversion as one explicit instruction, where the original uses another scratch FPU register
  * than the compiler would pick: MIPS_CVT_W_S(d, s) is `cvt.w.s d, s` (both FPU registers) */
 #define MIPS_CVT_W_S(d, s) __asm__("cvt.w.s %0, %1" : "=f"(d) : "f"(s))
 /* More integer/FPU load-store instructions that the original wrote inside an asm sequence (one instruction each) */
 #define MIPS_ASM_LWU(d, off, p) __asm__ volatile("lwu %0, " #off "(%1)" : "=r"(d) : "r"(p) : "memory")
-#define MIPS_ASM_LH(d, off, p) __asm__ volatile("lh %0, " #off "(%1)" : "=r"(d) : "r"(p) : "memory")
-#define MIPS_ASM_LB(d, off, p) __asm__ volatile("lb %0, " #off "(%1)" : "=r"(d) : "r"(p) : "memory")
-#define MIPS_ASM_SH(v, off, p) __asm__ volatile("sh %0, " #off "(%1)" : : "r"(v), "r"(p) : "memory")
 #define MIPS_ASM_ORI(v, imm) __asm__ volatile("ori %0, %0, " #imm : "+r"(v))
-#define MIPS_ASM_LWC1(d, off, p) __asm__ volatile("lwc1 %0, " #off "(%1)" : "=f"(d) : "r"(p) : "memory")
-#define MIPS_ASM_SWC1(v, off, p) __asm__ volatile("swc1 %0, " #off "(%1)" : : "f"(v), "r"(p) : "memory")
-/* More single instructions of original asm sequences (opp_anmm): MMI with $zero operands, integer and FPU ops */
-#define MMI_OP3ZZ(name, d) __asm__ volatile("" name " %0, $0, $0" : "=r"(d))
-#define MMI_OP3_Z2(name, d, a) __asm__ volatile("" name " %0, %1, $0" : "=r"(d) : "r"(a))
-#define MIPS_ASM_DSRL32(v, sa) __asm__ volatile("dsrl32 %0, %0, " #sa : "+r"(v))
 #define MIPS_ASM_ANDI(v, imm) __asm__ volatile("andi %0, %0, " #imm : "+r"(v))
-#define MIPS_ASM_ANDI_TO(d, v, imm) __asm__ volatile("andi %0, %1, " #imm : "=r"(d) : "r"(v))
-#define MIPS_ASM_AND(d, a, b) __asm__ volatile("and %0, %1, %2" : "=r"(d) : "r"(a), "r"(b))
-#define MIPS_ASM_MTC1(f, v) __asm__ volatile("mtc1 %1, %0" : "=f"(f) : "r"(v))
 #define MIPS_ASM_MTC1_ZERO(f) __asm__ volatile("mtc1 $0, %0" : "=f"(f))
-#define MIPS_ASM_FPU_OP3(name, d, a, b) __asm__ volatile("" name " %0, %1, %2" : "=f"(d) : "f"(a), "f"(b))
-/* `mtc1 v, $fN` with a literal FPU register number: a GPR value parked in an FPU register that C never reads */
-#define MIPS_MTC1_FREG(freg, v) __asm__ volatile("mtc1 %0, $f" #freg : : "r"(v) : "$f" #freg)
 
-/* DEBT(ORDER): as VU0_LQC2_INPUTS, with the other operands of the original block listed before the load address: the
- * reload pass hands out its registers (and emits its loads) in operand order. A float operand is moved to a GPR. */
-#define VU0_LQC2_AFTER(vf, a, p) __asm__ volatile("lqc2 $vf" #vf ", 0(%1)" : : "r"(a), "r"(p) : "memory")
-#define VU0_LQC2_AFTER2(vf, a, p, k) __asm__ volatile("lqc2 $vf" #vf ", 0(%1)" : : "r"(a), "r"(p), "r"(k) : "memory")
 /* DEBT(REG): no instruction. Makes the reload pass load a spilled pointer before the block that uses it, and into
  * $a0 ($v0/$v1 are named as clobbered), which is where the original multi-operand block had it. */
 #define VU0_RELOAD_FIRST_A0(p) __asm__ volatile("" : : "r"(p) : "$2", "$3")
@@ -199,15 +121,12 @@
  * slot of the branch that follows (it emits a nop there).  Same single instruction, same directive. */
 #define VU0_SQC2_NR(vf, off, p) \
     __asm__ volatile(".set noreorder\n\tsqc2 $vf" #vf ", " #off "(%0)\n\t.set reorder" : : "r"(p) : "memory")
-#define VU0_OP_NR(s) __asm__ volatile(".set noreorder\n\t" s "\n\t.set reorder")
-/* or d, d, v kept in front of the branch that follows it (the same reason as VU0_OP_NR) */
-#define MIPS_ASM_OR_NR(d, v) __asm__ volatile(".set noreorder\n\tor %0, %0, %1\n\t.set reorder" : "+r"(d) : "r"(v))
 
-/* tier 1.5: load the four rows of a 4x4 matrix into vf1..vf4 (set-up for a run of vector transforms) */
+/* Named block (§4 rule 5): load the four rows of a 4x4 matrix into vf1..vf4 (set-up for a run of vector transforms) */
 #define VU0_LOAD_MATRIX_ROWS(m) \
     __asm__ volatile("lqc2 $vf1, 0x0(%0)\n\tlqc2 $vf2, 0x10(%0)\n\tlqc2 $vf3, 0x20(%0)\n\tlqc2 $vf4, 0x30(%0)" : : "r"(m) : "memory")
 
-/* Tier 1.5 (docs/ASM_POLICY.md): dst = a * b, 4x4 matrix product (the sceVu0MulMatrix body as one inline block).
+/* Named block (docs/ASM_POLICY.md §4 rule 5): dst = a * b, 4x4 matrix product (the sceVu0MulMatrix body as one inline block).
  * Straight-line; the three pointers are compiler-chosen registers. */
 #define VU0_MUL_MATRIX(dst, a, b) \
     __asm__ volatile( \
@@ -241,7 +160,7 @@
         "sqc2 $vf26, 0x30(%0)" \
         : : "r"(dst), "r"(a), "r"(b) : "memory")
 
-/* Tier 1.5: dst[0..3] = (src[i] * mul[i]) >> 7 for four colour bytes (one MMI block: pextlh/pmulth/psrlw/ppach/ppacb).
+/* Named block (§4 rule 5): dst[0..3] = (src[i] * mul[i]) >> 7 for four colour bytes (one MMI block: pextlh/pmulth/psrlw/ppach/ppacb).
  * Straight-line; the pointers are compiler-chosen. DEBT(REG): the scratch pair is $t0/$t1 as in the original block
  * (compiler-chosen scratch operands pick $v0/$v1 and change the surrounding allocation). */
 #define MMI_MUL_COLOR(dst, src, mul) \
@@ -256,7 +175,7 @@
         "ppacb $8, $0, $8\n" \
         "sw $8, 0(%0)" \
         : : "r"(dst), "r"(src), "r"(mul) : "$8", "$9", "memory")
-/* Tier 1.5 (docs/ASM_POLICY.md): the rc library's inline 3-vector helpers, one asm block per operation, operands chosen
+/* Named block (docs/ASM_POLICY.md §4 rule 5): the rc library's inline 3-vector helpers, one asm block per operation, operands chosen
  * by the compiler ($vf31/$vf30 are the helpers' fixed scratch registers).
  *   RC_VEC3_SUB(d, a, b)    d.xyz = a.xyz - b.xyz
  *   RC_VEC3_ADD(d, a, b)    d.xyz = a.xyz + b.xyz
@@ -278,7 +197,7 @@
 #define RC_VEC4_FTOI4(d, a) \
     __asm__ volatile("lqc2 $vf31, 0(%1)\n\tvftoi4.xyzw $vf31, $vf31\n\tsqc2 $vf31, 0(%0)" : : "r"(d), "r"(a) : "memory")
 
-/* Tier 1.5: dst.xyz = a.xyz + (b.xyz - a.xyz) * t.x * (1/256), one straight-line block.
+/* Named block (§4 rule 5): dst.xyz = a.xyz + (b.xyz - a.xyz) * t.x * (1/256), one straight-line block.
  * The 12 result bytes are stored through a GPR (qmfc2 + sd, pextuw + sw), as in the original.
  * DEBT(REG): the scratch GPR (constant, then result) is $v0 as in the original block, which also declares $v1 as
  * scratch (clobber list); the pointers are compiler-chosen. */
@@ -299,7 +218,7 @@
         "sw $2, 8(%0)" \
         : : "r"(dst), "r"(a), "r"(b), "r"(t) : "$2", "$3", "memory")
 
-/* Tier 1.5 (opp_2AF1D0 colour/scroll setters), one straight-line block each; the float is read as raw bits from
+/* Named block (opp_2AF1D0 colour/scroll setters), one straight-line block each; the float is read as raw bits from
  * soff(src) and the result is stored at doff(dst).
  *   VU0_FTOI0_CLAMP255_SB   byte  = (int)max(min(f, 255.0), 0.0)
  *   VU0_FTOI0_SHL16_SW      word  = (int)f << 16
@@ -328,7 +247,7 @@
         "sw $2, %2(%0)" \
         : : "r"(dst), "r"(src), "i"(doff), "i"(soff) : "$2", "$3", "memory")
 
-/* Tier 1.5: scalar VU0 helpers, one straight-line block each; operands are compiler-chosen GPRs (a float operand is
+/* Named block (§4 rule 5): scalar VU0 helpers, one straight-line block each; operands are compiler-chosen GPRs (a float operand is
  * moved to/from its GPR by the compiler).
  *   VU0_FTOI0(i, f)   i = (int)f            (qmtc2 / vftoi0 / qmfc2 through $vf31)
  *   VU0_SQRT(r, x)    r = sqrt(x)           (qmtc2 / vsqrt Q / vwaitq / vaddq / qmfc2 through $vf31; the result
@@ -339,7 +258,7 @@
     __asm__ volatile( \
         "qmtc2.ni %1, $vf31\n\t.word 0x4A1F03BD\n\tvwaitq\n\tvaddq.x $vf31, $vf0, Q\n\tqmfc2.ni %0, $vf31" \
         : "=r"(r) : "0"(x))
-/* Tier 1.5 (docs/ASM_POLICY.md): inline VU0 helpers of the abm world-map code, one straight-line block per operation,
+/* Named block (docs/ASM_POLICY.md §4 rule 5): inline VU0 helpers of the abm world-map code, one straight-line block per operation,
  * pointers chosen by the compiler.
  *   VU0_ABM_APPLY_POINT(dst, m, v)  dst = m * (v.xyz, 1)   (4x4 matrix times point)
  *   VU0_ABM_PERSP_DIV(p, bits)      p.xyz /= w             (w given as raw float bits in a GPR)
@@ -441,7 +360,7 @@
         "lh $8, 0(%1)\n\tlh $9, 2(%1)\n\tpextlw $8, $9, $8\n\tqmtc2.ni $8, $vf4\n\t" \
         "vitof12.xy $vf4, $vf4\n\tvmove.zw $vf4, $vf0\n\tsqc2 $vf4, 0(%0)" \
         : : "r"(dst), "r"(src) : "$8", "$9", "memory")
-/* Tier 1.5: x = x + (((y - x) * fac) >> 7) on each of four colour bytes (one MMI block; fac is a 128-bit value holding
+/* Named block (§4 rule 5): x = x + (((y - x) * fac) >> 7) on each of four colour bytes (one MMI block; fac is a 128-bit value holding
  * the 0..128 blend weight in each halfword). DEBT(REG): $t0/$t1 are the scratch registers of the original block. */
 #define MMI_ABM_LERP_COLOR(x, y, fac) \
     __asm__ volatile( \
@@ -449,7 +368,7 @@
         "psubsw %0, $9, $8\n\tpmulth %0, %0, %3\n\tpsrlw %0, %0, 7\n\tpaddsw %0, %0, $8\n\t" \
         "ppacb %0, $0, %0\n\tppacb %0, $0, %0" \
         : "=r"(x) : "0"(x), "r"(y), "r"(fac) : "$8", "$9")
-/* Tier 1.5: one step of the s16 point-list morph, out[0..2] = a + (b - a) * t with t in $vf6x (set by the caller);
+/* Named block (§4 rule 5): one step of the s16 point-list morph, out[0..2] = a + (b - a) * t with t in $vf6x (set by the caller);
  * advances the three pointers by one point (6 bytes).  Straight-line; the pointers are compiler-chosen.
  * DEBT(FAKE): as in the original block, the pointers are listed as inputs although the block advances them (as in/out
  * operands they count as loop-modified registers and get other callee-saved registers).  They must be variables that
@@ -489,7 +408,7 @@
         "addi %0, %0, 6" \
         : : "r"(out), "r"(a), "r"(b) : "$8", "$9", "$10", "memory")
 
-/* Tier 1.5: one pseudo-random float from the VU0 random number generator: R ^= -1 (reseed step), then
+/* Named block (§4 rule 5): one pseudo-random float from the VU0 random number generator: R ^= -1 (reseed step), then
  * out = next(R) + (float)-1, i.e. [1, 2) - 1 = [0, 1).  Straight-line; scratch $t0 as in the original block. */
 #define VU0_RAND_UNIT(out) \
     __asm__ volatile( \
@@ -502,12 +421,12 @@
         "qmfc2.ni %0, $vf1" \
         : "=r"(out) : : "$8")
 
-/* Tier 1.5: load a constant vector into $vf1 and the 64-bit word at *pi into the VU0 I register ($vi21). Goes through
+/* Named block (§4 rule 5): load a constant vector into $vf1 and the 64-bit word at *pi into the VU0 I register ($vi21). Goes through
  * $t0, the scratch register the original blocks name. */
 #define VU0_LOAD_VF1_I(pk, pi) \
     __asm__ volatile("lqc2 $vf1, 0(%0)\n\tld $8, 0(%1)\n\tctc2.ni $8, $vi21" : : "r"(pk), "r"(pi) : "$8", "memory")
 
-/* Tier 1.5: inline VU0 vector helpers of the particle trail drawers (particle_288570.c), one straight-line block each;
+/* Named block (§4 rule 5): inline VU0 vector helpers of the particle trail drawers (particle_288570.c), one straight-line block each;
  * pointers and floats are compiler-chosen registers.  DEBT(REG): $v0 is the scratch GPR the original blocks name.
  *   VU0_KE_SCALE_XYZ(dst, src, f)    dst.xyz = src.xyz * f, dst.w kept
  *   VU0_KE_SCALE_XYZW(dst, src, f)   dst = src * f
@@ -557,8 +476,7 @@
         "vmaddaz.xyzw ACC, $vf29, $vf31z\n\tvmaddw.xyzw $vf27, $vf30, $vf31w\n\tsqc2 $vf27, 0x00(%0)" \
         : : "r"(dst), "r"(m), "r"(v) : "memory")
 
-
-/* Tier 1.5: the tail drawers that keep their state in VU0 registers across the loop (func_00289B68 in ppp_289808.c,
+/* Named block (§4 rule 5): the tail drawers that keep their state in VU0 registers across the loop (func_00289B68 in ppp_289808.c,
  * func_002908D0 in particle_28FDD8.c),
  * one straight-line block per operation; pointers are compiler-chosen registers.
  * vf10-13 view matrix, vf14-17 projection matrix, vf6/vf7 scaled x/y axes, vf29 current point, vf28 previous ring
@@ -625,11 +543,7 @@
                      ".word 0x4A1F03BD\n\tvwaitq\n\tvaddq.x $vf31, $vf0, Q\n\tsqc2 $vf31, 0(%0)" \
                      : : "r"(len) : "memory")
 
-/* --- yirender (func_00176778) --- */
-/* lqc2 without the "memory" clobber: a load writes no memory, and the clobber would make reload-CSE forget
- * which register still holds a reloaded stack slot (the original re-uses the pointer register after the loads) */
-#define VU0_LQC2_NC(vf, off, p) __asm__ volatile("lqc2 $vf" #vf ", " #off "(%0)" : : "r"(p))
-/* Tier 1.5: cull transform of one node.  $vf5 = |M * pos| (M in $vf1..$vf4, abs on x/y only) -> c,
+/* Named block (§4 rule 5): cull transform of one node.  $vf5 = |M * pos| (M in $vf1..$vf4, abs on x/y only) -> c,
  * $vf6 = rad * scale.x -> r */
 #define YIR_CULL_XFORM(pos, rad, scale, c, r) \
     __asm__ volatile("lqc2 $vf5, 0(%0)\n\tlqc2 $vf6, 0(%1)\n\tlqc2 $vf7, 0(%2)\n" \
@@ -638,7 +552,7 @@
                      "\tvmulx.xyzw $vf6, $vf6, $vf7x\n\tvabs.xy $vf5, $vf5\n" \
                      "\tsqc2 $vf5, 0(%3)\n\tsqc2 $vf6, 0(%4)" \
                      : : "r"(pos), "r"(rad), "r"(scale), "r"(c), "r"(r) : "memory")
-/* Tier 1.5: out.x = length of $vf5.xyz (.word = vsqrt Q, $vf5x).
+/* Named block (§4 rule 5): out.x = length of $vf5.xyz (.word = vsqrt Q, $vf5x).
  * DEBT(FAKE): no "memory" clobber although the block stores to out: with the clobber GCSE drops the c[2] value the
  * original keeps in a register across the block.  out is only read after the block, never cached before it. */
 #define YIR_VF5_LENGTH(out) \

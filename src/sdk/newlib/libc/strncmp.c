@@ -1,18 +1,20 @@
 #include "common.h"
 #include "vu0.h"
+#include "quadword.h"
 
 /* Combine both halves to test a quadword for any nonzero lane. */
 static inline unsigned long foldQuadword(u_long128 value, const char *left)
 {
     unsigned long high;
     unsigned long low;
-    MMI_OP3V("pcpyud", high, value, left);
-    __asm__("" : "=r"(low) : "0"(value)); /* DEBT(FAKE): Expose low from value without emitting a move. */
+    __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(value), "r"(left));
+    low = quadwordLow(value);
     return high | low;
 }
 
 int func_002F0A58(const char *left, const char *right, unsigned count)
 {
+    register unsigned tooShort __asm__("$7");
     u32 alignment = (u32)left | (u32)right;
     unsigned long ones;
     register const char *first __asm__("$7"); /* DEBT(REG): first in $7 holds the two read cursors used to compare corresponding bytes. */
@@ -26,7 +28,7 @@ compare:
         goto scalar; /* DEBT(GOTO): preserve ee-gcc CFG */
     {
         unsigned mod16 = alignment & 15;
-        register unsigned tooShort __asm__("$7") = count < 16; /* DEBT(REG): tooShort in $7 holds the count check that selects scalar handling when a full block would overrun the bound. */
+        tooShort = count < 16; /* DEBT(REG): tooShort in $7 holds the count check that selects scalar handling when a full block would overrun the bound. */
         ones = 0x0101010101010101UL;
         __asm__("" : "+r"(mod16), "+r"(tooShort), "+r"(ones)); /* DEBT(ORDER): Complete both bulk-path predicates and materialize the subtraction mask before the first block load. */
         {
@@ -38,16 +40,16 @@ compare:
                 u_long128 quadOnes;
                 u_long128 quadSigns;
                 register unsigned long signs __asm__("$8"); /* DEBT(REG): signs in $8 holds the repeated 0x80 mask selecting each byte's borrow bit. */
-                MMI_OP3V("pcpyld", quadOnes, ones, ones);
+                __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadOnes) : "r"(ones), "r"(ones));
                 other = *(const u_long128 *)right;
                 signs = 0x8080808080808080UL;
-                MMI_OP3V("psubw", value, value, other);
-                MMI_OP3V("pcpyld", quadSigns, signs, signs);
+                __asm__ volatile("psubw %0, %1, %2" : "=r"(value) : "r"(value), "r"(other));
+                __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadSigns) : "r"(signs), "r"(signs));
                 {
                     register unsigned long high __asm__("$2"); /* DEBT(REG): high in $2 holds the upper doubleword folded into the scalar mask. */
                     register unsigned long firstDiff __asm__("$3"); /* DEBT(REG): firstDiff in $3 holds the difference mask deciding whether scalar comparison must locate the first mismatch. */
                     unsigned long low;
-                    MMI_OP3V("pcpyud", high, value, left);
+                    __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(value), "r"(left));
                     second = right;
                     __asm__("" : "=r"(low), "+r"(second) : "0"(value), "r"(high)); /* DEBT(FAKE): Expose low from value without emitting a move. */
                     firstDiff = high | low;
@@ -61,20 +63,19 @@ compare:
                     if (!count)
                         goto equal; /* DEBT(GOTO): preserve ee-gcc CFG */
                     block = *(const u_long128 *)first;
-                    MMI_OP2Z("pnor", inverse, block);
-                    MMI_OP3V("psubb", block, block, quadOnes);
-                    MMI_OP3V("pand", block, block, inverse);
-                    MMI_OP3V("pand", value, block, quadSigns);
+                    __asm__ volatile("pnor %0, $0, %1" : "=r"(inverse) : "r"(block));
+                    __asm__ volatile("psubb %0, %1, %2" : "=r"(block) : "r"(block), "r"(quadOnes));
+                    __asm__ volatile("pand %0, %1, %2" : "=r"(block) : "r"(block), "r"(inverse));
+                    __asm__ volatile("pand %0, %1, %2" : "=r"(value) : "r"(block), "r"(quadSigns));
                     if (foldQuadword(value, left))
                         goto equal; /* DEBT(GOTO): preserve ee-gcc CFG */
                     first += 16;
-                    second += 16;
                     value = *(const volatile u_long128 *)first;
-                    __asm__("" : "+r"(value)); /* DEBT(ORDER): Keep value live here before the count < 16 test. */
+                    second += 16;
                     if (count < 16)
                         break;
                     other = *(const u_long128 *)second;
-                    MMI_OP3V("psubw", value, value, other);
+                    __asm__ volatile("psubw %0, %1, %2" : "=r"(value) : "r"(value), "r"(other));
                 } while (!foldQuadword(value, left));
             } else {
                 register unsigned long signs __asm__("$10"); /* DEBT(REG): signs in $10 holds the repeated 0x80 mask selecting each byte's borrow bit. */
@@ -114,7 +115,6 @@ scalar:
         unsigned previous = count;
         int lhs;
         int rhs;
-        register unsigned zeroByte __asm__("$7"); /* DEBT(REG): zeroByte in $7 holds the terminator test which ends the bounded comparison. */
         count--;
         if (previous) {
             goto read_byte; /* DEBT(GOTO): preserve ee-gcc CFG */
@@ -122,8 +122,8 @@ scalar:
                 if (!count)
                     goto equal; /* DEBT(GOTO): preserve ee-gcc CFG */
                 left++;
-                if (!zeroByte)
-                    goto equal; /* DEBT(GOTO): preserve ee-gcc CFG */
+                if (!tooShort)
+                    goto equal;
                 right++;
                 lhs = *(const signed char *)left;
                 count--;
@@ -132,7 +132,7 @@ scalar:
                 lhs = *(const signed char *)left;
             compare_bytes:
                 rhs = *(const signed char *)right;
-                zeroByte = *(const unsigned char *)left;
+                tooShort = *(const unsigned char *)left;
             } while (lhs == rhs);
         }
         {
