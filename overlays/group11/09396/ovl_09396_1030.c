@@ -6,11 +6,7 @@
 
 typedef unsigned long u64;
 
-typedef union {
-    u_long128 q;
-    u64 d[2];
-    u32 w[4];
-} SprQword;
+#include "../../types/SprQword.h"
 
 extern u8 *D_01B07B68;
 extern u8 *D_01B07B6C;

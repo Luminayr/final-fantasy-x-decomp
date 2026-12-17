@@ -9,10 +9,7 @@ typedef struct {
     u8 b1B;
 } Ovl9A8;
 
-typedef struct {
-    void *p00;
-    void *p04;
-} Arg8;
+#include "../../types/Arg8.h"
 
 extern T6_PrOps D_01B00050;
 extern u8 D_01B00990[];

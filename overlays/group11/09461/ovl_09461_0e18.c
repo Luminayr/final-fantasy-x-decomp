@@ -2,10 +2,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
-typedef union {
-    float v[4];
-    u_long128 q;
-} Vec128;
+#include "../../types/Vec128.h"
 
 extern s32 D_01B06D58;
 extern s32 D_01B06D5C;

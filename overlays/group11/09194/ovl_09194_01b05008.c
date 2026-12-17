@@ -1,18 +1,11 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-typedef struct {
-    u8 pad0[0x20];
-    float vec20[4];
-} VecNode5008;
+#include "../../types/VecNode5008.h"
 
-typedef struct {
-    u8 pad0[0x150];
-} MtxNode5008;
+#include "../../types/MtxNode5008.h"
 
-typedef struct {
-    u8 pad0[0x100];
-} DrawNode5008;
+#include "../../types/DrawNode5008.h"
 
 typedef struct {
     u8 pad0[0x460];
@@ -32,10 +25,7 @@ typedef struct {
     float f2C9C;                /* 0x2C9C */
 } Obj5008;
 
-typedef struct {
-    void *task;
-    Obj5008 *obj;
-} TaskCtx5008;
+#include "../../types/TaskCtx5008.h"
 
 extern s32 g_sym_0040;
 extern void *g_sym_0668;
@@ -61,10 +51,7 @@ extern void fn_01b16770(void *);
 #define BASE150(s, i) ((Obj5008 *)((u32)((i) * 0x150) + (u32)(s)))
 #define BASE100(s, i) ((Obj5008 *)((u32)((i) << 8) + (u32)(s)))
 
-typedef union {
-    u8 b[4];
-    void *p;
-} AliasP5008;
+#include "../../types/AliasP5008.h"
 
 void ovl_09194_01b05008(TaskCtx5008 *s7) {
     void *msg[10];

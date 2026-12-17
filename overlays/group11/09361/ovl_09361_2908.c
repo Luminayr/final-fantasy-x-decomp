@@ -41,12 +41,12 @@ typedef struct {
 
 typedef struct {
     void *a0;
-} Msg1;
+} Msg1_09361;
 
 typedef struct {
     void *a0;
     void *a1;
-} Msg2;
+} Msg2_09361;
 
 typedef struct {
     void *a0;
@@ -57,7 +57,7 @@ typedef struct {
     void *a0;
     void *a1;
     void *a2;
-} Msg3;
+} Msg3_09361;
 
 typedef struct {
     void *a0;
@@ -87,14 +87,7 @@ typedef struct {
     u8 a4;
 } Msg5B;
 
-typedef struct {
-    void *a0;
-    void *a1;
-    void *a2;
-    void *a3;
-    void *a4;
-    void *a5;
-} Msg6;
+#include "../../types/Msg6.h"
 
 typedef struct {
     void *a0;
@@ -178,28 +171,28 @@ static __inline__ void call_4dd0(void *a0, void *a1, void *a2, u8 a3) {
 }
 
 static __inline__ void call_7b70(void *a0, void *a1) {
-    Msg2 m;
+    Msg2_09361 m;
     m.a1 = a1;
     m.a0 = a0;
     func_01B07B70(&m);
 }
 
 static __inline__ void call_8828(void *a0, void *a1) {
-    Msg2 m;
+    Msg2_09361 m;
     m.a1 = a1;
     m.a0 = a0;
     func_01B08828(&m);
 }
 
 static __inline__ void call_8828_01(void *a0, void *a1) {
-    Msg2 m;
+    Msg2_09361 m;
     m.a0 = a0;
     m.a1 = a1;
     func_01B08828(&m);
 }
 
 static __inline__ void call_4c48_0(void *a0, void *a1) {
-    Msg2 m;
+    Msg2_09361 m;
     void *t1 = a1;
     do {} while (0);
     m.a0 = a0;
@@ -208,21 +201,21 @@ static __inline__ void call_4c48_0(void *a0, void *a1) {
 }
 
 static __inline__ void call_4c48(void *a0, void *a1) {
-    Msg2 m;
+    Msg2_09361 m;
     m.a0 = a0;
     m.a1 = a1;
     func_01B04C48(&m);
 }
 
 static __inline__ void call_8cf8(void *a0, void *a1) {
-    Msg2 m;
+    Msg2_09361 m;
     m.a0 = a0;
     m.a1 = a1;
     func_01B08CF8(&m);
 }
 
 static __inline__ void call_4d60(void *a0, void *a1) {
-    Msg2 m;
+    Msg2_09361 m;
     void *t1 = a1;
     do {} while (0);
     m.a0 = a0;
@@ -271,7 +264,7 @@ static __inline__ void call_4970(void *a0, int a1) {
 }
 
 static __inline__ void call_4a18(void *a0, void *a1) {
-    Msg2 m;
+    Msg2_09361 m;
     void *t1 = a1;
     do {} while (0);
     m.a0 = a0;
@@ -348,7 +341,7 @@ static __inline__ void call_bb10(void *a0, void *a1, void *a2, void *a3, void *a
 }
 
 static __inline__ void call_4d98(void *a0, void *a1, void *a2) {
-    Msg3 m;
+    Msg3_09361 m;
     m.a2 = a2;
     m.a0 = a0;
     m.a1 = a1;
@@ -356,7 +349,7 @@ static __inline__ void call_4d98(void *a0, void *a1, void *a2) {
 }
 
 static __inline__ void call_4ac0(void *a0, void *a1) {
-    Msg2 m;
+    Msg2_09361 m;
     m.a1 = a1;
     m.a0 = a0;
     func_01B04AC0(&m);

@@ -55,9 +55,9 @@ typedef struct {
     u8 b180[0x150];
     int w2D0;
     u16 h2D4;
-} Ovl9130Eff;
+} Ovl9130Eff_09134;
 
-void ovl_09134_1608(Ovl9130Eff *eff) {
+void ovl_09134_1608(Ovl9130Eff_09134 *eff) {
     void *m0[10];
     void **m16;
     u8 *p336 = eff->b150;

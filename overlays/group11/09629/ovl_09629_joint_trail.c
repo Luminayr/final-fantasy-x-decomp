@@ -9,22 +9,22 @@
 typedef struct {
     SpriteBatch batch;
     void *attached;
-} Trail;
+} Trail_09629;
 
 typedef struct {
     void *owner;
-    Trail *trail;
-} Update;
+    Trail_09629 *trail;
+} Update_09629;
 
 typedef struct {
     void *attached;
     int joint;
     void *matrix;
-} Query;
+} Query_09629;
 
 extern float D_01B00960[16], D_01B009A0[16], eff_sin_t[4096];
 extern void *D_01B00048;
-extern void func_01B05E20(Query *);
+extern void func_01B05E20(Query_09629 *);
 extern void func_01B0D0F8(void **), func_01B0D0D0(void **);
 
 static __inline__ void clear_frame(SpriteFrameCursor *frame)
@@ -33,18 +33,18 @@ static __inline__ void clear_frame(SpriteFrameCursor *frame)
     frame->timer = 0;
 }
 
-void func_01B02A78(Update *arg)
+void func_01B02A78(Update_09629 *arg)
 {
     float mat[4][4], mtx[4][4], current[4], offset[4], sc[4];
     SpriteDraw spr;
-    Query query;
+    Query_09629 query;
     void *disable, *remove;
-    Trail *st = arg->trail;
+    Trail_09629 *st = arg->trail;
     int i, remaining;
     int end;
     /* DEBT(REG): Keep angles in $23 for the assignment from st->batch.angle. */
     register u16 *angles __asm__("$23");
-    Query *request = &query;
+    Query_09629 *request = &query;
     request->joint = 250;
     query.attached = st->attached;
     query.matrix = mat;

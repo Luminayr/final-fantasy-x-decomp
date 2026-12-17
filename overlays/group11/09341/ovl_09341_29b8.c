@@ -12,7 +12,7 @@ typedef struct {
     u16 hB8;
     u16 hBA;
     u8 bBC;
-} OvlObj;
+} Ovl09341Obj_29b8;
 
 typedef struct {
     u16 h00;
@@ -22,24 +22,24 @@ typedef struct {
 } Sub29B8;
 
 typedef struct {
-    OvlObj *obj;
+    Ovl09341Obj_29b8 *obj;
     Sub29B8 *sub;
 } Arg29B8;
 
 typedef struct {
-    OvlObj *obj;
+    Ovl09341Obj_29b8 *obj;
     s32 w04;
     u16 h08;
-} Arg29E8;
+} Arg29E8_09341;
 
 typedef struct {
-    OvlObj *obj;
+    Ovl09341Obj_29b8 *obj;
 } Arg2A28;
 
 void ovl_09341_29b8(Arg29B8 *a)
 {
     Sub29B8 *a1 = a->sub;
-    OvlObj *a2 = a->obj;
+    Ovl09341Obj_29b8 *a2 = a->obj;
 
     a2->hB0 = a1->h00;
     a2->wAC = a1->w04;
@@ -47,9 +47,9 @@ void ovl_09341_29b8(Arg29B8 *a)
     a2->bBC = a1->b08;
 }
 
-void ovl_09341_29e8(Arg29E8 *a)
+void ovl_09341_29e8(Arg29E8_09341 *a)
 {
-    OvlObj *v1 = a->obj;
+    Ovl09341Obj_29b8 *v1 = a->obj;
     float d = (float)a->w04;
     register float f0 __asm__("$f0"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register u16 v0 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */

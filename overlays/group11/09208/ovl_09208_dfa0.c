@@ -21,12 +21,12 @@ typedef struct {
     s32 stateFrames;
     float position[4];
     float savedVector[4];
-} SceneController;
+} SceneController_09208;
 
 typedef struct {
     void *node;
-    SceneController *object;
-} EffectUpdate;
+    SceneController_09208 *object;
+} EffectUpdate_09208;
 
 #ifndef NULL
 #define NULL ((void *)0)
@@ -260,12 +260,12 @@ typedef union {
     ResourceNodeInit resource;
     CharacterNodeInit character;
     SceneBonePosition bone;
-} SceneCommand;
+} SceneCommand_09208;
 
-void ovl_09208_dfa0(EffectUpdate *update)
+void ovl_09208_dfa0(EffectUpdate_09208 *update)
 {
     u8 pad00[0x50];
-    SceneCommand command;
+    SceneCommand_09208 command;
     void *m70;
     void *m74;
     void *m78;
@@ -297,7 +297,7 @@ void ovl_09208_dfa0(EffectUpdate *update)
     void *mE0;
     s32 frame;
     u32 state;
-    SceneController *object;
+    SceneController_09208 *object;
     P6Node30 *center = &D_01B09140[0];
     P6Node30 *particleScale = center + 3;
     ModelLight *lighting = &D_01B08B40;
@@ -346,7 +346,7 @@ dispatch:
         frame = object->stateFrames;
         break;
     case 0x0: {
-        SceneCommand *message;
+        SceneCommand_09208 *message;
         float *effectVector;
         /* DEBT(REG): Reuse s1 for the scene parent across the transform and resource calls. */
         register P6Node *root asm("$17");
@@ -507,7 +507,7 @@ dispatch:
     case 0xB:
         frame = object->stateFrames;
         if (frame >= 0x19) {
-            SceneCommand *message = &command;
+            SceneCommand_09208 *message = &command;
             ((SceneNodeInit *)&command)->node = scaleNode0;
             ((SceneNodeInit *)message)->parent = &D_01B00CF0;
             func_01B17790(&message->nodeInit);
@@ -543,7 +543,7 @@ dispatch:
     case 0xC:
         frame = object->stateFrames;
         if (frame >= 0x35) {
-            SceneCommand *message = &command;
+            SceneCommand_09208 *message = &command;
             P6PartObj *particle = particleObject4;
             command.slots[0].pointer = particleScale;
             message->slots[1].pointer = &D_01B00CF0;
@@ -600,7 +600,7 @@ dispatch:
     case 0xD:
         frame = object->stateFrames;
         if (frame >= 0x36) {
-            SceneCommand *message = &command;
+            SceneCommand_09208 *message = &command;
             command.slots[0].pointer = vectorNode1;
             message->slots[1].pointer = &D_01B00CF0;
             func_01B17790(message);
@@ -678,7 +678,7 @@ dispatch:
     case 0x16:
         frame = object->stateFrames;
         if (frame >= 0x14) {
-            SceneCommand *message = &command;
+            SceneCommand_09208 *message = &command;
             command.slots[0].pointer = scaleNode1;
             message->slots[1].pointer = &D_01B00CF0;
             func_01B17790(message);
@@ -735,7 +735,7 @@ dispatch:
     case 0x20:
         frame = object->stateFrames;
         if (frame >= 9) {
-            SceneCommand *message = &command;
+            SceneCommand_09208 *message = &command;
             command.colorInit.transition = color;
             message->colorInit.parent = &D_01B00D30;
             func_01B126B0(&message->colorInit);
@@ -825,7 +825,7 @@ dispatch:
         }
         break;
     case 0x28: {
-        SceneCommand *message = &command;
+        SceneCommand_09208 *message = &command;
         command.slots[0].pointer = node9200;
         message->slots[1].pointer = &D_01B00CF0;
         func_01B17790(message);
@@ -908,7 +908,7 @@ dispatch:
         m74 = particleObject0;
         func_01B1BFD8(&m74);
         {
-            SceneCommand *message = &command;
+            SceneCommand_09208 *message = &command;
             prepareParticleRestart(&command.particle, &message->particle, particleObject0, particleTransform0,
                                    D_01B1E36C, &D_01B1E340, &D_01B00D30, 4);
             func_01B1BF88(&message->particle);
@@ -1031,7 +1031,7 @@ dispatch:
         object->state = 0x3DU;
         /* fall through */
     case 0x3D: {
-        SceneCommand *message;
+        SceneCommand_09208 *message;
         particleScale->v.w = 0.28f;
         particleScale->v.x = 1.0f;
         particleScale->v.y = 1.0f;
@@ -1070,7 +1070,7 @@ dispatch:
     case 0x3E:
         frame = object->stateFrames;
         if (frame >= 8) {
-            SceneCommand *message = &command;
+            SceneCommand_09208 *message = &command;
             blur = &D_01B08C40;
             command.blurInit.position = (BlurPositionNode *)vectorNode1;
             message->blurInit.parent = &D_01B00D30;
@@ -1087,7 +1087,7 @@ dispatch:
         frame = object->stateFrames;
     check3F:
         if (frame >= 0x1E) {
-            SceneCommand *message = &command;
+            SceneCommand_09208 *message = &command;
             /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
             register float step asm("$f2");
             initWhiteFade(color);
@@ -1165,7 +1165,7 @@ dispatch:
     case 0x48:
         frame = object->stateFrames;
         if (frame >= 2) {
-            SceneCommand *message = &command;
+            SceneCommand_09208 *message = &command;
             /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
             register float step asm("$f2");
             initWhiteFadeOut(color);

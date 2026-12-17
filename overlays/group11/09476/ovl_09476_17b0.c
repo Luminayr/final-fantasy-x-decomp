@@ -1,10 +1,7 @@
 #include "p8_types.h"
 #include "common.h"
 
-typedef union {
-    float f[4];
-    u_long128 q;
-} QVec;
+#include "../../types/QVec.h"
 
 typedef struct {
     u8 pad00[0xC4];

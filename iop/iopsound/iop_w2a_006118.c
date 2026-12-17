@@ -1,8 +1,6 @@
 #include "iopsound.h"
 
-typedef struct Track {
-    u8 *ptr;            /* 0x000 */
-} Track;
+#include "types/Track.h"
 
 u32 func_006118(Track *trk) {
     u32 val = 0;

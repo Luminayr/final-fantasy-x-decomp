@@ -44,10 +44,10 @@ typedef struct {
     int wE0C;
     int wE10;
     int wE14;
-} OvlState;
+} Ovl09632State_20a8;
 
 extern u8 D_01B09558[];
-extern OvlState *D_01B096A0;
+extern Ovl09632State_20a8 *D_01B096A0;
 
 extern s32 func_0010D380(void *, int, int);
 extern s32 func_0010D3A8(void *, int, int);
@@ -73,7 +73,7 @@ void func_01B02230(P8Task *);
 
 void func_01B020A8(void)
 {
-    OvlState *s = D_01B096A0;
+    Ovl09632State_20a8 *s = D_01B096A0;
     P8PObj *m1 = &s->sub130;
 
     func_01B05330(D_01B09558, m1, 1, 0, 0, 0, 0.01f);
@@ -90,7 +90,7 @@ void func_01B020A8(void)
 void func_01B02198(void)
 {
     u8 buf[0x10];
-    OvlState *s = D_01B096A0;
+    Ovl09632State_20a8 *s = D_01B096A0;
     SubObjD80 *d = &s->subD80;
 
     func_01B08CA0(d, 1, 0, 0.0f, 0.3f);
@@ -105,7 +105,7 @@ void func_01B02198(void)
 
 void func_01B02230(P8Task *task)
 {
-    OvlState *s = D_01B096A0;
+    Ovl09632State_20a8 *s = D_01B096A0;
     P8PObj *m;
 
     s->wE14--;
@@ -132,7 +132,7 @@ void func_01B02230(P8Task *task)
 
 void func_01B02320(void)
 {
-    OvlState *s = D_01B096A0;
+    Ovl09632State_20a8 *s = D_01B096A0;
     P8Task *t;
 
     s->wE14 = 1;
@@ -144,7 +144,7 @@ void func_01B02320(void)
 
 void func_01B02380(void)
 {
-    OvlState *s = D_01B096A0;
+    Ovl09632State_20a8 *s = D_01B096A0;
 
     if (s->taskE00 != 0) {
         func_01B05050(s->taskE00);
@@ -154,7 +154,7 @@ void func_01B02380(void)
 
 void func_01B023C0(void)
 {
-    OvlState *s = D_01B096A0;
+    Ovl09632State_20a8 *s = D_01B096A0;
 
     func_01B03C80(1, s->subB10);
     copy_vec(s->vecBD0, s->vecBF0);
@@ -178,7 +178,7 @@ void func_01B024A8(void)
 {
     float v0[4];
     float v1[4];
-    OvlState *s = D_01B096A0;
+    Ovl09632State_20a8 *s = D_01B096A0;
 
     v0[0] = 0.0f;
     v0[1] = s->fE08;

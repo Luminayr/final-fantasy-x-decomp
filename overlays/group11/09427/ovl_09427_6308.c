@@ -12,18 +12,9 @@ typedef struct {
     u16 a;
 } Cmd1U;
 
-typedef struct {
-    s16 op;
-    s16 a;
-    int b;
-} Cmd2;
+#include "../../types/Cmd2_09427.h"
 
-typedef struct {
-    s16 op;
-    s16 a;
-    int b;
-    int c;
-} Cmd3;
+#include "../../types/Cmd3.h"
 
 typedef struct {
     s16 op;
@@ -40,7 +31,7 @@ extern void fn_op_2eb8(void);
 extern void func_00117E58(int);
 extern void fn_op_1f98(int, int);
 
-void *ovl_09427_6308(void *ctx, Cmd2 *cmd)
+void *ovl_09427_6308(void *ctx, Cmd2_09427 *cmd)
 {
     fn_op_1fc8(cmd->a, cmd->b);
     return cmd + 1;
@@ -70,7 +61,7 @@ void *ovl_09427_63d0(void *ctx, Cmd1U *cmd)
     return cmd + 1;
 }
 
-void *ovl_09427_6400(void *ctx, Cmd2 *cmd)
+void *ovl_09427_6400(void *ctx, Cmd2_09427 *cmd)
 {
     fn_op_1f98(cmd->a, cmd->b);
     return cmd + 1;

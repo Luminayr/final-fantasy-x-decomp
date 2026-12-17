@@ -1,4 +1,4 @@
-/* Draw a fading trail of rotating sprites along the sixteen most recent source positions. */
+/* Draw_09556 a fading trail of rotating sprites along the sixteen most recent source positions. */
 #include "vu0.h"
 
 typedef float Vector[4];
@@ -12,17 +12,17 @@ typedef struct {
     s16 count;
     u8 pad08[8];
     AnimationFrame frames[1];
-} Animation;
+} Animation_09556;
 typedef struct {
     TrailSource *source;
     u8 flags, mark;
-} Visit;
+} Visit_09556;
 typedef struct {
     void *slots[7];
-    void (*visit)(Visit *);
-} Methods;
+    void (*visit)(Visit_09556 *);
+} Methods_09556;
 struct TrailSource {
-    Methods *methods;
+    Methods_09556 *methods;
     u8 pad04[0xcc];
     Vector position;
 };
@@ -32,16 +32,16 @@ typedef struct {
     unsigned int ticks;
     int timer, samples;
     float opacity;
-    Animation *animation;
+    Animation_09556 *animation;
     TrailSource *source;
     u8 pad34[12];
     Vector history[16];
     u8 first[0x30], second[0x30], rotation[0x30], emitter[0x238];
-} Trail;
+} Trail_09556;
 typedef struct {
     void *handle;
-    Trail *trail;
-} Task;
+    Trail_09556 *trail;
+} Task_09556;
 typedef struct {
     u16 pad00, intensity;
     u8 color[4];
@@ -51,7 +51,7 @@ typedef struct {
     u8 field18, pad19[3];
     u32 field1c;
     u8 pad20[16];
-} Draw;
+} Draw_09556;
 
 extern u8 D_01B008E4;
 extern Vector D_01B00760[4], D_01B00810[4], D_01B00850[4];
@@ -85,17 +85,17 @@ DEF_CALL1(func_01B10940)
         "sqc2 $vf30, 0(%0)\n\tsqc2 $vf29, 16(%0)" \
         : : "r"(matrix), "r"(rotation) : "memory")
 
-void func_01B04470(Task *task)
+void func_01B04470(Task_09556 *task)
 {
     struct {
         u8 pad00[0x80];
         Vector basis[4], matrix[4], current, previous, difference, next, color, colorStep, rotation;
-        Draw draw;
-        Visit visit;
+        Draw_09556 draw;
+        Visit_09556 visit;
     } work;
-    Trail *trail = task->trail;
+    Trail_09556 *trail = task->trail;
     Vector *history;
-    Animation *shape;
+    Animation_09556 *shape;
     int index;
     int copies;
     int stop;

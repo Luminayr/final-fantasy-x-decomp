@@ -1,13 +1,6 @@
 #include "iopsound.h"
 
-typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    u8 *f0c;
-    s32 f10;
-    s32 f14;
-} S_WaveInfo; /* size 24 */
+#include "types/S_WaveInfo.h"
 
 typedef s32 (*CmdFunc)(void *);
 

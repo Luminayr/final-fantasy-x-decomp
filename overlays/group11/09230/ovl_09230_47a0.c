@@ -2,26 +2,9 @@
 
 extern P6NodeVt D_01B08BD0;
 
-typedef struct {
-    P6Node node;
-    u8 pad1C[0x14];
-    void *p30;
-    void *p34;
-    int w38;
-    int w3C;
-    int w40;
-    u8 pad44[0x0C];
-    u8 b50;
-    u8 b51;
-    u8 b52;
-} ObjA000;
+#include "../../types/ObjA000.h"
 
-typedef struct {
-    ObjA000 *obj;
-    P6Node *parent;
-    void *p08;
-    void *p0C;
-} ArgA000;
+#include "../../types/ArgA000.h"
 
 void func_01B0A000(ArgA000 *a)
 {

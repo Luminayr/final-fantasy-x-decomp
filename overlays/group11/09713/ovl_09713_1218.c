@@ -1,17 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    float pos[4];
-    float vel[4];
-    int max_life;
-    int life;
-    int flags;
-    u8 pad3c[0x34];
-    float scale;
-    float rot;
-    int rgb[3];
-} PartItem;
+#include "../../types/PartItem.h"
 
 extern float D_01B00830;
 extern float D_01B00838;

@@ -2,17 +2,7 @@
 
 #include "ovl_vec.h"
 #include "ovl_resident.h"
-typedef struct {
-    u8 pad00[0x30];
-    float f30;
-    float f34;
-    float f38;
-    u8 pad3C[0x24];
-    float f60;
-    float f64;
-    float f68;
-    float f6C;
-} ObjF80;
+#include "../../types/ObjF80.h"
 
 typedef struct {
     u8 pad00[0x20];

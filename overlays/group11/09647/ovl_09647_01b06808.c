@@ -5,43 +5,19 @@
 #include "vector_ops.h"
 
 #include "ovl_resident.h"
-typedef struct VecObj {
-    u8 pad00[0x20];
-    float v20[4];
-} VecObj;
+#include "../../types/VecObj.h"
 
-typedef struct FlagObj {
-    u8 pad00[0x1B];
-    u8 b1B;
-} FlagObj;
+#include "../../types/FlagObj.h"
 
-typedef struct NodeObj {
-    u8 pad00[0x14C];
-    u8 b14C;
-} NodeObj;
+#include "../../types/NodeObj.h"
 
-typedef struct LinkObj {
-    u8 pad00[0x150];
-    s32 handle;
-    s32 kind;
-} LinkObj;
+#include "../../types/LinkObj.h"
 
-typedef struct OffsetObj {
-    u8 pad00[0x30];
-    float v30[3];
-} OffsetObj;
+#include "../../types/OffsetObj.h"
 
-typedef struct CenterFrame {
-    float pos[4];
-    float sum[4];
-    float origin[4];
-} CenterFrame;
+#include "../../types/CenterFrame.h"
 
-typedef struct NodeFlagMsg {
-    void *node;
-    u8 b4;
-    u8 b5;
-} NodeFlagMsg;
+#include "../../types/NodeFlagMsg.h"
 
 extern void *D_01B0004C;
 extern u8 D_01B00050[];
@@ -113,12 +89,12 @@ void func_01B113A0(void *);
 void func_01B138E8(void *);
 void func_01B16308(void *);
 
-typedef struct { void *obj; } PtrMsg;
-typedef struct { void *obj; s32 arg; } InitMsg;
-typedef struct { void *obj; FlagObj *grp; } AttachMsg;
-typedef struct { OffsetObj *obj; FlagObj *grp; LinkObj *link; } OffsetMsg;
-typedef struct { LinkObj *obj; FlagObj *grp; void *a; void *b; void *c; } LinkMsg;
-typedef struct { NodeObj *obj; FlagObj *grp; void *res; VecObj *pos; VecObj *rot; VecObj *scale; } NodeMsg;
+#include "../../types/PtrMsg.h"
+#include "../../types/InitMsg.h"
+#include "../../types/AttachMsg.h"
+#include "../../types/OffsetMsg.h"
+#include "../../types/LinkMsg.h"
+#include "../../types/NodeMsg.h"
 
 static __inline__ void call_func_01B16308(void *a) { PtrMsg m; m.obj = a; func_01B16308(&m); }
 static __inline__ void call_func_01B0B3B0(void *a, s32 b) { InitMsg m; m.obj = a; m.arg = b; func_01B0B3B0(&m); }

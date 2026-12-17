@@ -17,10 +17,7 @@ typedef struct {
     void *p14;
 } Node14;
 
-typedef struct {
-    s32 w00;
-    s32 w04;
-} Pair8;
+#include "../../types/Pair8.h"
 
 extern u8 D_01B01578[];
 extern u8 D_01B01368[];

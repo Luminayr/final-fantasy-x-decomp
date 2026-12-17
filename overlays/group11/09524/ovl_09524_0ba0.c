@@ -3,19 +3,9 @@
 #include "common.h"
 
 #include "ovl_vec.h"
-typedef struct {
-    float cur[4];
-    float start[4];
-    float end[4];
-    int timer;
-    int duration;
-    u8 pad38[0x8];
-} LightSlot9524;
+#include "../../types/LightSlot9524.h"
 
-typedef struct {
-    LightSlot9524 dir[3];
-    LightSlot9524 col[4];
-} Light9524;
+#include "../../types/Light9524.h"
 
 extern Light9524 g_75d0;
 extern void ovl_6bc8(Light9524 *, int, float *, int);

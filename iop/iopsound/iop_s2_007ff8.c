@@ -1,9 +1,6 @@
 #include "iopsound.h"
 
-typedef struct VoiceInst {
-    u8 pad00[0x10];
-    s32 unk10;
-} VoiceInst;
+#include "types/VoiceInst.h"
 
 typedef struct Track {
     u8 *ptr;            /* 0x000 */
@@ -35,10 +32,7 @@ typedef struct Voice {
     u8 pad6C[0x08];
 } Voice; /* size 0x74 = 116 */
 
-typedef struct DriverState {
-    u8 pad000[0x720];
-    Track *se_tracks;   /* 0x720 */
-} DriverState;
+#include "types/DriverState.h"
 
 extern DriverState *D_01936C;
 extern Voice *D_0192F0;

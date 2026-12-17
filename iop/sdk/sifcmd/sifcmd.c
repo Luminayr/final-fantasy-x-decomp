@@ -24,11 +24,7 @@ typedef struct {
     void *newaddr;
 } SifCmdCSData_t;
 
-typedef struct {
-    SifCmdHeader_t header;
-    int index;
-    int value;
-} SifCmdSRegData_t;
+#include "../../iopsound/types/SifCmdSRegData_t.h"
 
 ModuleInfo Module = { "IOP_SIF_rpc_interface", 0x0207 };
 

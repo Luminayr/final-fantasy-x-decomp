@@ -36,11 +36,7 @@ typedef struct {
     float c;
 } Args3F;
 
-typedef struct {
-    void *a;
-    u8 pad04;
-    u8 b;
-} Args2B;
+#include "../../types/Args2B.h"
 
 void func_01B03310(Ctx3310 *a0) {
     float vec[4];

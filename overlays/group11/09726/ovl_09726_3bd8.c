@@ -1,10 +1,7 @@
 #include "ovl_resident.h"
 typedef unsigned char u8;
 
-typedef struct {
-    u8 pad0[0x54];
-    int w54;
-} OvlTarget;
+#include "../../types/OvlTarget.h"
 
 typedef struct {
     u8 pad00[0x108];

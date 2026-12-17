@@ -6,25 +6,13 @@
 #include "p6_overlay.h"
 
 #include "ovl_resident.h"
-typedef struct {
-    u8 pad00[0x1B];
-    u8 b1B;             /* 0x1B */
-} Ovl9141S0;
+#include "../../types/Ovl9141S0.h"
 
-typedef struct {
-    u8 pad00[0x30];
-    u8 b30;             /* 0x30 */
-} Ovl9141S3;
+#include "../../types/Ovl9141S3.h"
 
-typedef struct {
-    u8 pad00[0x34];
-    u8 b34;             /* 0x34 */
-} Ovl9141S2;
+#include "../../types/Ovl9141S2.h"
 
-typedef struct {
-    u8 pad00[0x40];
-    u8 b40;             /* 0x40 */
-} Ovl9141S1;
+#include "../../types/Ovl9141S1.h"
 
 extern void *D_01B0004C;
 extern T6_PrOps D_01B00050;

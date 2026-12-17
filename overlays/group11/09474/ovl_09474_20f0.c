@@ -3,21 +3,16 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-typedef struct {
-    u8 pad00[0xC60];
-    u_long128 vC60;
-    u8 padC70[0x258];
-    float fEC8;
-} OvlWork;
+#include "../../types/Ovl09474Work_20f0.h"
 
-extern OvlWork *D_01B0A480;
+extern Ovl09474Work_20f0 *D_01B0A480;
 
 extern void func_01B07B08(int);
 extern P9Camera *func_01B07E38(int);
 
 void func_01B020F0(void)
 {
-    OvlWork *s1 = D_01B0A480;
+    Ovl09474Work_20f0 *s1 = D_01B0A480;
     P9Camera *s0;
 
     func_01B07B08(0);

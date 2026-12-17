@@ -1,10 +1,7 @@
 #include "ovl_resident.h"
 typedef unsigned char u8;
 
-typedef struct {
-    int w00;
-    void *p04;
-} OvlTask;
+#include "../../types/OvlTask.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -32,14 +29,7 @@ typedef struct {
     void *p0C;
 } OvlArgs4;
 
-typedef struct {
-    void *p00;
-    void *p04;
-    void *p08;
-    void *p0C;
-    void *p10;
-    void *p14;
-} OvlArgs6;
+#include "../../types/OvlArgs6.h"
 
 typedef struct {
     void *p00;

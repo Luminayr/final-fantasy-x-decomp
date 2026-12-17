@@ -7,10 +7,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
-typedef struct {
-    int pad00;
-    int count;
-} OvlCount;
+#include "../../types/OvlCount.h"
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];

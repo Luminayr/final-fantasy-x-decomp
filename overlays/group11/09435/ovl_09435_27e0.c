@@ -1,9 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    u8 pad0[0xD34];
-    int wD34;
-} Work9435;
+#include "../../types/Work9435.h"
 
 extern Work9435 *D_01B09248;
 struct Chr;

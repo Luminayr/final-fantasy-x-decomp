@@ -7,7 +7,7 @@ extern float D_01B026A0[4];
 extern char D_01B026B0[];
 extern char D_01B026C0[];
 
-typedef union TtVec { float v[4]; double d[2]; } TtVec;
+#include "../../types/TtVec.h"
 
 void func_01B01CC8(float *m)
 {

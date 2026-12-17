@@ -12,21 +12,11 @@ typedef struct {
     int flags;
 } Obj9557;
 
-typedef struct {
-    void *p0;
-    void *p4;
-    void *p8;
-} Msg3;
+#include "../../types/Msg3.h"
 
-typedef struct {
-    void *p0;
-    void *p4;
-} Msg2;
+#include "../../types/Msg2.h"
 
-typedef struct {
-    void *p0;
-    Obj9557 *o;
-} TaskArg;
+#include "../../types/TaskArg.h"
 
 extern u8 D_01B00A10[];
 extern void func_01B029E8(void);

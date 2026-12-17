@@ -38,19 +38,9 @@ typedef struct {
     float f54;
 } Obj1260;
 
-typedef struct {
-    void *p00;
-    void *p04;
-} Cmd2;
+#include "../../types/Cmd2.h"
 
-typedef struct {
-    void *p00;
-    void *p04;
-    void *p08;
-    void *p0C;
-    void *p10;
-    void *p14;
-} Cmd6;
+#include "../../types/Cmd6.h"
 
 typedef struct {
     void *p00;
@@ -100,11 +90,11 @@ typedef union {
         Cmd6 c6_10;
         u8 pad28[0x08];
     } s;
-} StackCmd;
+} StackCmd_09245;
 
 void func_01B02E70(Arg2E70 *arg)
 {
-    StackCmd sc;
+    StackCmd_09245 sc;
     void *p30;
     void *p34;
     Ctx2E70 *ctx = arg->ctx;

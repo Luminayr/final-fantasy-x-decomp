@@ -15,13 +15,7 @@ extern void func_01B2CCF0(void *);
 extern void func_01B2CCC8(void *);
 extern void func_01B1BFD0(void *, void *, void *, int, int, void *, void *, void *, float);
 
-typedef struct {
-    u8 pad[0x20];
-    struct {
-        u8 node[0xA0];
-    } entry[8];
-    int count;
-} Targets;
+#include "../../types/Targets.h"
 
 typedef struct {
     u8 pad[0x18];
@@ -40,11 +34,11 @@ typedef struct {
     } slots[16];
     u8 rotation[0x30], binding[0x50];
     u8 matrix[0x150], controller[0x30];
-} Emitter;
+} Emitter_09431;
 
 typedef struct {
     void *node;
-    Emitter *obj;
+    Emitter_09431 *obj;
 } Event;
 
 typedef struct {
@@ -59,7 +53,7 @@ void ovl_09431_1c2b0(Event *ctx)
     void *msg[8];
     void *cleanup[8];
     Event *event = ctx;
-    Emitter *obj = event->obj;
+    Emitter_09431 *obj = event->obj;
 
     int i;
     int target;

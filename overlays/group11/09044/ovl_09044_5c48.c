@@ -4,21 +4,9 @@
 
 typedef unsigned long u_long64;
 
-typedef struct F3aMat {
-    float m[4][4];
-} F3aMat;
+#include "../../types/F3aMat.h"
 
-typedef struct F3aWork {
-    u8 pad00[0x10];
-    u_long64 u10;
-    u32 u18;
-    u32 u1C;
-    u8 pad20[0x0C];
-    void *p2C;
-    u8 pad30[0x1C];
-    u8 b4C;
-    s8 b4D;
-} F3aWork;
+#include "../../types/F3aWork.h"
 
 typedef struct F3aSub {
     u8 pad00[0x18];

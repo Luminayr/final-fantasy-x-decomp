@@ -13,7 +13,7 @@ typedef struct {
     float fE4;
     float fE8;
     u8 padEC[0x44];
-} OvlCtx;
+} Ovl09520Ctx;
 
 typedef struct {
     s32 w00;
@@ -30,7 +30,7 @@ extern P8Fade D_01B04AD0[];
 extern u8 *D_01B04B50;
 extern s32 D_01B04B54;
 extern P8PppMgr D_01B04B58;
-extern OvlCtx D_01B04BA0[];
+extern Ovl09520Ctx D_01B04BA0[];
 extern u8 *D_01B05060;
 extern u8 *D_01B05064;
 extern u8 D_01B0A2D0[];
@@ -66,7 +66,7 @@ int ovl_09520_0bf8(void)
     u8 *p = D_01B8F400;
     u8 *res;
     P8PppMgr *mgr;
-    OvlCtx *ctx;
+    Ovl09520Ctx *ctx;
     Vec4 pos;
     float f20;
     void *chr;

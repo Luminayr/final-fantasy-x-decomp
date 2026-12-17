@@ -185,7 +185,7 @@ extern void func_01B197B8(ComponentTransformInit *);
 extern void func_01B19840(void *);
 extern void func_01B1D7E8(void *);
 
-typedef struct { void *obj; } PtrMsg;
+#include "../../types/PtrMsg.h"
 
 void ovl_09114_b778(ArgB778 *update)
 {

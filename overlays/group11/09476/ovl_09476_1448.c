@@ -3,11 +3,11 @@
 typedef struct {
     u8 pad00[0xD0];
     float fD0[4];
-} OvlCtx;
+} Ovl09476Ctx;
 
 extern void func_01B02310(int, int, void *, void *);
 
-void ovl_09476_1448(OvlCtx *ctx)
+void ovl_09476_1448(Ovl09476Ctx *ctx)
 {
     float v[4];
 

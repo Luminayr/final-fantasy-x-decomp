@@ -9,12 +9,12 @@ typedef struct {
     float pos2[4];
     s32 w140;
     s32 w144;
-} OvlCtx;
+} Ovl09421Ctx_0f00;
 
 typedef struct {
     u8 pad00[0x14];
-    OvlCtx *w14;
-} OvlTaskObj;
+    Ovl09421Ctx_0f00 *w14;
+} Ovl09421TaskObj;
 
 typedef struct {
     void *w00;
@@ -22,14 +22,14 @@ typedef struct {
 
 extern u8 g_ovl_mgr[];
 
-extern void fn_ovl_3b58(OvlTaskObj *);
+extern void fn_ovl_3b58(Ovl09421TaskObj *);
 extern OvlTex *fn_ovl_43c8(void *, s32);
 extern void fn_ovl_4960(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *fn_ovl_5068(void);
 
-void ovl_09421_0f00(OvlTaskObj *task)
+void ovl_09421_0f00(Ovl09421TaskObj *task)
 {
-    OvlCtx *ctx = task->w14;
+    Ovl09421Ctx_0f00 *ctx = task->w14;
     float *pos2;
     s32 i;
     s32 c50;

@@ -7,15 +7,12 @@ typedef struct TravArg TravArg;
 typedef struct {
     u8 pad00[0x1C];
     void (*fn1C)(TravArg *);
-} VTable;
+} VTable_09341;
 
-typedef union {
-    float v[4];
-    u_long128 q;
-} Vec128;
+#include "../../types/Vec128.h"
 
 struct Node {
-    VTable *vtable;
+    VTable_09341 *vtable;
     Node *prev;
     Node *next;
     Node *tail;
@@ -44,10 +41,7 @@ struct TravArg {
     u8 b05;
 };
 
-typedef struct {
-    void *p00;
-    void *p04;
-} Call2;
+#include "../../types/Call2.h"
 
 typedef void (*RotFn)(float (*)[4], float *);
 
@@ -91,7 +85,7 @@ void ovl_09341_2610(TravArg *s1)
             ta.b05 = b05;
             ta.node = a1;
             {
-                VTable *vt = a1->vtable;
+                VTable_09341 *vt = a1->vtable;
                 vt->fn1C(&ta);
             }
         }

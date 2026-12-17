@@ -36,9 +36,9 @@ typedef struct {
     u8 seq;
     u16 pad06;
     u8 pad08[0x08];
-} UpdateCtx;
+} UpdateCtx_09217;
 
-void ovl_09217_a3a8(UpdateCtx *ctx)
+void ovl_09217_a3a8(UpdateCtx_09217 *ctx)
 {
     OvlNodeA *self = ctx->node;
 
@@ -58,8 +58,8 @@ void ovl_09217_a3a8(UpdateCtx *ctx)
 
     if (ctx->dirty & 1) {
         OvlNodeA *n = ctx->node;
-        UpdateCtx sub0;
-        UpdateCtx sub1;
+        UpdateCtx_09217 sub0;
+        UpdateCtx_09217 sub1;
 
         sub0.node = n->p40;
         sub0.seq = ctx->seq;

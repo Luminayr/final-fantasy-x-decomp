@@ -7,20 +7,9 @@ typedef struct {
     s32 prio;
 } S_ThreadDesc; /* size 16 */
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    void *entry;
-    s32 stackSize;
-    s32 initPriority;
-} S_ThreadParam; /* size 20 */
+#include "types/S_ThreadParam.h"
 
-typedef struct {
-    u32 attr;
-    u32 option;
-    s32 initCount;
-    s32 maxCount;
-} S_SemaParam; /* size 16 */
+#include "types/S_SemaParam.h"
 
 typedef struct {
     u32 attr;

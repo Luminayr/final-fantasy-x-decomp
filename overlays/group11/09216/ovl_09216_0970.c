@@ -4,15 +4,9 @@
 
 #include "ovl_vec.h"
 #include "ovl_resident.h"
-typedef struct {
-    u8 pad00[0x04];
-    s32 w04;
-} Cfg578;
+#include "../../types/Cfg578.h"
 
-typedef struct {
-    u8 pad00[0x68];
-    float f68;
-} PartObj;
+#include "../../types/PartObj.h"
 
 typedef struct {
     u8 pad00[0x80];
@@ -35,7 +29,7 @@ typedef struct {
     float f150;
     s32 w154;
     u8 pad158[0x08];
-} OvlCtx;
+} Ovl09216Ctx;
 
 extern u8 D_01B00040[];
 extern u8 D_01B00518[];
@@ -44,9 +38,9 @@ extern Cfg578 D_01B00578;
 extern void D_01B00950(P8Task *);
 extern u8 D_01B04100[];
 extern P8Motion D_01B04638;
-extern OvlCtx D_01B04660[];
+extern Ovl09216Ctx D_01B04660[];
 extern P8PppMgr D_01B05160;
-extern OvlCtx D_01B052D0;
+extern Ovl09216Ctx D_01B052D0;
 extern u8 *D_01B05400;
 extern u8 *D_01B05404;
 extern u8 D_01B0A950[];
@@ -68,7 +62,7 @@ extern int func_01B03C20(void *, void *);
 
 void ovl_09216_0b98(P8Task *a0);
 void ovl_09216_0c18(void);
-void ovl_09216_0db8(OvlCtx *a0);
+void ovl_09216_0db8(Ovl09216Ctx *a0);
 
 static inline void copy_vec(Vec4 *dst, Vec4 *src)
 {
@@ -81,7 +75,7 @@ int ovl_09216_0970(void)
     u8 *p = D_01B82100;
     u8 *res = D_01B0A950;
     P8PppMgr *mgr = &D_01B05160;
-    OvlCtx *ctx;
+    Ovl09216Ctx *ctx;
     PartObj *obj;
     Vec4 tmp;
     Vec4 vec10;
@@ -103,7 +97,7 @@ int ovl_09216_0970(void)
 
     func_01B01220(-1, &vec10, 3);
     {
-        OvlCtx *e = D_01B04660;
+        Ovl09216Ctx *e = D_01B04660;
         for (i = 0; i < D_01B00578.w04; i++, e++) {
             func_01B01220(i, &e->v130, 3);
             copy_vec(&e->v140, &vec10);
@@ -132,14 +126,14 @@ void ovl_09216_0c18(void)
 {
     Vec4 tmp;
     Vec4 diff;
-    OvlCtx *ctx = &D_01B052D0;
+    Ovl09216Ctx *ctx = &D_01B052D0;
     int i;
 
     if (ctx->w118 <= 0) {
         return;
     }
     {
-        OvlCtx *e = D_01B04660;
+        Ovl09216Ctx *e = D_01B04660;
         for (i = 0; i < D_01B00578.w04; i++, e++) {
             if (e->w154 != 1) {
                 ctx->mat80[3][0] = 0.0f;
@@ -164,7 +158,7 @@ void ovl_09216_0c18(void)
     }
 }
 
-void ovl_09216_0db8(OvlCtx *a0)
+void ovl_09216_0db8(Ovl09216Ctx *a0)
 {
     float mat[4][4];
 

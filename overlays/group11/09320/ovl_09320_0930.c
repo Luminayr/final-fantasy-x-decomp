@@ -11,7 +11,7 @@ typedef struct {
     u8 pad108[0x08];
     void *w110;
     u8 pad114[0x1C];
-} OvlCtx;
+} Ovl09320Ctx;
 
 typedef struct {
     int w00;
@@ -32,11 +32,11 @@ extern const P8MotCmd D_01B004E0[];
 extern OvlTbl538 D_01B00538;
 extern u8 D_01B048C0[];
 extern P8Motion D_01B056B8;
-extern OvlCtx D_01B056E0[];
+extern Ovl09320Ctx D_01B056E0[];
 extern OvlWork6060 D_01B06060;
 extern int D_01B0606C;
 extern P8PppMgr D_01B06070;
-extern OvlCtx D_01B061E0;
+extern Ovl09320Ctx D_01B061E0;
 extern void *D_01B06310;
 extern void *D_01B06314;
 
@@ -59,7 +59,7 @@ int func_01B00930(void)
     u8 *p = D_01B2C580;
     u8 *res = D_01B0B8C0;
     P8PppMgr *mgr;
-    OvlCtx *ctx;
+    Ovl09320Ctx *ctx;
     int i;
 
     D_01B06310 = p;

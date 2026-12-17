@@ -6,35 +6,35 @@
 #include "vu0.h"
 
 #include "ovl_vec.h"
-typedef struct OvlCtx {
+typedef struct Ovl09393Ctx {
     u8 pad00[0xC4];
     float fC4;
     u8 padC8[0x08];
     Vec4 pos;
     Vec4 vecE0;
     u8 padF0[0x40];
-} OvlCtx;
+} Ovl09393Ctx;
 
 typedef struct Sub1A60 {
     u8 pad00[0x14];
     float f14;
 } Sub1A60;
 
-typedef struct Work09393 {
+typedef struct Work09393_09393_1140 {
     u8 pad0000[0x4C0];
-    OvlCtx ctx[5];       /* 0x4C0 */
+    Ovl09393Ctx ctx[5];       /* 0x4C0 */
     u8 pad0AB0[0xF64];
     float unk1A14;       /* 0x1A14 */
     u8 pad1A18[0x08];
     Vec4 unk1A20;        /* 0x1A20 */
     ParticleShake unk1A30;       /* 0x1A30 */
     Sub1A60 unk1A60;     /* 0x1A60 */
-} Work09393;
+} Work09393_09393_1140;
 
 extern Vec4 D_01B00590[5];
 extern int D_01B005E0[5];
 extern u8 D_01B07AE8[];
-extern Work09393 *D_01B07C10;
+extern Work09393_09393_1140 *D_01B07C10;
 
 float func_002B3DF8(float);
 void func_01B045C0(void *, void *, int, int, float, int, void *);
@@ -43,8 +43,8 @@ void func_01B078A0(void *, int, int, float, float);
 
 void func_01B01140(void)
 {
-    Work09393 *w = D_01B07C10;
-    OvlCtx *ctx = w->ctx;
+    Work09393_09393_1140 *w = D_01B07C10;
+    Ovl09393Ctx *ctx = w->ctx;
     Vec4 *vpos = &w->unk1A20;
     ParticleShake *sub = &w->unk1A30;
     Sub1A60 *sub2 = &w->unk1A60;

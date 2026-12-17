@@ -1,35 +1,9 @@
 #include "common.h"
 
 #include "ovl_vec.h"
-typedef struct {
-    u8 pad00[0x30];
-    float f30;
-    float f34;
-    float f38;
-    u8 pad3C[0x24];
-    float f60;
-    float f64;
-    float f68;
-    float f6C;
-} ObjC30;
+#include "../../types/ObjC30.h"
 
-typedef struct {
-    u8 pad00[0x20];
-    u8 sub20[0x100];
-    u8 sub120[0x100];
-    u8 sub220[0x20];
-    Vec4 pos240;
-    u8 sub250[0x20];
-    Vec4 pos270;
-    u8 sub280[0x20];
-    Vec4 scale2A0;
-    u8 sub2B0[0x20];
-    Vec4 scale2D0;
-    u8 sub2E0[0x150];
-    u8 sub430[0x150];
-    float f580;
-    u16 state;
-} Work9126;
+#include "../../types/Work9126.h"
 
 typedef struct {
     void *p00;

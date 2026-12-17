@@ -13,7 +13,7 @@ typedef struct {
     int state;
     P5Chr *p590;
     u8 b594[4];
-} OvlObj;
+} Ovl09662Obj;
 
 extern void *g_4f4;
 extern int func_001C5E90(int a, int v, int z);
@@ -28,7 +28,7 @@ extern void fn_da70(void *);
 void ovl_09662_38b8(void **arg)
 {
     void *end[9];
-    OvlObj *o = (OvlObj *)arg[1];
+    Ovl09662Obj *o = (Ovl09662Obj *)arg[1];
 
     o->f580 += 1.0f / 30.0f;
     switch (o->state) {

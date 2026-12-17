@@ -42,21 +42,21 @@ typedef struct {
     void *b;
     s32 c;
     u8 d;
-} Args4B;
+} Args4B_09689;
 
 typedef struct {
     void *a;
     float b;
     s32 c;
-} Args3F;
+} Args3F_09689;
 
 void func_01B08A20(Ctx8A20 *a0) {
     float mat[16];
     float vec[4];
     union {
         Args6 p;
-        Args4B pb;
-        Args3F pf;
+        Args4B_09689 pb;
+        Args3F_09689 pf;
         struct {
             u8 pad[0x10];
             Args6 q;
@@ -69,8 +69,8 @@ retry:
     switch (*(u32 *)(s + 0x18)) {
         case 0: {
             Args6 *p = &arg.p;
-            Args4B *pb = &arg.pb;
-            Args3F *pf = &arg.pf;
+            Args4B_09689 *pb = &arg.pb;
+            Args3F_09689 *pf = &arg.pf;
             u8 *s2 = s + 0x5970;
             u8 *s3 = s + 0x5A10;
             u8 *s4 = s + 0x6670;
@@ -269,7 +269,7 @@ retry:
             }
             break;
         case 10000: {
-            Args3F *pf = &arg.pf;
+            Args3F_09689 *pf = &arg.pf;
             u8 *s0 = s + 0x5970;
             pf->b = 1.0f;
             arg.pf.a = s0;

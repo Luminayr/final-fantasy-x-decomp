@@ -1,25 +1,12 @@
 #include "ffx/model_work.h"
 #include "common.h"
 
-typedef struct {
-    u8 pad00[0x58];
-    void *p58;
-} OvlSub;
+#include "../../types/OvlSub.h"
+
+#include "../../types/Ovl09341Obj_28b0.h"
 
 typedef struct {
-    u8 pad00[0x80];
-    u32 w80;
-    u32 w84;
-    OvlSub *p88;
-    u32 w8C;
-    void *w90;
-    u8 pad94[0x20];
-    u16 hB4;
-    u16 hB6;
-} OvlObj;
-
-typedef struct {
-    OvlObj *obj;
+    Ovl09341Obj_28b0 *obj;
     void *w04;
     u32 w08;
     u32 w0C;
@@ -30,7 +17,7 @@ typedef struct {
 } Arg28B0;
 
 typedef struct {
-    OvlObj *obj;
+    Ovl09341Obj_28b0 *obj;
     s32 w04;
     u32 *p08;
 } Arg2960;
@@ -43,7 +30,7 @@ struct Chr;
 
 void ovl_09341_28b0(Arg28B0 *s0)
 {
-    register OvlObj *v1 __asm__("$3") = s0->obj; /* DEBT(REG): pin to match ee-gcc register allocation */
+    register Ovl09341Obj_28b0 *v1 __asm__("$3") = s0->obj; /* DEBT(REG): pin to match ee-gcc register allocation */
     register void *a0 __asm__("$4") = s0->w04; /* DEBT(REG): pin to match ee-gcc register allocation */
     OvlSub *v0 = v1->p88;
     void *s1;
@@ -70,7 +57,7 @@ void ovl_09341_28b0(Arg28B0 *s0)
 
 void ovl_09341_2960(Arg2960 *a)
 {
-    OvlObj *a1 = a->obj;
+    Ovl09341Obj_28b0 *a1 = a->obj;
 
     a1->hB4 &= ~2;
     switch (a->w04) {

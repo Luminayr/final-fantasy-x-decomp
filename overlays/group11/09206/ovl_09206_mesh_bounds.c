@@ -1,4 +1,4 @@
-/* Mesh bounds, vertex centroid and face normals, shared by 9206 and 9630. */
+/* Mesh_09206 bounds, vertex centroid and face normals, shared by 9206 and 9630. */
 #include "vu0.h"
 
 extern void func_01B01A08(float *, float *, float *, float *);
@@ -10,7 +10,7 @@ typedef struct {
     s32 packet_offset, vertex_offset;
     u8 padC[4];
     s16 face_count;
-} Mesh;
+} Mesh_09206;
 typedef struct {
     u8 pad;
     s8 type;
@@ -146,7 +146,7 @@ static inline int load_next_vertex(float *v, Vertex *verts, unsigned index, int 
 
     return vertex_stride;
 }
-void func_01B01550(Mesh *mesh, float *min, float *max, float *center, float *unused)
+void func_01B01550(Mesh_09206 *mesh, float *min, float *max, float *center, float *unused)
 {
     float a[4], b[4], c[4], face[4], normal[4];
     Batch *batch;

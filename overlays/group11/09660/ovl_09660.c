@@ -186,7 +186,7 @@ int func_01B00BA0(void)
     return 1;
 }
 
-typedef union TtVec { float v[4]; double d[2]; } TtVec;
+#include "../../types/TtVec.h"
 
 void func_01B00BA8(float *dst, float *src)
 {

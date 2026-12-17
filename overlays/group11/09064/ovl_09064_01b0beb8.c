@@ -1,8 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    u8 pad[320];
-} Entry0630;
+#include "../../types/Entry0630.h"
 
 extern Entry0630 g_arr_0630[];
 extern void g_fn_c9b8(int, int);

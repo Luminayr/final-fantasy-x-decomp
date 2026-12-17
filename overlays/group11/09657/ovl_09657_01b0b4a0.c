@@ -88,11 +88,7 @@ extern void func_01B0F6E0(ColorAndScalarFade *);
 
 extern void func_01B0F768(ColorTransitionInit *);
 extern void func_01B0F9B0(ColorTransitionMessage *);
-typedef struct {
-    P5Chr *object;
-    s32 bone;
-    float *position;
-} BonePositionMessage;
+#include "../../types/BonePositionMessage.h"
 
 extern void func_01B108E8(BonePositionMessage *);
 
@@ -159,13 +155,13 @@ typedef union {
         float v0[4];
         float v10[4];
     } v;
-} Msg50;
+} Msg50_09657;
 
 void func_01B0B4A0(ArgB4A0 *arg)
 {
     /* DEBT(FAKE): Reserve the unused prefix before the shared message at retail sp+0x50. */
     u8 pad00[0x50];
-    Msg50 m50;
+    Msg50_09657 m50;
     AnimationNode *m70;
     AnimationNode *m74;
     AnimationNode *m78;
@@ -241,7 +237,7 @@ retry:
     switch (s4->state) {
         case 0:
             if (MsGetSummonerNum(D_01B00908) == 0xFF) {
-                Msg50 *m = &m50;
+                Msg50_09657 *m = &m50;
                 m->character.parent = D_01B00D00;
                 m->character.characterId = 1;
                 m50.character.object = p7010;
@@ -249,7 +245,7 @@ retry:
                 func_01B10DF0(&m->character);
             } else {
                 s32 v = MsGetSummonerNum(D_01B00908);
-                Msg50 *m = &m50;
+                Msg50_09657 *m = &m50;
                 m->character.parent = D_01B00D00;
                 m50.character.characterId = v;
                 m50.character.flags = 0;
@@ -257,7 +253,7 @@ retry:
                 func_01B10DF0(&m->character);
             }
             {
-                Msg50 *m = &m50;
+                Msg50_09657 *m = &m50;
                 m50.v.v10[0] = 0.0f;
                 m50.v.v10[1] = 0.0f;
                 m50.v.v10[2] = 0.0f;
@@ -274,7 +270,7 @@ retry:
             s4->state = 10;
             /* fallthrough */
         case 10: {
-            Msg50 *m = &m50;
+            Msg50_09657 *m = &m50;
             m->nodeInit.position = D_01B00A30;
             m->nodeInit.parent = &D_01B00D20;
             m->nodeInit.scale = D_01B00A60;
@@ -342,7 +338,7 @@ retry:
             /* fallthrough */
         }
         case 11: {
-            Msg50 *m = &m50;
+            Msg50_09657 *m = &m50;
             m50.scaleInit.node = p7290;
             m->scaleInit.parent = D_01B00D00;
             func_01B14848(&m->scaleInit);
@@ -361,7 +357,7 @@ retry:
             /* fallthrough */
         }
         case 12: {
-            Msg50 *m = &m50;
+            Msg50_09657 *m = &m50;
             ComponentTransformInit *transform = &m50.transform;
             m50.scaleInit.node = p73e0;
             m->scaleInit.parent = D_01B00D00;
@@ -392,7 +388,7 @@ retry:
             /* fallthrough */
         }
         case 13: {
-            Msg50 *m = &m50;
+            Msg50_09657 *m = &m50;
             ComponentTransformInit *transform = &m50.transform;
             m50.scaleInit.node = p7380;
             m->scaleInit.parent = D_01B00D00;
@@ -444,7 +440,7 @@ retry:
             s4->state++;
             /* fallthrough */
         case 22: {
-            Msg50 *m = &m50;
+            Msg50_09657 *m = &m50;
             m50.scaleInit.node = p72c0;
             m->scaleInit.parent = D_01B00D00;
             func_01B14848(&m->scaleInit);
@@ -481,7 +477,7 @@ retry:
             s4->state++;
             /* fallthrough */
         case 32: {
-            Msg50 *m = &m50;
+            Msg50_09657 *m = &m50;
             m->colorInit.transition = p6f50;
             m->colorInit.parent = (P6Node *)&D_01B00D40;
             func_01B0F768(&m->colorInit);
@@ -589,7 +585,7 @@ retry:
             s4->state = 40;
             goto retry;
         case 40: {
-            Msg50 *m = &m50;
+            Msg50_09657 *m = &m50;
             m50.scaleInit.node = p7410;
             m->scaleInit.parent = D_01B00D00;
             func_01B14848(&m->scaleInit);
@@ -704,7 +700,7 @@ retry:
             p7290->v.z = 1.0f;
             {
                 SceneTranslation *target;
-                Msg50 *m = &m50;
+                Msg50_09657 *m = &m50;
                 /* DEBT(REG): Keep the first resource node in s1 until its countdown starts. */
                 register ResourceNode *restartNode asm("$17");
                 int resourceIndex;
@@ -823,7 +819,7 @@ retry:
                 register ResourceNode *restartNode asm("$17");
                 /* DEBT(REG): Reuse a1 for the index store after the animation call. */
                 register int resourceIndex asm("$5");
-                Msg50 *m = &m50;
+                Msg50_09657 *m = &m50;
                 {
                     AnimationNodeInit *message = &m50.animation;
                     /* DEBT(REG): Keep the animation programs in a2 while filling the message. */
@@ -864,7 +860,7 @@ retry:
         }
         case 62:
             if (s4->stateFrames >= 8) {
-                Msg50 *m = &m50;
+                Msg50_09657 *m = &m50;
                 m50.blur.position = p7380;
                 m->blur.parent = &D_01B00D40;
                 m->blur.transform = &D_01B00AC0;
@@ -877,7 +873,7 @@ retry:
             /* fallthrough */
         case 63:
             if (s4->stateFrames >= 30) {
-                Msg50 *m = &m50;
+                Msg50_09657 *m = &m50;
                 /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
                 register float step asm("$f2");
                 initWhiteFade(p6f50);
@@ -951,7 +947,7 @@ retry:
             break;
         case 72:
             if (s4->stateFrames >= 2) {
-                Msg50 *m = &m50;
+                Msg50_09657 *m = &m50;
                 /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
                 register float step asm("$f2");
                 initWhiteFadeOut(p6f50);

@@ -2,9 +2,7 @@
 
 /* F2 TU rank 146: P6Link constructor. Compiled with -O0. */
 
-typedef struct P6LinkArg1 {
-    P6Link *link;
-} P6LinkArg1;
+#include "../../types/P6LinkArg1.h"
 
 extern P6NodeVt D_01B02748;
 

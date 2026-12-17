@@ -17,10 +17,7 @@ typedef struct {
     u8 sFC0[0x60];
 } Ovl1ee8State;
 
-typedef struct {
-    int w00;
-    void *p04;
-} OvlTask;
+#include "../../types/OvlTask.h"
 
 typedef struct {
     void *p00;

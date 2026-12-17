@@ -54,21 +54,9 @@ typedef struct {
     u8 a3;
 } Call4B;
 
-typedef struct {
-    void *a0;
-    void *a1;
-    float a2;
-    float a3;
-} Call4F;
+#include "../../types/Call4F.h"
 
-typedef struct {
-    void *a0;
-    void *a1;
-    void *a2;
-    void *a3;
-    void *a4;
-    void *a5;
-} Call6;
+#include "../../types/Call6.h"
 
 typedef struct {
     void *a0;
@@ -76,10 +64,7 @@ typedef struct {
     u32 a2;
 } Call3;
 
-typedef struct {
-    void *a0;
-    void *a1;
-} Call2;
+#include "../../types/Call2_09387.h"
 
 extern void *g_668;
 extern void *g_66c;
@@ -134,16 +119,16 @@ static inline void call_42b8(void *a0, void *a1, void *a2, u8 a3) {
     Call4B c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; func_1B042B8(&c);
 }
 static inline void call_7058(void *a0, void *a1) {
-    Call2 c; c.a0 = a0; c.a1 = a1; func_1B07058(&c);
+    Call2_09387 c; c.a0 = a0; c.a1 = a1; func_1B07058(&c);
 }
 static inline void call_3e90(void *a0, void *a1) {
-    Call2 c; c.a0 = a0; c.a1 = a1; func_1B03E90(&c);
+    Call2_09387 c; c.a0 = a0; c.a1 = a1; func_1B03E90(&c);
 }
 static inline void call_7188(void *a0, void *a1, float a2) {
     Call4F c; c.a0 = a0; c.a1 = a1; c.a2 = a2; func_1B07188(&c);
 }
 static inline void call_7d10(void *a0, void *a1) {
-    Call2 c; c.a0 = a0; c.a1 = a1; func_1B07D10(&c);
+    Call2_09387 c; c.a0 = a0; c.a1 = a1; func_1B07D10(&c);
 }
 static inline void call_3db0(void *a0, void *a1, void *a2) {
     Call3 c; c.a0 = a0; c.a1 = a1; c.a2 = (u32)a2; func_1B03DB0(&c);
@@ -152,19 +137,19 @@ static inline void call_8e98(void *a0, void *a1, void *a2, void *a3, void *a4, v
     Call6 c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; c.a4 = a4; c.a5 = a5; func_1B08E98(&c);
 }
 static inline void call_7d10_v(void *a0, void *a1) {
-    Call2 c;
-    Call2 *p = &c;
+    Call2_09387 c;
+    Call2_09387 *p = &c;
     c.a0 = a0;
     *(void * volatile *)&p->a1 = a1;
     func_1B07D10(p);
 }
 static inline void call_7d10_pb(ObjVec *pb, void *a1, ObjVec *pa, float one) {
-    Call2 c;
-    Call2 *p = &c;
+    Call2_09387 c;
+    Call2_09387 *p = &c;
     float f0 = pa->f24;
     float f1;
     void *two;
-    Call2 *a0r = p;
+    Call2_09387 *a0r = p;
     __asm__ __volatile__("" : "+r"(a0r) : "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     f1 = 4.0f;
     two = (void *)2;
@@ -272,13 +257,13 @@ static inline void call_a788(void *a0, void *a1, void *a2, void *a3, void *a4, v
     Call6 c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; c.a4 = a4; c.a5 = a5; func_1B0A788(&c);
 }
 static inline void call_a750(void *a0, void *a1) {
-    Call2 c; c.a0 = a0; c.a1 = a1; func_1B0A750(&c);
+    Call2_09387 c; c.a0 = a0; c.a1 = a1; func_1B0A750(&c);
 }
 static inline void call_3c60(void *a0, void *a1, float a2) {
     Call4F c; c.a0 = a0; c.a1 = a1; c.a2 = a2; func_1B03C60(&c);
 }
 static inline void call_4130(void *a0, void *a1) {
-    Call2 c; c.a0 = a0; c.a1 = a1; func_1B04130(&c);
+    Call2_09387 c; c.a0 = a0; c.a1 = a1; func_1B04130(&c);
 }
 static inline void call_7268(void *a0, void *a1, float a2, float a3) {
     Call4F c; c.a0 = a0; c.a1 = a1; c.a2 = a2; c.a3 = a3; func_1B07268(&c);

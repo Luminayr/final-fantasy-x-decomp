@@ -31,10 +31,7 @@ typedef struct {
     u32 p0C;
 } Arg4AA8;
 
-typedef struct {
-    void *p00;
-    s32 w04;
-} Call5C58;
+#include "../../types/Call5C58.h"
 
 extern u32 D_01B02E00;
 extern void func_1B05C58(Call5C58 *);

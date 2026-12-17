@@ -1,13 +1,7 @@
 #include "common.h"
 
 #include "ovl_msg_types.h"
-typedef struct {
-    u8 pad00[0x10];
-    u32 f10 : 1;
-    u32 pad10 : 31;
-    u32 pad14;
-    u16 f18;
-} NodeTick;
+#include "../../types/NodeTick.h"
 
 extern int D_01B00044;
 extern u8 D_01B1E340[];

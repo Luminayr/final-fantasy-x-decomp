@@ -28,7 +28,7 @@ typedef struct {
     s16 nprims;
     s16 nverts;
     s16 nnorms;
-} Mesh;
+} Mesh_09311;
 
 extern u64 D_006F2CE0[];
 
@@ -131,7 +131,7 @@ static inline void copy_qword(void *dst, void *src)
         EMIT_VERTEX(vf, p, st, p + 2);                                                             \
     }
 
-void func_01B00C48(Mesh *mesh, float *view, float *light, u32 fix, int mode)
+void func_01B00C48(Mesh_09311 *mesh, float *view, float *light, u32 fix, int mode)
 {
     float m00[16];
     float m40[16];

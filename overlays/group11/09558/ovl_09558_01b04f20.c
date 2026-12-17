@@ -1,6 +1,6 @@
 #include "scene.h"
 
-typedef struct { void *p0; Emitter *work; } OvlTask;
+typedef struct { void *p0; Emitter *work; } Ovl09558Task;
 
 extern u8 D_01B00B80[];
 
@@ -8,7 +8,7 @@ void func_01B0FBF0(void *a0);
 void func_01B0FC98(void *a0);
 void func_01B0FFF8(void *a0);
 
-void func_01B04F20(OvlTask *task)
+void func_01B04F20(Ovl09558Task *task)
 {
     /* DEBT(PADDING): Preserve the stack slot before the task teardown message. */
     u32 pad[4];

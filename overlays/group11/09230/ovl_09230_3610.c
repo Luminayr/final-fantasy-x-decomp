@@ -3,15 +3,15 @@
 
 typedef struct {
     s32 x, y, z;
-} MotionVector;
+} MotionVector_09230;
 
 typedef struct {
     P6Node node;
     u8 pad1C[4];
-    MotionVector position;
+    MotionVector_09230 position;
     u8 pad2C[4];
-    MotionVector velocity;
-    MotionVector acceleration;
+    MotionVector_09230 velocity;
+    MotionVector_09230 acceleration;
 } MotionNode;
 
 void func_01B03610(P6ShortVisit *arg)

@@ -2,19 +2,9 @@
 #include "p8_particle_setup.h"
 /* Shared 09391/09535 effect init (564 B). */
 
-typedef struct {
-    u8 pad00[0x518];
-    int w518;
-    int w51C;
-    int w520;
-    u8 pad524[0x0C];
-} OvlWork;
+#include "../../types/OvlWork.h"
 
-typedef struct {
-    u8 pad00[0x14];
-    void *w14;
-    unsigned char b18;
-} OvlTaskObj;
+#include "../../types/OvlTaskObj.h"
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];

@@ -4,18 +4,18 @@ typedef struct {
     u8 pad0[0xD0];
     float pos[4];
     u8 padE0[0x50];
-} OvlObj;
+} Ovl09474Obj_01b02bd8;
 
 typedef struct {
-    OvlObj obj[9];
+    Ovl09474Obj_01b02bd8 obj[9];
     u8 padAB0[0x220];
     float vecCD0[4];
     u8 padCE0[0x160];
     u8 bufE40[0x84];
-} OvlState;
+} Ovl09474State_01b02bd8;
 
 extern u8 D_01B0A2F8;
-extern OvlState *D_01B0A480;
+extern Ovl09474State_01b02bd8 *D_01B0A480;
 
 extern void func_00173650(void *);
 extern void func_01B055C8(void *);
@@ -24,7 +24,7 @@ extern void func_01B09A40(void *, int, int, float, float);
 
 void func_01B02BD8(void) {
     int c[4];
-    OvlState *s = D_01B0A480;
+    Ovl09474State_01b02bd8 *s = D_01B0A480;
     u8 *p = s->bufE40;
 
     func_01B09A40(p, 75, 0, 0.0f, 0.3f);

@@ -1,12 +1,9 @@
 #include "color_track.h"
 #include "common.h"
 
-typedef struct {
-    u8 pad00[0xFF0];
-    ColorTrack ff0;
-} OvlWork;
+#include "../../types/Ovl09436Work.h"
 
-extern OvlWork *D_01B08E28;
+extern Ovl09436Work *D_01B08E28;
 
 extern void func_01B086C8(void *, int);
 

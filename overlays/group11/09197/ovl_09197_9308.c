@@ -51,7 +51,7 @@ typedef struct {
         int i[4];
         float f[4];
     } v20;
-} Elem30;
+} Elem30_09197;
 
 typedef struct {
     u8 pad00[0x14C];
@@ -66,10 +66,7 @@ typedef struct {
     int w154;
 } Obj1180;
 
-typedef struct {
-    void *p00;
-    void *p04;
-} Cmd2;
+#include "../../types/Cmd2.h"
 
 typedef struct {
     void *p00;
@@ -78,14 +75,7 @@ typedef struct {
     float f0C;
 } Cmd4F;
 
-typedef struct {
-    void *p00;
-    void *p04;
-    void *p08;
-    void *p0C;
-    void *p10;
-    void *p14;
-} Cmd6;
+#include "../../types/Cmd6.h"
 
 typedef union {
     Cmd2 c2;
@@ -108,8 +98,8 @@ extern u8 D_01B00870[];
 extern u8 D_01B008A0[];
 extern u8 D_01B00AC8[];
 extern P6Node D_01B00AE8;
-extern Elem30 D_01B00B10[];
-extern Elem30 D_01B00B70[];
+extern Elem30_09197 D_01B00B10[];
+extern Elem30_09197 D_01B00B70[];
 extern Obj150 D_01B00C00;
 extern Obj150 D_01B00D50;
 extern SpriteOrigin D_01B00EA0;

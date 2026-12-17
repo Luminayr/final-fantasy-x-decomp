@@ -13,9 +13,9 @@ typedef struct {
     sceVu0FMATRIX m;
     float f40[4];
     Vec4 pos;
-} Ovl65C0;
+} Ovl65C0_09311;
 
-extern Ovl65C0 D_01B065C0;
+extern Ovl65C0_09311 D_01B065C0;
 extern float D_01B06710;
 extern float D_01B06714;
 extern float D_01B06718;
@@ -54,7 +54,7 @@ void ovl_09311_20a0(void *arg0, void *arg1)
         D_01B0671C = 128;
     }
     {
-        Ovl65C0 *s0 = &D_01B065C0;
+        Ovl65C0_09311 *s0 = &D_01B065C0;
         func_002DD128(m0);
         m0[2][2] = D_01B06710;
         m0[1][1] = D_01B06710;

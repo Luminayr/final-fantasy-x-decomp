@@ -1,9 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    u8 *obj;
-    float val;
-} Arg0D88;
+#include "../../types/Arg0D88.h"
 
 void func_01B10D88(Arg0D88 *a)
 {

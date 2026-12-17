@@ -1,9 +1,6 @@
 #include "iopsound.h"
 
-typedef struct {
-    s32 addr;
-    s32 size;
-} MemBlock;
+#include "types/MemBlock.h"
 
 extern MemBlock *D_019334;
 

@@ -1,8 +1,6 @@
 #include "iopsound.h"
 
-typedef struct Track {
-    u8 *ptr;            /* 0x000 */
-} Track;
+#include "types/Track.h"
 
 typedef struct Seq {
     u8 pad000[0x14];

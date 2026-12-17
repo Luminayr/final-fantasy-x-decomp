@@ -16,19 +16,9 @@ typedef struct {
     u8 padec[0x44];
 } SubObj9524;
 
-typedef struct {
-    float cur[4];
-    float start[4];
-    float end[4];
-    int timer;
-    int duration;
-    u8 pad38[0x8];
-} LightSlot9524;
+#include "../../types/LightSlot9524.h"
 
-typedef struct {
-    LightSlot9524 dir[3];
-    LightSlot9524 col[4];
-} Light9524;
+#include "../../types/Light9524.h"
 
 static __inline__ void set_light_col(Light9524 *l, int idx, float r, float g, float b)
 {

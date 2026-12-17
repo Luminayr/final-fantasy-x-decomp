@@ -1,18 +1,8 @@
 #include "common.h"
 
-typedef struct {
-    int active;
-    u8 pad04[0x30];
-    int w34;
-    u8 pad38[0x4C];
-    float f84;
-    u8 pad88[0x38];
-} PtObj;
+#include "../../types/PtObj.h"
 
-typedef struct {
-    int count;
-    PtObj *objs;
-} PtPool;
+#include "../../types/PtPool.h"
 
 extern float D_01B00738[];
 extern int D_01B007D0;

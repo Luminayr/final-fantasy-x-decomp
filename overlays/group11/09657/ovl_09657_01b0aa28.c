@@ -1,12 +1,7 @@
 #include "controller.h"
 
 #include "ovl_resident.h"
-typedef union {
-    void *p[6];
-    int w[6];
-    float f[6];
-    u8 b[24];
-} CallMsg;
+#include "../../types/CallMsg.h"
 
 extern int D_01B00908;
 extern u8 D_01B00A60[];
@@ -19,9 +14,9 @@ typedef struct {
     u8 pad30[4];
     float f34;
     u32 flags;
-} MotionNode;
+} MotionNode_09657;
 
-extern MotionNode D_01B052D0;
+extern MotionNode_09657 D_01B052D0;
 extern u8 D_01B05310[];
 extern u8 D_01B06BF0[];
 extern u8 D_01B06E10[];
@@ -99,7 +94,7 @@ void func_01B0AA28(ControllerTask *a0)
     P6Node30 *position = &D_01B07440;
     ModelLight *light = &D_01B06D50;
     u8 *camera = D_01B05310;
-    MotionNode *motion = &D_01B052D0;
+    MotionNode_09657 *motion = &D_01B052D0;
     TargetGroup *group = &D_01B05450;
     SceneController *obj = a0->obj;
     SceneTranslation *second = &D_01B071F0[1];

@@ -2,12 +2,7 @@
 
 #include "common.h"
 
-typedef struct {
-    s16 op;
-    s16 a;
-    int b;
-    int c;
-} Cmd3;
+#include "../../types/Cmd3.h"
 
 extern void fn_op_2988(int, int, int);
 

@@ -99,11 +99,7 @@ extern void func_01B10410(ColorAndScalarFade *);
 extern void func_01B10498(void *);
 extern void func_01B10690(ColorTransitionMessage *);
 extern void func_01B106E0(ColorTransitionMessage *);
-typedef struct {
-    P5Chr *object;
-    s32 bone;
-    float *position;
-} BonePositionMessage;
+#include "../../types/BonePositionMessage.h"
 
 extern void func_01B11618(BonePositionMessage *);
 extern void func_01B11B20(CharacterNodeInit *);

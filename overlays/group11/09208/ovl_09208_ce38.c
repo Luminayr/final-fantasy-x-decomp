@@ -24,12 +24,7 @@ typedef struct {
     ObjCE38 *obj;
 } EffectUpdate;
 
-typedef union {
-    void *p[6];
-    int w[6];
-    float f[6];
-    u8 b[24];
-} CallMsg;
+#include "../../types/CallMsg.h"
 
 typedef struct {
     u8 pad00[0x30];

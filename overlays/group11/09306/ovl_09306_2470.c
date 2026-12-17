@@ -3,7 +3,7 @@
 typedef struct {
     u8 pad00[0x18];
     int state;
-} Effect;
+} Effect_09306;
 
 typedef struct {
     P6Node *node;
@@ -25,7 +25,7 @@ static __inline__ void set_parent(NodeMessage *msg, P6Node *parent)
     msg->parent = parent;
 }
 
-void func_01B02470(Effect *effect)
+void func_01B02470(Effect_09306 *effect)
 {
     void *task[3];
     NodeMessage message;

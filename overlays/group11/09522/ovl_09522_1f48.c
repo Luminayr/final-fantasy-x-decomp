@@ -17,20 +17,20 @@ typedef struct {
     u8 *p40;
     u8 pad44[0x60];
     float fa4;
-} OvlObj;
+} Ovl09522Obj;
 
 typedef struct {
     u32 w00;
-    OvlObj *obj;
-} OvlCtx;
+    Ovl09522Obj *obj;
+} Ovl09522Ctx;
 
 extern int g_ovl_760;
 extern void fn_ovl_be88(void *);
 extern int func_001CE1A8(int);
 
-void ovl_09522_1f48(OvlCtx *a0)
+void ovl_09522_1f48(Ovl09522Ctx *a0)
 {
-    OvlObj *s0 = a0->obj;
+    Ovl09522Obj *s0 = a0->obj;
     u32 pad00[4];
     u32 arg10;
 

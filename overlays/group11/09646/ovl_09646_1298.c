@@ -29,13 +29,7 @@ typedef struct {
     void *pCC;
 } ObjD78;
 
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x8];
-    float pos[4];
-    u8 padE0[0x50];
-} Sub130;
+#include "../../types/Sub130.h"
 
 typedef struct {
     Sub130 sub[12];       /* 0x000..0xE40 */

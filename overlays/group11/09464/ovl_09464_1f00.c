@@ -6,12 +6,7 @@ typedef struct {
     Work09464 *work;
 } EffectContext;
 
-typedef struct {
-    u8 pad00[0x20];
-    u32 w20;
-    u32 w24;
-    u32 w28;
-} Data880;
+#include "../../types/Data880.h"
 
 extern s32 D_01B00410;
 extern s32 D_01B00418;

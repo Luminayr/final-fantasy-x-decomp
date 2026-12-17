@@ -3,10 +3,7 @@
 typedef float Vector[4];
 typedef struct Node Node;
 typedef struct Update Update;
-typedef struct {
-    void *unused[7];
-    void (*update)(Update *);
-} Methods;
+#include "../../types/Methods.h"
 
 struct Node {
     Methods *methods;
@@ -32,7 +29,7 @@ typedef struct {
     int index;
     u8 mode;
     u8 finished;
-} Motion;
+} Motion_09230;
 
 typedef struct {
     Node *source;
@@ -95,7 +92,7 @@ void func_01B04B98(Update *ctx)
     }
 
     if (ctx->dirty & 1) {
-        Motion *m = (Motion *)ctx->node;
+        Motion_09230 *m = (Motion_09230 *)ctx->node;
         sub.node = m->source;
         sub.stamp = ctx->stamp;
         sub.node->methods->update(&sub);

@@ -40,10 +40,10 @@ typedef struct Sub12B0 {
     float f2C; /* 0x2C */
 } Sub12B0;
 
-typedef struct Sub1040 {
+typedef struct Sub1040_09306 {
     u8 pad00[0x34];
     u8 b34; /* 0x34 */
-} Sub1040;
+} Sub1040_09306;
 
 typedef struct Sub0FB0 {
     u8 pad00[0x30];
@@ -103,7 +103,7 @@ extern u8 D_01B009A8[];
 extern void *D_01B00A44;
 extern Sub0F10 D_01B00F10;
 extern Sub0FB0 D_01B00FB0;
-extern Sub1040 D_01B01040;
+extern Sub1040_09306 D_01B01040;
 extern Sub1080 D_01B01080;
 extern u8 D_01B011E0[];
 extern u8 D_01B01270[];
@@ -220,7 +220,7 @@ case_0:
         Sub1080 *s2;
         Sub1310 *s0;
         Sub0FB0 *s4;
-        Sub1040 *s5;
+        Sub1040_09306 *s5;
         u8 *s3;
         void **s7;
 
@@ -243,7 +243,7 @@ case_0:
         s0 = (Sub1310 *)(h0 + 0x1310);
         __asm__ volatile("" : "+r"(s0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         s4 = (Sub0FB0 *)(h4 + 0x0FB0);
-        s5 = (Sub1040 *)(h5 + 0x1040);
+        s5 = (Sub1040_09306 *)(h5 + 0x1040);
         s3 = (u8 *)(h3 + 0x1270);
         __asm__ volatile("" : "+r"(s3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 

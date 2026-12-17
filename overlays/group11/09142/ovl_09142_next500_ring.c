@@ -2,7 +2,7 @@
 #include "timed_effect.h"
 
 void *func_002EF0D0(void *, int, int);
-typedef union TtVec { float v[4]; double d[2]; } TtVec;
+#include "../../types/TtVec.h"
 
 int func_01B031E8(char *fmt, ...)
 {

@@ -1,12 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-typedef struct {
-    u8 pad00[0x9F0];
-    float vec9F0[4];
-    u8 padA00[0x5870];
-    void *task6270;
-} OvlState;
+#include "../../types/OvlState.h"
 
 extern OvlState *D_01B0A478;
 

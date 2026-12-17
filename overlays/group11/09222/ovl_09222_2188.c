@@ -4,11 +4,7 @@
 #include "ovl_resident.h"
 typedef int int128 __attribute__((mode(TI)));
 
-typedef union {
-    void *p[8];
-    float f[8];
-    s32 w[8];
-} Param;
+#include "../../types/Param.h"
 
 extern void *D_01B00410;
 extern void *D_01B00410_b;

@@ -3,20 +3,20 @@
 #include "ovl_resident.h"
 typedef struct {
     u8 bytes[0x290];
-} Target;
+} Target_09208;
 
 typedef struct {
     u8 pad00[0xB0];
     float origin[4];
-    Target targets[8];
-    u8 gap[0x1720 - 0xC0 - 8 * sizeof(Target)];
+    Target_09208 targets[8];
+    u8 gap[0x1720 - 0xC0 - 8 * sizeof(Target_09208)];
     int count;
     u8 pad1724[0x10];
     u8 flags;
-} TargetGroup;
+} TargetGroup_09208;
 
 typedef struct {
-    Target *target;
+    Target_09208 *target;
     float *result;
 } PositionQuery;
 
@@ -28,7 +28,7 @@ typedef struct {
 } __attribute__((aligned(16))) CenterFrame;
 
 typedef struct {
-    TargetGroup *group;
+    TargetGroup_09208 *group;
     float *result;
     const float *origin;
 } CenterCommand;
@@ -42,7 +42,7 @@ void func_01B100E8(CenterCommand *cmd)
     /* DEBT(REG): Keep frame in $29 for the assignment from &buffers. */
     register CenterFrame *frame __asm__("$29");
     CenterCommand *command = cmd;
-    TargetGroup *group = command->group;
+    TargetGroup_09208 *group = command->group;
     int i;
     float *result;
     float inverseCount;
@@ -67,12 +67,12 @@ void func_01B100E8(CenterCommand *cmd)
             register CenterFrame *current __asm__("$29") = &buffers;
             {
                 /* DEBT(REG): retain the EE query setup and target stride scheduling. */
-                int stride = sizeof(Target);
+                int stride = sizeof(Target_09208);
                 int offset;
-                TargetGroup *entry;
+                TargetGroup_09208 *entry;
                 buffers.query.result = buffers.position;
                 offset = i * stride;
-                entry = (TargetGroup *)((unsigned)offset + (unsigned)group);
+                entry = (TargetGroup_09208 *)((unsigned)offset + (unsigned)group);
                 buffers.query.target = entry->targets;
             }
             func_01B13A60(&current->query);

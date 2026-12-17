@@ -5,14 +5,14 @@ typedef struct Sprite Sprite;
 typedef struct {
     s16 offset;
     u8 rest[6];
-} Frame;
+} Frame_09559;
 
 struct Sprite {
     float position[4];
     u8 pad10[0x18];
     u8 *shape;
     int billboard;
-    void (*update)(Sprite *, Frame *);
+    void (*update)(Sprite *, Frame_09559 *);
     float scale;
     u8 pad38[8];
     s16 rotation;
@@ -45,7 +45,7 @@ void func_01B06038(void)
     func_002DD128(model);
     for (i = 256; i != 0; i--, sprite++) {
         if (sprite->shape) {
-            Frame *frame;
+            Frame_09559 *frame;
             if (sprite->billboard) {
                 model[0][0] = model[1][1] = model[2][2] = sprite->scale;
                 *(u_long128 *)model[3] = *(u_long128 *)sprite->position;
@@ -67,7 +67,7 @@ void func_01B06038(void)
                 color = sprite->color;
                 draw.color = color;
                 shape = sprite->shape;
-                frame = (Frame *)(shape + (0x10 + index * 8));
+                frame = (Frame_09559 *)(shape + (0x10 + index * 8));
                 packet = *(void **)&D_006A3BCC;
                 offset = frame->offset;
                 draw.packet = packet;

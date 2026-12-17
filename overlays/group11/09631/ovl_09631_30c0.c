@@ -23,7 +23,7 @@ typedef struct {
     u8 padC8[0x8];
     Vec4 pos;
     u8 padE0[0x50];
-} OvlObj; /* size 0x130 */
+} Ovl09631Obj; /* size 0x130 */
 
 typedef struct {
     s32 w00;
@@ -33,7 +33,7 @@ typedef struct {
 } OvlSubBFC;
 
 typedef struct {
-    OvlObj obj[8]; /* 0x000..0x980 */
+    Ovl09631Obj obj[8]; /* 0x000..0x980 */
     u8 f980[0x40]; /* 0x980 */
     Vec4 v9C0;     /* 0x9C0 */
     u8 pad9D0[0x30];
@@ -51,9 +51,9 @@ typedef struct {
     void *p3144;   /* 0x3144 */
     float f3148;   /* 0x3148 */
     s32 w314C;     /* 0x314C */
-} Ovl09631Work;
+} Ovl09631Work_09631;
 
-extern Ovl09631Work *D_01B0A1E0;
+extern Ovl09631Work_09631 *D_01B0A1E0;
 extern u8 D_01B0A0B8[];
 
 extern void func_01B05138(s32, void *, void *);
@@ -69,7 +69,7 @@ extern void func_01B09A88(void *, s32);
 extern void func_01B09B90(void *, s32);
 
 void func_01B030C0(void) {
-    Ovl09631Work *w = D_01B0A1E0;
+    Ovl09631Work_09631 *w = D_01B0A1E0;
     float mtx[4][4];
     float vec[4];
     float t;
@@ -81,7 +81,7 @@ void func_01B030C0(void) {
     func_01B05138(-1, w->f980, &w->vA40);
 
     {
-        OvlObj *sub = &w->obj[6];
+        Ovl09631Obj *sub = &w->obj[6];
         sub->pos.y += 8.333333f;
         cnt = --w->w314C;
         sub = &w->obj[7];
@@ -117,7 +117,7 @@ void func_01B030C0(void) {
 
 void func_01B03330(void) {
     u8 buf[16];
-    Ovl09631Work *w = D_01B0A1E0;
+    Ovl09631Work_09631 *w = D_01B0A1E0;
 
     func_01B05760(buf);
     func_01B019A8(buf, 20);
@@ -126,7 +126,7 @@ void func_01B03330(void) {
 }
 
 void func_01B03390(void) {
-    Ovl09631Work *w = D_01B0A1E0;
+    Ovl09631Work_09631 *w = D_01B0A1E0;
 
     if (w->p3144 != 0) {
         func_01B05F88(w->p3144);

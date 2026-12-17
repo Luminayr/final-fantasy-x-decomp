@@ -5,16 +5,16 @@
 typedef struct {
     u8 pad00[0xD0];
     float posD0[4];
-} EffSlot;
+} EffSlot_09411;
 
 extern u8 g_mgr_7f50[];
-extern EffSlot g_slot_7b60;
+extern EffSlot_09411 g_slot_7b60;
 
 extern void func_01B03F08(void *, void *, int, int, int, int, float);
 
 void ovl_09411_0e18(void)
 {
-    EffSlot *s = &g_slot_7b60;
+    EffSlot_09411 *s = &g_slot_7b60;
 
     func_01B03F08(g_mgr_7f50, s, 4, 0, 0, 0, 0.1f);
     s->posD0[0] = 0.0f;

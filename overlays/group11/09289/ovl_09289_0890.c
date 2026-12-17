@@ -4,7 +4,7 @@
 typedef struct {
     int w00;
     int count;
-} OvlHdr;
+} Ovl09289Hdr;
 
 typedef struct {
     u8 pad00[0x64];
@@ -22,7 +22,7 @@ extern int g_ovl_obj_4df0[];
 extern int g_ovl_arr_4e50[];
 extern void *g_ovl_ptr_4fe0;
 extern void *g_ovl_ptr_4fe4;
-extern OvlHdr g_ovl_hdr;
+extern Ovl09289Hdr g_ovl_hdr;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx;
 

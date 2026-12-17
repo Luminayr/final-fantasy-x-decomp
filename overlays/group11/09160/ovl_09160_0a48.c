@@ -3,7 +3,7 @@
 #include "ovl_msg_types.h"
 /* 09160 effect initializer (672 B). */
 
-typedef struct { u8 pad00[0x64]; float f64; } OvlObj;
+#include "../../types/Ovl09158Obj.h"
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -20,7 +20,7 @@ extern P8Fade g_ovl_fade[];
 
 extern void fn_ovl_38f0(void *, void *, void *, int);
 extern void fn_ovl_10a8(int, void *, int);
-extern OvlObj *fn_ovl_39c8(void *, void *, int, int, float, int, void *);
+extern Ovl09158Obj *fn_ovl_39c8(void *, void *, int, int, float, int, void *);
 extern void fn_ovl_3150(void *, void *, void *);
 extern int fn_ovl_0e58(int);
 extern void fn_ovl_44f8(P8Fade *, int, int, float, float);
@@ -48,7 +48,7 @@ int ovl_09160_0a48(void)
     dat = (n == 1) ? g_ovl_dat_0580 : g_ovl_dat_0568;
     for (i = 0; i < n; i++) {
         float pos[4];
-        OvlObj *obj;
+        Ovl09158Obj *obj;
         u8 *q;
         fn_ovl_10a8(i, pos, 0);
         obj = fn_ovl_39c8(mgr, ctx, 0, delay, 0.025f, 0, 0);

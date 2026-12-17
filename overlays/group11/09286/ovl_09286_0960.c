@@ -12,7 +12,7 @@ typedef struct {
     int w20;
     int w24;
     int w28;
-} OvlState;
+} Ovl09286State;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -22,7 +22,7 @@ extern u8 g_ovl_dat_0498[];
 extern u8 g_ovl_dat_04b0[];
 extern const P8MotCmd g_ovl_dat_04e8[];
 extern P8Motion g_ovl_5a58;
-extern OvlState g_ovl_state;
+extern Ovl09286State g_ovl_state;
 extern void *g_ovl_5ab0;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx[];
@@ -50,7 +50,7 @@ int ovl_09286_0960(void)
     u128 v;
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr;
-    OvlState *state;
+    Ovl09286State *state;
     /* DEBT(REG): Keep ctx in $17 to avoid an extra move. */
     register P8PObj *ctx __asm__("$17");
     P8Task *t;

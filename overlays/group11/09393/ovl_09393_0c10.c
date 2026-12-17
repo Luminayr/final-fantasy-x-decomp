@@ -6,13 +6,7 @@
 #include "ffx/oef2.h"
 #include "p8_types.h"
 
-typedef struct Cfg09393 {
-    int unk00;
-    int count;
-    u8 pad08[0x0C];
-    u8 ids[0xB0];
-    void *chrs[3];
-} Cfg09393;
+#include "../../types/Cfg09393.h"
 
 extern u8 D_01B00040[];
 extern P9Word D_01B00678[];

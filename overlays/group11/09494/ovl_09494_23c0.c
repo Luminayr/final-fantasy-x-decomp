@@ -31,14 +31,14 @@ typedef struct {
     Vec4 v1C40;     /* 0x1C40 */
     u8 pad1C50[0x2D0];
     int w1F20;      /* 0x1F20 */
-} Ovl09494Work;
+} Ovl09494Work_09494_23c0;
 
-extern Ovl09494Work *D_01B0A310;
+extern Ovl09494Work_09494_23c0 *D_01B0A310;
 extern void func_01B04FD8(int, void *, void *);
 
 void func_01B023C0(void)
 {
-    Ovl09494Work *w = D_01B0A310;
+    Ovl09494Work_09494_23c0 *w = D_01B0A310;
     float t;
 
     if (w->w1F20 > 0) {
@@ -52,7 +52,7 @@ void func_01B023C0(void)
 
 void func_01B02470(void)
 {
-    Ovl09494Work *w = D_01B0A310;
+    Ovl09494Work_09494_23c0 *w = D_01B0A310;
 
     w->v1B90.x = 0.0f;
     func_01B04FD8(-1, w->f1B50, &w->v1B90);

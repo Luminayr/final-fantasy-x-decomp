@@ -1,23 +1,20 @@
 #include "common.h"
 
-typedef struct {
-    u8 pad00[0x58];
-    void *p58;
-} OvlSub;
+#include "../../types/OvlSub.h"
 
 typedef struct {
     u8 pad00[0x88];
     OvlSub *sub;
-} OvlObj;
+} Ovl09341Obj_2ae0;
 
 typedef struct {
-    OvlObj *obj;
-} Arg4;
+    Ovl09341Obj_2ae0 *obj;
+} Arg4_09341;
 
 extern s32 func_0010D380(void *, int, int);
 extern int func_0010D3A8(void *, int, int);
 
-void ovl_09341_2ae0(Arg4 *a)
+void ovl_09341_2ae0(Arg4_09341 *a)
 {
     void *s0 = a->obj->sub->p58;
 

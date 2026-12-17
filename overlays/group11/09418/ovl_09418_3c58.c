@@ -37,21 +37,9 @@ typedef struct {
     void *p04;
 } Arg2;
 
-typedef struct {
-    void *p00;
-    void *p04;
-    void *p08;
-    u8 b0C;
-} Arg4;
+#include "../../types/Arg4_09418.h"
 
-typedef struct {
-    void *p00;
-    void *p04;
-    void *p08;
-    void *p0C;
-    void *p10;
-    void *p14;
-} Arg6P;
+#include "../../types/Arg6P.h"
 
 typedef struct {
     void *p00;
@@ -92,7 +80,7 @@ void func_01B03C58(TaskArg3C58 *a0)
     Obj3C58 *fp = a0->p04;
     union {
         struct {
-            Arg4 a0;
+            Arg4_09418 a0;
             Arg6P a1;
         } s;
         Arg6I c;

@@ -1,11 +1,6 @@
 #include "scene.h"
 
-typedef struct {
-    void *a0;
-    void *a1;
-    void *a2;
-    void *a3;
-} Msg3E30;
+#include "../../types/Msg3E30.h"
 
 extern u8 D_01B00B80[];
 extern void func_01B0FBF0(Msg3E30 *);

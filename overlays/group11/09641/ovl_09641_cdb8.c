@@ -34,10 +34,7 @@ extern int func_001B57F0(s32, s32);
 extern void func_01B0CD58(void *);
 extern void func_01B0C290(void *);
 
-typedef struct {
-    void *p0;
-    void *p4;
-} Msg2;
+#include "../../types/Msg2.h"
 
 s32 func_01B0CDB8(void) {
     Msg2 msg;

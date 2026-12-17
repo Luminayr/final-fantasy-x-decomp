@@ -11,10 +11,7 @@ typedef struct Track {
     u8 pad0E4[0x58];
 } Track; /* size 0x13C = 316 */
 
-typedef struct DriverState {
-    u8 pad000[0x720];
-    Track *se_tracks;   /* 0x720 */
-} DriverState;
+#include "types/DriverState.h"
 
 extern s32 D_019328;
 extern DriverState *D_01936C;

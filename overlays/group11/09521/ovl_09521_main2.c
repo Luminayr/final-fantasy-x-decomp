@@ -2,9 +2,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
-typedef struct PPool {
-    u8 data[0x70];
-} PPool;
+#include "../../types/PPool.h"
 
 typedef struct PBuf {
     u8 data[0xBB80];

@@ -28,11 +28,11 @@ typedef struct {
     float f1F10;
     u8 pad1F14[0xC];
     int w1F20;
-} ObjA310;
+} ObjA310_09494_2fd8;
 
 extern u8 D_01B066A8[];
 extern u8 D_01B0A228[];
-extern ObjA310 *D_01B0A310;
+extern ObjA310_09494_2fd8 *D_01B0A310;
 
 extern void func_01B02D40(void);
 extern void func_01B06578(void *, void *);
@@ -43,7 +43,7 @@ extern void func_01B044B0(int, int);
 void func_01B02FD8(void)
 {
     float tmp[4];
-    ObjA310 *s2 = D_01B0A310;
+    ObjA310_09494_2fd8 *s2 = D_01B0A310;
     float f1;
     float f2;
     float *s3;

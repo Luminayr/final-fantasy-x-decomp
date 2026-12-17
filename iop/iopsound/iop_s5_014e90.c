@@ -1,11 +1,6 @@
 #include "iopsound.h"
 
-typedef struct {
-    u32 src;
-    u32 dst;
-    s32 remain;
-    s32 state;
-} S_Defrag;
+#include "types/S_Defrag.h"
 
 typedef struct {
     u8 pad00[0x108];
@@ -26,13 +21,7 @@ typedef struct {
     u8 pad5a[0x1a];
 } S_HwVoice; /* size 0x74 = 116 */
 
-typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    s32 f0c;
-    u32 f10;
-} S_WaveHdr;
+#include "types/S_WaveHdr.h"
 
 typedef struct {
     s32 f00;
@@ -43,10 +32,7 @@ typedef struct {
     u32 f14;
 } S_WaveInfo; /* size 24 */
 
-typedef struct {
-    u32 addr;
-    s32 size;
-} S_SpuBlock; /* size 8 */
+#include "types/S_SpuBlock.h"
 
 extern u8 *D_018FB4;
 extern volatile u32 D_019394;

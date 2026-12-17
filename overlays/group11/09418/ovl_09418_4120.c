@@ -22,21 +22,9 @@ typedef struct {
     float f2C;
 } Obj30;
 
-typedef struct {
-    void *p00;
-    void *p04;
-    void *p08;
-    u8 b0C;
-} Arg4;
+#include "../../types/Arg4_09418.h"
 
-typedef struct {
-    void *p00;
-    void *p04;
-    void *p08;
-    void *p0C;
-    void *p10;
-    void *p14;
-} Arg6P;
+#include "../../types/Arg6P.h"
 
 typedef struct {
     void *p00;
@@ -45,7 +33,7 @@ typedef struct {
     int w0C;
     void *p10;
     int w14;
-} Arg6I;
+} Arg6I_09418;
 
 extern u32 D_01B005D8;
 extern u32 D_01B005DC;
@@ -81,11 +69,11 @@ void func_01B04120(Arg4120 *a0)
 {
     union {
         struct {
-            Arg4 a0;
+            Arg4_09418 a0;
             Arg6P a1;
         } s;
         Arg6P p;
-        Arg6I c;
+        Arg6I_09418 c;
     } u;
     void *p30;
     void *p34;

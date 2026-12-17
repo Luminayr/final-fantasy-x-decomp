@@ -13,7 +13,7 @@ typedef struct Task09393 {
     s8 b17;
 } Task09393;
 
-typedef struct Work09393 {
+typedef struct Work09393_09393_1348 {
     u8 pad0000[0xAB0];
     P8PObj ctxA[6];          /* 0xAB0 */
     P8PObj ctxB[6];          /* 0x11D0 */
@@ -24,13 +24,13 @@ typedef struct Work09393 {
     float unk1A14;           /* 0x1A14 */
     u8 pad1A18[0xC8];
     u8 unk1AE0[6][0x40];     /* 0x1AE0 */
-} Work09393;
+} Work09393_09393_1348;
 
 extern u8 D_01B005F8[];
 extern const P8MotCmd D_01B006F8[];
 extern u8 D_01B07AE8[];
 extern P8Motion D_01B07BB0[3];
-extern Work09393 *D_01B07C10;
+extern Work09393_09393_1348 *D_01B07C10;
 extern u8 D_01B0DB50[];
 
 extern void func_01B012D8(P8PObj *);
@@ -49,7 +49,7 @@ void func_01B042E0(void *);
 
 void func_01B01348(Task09393 *t)
 {
-    Work09393 *w = D_01B07C10;
+    Work09393_09393_1348 *w = D_01B07C10;
     int flip;
     float vec[4];
     float tmp;

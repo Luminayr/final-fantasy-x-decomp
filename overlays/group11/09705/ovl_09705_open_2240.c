@@ -7,9 +7,7 @@ typedef struct SlotPair {
     int b;
 } SlotPair;
 
-typedef struct TtTask {
-    u8 pad[0x110];
-} TtTask;
+#include "../../types/TtTask.h"
 
 extern int D_01B006A8;
 extern float D_01B008B0[][4];

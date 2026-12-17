@@ -27,16 +27,7 @@ typedef struct {
     void *p0C;
 } Args10;
 
-typedef struct {
-    void *p00;
-    void *p04;
-    void *p08;
-    void *p0C;
-    void *p10;
-    void *p14;
-    void *p18;
-    void *p1C;
-} Args20;
+#include "../../types/Args20.h"
 
 extern u8 D_01B008F0[];
 extern u8 D_01B00B00[];

@@ -19,9 +19,9 @@ typedef struct {
     u16 age;
     u16 lifetime;
     u8 pad2A[6];
-} Particle;
+} Particle_09525;
 
-extern Particle *func_01B02D80(void);
+extern Particle_09525 *func_01B02D80(void);
 extern unsigned short func_0010B948(void *);
 struct Chr;
 struct Vec4;
@@ -38,7 +38,7 @@ void func_01B02DB8(void *model, int count, float bias, float scale)
     float rate = 0.001f;
     /* Keep the pre-decrement in the loop test, after the particle stores. */
     while (--count != end) {
-        Particle *p = func_01B02D80();
+        Particle_09525 *p = func_01B02D80();
         double z;
         if (!p)
             break;

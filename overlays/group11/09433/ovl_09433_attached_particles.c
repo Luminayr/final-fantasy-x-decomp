@@ -17,7 +17,7 @@ typedef struct {
     ShapeAnimation *anims[2];
     s32 live;
     u32 cooldown, finished;
-} State;
+} State_09433;
 
 extern void *D_01B00048;
 extern float D_01B00810[16];
@@ -135,7 +135,7 @@ void func_01B04380(P6Iter *arg)
     }
 
     {
-        State *st = (State *)arg->cur;
+        State_09433 *st = (State_09433 *)arg->cur;
         {
             P5Chr *attached = st->attached;
             child.mark = arg->mark;

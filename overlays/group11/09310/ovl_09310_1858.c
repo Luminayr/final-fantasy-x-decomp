@@ -1,22 +1,9 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-typedef struct {
-    int w00;
-    int count;
-} Info510;
+#include "../../types/Info510.h"
 
-typedef struct {
-    u8 pad00[0x30];
-    float pos[4];
-    float rot[4];
-    float base[4];
-    float ang[4];
-    float off[4];
-    float speed;
-    int timer;
-    u8 pad88[0x08];
-} Elem90;
+#include "../../types/Elem90.h"
 
 extern Info510 D_01B00510;
 extern Elem90 D_01B06C70[];

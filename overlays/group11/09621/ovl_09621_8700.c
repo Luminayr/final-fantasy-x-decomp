@@ -32,7 +32,7 @@ typedef struct {
     u8 pad00[0xA0];
     u8 bA0[0xA8];
     Sub148 *p148;
-} Arg2;
+} Arg2_09621;
 
 typedef struct Obj9621 {
     u8 pad00[0x40];
@@ -41,7 +41,7 @@ typedef struct Obj9621 {
     int w60;
     u8 pad64[0x24];
     int w88;
-    Arg2 *p8C;
+    Arg2_09621 *p8C;
     u8 b90[0x20];
     u8 bB0[0xF0];
     u8 b1A0[0x20];
@@ -87,7 +87,7 @@ extern void func_01B10B58(void *);
 extern void func_01B0B280(void *);
 extern void func_01B0D6B8(void *);
 
-void func_01B08700(Obj9621 *s0, int a1, Arg2 *a2, int a3) {
+void func_01B08700(Obj9621 *s0, int a1, Arg2_09621 *a2, int a3) {
     Vec4 v0;
     Vec4 v1;
     Msg10 m1;

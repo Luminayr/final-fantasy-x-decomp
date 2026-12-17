@@ -7,11 +7,7 @@ typedef struct {
     int w50;
 } Obj5FD8;
 
-typedef struct {
-    void *p0;
-    void *p4;
-    void *p8;
-} Msg3;
+#include "../../types/Msg3.h"
 
 extern u8 D_01B008D0[];
 extern void func_01B05990(void);

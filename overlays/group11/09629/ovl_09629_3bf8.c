@@ -7,18 +7,18 @@ typedef struct Sub0D0 {
     float f2C;
 } Sub0D0; /* size 0x30 */
 
-typedef struct Sub100 {
+typedef struct Sub100_09629 {
     u8 pad00[0x20];
     u8 sub20[0x10];
-} Sub100; /* size 0x30 */
+} Sub100_09629; /* size 0x30 */
 
-typedef struct Sub130 {
+typedef struct Sub130_09629 {
     u8 pad00[0x20];
     s32 w20;
     float f24;
     float f28;
     float f2C;
-} Sub130; /* size 0x30 */
+} Sub130_09629; /* size 0x30 */
 
 typedef struct Sub160 {
     u8 pad00[0x20];
@@ -59,8 +59,8 @@ typedef struct Obj3BF8 {
     u8 pad24[0xC];
     u8 sub030[0xA0];  /* 0x30 */
     Sub0D0 sub0D0;    /* 0xD0 */
-    Sub100 sub100;    /* 0x100 */
-    Sub130 sub130;    /* 0x130 */
+    Sub100_09629 sub100;    /* 0x100 */
+    Sub130_09629 sub130;    /* 0x130 */
     Sub160 sub160;    /* 0x160 */
     Sub190 sub190;    /* 0x190 */
     Sub1C0 sub1C0;    /* 0x1C0 */

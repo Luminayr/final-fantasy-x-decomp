@@ -72,7 +72,7 @@ typedef struct Mdl {
     MdlEnt e[1];       /* 0x10 */
 } Mdl;
 
-typedef struct DrawCtx {
+typedef struct DrawCtx_09752 {
     int f00;
     int f04;
     short f08;
@@ -98,7 +98,7 @@ typedef struct DrawCtx {
     u8 b4C;
     u8 b4D;
     u8 pad4E[0x22];
-} DrawCtx;
+} DrawCtx_09752;
 
 extern T6_PrOps D_01B00040[];
 extern s32 D_00303550;
@@ -439,7 +439,7 @@ void func_01B00B40(Mdl *m, float *mtx, float *ref, float *out_, float k0, float 
     func_002B39C0(0x80);
 }
 
-void func_01B00D78(Mdl *m, DrawCtx *c, int base)
+void func_01B00D78(Mdl *m, DrawCtx_09752 *c, int base)
 {
     MdlEnt *e = m->e;
     int i = m->cnt;
@@ -645,7 +645,7 @@ int func_01B010C8(void)
 
 int func_01B01650(void)
 {
-    DrawCtx c;
+    DrawCtx_09752 c;
     float mi[16];
     float mv[16];
     float m1[16];

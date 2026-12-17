@@ -33,7 +33,7 @@ typedef struct ArgB2F8 {
     void *p38;
 } ArgB2F8;
 
-typedef struct ArgB390 {
+typedef struct ArgB390_09196 {
     RingNode *buf;  /* 0x00 */
     u16 req;        /* 0x04 */
     u16 cnt1;       /* 0x06 */
@@ -41,7 +41,7 @@ typedef struct ArgB390 {
     u16 pad0A;
     u8 *ptr1;       /* 0x0C */
     u8 *ptr2;       /* 0x10 */
-} ArgB390;
+} ArgB390_09196;
 
 extern u8 D_01B05D70[];
 

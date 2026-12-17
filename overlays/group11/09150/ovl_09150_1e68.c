@@ -10,10 +10,7 @@ typedef struct {
     s32 frame;
     u16 hidden[32], hiddenCount;
 } Controller;
-typedef struct {
-    void *node;
-    Controller *controller;
-} Update;
+#include "../../types/Update_09150.h"
 typedef struct {
     u8 pad00[0x74];
     int actor;
@@ -24,25 +21,13 @@ typedef struct {
     u8 pad500[0x20];
     int count;
 } TargetGroup;
-typedef struct {
-    u8 pad[0x20];
-    float value[4];
-} VectorNode;
+#include "../../types/VectorNode_09150.h"
 typedef struct {
     u8 pad[0x30];
     float offset[3];
-} PositionNode;
-typedef struct {
-    u8 pad[0x20];
-    float currentColor[4], targetColor[4];
-    u8 gap[0x20];
-    float targetAmbient[4];
-} Fade;
-typedef struct {
-    u8 pad[0x2c];
-    u32 flags;
-    u8 pad30[8];
-} Emitter;
+} PositionNode_09150;
+#include "../../types/Fade.h"
+#include "../../types/Emitter_09150.h"
 
 extern struct Oef2Hdr *D_01B00708;
 extern int D_01B0070C;
@@ -50,12 +35,12 @@ extern int D_01B00710, D_01B00714;
 extern void *D_01B0DBFC;
 extern u8 D_01B00720[], D_01B00830[], D_01B00890[], D_01B00AE8[], D_01B00B08[], D_01B0DBD0[];
 extern float D_01B00850[4];
-extern Emitter D_01B00B28[4];
+extern Emitter_09150 D_01B00B28[4];
 extern TargetGroup D_01B00C10;
 extern ColorTransition D_01B01150;
 extern Fade D_01B011B0;
-extern PositionNode D_01B01270;
-extern VectorNode D_01B012B0[2];
+extern PositionNode_09150 D_01B01270;
+extern VectorNode_09150 D_01B012B0[2];
 extern ComponentTransformNode D_01B008C0, D_01B01310;
 extern AnimationNode D_01B01460[3];
 extern void func_01B02E70(void *), func_01B07E78(void *), func_01B0AFC0(void *), func_01B0AF88(void *),
@@ -76,11 +61,7 @@ DEF_CALL2(func_01B071C0)
 DEF_CALL2(func_01B02B40)
 DEF_CALL3(func_01B08348)
 
-typedef union {
-    void *p;
-    int i;
-    float f;
-} Word;
+#include "../../types/Word_09150.h"
 
 static __inline__ void start_group(void *group, void *parent, int selector, void *context, u8 flags)
 {
@@ -100,7 +81,7 @@ static __inline__ void start_group(void *group, void *parent, int selector, void
 
 static __inline__ void start_sound(void *sound, void *parent, void *frame, void *position, void *resource, int index)
 {
-    Word m[6];
+    Word_09150 m[6];
     m[0].p = sound;
     m[1].p = parent;
     m[2].p = frame;
@@ -112,7 +93,7 @@ static __inline__ void start_sound(void *sound, void *parent, void *frame, void 
 
 static __inline__ void play_sound(void *sound, int delay)
 {
-    Word m[2];
+    Word_09150 m[2];
     m[0].p = sound;
     m[1].i = delay;
     func_01B0AF88(m);
@@ -120,7 +101,7 @@ static __inline__ void play_sound(void *sound, int delay)
 
 static __inline__ void start_particles(void *node, void *parent, void *transform, void *resource, void *data, int index)
 {
-    Word m[6];
+    Word_09150 m[6];
     m[0].p = node;
     m[1].p = parent;
     m[2].p = transform;
@@ -144,7 +125,7 @@ static __inline__ void start_transform(void *node, void *parent, void *data, voi
 
 static __inline__ void fade_light(Fade *fade, int mode, float rate)
 {
-    Word m[4];
+    Word_09150 m[4];
     m[0].p = fade;
     m[1].i = mode;
     m[2].f = rate;
@@ -153,7 +134,7 @@ static __inline__ void fade_light(Fade *fade, int mode, float rate)
 
 static __inline__ void restore_light(Fade *fade, int mode, float rate, float threshold)
 {
-    Word m[4];
+    Word_09150 m[4];
     m[0].p = fade;
     m[1].i = mode;
     m[2].f = rate;
@@ -163,7 +144,7 @@ static __inline__ void restore_light(Fade *fade, int mode, float rate, float thr
 
 static __inline__ void start_color(ColorTransition *transition, float step, int repetitions)
 {
-    Word m[3];
+    Word_09150 m[3];
     m[0].p = transition;
     m[1].f = step;
     m[2].i = repetitions;
@@ -200,7 +181,7 @@ static __inline__ void calc_center(float *dst)
     dst[3] = 1.0f;
 }
 
-void func_01B01E68(Update *u)
+void func_01B01E68(Update_09150 *u)
 {
     Controller *s = u->controller;
     int i, j;
@@ -264,8 +245,8 @@ again:
         s->state = 20;
         goto again;
     case 20: {
-        VectorNode *scale = &D_01B012B0[1];
-        PositionNode *position = &D_01B01270;
+        VectorNode_09150 *scale = &D_01B012B0[1];
+        PositionNode_09150 *position = &D_01B01270;
         ComponentTransformNode *transform = &D_01B01310;
         AnimationNode *particles = &D_01B01460[1];
         call_func_01B08348(&D_01B01270, D_01B00AE8, &D_01B012B0[0]);

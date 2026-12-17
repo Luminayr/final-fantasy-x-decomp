@@ -1,12 +1,6 @@
 #include "p6_overlay.h"
 
-typedef struct {
-    P6Node node;
-    void *p1C;
-    void *p20;
-    void *p24;
-    int flags;
-} Obj4DB0;
+#include "../../types/Obj4DB0.h"
 
 typedef struct {
     Obj4DB0 *obj;

@@ -21,7 +21,7 @@ typedef struct {
     s32 w58C;
     void *p590;
     u8 b594[0x10];
-} Ovl9727Eff;
+} Ovl9727Eff_09727;
 
 extern void *D_01B007F8;
 extern u8 D_01B00990[];
@@ -43,7 +43,7 @@ extern void func_01B0CC08(void *);
 extern void func_01B0DBB8(void *);
 extern void func_01B0DFC0(void *);
 
-void func_01B03E98(Ovl9727Eff *eff, void *arg1, float arg2) {
+void func_01B03E98(Ovl9727Eff_09727 *eff, void *arg1, float arg2) {
     void *m0[10];
     float scale;
 

@@ -1,8 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    unsigned long q[22];
-} Copy176;
+#include "../../types/Copy176.h"
 
 extern Copy176 D_006F2CE0;
 extern Copy176 D_01B01880;

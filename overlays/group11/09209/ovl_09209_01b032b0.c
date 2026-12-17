@@ -1,10 +1,7 @@
 #include "vu0.h"
 #include "p8_types.h"
 
-typedef union {
-    u_long128 q;
-    float f[4];
-} Vec4Q;
+#include "../../types/Vec4Q.h"
 
 typedef struct {
     P8PObj items[8];
@@ -15,10 +12,10 @@ typedef struct {
     float f6278;
     u8 pad627C[0x30];
     int idx62AC;
-} OvlState;
+} Ovl09209State_01b032b0;
 
 extern u8 D_01B0BC30[];
-extern OvlState *D_01B0BD58;
+extern Ovl09209State_01b032b0 *D_01B0BD58;
 
 extern void func_01B02FF0(void *);
 extern void func_01B07648(void *, void *, int, int, int, int, float);
@@ -37,7 +34,7 @@ static inline void copy_vec(void *dst, void *src)
 
 void func_01B032B0(void)
 {
-    OvlState *s = D_01B0BD58;
+    Ovl09209State_01b032b0 *s = D_01B0BD58;
     P8PObj *it = &s->items[s->idx62AC];
 
     func_01B07648(D_01B0BC30, it, s->idx62AC, 0, 0, 0, 0.18f);
@@ -50,7 +47,7 @@ void func_01B032B0(void)
 void func_01B03350(void)
 {
     P8PObj *it = &D_01B0BD58->items[1];
-    OvlState *s = D_01B0BD58;
+    Ovl09209State_01b032b0 *s = D_01B0BD58;
 
     func_01B07648(D_01B0BC30, it, 1, 0, 0, 0, 0.13f);
     copy_vec(&s->items[1].trans.f, &s->vec9E0);

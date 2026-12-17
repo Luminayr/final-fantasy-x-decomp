@@ -22,12 +22,12 @@ typedef struct {
     u8 secondWave[0x8c70];
     u8 trail[0x50];
     u8 targetEffect[0];
-} SceneController;
+} SceneController_09431;
 
 typedef struct {
     void *task;
-    SceneController *work;
-} Task;
+    SceneController_09431 *work;
+} Task_09431;
 
 /* Fade target driven by func_01B25668 (fade in) and func_01B25748 (fade out). */
 typedef struct {
@@ -75,12 +75,7 @@ typedef struct {
     u8 flags;
 } GroupInitMsg;
 
-typedef struct {
-    void *fade;
-    void *parent;
-    float rate;
-    float end;
-} FadeMsg;
+#include "../../types/FadeMsg.h"
 
 static __inline__ void start_scene(void *object, void *parent)
 {
@@ -209,10 +204,10 @@ static __inline__ void calc_center(float *dst)
     dst[3] = 1.0f;
 }
 
-void func_01B1DEE0(Task *task)
+void func_01B1DEE0(Task_09431 *task)
 {
     float center[4];
-    SceneController *w = task->work;
+    SceneController_09431 *w = task->work;
 loop:
     switch (w->state) {
     case 0: {

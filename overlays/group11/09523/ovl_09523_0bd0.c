@@ -1,10 +1,7 @@
 #include "p8_types.h"
 /* 09523 spawn & stop helpers (172 B span / 168 B code, 2 funcs). */
 
-typedef struct {
-    u8 pad00[0x2C];
-    int idx;
-} OvlArg;
+#include "../../types/OvlArg.h"
 
 extern u8 g_ovl_mgr[];
 extern P8PObj g_ovl_ctx[];

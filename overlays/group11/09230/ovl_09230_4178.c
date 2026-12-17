@@ -34,7 +34,7 @@ typedef struct Node4178 {
     int f1FC;
 } Node4178;
 
-typedef struct Arg4178 {
+typedef struct Arg4178_09230 {
     Node4178 *node;
     Node4178 *parent;
     int f8;
@@ -43,7 +43,7 @@ typedef struct Arg4178 {
     int f14;
     int f18;
     int f1C;
-} Arg4178;
+} Arg4178_09230;
 
 extern u8 D_01B020E0[];
 struct Chr;
@@ -55,9 +55,9 @@ static inline float load_1e6(void)
     return f;
 }
 
-void func_01B04178(Arg4178 *a0)
+void func_01B04178(Arg4178_09230 *a0)
 {
-    Arg4178 *arg = a0;
+    Arg4178_09230 *arg = a0;
     Node4178 *n = arg->node;
     Node4178 *p = arg->parent;
 

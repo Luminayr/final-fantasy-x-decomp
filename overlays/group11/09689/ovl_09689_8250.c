@@ -19,11 +19,7 @@ extern u8 D_01B007D0[];
 extern u8 D_01B00770[];
 extern u8 D_01B009F4;
 
-typedef struct {
-    void *a;
-    u8 pad04;
-    u8 b;
-} Args2B;
+#include "../../types/Args2B.h"
 
 void func_01B08250(u8 *a0, u8 *a1) {
     float v0[4];

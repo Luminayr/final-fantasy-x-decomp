@@ -1,16 +1,7 @@
 /* Shared P6 -O0 helper: position node init (hash 6c451b, 140B). */
 #include "p6_overlay.h"
 
-typedef struct {
-    u8 pad00[0x20];
-    struct { float x, y, z, w; } v; /* 0x20 */
-    float off_x;            /* 0x30 */
-    float off_y;            /* 0x34 */
-    float off_z;            /* 0x38 */
-    void *chr;              /* 0x3C */
-    int bone;               /* 0x40 */
-    u8 mode;                /* 0x44 */
-} P6PosNode;
+#include "../../types/P6PosNode.h"
 
 typedef struct {
     P6PosNode *obj;         /* 0x00 */

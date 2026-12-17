@@ -19,7 +19,7 @@ typedef struct {
     u8 padC8[0x08];
     Vec4 pos;
     u8 padE0[0x50];
-} OvlCtx;
+} Ovl09479Ctx;
 
 extern u8 D_01B00040[];
 extern Vec4 D_01B005E0[];
@@ -35,7 +35,7 @@ extern s32 D_01B05014;
 extern s32 D_01B05018;
 extern s32 D_01B0501C;
 extern P8PppMgr D_01B05020;
-extern OvlCtx D_01B05060;
+extern Ovl09479Ctx D_01B05060;
 extern u8 *D_01B05190;
 extern u8 *D_01B05194;
 extern u8 D_01B0A560[];
@@ -73,7 +73,7 @@ int ovl_09479_0a68(void)
     Obj670 *obj = &D_01B00670;
     u8 *res;
     P8PppMgr *mgr;
-    OvlCtx *ctx;
+    Ovl09479Ctx *ctx;
 
     D_01B05194 = p + 0x40000;
     D_01B05190 = p;

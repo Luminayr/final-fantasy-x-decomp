@@ -1,11 +1,6 @@
 #include "iopsound.h"
 
-typedef struct Seq {
-    u8 pad000[0x38C];
-    u8 unk38C;
-    u8 pad38D[2];
-    u8 unk38F;
-} Seq;
+#include "types/Seq.h"
 
 typedef struct Track {
     u8 *ptr;            /* 0x000 */
@@ -67,10 +62,7 @@ typedef struct Track {
     s8 unk133;          /* 0x133 */
 } Track;
 
-typedef struct VoiceInst {
-    u8 pad00[0x10];
-    s32 unk10;
-} VoiceInst;
+#include "types/VoiceInst.h"
 
 typedef struct VoiceLfo {
     s32 cur;

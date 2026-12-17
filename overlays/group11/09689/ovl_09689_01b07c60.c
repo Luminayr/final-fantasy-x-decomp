@@ -1,10 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-typedef struct {
-    void *p00;
-    void *p04;
-} OvlCtx;
+#include "../../types/Ovl09432Ctx.h"
 
 typedef struct {
     u8 pad00[0xE50];
@@ -70,7 +67,7 @@ void func_01B07C60(OvlEmitter *a0, void *a1) {
     a0->stateE6C = 0;
 }
 
-void func_01B07CF0(OvlCtx *a0) {
+void func_01B07CF0(Ovl09432Ctx *a0) {
     struct {
         void *p00;
         int p04;

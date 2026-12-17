@@ -43,12 +43,7 @@ typedef struct {
     void *d;
 } Args4;
 
-typedef struct {
-    void *a;
-    void *b;
-    void *c;
-    u8 d;
-} Args4B;
+#include "../../types/Args4B.h"
 
 s32 func_01B09AE0(void) {
     union {

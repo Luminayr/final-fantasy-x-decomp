@@ -1,15 +1,8 @@
 #include "common.h"
 
-typedef struct {
-    void *p00;
-    void *p04;
-} OvlCtx;
+#include "../../types/Ovl09432Ctx.h"
 
-typedef struct {
-    u8 pad00[0x18];
-    u32 state18;
-    u8 pad1C[0x2B4];
-} OvlSub2D0;
+#include "../../types/OvlSub2D0.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -19,14 +12,14 @@ typedef struct {
     void *p24;
     u8 pad28[0xA8];
     OvlSub2D0 sub[12];
-} OvlA;
+} Ovl09432A;
 
 typedef struct {
     u8 pad00[0x18];
     u32 state18;
     int timer1C;
     void *p20;
-} OvlB;
+} Ovl09432B;
 
 extern u8 D_01B00B50;
 
@@ -38,7 +31,7 @@ extern void func_01B0E6E8(void *);
 extern void func_01B0E710(void *);
 extern void func_01B0EA70(void *);
 
-void func_01B04D28(OvlA *a0, void *a1) {
+void func_01B04D28(Ovl09432A *a0, void *a1) {
     struct {
         void *p00;
         void *p04;
@@ -64,7 +57,7 @@ void func_01B04D28(OvlA *a0, void *a1) {
     a0->state18 = 0;
 }
 
-void func_01B04DC0(OvlCtx *a0) {
+void func_01B04DC0(Ovl09432Ctx *a0) {
     struct {
         void *p00;
         int res;
@@ -79,7 +72,7 @@ void func_01B04DC0(OvlCtx *a0) {
     } arg10;
     void *tmp20;
     void *tmp24;
-    OvlB *s = a0->p04;
+    Ovl09432B *s = a0->p04;
 
     switch (s->state18) {
     case 0:
@@ -107,7 +100,7 @@ void func_01B04DC0(OvlCtx *a0) {
     s->timer1C--;
 }
 
-void func_01B04EA0(OvlB *a0, void *a1) {
+void func_01B04EA0(Ovl09432B *a0, void *a1) {
     struct {
         void *p00;
         void *p04;

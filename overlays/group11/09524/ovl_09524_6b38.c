@@ -9,7 +9,7 @@ typedef struct {
     int timer;
     int duration;
     u8 pad38[0x8];
-} LightSlot;
+} LightSlot_09524;
 
 typedef struct {
     u8 pad00[0x14];
@@ -18,20 +18,20 @@ typedef struct {
 } LightTask;
 
 typedef struct {
-    LightSlot dir[3];
-    LightSlot col[4];
+    LightSlot_09524 dir[3];
+    LightSlot_09524 col[4];
     u8 pad1c0[0x30];
     float orig_dir[3][4];
     float orig_col[4][4];
     LightTask *task;
-} LightMgr;
+} LightMgr_09524;
 
 extern s32 func_00106508(int, void *);
 extern void func_00106610(int, void *);
 extern void ovl_36b0(LightTask *);
 extern float ovl_4998(float, float);
 
-void ovl_09524_6b38(LightMgr *mgr)
+void ovl_09524_6b38(LightMgr_09524 *mgr)
 {
     int i;
 
@@ -46,9 +46,9 @@ void ovl_09524_6b38(LightMgr *mgr)
     }
 }
 
-void ovl_09524_6bc8(LightMgr *mgr, int idx, float *target, int duration)
+void ovl_09524_6bc8(LightMgr_09524 *mgr, int idx, float *target, int duration)
 {
-    LightSlot *s = &mgr->dir[idx];
+    LightSlot_09524 *s = &mgr->dir[idx];
 
     MMI_COPY_LQ_A3(s->start, s->cur);
     MMI_COPY_SQ_A3(s->start);
@@ -58,9 +58,9 @@ void ovl_09524_6bc8(LightMgr *mgr, int idx, float *target, int duration)
     s->timer = duration;
 }
 
-void ovl_09524_6bf8(LightMgr *mgr, int idx, float *target, int duration)
+void ovl_09524_6bf8(LightMgr_09524 *mgr, int idx, float *target, int duration)
 {
-    LightSlot *s = &mgr->col[idx];
+    LightSlot_09524 *s = &mgr->col[idx];
 
     MMI_COPY_LQ_A3(s->start, s->cur);
     MMI_COPY_SQ_A3(s->start);
@@ -76,9 +76,9 @@ void ovl_09524_6c30(LightTask *task)
     float rot[16];
     float base[4];
     float out[4];
-    LightMgr *mgr = (LightMgr *)task->user;
-    LightSlot *d = mgr->dir;
-    LightSlot *c = mgr->col;
+    LightMgr_09524 *mgr = (LightMgr_09524 *)task->user;
+    LightSlot_09524 *d = mgr->dir;
+    LightSlot_09524 *c = mgr->col;
     int i;
     int j;
     float t;

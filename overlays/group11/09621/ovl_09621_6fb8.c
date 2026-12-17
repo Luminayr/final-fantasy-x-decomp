@@ -12,10 +12,7 @@ typedef struct {
     u8 *p04;
 } Ctx6FB8;
 
-typedef struct {
-    void *a;
-    void *b;
-} Args2;
+#include "../../types/Args2.h"
 
 void func_01B06FB8(Ctx6FB8 *a0) {
     float vec[4];

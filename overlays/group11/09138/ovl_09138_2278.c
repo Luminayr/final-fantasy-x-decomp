@@ -15,19 +15,9 @@ typedef struct {
     s32 w830;
     float f834;
     s16 h838;
-} Work9138;
+} Work9138_09138;
 
-typedef struct {
-    u8 pad00[0x30];
-    float f30;
-    float f34;
-    float f38;
-    u8 pad3C[0x24];
-    float f60;
-    float f64;
-    float f68;
-    float f6C;
-} ObjF80;
+#include "../../types/ObjF80.h"
 
 extern void *D_01B00820;
 extern u8 D_01B00838;
@@ -57,7 +47,7 @@ extern void func_01B0C030(void *);
 extern void func_01B06AA8(void *);
 extern void func_01B06BD8(void *);
 
-void ovl_09138_2278(Work9138 *w)
+void ovl_09138_2278(Work9138_09138 *w)
 {
     void *p[10];
     u8 *sub380 = w->sub380;

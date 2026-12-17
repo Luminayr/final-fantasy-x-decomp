@@ -7,7 +7,7 @@ typedef unsigned long u_long64;
 typedef union {
     u_long128 q;
     u_long64 d[2];
-} Qword;
+} Qword_09128;
 
 extern u32 g_pkt_cur;
 extern float g_rot_vec[4];
@@ -232,10 +232,10 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         u8 *t5 = s2;
                         register s32 s5 __asm__("$21"); /* DEBT(REG): pin to match ee-gcc register allocation */
                         u32 stride6;
-                        Qword *q;
+                        Qword_09128 *q;
 
                         s2 += 0x10;
-                        q = (Qword *)s2;
+                        q = (Qword_09128 *)s2;
                         q->q = 0;
                         q->d[0] = 0xC02DC00000008001ULL;
                         q->d[1] = 0x41241241268EULL;
@@ -250,7 +250,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         *(u_long64 *)(s2 + 0) = tex_mode;
                         s2 += 0x10;
                         *(u_long64 *)(s2 + 0) = ((u_long64)*(u32 *)(s3 + 0xC) << 32) | *(u32 *)(s3 + 0x8);
-                        q = (Qword *)t3;
+                        q = (Qword_09128 *)t3;
                         q->q = 0;
                         s2 += 0x10;
 

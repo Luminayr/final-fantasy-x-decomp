@@ -21,26 +21,26 @@ typedef struct {
     u8 children[3][0xa0];
     Actor *selected[16];
     u8 follow[1];
-} Scene;
+} Scene_09317;
 typedef struct {
     void *node;
-    Scene *scene;
-} Task;
+    Scene_09317 *scene;
+} Task_09317;
 typedef struct {
     u8 hdr[32];
     float v[4];
-} Transform;
+} Transform_09317;
 typedef struct {
     u8 hdr[0x14c];
     u8 active;
     u8 pad14D[3]; /* The second emitter starts at offset 0x150. */
-} Emitter;
+} Emitter_09317;
 /* DEBT(ORDER): Keep the camera initialization address independent of the
  * reference saved for the later binding call. Both refer to D_01B010A0. */
 extern u8 cameraInit[] __asm__("D_01B010A0");
 extern Collection D_01B009F0;
-extern Transform D_01B011E0[4];
-extern Emitter D_01B01420[2];
+extern Transform_09317 D_01B011E0[4];
+extern Emitter_09317 D_01B01420[2];
 extern int D_01B005D0, D_01B005D4;
 extern float D_01B005D8, D_01B00710[4];
 extern u8 D_01B005E0[];
@@ -103,15 +103,11 @@ static __inline__ void attach_emitter(void *emitter, void *parent, void *resourc
     func_01B0A970(&m);
 }
 
-typedef union {
-    void *p;
-    int i;
-    float f;
-} Word;
+#include "../../types/Word_09150.h"
 
 static __inline__ void start_collection(void *c, void *parent, int target, int flags)
 {
-    Word m[4];
+    Word_09150 m[4];
     m[0].p = c;
     m[1].p = parent;
     m[2].i = target;
@@ -146,7 +142,7 @@ static __inline__ void start_camera(void *camera, void *parent, int kind, u8 fla
 
 static __inline__ void start_group(void *group, void *parent, void *collection, int alpha)
 {
-    Word m[4];
+    Word_09150 m[4];
     m[0].p = group;
     m[1].p = parent;
     m[2].p = collection;
@@ -168,7 +164,7 @@ static __inline__ void aim_camera(void *camera, int motion, void *target, float 
 
 static __inline__ void move_camera(void *camera, int motion, void *target, float speed)
 {
-    Word m[4];
+    Word_09150 m[4];
     m[0].p = camera;
     m[1].i = motion;
     m[2].p = target;
@@ -319,10 +315,10 @@ static __inline__ void calc_center(float *dst)
     dst[3] = 1.0f;
 }
 
-void func_01B03A58(Task *task)
+void func_01B03A58(Task_09317 *task)
 {
     Collection *c = &D_01B009F0;
-    Scene *w = task->scene;
+    Scene_09317 *w = task->scene;
     int i;
 again:
     switch (w->state) {
@@ -331,7 +327,7 @@ again:
         int i, j;
         u8 *list;
         void *cam, *data;
-        Transform *pos;
+        Transform_09317 *pos;
         float *center;
         void *model = D_01B00FB0;
         int kind = 21;
@@ -367,7 +363,7 @@ again:
         break;
     }
     case 10: {
-        Transform *pos = &D_01B011E0[3];
+        Transform_09317 *pos = &D_01B011E0[3];
         call_func_01B065E8(D_01B010A0, 184);
         call_func_01B06968(D_01B010A0, pos->v);
         func_01B039E0(D_01B02238, w->selected, w->count);
@@ -376,8 +372,8 @@ again:
     }
     case 11: {
         void *poll[2];
-        Transform *pos, *color, *target;
-        Emitter *e;
+        Transform_09317 *pos, *color, *target;
+        Emitter_09317 *e;
         void *model, *effect;
         poll[0] = D_01B010A0;
         func_01B06508(poll);
@@ -424,8 +420,8 @@ again:
         w->state++;
         break;
     case 21: {
-        Transform *pos, *color;
-        Emitter *e;
+        Transform_09317 *pos, *color;
+        Emitter_09317 *e;
         void *model, *effect;
         if ((s32)w->frame < 5)
             break;

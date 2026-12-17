@@ -5,7 +5,7 @@
 #include "ovl_resident.h"
 extern float D_01B059A0[4];
 extern float D_01B059B0[4];
-typedef union TtVec { float v[4]; double d[2]; } TtVec;
+#include "../../types/TtVec.h"
 
 void func_01B03740(float *m)
 {

@@ -3,7 +3,7 @@
 typedef struct {
     void *p0;
     void *work;
-} OvlTask;
+} Ovl09526Task;
 
 typedef struct {
     u8 pad00[0x18];
@@ -286,7 +286,7 @@ static inline void set_ae0(Ovl9526ObjAE0 *o, float z, float p1, float one)
     o->f30 = one;
 }
 
-void func_01B021D8(OvlTask *task)
+void func_01B021D8(Ovl09526Task *task)
 {
     u32 pad[4];
     void *d0;

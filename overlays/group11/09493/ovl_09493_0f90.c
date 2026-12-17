@@ -9,11 +9,11 @@ typedef struct {
     int w5728;
     int w572C;
     int w5730;
-} OvlWork;
+} Ovl09493Work_0f90;
 
 extern int D_01B08D58;
 extern int D_01B08E1C;
-extern OvlWork *D_01B08E28;
+extern Ovl09493Work_0f90 *D_01B08E28;
 
 extern int func_001BBCF8(int, int);
 extern int func_01B024A8(int);
@@ -22,7 +22,7 @@ extern void func_01B026F8(int, void *, int);
 
 void ovl_09493_0f90(void)
 {
-    OvlWork *s0 = D_01B08E28;
+    Ovl09493Work_0f90 *s0 = D_01B08E28;
 
     func_01B026F8(-1, s0->fF70, 0);
     s0->f5710 = func_01B025D0(-1);

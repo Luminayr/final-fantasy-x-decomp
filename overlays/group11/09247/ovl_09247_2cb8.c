@@ -43,7 +43,7 @@ typedef struct {
     void *fc;
     void *f10;
     void *f14;
-} Param6;
+} Param6_09247;
 
 extern u8 D_01B009B0[];
 extern u8 D_01B009E0[];
@@ -69,10 +69,10 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
     register u8 *p230 __asm__("$30") = obj->s230; /* DEBT(REG): pin to match ee-gcc register allocation */
     float f20;
     union {
-        Param6 p;
+        Param6_09247 p;
         struct {
             void *a[4];
-            Param6 q;
+            Param6_09247 q;
         } s;
     } u;
 
@@ -112,7 +112,7 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
         {
             int r = func_001ACEA0() & 0x400;
             register u8 *pA10 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
-            register Param6 *q __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            register Param6_09247 *q __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
             register u8 *p9B0 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
             pA10 = (u8 *)0x01B00000;
             __asm__("" : "+r"(p050), "+r"(pA10) : "r"(r), "m"(u.s.q.fc) : "$3"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
@@ -126,13 +126,13 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
             pA10 += 0xA10;
             __asm__("" : "+r"(r) : "r"(pA10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(volatile int *)&obj->w0D8 = r;
-            ((volatile Param6 *)q)->f8 = pA10;
-            __asm__("" : "+r"(q) : "m"(((volatile Param6 *)q)->f8) : "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            ((volatile Param6_09247 *)q)->f8 = pA10;
+            __asm__("" : "+r"(q) : "m"(((volatile Param6_09247 *)q)->f8) : "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p9B0 = (u8 *)0x01B00000;
             __asm__("" : "+r"(p9B0), "+r"(p0B0), "+r"(q) : "m"(u.s.q.f10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.s.q.f10 = p0B0;
             p9B0 += 0x9B0;
-            ((Param6 *)q)->f4 = D_01B00C38;
+            ((Param6_09247 *)q)->f4 = D_01B00C38;
             q->f14 = p9B0;
             func_01B0B250(q);
         }
@@ -158,7 +158,7 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
             u8 *p9E0 = D_01B009E0;
             float f1 = 1.5f;
             float f2 = 0.5f;
-            register Param6 *pp __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            register Param6_09247 *pp __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
             __asm__("" : "+f"(f1) : "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             __asm__("" : "+f"(f2) : "r"(p9E0), "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             pp = &u.p;

@@ -34,7 +34,7 @@ typedef struct {
     u8 padEC[0x18];
     void *cb104;          /* 0x104 */
     u8 pad108[0x28];      /* total 0x130 */
-} Sub130;
+} Sub130_09555;
 
 typedef struct {
     u8 pad00[0x210];
@@ -56,9 +56,9 @@ typedef struct {
 } TimerTask;
 
 typedef struct {
-    Sub130 sub[13];       /* 0x000..0xF70 (13 * 0x130 = 0xF70) */
+    Sub130_09555 sub[13];       /* 0x000..0xF70 (13 * 0x130 = 0xF70) */
     u8 padF70[0x130];     /* 0xF70..0x10A0 */
-    Sub130 sub10A0[3];    /* 0x10A0, 0x11D0, 0x1300 */
+    Sub130_09555 sub10A0[3];    /* 0x10A0, 0x11D0, 0x1300 */
     u8 pad1430[0x490];    /* 0x1430..0x18C0 */
     u8 m18C0[0x40];
     u8 m1900[0x40];
@@ -128,7 +128,7 @@ extern void func_002B2730(s32);
 void func_01B01FD0(void);
 void func_01B02298(s32 a0, s32 a1, s32 a2);
 void func_01B02AE0(float *a0);
-void func_01B02B18(Sub130 *a0);
+void func_01B02B18(Sub130_09555 *a0);
 void func_01B02B90(void);
 
 void func_01B01D08(void)
@@ -220,7 +220,7 @@ void func_01B01FD0(void)
 void func_01B01FD8(void)
 {
     Work9555 *w = D_01B0ABE8;
-    Sub130 *s = &w->sub[12];
+    Sub130_09555 *s = &w->sub[12];
 
     func_01B06580(D_01B0AA60, s, 0xC, 0, 0, 0, 0.0055f);
     copy_vec(s->pos, w->v1A60);
@@ -233,7 +233,7 @@ void func_01B01FD8(void)
 void func_01B02078(void)
 {
     Work9555 *w = D_01B0ABE8;
-    Sub130 *s;
+    Sub130_09555 *s;
     float t;
     float sc;
 
@@ -332,7 +332,7 @@ void func_01B02298(s32 a0, s32 a1, s32 a2)
 void func_01B022C8(void)
 {
     Work9555 *w = D_01B0ABE8;
-    Sub130 *s = &w->sub[11];
+    Sub130_09555 *s = &w->sub[11];
 
     func_01B06580(D_01B0AA60, s, 0xB, 0, 0, 0, 0.01f);
     copy_vec(s->pos, w->v1A60);
@@ -353,7 +353,7 @@ void func_01B02388(void)
 {
     s32 col[4];
     Work9555 *w = D_01B0ABE8;
-    Sub130 *s = &w->sub[10];
+    Sub130_09555 *s = &w->sub[10];
 
     func_01B069F0(D_01B0AA60, &w->sub[11]);
     func_01B06580(D_01B0AA60, s, 0xA, 0, 0, 0, 0.01f);
@@ -368,7 +368,7 @@ void func_01B02388(void)
 void func_01B02460(void)
 {
     Work9555 *w = D_01B0ABE8;
-    Sub130 *s = &w->sub[9];
+    Sub130_09555 *s = &w->sub[9];
     float ang;
 
     func_01B069F0(D_01B0AA60, &w->sub[10]);
@@ -390,7 +390,7 @@ void func_01B02568(void)
     float v00[4];
     float v10[4];
     Work9555 *w = D_01B0ABE8;
-    Sub130 *s;
+    Sub130_09555 *s;
     float ang;
 
     v00[0] = 0.0f;
@@ -470,7 +470,7 @@ void func_01B02858(TimerTask *task)
 void func_01B029A8(void)
 {
     Work9555 *w = D_01B0ABE8;
-    Sub130 *s;
+    Sub130_09555 *s;
 
     s = &w->sub10A0[0];
     func_01B06580(D_01B0AA60, s, 4, 0, 0, 0, 0.007f);
@@ -496,7 +496,7 @@ void func_01B02AE0(float *a0)
     func_00108910(func_01B03AE0(0, 0), 0xE, a0);
 }
 
-void func_01B02B18(Sub130 *a0)
+void func_01B02B18(Sub130_09555 *a0)
 {
     func_01B02AE0(a0->pos);
 }
@@ -504,7 +504,7 @@ void func_01B02B18(Sub130 *a0)
 void func_01B02B20(void)
 {
     Work9555 *w = D_01B0ABE8;
-    Sub130 *s = &w->sub[5];
+    Sub130_09555 *s = &w->sub[5];
 
     func_01B06580(D_01B0AA60, s, 5, 0, 0, 0, 0.007f);
     s->fC4 = w->f22F0;

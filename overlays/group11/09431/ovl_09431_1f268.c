@@ -13,10 +13,10 @@ typedef struct {
     float f74;
     u32 w78;
     u16 h7C, h7E, h80, h82;
-} RingNode;
+} RingNode_09431;
 
 typedef struct {
-    RingNode *obj;
+    RingNode_09431 *obj;
     P6Node *parent;
     void *buffer;
     u16 capacity, stride;
@@ -48,11 +48,11 @@ static inline void link_node(P6Node *n, P6Node *parent)
 void ovl_09431_1f268(RingInit *message)
 {
     register RingInit *msg __asm__("$9") = message; /* DEBT(REG): pin to match ee-gcc register allocation */
-    RingNode *n = msg->obj;
+    RingNode_09431 *n = msg->obj;
 
     link_node(&n->node, msg->parent);
     {
-        RingNode *ring = msg->obj;
+        RingNode_09431 *ring = msg->obj;
 
         float unit = 1.0f;
         void *source = msg->source;

@@ -18,13 +18,7 @@ extern void func_01B28DB8(void *);
 extern void func_01B2CCC8(void *);
 extern void func_01B2CCF0(void *);
 
-typedef struct {
-    u8 pad[0x20];
-    struct {
-        u8 node[0xA0];
-    } entry[8];
-    int count;
-} Targets;
+#include "../../types/Targets.h"
 
 typedef struct {
     u8 pad[0x18];

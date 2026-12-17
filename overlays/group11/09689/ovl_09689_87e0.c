@@ -9,11 +9,7 @@ extern void func_002DCE08(void *, void *, void *);
 extern u8 D_01B009E0[];
 extern float D_01B12CF0;
 
-typedef struct {
-    void *a;
-    void *b;
-    void *c;
-} Args3;
+#include "../../types/Args3.h"
 
 void func_01B087E0(u8 *a0, void *a1) {
     float mat[16];

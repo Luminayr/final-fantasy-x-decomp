@@ -7,11 +7,7 @@ typedef struct {
     u32 u0C;
 } Arg10D8;
 
-typedef struct {
-    u8 *obj;
-    u32 shift;
-    u32 set;
-} Arg1120;
+#include "../../types/Arg1120.h"
 
 typedef struct Node1168 Node1168;
 struct Node1168 {

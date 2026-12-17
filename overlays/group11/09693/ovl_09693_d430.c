@@ -16,12 +16,7 @@ struct Node1CE0 {
     void *p44;
 };
 
-typedef struct {
-    Node1CE0 *node;
-    Node1CE0 *parent;
-    void *p08;
-    void *p0C;
-} Arg1CE0;
+#include "../../types/Arg1CE0.h"
 
 extern u8 g_vtable_1ce0[];
 

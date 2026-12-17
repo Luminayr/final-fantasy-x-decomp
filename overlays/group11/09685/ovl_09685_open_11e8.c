@@ -17,18 +17,18 @@ typedef struct PObj9685 {
     float fb0, fb4;
 } PObj9685;
 
-typedef struct DrawCtx {
+typedef struct DrawCtx_09685 {
     u16 h00;
     u16 h02;
     u32 w04;
     u8 pad08[0x28];
-} DrawCtx;
+} DrawCtx_09685;
 
 extern u8 *D_01B00460;
 extern u8 *D_01B00464;
 extern void *D_01B00470;
 extern void *D_01B00DB0;
-extern DrawCtx D_01B00DC0;
+extern DrawCtx_09685 D_01B00DC0;
 extern void *D_01B00DF0;
 extern u8 D_01B00E00[];
 extern void *D_01B00E78;

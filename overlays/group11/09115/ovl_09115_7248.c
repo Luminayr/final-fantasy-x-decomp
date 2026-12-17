@@ -1,19 +1,8 @@
 #include "common.h"
 
-typedef struct {
-    u8 pad0[0x1E];
-    u16 unk1E;
-    u8 pad20[4];
-    u32 unk24;
-    u32 unk28;
-    u16 unk2C;
-    u16 unk2E;
-} UnkFD40Inner;
+#include "../../types/UnkFD40Inner.h"
 
-typedef struct {
-    UnkFD40Inner *unk00;
-    u16 unk04;
-} UnkFD40Arg;
+#include "../../types/UnkFD40Arg.h"
 
 void func_01B0FD40(UnkFD40Arg *arg) {
     UnkFD40Inner *p = arg->unk00;

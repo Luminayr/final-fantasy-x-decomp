@@ -8,10 +8,10 @@ typedef struct {
     float fA0;
     u8 padA4[0x10];
     u16 hB4;
-} OvlObj;
+} Ovl09341Obj;
 
 typedef struct {
-    OvlObj *obj;
+    Ovl09341Obj *obj;
     float f04;
     float f08;
     float f0C;
@@ -20,7 +20,7 @@ typedef struct {
 
 void ovl_09341_2878(Arg20 *a)
 {
-    OvlObj *v1 = a->obj;
+    Ovl09341Obj *v1 = a->obj;
 
     v1->f98 = a->f04;
     v1->hB4 |= 4;

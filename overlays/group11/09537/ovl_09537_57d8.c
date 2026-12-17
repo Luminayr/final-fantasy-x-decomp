@@ -1,11 +1,7 @@
 #include "ovl_resident.h"
 typedef unsigned char u8;
 
-typedef struct {
-    u8 pad00[0x54];
-    int w54;
-    u8 pad58[0x48];
-} OvlItem;
+#include "../../types/OvlItem.h"
 
 typedef struct {
     u8 pad00[0xE8];
@@ -38,21 +34,11 @@ typedef struct {
     int state;
     OvlItem *pB20;
     u8 sB24[0x3C];
-} OvlSlot;
+} Ovl09537Slot;
 
-typedef struct {
-    int w00;
-    void *p04;
-} OvlTask;
+#include "../../types/OvlTask.h"
 
-typedef struct {
-    void *p00;
-    void *p04;
-    void *p08;
-    void *p0C;
-    void *p10;
-    void *p14;
-} OvlArgs6;
+#include "../../types/OvlArgs6.h"
 
 typedef struct {
     void *p00;
@@ -89,7 +75,7 @@ static inline void call_eb28(int x) { int a = x; func_01B0EB28(&a); }
 void ovl_09537_57d8(OvlTask *task)
 {
     void *args[10];
-    OvlSlot *st = (OvlSlot *)task->p04;
+    Ovl09537Slot *st = (Ovl09537Slot *)task->p04;
     int i;
     int flag;
 

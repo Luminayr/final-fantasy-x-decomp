@@ -1,10 +1,7 @@
 #include "p8_motion.h"
 #include "common.h"
 
-typedef struct {
-    int w00;
-    int count;
-} Info510;
+#include "../../types/Info510.h"
 
 extern Info510 D_01B00510;
 extern int D_01B06C40;

@@ -6,9 +6,9 @@
 typedef struct {
     u8 pad00[0x04];
     int count;
-} OvlHdr;
+} Ovl09294Hdr;
 
-extern OvlHdr g_04d8;
+extern Ovl09294Hdr g_04d8;
 extern P8CharacterPath g_6a40[];
 extern P8Motion g_6a18;
 extern int g_7f84;

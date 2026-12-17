@@ -16,9 +16,7 @@ typedef struct Seq {
     u8 unk38d;          /* 0x38d */
 } Seq;
 
-typedef struct Track {
-    u8 *ptr;            /* 0x000 */
-} Track;
+#include "types/Track.h"
 
 extern s32 D_01871C;
 extern s32 D_018BC0[];

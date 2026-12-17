@@ -21,10 +21,7 @@ typedef struct {
     s32 wEDC;
 } Work8A90;
 
-typedef union {
-    float f[4];
-    u_long128 q;
-} QVec;
+#include "../../types/QVec.h"
 
 extern Work8A90 *D_01B08A90;
 extern s32 D_01B08A64;

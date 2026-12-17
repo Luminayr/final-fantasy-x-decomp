@@ -6,11 +6,11 @@ typedef struct Ovl09245Actor {
     u8 pad58[0x48];
 } Ovl09245Actor;
 
-typedef struct Ovl09245Table {
+typedef struct Ovl09245Table_09245 {
     u8 pad00[0x20];
     Ovl09245Actor entries[8];
     s32 count;
-} Ovl09245Table;
+} Ovl09245Table_09245;
 
 typedef struct Ovl09245Ctx3628 {
     u8 pad00[0x18];
@@ -39,10 +39,7 @@ typedef struct Ovl09245PairObj {
     Ovl09245VecObj b;
 } Ovl09245PairObj;
 
-typedef struct Ovl09245Node {
-    u8 pad00[0x14C];
-    u8 b14C;
-} Ovl09245Node;
+#include "../../types/Ovl09245Node.h"
 
 extern void *D_01B00668;
 extern void *D_01B00670;
@@ -51,7 +48,7 @@ extern u8 D_01B00820[];
 extern u8 D_01B00820_2[];
 extern u8 D_01B00A48[];
 extern u8 D_01B00A68[];
-extern Ovl09245Table D_01B00A90;
+extern Ovl09245Table_09245 D_01B00A90;
 extern u8 D_01B00FC0[];
 extern Ovl09245VecObj D_01B01090;
 extern Ovl09245VecObj D_01B010F0;
@@ -130,7 +127,7 @@ typedef struct {
     float e;
     float f;
     s32 g;
-} Msg44D0;
+} Msg44D0_09245;
 
 typedef union {
     void *p[5];
@@ -141,7 +138,7 @@ typedef union {
         u8 pad00[0x10];
         union {
             void *p[6];
-            Msg44D0 m44d0;
+            Msg44D0_09245 m44d0;
             Msg5A08 m22;
         } u10;
     } s10;
@@ -168,7 +165,7 @@ void func_01B03628(Ovl09245Arg3628 *arg)
     void *p5C;
     void *p60;
     Ovl09245Ctx3628 *ctx = arg->ctx;
-    Ovl09245Table *pA90 = &D_01B00A90;
+    Ovl09245Table_09245 *pA90 = &D_01B00A90;
     s32 i;
 
 retry:
@@ -542,7 +539,7 @@ retry:
                     }
 
                     {
-                        Msg44D0 *m44 = (Msg44D0 *)cmd;
+                        Msg44D0_09245 *m44 = (Msg44D0_09245 *)cmd;
                         u8 *pfc0 = D_01B00FC0;
                         float f10 = 10.0f;
                         float f03 = 0.3f;
@@ -562,7 +559,7 @@ retry:
                 }
                 {
                     register u8 *a3 __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                    register Ovl09245Table *a2 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                    register Ovl09245Table_09245 *a2 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
                     __asm__("" : "=r"(a3) : "0"(p1120)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     a2 = pA90;
                     func_01B03308(D_01B020E8, ctx->p1C, a2, a3);

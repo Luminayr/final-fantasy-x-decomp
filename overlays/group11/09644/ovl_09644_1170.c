@@ -22,14 +22,14 @@ typedef struct {
     u_long128 vCC0;
     u8 padCD0[0x20C];
     int wEDC;
-} OvlWork;
+} Ovl09644Work;
 
 extern void *D_01B00CA4;
 extern P9Vm D_01B08990;
 extern P9Vm D_01B089F0;
 extern P8Motion D_01B08A50;
 extern P8Motion D_01B08A70;
-extern OvlWork *D_01B08A90;
+extern Ovl09644Work *D_01B08A90;
 extern void *D_01B08A94;
 
 extern void func_01B01478(void);
@@ -48,7 +48,7 @@ static __inline__ void copy_q(u_long128 *dst, u_long128 *src)
 
 void ovl_09644_1170(void *s2)
 {
-    OvlWork *s1 = D_01B08A90;
+    Ovl09644Work *s1 = D_01B08A90;
     int s0;
 
     func_01B05AA8();

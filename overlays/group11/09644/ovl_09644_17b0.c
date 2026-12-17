@@ -12,9 +12,9 @@ typedef struct {
     float fCC4;
     float fCC8;
     float fCCC;
-} OvlWork;
+} Ovl09644Work_17b0;
 
-extern OvlWork *D_01B08A90;
+extern Ovl09644Work_17b0 *D_01B08A90;
 
 extern void func_01B02B38(int, int);
 extern void func_01B03070(int, void *);
@@ -22,7 +22,7 @@ extern void func_01B035F0(int, void *, void *);
 
 void ovl_09644_17b0(void)
 {
-    OvlWork *s0 = D_01B08A90;
+    Ovl09644Work_17b0 *s0 = D_01B08A90;
     void *s1 = s0->fB90;
     u_long128 *pCB0;
 

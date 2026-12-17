@@ -40,33 +40,18 @@ typedef struct {
     u32 w64;
 } Obj930;
 
-typedef struct {
-    void *a0;
-    void *a1;
-} Call2;
+#include "../../types/Call2_09387.h"
 
 typedef struct {
     void *a0;
     void *a1;
     u32 a2;
     u8 a3;
-} Call4B;
+} Call4B_09433;
 
-typedef struct {
-    void *a0;
-    void *a1;
-    float a2;
-    float a3;
-} Call4F;
+#include "../../types/Call4F.h"
 
-typedef struct {
-    void *a0;
-    void *a1;
-    void *a2;
-    void *a3;
-    void *a4;
-    void *a5;
-} Call6;
+#include "../../types/Call6.h"
 
 typedef struct {
     void *a0;
@@ -113,7 +98,7 @@ extern void func_1B0D590(void *);
 
 static inline void call_8d60(void *a0, void *a1)
 {
-    Call2 c;
+    Call2_09387 c;
     c.a0 = a0;
     c.a1 = a1;
     func_1B08D60(&c);
@@ -121,7 +106,7 @@ static inline void call_8d60(void *a0, void *a1)
 
 static inline void call_5fc0(void *a0, void *a1, u32 a2, u8 a3)
 {
-    Call4B c;
+    Call4B_09433 c;
     c.a0 = a0;
     c.a1 = a1;
     c.a2 = a2;
@@ -140,7 +125,7 @@ static inline void call_8e90(void *a0, void *a1, float a2)
 
 static inline void call_5b60(void *a0, void *a1)
 {
-    Call2 c;
+    Call2_09387 c;
     c.a0 = a0;
     c.a1 = a1;
     func_1B05B60(&c);
@@ -148,7 +133,7 @@ static inline void call_5b60(void *a0, void *a1)
 
 static inline void call_9a18(void *a0, void *a1)
 {
-    Call2 c;
+    Call2_09387 c;
     c.a0 = a0;
     c.a1 = a1;
     func_1B09A18(&c);
@@ -156,7 +141,7 @@ static inline void call_9a18(void *a0, void *a1)
 
 static inline void call_5e38(void *a0, void *a1)
 {
-    Call2 c;
+    Call2_09387 c;
     c.a0 = a0;
     c.a1 = a1;
     func_1B05E38(&c);

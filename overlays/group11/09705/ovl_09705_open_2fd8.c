@@ -3,9 +3,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
-typedef struct TtTask {
-    u8 pad[0x110];
-} TtTask;
+#include "../../types/TtTask.h"
 
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];

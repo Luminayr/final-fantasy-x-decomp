@@ -9,16 +9,9 @@ typedef struct {
     int w50;
 } Obj3F78;
 
-typedef struct {
-    void *p0;
-    void *p4;
-    void *p8;
-} Msg3;
+#include "../../types/Msg3.h"
 
-typedef struct {
-    void *p0;
-    void *p4;
-} Msg2;
+#include "../../types/Msg2.h"
 
 typedef struct {
     u8 pad00[0x1B];

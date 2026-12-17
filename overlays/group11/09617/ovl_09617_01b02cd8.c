@@ -1,9 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    void *p00;
-    void *p04;
-} OvlCtx;
+#include "../../types/Ovl09432Ctx.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -15,13 +12,13 @@ typedef struct {
     float f5C;
     u8 pad60[0x238];
     int f298;
-} OvlA;
+} Ovl09617A;
 
 extern void func_01B0EA88(void *);
 
-void func_01B02CD8(OvlCtx *a0) {
+void func_01B02CD8(Ovl09432Ctx *a0) {
     void *tmp0;
-    OvlA *s = a0->p04;
+    Ovl09617A *s = a0->p04;
 
     switch (s->state18) {
     case 0:

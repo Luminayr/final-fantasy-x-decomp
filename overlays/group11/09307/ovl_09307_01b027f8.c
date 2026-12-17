@@ -13,7 +13,7 @@ typedef struct {
 typedef struct {
     void *self;
     State *work;
-} Task;
+} Task_09307;
 extern void *D_01B00694;
 extern s32 D_01B0069C;
 extern u8 D_01B007C0[];
@@ -54,7 +54,7 @@ extern void func_01B0B200(void *);
 extern void func_01B0E1D8(void *);
 extern void func_01B0F230(void *);
 
-void func_01B027F8(Task *task)
+void func_01B027F8(Task_09307 *task)
 {
     union {
         void *word[10];

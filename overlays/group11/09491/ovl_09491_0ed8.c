@@ -29,9 +29,9 @@ typedef struct {
     int f7fc;
     int f800;
     int done;
-} Work9491;
+} Work9491_09491;
 
-extern Work9491 *g_work;
+extern Work9491_09491 *g_work;
 extern u8 g_mgr[];
 extern u8 g_res_data[];
 extern u8 g_698[];
@@ -57,7 +57,7 @@ void ovl_09491_0ed8(void)
 {
     float v0[4];
     float v1[4];
-    Work9491 *w = g_work;
+    Work9491_09491 *w = g_work;
 
     ovl_get_pos(0, &w->pos600, 0);
     v0[0] = 0.0f;
@@ -89,7 +89,7 @@ void ovl_09491_0ed8(void)
 void ovl_09491_0fd0(void)
 {
     float pos[4];
-    Work9491 *w = g_work;
+    Work9491_09491 *w = g_work;
     float t;
     float *p610;
     float *p620;
@@ -110,7 +110,7 @@ void ovl_09491_0fd0(void)
 
 void ovl_09491_10e8(void)
 {
-    Work9491 *w = g_work;
+    Work9491_09491 *w = g_work;
     int idx;
     void *tbl;
     SubObj9491 *obj;
@@ -143,7 +143,7 @@ void ovl_09491_10e8(void)
 
 void ovl_09491_1218(void)
 {
-    Work9491 *w = g_work;
+    Work9491_09491 *w = g_work;
 
     {
         void *d1 = &w->pos610;
@@ -165,7 +165,7 @@ void ovl_09491_1218(void)
 
 void ovl_09491_1250(void)
 {
-    Work9491 *w = g_work;
+    Work9491_09491 *w = g_work;
 
     func_00297CE8((struct Chr *)w->f7fc);
     w->f7fc = -1;

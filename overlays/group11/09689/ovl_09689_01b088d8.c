@@ -1,9 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    void *p00;
-    void *p04;
-} OvlCtx;
+#include "../../types/Ovl09432Ctx.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -21,7 +18,7 @@ extern void func_01B11980(void *);
 extern void func_01B119A8(void *);
 extern void func_01B11D08(void *);
 
-void func_01B088D8(OvlCtx *a0) {
+void func_01B088D8(Ovl09432Ctx *a0) {
     struct {
         void *p00;
         int res;

@@ -1,25 +1,9 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-typedef struct ChrMin {
-    int id;
-    void *hnd;
-} ChrMin;
+#include "../../types/ChrMin.h"
 
-typedef struct PartEnt {
-    float pos[4];      /* 0x00 */
-    u8 pad10[0x18];
-    int a28;           /* 0x28 */
-    int a2c;           /* 0x2C */
-    void *cb;          /* 0x30 */
-    float f34;         /* 0x34 */
-    u8 pad38[8];
-    s16 s40;           /* 0x40 */
-    u8 pad42[2];
-    int col;           /* 0x44 */
-    s16 s48;           /* 0x48 */
-    s16 s4a;           /* 0x4A */
-} PartEnt;
+#include "../../types/PartEnt.h"
 
 unsigned short func_0010B948(void *);
 struct Chr;

@@ -7,16 +7,11 @@ typedef struct {
     float fEC8;
     u8 padECC[0x8];
     s32 wED4;
-} Work8A90;
+} Work8A90_09644;
 
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x8];
-    u_long128 vD0;
-} EffObj;
+#include "../../types/EffObj.h"
 
-extern Work8A90 *D_01B08A90;
+extern Work8A90_09644 *D_01B08A90;
 extern u8 D_01B08948[];
 
 extern EffObj *func_01B088B0(void);
@@ -31,7 +26,7 @@ static __inline__ void copy_q(void *dst, void *src)
 
 void func_01B01620(void)
 {
-    Work8A90 *w = D_01B08A90;
+    Work8A90_09644 *w = D_01B08A90;
     EffObj *e;
 
     if (--w->wED4 > 0) {

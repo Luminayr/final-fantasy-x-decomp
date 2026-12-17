@@ -6,18 +6,18 @@ typedef unsigned long u64;
 
 typedef struct {
     u8 pad0[0x60];
-} GsLoadImage;
+} GsLoadImage_09437;
 
 extern u64 D_006F2CE0[];
 extern void *D_01B0A5F4;
 
 extern int func_002DA610(s32, s32);
-extern int func_002DA928(GsLoadImage *, short, short, short, short, short, short, short);
-extern int func_002DAC50(GsLoadImage *, void *);
+extern int func_002DA928(GsLoadImage_09437 *, short, short, short, short, short, short, short);
+extern int func_002DAC50(GsLoadImage_09437 *, void *);
 extern void func_002F8660(s32);
 
 void func_01B01200(void) {
-    GsLoadImage img;
+    GsLoadImage_09437 img;
     DmaChannel *ch;
     Qword *p;
 

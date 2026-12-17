@@ -1,12 +1,7 @@
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
-typedef struct {
-    u8 pad00[0xC0];
-    float rot[3];
-    u8 padCC[4];
-    float pos[4];
-} Ctx2D40;
+#include "../../types/Ctx2D40.h"
 
 typedef struct {
     u8 pad00[0x1C00];
@@ -15,9 +10,9 @@ typedef struct {
     float vec1C50[4];
     u8 pad1C60[0x2C4];
     int w1F24;
-} Work2D40;
+} Work2D40_09494;
 
-extern Work2D40 *D_01B0A310;
+extern Work2D40_09494 *D_01B0A310;
 extern u8 D_01B0A228[];
 
 extern float func_002B3DB0(float);
@@ -35,7 +30,7 @@ static inline void copy_vec(float *dst, float *src)
 
 void func_01B02D40(void)
 {
-    Work2D40 *s0 = D_01B0A310;
+    Work2D40_09494 *s0 = D_01B0A310;
     int i;
 
     if (--s0->w1F24 == 0) {

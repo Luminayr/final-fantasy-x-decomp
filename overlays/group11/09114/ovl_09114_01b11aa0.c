@@ -46,9 +46,7 @@ typedef struct {
     float v[4];
 } Vec4F __attribute__((aligned(16)));
 
-typedef struct {
-    float v[2];
-} Vec2F;
+#include "../../types/Vec2F.h"
 
 extern const Vec4F D_01B1FBE0;
 extern const Vec2F D_01B1FBF0;

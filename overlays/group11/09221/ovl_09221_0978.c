@@ -14,7 +14,7 @@ typedef struct {
     u8 padEC[0x24];
     void *w110;
     u8 pad114[0x1C];
-} OvlCtx;
+} Ovl09221Ctx;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -24,9 +24,9 @@ extern const P8MotCmd g_ovl_dat_0518[];
 extern OvlHdr g_ovl_hdr;
 extern u8 g_ovl_dat_3f08[];
 extern P8Motion g_ovl_dat_4d08;
-extern OvlCtx g_ovl_ctx[];
+extern Ovl09221Ctx g_ovl_ctx[];
 extern P8PppMgr g_ovl_mgr;
-extern OvlCtx g_ovl_ctx_b;
+extern Ovl09221Ctx g_ovl_ctx_b;
 extern void *g_ovl_ptr_6400;
 extern void *g_ovl_ptr_6404;
 
@@ -46,7 +46,7 @@ int ovl_09221_0978(void)
     u8 *p = g_ovl_buf;
     u8 *res = g_ovl_res;
     P8PppMgr *mgr;
-    OvlCtx *ctx;
+    Ovl09221Ctx *ctx;
     float rot[4];
     float pos[4];
     int i;

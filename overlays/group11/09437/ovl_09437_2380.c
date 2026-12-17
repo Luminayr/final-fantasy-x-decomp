@@ -1,12 +1,6 @@
 #include "vu0.h"
 
-typedef struct {
-    u8 pad00[0xC0];
-    float rot[3];
-    u8 padCC[4];
-    float pos[4];
-    u8 padE0[0x50];
-} Ctx21B0;
+#include "../../types/Ctx21B0.h"
 
 extern u8 *D_01B0A310;
 extern u8 D_01B0A228[];

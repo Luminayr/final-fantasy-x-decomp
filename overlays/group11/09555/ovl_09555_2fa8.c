@@ -9,13 +9,7 @@ static inline void copy_vec(void *dst, void *src)
     MMI_COPY_SQ_A3(dst);
 }
 
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x8];
-    float pos[4];
-    u8 padE0[0x50];
-} Sub130;
+#include "../../types/Sub130.h"
 
 typedef struct {
     Sub130 sub[12];       /* 0x000..0xE40 */
@@ -45,11 +39,11 @@ typedef struct {
     u8 pad22F4[0xC];
     s32 timer[3];         /* 0x2300 */
     s32 w230C;            /* 0x230C */
-} Work9555;
+} Work9555_09555_2fa8;
 
 extern float D_01B007C0[];
 extern u8 D_01B0AA60[];
-extern Work9555 *D_01B0ABE8;
+extern Work9555_09555_2fa8 *D_01B0ABE8;
 
 extern void func_01B06580(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B069F0(void *, void *);
@@ -60,7 +54,7 @@ extern void func_01B0A5B8(void *, s32);
 
 void func_01B02FA8(void)
 {
-    Work9555 *w = D_01B0ABE8;
+    Work9555_09555_2fa8 *w = D_01B0ABE8;
     u8 *mgr = D_01B0AA60;
     Sub130 *s;
     ColorTrack *a;
@@ -109,7 +103,7 @@ void func_01B02FA8(void)
 
 void func_01B03130(void)
 {
-    Work9555 *w = D_01B0ABE8;
+    Work9555_09555_2fa8 *w = D_01B0ABE8;
     Sub130 *s = &w->sub[2];
     ColorTrack *a;
     ScreenProjection *b;
@@ -152,7 +146,7 @@ void func_01B03130(void)
 
 void func_01B032B0(void)
 {
-    Work9555 *w = D_01B0ABE8;
+    Work9555_09555_2fa8 *w = D_01B0ABE8;
     Sub130 *s = &w->sub[3];
     ColorTrack *a;
     ScreenProjection *b;
@@ -197,7 +191,7 @@ void func_01B03430(void)
 {
     float v00[4];
     float v10[4];
-    Work9555 *w = D_01B0ABE8;
+    Work9555_09555_2fa8 *w = D_01B0ABE8;
     ColorTrack *a;
 
     func_01B06580(D_01B0AA60, &w->sub[0], 0, 0, 0, 0, 0.01f);
@@ -246,7 +240,7 @@ void func_01B035C0(void)
 {
     float v00[4];
     float v10[4];
-    Work9555 *w = D_01B0ABE8;
+    Work9555_09555_2fa8 *w = D_01B0ABE8;
     Sub130 *s;
 
     v00[0] = 0.0f;
@@ -306,7 +300,7 @@ void func_01B035C0(void)
 void func_01B037B8(void)
 {
     float v[3][4];
-    Work9555 *w = D_01B0ABE8;
+    Work9555_09555_2fa8 *w = D_01B0ABE8;
     /* DEBT(REG): Use a0 for the source vector. */
     register float *dp __asm__("$4") = D_01B007C0;
     float *v1 = v[1];
@@ -334,7 +328,7 @@ void func_01B037B8(void)
         (*vp)[3] = 1.0f;
         dp++;
         tp++;
-        w = (Work9555 *)((u8 *)w + 0x10);
+        w = (Work9555_09555_2fa8 *)((u8 *)w + 0x10);
         vp++;
     }
 

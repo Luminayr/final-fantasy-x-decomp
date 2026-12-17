@@ -19,11 +19,7 @@ extern u8 D_01B00CE0;
 extern u8 D_01B17E88[];
 extern void *D_006A3924;
 
-typedef struct {
-    void *a;
-    u8 pad04;
-    u8 b;
-} Args2B;
+#include "../../types/Args2B.h"
 
 s32 func_01B09EC8(void) {
     Args2B arg;

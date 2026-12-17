@@ -17,18 +17,9 @@ typedef struct {
     float f1CC;
     u8 f1D0[0x20];
     s32 w1F0;
-} Ovl09557Work;
+} Ovl09557Work_09557;
 
-typedef struct {
-    void *p00;
-    void *p04;
-    void *p08;
-    void *p0C;
-    void *p10;
-    void *p14;
-    void *p18;
-    void *p1C;
-} Args20;
+#include "../../types/Args20.h"
 
 extern u8 D_01B00800[];
 extern u8 D_01B00A10[];
@@ -44,7 +35,7 @@ extern void func_01B05BD8(void *);
 extern void func_01B05388(void *);
 extern void func_01B0C038(void *);
 
-void func_01B035E8(Ovl09557Work *a0, void *a1, void *a2) {
+void func_01B035E8(Ovl09557Work_09557 *a0, void *a1, void *a2) {
     struct {
         void *p00;
         void *p04;

@@ -44,10 +44,7 @@ typedef struct Ovl09245Sub1260 {
     u8 f80[0x10];
 } Ovl09245Sub1260;
 
-typedef struct Ovl09245Node {
-    u8 pad00[0x14C];
-    u8 b14C;
-} Ovl09245Node;
+#include "../../types/Ovl09245Node.h"
 
 typedef struct Ovl09245A30 {
     u8 f00[0x18];

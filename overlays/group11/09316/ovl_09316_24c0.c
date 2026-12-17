@@ -14,27 +14,9 @@ extern void func_01B09CC0(void *);
 extern int func_00173B90(void *buf, int size, void *aux, int flags, void *matrix, float *min, float *max, int debug);
 extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 
-typedef struct {
-    void *f0;
-    union {
-        void *f4;
-        struct {
-            u8 b4;
-            u8 b5;
-        } b;
-    } u;
-    u32 pad[2];
-} Param1;
+#include "../../types/Param1.h"
 
-typedef struct {
-    void *f0;
-    void *f4;
-    void *f8;
-    void *fc;
-    void *f10;
-    void *f14;
-    u32 pad[2];
-} Param2;
+#include "../../types/Param2.h"
 
 void func_01B024C0(u8 *a0, u8 *a1, void *a2) {
     float mat[16];

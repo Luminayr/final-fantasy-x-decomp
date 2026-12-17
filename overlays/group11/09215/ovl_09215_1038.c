@@ -10,7 +10,7 @@ typedef struct {
     float sx;
     float sy;
     float sz;
-} OvlObj;
+} Ovl09215Obj;
 
 extern u8 g_ovl_mgr[];
 
@@ -18,7 +18,7 @@ extern void **fn_ovl_44d8(void *, int);
 extern void fn_ovl_5310(void *, void *);
 extern ShapeParticle *fn_ovl_5d30(void);
 
-void ovl_09215_1038(OvlObj *obj)
+void ovl_09215_1038(Ovl09215Obj *obj)
 {
     int i;
 

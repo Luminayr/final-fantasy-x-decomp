@@ -1,11 +1,7 @@
 #include "ovl_resident.h"
 typedef unsigned char u8;
 
-typedef struct {
-    u8 pad00[0x54];
-    int w54;
-    u8 pad58[0x48];
-} OvlItem;
+#include "../../types/OvlItem.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -25,7 +21,7 @@ typedef struct {
     int state;
     OvlItem *pB20;
     u8 sB24[0x3C];
-} OvlSlot;
+} Ovl09537Slot_5c58;
 
 typedef struct {
     u8 pad00[0x18];
@@ -35,13 +31,10 @@ typedef struct {
     int w40;
     int arr44[8];
     u8 pad64[0x0C];
-    OvlSlot slots[6];
+    Ovl09537Slot_5c58 slots[6];
 } OvlMainState;
 
-typedef struct {
-    int w00;
-    void *p04;
-} OvlTask;
+#include "../../types/OvlTask.h"
 
 typedef struct {
     void *p00;
@@ -88,7 +81,7 @@ extern int func_001CE1A8(int);
 extern void func_001CE2F0(int, int);
 extern void func_01B0EB28(void *);
 
-void ovl_09537_5c58(OvlSlot *st, OvlItem *item, float scale)
+void ovl_09537_5c58(Ovl09537Slot_5c58 *st, OvlItem *item, float scale)
 {
     OvlArgs16 args;
     OvlArgs10 args10;
@@ -170,7 +163,7 @@ void ovl_09537_5d78(OvlTask *task)
             st->farr1C[i] = (float)st->arr44[i] / inv;
         }
         for (i = 0; i < 6; i++) {
-            *(int *)((u8 *)st + i * sizeof(OvlSlot) + 0xB8C) = 0xFF;
+            *(int *)((u8 *)st + i * sizeof(Ovl09537Slot_5c58) + 0xB8C) = 0xFF;
         }
         st->w3C = 0;
         st->state++;
@@ -178,7 +171,7 @@ void ovl_09537_5d78(OvlTask *task)
     case 11:
         if (st->w3C-- <= 0) {
             i = st->w40 % 5;
-            if (*(int *)((u8 *)st + i * sizeof(OvlSlot) + 0xB8C) == 0xFF) {
+            if (*(int *)((u8 *)st + i * sizeof(Ovl09537Slot_5c58) + 0xB8C) == 0xFF) {
                 rnd = func_001ACED8() - 0.99f;
                 for (tmp = 0; tmp < g7b0->count - 1 && !(rnd < st->farr1C[tmp]); tmp++) {
                     rnd -= st->farr1C[tmp];

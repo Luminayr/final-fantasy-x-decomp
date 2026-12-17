@@ -15,10 +15,7 @@ static inline void copy_vec(void *dst, void *src) {
     MMI_COPY_SQ_A3(dst);
 }
 
-typedef struct {
-    s32 unk0;
-    s32 count;
-} Cnt2258;
+#include "../../types/Cnt2258.h"
 
 extern u8 *D_01B08E28;
 extern Cnt2258 D_01B00880;
@@ -35,11 +32,11 @@ typedef struct {
     float translated[4];
     float angles[4], ends[4], limit[4], velocity[4], acceleration[4];
     int remaining, duration, rotate, active;
-} State;
+} State_09493;
 typedef struct {
     float mat00[12];
-    State motion;
-} Item2258;
+    State_09493 motion;
+} Item2258_09493;
 
 static inline float lerp_ang(float a, float b, float t) {
     float r = a * (1.0f - t) + b * t;
@@ -54,12 +51,12 @@ static inline float lerp_ang(float a, float b, float t) {
 void func_01B01C90(void) {
     float mat[16];
     u8 *data = D_01B08E28;
-    Item2258 *it;
+    Item2258_09493 *it;
     int i;
-    it = (Item2258 *)(data + 0x4F50);
+    it = (Item2258_09493 *)(data + 0x4F50);
 
     for (i = 0; i < D_01B00880.count; i++, it++) {
-        State *m = &it->motion;
+        State_09493 *m = &it->motion;
         float *velocity = it->motion.velocity;
         int frames;
         if ((frames = m->remaining) > 0) {
@@ -94,7 +91,7 @@ void func_01B01C90(void) {
                         func_002DCE38(it->motion.rotated, it->mat00, mat);
                     }
                     {
-                        Item2258 *base = it;
+                        Item2258_09493 *base = it;
                         float *dst;
                         dst = base->motion.translated;
                         /* DEBT(ORDER): Keep dst live across this point. */

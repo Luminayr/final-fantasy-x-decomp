@@ -11,12 +11,7 @@ typedef struct {
     s32 wED4;
 } WorkA480;
 
-typedef struct {
-    u8 pad00[0xC4];
-    float fC4;
-    u8 padC8[0x8];
-    u_long128 vD0;
-} EffObj;
+#include "../../types/EffObj.h"
 
 extern WorkA480 *D_01B0A480;
 extern u8 D_01B0A2F8[];

@@ -7,18 +7,9 @@ typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
 
-typedef struct {
-    Vec4 pos;
-    float f10;
-    float f14;
-    int w18;
-    int w1C;
-} SpawnTbl;
+#include "../../types/SpawnTbl.h"
 
-typedef struct {
-    u8 pad00[0x2C];
-    int idx;
-} OvlArg;
+#include "../../types/OvlArg.h"
 
 extern P8PObj *g_ovl_work;
 extern SpawnTbl g_ovl_tbl[];

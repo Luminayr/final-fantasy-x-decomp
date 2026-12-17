@@ -12,16 +12,16 @@ typedef struct {
     Ovl9423Node *obj;
     u8 b04;
     u8 b05;
-} Ovl9423Msg;
+} Ovl9423Msg_09423;
 typedef struct {
     Ovl9423Node *obj;
     u8 b04;
     u8 b05;
     u8 pad06[2];
 } Ovl9423Call;
-extern void fn_ovl_9120(Ovl9423Msg *msg);
+extern void fn_ovl_9120(Ovl9423Msg_09423 *msg);
 extern void fn_sys_2dd050(void *, void *, void *);
-void ovl_09423_8e50(Ovl9423Msg *msg) {
+void ovl_09423_8e50(Ovl9423Msg_09423 *msg) {
     Ovl9423Node *obj;
     Ovl9423Call call;
     fn_ovl_9120(msg);

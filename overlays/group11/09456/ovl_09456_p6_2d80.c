@@ -76,22 +76,9 @@ static __inline__ void call_7ab0(void *a, void *b, float c, float d) {
     fn_ovl_7ab0(&m);
 }
 
-typedef struct {
-    u8 pad0[32];
-    u8 items[8][160];
-    int count;
-} Ovl9664B10;
+#include "../../types/Ovl9664B10.h"
 
-typedef struct {
-    u8 pad0[24];
-    unsigned int state;
-    float probs[8];
-    int timer;
-    int frame;
-    int total;
-    int counts[10];
-    u8 slots[6][800];
-} Ovl9664Ctx;
+#include "../../types/Ovl9664Ctx.h"
 
 void ovl_09456_p6_2d80(void **arg) {
     Ovl9664Ctx *ctx = (Ovl9664Ctx *)arg[1];

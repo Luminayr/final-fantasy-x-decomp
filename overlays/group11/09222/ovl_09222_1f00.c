@@ -31,14 +31,9 @@ typedef struct {
 typedef struct {
     void *p00;
     Work09222 *p04;
-} Arg8;
+} Arg8_09222;
 
-typedef struct {
-    u8 pad00[0x20];
-    u32 w20;
-    u32 w24;
-    u32 w28;
-} Data880;
+#include "../../types/Data880.h"
 
 extern s32 D_01B00410;
 extern s32 D_01B00418;
@@ -64,7 +59,7 @@ extern void func_01B0CAC0(void *);
 extern void func_01B0D330(void *);
 extern void func_01B0E388(void *);
 
-void ovl_09222_1f00(Arg8 *ctx)
+void ovl_09222_1f00(Arg8_09222 *ctx)
 {
     u32 pad00[12];
     union {

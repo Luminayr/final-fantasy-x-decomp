@@ -16,11 +16,11 @@ typedef struct {
     u8 node[0x20];
     Actor actors[8];
     int count;
-} Group;
+} Group_09247;
 typedef struct {
     u8 node[0x20];
     float value[4];
-} VectorNode;
+} VectorNode_09247;
 typedef struct {
     u8 node[0x20];
     int angle[3];
@@ -58,11 +58,11 @@ typedef struct {
     ResourceNode sound;
     u8 actorMotionTask[40];
     u8 effect[0x1c0]; /* func_01B02720 reads the matrix at +0x180. */
-} Scene;
+} Scene_09247;
 typedef struct {
     void *node;
-    Scene *scene;
-} Update;
+    Scene_09247 *scene;
+} Update_09247;
 
 extern struct Oef2Hdr *D_01B00848;
 extern void *D_01B0F77C;
@@ -73,11 +73,11 @@ extern u8 D_01B00868[], D_01B00980[], D_01B009B0[], D_01B009E0[], D_01B00A10[], 
 extern ComponentTransformNode D_01B014A0[3];
 extern AnimationNode D_01B01890;
 extern ResourceNode D_01B01990[3];
-extern Group D_01B00DA0;
+extern Group_09247 D_01B00DA0;
 extern Actor D_01B01370;
 extern Rotation D_01B01340;
 extern Child D_01B0F790[16];
-extern VectorNode D_01B01410[3];
+extern VectorNode_09247 D_01B01410[3];
 extern Light D_01B00CE0;
 extern ColorTransition D_01B00C80;
 extern void func_01B04B00(void *), func_01B06670(void *), func_01B0A0C8(void *), func_01B0A598(void *),
@@ -88,16 +88,12 @@ extern void func_01B04B00(void *), func_01B06670(void *), func_01B0A0C8(void *),
     func_01B09620(void *), func_01B04DB0(void *), func_01B0E408(void *);
 extern void func_01B02970(void *, Actor *);
 extern void func_01B02CB8(Child *, float *, int, Actor **, int);
-extern void func_01B02720(void *, VectorNode *, Rotation *);
+extern void func_01B02720(void *, VectorNode_09247 *, Rotation *);
 extern s8 MsEffectGetTargetFlag(u8 id);
 extern int MsGetSaveChrSummon(int a);
 struct Oef2Hdr;
 
-typedef union {
-    void *p;
-    int i;
-    float f;
-} Word;
+#include "../../types/Word_09150.h"
 
 #define DEF_CALL1(name) static __inline__ void call_##name(void *a) { void *m[1]; m[0] = a; name(m); }
 #define DEF_CALL2(name) static __inline__ void call_##name(void *a, void *b) { void *m[2]; m[0] = a; m[1] = b; name(m); }
@@ -110,9 +106,9 @@ DEF_CALL2(func_01B05058)
 DEF_CALL2(func_01B09410)
 DEF_CALL2(func_01B04680)
 
-static __inline__ void start_group(Group *group, void *parent, int actor, int mode)
+static __inline__ void start_group(Group_09247 *group, void *parent, int actor, int mode)
 {
-    Word m[4];
+    Word_09150 m[4];
     m[0].p = group;
     m[1].p = parent;
     m[2].i = actor;
@@ -148,7 +144,7 @@ static __inline__ void show_actor(Actor *actor, u8 alpha)
 
 static __inline__ void start_sound(ResourceNode *sound, void *parent, void *source, void *target, void *resource, int index)
 {
-    Word m[6];
+    Word_09150 m[6];
     m[0].p = sound;
     m[1].p = parent;
     m[2].p = source;
@@ -160,7 +156,7 @@ static __inline__ void start_sound(ResourceNode *sound, void *parent, void *sour
 
 static __inline__ void play_sound(ResourceNode *sound, int delay)
 {
-    Word m[2];
+    Word_09150 m[2];
     m[0].p = sound;
     m[1].i = delay;
     func_01B0CB08(m);
@@ -180,7 +176,7 @@ static __inline__ void start_transform(void *node, void *parent, void *data, voi
 
 static __inline__ void start_particles(void *node, void *parent, void *transform, void *resource, void *data, int index)
 {
-    Word m[6];
+    Word_09150 m[6];
     m[0].p = node;
     m[1].p = parent;
     m[2].p = transform;
@@ -193,7 +189,7 @@ static __inline__ void start_particles(void *node, void *parent, void *transform
 static __inline__ void start_lit_particles(void *node, void *parent, void *transform, void *resource, void *data,
                                            int index, Light *light)
 {
-    Word m[7];
+    Word_09150 m[7];
     m[0].p = node;
     m[1].p = parent;
     m[2].p = transform;
@@ -206,7 +202,7 @@ static __inline__ void start_lit_particles(void *node, void *parent, void *trans
 
 static __inline__ void fade_light(Light *light, int mode, float rate)
 {
-    Word m[4];
+    Word_09150 m[4];
     m[0].p = light;
     m[1].i = mode;
     m[2].f = rate;
@@ -215,7 +211,7 @@ static __inline__ void fade_light(Light *light, int mode, float rate)
 
 static __inline__ void restore_light(Light *light, int mode, float rate, float threshold)
 {
-    Word m[4];
+    Word_09150 m[4];
     m[0].p = light;
     m[1].i = mode;
     m[2].f = rate;
@@ -223,9 +219,9 @@ static __inline__ void restore_light(Light *light, int mode, float rate, float t
     func_01B09620(m);
 }
 
-static __inline__ void start_actor_group(void *node, void *parent, Actor *actor, Group *group, int alpha)
+static __inline__ void start_actor_group(void *node, void *parent, Actor *actor, Group_09247 *group, int alpha)
 {
-    Word m[5];
+    Word_09150 m[5];
     m[0].p = node;
     m[1].p = parent;
     m[2].p = actor;
@@ -236,7 +232,7 @@ static __inline__ void start_actor_group(void *node, void *parent, Actor *actor,
 
 static __inline__ void set_motion(Actor *actor, int first, int second)
 {
-    Word m[3];
+    Word_09150 m[3];
     m[0].p = actor;
     m[1].i = first;
     m[2].i = second;
@@ -245,7 +241,7 @@ static __inline__ void set_motion(Actor *actor, int first, int second)
 
 static __inline__ void shake(void *node, float a, float b, float c, float d, float e, int mode)
 {
-    Word m[7];
+    Word_09150 m[7];
     m[0].p = node;
     m[1].f = a;
     m[2].f = b;
@@ -258,7 +254,7 @@ static __inline__ void shake(void *node, float a, float b, float c, float d, flo
 
 static __inline__ void blend_color(ColorTransition *transition, float step, int repetitions)
 {
-    Word m[3];
+    Word_09150 m[3];
     m[0].p = transition;
     m[1].f = step;
     m[2].i = repetitions;
@@ -267,7 +263,7 @@ static __inline__ void blend_color(ColorTransition *transition, float step, int 
 
 static __inline__ void fade_color(ColorTransition *transition, float step, int repetitions)
 {
-    Word m[3];
+    Word_09150 m[3];
     m[0].p = transition;
     m[1].f = step;
     m[2].i = repetitions;
@@ -308,10 +304,10 @@ static __inline__ void calc_center(float *dst)
     dst[3] = 1.0f;
 }
 
-void func_01B02F90(Update *update)
+void func_01B02F90(Update_09247 *update)
 {
-    Scene *s = update->scene;
-    Group *group = &D_01B00DA0;
+    Scene_09247 *s = update->scene;
+    Group_09247 *group = &D_01B00DA0;
     ColorTransition *flash = &D_01B00C80;
     int i, j;
     int *angle;

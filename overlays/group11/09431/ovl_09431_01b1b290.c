@@ -1,4 +1,4 @@
-/* Draw a trail along four recorded positions, interpolating sprites at decreasing intervals. */
+/* Draw_09431 a trail along four recorded positions, interpolating sprites at decreasing intervals. */
 #include "vu0.h"
 #include "position_trail.h"
 #include "p6_visit.h"
@@ -14,7 +14,7 @@ typedef struct {
     u8 field18, pad19[3];
     void *secondMatrix;
     u8 pad20[16];
-} Draw;
+} Draw_09431;
 
 extern u8 D_01B00B04;
 extern Vector D_01B00980[4], D_01B00A30[4], D_01B00A70[4];
@@ -23,7 +23,7 @@ extern void func_002DD0C0(void *, void *);
 extern void func_002DD038(void *, void *, void *), func_002DCFB8(void *, void *, float);
 extern void func_002DD128(void *);
 extern float KeVu0VecLen(void *);
-extern void *func_002CD590(void *, Draw *);
+extern void *func_002CD590(void *, Draw_09431 *);
 extern void func_01B26338(void *), func_01B26240(void *), func_01B27968(void *),
     func_01B278C0(void *), func_01B28DB8(void *), func_01B28D10(void *),
     func_01B2CCF0(void *), func_01B2CCC8(void *);
@@ -43,7 +43,7 @@ void func_01B1B290(PositionTrailTask *task)
     struct {
         u8 pad00[0x80];
         Vector basis[4], matrix[4], current, previous, difference, next, color, colorStep;
-        Draw draw;
+        Draw_09431 draw;
         P6Iter visit;
     } work;
     PositionTrail *trail = task->trail;

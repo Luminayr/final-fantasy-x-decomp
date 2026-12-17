@@ -4,12 +4,7 @@
 void *func_002EF0D0(void *, int, int);
 extern char D_01B04B80[];
 extern char D_01B04B90[];
-typedef union TtVec
-{
-    float v[4];
-    double d[2];
-}
-TtVec;
+#include "../../types/TtVec.h"
 
 int func_01B027D8(char *, ...);
 void func_01B02808(char *, ...);

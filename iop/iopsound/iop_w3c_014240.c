@@ -1,13 +1,6 @@
 #include "iopsound.h"
 
-typedef struct {
-    s32 core;
-    s32 mode;
-    s16 depth_L;
-    s16 depth_R;
-    s32 delay;
-    s32 feedback;
-} SdEffectAttr;
+#include "types/SdEffectAttr.h"
 
 extern s32 D_05A128;
 extern s32 D_06CEF4;

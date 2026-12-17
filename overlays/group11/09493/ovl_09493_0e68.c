@@ -9,12 +9,12 @@ typedef struct {
     u_long128 vF60;
     u8 padF70[0x47C0];
     int w5730;
-} OvlWork;
+} Ovl09493Work_0e68;
 
 extern void *D_01B00A94;
 extern P9Vm D_01B08DA8;
 extern P8Motion D_01B08E08;
-extern OvlWork *D_01B08E28;
+extern Ovl09493Work_0e68 *D_01B08E28;
 extern void *D_01B08E2C;
 
 extern void func_01B01010(void);
@@ -25,7 +25,7 @@ extern int func_01B085C8(P9Vm *);
 
 void ovl_09493_0e68(void *a0)
 {
-    OvlWork *s1 = D_01B08E28;
+    Ovl09493Work_0e68 *s1 = D_01B08E28;
     int s0;
     int v0;
 

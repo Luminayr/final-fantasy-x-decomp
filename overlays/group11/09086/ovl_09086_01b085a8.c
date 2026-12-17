@@ -1,11 +1,11 @@
 #include "common.h"
 
-typedef struct Ovl09086Node {
+typedef struct Ovl09086Node_09086 {
     void **vtable;
     u32 unk04;
-    struct Ovl09086Node *next;
+    struct Ovl09086Node_09086 *next;
     u32 unk0C;
-    struct Ovl09086Node *head;
+    struct Ovl09086Node_09086 *head;
     u32 unk14;
     u16 unk18;
     u8 b1A;
@@ -14,33 +14,17 @@ typedef struct Ovl09086Node {
     u8 pad1D[3];
     float f20;
     s32 w24;
-} Ovl09086Node;
+} Ovl09086Node_09086;
 
 typedef struct Ovl09086Ctx {
-    Ovl09086Node *cur;
+    Ovl09086Node_09086 *cur;
     u8 b04;
     u8 b05;
 } Ovl09086Ctx;
 
-typedef struct {
-    float x;
-    float y;
-} BlurVec2;
+#include "../../types/BlurVec2.h"
 
-typedef struct BlurPktParams {
-    u32 col[4];      /* 0x00 */
-    BlurVec2 pos;    /* 0x10 */
-    float pad18[2];  /* 0x18 */
-    unsigned long frame; /* 0x20 */
-    unsigned long alpha; /* 0x28 */
-    unsigned long xyoff; /* 0x30 */
-    float zoom;      /* 0x38 */
-    u32 pad3C;       /* 0x3C */
-    u32 pkt;         /* 0x40 */
-    u8 pad44[28];    /* 0x44 */
-    u8 ctx;          /* 0x60 */
-    u8 pad61[15];    /* 0x61 */
-} BlurPktParams;
+#include "../../types/BlurPktParams.h"
 
 extern u8 *D_01B00048;
 
@@ -131,8 +115,8 @@ static inline void build_blur_pkt(BlurPktParams *p) {
 void ovl_09086_01b085a8(Ovl09086Ctx *arg0) {
     BlurPktParams p;
     s32 dbIdx;
-    Ovl09086Node *node;
-    Ovl09086Node *s2;
+    Ovl09086Node_09086 *node;
+    Ovl09086Node_09086 *s2;
     u8 *dbuf;
     u8 *base;
 
@@ -141,7 +125,7 @@ void ovl_09086_01b085a8(Ovl09086Ctx *arg0) {
     if (s2->b1A == arg0->b05) {
         arg0->b04 = 0;
     } else {
-        Ovl09086Node *s0 = s2->head;
+        Ovl09086Node_09086 *s0 = s2->head;
         while (s0 != s2) {
             arg0->cur = s0;
             s0 = s0->next;
@@ -153,7 +137,7 @@ void ovl_09086_01b085a8(Ovl09086Ctx *arg0) {
     }
 
     if (arg0->cur->b1C != 0) {
-        Ovl09086Node *cur;
+        Ovl09086Node_09086 *cur;
         dbuf = (u8 *)Sg_GetDBuffDC(&dbIdx);
         cur = arg0->cur;
         base = D_01B00048;

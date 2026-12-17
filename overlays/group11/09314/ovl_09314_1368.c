@@ -2,10 +2,7 @@
 
 #include "ovl_vec.h"
 #include "ovl_resident.h"
-typedef struct {
-    s32 w00;
-    s32 w04;
-} Pair8;
+#include "../../types/Pair8.h"
 
 typedef struct {
     u8 pad00[0x14];

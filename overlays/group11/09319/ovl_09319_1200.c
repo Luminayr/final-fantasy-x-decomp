@@ -5,7 +5,7 @@
 typedef struct {
     u8 pad00[0x104];
     float f104;
-} State9319;
+} State9319_09319;
 
 typedef struct {
     u8 pad00[0x04];
@@ -19,7 +19,7 @@ typedef struct {
 extern float D_01B006D8[];
 extern Obj758 D_01B00758;
 extern MdcHdr *D_01B056E8;
-extern State9319 *D_01B056EC;
+extern State9319_09319 *D_01B056EC;
 extern u8 *D_01B056F0;
 
 extern void *func_001038F8(void);
@@ -74,7 +74,7 @@ void ovl_09319_1200(void)
 
 void ovl_09319_1318(void)
 {
-    State9319 *s0 = D_01B056EC;
+    State9319_09319 *s0 = D_01B056EC;
     s0->f104 = D_01B006D8[func_01B01660(0) - 8];
 }
 

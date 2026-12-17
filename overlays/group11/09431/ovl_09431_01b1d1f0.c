@@ -33,7 +33,7 @@ typedef struct {
     void *p04;
     u16 h08;
     u16 pad0A;
-} MsgBC28;
+} MsgBC28_09431;
 
 extern u8 g_sym_0b28[];
 extern void *g_ptr_2e0d4;
@@ -62,7 +62,7 @@ void ovl_09431_01b1d1f0(ArgD1F0 *arg)
     float col[4];       /* sp+0x00 */
     union {
         void *m0[6];
-        MsgBC28 f8;
+        MsgBC28_09431 f8;
     } u;                /* sp+0x10 */
     void *c0[1];        /* sp+0x30 */
     void *c1[1];        /* sp+0x34 */

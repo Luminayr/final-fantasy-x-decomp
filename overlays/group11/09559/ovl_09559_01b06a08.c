@@ -3,13 +3,13 @@
 #include "oef_overlay.h"
 #include "ffx/op_timed.h"
 
-typedef struct ChrInfo {
+typedef struct ChrInfo_09559 {
     int chr;           /* 0x00 */
     void *hnd;         /* 0x04 */
     u8 pad08[0x38];
     float pos40[4];    /* 0x40 */
     u8 pad50[0x80];
-} ChrInfo;             /* 0xD0 */
+} ChrInfo_09559;             /* 0xD0 */
 
 extern int D_01B0BAE0;
 extern Slot80 D_01B0C800;
@@ -93,10 +93,10 @@ extern int D_01B0D288;
 extern int D_01B0D28C;
 extern int D_01B0D290;
 extern int D_01B0D294;
-extern ChrInfo D_01B0D2A0[3];
-extern ChrInfo D_01B0D510[];
-extern ChrInfo D_01B0DB90[];
-extern ChrInfo D_01B0F4C0;
+extern ChrInfo_09559 D_01B0D2A0[3];
+extern ChrInfo_09559 D_01B0D510[];
+extern ChrInfo_09559 D_01B0DB90[];
+extern ChrInfo_09559 D_01B0F4C0;
 extern u8 D_01BE9E20[];
 extern u8 D_01C07E60[];
 
@@ -108,8 +108,8 @@ int MsGetSummonerNum(int);
 u8 *MsGetBattleList(int, int *);
 int MsGetDamageInfo(int a, int b, int *outA, int *outB, int *outC);
 
-void func_01B05268(ChrInfo *);
-int func_01B05230(ChrInfo *, int, int);
+void func_01B05268(ChrInfo_09559 *);
+int func_01B05230(ChrInfo_09559 *, int, int);
 void func_01B045B0(void);
 void func_01B02478(int);
 void func_01B02780(int);
@@ -169,7 +169,7 @@ int func_01B06A08(int eff_id)
     }
 
     for (i = 0; i < 3; i++) {
-        ChrInfo *p = &D_01B0D2A0[i];
+        ChrInfo_09559 *p = &D_01B0D2A0[i];
         func_01B05268(p);
         D_01B0D210[0] += p->pos40[0];
         D_01B0D210[2] += p->pos40[2];
@@ -204,7 +204,7 @@ int func_01B06A08(int eff_id)
         if (func_01B05230(D_01B0D2A0, 3, c) == 0 &&
             func_01B05230(D_01B0D510, D_01B0D260, c) == 0 &&
             func_01B05230(&D_01B0F4C0, 1, c) == 0) {
-            ChrInfo *p = &D_01B0DB90[D_01B0D264++];
+            ChrInfo_09559 *p = &D_01B0DB90[D_01B0D264++];
             p->chr = c;
             func_01B05268(p);
         }

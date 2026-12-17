@@ -6,20 +6,20 @@ typedef struct {
     u8 pos20[0x10];
     u32 w30;
     u32 w34;
-} OvlObj;
+} Ovl09339Obj_36b8;
 
 typedef struct {
-    OvlObj *obj;
+    Ovl09339Obj_36b8 *obj;
     u8 flag04;
-} OvlArgs;
+} Ovl09339Args;
 
-extern void fn_ovl_3840(OvlArgs *);
+extern void fn_ovl_3840(Ovl09339Args *);
 struct Chr;
 extern void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 
-void ovl_09339_36b8(register OvlArgs *a0)
+void ovl_09339_36b8(register Ovl09339Args *a0)
 {
-    OvlObj *p;
+    Ovl09339Obj_36b8 *p;
     int dummy;
 
     fn_ovl_3840(a0);

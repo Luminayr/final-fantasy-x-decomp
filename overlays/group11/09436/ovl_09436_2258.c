@@ -7,10 +7,7 @@ static inline void copy_vec(void *dst, void *src) {
     MMI_COPY_SQ_A3(dst);
 }
 
-typedef struct {
-    s32 unk0;
-    s32 count;
-} Cnt2258;
+#include "../../types/Cnt2258.h"
 
 extern u8 *D_01B09358;
 extern Cnt2258 D_01B008F8;

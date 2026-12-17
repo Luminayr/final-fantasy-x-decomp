@@ -1,19 +1,8 @@
 #include "common.h"
 
-typedef struct {
-    u8 pad00[0x60];
-    int f60;
-    int f64;
-    u8 pad68[0x3C];
-    u16 fA4;
-    u16 fA6;
-} Obj5D38;
+#include "../../types/Obj5D38.h"
 
-typedef struct {
-    Obj5D38 *obj;
-    int mode;
-    int *pair;
-} Arg5D38;
+#include "../../types/Arg5D38.h"
 
 void func_01B05D38(Arg5D38 *a0)
 {

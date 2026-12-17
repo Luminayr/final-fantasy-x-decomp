@@ -6,10 +6,10 @@
 #include "ovl_resident.h"
 typedef unsigned int u128 __attribute__((mode(TI)));
 
-typedef union QWord {
+typedef union QWord_09351 {
     u128 q;
     float f[4];
-} QWord;
+} QWord_09351;
 
 extern ParticleScene9351 *D_01B0E828;
 extern s32 D_01B011F4;
@@ -32,7 +32,7 @@ extern AnimatedParticleSlot *func_01B0CD08(void);
 
 void ovl_09351_01b056f0(void)
 {
-    QWord sp00;
+    QWord_09351 sp00;
     ParticleModel *model;
     ParticleTarget *target;
     ParticleShake *shake;
@@ -112,9 +112,9 @@ void ovl_09351_01b056f0(void)
 void ovl_09351_01b05948(void)
 {
     float mtx[16];
-    QWord sp40;
-    QWord sp50;
-    QWord sp60;
+    QWord_09351 sp40;
+    QWord_09351 sp50;
+    QWord_09351 sp60;
     ParticleScene9351 *scene = D_01B0E828;
     s32 i;
 

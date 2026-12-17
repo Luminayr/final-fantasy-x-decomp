@@ -2,17 +2,7 @@
 #include "p8_effects.h"
 /* 09109 effect init (400 B). */
 
-typedef struct {
-    float f00;
-    float f04;
-    float f08;
-    u8 pad0C[0x0C];
-    int w18;
-    int w1C;
-    int w20;
-    int w24;
-    int w28;
-} OvlParam;
+#include "../../types/OvlParam.h"
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];

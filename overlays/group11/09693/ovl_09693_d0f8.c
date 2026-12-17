@@ -1,9 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    u8 pad00[0xA4];
-    u16 flagsA4;
-} Node5E20;
+#include "../../types/Node5E20.h"
 
 void func_01B05E20(Node5E20 **arg)
 {

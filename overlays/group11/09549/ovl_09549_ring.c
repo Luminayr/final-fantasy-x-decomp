@@ -12,7 +12,7 @@ float func_002EC440(double d);
 int func_01B063F0(char *fmt, ...);
 void func_01B06420(char *fmt, ...);
 
-typedef union TtVec { float v[4]; double d[2]; } TtVec;
+#include "../../types/TtVec.h"
 double func_002ED038(float);
 double func_002E9290(double);
 float func_002EC440(double);

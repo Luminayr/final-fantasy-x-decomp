@@ -8,16 +8,13 @@ typedef struct {
     u8 pad[0x20];
     u32 state;
     u8 rest[0xcc];
-} Child;
-typedef struct {
-    u8 pad00[0x20];
-    Vec value;
-} VectorNode;
+} Child_09621;
+#include "../../types/VectorNode_09621.h"
 typedef struct {
     u8 pad00[0x20];
     s32 angles[3];
     u8 pad2c[4];
-} RotationNode;
+} RotationNode_09621_scene;
 typedef struct {
     u8 pad00[0x58];
     void *actor;
@@ -28,7 +25,7 @@ typedef struct {
     Vec position;
     s32 angles[3];
     u8 pad3c[0x14];
-} PositionNode;
+} PositionNode_09621;
 typedef struct {
     ComponentTransformNode base;
     void *newParent;
@@ -60,29 +57,23 @@ typedef struct {
     void *resource;
     u8 pad8c[0x24];
     ActorNode actor;
-    PositionNode positionNode;
-    VectorNode actorScale, offset, scale, endOffset, endScale, initialScale;
-    RotationNode sourceRotation, rotation, tilt;
+    PositionNode_09621 positionNode;
+    VectorNode_09621 actorScale, offset, scale, endOffset, endScale, initialScale;
+    RotationNode_09621_scene sourceRotation, rotation, tilt;
     TrackingTransform tracking;
     ComponentTransformNode transforms[4];
     SceneAnimation effects[3];
     ResourceNode sound;
     void *pulseTarget;
     u8 padD8C[4];
-    Child children[20];
-} Scene;
+    Child_09621 children[20];
+} Scene_09621;
 typedef struct {
     void *task;
-    Scene *work;
-} Task;
-typedef struct {
-    void *target;
-    float initialX, finalX, initialY, finalY, initialGain, finalGain, duration;
-    int flags;
-} PulseArgs;
-typedef struct {
-    void *object, *parent, *source;
-} NodeInit;
+    Scene_09621 *work;
+} Task_09621;
+#include "../../types/PulseArgs.h"
+#include "../../types/NodeInit.h"
 
 typedef union {
     PulseArgs pulse;
@@ -99,7 +90,7 @@ typedef union {
     SceneAnimationInit effect;
     ResourceNodeInit resource;
     Vec v[3];
-} Args;
+} Args_09621_scene;
 extern u8 D_01B00BB0[], D_01B00970[], D_01B00910[], D_01B00940[], D_01B00BF0[], D_01B17E88[], D_01B007C8[],
     D_01B00CE0;
 extern AnimationPrograms *D_01B17EB4;
@@ -154,14 +145,14 @@ static __inline__ void start_effect(SceneAnimationInit *f, SceneAnimationInit *e
     asm("" : "+m"((node).value[0]), "=m"((message).scale) : "f"(factor)); \
 }
 
-void func_01B07890(Task *task)
+void func_01B07890(Task_09621 *task)
 {
     Vec v;
-    Args a;
+    Args_09621_scene a;
     void *release0, *release1, *release2, *release3, *release4, *release5, *release6, *release7, *release8,
         *release9, *release10, *release11, *release12, *release13, *release14, *release15, *release16, *release17,
         *release18, *release19, *release20, *release21, *release22;
-    Scene *w = task->work;
+    Scene_09621 *w = task->work;
     int i;
 
 again:
@@ -170,7 +161,7 @@ again:
         w->delay = 67;
         w->stage++;
     case 1: {
-        Args *p;
+        Args_09621_scene *p;
         ComponentTransformInit *q;
         /* DEBT(REG): Keep the X angle in a2 while the transform message is filled. */
         register int x asm("$6");
@@ -262,7 +253,7 @@ again:
         }
         break;
     case 20: {
-        Args *p;
+        Args_09621_scene *p;
 
         p = &a;
         a.attach.init.object = &w->offset;
@@ -289,7 +280,7 @@ again:
 
         {
             /* DEBT(REG): Pass the ramp in a0 while s0 remains the base for the duration store. */
-            register Args *rampArgs asm("$4");
+            register Args_09621_scene *rampArgs asm("$4");
             /* DEBT(ORDER): Form the actor address before storing the initial ramp value. */
             asm volatile("" : : "r"(&w->actor));
             p->ramp.value = 1.0f;
@@ -355,7 +346,7 @@ again:
         }
         break;
     case 50: {
-        Args *p;
+        Args_09621_scene *p;
 
         p = &a;
         {
@@ -420,7 +411,7 @@ again:
             release3 = &w->effects[2];
             func_01B15B38(&release3);
             {
-                Args *p = &a;
+                Args_09621_scene *p = &a;
 
                 start_effect(&a.effect, &p->effect, &w->effects[2], &w->transforms[3], 11);
                 func_01B15AE8(&p->effect);
@@ -468,7 +459,7 @@ again:
         }
         break;
     case 10: {
-        Args *p;
+        Args_09621_scene *p;
         /* DEBT(REG): Reuse s0 for the tracking node once p holds the message. */
         register TrackingTransform *tracking asm("$16");
         /* DEBT(REG): Use the EE stack pointer to address the actor scratch vector. */
@@ -488,7 +479,7 @@ again:
         int limit;
 
         /* DEBT(REG): The message starts in s0 before its copy to s3. */
-        register Args *initial asm("$16");
+        register Args_09621_scene *initial asm("$16");
 
         initial = &a;
         /* DEBT(ORDER): Materialize the stack address before s0 is reused. */
@@ -578,7 +569,7 @@ again:
         }
         break;
     case 60: {
-        Args *p;
+        Args_09621_scene *p;
 
         if (!(w->effects[1].flags & 4)) {
             release8 = &w->effects[1];
@@ -631,7 +622,7 @@ again:
     case 61: {
         int bits = 20000;
         for (i = 0; i < 20; i++) {
-            Child *c = &w->children[i];
+            Child_09621 *c = &w->children[i];
             bits &= c->state;
         }
         if (bits) {

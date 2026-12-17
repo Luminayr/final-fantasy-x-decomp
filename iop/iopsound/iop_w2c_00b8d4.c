@@ -1,9 +1,6 @@
 #include "iopsound.h"
 
-typedef struct {
-    u8 pad[16];
-    u8 body[4];
-} SebHdr;
+#include "types/SebHdr.h"
 
 typedef struct {
     s32 idx;

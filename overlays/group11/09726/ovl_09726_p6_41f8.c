@@ -72,11 +72,7 @@ static __inline__ void call_7ab0(void *a, void *b, float c, float d) {
     fn_ovl_7ab0(&m);
 }
 
-typedef struct {
-    u8 pad0[32];
-    u8 items[8][160];
-    int count;
-} Ovl9664B10;
+#include "../../types/Ovl9664B10.h"
 
 typedef struct {
     u8 pad0[24];
@@ -87,10 +83,10 @@ typedef struct {
     int total;
     int counts[10];
     u8 slots[6][1488];
-} Ovl9664Ctx;
+} Ovl9664Ctx_09726;
 
 void ovl_09726_p6_41f8(void **arg) {
-    Ovl9664Ctx *ctx = (Ovl9664Ctx *)arg[1];
+    Ovl9664Ctx_09726 *ctx = (Ovl9664Ctx_09726 *)arg[1];
     Ovl9664B10 *b10 = (Ovl9664B10 *)g_ovl_dat_b10;
     u8 *a50 = g_ovl_dat_a50;
     int i;

@@ -1,9 +1,6 @@
 #include "common.h"
 
-typedef union {
-    u_long128 q;
-    float f[4];
-} Vec4Q;
+#include "../../types/Vec4Q.h"
 
 extern int func_001B8670(int id, int on, float f);
 extern void *func_01B03E48(int);

@@ -2,32 +2,13 @@
 
 extern void func_01B01300(void *, float *, float *, float *, float *);
 
-typedef struct {
-    u8 pad0[4];
-    s32 sub_off;
-    s32 vtx_off;
-    u8 padC[4];
-    s16 count;
-} ModelHdr;
+#include "../../types/ModelHdr.h"
 
-typedef struct {
-    u8 b0;
-    s8 type;
-    u16 n;
-} SubHdr;
+#include "../../types/SubHdr.h"
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} Vtx3;
+#include "../../types/Vtx3.h"
 
-typedef struct {
-    float u;
-    float v;
-    float p2;
-    float p3;
-} UvOut;
+#include "../../types/UvOut.h"
 
 void func_01B010D0(u8 *base, UvOut *out) {
     float v0[4];

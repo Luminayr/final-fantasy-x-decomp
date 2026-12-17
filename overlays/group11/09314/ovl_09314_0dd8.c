@@ -11,7 +11,7 @@ typedef struct {
     u8 pad108[0x8];
     void *p110;
     u8 pad114[0x1C];
-} Obj130;
+} Obj130_09314;
 
 typedef struct {
     u8 pad00[0x80];
@@ -30,7 +30,7 @@ extern u8 *D_01B089D4;
 extern u8 D_01B0E110[];
 extern P8PppMgr D_01B085F8;
 extern u8 D_01B00040[];
-extern Obj130 D_01B08640[];
+extern Obj130_09314 D_01B08640[];
 extern u8 D_01B01720[];
 extern u8 D_01B00680[];
 extern Obj8490 D_01B08490;
@@ -60,7 +60,7 @@ s32 ovl_09314_0dd8(void)
     u8 *s4 = D_01BF8B80;
     u8 *s2;
     P8PppMgr *s1;
-    Obj130 *s6;
+    Obj130_09314 *s6;
     /* DEBT(REG): Keep s0 in $16 to avoid an extra move. */
     register u8 *s0 __asm__("$16");
     Obj8490 *v0;
@@ -100,7 +100,7 @@ s32 ovl_09314_0dd8(void)
         s6->e8 -= 30.0f;
         s6->fn104 = s3;
 
-        s6 = (Obj130 *)(s5 + 400);
+        s6 = (Obj130_09314 *)(s5 + 400);
         func_01B044F8(s1, s6, 2, 16, 0, 0, 1.08f);
         func_01B01BD8(-1, s5 + 608, 3);
         s6->y -= 0.1f;

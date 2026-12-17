@@ -26,31 +26,9 @@ extern void *g_ovl_ptr_488;
 extern u8 g_ovl_dat_8a8[];
 extern u8 g_ovl_dat_5b0[];
 
-typedef struct {
-    void *a;
-    void *b;
-    int c;
-    u8 d;
-    u8 pad[3];
-} Msg2c88;
+#include "../../types/Msg2c88.h"
 
-typedef struct {
-    u8 pad00[0x20];
-    u8 b20[0x100];      /* 0x20 */
-    u8 b120[0x20];      /* 0x120 = 288 */
-    float f140;         /* 0x140 = 320 */
-    float f144;         /* 0x144 = 324 */
-    float f148;         /* 0x148 = 328 */
-    float f14C;         /* 0x14C = 332 */
-    u8 b150[0x20];      /* 0x150 = 336 */
-    float f170;         /* 0x170 = 368 */
-    float f174;         /* 0x174 = 372 */
-    float f178;
-    float f17C;
-    u8 b180[0x150];     /* 0x180 = 384 */
-    int w2D0;           /* 0x2D0 = 720 */
-    u16 h2D4;           /* 0x2D4 = 724 */
-} Ovl9124Eff;
+#include "../../types/Ovl9124Eff.h"
 
 void ovl_09124_1338(Ovl9124Eff *eff)
 {

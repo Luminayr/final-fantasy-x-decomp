@@ -2,7 +2,7 @@
 #include "p8_particle_setup.h"
 /* 09226 effect initializer (424 B). */
 
-typedef struct { u8 pad00[0x68]; float f68; } OvlObj;
+typedef struct { u8 pad00[0x68]; float f68; } Ovl09226Obj;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -17,7 +17,7 @@ extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_ctx[];
 
 extern void fn_ovl_37e8(void *, void *, void *, int);
-extern OvlObj *fn_ovl_38c0(void *, void *, int, int, float, int, void *);
+extern Ovl09226Obj *fn_ovl_38c0(void *, void *, int, int, float, int, void *);
 extern void fn_ovl_0fa0(int, void *, int);
 extern void fn_ovl_15e8(void *);
 extern void fn_ovl_3048(void *, void *, void *);
@@ -33,7 +33,7 @@ int ovl_09226_09b8(void)
     u8 *res = g_ovl_res;
     P8PppMgr *mgr = &g_ovl_mgr;
     P8PObj *ctx;
-    OvlObj *obj;
+    Ovl09226Obj *obj;
     float rot[4];
     float pos[4];
 

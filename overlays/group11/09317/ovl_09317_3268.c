@@ -1,12 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    u8 pad00[0x18];
-    s32 state18;
-    u8 pad1C[0x14];
-    s32 w30;
-    void *p34;
-} Ovl09317A;
+#include "../../types/Ovl09317A.h"
 
 extern u8 D_01B00990[];
 extern void func_01B03150(void);

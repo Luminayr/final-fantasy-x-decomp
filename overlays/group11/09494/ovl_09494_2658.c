@@ -12,14 +12,14 @@ typedef struct {
     float f1C40[4];
     u8 pad1C50[0x2D0];
     int w1F20;
-} ObjA310;
+} ObjA310_09494_2658;
 
-extern ObjA310 *D_01B0A310;
+extern ObjA310_09494_2658 *D_01B0A310;
 extern void func_01B04FD8(int, void *, float *);
 
 void func_01B02658(void)
 {
-    ObjA310 *t0 = D_01B0A310;
+    ObjA310_09494_2658 *t0 = D_01B0A310;
     float f1;
     float f2;
     float tmp[4];

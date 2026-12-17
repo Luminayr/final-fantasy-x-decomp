@@ -15,11 +15,11 @@ typedef struct {
     u8 padF80[0x46D0];
     u8 f5650[0xC0];
     float f5710;
-} OvlWork;
+} Ovl09493Work_1018;
 
 extern u8 D_01B00748[];
 extern u8 D_01B08D60[];
-extern OvlWork *D_01B08E28;
+extern Ovl09493Work_1018 *D_01B08E28;
 extern u8 D_01B0F3A0[];
 
 extern void func_01B03968(int, void *);
@@ -29,7 +29,7 @@ extern void func_01B05018(void *, void *, int, int, float, int, int);
 
 void ovl_09493_1018(void)
 {
-    OvlWork *s0 = D_01B08E28;
+    Ovl09493Work_1018 *s0 = D_01B08E28;
     P8PObj *s1 = &s0->sub;
     u_long128 *src;
 

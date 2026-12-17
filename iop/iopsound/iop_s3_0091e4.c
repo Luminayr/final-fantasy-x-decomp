@@ -29,11 +29,7 @@ typedef struct {
     u8 pad6C[8];
 } Voice;
 
-typedef struct {
-    s32 val;
-    s32 delta;
-    s32 cnt;
-} FadeParam;
+#include "types/FadeParam.h"
 
 extern Voice *D_0192F0;
 extern FadeParam D_122440;

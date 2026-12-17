@@ -1,10 +1,4 @@
-typedef struct {
-    unsigned char pad0[0x124];
-    unsigned short flags;
-    unsigned char pad126[0x0A];
-    int used;
-    unsigned char pad134[0x0C];
-} OvlPoolItem;
+#include "../../types/OvlPoolItem.h"
 
 extern OvlPoolItem *g_ovl_pool;
 extern int g_ovl_pool_idx;

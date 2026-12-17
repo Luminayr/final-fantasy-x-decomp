@@ -4,15 +4,9 @@
 
 #include "ovl_vec.h"
 #include "ovl_resident.h"
-typedef struct {
-    u8 pad00[0x04];
-    s32 w04;
-} Cfg578;
+#include "../../types/Cfg578.h"
 
-typedef struct {
-    u8 pad00[0x68];
-    float f68;
-} PartObj;
+#include "../../types/PartObj.h"
 
 typedef struct {
     u8 pad00[0x80];
@@ -36,7 +30,7 @@ typedef struct {
     s32 w154;
     s32 w158;
     u8 pad15C[0x04];
-} OvlCtx;
+} Ovl09218Ctx;
 
 typedef struct {
     u8 pad00[0x80];
@@ -61,7 +55,7 @@ extern Cfg578 D_01B00578;
 extern void D_01B00950(P8Task *);
 extern u8 D_01B043C0[];
 extern P8Motion D_01B048F8;
-extern OvlCtx D_01B04920[];
+extern Ovl09218Ctx D_01B04920[];
 extern P8PppMgr D_01B05420;
 extern OvlCtxSmall D_01B05460[];
 extern u8 *D_01B057F0;
@@ -131,7 +125,7 @@ int ovl_09218_0970(void)
 
     func_01B014E0(-1, &vec10, 3);
     {
-        OvlCtx *e = D_01B04920;
+        Ovl09218Ctx *e = D_01B04920;
         for (i = 0; i < D_01B00578.w04; i++, e++) {
             func_01B014E0(i, &e->v130, 3);
             copy_vec(&e->v140, &vec10);
@@ -174,7 +168,7 @@ int ovl_09218_0ce8(void)
     }
     ret = 1;
     {
-        OvlCtx *e = D_01B04920;
+        Ovl09218Ctx *e = D_01B04920;
         for (i = 0; i < D_01B00578.w04; i++, e++) {
             if (e->w158 == 1) {
                 if (e->w154 > 0) {

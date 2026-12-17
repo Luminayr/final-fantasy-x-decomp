@@ -20,11 +20,11 @@ typedef struct SpawnParticle {
     u8 pad88[0x38];     /* total 0xC0 */
 } SpawnParticle;
 
-typedef struct PPool {
+typedef struct PPool_09420 {
     int count;          /* 0x00 */
     SpawnParticle *items;    /* 0x04 */
     u8 pad08[0x68];
-} PPool;
+} PPool_09420;
 
 extern float D_01B007D0[];
 extern void *D_01B00868;
@@ -35,8 +35,8 @@ extern u8 D_01B01130[];
 extern int D_01B01164;
 extern void *D_01B01168;
 extern void *D_01B0116C;
-extern PPool D_01B01170;
-extern PPool D_01B011E0;
+extern PPool_09420 D_01B01170;
+extern PPool_09420 D_01B011E0;
 extern int D_01B01250;
 extern int D_01B01254;
 extern int D_01B01258;
@@ -91,7 +91,7 @@ int func_01B026D8(void)
     return 1;
 }
 
-int func_01B02758(PPool *pool)
+int func_01B02758(PPool_09420 *pool)
 {
     float pos[4];
     int i;
@@ -134,7 +134,7 @@ int func_01B02978(void)
     return 1;
 }
 
-int func_01B029F8(PPool *pool)
+int func_01B029F8(PPool_09420 *pool)
 {
     float pos[4];
     int i;

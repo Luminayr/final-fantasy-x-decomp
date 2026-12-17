@@ -1,12 +1,7 @@
 #include "animated_particle_slot.h"
 #include "vu0.h"
 
-typedef struct {
-    u8 pad00[0xC0];
-    float rot[3];
-    u8 padCC[4];
-    float pos[4];
-} Ctx2D40;
+#include "../../types/Ctx2D40.h"
 
 typedef struct {
     u8 pad00[0x1C00];

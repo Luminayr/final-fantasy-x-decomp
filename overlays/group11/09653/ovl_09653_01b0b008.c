@@ -66,10 +66,10 @@ typedef union {
     struct { P5Chr *character; float *position; } query;
     struct { SceneRotationNode *object; P6Node *parent; } rotation;
     CameraTarget camera;
-} SceneCommand;
+} SceneCommand_09653;
 
-extern void func_01B10F60(SceneCommand *);
-extern void func_01B156A8(SceneCommand *);
+extern void func_01B10F60(SceneCommand_09653 *);
+extern void func_01B156A8(SceneCommand_09653 *);
 
 extern void func_01B0D728(TargetGroupInit *);
 
@@ -106,20 +106,20 @@ static inline void initVectorNode(SceneVectorNode *object, P6Node *parent) {
 }
 
 static inline void queryInitialPosition(P5Chr *object, float *position) {
-    SceneCommand message = {{object, position}};
+    SceneCommand_09653 message = {{object, position}};
     func_01B10F60(&message);
 }
 
 static inline void queryPosition(P5Chr *object, float *position) {
-    SceneCommand message;
+    SceneCommand_09653 message;
     message.query.character = object;
     message.query.position = position;
     func_01B10F60(&message);
 }
 
 static inline void initRotation(SceneRotationNode *object, P6Node *parent) {
-    SceneCommand message;
-    SceneCommand *command = &message;
+    SceneCommand_09653 message;
+    SceneCommand_09653 *command = &message;
     *(SceneRotationNode *volatile *)&message.rotation.object = object;
     command->rotation.parent = parent;
     func_01B156A8(command);
@@ -250,14 +250,14 @@ static inline void set_camera_value_64(void *object, float value)
 }
 
 static inline void setCameraSource30(CameraTargetState *camera, void *target) {
-    SceneCommand message;
+    SceneCommand_09653 message;
     message.camera.object = camera;
     message.camera.target = target;
     func_01B0DFF0(&message.camera);
 }
 
 static inline void setCameraSource50(CameraTargetState *camera, void *target) {
-    SceneCommand message;
+    SceneCommand_09653 message;
     message.camera.object = camera;
     message.camera.target = target;
     func_01B0E010(&message.camera);

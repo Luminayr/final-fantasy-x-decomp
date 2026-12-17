@@ -1,9 +1,6 @@
 #include "iopsound.h"
 
-typedef struct VoiceInst {
-    u8 pad00[0x10];
-    s32 unk10;
-} VoiceInst;
+#include "types/VoiceInst.h"
 
 typedef struct VoiceLfo {
     s32 cur;

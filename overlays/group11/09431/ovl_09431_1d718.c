@@ -31,9 +31,9 @@ typedef struct {
     u8 pad[0x74];
     void *handle;
     u8 tail[0x28];
-} Actor;
+} Actor_09431;
 typedef struct {
-    Actor actors[8];
+    Actor_09431 actors[8];
     u8 pad[0x20];
     int count;
 } Actors;
@@ -43,22 +43,22 @@ typedef struct {
     int timer, index;
     void *source;
     Actors *actors;
-} Effect;
+} Effect_09431;
 typedef struct {
     void *node;
-    Effect *object;
-} Update;
+    Effect_09431 *object;
+} Update_09431;
 typedef union {
     void *p[12];
     float f[12];
     int i[12];
-} Work;
-void ovl_09431_1d718(Update *ctx)
+} Work_09431;
+void ovl_09431_1d718(Update_09431 *ctx)
 {
     float point[4], unused[4];
-    Work msg;
+    Work_09431 msg;
     void *drop[12];
-    Effect *obj = ctx->object;
+    Effect_09431 *obj = ctx->object;
     u8 *effect = (u8 *)obj;
     register int next __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
     int i;
@@ -240,7 +240,7 @@ again:
                 obj->state++;
             } else {
                 {
-                    Actor *actor;
+                    Actor_09431 *actor;
                     int *effects;
                     Actors *list;
                     int bits;

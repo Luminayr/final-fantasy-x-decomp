@@ -9,11 +9,11 @@ typedef struct {
     u8 pad1C[0x0C];
     int frame, timer;
     int pending[8];
-} Effect;
+} Effect_09246;
 typedef struct {
     P6TaskObj *node;
-    Effect *effect;
-} Task;
+    Effect_09246 *effect;
+} Task_09246;
 #define TARGET_OFFSET ((int)&((P6ChrGroup *)0)->slots)
 
 extern int D_01B005C8, D_01B005CC, D_01B005D0;
@@ -72,12 +72,12 @@ typedef struct {
 
 /* DEBT(FAKE): This C reconstruction reproduces split overlay addresses,
  * stack-relative message setup and the original LO-to-v0 transfer by hand. */
-void func_01B024F8(Task *task)
+void func_01B024F8(Task_09246 *task)
 {
     Frame stk;
     /* DEBT(REG): Hold the overlay high half in $18 until the low offset is added. */
     register u32 s2_hi __asm__("$18") = 0x01B00000;
-    Effect *effect = task->effect;
+    Effect_09246 *effect = task->effect;
 
 retry:
     switch (effect->state) {

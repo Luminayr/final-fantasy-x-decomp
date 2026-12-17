@@ -42,9 +42,9 @@ typedef struct {
     u8 f1E10[0x100];/* 0x1E10 */
     u8 pad1F10[0x18];
     s32 w1F28;      /* 0x1F28 */
-} Ovl09494Work;
+} Ovl09494Work_09494_3188;
 
-extern Ovl09494Work *D_01B0A310;
+extern Ovl09494Work_09494_3188 *D_01B0A310;
 extern u8 D_01B00768[];
 extern u8 D_01B00790[];
 
@@ -54,14 +54,14 @@ extern float func_01B06CE8(void *, s32, s32, float);
 extern float func_01B07210(void *, s32, s32, float);
 
 void func_01B03188(void) {
-    Ovl09494Work *w = D_01B0A310;
+    Ovl09494Work_09494_3188 *w = D_01B0A310;
 
     copy_vec(&w->v1BA0, &w->v1C10);
     func_01B09970(w->f1E10, 30, 60, 0.5f, 1.0f);
 }
 
 void func_01B031C0(void) {
-    Ovl09494Work *w = D_01B0A310;
+    Ovl09494Work_09494_3188 *w = D_01B0A310;
 
     copy_vec(&w->v1C30, &w->v1BA0);
     w->v1C30.y = w->v1C10.y - 80.0f;
@@ -70,7 +70,7 @@ void func_01B031C0(void) {
 }
 
 void func_01B03260(void) {
-    Ovl09494Work *w = D_01B0A310;
+    Ovl09494Work_09494_3188 *w = D_01B0A310;
 
     if (w->w1F28 > 0) {
         float t;

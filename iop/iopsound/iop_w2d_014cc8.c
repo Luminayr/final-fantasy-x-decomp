@@ -1,11 +1,6 @@
 #include "iopsound.h"
 
-typedef struct {
-    u32 src;
-    u32 dst;
-    s32 remain;
-    s32 state;
-} S_Defrag;
+#include "types/S_Defrag.h"
 
 extern u8 *D_018FB4;
 extern u32 D_019394;

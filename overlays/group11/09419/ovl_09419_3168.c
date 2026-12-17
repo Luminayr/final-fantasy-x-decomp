@@ -4,7 +4,7 @@
 typedef struct {
     int frame;
     u8 pad04[0x10C];
-} TtRing;
+} TtRing_09419;
 
 extern int D_01B007C0;
 extern int D_01B007C8;
@@ -13,10 +13,10 @@ extern int D_01B007D0;
 extern int D_01B007D8;
 extern u8 D_01B007E8;
 extern int D_01B01058;
-extern TtRing D_01B01060;
-extern TtRing D_01B01170;
-extern TtRing D_01B01280;
-extern TtRing D_01B01390;
+extern TtRing_09419 D_01B01060;
+extern TtRing_09419 D_01B01170;
+extern TtRing_09419 D_01B01280;
+extern TtRing_09419 D_01B01390;
 extern char D_01B04248[];
 extern char D_01B04258[];
 extern char D_01B04268[];

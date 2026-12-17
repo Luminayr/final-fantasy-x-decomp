@@ -12,9 +12,7 @@ typedef struct {
     float v[4];
 } Vec4F __attribute__((aligned(16)));
 
-typedef struct {
-    float v[2];
-} Vec2F;
+#include "../../types/Vec2F.h"
 
 struct NodeF8C0 {
     VtableF8C0 *vtable;

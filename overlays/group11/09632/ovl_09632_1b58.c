@@ -22,9 +22,9 @@ typedef struct {
     float fE08;
     u8 padE0C[0x10];
     int wE1C;
-} OvlState;
+} Ovl09632State_1b58;
 
-extern OvlState *D_01B096A0;
+extern Ovl09632State_1b58 *D_01B096A0;
 extern int D_01B09694;
 extern int D_01B09674;
 
@@ -39,7 +39,7 @@ void func_01B01B58(void)
 {
     float v0[4];
     float v1[4];
-    OvlState *s = D_01B096A0;
+    Ovl09632State_1b58 *s = D_01B096A0;
 
     func_01B02A10(-1, v0, 0);
     copy_vec(v0, s->vecC10);

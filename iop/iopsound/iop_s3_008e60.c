@@ -40,11 +40,7 @@ typedef struct {
     u8 pad38E[2];
 } SeqCtrl;
 
-typedef struct {
-    s32 val;
-    s32 delta;
-    s32 cnt;
-} FadeParam;
+#include "types/FadeParam.h"
 
 extern SeqCtrl *D_01936C;
 extern Voice *D_0192F0;

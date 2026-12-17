@@ -5,11 +5,11 @@ typedef struct {
     float fD0;
     char padD4[0x30];
     void *w104;
-} OvlCtx;
+} Ovl09318Ctx;
 
 extern void fn_ovl_1658(int, int, float *, float *);
 
-void ovl_09318_0d98(OvlCtx *ctx)
+void ovl_09318_0d98(Ovl09318Ctx *ctx)
 {
     float v[4];
 

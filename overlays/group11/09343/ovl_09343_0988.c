@@ -6,10 +6,7 @@
 
 #include "vu0.h"
 
-typedef struct {
-    int pad00;
-    int count;
-} OvlCount;
+#include "../../types/OvlCount.h"
 
 typedef struct {
     float f00;

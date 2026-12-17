@@ -14,9 +14,9 @@ typedef struct {
     u8 padFC0[0x4760];
     int w5720;
     int w5724;
-} OvlWork;
+} Ovl09493Work_13a0;
 
-extern OvlWork *D_01B08E28;
+extern Ovl09493Work_13a0 *D_01B08E28;
 
 extern void func_01B012E8(void);
 extern void func_01B03EE8(int, void *, void *);
@@ -25,7 +25,7 @@ extern float func_01B06020(float, float);
 
 void ovl_09493_13a0(P9Vm *arg)
 {
-    OvlWork *s2 = D_01B08E28;
+    Ovl09493Work_13a0 *s2 = D_01B08E28;
     float t;
     int i;
     float ang;

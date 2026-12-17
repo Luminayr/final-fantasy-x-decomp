@@ -2,7 +2,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
-typedef struct SpawnParticle {
+typedef struct SpawnParticle_09521 {
     u8 pad00[0x10];
     float pos[3];       /* 0x10 */
     float f1c;          /* 0x1C */
@@ -16,7 +16,7 @@ typedef struct SpawnParticle {
     float f74;          /* 0x74 */
     u8 pad78[0xC];
     float f84;          /* 0x84 */
-} SpawnParticle;
+} SpawnParticle_09521;
 
 typedef struct SceneVector {
     float x, y, z, w;
@@ -60,7 +60,7 @@ extern char D_01B1B018[];
 extern char D_01B1B030[];
 extern char D_01B1B048[];
 
-SpawnParticle *func_01B1AA88(void *, void *);
+SpawnParticle_09521 *func_01B1AA88(void *, void *);
 int func_01B1A348(char *, ...);
 float func_002D56C0(float);
 struct Chr;
@@ -74,7 +74,7 @@ int func_01B187B8(void)
 
 void func_01B187C0(void *a0, void *a1, float *a2)
 {
-    SpawnParticle *p = func_01B1AA88(a0, a1);
+    SpawnParticle_09521 *p = func_01B1AA88(a0, a1);
 
     if (p == 0) {
         return;
@@ -93,7 +93,7 @@ void func_01B187C0(void *a0, void *a1, float *a2)
 void func_01B18968(void *a0, void *a1, float *a2)
 {
     float v[4];
-    SpawnParticle *p = func_01B1AA88(a0, a1);
+    SpawnParticle_09521 *p = func_01B1AA88(a0, a1);
     float r;
 
     if (p == 0) {

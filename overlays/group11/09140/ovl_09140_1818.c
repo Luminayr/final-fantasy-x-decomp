@@ -29,10 +29,10 @@ typedef struct {
     float f6c;
 } Obj09140;
 
-typedef struct { void *a; void *b; void *c; } Args3;
-typedef struct { void *a; void *b; } Args2;
+#include "../../types/Args3.h"
+#include "../../types/Args2.h"
 typedef struct { void *a; void *b; int c; u8 d; } Args3B;
-typedef struct { void *a; void *b; void *c; void *d; void *e; void *f; } Args6P;
+typedef struct { void *a; void *b; void *c; void *d; void *e; void *f; } Args6P_09140;
 typedef struct { void *a; void *b; int c; } Args2I;
 typedef struct { void *a; void *b; void *c; int d; void *e; int f; } ArgsB590;
 typedef struct { void *a; void *b; void *c; void *d; int e; int f; } ArgsAD20;

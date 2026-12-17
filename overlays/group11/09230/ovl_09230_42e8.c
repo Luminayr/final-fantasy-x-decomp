@@ -7,10 +7,7 @@ typedef float Vector[4];
 typedef Vector Matrix[4];
 typedef struct Node Node;
 typedef struct Update Update;
-typedef struct {
-    void *unused[7];
-    void (*update)(Update *);
-} Methods;
+#include "../../types/Methods.h"
 
 struct Node {
     Methods *methods;

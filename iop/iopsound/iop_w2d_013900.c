@@ -1,17 +1,8 @@
 #include "iopsound.h"
 
-typedef struct {
-    u32 addr;
-    s32 size;
-} S_SpuBlock;
+#include "types/S_SpuBlock.h"
 
-typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    s32 f0c;
-    u32 f10;
-} S_WaveHdr;
+#include "types/S_WaveHdr.h"
 
 typedef struct {
     s32 f00;

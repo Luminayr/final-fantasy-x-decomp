@@ -1,4 +1,4 @@
-/* Scene controller at 0x01B01CA8. It starts the target group and camera, centres the
+/* Scene_09468 controller at 0x01B01CA8. It starts the target group and camera, centres the
  * camera target on the selected targets, fades in, hides every battle character that
  * is not a target, runs the second effect wave and fades back out.
  */
@@ -11,12 +11,12 @@ typedef struct {
     u8 pad20[8];
     u16 hidden[32], hiddenCount;
     u8 pad6a[2], first[0x38], second[0x38];
-} Scene;
+} Scene_09468;
 
 typedef struct {
     void *handle;
-    Scene *scene;
-} Task;
+    Scene_09468 *scene;
+} Task_09468;
 
 typedef struct {
     u8 pad00[0x74];
@@ -36,14 +36,9 @@ typedef struct {
     int targetCount;
     int unk0C;
     u8 flags;
-} GroupInitMsg;
+} GroupInitMsg_09468;
 
-typedef struct {
-    void *fade;
-    void *parent;
-    float rate;
-    float end;
-} FadeMsg;
+#include "../../types/FadeMsg.h"
 
 /* Fade target driven by func_01B071E8 (fade in) and func_01B072C8 (fade out). */
 typedef struct {
@@ -51,7 +46,7 @@ typedef struct {
     float f20, f24, f28, f2C, f30, f34, f38, f3C;
     u8 pad40[0x20];
     float f60, f64, f68, f6C;
-} FadeTarget;
+} FadeTarget_09468;
 
 extern TargetGroup D_01B00C20;
 extern int D_01B00734, D_01B00738, D_01B0073C;
@@ -59,7 +54,7 @@ extern u8 D_01B00748[], D_01B008C0[], D_01B008F0[], D_01B00B18[], D_01B00B38[];
 extern u8 D_01B01220[], D_01B01470[], D_01B0C5E0[];
 extern void *D_01B00730, *D_01B0C60C;
 extern float D_01B00880[], D_01B01160[], D_01B01180[];
-extern FadeTarget D_01B00B60;
+extern FadeTarget_09468 D_01B00B60;
 extern void func_002B2C50(int), func_00118058(int);
 extern void func_002DD0B0(void *, void *), func_001E4C30(int, float);
 extern s8 MsEffectGetTargetFlag(unsigned char);
@@ -88,7 +83,7 @@ DEF_CALL6A(func_01B02AC8)
 
 static __inline__ void start_group(void *group, void *parent, int count)
 {
-    GroupInitMsg m;
+    GroupInitMsg_09468 m;
     m.group = group;
     m.parent = parent;
     m.targetCount = count;
@@ -97,7 +92,7 @@ static __inline__ void start_group(void *group, void *parent, int count)
     func_01B02D68(&m);
 }
 
-static __inline__ void fade_in(FadeTarget *fade, float rate, float value)
+static __inline__ void fade_in(FadeTarget_09468 *fade, float rate, float value)
 {
     FadeMsg m;
     fade->f6C = value;
@@ -113,7 +108,7 @@ static __inline__ void fade_in(FadeTarget *fade, float rate, float value)
     func_01B071E8(&m);
 }
 
-static __inline__ void fade_out(FadeTarget *fade, float rate, float value)
+static __inline__ void fade_out(FadeTarget_09468 *fade, float rate, float value)
 {
     FadeMsg m;
     fade->f6C = value;
@@ -160,10 +155,10 @@ static __inline__ void calc_center(float *dst)
     dst[3] = 1.0f;
 }
 
-void func_01B01CA8(Task *task)
+void func_01B01CA8(Task_09468 *task)
 {
     TargetGroup *group = &D_01B00C20;
-    Scene *scene = task->scene;
+    Scene_09468 *scene = task->scene;
     int i, j;
 dispatch:
     switch (scene->state) {

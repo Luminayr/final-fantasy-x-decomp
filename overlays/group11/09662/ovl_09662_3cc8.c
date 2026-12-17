@@ -19,7 +19,7 @@ typedef struct {
     s32 state;
     void *w590;
     u8 sub594[0x40];
-} Work9662;
+} Work9662_09662;
 
 extern void fn_ovl_38b8(void);
 extern void fn_ovl_d9c8(void *);
@@ -41,7 +41,7 @@ extern u8 g_ovl_dat_edb0[];
 extern void *g_ovl_ptr_4d8;
 extern void *g_ovl_ptr_eddc;
 
-void ovl_09662_3cc8(Work9662 *w, void *target, float scale)
+void ovl_09662_3cc8(Work9662_09662 *w, void *target, float scale)
 {
     void *p[10];
     u8 *sub220 = w->sub220;

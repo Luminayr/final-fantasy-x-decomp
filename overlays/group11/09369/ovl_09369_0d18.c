@@ -1,11 +1,7 @@
 #include "p8_motion.h"
 #include "p8_effects.h"
 
-typedef struct {
-    float x;
-    float y;
-    float z;
-} OvlVec3;
+#include "../../types/OvlVec3.h"
 
 typedef struct {
     unsigned char pad0[0xC4];
@@ -17,7 +13,7 @@ typedef struct {
     float fE4;
     float fE8;
     unsigned char padEC[0x44];
-} OvlObj;
+} Ovl09369Obj;
 
 typedef struct {
     unsigned char pad0[0x80];
@@ -43,26 +39,26 @@ extern float g_ovl_fr[];
 extern unsigned char g_ovl_dat_0720[];
 extern const P8MotCmd g_ovl_dat_0738[];
 extern P8Motion g_ovl_dat_5628;
-extern OvlObj g_ovl_objs[];
+extern Ovl09369Obj g_ovl_objs[];
 extern OvlColor g_ovl_color;
 extern P8SoundFollower g_ovl_cam;
 extern int g_ovl_t0;
 extern unsigned char g_ovl_mgr[];
-extern OvlObj g_ovl_obj0;
-extern OvlObj g_ovl_obj2;
+extern Ovl09369Obj g_ovl_obj0;
+extern Ovl09369Obj g_ovl_obj2;
 extern unsigned char g_ovl_res[];
 
 extern void fn_ovl_0fb0(P8Task *);
 extern float fn_ovl_12f0(int);
 extern void fn_ovl_1418(int, OvlVec3 *, int);
 extern void fn_ovl_2e00(int, P8Motion *, const P8MotCmd *);
-extern void fn_ovl_3d38(void *, OvlObj *, int, float, int, int, void *);
+extern void fn_ovl_3d38(void *, Ovl09369Obj *, int, float, int, int, void *);
 extern void fn_ovl_50c0(OvlColor *, int);
 extern void fn_ovl_54b0(P8SoundFollower *, void *, void *, int);
 
 void ovl_09369_0d18(P8Task *t) {
     unsigned char *mgr;
-    OvlObj *obj;
+    Ovl09369Obj *obj;
     OvlColor *c;
     P8SoundFollower *cam;
     float rot;

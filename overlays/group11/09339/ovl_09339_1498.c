@@ -9,12 +9,12 @@ typedef struct {
     float t2;
     u32 pad24;
     int frame;
-} OvlState;
+} Ovl09339State;
 
 typedef struct {
     u32 w00;
-    OvlState *st;
-} OvlCtx;
+    Ovl09339State *st;
+} Ovl09339Ctx;
 
 typedef struct {
     u8 pad00[0x20];
@@ -65,9 +65,9 @@ extern void fn_ovl_5ec8(void *);
 extern void fn_ovl_3450(void *);
 extern void fn_ovl_77c8(void *);
 
-void ovl_09339_1498(OvlCtx *a0)
+void ovl_09339_1498(Ovl09339Ctx *a0)
 {
-    OvlState *st = a0->st;
+    Ovl09339State *st = a0->st;
     union {
         u32 buf0[6];
         struct {

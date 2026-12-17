@@ -1,13 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    int f00;
-    int f04;
-    int f08;
-    int f0C;
-    u8 f10[0x10];
-    u8 f20[0x80];
-} Elem3900;
+#include "../../types/Elem3900.h"
 
 extern int D_01B00A78;
 extern u8 *D_01B00A7C;

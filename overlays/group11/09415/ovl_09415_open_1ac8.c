@@ -3,12 +3,9 @@
 #include "ovl_resident.h"
 typedef int qword __attribute__((mode(TI)));
 
-typedef struct {
-    unsigned long long lo;
-    unsigned long long hi;
-} Vec4Q;
+#include "../../types/Vec4Q_09414.h"
 
-extern Vec4Q D_01B029F0;
+extern Vec4Q_09414 D_01B029F0;
 
 void func_01B01AC8(float m[4][4], void *eye, void *at)
 {
@@ -16,7 +13,7 @@ void func_01B01AC8(float m[4][4], void *eye, void *at)
     float x[4];
     float y[4];
     float z[4];
-    Vec4Q up = D_01B029F0;
+    Vec4Q_09414 up = D_01B029F0;
 
     func_002DD038(dir, at, eye);
     func_002DCEC8(z, dir);

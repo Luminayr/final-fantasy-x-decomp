@@ -1,15 +1,7 @@
 #include "p8_types.h"
 /* 09286 particle pool init & alloc (288 B, 2 funcs). */
 
-typedef struct {
-    u8 pad00[0x40];
-    u32 w40;
-    u32 w44;
-    u32 w48;
-    int active;
-    s16 h50;
-    u8 pad52[0x0E];
-} OvlPoolPart;
+#include "../../types/OvlPoolPart.h"
 
 extern OvlPoolPart *g_part_buf;
 extern int g_part_cur;

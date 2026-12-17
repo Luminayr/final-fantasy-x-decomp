@@ -1,9 +1,6 @@
 typedef unsigned char u8;
 
-typedef struct {
-    u8 pad0[0x54];
-    int w54;
-} OvlTarget;
+#include "../../types/OvlTarget.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -27,7 +24,7 @@ typedef struct {
     int w58C;
     OvlTarget *p590;
     u8 b594[0x10];
-} Ovl9726Eff;
+} Ovl9726Eff_09726;
 
 extern void *g_ovl_ptr_7f8;
 extern u8 g_ovl_dat_0990[];
@@ -50,7 +47,7 @@ extern void fn_ovl_ccf0(void *);
 extern void fn_ovl_dca0(void *);
 extern void fn_ovl_e0a8(void *);
 
-void ovl_09726_3eb8(Ovl9726Eff *eff, OvlTarget *tgt, float scale) {
+void ovl_09726_3eb8(Ovl9726Eff_09726 *eff, OvlTarget *tgt, float scale) {
     void *m0[10];
     u8 *p544 = eff->b220;
     u8 *p736 = eff->b2E0;

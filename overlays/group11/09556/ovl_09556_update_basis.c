@@ -7,10 +7,10 @@ typedef struct Update Update;
 typedef struct {
     u8 pad0[0x1C];
     void (*update)(Update *);
-} Vtable;
+} Vtable_09556;
 
 struct Node {
-    Vtable *vt;
+    Vtable_09556 *vt;
     u8 pad4[4];
     Node *next;
     u8 padC[4];

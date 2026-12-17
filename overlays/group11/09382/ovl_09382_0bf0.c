@@ -1,9 +1,5 @@
 #include "ovl_resident.h"
-typedef struct {
-    float x;
-    float y;
-    float z;
-} OvlVec3;
+#include "../../types/OvlVec3.h"
 
 typedef struct {
     unsigned char pad0[0x60];
@@ -15,7 +11,7 @@ typedef struct {
     unsigned char padCC[0x04];
     OvlVec3 pos;
     unsigned char padDC[0x54];
-} OvlObj;
+} Ovl09382Obj;
 
 typedef struct {
     unsigned char pad0[0x0C];
@@ -24,21 +20,21 @@ typedef struct {
     OvlVec3 vD0;
     unsigned char padDC[0x24];
     OvlVec3 v100;
-} OvlPart;
+} Ovl09382Part;
 
 extern float g_ovl_floor_y;
 extern unsigned char g_ovl_mgr[];
-extern OvlObj g_ovl_objs[];
+extern Ovl09382Obj g_ovl_objs[];
 
 extern void func_002DD3C0(float *, float *, OvlVec3 *);
 extern void func_002DD948(float *, OvlVec3 *);
-extern OvlObj *fn_ovl_4580(void);
-extern void fn_ovl_3a48(void *, OvlObj *, int, int, int, void *, float);
+extern Ovl09382Obj *fn_ovl_4580(void);
+extern void fn_ovl_3a48(void *, Ovl09382Obj *, int, int, int, void *, float);
 
-void ovl_09382_0bf0(OvlPart *part) {
+void ovl_09382_0bf0(Ovl09382Part *part) {
     float mat[16];
     float pos[4];
-    OvlObj *base = &g_ovl_objs[0];
+    Ovl09382Obj *base = &g_ovl_objs[0];
     OvlVec3 *v2 = &part->v100;
     OvlVec3 *v1 = &part->vD0;
 
@@ -56,7 +52,7 @@ void ovl_09382_0bf0(OvlPart *part) {
     func_002DCE08(pos, mat, pos);
 
     if (pos[1] >= g_ovl_floor_y) {
-        OvlObj *it = fn_ovl_4580();
+        Ovl09382Obj *it = fn_ovl_4580();
         if (it != 0) {
             fn_ovl_3a48(g_ovl_mgr, it, 2, 1, 0, 0, 0.01f);
             it->rot.y = func_002B3DB0(6.2831854820251465f);

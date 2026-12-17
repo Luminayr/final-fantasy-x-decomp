@@ -30,16 +30,7 @@ typedef struct {
     s32 w28;
 } Ovl09557Src;
 
-typedef struct {
-    void *p00;
-    void *p04;
-    void *p08;
-    void *p0C;
-    void *p10;
-    void *p14;
-    void *p18;
-    void *p1C;
-} Args20;
+#include "../../types/Args20.h"
 
 typedef struct {
     void *p00;

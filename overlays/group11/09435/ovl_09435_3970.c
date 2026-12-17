@@ -1,9 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    int w0;
-    int count;
-} List9435;
+#include "../../types/List9435.h"
 
 extern List9435 D_01B00718;
 extern void func_01B038A0(int, int);

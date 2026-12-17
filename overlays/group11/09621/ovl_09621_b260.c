@@ -1,10 +1,6 @@
 #include "common.h"
 
-typedef struct {
-    u8 *p00;
-    u32 w04;
-    float f08;
-} Arg4698;
+#include "../../types/Arg4698.h"
 
 void func_01B04698(Arg4698 *a0)
 {
