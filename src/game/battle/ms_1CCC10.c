@@ -358,14 +358,12 @@ void MsEffectProcess(int mode) {
                 int one = 1;
                 obj = c->effectOverlay;
                 func_002F8660(0);
-                if (mode == 0) {
-                    goto loop_c0;
+                if (mode != 0) {
+                    if (mode == one) {
+                        goto loop_c1;
+                    }
+                    continue;
                 }
-                if (mode == one) {
-                    goto loop_c1;
-                }
-                continue;
-            loop_c0:
                 obj->process0(0);
                 continue;
             loop_c1:
@@ -377,14 +375,12 @@ void MsEffectProcess(int mode) {
         register int one __asm__("$19") = 1; /* DEBT(REG): keep the event mode comparison in s3 across the call. */
         obj = D_00662614;
         func_002F8660(0);
-        if (mode == 0) {
-            goto end_c0;
+        if (mode != 0) {
+            if (mode == one) {
+                goto end_c1;
+            }
+            return;
         }
-        if (mode == one) {
-            goto end_c1;
-        }
-        return;
-    end_c0:
         obj->process0(0);
         return;
     end_c1:

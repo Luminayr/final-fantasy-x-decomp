@@ -645,23 +645,22 @@ int func_00158AA8(void)
         case 2:
             if (D_0058FE54->b5075D != 0) {
                 D_0030D407 = 10;
-                goto step10;
+            } else {
+                if (D_0058FE54->b5075C != 0) {
+                    D_0030D407 = 30;
+                    goto step30;
+                }
+                D_0030D407 = 3;
+                /* fallthrough */
+            case 3:
+                if (func_0015C9B0(D_0058FE54) != 0) {
+                    break;
+                }
+                ((int (*)(int))func_206C630)(D_0058FE54->w50544);
+                D_0030D407 = 40;
+                goto step40;
+            case 10:
             }
-            if (D_0058FE54->b5075C != 0) {
-                D_0030D407 = 30;
-                goto step30;
-            }
-            D_0030D407 = 3;
-            /* fallthrough */
-        case 3:
-            if (func_0015C9B0(D_0058FE54) != 0) {
-                break;
-            }
-            ((int (*)(int))func_206C630)(D_0058FE54->w50544);
-            D_0030D407 = 40;
-            goto step40;
-        case 10:
-        step10:
             if (func_0015C968(D_0058FE54) != 0) {
                 break;
             }
@@ -687,20 +686,19 @@ int func_00158AA8(void)
             D_0058FE54->w50544 = -1;
             if (D_0058FE54->w50714 == 0) {
                 D_0030D407 = 100;
-                goto step100;
+            } else {
+                func_002D5F58(1);
+                D_0030D407 = 50;
+                /* fallthrough */
+            case 50:
+                if (func_002D64E0(0) != 0) {
+                    break;
+                }
+                D_0030D407 = 100;
+                D_0058FE54->w50714 = 0;
+                /* fallthrough */
+            case 100:
             }
-            func_002D5F58(1);
-            D_0030D407 = 50;
-            /* fallthrough */
-        case 50:
-            if (func_002D64E0(0) != 0) {
-                break;
-            }
-            D_0030D407 = 100;
-            D_0058FE54->w50714 = 0;
-            /* fallthrough */
-        case 100:
-        step100:
             ((void (*)(s32 *))Sg_GetDBuffDC)(&dc);
             if (!(dc & 1)) {
                 break;

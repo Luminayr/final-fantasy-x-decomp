@@ -1369,13 +1369,11 @@ retry:
     if (func_002FB2F8(cd + 1, 0x1001, 0) < 0) {
         return 0;
     }
-    if (cd[0].serve != 0 && cd[1].serve != 0) {
-        goto ready;
+    if (!(cd[0].serve != 0 && cd[1].serve != 0)) {
+        for (i = 0x10000; i != -1; i--) {
+        }
+        goto retry;
     }
-    for (i = 0x10000; i != -1; i--) {
-    }
-    goto retry;
-ready:
     func_002F8660(0);
     D_0069BF74 = D_0069BF78 = 0;
     D_0069C8CC = 0;

@@ -1698,27 +1698,23 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
             register u8 *nbS1 __asm__("$17") = nb;
             u8 *vbT7 = vb;
             u32 chk400 = (flags | omd0) & 0x400;
-            if (chk400 == 0) {
-                goto call_14d8;
-            }
-            {
-                u32 chk8 = omd0 & 8;
-                if (chk8 == 0) {
-                    goto call_17f0;
+            if (chk400 != 0) {
+                {
+                    u32 chk8 = omd0 & 8;
+                    if (chk8 != 0) {
+                        OP_MD_SKIN_TRANSFORM_AND_LIGHT(reqBuf, omd, vcnt, nbS1, vbT7);
+                        nbOut = nbS1;
+                        __asm__("" : "+r"(omd) : "r"(nbOut)); /* DEBT(ORDER): move a1 first, lw primOfs ready at cycle 1 */
+                        vbOut = vb;
+                        __asm__("" : "+r"(vbOut) : "r"(nbOut)); /* DEBT(ORDER): move a0 second */
+                        primOfs = omd->pa;
+                        prim = (OmdPrimH *)((u8 *)omd + primOfs);
+                        goto after_prim;
+                    }
+                    func_002D17F0(omd, reqBuf, spr);
+                    goto load_clip;
                 }
-                OP_MD_SKIN_TRANSFORM_AND_LIGHT(reqBuf, omd, vcnt, nbS1, vbT7);
-                nbOut = nbS1;
-                __asm__("" : "+r"(omd) : "r"(nbOut)); /* DEBT(ORDER): move a1 first, lw primOfs ready at cycle 1 */
-                vbOut = vb;
-                __asm__("" : "+r"(vbOut) : "r"(nbOut)); /* DEBT(ORDER): move a0 second */
-                primOfs = omd->pa;
-                prim = (OmdPrimH *)((u8 *)omd + primOfs);
-                goto after_prim;
-            call_17f0:
-                func_002D17F0(omd, reqBuf, spr);
-                goto load_clip;
             }
-        call_14d8:
             func_002D14D8(omd, reqBuf, spr);
         }
 

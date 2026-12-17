@@ -2584,14 +2584,12 @@ check_wait:
         advance = 0;
         running = 0;
         st = bind->externalState;
-        if (st == 0) {
-            goto ext_0;
+        if (st != 0) {
+            if (st == one) {
+                goto ext_1;
+            }
+            break;
         }
-        if (st == one) {
-            goto ext_1;
-        }
-        break;
-    ext_0:
         slot = &bind->pending;
         bind->externalState = one;
         func_0014BA30(arg, a, slot, ctx);

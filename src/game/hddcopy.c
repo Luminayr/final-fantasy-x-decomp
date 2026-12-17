@@ -845,26 +845,24 @@ int func_00167488(void)
             if (ret != max_chunk) {
                 goto close_and_check;
             }
-            if (func_002EEE88(buf1, buf2, 0x100000) == 0) {
-                goto big_chunk_done;
-            }
-            ret = func_002FC8E8(fd, -0x100000, 1);
-            if (ret < 0) {
-                goto close_and_check;
-            }
-            {
-                register int wr __asm__("$2") = write_retry;
-                __asm__("" : "+r"(wr) : "r"(chunk2));
-                wr = wr + 1;
-                write_retry = wr;
-                if (wr < 4) {
-                    goto big_chunk_write;
+            if (func_002EEE88(buf1, buf2, 0x100000) != 0) {
+                ret = func_002FC8E8(fd, -0x100000, 1);
+                if (ret < 0) {
+                    goto close_and_check;
                 }
-            }
-            func_002FC768(fd);
-            goto unlink_and_retry;
+                {
+                    register int wr __asm__("$2") = write_retry;
+                    __asm__("" : "+r"(wr) : "r"(chunk2));
+                    wr = wr + 1;
+                    write_retry = wr;
+                    if (wr < 4) {
+                        goto big_chunk_write;
+                    }
+                }
+                func_002FC768(fd);
+                goto unlink_and_retry;
 
-        big_chunk_done:
+            }
             rem -= 0x100000;
             lba += 0x200;
             if (rem <= 0) {

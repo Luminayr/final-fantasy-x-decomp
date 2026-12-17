@@ -585,18 +585,15 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
             VU0_OP("vwaitq");
             VU0_OP("vaddq.x $vf29, $vf0, Q");
             VU0_QMFC2_NI(z, 29);
-            if ((s32)z != 0) {
-                goto nz;
+            if ((s32)z == 0) {
+                VU0_OP("vmove.xyzw $vf26, $vf0");
+                ACD_NOREORDER();
+            } else {
+                VU0_OP("vdiv Q, $vf27x, $vf29x");
+                ACD_REORDER();
+                VU0_OP("vwaitq");
+                VU0_OP("vmulq.xyz $vf26, $vf26, Q");
             }
-            VU0_OP("vmove.xyzw $vf26, $vf0");
-            ACD_NOREORDER();
-            goto join;
-        nz:
-            VU0_OP("vdiv Q, $vf27x, $vf29x");
-            ACD_REORDER();
-            VU0_OP("vwaitq");
-            VU0_OP("vmulq.xyz $vf26, $vf26, Q");
-        join:
             VU0_OP("vadd.xyz $vf26, $vf26, $vf31");
             VU0_SQC2(26, 0xF0, th);
             MIPS_NOP();
@@ -896,15 +893,13 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             MIPS_ASM_SWC1(t, 0xC, s3);
             MIPS_ASM_LWC1(f12, 4, s3);
             YOD_NOREORDER();
-            if (!(lim <= f12)) {
-                goto no_hit;
+            if (lim <= f12) {
+                MIPS_NOP();
+                YOD_REORDER();
+                MIPS_ASM_SWC1(lim, 4, s3);
+                MIPS_ASM_LWU(v, 0x50, th);
+                TRAIL_STEP(th)->hits = v + 1;
             }
-            MIPS_NOP();
-            YOD_REORDER();
-            MIPS_ASM_SWC1(lim, 4, s3);
-            MIPS_ASM_LWU(v, 0x50, th);
-            TRAIL_STEP(th)->hits = v + 1;
-        no_hit:
             MIPS_ASM_ADDIU(i, 0x1);
             t += dt;
             MIPS_ASM_ADDIU(s3, -0x10);
@@ -919,13 +914,11 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         u32 v;
         register s32 fl __asm__("$3"); /* DEBT(REG): Set the completion bit in v1 after the segment count check. */
         MIPS_ASM_LW(v, 0x50, th);
-        if (v != a1) {
-            goto no_flag;
+        if (v == a1) {
+            fl = (s16)*events;
+            fl |= 1;
+            *events = fl;
         }
-        fl = (s16)*events;
-        fl |= 1;
-        *events = fl;
-    no_flag:
     }
     {
         s32 c1;
@@ -1063,122 +1056,117 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 q = TRAIL_POINT_AT(s3, r);
             }
             lim = q->point.distance.value;
-            if (!(t <= lim)) {
-                goto other_path;
-            }
-            {
-                u32 kk;
-                register u32 r __asm__("$3"); /* DEBT(REG): Preserve the division remainder until the point offset is formed. */
-                register u32 ro __asm__("$5"); /* DEBT(REG): Form the byte offset in a1 for the point lookup. */
-                register OpFifoPoint *p __asm__("$3"); /* DEBT(REG): Use v1 for the second point address. */
-                long z;
-                kk = 0x70003F00;
-                r = idx % a2;
-                __asm__("" : "+r"(r)); /* DEBT(ORDER): Keep the remainder separate from the shifted byte offset. */
-                ro = r * sizeof(OpFifoPoint);
-                p = TRAIL_POINT_AT(s3, ro);
-                VU0_LQC2_IN3(31, 0, p, q, kk);
-                VU0_LQC2(30, 0, q);
-                MIPS_MFC1(z, t);
-                VU0_QMTC2_NI(28, z);
-                VU0_OP("vsub.xyz $vf26, $vf30, $vf31");
-                VU0_OP("vmul.xyz $vf29, $vf26, $vf26");
-                VU0_OP("vaddy.x $vf29, $vf29, $vf29y");
-                VU0_OP("vaddz.x $vf29, $vf29, $vf29z");
-                VU0_OP("vsqrt Q, $vf29x");
-                VU0_OP("vsubw.x $vf27, $vf28, $vf31w");
-                VU0_OP("vwaitq");
-                VU0_OP("vaddq.x $vf29, $vf0, Q");
-                VU0_QMFC2_NI(z, 29);
-                if ((s32)z != 0) {
-                    goto nz;
+            if (t <= lim) {
+                {
+                    u32 kk;
+                    register u32 r __asm__("$3"); /* DEBT(REG): Preserve the division remainder until the point offset is formed. */
+                    register u32 ro __asm__("$5"); /* DEBT(REG): Form the byte offset in a1 for the point lookup. */
+                    register OpFifoPoint *p __asm__("$3"); /* DEBT(REG): Use v1 for the second point address. */
+                    long z;
+                    kk = 0x70003F00;
+                    r = idx % a2;
+                    __asm__("" : "+r"(r)); /* DEBT(ORDER): Keep the remainder separate from the shifted byte offset. */
+                    ro = r * sizeof(OpFifoPoint);
+                    p = TRAIL_POINT_AT(s3, ro);
+                    VU0_LQC2_IN3(31, 0, p, q, kk);
+                    VU0_LQC2(30, 0, q);
+                    MIPS_MFC1(z, t);
+                    VU0_QMTC2_NI(28, z);
+                    VU0_OP("vsub.xyz $vf26, $vf30, $vf31");
+                    VU0_OP("vmul.xyz $vf29, $vf26, $vf26");
+                    VU0_OP("vaddy.x $vf29, $vf29, $vf29y");
+                    VU0_OP("vaddz.x $vf29, $vf29, $vf29z");
+                    VU0_OP("vsqrt Q, $vf29x");
+                    VU0_OP("vsubw.x $vf27, $vf28, $vf31w");
+                    VU0_OP("vwaitq");
+                    VU0_OP("vaddq.x $vf29, $vf0, Q");
+                    VU0_QMFC2_NI(z, 29);
+                    if ((s32)z == 0) {
+                        VU0_OP("vmove.xyzw $vf26, $vf0");
+                        YOD_NOREORDER();
+                    } else {
+                        VU0_OP("vdiv Q, $vf27x, $vf29x");
+                        YOD_REORDER();
+                        VU0_OP("vwaitq");
+                        VU0_OP("vmulq.xyz $vf26, $vf26, Q");
+                    }
+                    VU0_OP("vadd.xyz $vf26, $vf26, $vf31");
+                    VU0_SQC2(26, 0xF0, th);
+                    MIPS_NOP();
                 }
-                VU0_OP("vmove.xyzw $vf26, $vf0");
-                YOD_NOREORDER();
-                goto join;
-            nz:
-                VU0_OP("vdiv Q, $vf27x, $vf29x");
-                YOD_REORDER();
-                VU0_OP("vwaitq");
-                VU0_OP("vmulq.xyz $vf26, $vf26, Q");
-            join:
-                VU0_OP("vadd.xyz $vf26, $vf26, $vf31");
-                VU0_SQC2(26, 0xF0, th);
-                MIPS_NOP();
-            }
-            m100 = th->scratch.bytes;
-            m2C0 = (u8 *)th->m2C0;
-            op_unit_m_scale(m100, w->scale * 0.000244140625f);
-            func_002B5880((Vec4 *)th->scratch.matrix[3], YOD_V(void *, sp.l), (Vec4 *)th->mC0[3]);
-            {
-                u8 *m80a = (u8 *)th;
-                m80a += 0x80;
-                func_002B56D8(m80a, m2C0, m100);
-            }
-            {
-                u8 *a0m = m100;
-                if (sub->data.draw.params.half[1] != 0) {
-                    register float k16 __asm__("$f0"); /* DEBT(REG): Hold the conversion factor in f0. */
-                    register float cv __asm__("$f20"); /* DEBT(REG): Convert the depth adjustment in f20. */
-                    register u8 *a1m __asm__("$5"); /* DEBT(REG): Pass the projection matrix in a1. */
-                    u8 *a2m; /* DEBT(REG): Pass the source matrix in a2. */
-                    s32 h;
-                    float f1v;
-                    th->result.shape.secondMatrix = m100;
-                    k16 = 0.0625f;
-                    __asm__ volatile("" : "+r"(a0m), "+f"(k16)); /* DEBT(ORDER): Prepare the destination before loading the depth adjustment. */
-                    a1m = m2C0;
-                    YOD_SEQ();
-                    h = sub->data.draw.params.half[1];
-                    a2m = a0m;
-                    f1v = th->scratch.matrix[3][2];
-                    cv = (float)h;
-                    th->scratch.matrix[3][2] = f1v + cv * k16;
-                    func_002B56D8(a0m, a1m, a2m);
-                } else {
-                    th->result.shape.secondMatrix = 0;
+                m100 = th->scratch.bytes;
+                m2C0 = (u8 *)th->m2C0;
+                op_unit_m_scale(m100, w->scale * 0.000244140625f);
+                func_002B5880((Vec4 *)th->scratch.matrix[3], YOD_V(void *, sp.l), (Vec4 *)th->mC0[3]);
+                {
+                    u8 *m80a = (u8 *)th;
+                    m80a += 0x80;
+                    func_002B56D8(m80a, m2C0, m100);
                 }
-            }
-            th->result.shape.packet = sp.pkt;
-            YOD_SEQ();
-            {
-                DRAW_TRAIL_SEGMENT(rv, w, sub, sp.dst, th);
-            }
-            i += 1;
-            {
-                register ScriptSub *o __asm__("$6"); /* DEBT(REG): Retain the linked slot across the intervening scalar loads. */
-                register float f2 __asm__("$f2"); /* DEBT(REG): Keep the phase step in f2 before conversion. */
-                float f0;
-                float f1;
-                register float f3t __asm__("$f3"); /* DEBT(REG): Transfer the converted phase step through f3. */
-                s32 sh;
-                register s32 nn __asm__("$2"); /* DEBT(REG): Reload the segment count in v0. */
-                u32 e;
-                register s32 lt __asm__("$4"); /* DEBT(REG): Retain the loop test in a0 while updating phase. */
-                register s32 sh2 __asm__("$2"); /* DEBT(REG): Reuse v0 for twice the phase step. */
-                o = YOD_V(ScriptSub *, sp.other);
-                t += dt;
-                f2 = o->params[0].xyz[2];
+                {
+                    u8 *a0m = m100;
+                    if (sub->data.draw.params.half[1] != 0) {
+                        register float k16 __asm__("$f0"); /* DEBT(REG): Hold the conversion factor in f0. */
+                        register float cv __asm__("$f20"); /* DEBT(REG): Convert the depth adjustment in f20. */
+                        register u8 *a1m __asm__("$5"); /* DEBT(REG): Pass the projection matrix in a1. */
+                        u8 *a2m; /* DEBT(REG): Pass the source matrix in a2. */
+                        s32 h;
+                        float f1v;
+                        th->result.shape.secondMatrix = m100;
+                        k16 = 0.0625f;
+                        __asm__ volatile("" : "+r"(a0m), "+f"(k16)); /* DEBT(ORDER): Prepare the destination before loading the depth adjustment. */
+                        a1m = m2C0;
+                        YOD_SEQ();
+                        h = sub->data.draw.params.half[1];
+                        a2m = a0m;
+                        f1v = th->scratch.matrix[3][2];
+                        cv = (float)h;
+                        th->scratch.matrix[3][2] = f1v + cv * k16;
+                        func_002B56D8(a0m, a1m, a2m);
+                    } else {
+                        th->result.shape.secondMatrix = 0;
+                    }
+                }
+                th->result.shape.packet = sp.pkt;
                 YOD_SEQ();
-                sp.pkt = rv;
-                MIPS_CVT_W_S(f3t, f2);
-                MIPS_MFC1(sh, f3t);
-                nn = YOD_V(s32, sp.n);
-                f0 = w->scale;
-                f1 = w->scaleStep;
-                lt = i < nn;
-                e = w->phase;
-                sh2 = sh << 1;
-                f0 -= f1;
-                e -= sh2;
-                w->phase = e;
-                w->scale = f0;
-                if (lt) {
-                    goto next;
+                {
+                    DRAW_TRAIL_SEGMENT(rv, w, sub, sp.dst, th);
                 }
+                i += 1;
+                {
+                    register ScriptSub *o __asm__("$6"); /* DEBT(REG): Retain the linked slot across the intervening scalar loads. */
+                    register float f2 __asm__("$f2"); /* DEBT(REG): Keep the phase step in f2 before conversion. */
+                    float f0;
+                    float f1;
+                    register float f3t __asm__("$f3"); /* DEBT(REG): Transfer the converted phase step through f3. */
+                    s32 sh;
+                    register s32 nn __asm__("$2"); /* DEBT(REG): Reload the segment count in v0. */
+                    u32 e;
+                    register s32 lt __asm__("$4"); /* DEBT(REG): Retain the loop test in a0 while updating phase. */
+                    register s32 sh2 __asm__("$2"); /* DEBT(REG): Reuse v0 for twice the phase step. */
+                    o = YOD_V(ScriptSub *, sp.other);
+                    t += dt;
+                    f2 = o->params[0].xyz[2];
+                    YOD_SEQ();
+                    sp.pkt = rv;
+                    MIPS_CVT_W_S(f3t, f2);
+                    MIPS_MFC1(sh, f3t);
+                    nn = YOD_V(s32, sp.n);
+                    f0 = w->scale;
+                    f1 = w->scaleStep;
+                    lt = i < nn;
+                    e = w->phase;
+                    sh2 = sh << 1;
+                    f0 -= f1;
+                    e -= sh2;
+                    w->phase = e;
+                    w->scale = f0;
+                    if (lt) {
+                        goto next;
+                    }
+                }
+                goto done;
             }
-            goto done;
-        other_path:
             {
                 register u32 j __asm__("$2") = sp.j; /* DEBT(REG): Reload the scan index into v0. */
                 u32 j1;

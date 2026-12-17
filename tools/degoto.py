@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 os.chdir(ROOT)
 sys.path.insert(0, str(ROOT / "tools"))
 import dehack as dh  # noqa: E402
+from tidy_negations import negate, balanced
 
 GOTO = re.compile(r"\bgoto\s+([A-Za-z_]\w*)\s*;")
 LABEL = re.compile(r"^(\s*)([A-Za-z_]\w*)\s*:(?!:)\s*(.*)$")
@@ -221,12 +222,7 @@ def rewrite(lines, c):
     if kind == "skip":
         mg = IFGOTO.match(lines[g])
         ind, cond = mg.group(1), mg.group(2).strip()
-        neg = f"!({cond})"
-        m2 = re.fullmatch(r"!\s*\((.*)\)", cond)
-        if m2 and cond_ok(m2.group(1)):
-            neg = m2.group(1)
-        elif re.fullmatch(r"[A-Za-z_][\w\.\->\[\]]*", cond):
-            neg = f"!{cond}"
+        neg = negate(cond)
         new = [f"{ind}if ({neg}) {{"] + indent_block(lines[g + 1:L]) + [f"{ind}}}"]
         return lines[:g] + new + label_line + lines[L + 1:]
     if kind == "loop":
@@ -248,6 +244,13 @@ def rewrite(lines, c):
         close = lines[j]
         ind = re.match(r"\s*", close).group(0)
         body = lines[g + 1:j]
+        opener = g - 1
+        while opener >= 0 and not lines[opener].strip():
+            opener -= 1
+        mo = re.match(r"^(\s*)if \((.*)\) \{\s*$", lines[opener]) if opener >= 0 else None
+        if mo and not any(x.strip() for x in body) and balanced(mo.group(2)) and mo.group(1) == ind:
+            # `if (c) { goto L; } T... L:` -> `if (!c) { T... }`
+            return lines[:opener] + [f"{ind}if ({negate(mo.group(2))}) {{"] + indent_block(lines[j + 1:L]) + [f"{ind}}}"] + label_line + lines[L + 1:]
         new = lines[:g] + body + [f"{ind}}} else {{"] + indent_block(lines[j + 1:L]) + [f"{ind}}}"] + label_line + lines[L + 1:]
         return new
     return lines
@@ -309,7 +312,7 @@ def main():
         import dehack_src as ds
         for p in sorted(Path("src").rglob("*.c")):
             s = str(p)
-            if (only and only not in s) or "__FILE__" in p.read_text(errors="replace"):
+            if (only and only not in s) or s.startswith("src/sdk/") or "__FILE__" in p.read_text(errors="replace"):
                 continue
             if GOTO.search(p.read_text(errors="replace")):
                 todo.append((s, []))

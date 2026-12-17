@@ -1969,78 +1969,76 @@ int MsScreenProcess(int idx)
         return 1;
     }
     p = &ms_screen[idx];
-    if (p->fC0 == 0) {
-        goto none;
-    }
-    c = p->fC1;
-    func_001A65E0(c);
-    ms_screen_now = p;
-    ms_camera_now = &D_00314840[c];
-    for (i = 0; i < 2; i++) {
-        cur = p->current[i];
-        oth = p->current[1 - i];
-        v60 = p->offset[i];
-        MMI_COPY_LQ_T0(cur, p->base[i]);
-        MMI_COPY_SQ_T0(cur);
-        v60[0] = (oth[2] - (float)D_00314250) * 0.5f;
-        v60[1] = (oth[3] - (float)D_00314254) * 0.5f;
-        if (p->fC2[i] != 0) {
-            switch (p->fC2[i]) {
-            case 1:
-                cur[2] = oth[2];
-                cur[3] = oth[3];
-                break;
-            case 2:
-                v60[0] = 0.0f;
-                v60[1] = 0.0f;
-                MMI_COPY_LQ_T0(cur, oth);
-                MMI_COPY_SQ_T0(cur);
-                break;
+    if (p->fC0 != 0) {
+        c = p->fC1;
+        func_001A65E0(c);
+        ms_screen_now = p;
+        ms_camera_now = &D_00314840[c];
+        for (i = 0; i < 2; i++) {
+            cur = p->current[i];
+            oth = p->current[1 - i];
+            v60 = p->offset[i];
+            MMI_COPY_LQ_T0(cur, p->base[i]);
+            MMI_COPY_SQ_T0(cur);
+            v60[0] = (oth[2] - (float)D_00314250) * 0.5f;
+            v60[1] = (oth[3] - (float)D_00314254) * 0.5f;
+            if (p->fC2[i] != 0) {
+                switch (p->fC2[i]) {
+                case 1:
+                    cur[2] = oth[2];
+                    cur[3] = oth[3];
+                    break;
+                case 2:
+                    v60[0] = 0.0f;
+                    v60[1] = 0.0f;
+                    MMI_COPY_LQ_T0(cur, oth);
+                    MMI_COPY_SQ_T0(cur);
+                    break;
+                }
+            }
+            for (j = 0; j < 4; j++) {
+                MsCameraMoveCalc(0, &p->current[i][j], &p->fade[i][j], p->target[i][j]);
+            }
+            if (p->fC2[i] == 3) {
+                cur[0] += ((float)D_00314250 - cur[2]) * 0.5f;
+                cur[1] += ((float)D_00314254 - cur[3]) * 0.5f;
             }
         }
-        for (j = 0; j < 4; j++) {
-            MsCameraMoveCalc(0, &p->current[i][j], &p->fade[i][j], p->target[i][j]);
+        for (j = 0; j < 2; j++) {
+            if (p->shake[j].mode != 0) {
+                float *phase = &p->shakePhase[j];
+                func_001AB838(&p->shake[j], &p->shakeOffset[j], *phase);
+                *phase += p->shakeStep[j];
+            }
         }
-        if (p->fC2[i] == 3) {
-            cur[0] += ((float)D_00314250 - cur[2]) * 0.5f;
-            cur[1] += ((float)D_00314254 - cur[3]) * 0.5f;
+        for (i = 0; i < 2; i++) {
+            cur = p->current[i];
+            v60 = p->offset[i];
+            for (j = 0; j < 4; j++) {
+                cur[j] = (float)(int)cur[j];
+            }
+            v60[0] = (float)(int)v60[0];
+            v60[1] = (float)(int)v60[1];
         }
-    }
-    for (j = 0; j < 2; j++) {
-        if (p->shake[j].mode != 0) {
-            float *phase = &p->shakePhase[j];
-            func_001AB838(&p->shake[j], &p->shakeOffset[j], *phase);
-            *phase += p->shakeStep[j];
+        if (ms_effect_camera_flag != 0) {
+            _sp_func_001ACCB0(D_00314260, p);
+            _sp_func_001ACB48(D_003142A0, &D_0065FE00, &D_0065FE10, &D_0065FE20, D_0065FDF0);
+        } else if (D_003142E0 == 0) {
+            _sp_func_001ACCB0(D_00314260, p);
+            _sp_func_001ACB48(D_003142A0, &ms_camera_now->rec[1].v10, &ms_camera_now->rec[0].v10, ms_camera_now, ms_camera_now->fC98);
         }
-    }
-    for (i = 0; i < 2; i++) {
-        cur = p->current[i];
-        v60 = p->offset[i];
-        for (j = 0; j < 4; j++) {
-            cur[j] = (float)(int)cur[j];
+        if (ms_camera_now->wCB0 != 0) {
+            if (ms_screen_now->fD0 != ms_camera_now->wCB4 || ms_screen_now->fD4 != ms_camera_now->wCB8[0] || ms_screen_now->fD8 != ms_camera_now->wCB8[1]) {
+                ms_screen_now->fD0 = ms_camera_now->wCB4;
+                ms_screen_now->fD4 = ms_camera_now->wCB8[0];
+                ms_screen_now->fD8 = ms_camera_now->wCB8[1];
+                Sg_SetFocus(0, ms_screen_now->fD4);
+                Sg_SetFocus(1, ms_screen_now->fD8);
+                Sg_EnFocus(ms_screen_now->fD0);
+            }
         }
-        v60[0] = (float)(int)v60[0];
-        v60[1] = (float)(int)v60[1];
+        return 0;
     }
-    if (ms_effect_camera_flag != 0) {
-        _sp_func_001ACCB0(D_00314260, p);
-        _sp_func_001ACB48(D_003142A0, &D_0065FE00, &D_0065FE10, &D_0065FE20, D_0065FDF0);
-    } else if (D_003142E0 == 0) {
-        _sp_func_001ACCB0(D_00314260, p);
-        _sp_func_001ACB48(D_003142A0, &ms_camera_now->rec[1].v10, &ms_camera_now->rec[0].v10, ms_camera_now, ms_camera_now->fC98);
-    }
-    if (ms_camera_now->wCB0 != 0) {
-        if (ms_screen_now->fD0 != ms_camera_now->wCB4 || ms_screen_now->fD4 != ms_camera_now->wCB8[0] || ms_screen_now->fD8 != ms_camera_now->wCB8[1]) {
-            ms_screen_now->fD0 = ms_camera_now->wCB4;
-            ms_screen_now->fD4 = ms_camera_now->wCB8[0];
-            ms_screen_now->fD8 = ms_camera_now->wCB8[1];
-            Sg_SetFocus(0, ms_screen_now->fD4);
-            Sg_SetFocus(1, ms_screen_now->fD8);
-            Sg_EnFocus(ms_screen_now->fD0);
-        }
-    }
-    return 0;
-none:
     return -1;
 }
 
