@@ -138,7 +138,7 @@ extern struct { u8 pad[0x2C]; u32 f2C; } D_01B026F8, D_01B02730;
 extern u8 D_01B17380[];
 extern void *D_01B173AC;
 
-extern void *func_0013B0F8(s32);
+extern struct Chr *func_0013B0F8(s32);
 extern void Ch_GetPos(void *, float *, float *, float *);
 extern void Ch_ResetMotion(void *);
 extern s32 graphicLevelGetNameHash(void *, s32);
