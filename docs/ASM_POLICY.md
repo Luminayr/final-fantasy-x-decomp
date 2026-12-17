@@ -85,32 +85,44 @@ Single-instruction hardware primitives that appear inside ordinary C functions a
 - `VU0_STORE_VF0(p)` (`sqc2 $vf0, 0(reg)`: store the constant vector 0,0,0,1)
 - `u_long128` (`typedef unsigned int u_long128 __attribute__((mode(TI)))`)
 
-### Tier 1: one instruction, one macro (`include/vu0.h`)
+### Tier 1: VU0/MMI code inside C functions is written as the original asm blocks
 
-VU0 macro-mode and R5900 MMI instructions may be written as **one macro per instruction** inside an otherwise ordinary C
-function. The control flow, integer work, calls and register allocation stay C; the macro only names the single
-instruction (`VU0_LQC2(4, 0, p)`, `VU0_OP("vmulax.xyzw ACC, $vf4, $vf8x")`, `MMI_OP3("pextlw", d, a, b)`).
-Several macros in a row are fine; they are ordinary `asm volatile` statements and keep their order.
-A function written this way counts as C (and leaves `config/handwritten.txt`).
+The game's C wrote its VU0 macro-mode and MMI code as GCC inline asm: one `__asm__ volatile` statement per contiguous
+sequence of instructions, with the C values it reads and writes as operands (the style of Sony's `libvu0` and of the
+game's own helpers). Write it the same way:
 
-Not allowed under tier 1: one `asm` statement that carries several instructions, branches or labels, or that moves the
-function's real work into text.
+```c
+__asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                 "vmul.xyz $vf10, $vf10, $vf10\n"
+                 "vaddx.y  $vf10, $vf10, $vf10x\n"
+                 "vaddy.z  $vf10, $vf10, $vf10y\n"
+                 "vsqrt    Q, $vf10z\n"
+                 "vwaitq\n"
+                 "vaddq.x  $vf10, $vf0, Q\n"
+                 "qmfc2.ni %0, $vf10"
+                 : "=r"(dist) : "r"(v));
+```
 
-### Tier 1.5: one named VU0 operation, one macro
+1. **One block per original sequence.** Instructions that are adjacent in the original and that no C between them
+   produced go into one block. Split a sequence into several statements only where the bytes require it, i.e. where the
+   compiler scheduled C code between the original's asm statements; a single instruction between C statements is a
+   one-line `__asm__ volatile("vsub.xyz $vf26, $vf30, $vf31");`.
+2. **Operands, not pins.** Pointers, counters and results enter and leave as operands (`"r"`, `"=r"`, `"+r"`,
+   `"=&r"` for an output written before the last input is read; a `float` can be an `"r"` operand directly, the
+   compiler adds the `mfc1`/`mtc1`). VU0 registers, `ACC`, `Q` and `$vf0` are named in the text. Hard GPRs appear only as
+   clobbers of instructions that name them.
+3. **Straight-line.** No branches or labels inside a block (see §6 for the exception); control flow, calls and integer
+   work stay C.
+4. Instructions `ee-gcc` never emits but the original wrote inside its asm (trapping `addi`/`add`, explicit `nop`,
+   `sq $zero`, `cache`, `syscall`, `mfc0`) belong in the block like any other instruction; they are not debt there.
+5. A fixed operation the game repeats (a 4x4 matrix product, a vector transform) may be a named macro or `static inline`
+   with one block inside (`VU0_MUL_MATRIX(dst, a, b)` in `include/vu0.h`), with a comment saying what it computes.
 
-The game's own code evidently used inline VU0 helpers that emit a whole fixed operation as one `asm` block (the
-`sceVu0MulMatrix` / `sceVu0ApplyMatrix` style: a 4x4 matrix product, a vector transform, a perspective divide). Splitting
-such a block into one macro per instruction changes reference counts and RTL length, and with that register allocation,
-so some functions cannot match under tier 1 alone. For these, a **multi-instruction asm block is allowed** when:
-
-1. it is a named macro or `static inline` function in `include/vu0.h` (or at the top of the unit) that performs **one
-   well-defined VU0/MMI operation** (e.g. `VU0_MUL_MATRIX(dst, a, b)`), with a comment saying which operation;
-2. it is **straight-line**: no branches, labels, `.set noreorder` tricks or delay-slot games;
-3. its operands are C values (pointers/registers chosen by the compiler), not hard-wired registers, except where the
-   instruction set requires it (`ACC`, `$vf0`);
-4. control flow, integer work, calls and everything that C can express stay in C.
-
-A function written this way counts as C, like tier 1.
+Do not write new code as one wrapper macro per instruction (`VU0_LQC2(...)`, `VU0_OP("...")`): the original had no
+such layer, and splitting a block into single statements changes scheduling and register allocation, which then needs
+register pins and ordering barriers to undo. Older code was converted mechanically (each run of single-instruction
+wrappers became one block wherever every function still matched; the remaining runs are plain one-line statements).
+A function written this way counts as C.
 
 ## 5. Tier 2: whole-function inline asm (library code only)
 
@@ -136,7 +148,7 @@ Rules:
 Some large game functions were evidently C with hand-scheduled inline-asm loops: the prologue, epilogue, calls, flag
 tests that pick a variant and packet assembly are plain `ee-gcc` output, while the VU0 transform loops inside show
 hand-scheduling no compiler emits. Representing such a function as `INCLUDE_HASM` hides real C; representing the loops
-as tier-1 macros is impossible. The original structure, C around asm blocks, is kept, but only under all of these
+as straight-line tier-1 blocks is impossible. The original structure, C around asm blocks, is kept, but only under all of these
 conditions:
 
 1. **The C part is really compiled code.** Prologue, epilogue, every call, and the control flow between and around

@@ -41,8 +41,11 @@ extern void fn_ovl_4b80(void *, void *, void *);
 
 static inline void copy_vec(float *dst, float *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 int ovl_09290_0a50(void)
@@ -55,7 +58,7 @@ int ovl_09290_0a50(void)
     P8PObj *ctx;
     Ovl09290Arc *arc;
     /* DEBT(REG): Keep arc_p1 in $22 to avoid an extra move. */
-    register float *arc_p1 __asm__("$22");
+    float *arc_p1;
     u8 *sub;
 
     g_ovl_ptr_64a0 = p;
@@ -84,13 +87,17 @@ int ovl_09290_0a50(void)
     ctx->trans.f[1] -= 45.0f;
     arc = &g_ovl_5110;
     arc_p1 = arc->p1;
-    MMI_COPY_LQ_A3(arc_p1, ctx->trans.f);
-    MMI_COPY_SQ_A3(arc_p1);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(arc_p1), "r"(ctx->trans.f)
+                     : "$7", "memory");
     ctx++;
     fn_ovl_1428(0, arc->p0, 2);
     {
         /* DEBT(REG): Keep pos2 in $19 to avoid an extra move. */
-        register float *pos2 __asm__("$19") = ctx->trans.f;
+        float *pos2;
+        pos2 = ctx->trans.f;
         arc->p0[1] += 4.0f;
         arc->f20 = 0.0f;
         arc->w28 = 16;
@@ -98,8 +105,11 @@ int ovl_09290_0a50(void)
 
         fn_ovl_3d48(mgr, ctx, 0.19f, 1, 16, 20, g_ovl_dat_42e8);
         fn_ovl_1428(0, pos2, 0);
-        MMI_COPY_LQ_A3(pos2, arc_p1);
-        MMI_COPY_SQ_A3(pos2);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(pos2), "r"(arc_p1)
+                         : "$7", "memory");
     }
     p += 0x140040;
     fn_ovl_34d0(p, res, g_ovl_dat_05d8);

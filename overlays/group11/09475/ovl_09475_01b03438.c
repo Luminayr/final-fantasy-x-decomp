@@ -28,8 +28,11 @@ void func_01B03438(void) {
         ang += 6.2831855f;
     }
     work->actors[0].yaw = ang;
-    MMI_COPY_LQ_A3(work->actors[0].position, work->origin);
-    MMI_COPY_SQ_A3(work->actors[0].position);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(work->actors[0].position), "r"(work->origin)
+                     : "$7", "memory");
     work->actors[0].position[1] -= 20.0f;
     work->actors[0].unkE0 = -20.0f;
 }

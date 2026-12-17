@@ -1,3 +1,4 @@
+#include "effect_vector_copy.h"
 #include "p8_particle_setup.h"
 #include "animated_particle_slot.h"
 
@@ -26,11 +27,7 @@ void func_01B05238(int a0, int a1, float f12)
             break;
         }
         g_fn_cfb8(&p->animation, func_002B49A0(g_sym_67a0, 9, 1));
-        {
-            /* DEBT(REG): Keep q in $7 for the position lq/sq pair. */
-            register u_long128 q __asm__("$7") = *(u_long128 *)&pos;
-            *(u_long128 *)&p->pos = q;
-        }
+        copyEffectVector((u_long128 *)&p->pos, (const u_long128 *)&pos);
         /* DEBT(ORDER): Keep the vector copy ahead of the following updates. */
         __asm__ volatile("");
         {
@@ -58,11 +55,7 @@ void func_01B05238(int a0, int a1, float f12)
                 break;
             }
             g_fn_cfb8(&p->animation, func_002B49A0(g_sym_67a0, 9, 2));
-            {
-                /* DEBT(REG): Keep q in $7 for the position lq/sq pair. */
-                register u_long128 q __asm__("$7") = *(u_long128 *)&pos;
-                *(u_long128 *)&p->pos = q;
-            }
+            copyEffectVector((u_long128 *)&p->pos, (const u_long128 *)&pos);
             /* DEBT(ORDER): Keep the vector copy ahead of the following updates. */
             __asm__ volatile("");
             i++;
@@ -81,10 +74,9 @@ void func_01B05238(int a0, int a1, float f12)
                 float s = func_002B3DB0(0.025f) + 0.15f;
                 p->life = 0x1B;
                 p->endColor.rgba[3] = a1;
-                p->baseScale = s;
-                /* DEBT(ORDER): Keep the scale store before the color duration reset. */
-                __asm__ volatile("");
                 p->colorDuration = 0;
+                /* DEBT(ORDER): Keep the scale store before the color duration reset. */
+                p->baseScale = s;
             }
         }
     } while (i <= 0);

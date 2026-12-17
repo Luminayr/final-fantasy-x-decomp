@@ -24,19 +24,21 @@ extern P8PObj *g_ovl_work;
 extern SpawnTbl_09682_0be0 g_ovl_tbl[];
 extern u8 g_ovl_mgr[];
 
-extern void fn_ovl_3950(void *, void *, int, int, float, int, int);
+extern int fn_ovl_3950(void *, void *, int, int, float, int, int);
 
 P8PObj *ovl_09682_0be0(int idx)
 {
     SpawnTbl_09682_0be0 *e = &g_ovl_tbl[idx];
     P8PObj *ctx = &g_ovl_work[idx];
-    /* DEBT(REG): pin dst to v1 to match register allocation */
-    register P8Vec *dst __asm__("$3");
+    P8Vec *dst;
 
     fn_ovl_3950(g_ovl_mgr, ctx, e->w18, 0, e->f10, 0, 0);
     dst = &ctx->trans;
-    MMI_COPY_LQ_A3(dst, &e->pos);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(&e->pos)
+                     : "$7", "memory");
     ctx->rot.v.y = e->f14;
     return ctx;
 }

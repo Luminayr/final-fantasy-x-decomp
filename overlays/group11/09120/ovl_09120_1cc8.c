@@ -69,25 +69,19 @@ void ovl_09120_1cc8(Ovl9120Eff_09120 *eff) {
     fn_ovl_3240(m0);
 
     {
-        /* DEBT(FAKE): pin v0/a0/v1 for 8cf8 message at 16(sp) */
-        void **m16;
         void *p370 = g_ovl_p370;
         void **v0;
         p7a8 = g_ovl_dat_07a8;
         p540 = g_ovl_dat_0540;
         v0 = m0 + 4;
         m0[4] = p7a8;
-        {
-            void **a0 = v0;
-            m0[8] = p370;
-            p7a8_2 = p7a8 + 56;
-            *(void **)&v0[1] = p768;
-            *(void **)&v0[2] = p540;
-            m0[7] = p1248;
-            m0[9] = 0;
-            m16 = a0;
-        }
-        fn_ovl_8cf8(m16);
+        m0[8] = p370;
+        p7a8_2 = p7a8 + 56;
+        v0[1] = p768;
+        v0[2] = p540;
+        m0[7] = p1248;
+        m0[9] = 0;
+        fn_ovl_8cf8(v0);
     }
 
     m0[0] = p7a8;

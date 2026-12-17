@@ -73,23 +73,13 @@ void func_01B013C0(TargetMotion *s2)
         v3[0] = 0.0f;
         {
             float *p760 = s2->approach;
-            /* DEBT(REG): Keep pv2 in $3 to avoid a register copy during setup. */
-            register float *pv2 __asm__("$3") = v2;
-            float half = 0.5f;
-            /* DEBT(REG): Keep f1 in $f1 to avoid a register copy during setup. */
-            register float f1 __asm__("$f1");
-            /* DEBT(REG): Hold the first Y coordinate in f2 during interpolation. */
-            register float f2 __asm__("$f2");
+            float *pv2 = v2;
             /* DEBT(ORDER): Form the approach address before the temporary vector. */
-            __asm__("" : "+r"(p760), "+r"(pv2));
+            __asm__("" : "+r"(p760), "+r"(pv2) : "r"(pv2) : "$2");
             v3[2] = 0.0f;
-            /* DEBT(ORDER): Prepare the temporary before loading the control points. */
-            f1 = p3[0];
-            v2[0] = f1 + (p4[0] - f1) * half;
-            f2 = p3[1];
-            v2[1] = f2 + (p4[1] - f2) * half;
-            f1 = p3[2];
-            v2[2] = f1 + (p4[2] - f1) * half;
+            v2[0] = p3[0] + (p4[0] - p3[0]) * 0.5f;
+            v2[1] = p3[1] + (p4[1] - p3[1]) * 0.5f;
+            v2[2] = p3[2] + (p4[2] - p3[2]) * 0.5f;
             v2[3] = one;
             COPY_VEC4_BOTH(p760, pv2);
         }

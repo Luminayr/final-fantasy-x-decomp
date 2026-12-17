@@ -59,54 +59,42 @@ void ovl_09431_1c2b0(Event *ctx)
     int target;
     int random;
     int useWeights;
-    register int finished __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register int side __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    int side;
+    register u32 tmp_v0 __asm__("$2");
     int angle;
     int doubled;
     void *particle;
     float strength;
     float probability;
-
-    register u8 *part __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
 again:
     switch (obj->state) {
     case 0: {
         void **args;
-        register u8 *control __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
-        u8 *style;
-        register u8 *kind __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
-        register u8 *type __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
         void *value;
-        int variant;
-        u8 *page;
+        u8 *control;
+        u8 *style;
+        register u8 *type __asm__("$5");
 
-        register void **packet __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
-        register Resources *assets __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
         if (obj->wait > 0)
             break;
-        assets = EFFECT_RESOURCES;
-        value = assets->handle;
+        tmp_v0 = (u32)EFFECT_RESOURCES;
+        value = ((Resources *)tmp_v0)->handle;
         style = D_01B00B08;
-        kind = D_01B008E0;
+        tmp_v0 = (u32)D_01B008E0;
         type = D_01B00850;
-        variant = 1;
         args = msg;
-
         args[1] = style;
-        args[2] = kind;
+        args[2] = (u8 *)tmp_v0;
         args[3] = type;
         control = obj->controller;
         msg[4] = value;
-        args[5] = (void *)variant;
+        args[5] = (void *)1;
         msg[0] = control;
         func_01B2B428(args);
         msg[0] = control;
-        page = (u8 *)obj + 0x8000;
-        packet = msg;
-        *(int *)(page + 0xC5C) |= 6;
-        __asm__("" : : "r"(packet)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        msg[1] = 0;
-        func_01B2B3F0(packet);
+        *(u32 *)(obj->controller + 0x2C) |= 6;
+        *(u32 *)&msg[1] = 0;
+        func_01B2B3F0(args);
         obj->state = 10;
         goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
@@ -159,33 +147,29 @@ again:
         break;
     case 10000: {
         u8 *cursor;
-        int word;
-        register int mask __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
-        finished = 0x2000;
+        side = 0x2000;
         cursor = (u8 *)&obj->slots[0].state;
         for (i = 15; i >= 0; i--) {
+            int word;
+            tmp_v0 = side & 0x2000;
             word = *(u32 *)cursor;
-            mask = finished & 0x2000;
-            finished = mask & word;
+            side = (int)tmp_v0 & word;
             cursor += sizeof(obj->slots[0]);
         }
     }
-        if (finished) {
-            part = obj->binding;
-            cleanup[0] = part;
+        if (side) {
+            cleanup[0] = obj->binding;
             func_01B268E8(&cleanup[0]);
-            cleanup[1] = part;
+            cleanup[1] = obj->binding;
             func_01B26778(&cleanup[1]);
-            part = obj->rotation;
-            cleanup[2] = part;
+            cleanup[2] = obj->rotation;
             func_01B27968(&cleanup[2]);
-            cleanup[3] = part;
+            cleanup[3] = obj->rotation;
             func_01B278C0(&cleanup[3]);
-            part = obj->matrix;
-            cleanup[4] = part;
+            cleanup[4] = obj->matrix;
             func_01B28DB8(&cleanup[4]);
-            cleanup[5] = part;
+            cleanup[5] = obj->matrix;
             func_01B28D10(&cleanup[5]);
             cleanup[6] = event->node;
             func_01B2CCF0(&cleanup[6]);

@@ -100,8 +100,7 @@ s32 func_01B00980(void) {
         s32 dur;
         u8 c80;
         u8 c48;
-        /* DEBT(REG): Keep a0 in $4 to avoid an extra move. */
-        register ColorTrack *a0 __asm__("$4");
+        ColorTrack *a0;
         /* DEBT(ORDER): Keep s6510, cff live across this instruction boundary. */
         __asm__("" : "+r"(s6510), "+r"(cff));
         dur = n + 5;
@@ -122,7 +121,7 @@ s32 func_01B00980(void) {
         s6510->end[1] = 0;
         s6510->end[0] = 0;
         /* DEBT(ORDER): Keep s6510, s6510->end[0] live across this instruction boundary. */
-        __asm__("" : "+r"(s6510) : "m"(s6510->end[0]));
+        __asm__("" : "+r"(s6510) : "m"(s6510->end[0]), "r"(c80), "r"(c80), "r"(c48));
         s6510->fix = 0;
         func_01B05AB0(a0, 0x14, dur);
         D_01B06630 = s6510->delay;

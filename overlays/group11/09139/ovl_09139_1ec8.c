@@ -103,41 +103,27 @@ void ovl_09139_1ec8(Task9139 *a0)
             func_01B07658(p);
 
             {
-                void **m16;
+                float f0 = 1.0f;
+                void *p990 = D_01B00990;
+                register float f1 __asm__("$f1") = 0.8f;
+                void **v0;
+                __asm__("" : "+f"(f1) : "f"(f0));
+                v0 = &p[4];
+                *(void *volatile *)&p[4] = w->sub590;
+                *(volatile float *)&w->scale400.z = f0;
                 {
-                    float f0 = 1.0f;
-                    void *p990 = D_01B00990;
-                    /* DEBT(REG): Keep f1 in $f1 to avoid a register copy during setup. */
-                    register float f1 __asm__("$f1") = 0.8f;
-                    void **v0;
-                    /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
-                    __asm__("" : "+f"(f1) : "f"(f0));
-                    v0 = &p[4];
-                    *(void *volatile *)&p[4] = w->sub590;
-                    *(volatile float *)&w->scale400.z = f0;
-                    {
-                        void *pc40 = D_01B00C40;
-                        /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
-                        __asm__("" : "+r"(p990), "+f"(f1) : "r"(v0));
-                        *(volatile float *)&w->scale400.w = f1;
-                        *(void *volatile *)&v0[1] = D_01B00BB8;
-                        /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
-                        __asm__("" : "+r"(v0) : : "memory");
-                        {
-                            register void **a0_ __asm__("$4") = v0;
-                            __asm__("" : "+r"(a0_) : : "memory");
-                            v0[2] = p990;
-                            p[7] = sub350;
-                            v0[4] = pc40;
-                            m16 = a0_;
-                        }
-                    }
-                    p[9] = sub3E0;
-                    w->scale400.x = f0;
-                    __asm__("" : : "f"(f0) : "memory");
-                    w->scale400.y = f0;
+                    register void *pc40 __asm__("$5") = D_01B00C40;
+                    __asm__("" : "+r"(p990), "+f"(f1) : "r"(v0));
+                    *(volatile float *)&w->scale400.w = f1;
+                    *(void *volatile *)&v0[1] = D_01B00BB8;
+                    v0[2] = p990;
+                    p[7] = sub350;
+                    v0[4] = pc40;
                 }
-                func_01B09DC8(m16);
+                p[9] = sub3E0;
+                w->scale400.y = f0;
+                w->scale400.x = f0;
+                func_01B09DC8(v0);
             }
 
             p[0] = w->sub120;
@@ -253,17 +239,13 @@ void ovl_09139_2230(Work9139 *w)
     {
         float f0 = 1.0f;
         void *p990 = D_01B00990;
-        /* DEBT(REG): Keep f1 in $f1 to avoid a register copy during setup. */
         register float f1 __asm__("$f1") = 0.8f;
         register void **v0 __asm__("$2");
-        void **m16;
-        /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
         __asm__("" : "+f"(f1) : "f"(f0));
         v0 = &p[4];
         *(void *volatile *)&p[4] = w->sub440;
         *(volatile float *)&w->scale3D0.z = f0;
         {
-            /* DEBT(REG): Keep pc40 in $5 to avoid a register copy during setup. */
             register void *pc40 __asm__("$5") = D_01B00C40;
             __asm__("" : "+r"(p990), "+f"(f1) : "r"(v0));
             *(volatile float *)&w->scale3D0.w = f1;
@@ -275,8 +257,7 @@ void ovl_09139_2230(Work9139 *w)
         *(volatile float *)&w->scale3D0.x = f0;
         *(volatile float *)&w->scale3D0.y = f0;
         v0[1] = D_01B00BB8;
-        m16 = v0;
-        func_01B09DC8(m16);
+        func_01B09DC8(v0);
     }
 
     p[0] = w->sub20;

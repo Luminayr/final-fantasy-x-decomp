@@ -40,8 +40,6 @@ int ovl_09518_09f0(void)
     P8PppMgr *mgr;
     P8PObj *ctx;
     P8Fade *fade;
-    /* DEBT(REG): pin q to s0 to match original callee-saved register allocation. */
-    register u8 *q __asm__("s0");
     float scale;
 
     g_ovl_ptr_4cf0 = p;
@@ -55,9 +53,11 @@ int ovl_09518_09f0(void)
     ctx->rot.v.y = fn_ovl_0fd8(-1);
     ctx->trans.v.y -= 20.0f;
     ctx->offset.v.z = -150.0f;
-    q = p + 0x140040;
-    fn_ovl_31a8(q, g_ovl_res, g_ovl_dat_0558);
-    ctx->attachment = q;
+    {
+        u8 *q1 = p + 0x140040;
+        fn_ovl_31a8(q1, g_ovl_res, g_ovl_dat_0558);
+        ctx->attachment = q1;
+    }
     if ((unsigned int)(fn_ovl_0eb0(0) - 8) < 10) {
         scale = 0.17999999f;
         g_ovl_obj.start[3] = 128;
@@ -79,9 +79,11 @@ int ovl_09518_09f0(void)
     fn_ovl_3a20(mgr, ctx, 1, scale, 60, 0, g_ovl_dat_3fc0);
     fn_ovl_1100(0, &ctx->trans.v.x, 1);
     ctx->rot.v.y = fn_ovl_0fd8(0);
-    q = p + 0x140000;
-    fn_ovl_31a8(q, g_ovl_res, g_ovl_dat_0540);
-    ctx->attachment = q;
+    {
+        u8 *q2 = p + 0x140000;
+        fn_ovl_31a8(q2, g_ovl_res, g_ovl_dat_0540);
+        ctx->attachment = q2;
+    }
     fade = g_ovl_fade;
     fn_ovl_46c0(&fade[0], 30, 0, 1.0f, 0.5f);
     fn_ovl_46c0(&fade[1], 30, 80, 0.5f, 1.0f);

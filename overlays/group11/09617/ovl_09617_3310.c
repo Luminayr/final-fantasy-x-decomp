@@ -52,6 +52,7 @@ void func_01B03310(Ctx3310 *a0) {
     void *tmp0;
     void *tmp1;
     u8 *s = a0->p04;
+    register void *r2 __asm__("$2");
 
 retry:
     switch (*(u32 *)(s + 0x18)) {
@@ -69,7 +70,8 @@ retry:
             void *b = *(void **)(s + 0x38);
             register void *a __asm__("$2") = s + 0x120; /* DEBT(REG): pin to match ee-gcc register allocation */
             Args3F *pf = &arg.pf;
-            arg.pf.a = a;
+            r2 = s + 0x120;
+            arg.pf.a = r2;
             arg.pf.b = b;
             pf->c = 0.25f;
             func_01B04698(pf);
@@ -165,7 +167,7 @@ retry:
                             __asm__ volatile("" : "+f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             c8f0 = D_01B008F0;
                             *(float *)(s + 0xEC) = f1;
-                            q->e = e;
+                            q->e = r2;
                             {
                                 Args6 *a0q = q;
                                 __asm__ volatile("" : "+r"(a0q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */

@@ -96,17 +96,16 @@ void func_01B0A180(ArgA180 *a0)
             void *p0C = a0->p0C;
             void **mp = m;
             void *p10 = a0->p10;
-            register void *p08 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            void *p08;
             void *p14;
             a2->p140 = p0C;
             p08 = a0->p08;
             p14 = a0->p14;
             a2->b14C = 0;
-            __asm__ volatile("" : "+r"(p08), "+r"(mp), "+r"(p10), "+r"(p14) : "m"(a2->b14C)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            a2->p148 = p10;
+            __asm__ volatile("" : "+r"(p08), "+r"(mp), "+r"(p10), "+r"(p14) : "m"(a2->b14C));
             a2->p144 = p14;
-            __asm__ volatile("" : "+r"(p08) : "m"(a2->p144)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             a2->p12C = p08;
+            a2->p148 = p10;
             m[0] = s0;
             m[1] = s2;
             func_01B0A740(mp);
@@ -121,18 +120,15 @@ void func_01B0A180(ArgA180 *a0)
     m[1] = s4;
     func_01B0A740(m);
 
-    {
-        void *p200 = s0->x200;
-        register void *p1D0 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-        register void *p1A0 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
-        p1D0 = s0->x1D0;
-        p1A0 = s0->x1A0;
-        VU0_OP("vaddw.xyz $vf31xyz, $vf0xyz, $vf0w");
-        VU0_SQC2(0, 0, p200);
-        VU0_SQC2(0, 0, p1A0);
-        VU0_OP("vmove.w $vf31w, $vf0w");
-        VU0_SQC2(31, 0, p1D0);
-    }
+    __asm__ volatile(
+        "vaddw.xyz $vf31xyz, $vf0xyz, $vf0w\n\t"
+        "sqc2 $vf0, 0(%0)\n\t"
+        "sqc2 $vf0, 0(%2)\n\t"
+        "vmove.w $vf31w, $vf0w\n\t"
+        "sqc2 $vf31, 0(%1)"
+        :
+        : "r"(s0->x200), "r"(s0->x1D0), "r"(s0->x1A0)
+        : "memory");
 
     s0->b17C = 0;
     {

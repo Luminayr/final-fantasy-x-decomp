@@ -11,8 +11,11 @@ extern ShapeAnimation **func_01B06240(void *a0, s32 a1);
 extern void func_01B07078(ShapePlayer *, ShapeAnimation *);
 
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 static inline void copy_vec_r(void *dst, void *src) {
@@ -29,13 +32,13 @@ void func_01B02630(void) {
     float *src_pos = D_01B0A568->vec1500;
     s32 i;
     /* DEBT(REG): Keep j in $17 across the inner emission loop. */
-    register s32 j __asm__("$17");
+    s32 j;
     float *vec1_p;
     float *vec0_p;
     /* DEBT(REG): Keep mat1_p in $18 across the transform loop. */
-    register float *mat1_p __asm__("$18");
+    float *mat1_p;
     /* DEBT(REG): Keep five in $19 across the transform loop. */
-    register s32 five __asm__("$19");
+    s32 five;
     AnimatedParticleSlot *p;
 
     vec0[0] = 0.0f;
@@ -44,8 +47,8 @@ void func_01B02630(void) {
     vec0[3] = 1.0f;
 
     copy_vec(pos, src_pos);
-    pos[1] -= 42.0f;
     five = 5;
+    pos[1] -= 42.0f;
     func_002DD128(mat0);
     vec1_p = vec1;
     vec0_p = vec0;

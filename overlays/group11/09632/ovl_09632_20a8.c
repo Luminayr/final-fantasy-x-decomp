@@ -8,15 +8,6 @@ static inline void copy_vec(void *src, void *dst)
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
-static inline void copy_vec_v1(void *src, void *dst)
-{
-    /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-    register void *d __asm__("$3") = dst;
-    /* DEBT(FAKE): Hand-scheduled quadword copy keeps the value in a3 until the paired sq. */
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(d) : "memory");
-}
-
 typedef struct {
     u8 pad00[0x0C];
     float f0C;
@@ -64,7 +55,7 @@ extern void func_01B04828(void *);
 extern P8Task *func_01B04FD0(P8TaskFn);
 extern void func_01B05050(void *);
 extern void func_01B05198(P8Task *);
-extern void func_01B05330(void *, void *, int, int, int, int, float);
+extern int func_01B05330(void *, void *, int, int, int, int, float);
 extern void func_01B057A0(void *, void *);
 extern void func_01B06168(float *, float *, float *);
 extern void func_01B08CA0(void *, int, int, float, float);
@@ -83,7 +74,7 @@ void func_01B020A8(void)
     m1->trans.f[1] -= 3000.0f;
 
     func_01B05330(D_01B09558, &s->sub000, 0, 0, 0, 0, 0.02f);
-    copy_vec_v1(s->vecC10, s->sub000.trans.f);
+    copy_vec(s->vecC10, s->sub000.trans.f);
     s->sub000.rot.v.y = s->fE08;
     s->sub000.trans.f[1] -= 3000.0f;
 }
@@ -119,7 +110,7 @@ void func_01B02230(P8Task *task)
         return;
     }
     func_01B05330(D_01B09558, m, 1, 0, 0, 0, 0.01f);
-    copy_vec_v1(s->vecC10, m->trans.f);
+    copy_vec(s->vecC10, m->trans.f);
     m->rot.v.y = s->fE08;
 
     m = func_01B094C0();
@@ -127,7 +118,7 @@ void func_01B02230(P8Task *task)
         return;
     }
     func_01B05330(D_01B09558, m, 0, 0, 0, 0, 0.02f);
-    copy_vec_v1(s->vecC10, m->trans.f);
+    copy_vec(s->vecC10, m->trans.f);
     m->rot.v.y = s->fE08;
 }
 

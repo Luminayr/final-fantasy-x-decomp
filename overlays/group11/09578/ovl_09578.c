@@ -177,8 +177,7 @@ void func_01B00938(W3Task *t)
     VEC3_SUB(c, b, a);
     n = (int)(rcVec3fLength((Vec4 *)c) / 6.0f);
     k = 1.0f / (float)n;
-    MIPS_MFC1(ki, k);
-    VEC3_SCALE(c, c, ki);
+    VEC3_SCALE(c, c, k);
     o->pos[0] = a[0];
     o->pos[1] = a[1];
     o->pos[2] = a[2];

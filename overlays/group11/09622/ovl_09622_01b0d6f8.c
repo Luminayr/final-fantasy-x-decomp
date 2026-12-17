@@ -34,16 +34,13 @@ void ovl_09622_d6f8(ParticleNodeInit *args)
         {
             void *p4Cr = ap->p4C;
             {
-                /* DEBT(REG): Keep the offset-0x44 source in v1 across the float constant load. */
-                register void *p44r __asm__("$3") = ap->p44;
-                /* DEBT(REG): Keep the offset-0x48 source in a1 until it is stored. */
-                register void *p48r __asm__("$5") = ap->p48;
+                void *p44r = ap->p44;
+                void *p48r = ap->p48;
                 float one = 1.0f;
-                /* DEBT(ORDER): Keep the message and both field values live through the constant load. */
-                __asm__("" : "+r"(ap), "+r"(p44r), "+r"(p48r), "+f"(one));
+                /* DEBT(ORDER): Keep the message and field values live through the constant load. */
+                __asm__("" : "+r"(ap), "+r"(p4Cr), "+r"(p44r), "+r"(p48r), "+f"(one));
                 {
-                    /* DEBT(REG): Reuse a2 for the pool once the message has been consumed. */
-                    register void *p50r __asm__("$6") = ap->pool;
+                    void *p50r = ap->pool;
                     node->p4C = p4Cr;
                     /* DEBT(ORDER): Store the offset-0x4C field before the adjacent pointers. */
                     __asm__("" : : "m"(node->p4C));

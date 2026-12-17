@@ -1,6 +1,35 @@
-#include "vu0.h"
+#include "common.h"
 
-extern u8 *D_01B0A5F0;
+typedef struct {
+    u8 pad00[0xC0];
+    float rot[2];
+    u8 padC8[0x3C];
+    void *cb104;
+} Sub130;
+
+typedef struct {
+    u8 pad00[0x130];
+    Sub130 f130;
+    u8 pad238[0x3B8];
+    u8 f5F0[0x15B4];
+    float f1BA4;
+    u8 pad1BA8[0x8];
+    u8 f1BB0[0x30];
+    float f1BE0[4];
+    float f1BF0[4];
+    float f1C00[4];
+    u8 pad1C10[0x20];
+    float f1C30[4];
+    float f1C40[4];
+    float f1C50[4];
+    u8 pad1C60[0x2B0];
+    float f1F10;
+    u8 pad1F14[0x10];
+    s32 w1F24;
+    s32 w1F28;
+} Work2DA8;
+
+extern Work2DA8 *D_01B0A5F0;
 extern u8 D_01B0A508[];
 extern u8 D_01B02D88[];
 
@@ -13,19 +42,24 @@ extern void func_01B04D38(s32, void *);
 extern void func_01B063E8(void *, void *, float, s32, s32, s32, s32);
 extern void func_01B07118(float *, void *, void *);
 
-#define copy_vec(dst, src) do { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); } while (0)
+static inline void copy_vec(float *dst, float *src)
+{
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
+}
 
 void func_01B02DA8(void)
 {
     float sp0[4];
     float sp10[4];
     float sp20[4];
-    register u8 *s4 __asm__("$20") = D_01B0A5F0; /* DEBT(REG): pin to match ee-gcc register allocation */
-    register u8 *s3 __asm__("$19"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register u8 *s2 __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register u8 *s0 __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    Work2DA8 *w = D_01B0A5F0;
+    Sub130 *sub;
 
-    func_01B06858(D_01B0A508, s4 + 0x5F0);
+    func_01B06858(D_01B0A508, w->f5F0);
     if (func_01B04408(0) == 0) {
         func_01B03AC8(0, sp0, 6);
         sp0[1] -= 0.5f;
@@ -33,12 +67,10 @@ void func_01B02DA8(void)
         func_01B03AC8(0, sp0, 4);
     }
 
-    s3 = s4 + 0x1C40;
-    copy_vec(s3, sp0);
-    __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-    sp0[1] = *(float *)(s4 + 0x1BA4);
+    copy_vec(w->f1C40, sp0);
+    sp0[1] = w->f1BA4;
     sp10[0] = 0.0f;
-    sp10[1] = *(float *)(s4 + 0x1F10);
+    sp10[1] = w->f1F10;
     sp10[2] = 0.0f;
     sp10[3] = 0.0f;
     sp20[0] = 0.0f;
@@ -47,44 +79,26 @@ void func_01B02DA8(void)
     sp20[3] = 1.0f;
     func_01B07220(sp10, sp0, sp20);
 
-    s2 = s4 + 0x1C30;
-    copy_vec(s2, sp0);
-    __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-    {
-        float f = *(float *)(s4 + 0x1F10);
-        s0 = s4 + 0x1BB0;
-        *(u32 *)(s4 + 0x1BF0) = 0;
-        *(u32 *)(s4 + 0x1BF8) = 0;
-        *(u32 *)(s4 + 0x1BFC) = 0;
-        *(float *)(s4 + 0x1BF4) = f;
-        func_01B052B8(1, s0, s4 + 0x1BF0);
-    }
+    copy_vec(w->f1C30, sp0);
+    w->f1BF0[0] = 0.0f;
+    w->f1BF0[1] = w->f1F10;
+    w->f1BF0[2] = 0.0f;
+    w->f1BF0[3] = 0.0f;
+    func_01B052B8(1, w->f1BB0, w->f1BF0);
 
-    copy_vec(s4 + 0x1BE0, sp0);
-    copy_vec(s4 + 0x1C00, sp0);
-    {
-        register u8 *a1 __asm__("$5") = s0; /* DEBT(REG): pin to match ee-gcc register allocation */
-        __asm__("" : "+r"(a1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        func_01B04D38(1, a1);
-    }
+    copy_vec(w->f1BE0, sp0);
+    copy_vec(w->f1C00, sp0);
+    func_01B04D38(1, w->f1BB0);
 
-    s0 = s4 + 0x130;
-    func_01B063E8(D_01B0A508, s0, 0.04f, 1, 0, 0, 0);
-    func_01B07118(sp10, s2, s3);
+    sub = &w->f130;
+    func_01B063E8(D_01B0A508, sub, 0.04f, 1, 0, 0, 0);
+    func_01B07118(sp10, w->f1C30, w->f1C40);
 
-    {
-        register void *a0 __asm__("$4") = s4 + 0x1C50; /* DEBT(REG): pin to match ee-gcc register allocation */
-        *(float *)(s0 + 0xC0) = sp10[0];
-        *(void **)(s0 + 0x104) = D_01B02D88;
-        *(float *)(s0 + 0xC4) = sp10[1];
-        copy_vec(a0, sp10);
-    }
+    sub->rot[0] = sp10[0];
+    sub->rot[1] = sp10[1];
+    sub->cb104 = D_01B02D88;
+    copy_vec(w->f1C50, sp10);
 
-    {
-        s32 v1 = 12;
-        s32 v0 = 1;
-        *(volatile s32 *)(s4 + 0x1F28) = v0;
-        *(volatile s32 *)(s4 + 0x1F24) = v1;
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-    }
+    w->w1F24 = 12;
+    w->w1F28 = 1;
 }

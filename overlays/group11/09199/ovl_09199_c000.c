@@ -167,8 +167,7 @@ typedef union {
 static inline void setup_animation(Msg50 *msg, Msg50 *m, AnimationNode *node,
                                    ComponentTransformNode *component, int program)
 {
-    /* DEBT(REG): Keep the program in v1 while v0 carries the transform address. */
-    register int selected asm("$3") = program;
+    int selected = program;
     /* DEBT(REG): Keep the loaded animation programs in a2 while filling the message. */
     register AnimationPrograms *resource asm("$6") = D_01B1C15C;
     u8 *data = D_01B1C130;
@@ -182,6 +181,13 @@ static inline void setup_animation(Msg50 *msg, Msg50 *m, AnimationNode *node,
 
 void func_01B0C000(ArgC000 *arg)
 {
+    register void *r2 __asm__("$2");
+    register void *r3 __asm__("$3");
+    register void *r4 __asm__("$4");
+    register int r5 __asm__("$5");
+    register void *r6 __asm__("$6");
+    register ResourceNode *r17 __asm__("$17");
+    register float step __asm__("$f2");
     u8 pad00[0x50];
     Msg50 m50;
     void *m80;
@@ -300,20 +306,18 @@ retry:
         m50.p.p8 = p5440;
         func_01B0DE30(m);
         {
-            /* DEBT(REG): Keep the command in v0 until the argument move before the call. */
-            register TransformNodeInit *message asm("$2");
             void *position;
-            message = &m50.m60.message;
+            r2 = &m50.m60.message;
             m50.m60.message.object = &p6bd0->node;
-            message->scale = scaleNode;
+            ((TransformNodeInit *)r2)->scale = scaleNode;
             /* DEBT(ORDER): Keep the command in v0 through the scale store
                before preparing the position and rotation addresses. */
-            asm("" : "+r"(message));
+            asm("" : "+r"(r2));
             position = D_01B00A20;
-            message->position = position;
-            message->parent = &D_01B00CF0;
+            ((TransformNodeInit *)r2)->position = position;
+            ((TransformNodeInit *)r2)->parent = &D_01B00CF0;
             m50.m60.message.rotation = D_01B07750;
-            func_01B18650(message);
+            func_01B18650((TransformNodeInit *)r2);
         }
         p6bd0->character = p7090->chr;
         /* Typed store, outside the union alias set. */
@@ -369,16 +373,18 @@ retry:
         m50.tracker.particle = p5120;
         func_01B0DC20(&m->tracker);
         func_01B0AFE8(&D_01B09DF8, p5120, p5180, p51e0, p5230, p5280);
-        m->resource.parent = &D_01B00CF0;
-        m->resource.source = &D_01B00AB0;
-        m50.resource.resource = D_01B00848;
-        /* DEBT(ORDER): Store the resource node before clearing its index. */
-        *(ResourceNode *volatile *)&m50.resource.object = &D_01B09AB0[0];
-        /* DEBT(ORDER): Keep the source address live through the parent store. */
-        asm("" : "+m"(m50.resource.parent) : "r"(&D_01B00AB0));
-        /* DEBT(ORDER): Clear the index after the node address is ready. */
-        *(volatile s32 *)&m50.resource.index = 0;
-        m50.resource.target = center;
+        {
+            struct Oef2Hdr *res = D_01B00848;
+            void *src = &D_01B00AB0;
+            m->resource.parent = &D_01B00CF0;
+            m->resource.source = src;
+            m50.resource.resource = res;
+            /* DEBT(ORDER): Store the resource node before clearing its index. */
+            *(ResourceNode *volatile *)&m50.resource.object = &D_01B09AB0[0];
+            /* DEBT(ORDER): Clear the index after the node address is ready. */
+            *(volatile s32 *)&m50.resource.index = 0;
+            m50.resource.target = center;
+        }
         func_01B19500(&m->resource);
         m50.countdown.object = &D_01B09AB0[0];
         m50.countdown.frames = 0;
@@ -401,8 +407,6 @@ retry:
             m->p.p4 = &D_01B00CF0;
             func_01B15578(m);
             {
-                /* DEBT(REG): Reuse v0 for the rotation address after storing component data. */
-                register u8 *rotation asm("$2");
                 /* DEBT(ORDER): Write component data before the scale factor and position. */
                 m50.transform.object = p77b0;
                 *(void *volatile *)&m->transform.componentData = &D_01B00AB0;
@@ -414,12 +418,13 @@ retry:
                    transform stores to keep the parent after the Z and W writes. */
                 ((P6LinkArg *)m)->ringParent = &D_01B00CF0;
                 *(void *volatile *)&((ComponentTransformInit *)&m50)->position = p7130;
-                rotation = D_01B07750;
-                ((ComponentTransformInit *)&m50)->rotation = rotation;
+                r2 = D_01B07750;
+                ((ComponentTransformInit *)&m50)->rotation = r2;
                 ((ComponentTransformInit *)&m50)->scale = p7270;
             }
             func_01B16D98(&m->transform);
-            setup_animation(&m50, m, p8cb0, p77b0, 5);
+            r3 = (void *)5;
+            setup_animation(&m50, m, p8cb0, p77b0, (int)r3);
             func_01B19D70(&m->animation);
             s7->state++;
         }
@@ -443,23 +448,23 @@ retry:
             m50.bonePosition.position = &p7390->v.x;
             func_01B11618(&m->bonePosition);
             {
-                /* DEBT(REG): Use a0 for W before passing the transform message. */
-                register P6Node30 *node asm("$4") = &D_01B07390;
+                r4 = &D_01B07390;
                 m50.transform.object = p7cf0;
                 m->transform.componentData = &D_01B00AB0;
                 /* DEBT(ORDER): Keep the W store after component data while using a separate position pointer. */
-                asm("" : "+r"(node) : "m"(m50.transform.componentData));
-                /* DEBT(ORDER): Keep the node in a0 through the object store
+                asm("" : "+r"(r4) : "m"(m50.transform.componentData));
+                /* DEBT(ORDER): Keep r4 in a0 through the object store
                    so the position address is ready before the parent store. */
-                asm("" : "+m"(m50.transform.object) : "r"(node));
-                node->v.w = 1.0f;
+                asm("" : "+m"(m50.transform.object) : "r"(r4));
+                ((P6Node30 *)r4)->v.w = 1.0f;
                 m->transform.parent = &D_01B00CF0;
                 m50.transform.position = p7390;
                 m50.transform.rotation = rotationBase;
                 m50.transform.scale = p73c0;
             }
             func_01B16D98(&m->transform);
-            setup_animation(&m50, m, p90b0, p7cf0, 8);
+            r3 = (void *)8;
+            setup_animation(&m50, m, p90b0, p7cf0, (int)r3);
             func_01B19D70(&m->animation);
             s7->state++;
         }
@@ -475,13 +480,12 @@ retry:
             m50.bonePosition.position = &p7360->v.x;
             func_01B11618(&m->bonePosition);
             {
-                /* DEBT(REG): Address W through a0 before passing the message. */
-                register P6Node30 *node asm("$4") = &D_01B07360;
                 P6Node30 *pos = p7360;
+                r4 = &D_01B07360;
                 m50.transform.object = p7ba0;
                 m->transform.componentData = &D_01B00AB0;
                 /* DEBT(ORDER): Keep the W store separate from the position pointer store. */
-                *(volatile float *)&node->v.w = 1.0f;
+                *(volatile float *)&((P6Node30 *)r4)->v.w = 1.0f;
                 ((P6LinkArg *)m)->ringParent = &D_01B00CF0;
                 m50.transform.position = pos;
                 m50.transform.rotation = rotationBase;
@@ -490,32 +494,24 @@ retry:
             func_01B16D98(&m->transform);
             {
                 void *parent;
-                /* DEBT(REG): Reuse v1 for the data address before loading slot 3. */
-                register u8 *data asm("$3");
-                /* DEBT(REG): Hold the program table in a2 through the parent store. */
-                register AnimationPrograms *programs asm("$6");
-                /* DEBT(REG): Use a1 for program 8 before loading the transform. */
-                register int index asm("$5");
                 /* DEBT(FAKE): Artificial v1 clobber selects a0 for the table address. */
                 asm("" : : : "$3");
-                programs = D_01B1C15C;
+                r6 = D_01B1C15C;
                 parent = &D_01B00D30;
                 m->animation.parent = parent;
-                m50.animation.resource = programs;
-                data = D_01B1C130;
-                index = 8;
-                m->animation.data = data;
-                m->animation.index = index;
+                m50.animation.resource = r6;
+                r3 = D_01B1C130;
+                r5 = 8;
+                m->animation.data = r3;
+                m->animation.index = r5;
             }
             {
-                /* DEBT(REG): Reuse v1 for the slot 3 node after the data store. */
-                register AnimationNode *node asm("$3") = &D_01B08CB0[3];
-                /* DEBT(REG): Reuse a1 for its transform after the index store. */
-                register ComponentTransformNode *xf asm("$5") = &D_01B077B0[3];
+                r3 = &D_01B08CB0[3];
+                r5 = (int)&D_01B077B0[3];
                 /* DEBT(ORDER): Form both addresses before the final two stores. */
-                asm("" : "+r"(node), "+r"(xf));
-                m50.animation.object = node;
-                m50.animation.transform = xf;
+                asm("" : "+r"(r3), "+r"(r5));
+                m50.animation.object = (AnimationNode *)r3;
+                m50.animation.transform = (ComponentTransformNode *)r5;
             }
             func_01B19D70(&m->animation);
             s7->state = 20;
@@ -551,7 +547,8 @@ retry:
             ((ComponentTransformInit *)&m50)->rotation = rotationBase;
             ((ComponentTransformInit *)&m50)->scale = p72a0;
             func_01B16D98(&m->transform);
-            setup_animation(&m50, m, p8db0, p7900, 7);
+            r3 = (void *)7;
+            setup_animation(&m50, m, p8db0, p7900, (int)r3);
             func_01B19D70(&m->animation);
             s7->w2C = 0;
             s7->state++;
@@ -587,7 +584,6 @@ retry:
             func_01B10498(m);
             {
                 /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
-                register float step asm("$f2");
                 initWhiteFadeOut(p6f30);
                 orderWhiteFade(&m50.color, p6f30, &p6f30->current.a);
                 step = 1.0f / 24.0f;
@@ -609,19 +605,16 @@ retry:
                 ComponentTransformNode *parent;
                 /* DEBT(ORDER): Keep the object and W stores before the rotation
                    and scale pointers, then write XYZ before the scene parent. */
-                ((volatile ComponentTransformInit *)&m50)->object = p7a50;
+                m50.transform.object = p7a50;
                 parent = &D_01B00AB0;
                 *(volatile float *)&p7300->v.w = 0.048f;
-                ((volatile ComponentTransformInit *)&m50)->rotation = D_01B07750;
+                ((volatile ComponentTransformInit *)&m50)->rotation = rotationBase;
                 ((volatile ComponentTransformInit *)&m50)->scale = p7300;
                 *(volatile float *)&p7300->v.x = 1.0f;
                 *(volatile float *)&p7300->v.y = 1.0f;
                 *(volatile float *)&p7300->v.z = 1.0f;
                 ((volatile ComponentTransformInit *)&m->transform)->parent = &D_01B00CF0;
                 m->transform.componentData = parent;
-                /* DEBT(ORDER): Keep rotation live in v0 while GCC reloads
-                   the position in v1 for the call delay slot. */
-                asm("" : "+m"(m50.transform.object) : "r"(D_01B07750), "r"(p7130));
                 m50.transform.position = p7130;
             }
             func_01B16D98(&m->transform);
@@ -690,7 +683,8 @@ retry:
         ((ComponentTransformInit *)&m50)->rotation = rotationBase;
         ((ComponentTransformInit *)&m50)->scale = p73f0;
         func_01B16D98(&m->transform);
-        setup_animation(&m50, m, p91b0, p7e40, 3);
+        r3 = (void *)3;
+        setup_animation(&m50, m, p91b0, p7e40, (int)r3);
         func_01B19D70(&m->animation);
         D_01B09BC8.state = 30;
         s7->w2C = 0;
@@ -753,33 +747,26 @@ retry:
                            D_01B1C15C, D_01B1C130, &D_01B00D30, 4);
             func_01B19D70(&m->animation);
             {
-                /* DEBT(REG): Reserve a0 so v0 carries the target address. */
-                register int hold asm("$4");
                 ResourceNodeInit *message = &m50.resource;
                 /* DEBT(ORDER): Load the header before the parent store. */
                 struct Oef2Hdr *resource = *(struct Oef2Hdr *volatile *)&D_01B00848;
-                /* DEBT(REG): Keep index 2 in a1 while preparing the tracker address. */
-                register int index asm("$5") = 2;
-                /* DEBT(REG): Keep the resource node in s1 through the countdown setup. */
-                register ResourceNode *node asm("$17") = &D_01B09AB0[2];
                 void *source;
-                /* DEBT(FAKE): Create a dummy a0 live range across address calculations. */
+                r5 = 2;
+                r17 = &D_01B09AB0[2];
                 *(void *volatile *)&message->parent = &D_01B00CF0;
                 source = &D_01B00AB0;
                 /* DEBT(ORDER): Prepare the source before reusing v0 for the target. */
                 asm("" : "+r"(source));
                 message->source = source;
-                /* DEBT(ORDER): Complete the source store before preparing the target. */
                 m50.resource.target = p7130;
-                /* DEBT(FAKE): End the dummy range with the index ready at the target store. */
                 /* DEBT(ORDER): Keep the header live until the target is stored so its
                    store separates the two halves of the node address. */
-                asm("" : "+m"(m50.resource.target), "+r"(resource) : "r"(hold), "r"(index));
+                asm("" : "+m"(m50.resource.target), "+r"(resource) : "r"(r4), "r"(r5));
                 m50.resource.resource = resource;
-                message->index = index;
+                message->index = r5;
                 {
                     ResourceNodeInit *arg = message;
-                    m50.resource.object = node;
+                    m50.resource.object = r17;
                     func_01B19500(arg);
                 }
             }
@@ -813,34 +800,22 @@ retry:
                 func_01B19D70(message);
             }
             {
-                /* DEBT(REG): Reserve a0 so v0 carries the target address. */
-                register int hold asm("$4");
                 ResourceNodeInit *message = &m50.resource;
                 /* DEBT(ORDER): Load the header before writing the parent and source in that order. */
                 struct Oef2Hdr *resource = *(struct Oef2Hdr *volatile *)&D_01B00848;
-                /* DEBT(REG): Keep index 5 in a1 while preparing the tracker address. */
-                register int index asm("$5") = 5;
-                /* DEBT(REG): Keep the resource node in s1 through the countdown setup. */
-                register ResourceNode *node asm("$17") = &D_01B09AB0[4];
+                r5 = 5;
+                r17 = &D_01B09AB0[4];
                 /* DEBT(FAKE): Create a dummy a0 live range across address calculations. */
-                asm("" : "=r"(hold));
+                asm("" : "=r"(r4));
                 *(void *volatile *)&message->parent = &D_01B00CF0;
                 *(void *volatile *)&message->source = &D_01B00AB0;
                 m50.resource.target = p5280;
                 /* DEBT(FAKE): End the dummy range with the index ready at the target store. */
-                asm("" : "+m"(m50.resource.target) : "r"(hold), "r"(index));
+                asm("" : "+m"(m50.resource.target) : "r"(r4), "r"(r5));
                 m50.resource.resource = resource;
-                message->index = index;
-                {
-                    /* DEBT(REG): Pass the command in a0 before the final node store. */
-                    register ResourceNodeInit *arg asm("$4") = message;
-                    /* DEBT(ORDER): Finish the index store before moving the argument. */
-                    asm("" : "+m"(m50.resource.index));
-                    /* DEBT(ORDER): Leave the object store in the call delay slot. */
-                    asm("" : "+r"(arg));
-                    m50.resource.object = node;
-                    func_01B19500(arg);
-                }
+                message->index = r5;
+                message->object = r17;
+                func_01B19500(message);
             }
             m50.countdown.frames = 0;
             m50.countdown.object = &D_01B09AB0[4];
@@ -877,42 +852,33 @@ retry:
         {
             Msg50 *m = &m50;
             {
-                /* DEBT(REG): Keep the program table in a2 until the resource store. */
-                /* DEBT(ORDER): Load the program table before storing the parent pointer. */
-                register AnimationPrograms *programs asm("$6") = *(void *volatile *)&D_01B1C15C;
-                /* DEBT(REG): Keep the data pointer in a1 before reusing a1 for the transform. */
-                register void *data asm("$5") = D_01B1C130;
+                r5 = (int)D_01B1C130;
+                r6 = *(void *volatile *)&D_01B1C15C;
                 m50.animation.object = p8fb0;
                 *(void *volatile *)&m->animation.parent = &D_01B00D30;
-                m50.animation.resource = programs;
-                m->animation.data = data;
+                m50.animation.resource = r6;
+                m->animation.data = (void *)r5;
                 m50.animation.transform = p7ba0;
                 m50.animation.index = 0;
                 func_01B19D70(&m->animation);
             }
             {
-                /* DEBT(REG): Hold the resource node in s1 through the countdown setup. */
-                register ResourceNode *node asm("$17");
-                /* DEBT(REG): Reuse a1 for index 3 after the animation call. */
-                register int index asm("$5");
-                /* DEBT(REG): Load the resource header in a2 before preparing the parent. */
-                /* DEBT(ORDER): The load must precede the parent store. */
-                register struct Oef2Hdr *header asm("$6") = *(struct Oef2Hdr *volatile *)&D_01B00848;
-                node = &D_01B09AB0[3];
+                r6 = *(struct Oef2Hdr *volatile *)&D_01B00848;
+                r17 = &D_01B09AB0[3];
                 /* DEBT(ORDER): Store the parent before the source and target addresses. */
                 *(void *volatile *)&m->resource.parent = &D_01B00CF0;
                 {
                     void *target = D_01B00A20;
                     void *source = p7ba0;
-                    index = 3;
+                    r5 = 3;
                     m50.resource.source = source;
                     m->resource.target = target;
-                    m50.resource.resource = header;
+                    m50.resource.resource = r6;
                 }
-                m->resource.index = index;
-                m->resource.object = node;
+                m->resource.index = r5;
+                m->resource.object = r17;
                 func_01B19500(&m->resource);
-                m50.countdown.object = node;
+                m50.countdown.object = r17;
                 m50.countdown.frames = 0;
             }
             func_01B194C8(&m->countdown);
@@ -938,7 +904,6 @@ retry:
         if (s7->w2C >= 30) {
             Msg50 *m = &m50;
             /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
-            register float step asm("$f2");
             initWhiteFade(p6f30);
             orderWhiteFade(&m50.color, p6f30, &p6f30->target.a);
             step = 1.0f / 30.0f;
@@ -1006,7 +971,6 @@ retry:
         if (s7->w2C >= 2) {
             Msg50 *m = &m50;
             /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
-            register float step asm("$f2");
             initWhiteFadeOut(p6f30);
             orderWhiteFade(&m50.color, p6f30, &p6f30->current.a);
             step = 0.1f;
@@ -1024,17 +988,16 @@ retry:
         }
         break;
     case 10000: {
-        /* DEBT(REG): Keep the fade message in v1 from the dispatch delay slot to the call. */
-        register Msg50 *m asm("$3") = &m50;
         Msg50 *call;
+        r3 = &m50;
         m50.lightFade.fade.object = p6d30;
-        m->lightFade.fade.rate = 0.1f;
-        m->lightFade.endThreshold = 1.0f;
+        ((Msg50 *)r3)->lightFade.fade.rate = 0.1f;
+        ((Msg50 *)r3)->lightFade.endThreshold = 1.0f;
         /* DEBT(ORDER): Signal the first companion before resetting the light channels. */
         *(u32 *)&D_01B09DC0.state = 10000;
         /* DEBT(ORDER): Keep the message pointer live across the first shutdown signal. */
-        asm("" : "+r"(m) : "m"(D_01B09DC0.state));
-        call = m;
+        asm("" : "+r"(r3) : "m"(D_01B09DC0.state));
+        call = (Msg50 *)r3;
         /* DEBT(ORDER): Keep the argument move between the stores to factors[3] and factors[2]. */
         asm("" : "+r"(call));
         p6d30->factors[2] = 1.0f;

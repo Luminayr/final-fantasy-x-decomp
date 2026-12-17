@@ -34,7 +34,6 @@ typedef struct {
 } while (0)
 
 #define ADD7(x) ({ float _r = (x); float _s = 7.0f; __asm__("" : "+f"(_s) : "f"(_r)); _r = _r + _s; _r; })
-#define F100() ({ float _h = 100.0f;  _h; })
 #define SP_OFF(off) ({ register u8 *_sp __asm__("$29"); __asm__("" : "=r"(_sp)); (float *)(_sp + (off)); })
 
 extern void func_01B010F8(float *, float *, float *, float);
@@ -199,16 +198,11 @@ void func_01B01790(State9435_1790 *s1)
                         {
                             float r = func_01B02F48(a0_s2);
                             float s7 = 7.0f;
-                            register float *a0 __asm__("$4") = SP_OFF(0x40);
-                            __asm__("" : "+f"(s7), "+r"(a0) : "f"(r));
+                            float *a0 = SP_OFF(0x40);
                             vec6[3] = f20;
-                            {
-                                float *a1 = pvec2_0;
-                                __asm__("" : "+r"(a1) : "f"(s7) : "memory");
-                                r = r + s7;
-                                vec6[2] = r;
-                                func_01B06330(a0, a1, pvec6);
-                            }
+                            __asm__("" : "+r"(a0), "+f"(s7) : "f"(r) : "memory");
+                            vec6[2] = r + s7;
+                            func_01B06330(a0, pvec2_0, pvec6);
                         }
                     }
                     {
@@ -220,12 +214,7 @@ void func_01B01790(State9435_1790 *s1)
                         rad = s1->f950;
                         dist = r;
                         if (dist > rad) {
-                            {
-                                float *a0 = vec8;
-                                float *a1 = vec0;
-                                __asm__("" : "+r"(pvec2_0) : "r"(a0), "r"(a1));
-                                func_01B010F8(a0, a1, pvec2_0, rad);
-                            }
+                            func_01B010F8(vec8, vec0, pvec2_0, rad);
                             vec2[0] = vec8[0];
                             vec2[2] = vec8[2];
                             vec6[0] = 0.0f;
@@ -233,8 +222,6 @@ void func_01B01790(State9435_1790 *s1)
                             vec6[2] = 10.0f;
                             vec6[3] = f20;
                             func_01B06330(pvec4, pvec2_0, pvec6);
-                            __asm__ volatile("");
-                            flag = 1;
                         } else {
                             float ten = 10.0f;
                             float tmp = rad - ten;
@@ -245,9 +232,8 @@ void func_01B01790(State9435_1790 *s1)
                                 vec6[3] = f20;
                                 func_01B06330(pvec4, pvec2_0, pvec6);
                             }
-                            __asm__ volatile("");
-                            flag = 1;
                         }
+                        flag = 1;
                     }
                 } else {
                     if (s1->w950 == 0) {
@@ -274,12 +260,11 @@ void func_01B01790(State9435_1790 *s1)
                 {
                     float m32 = -32.0f;
                     {
-                        float *a2 = SP_OFF(0x60);
-                        __asm__ volatile("" : "+r"(a2));
-                        *(volatile float *)&vec6[3] = f20;
+                        float *a2 = vec6;
+                        vec6[3] = f20;
                         {
                             float *a0 = pvec4;
-                            *(volatile float *)&vec6[2] = m32;
+                            vec6[2] = m32;
                             {
                                 float *a1 = pvec2_0;
                                 vec4[0] = 0.0f;
@@ -349,12 +334,10 @@ void func_01B01790(State9435_1790 *s1)
 
     s1->v720[0] = 0.0f;
     s1->v720[1] = func_01B02AB0(-1);
-    __asm__ volatile("" : : : "memory");
     {
         float *p730 = s1->v730;
-        s1->v720[2] = 0.0f;
-        __asm__ volatile("" : : : "memory");
         s1->v720[3] = 0.0f;
+        s1->v720[2] = 0.0f;
         COPY_VEC4_B(p730, pvec4);
     }
 }

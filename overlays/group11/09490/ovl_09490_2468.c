@@ -8,8 +8,11 @@ extern void D_01B07978(P8PObj *);
 extern int func_00116068(void);
 
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 void func_01B02468(TrailFlight *item, float *rot, s32 idx) {
@@ -42,8 +45,11 @@ void func_01B02510(P8Task *arg0) {
     pos[3] = 1.0f;
 
     func_01B04478(item->angles, pos, 0x80);
-    MMI_COPY_LQ_A3(pos, pos);
-    MMI_COPY_SQ_A3(item->moving.trans.f);
+    __asm__ volatile("lq       $7, 0(%0)\n"
+                     "sq       $7, 0(%1)"
+                     :
+                     : "r"(pos), "r"(item->moving.trans.f)
+                     : "$7", "memory");
 
     if (item->remaining <= 0) {
         func_01B02468(item, item->angles, blk->mode);

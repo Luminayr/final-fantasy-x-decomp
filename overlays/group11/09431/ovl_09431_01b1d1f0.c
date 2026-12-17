@@ -31,6 +31,15 @@ typedef struct {
 typedef struct {
     void *p00;
     void *p04;
+    void *p08;
+    void *p0C;
+    void *p10;
+    void *p14;
+} MsgBC98;
+
+typedef struct {
+    void *p00;
+    void *p04;
     u16 h08;
     u16 pad0A;
 } MsgBC28_09431;
@@ -218,6 +227,6 @@ done:
         s32 tmr_m1 = tmr - 1;
         register s32 w20_m1 __asm__("$2") = w20 - 1; /* DEBT(REG): pin to match ee-gcc register allocation */
         o->timer = tmr_m1;
-        o->w20 = w20_m1;
+        o->w20 = tmr;
     }
 }

@@ -1,3 +1,4 @@
+#include "effect_vector_copy.h"
 #include "common.h"
 
 typedef struct {

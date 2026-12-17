@@ -30,7 +30,7 @@ extern float func_01B01AB0(s32);
 extern Node14 *func_01B04198(void *);
 extern void func_01B04360(void *);
 extern s32 func_01B01988(s32);
-extern void func_01B02F38(s32, s32);
+extern s32 func_01B02F38(s32, s32);
 extern void func_01B02EE8(s32, s32, s32);
 
 void ovl_09314_1720(ObjC4 *s0)

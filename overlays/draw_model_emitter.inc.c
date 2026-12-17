@@ -183,17 +183,17 @@ static inline void draw_emitter(P6Iter *it)
         func_002DCE38(matrices.projected, D_01B009C0, matrices.local);
         step_sprite_animation(state, animation, &spriteDraw, 1);
         if (!D_01B00040) {
-            VU0_LQC2(1, 0, p);
-            VU0_LQC2(2, 0, v);
-            VU0_LQC2(3, 0, p);
-            VU0_OP("vadd.xyz $vf3, $vf1, $vf2");
-            VU0_SQC2(3, 0, p);
+            __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(p) : "memory");
+            __asm__ volatile("lqc2 $vf2, 0(%0)" : : "r"(v) : "memory");
+            __asm__ volatile("lqc2 $vf3, 0(%0)" : : "r"(p) : "memory");
+            __asm__ volatile("vadd.xyz $vf3, $vf1, $vf2");
+            __asm__ volatile("sqc2 $vf3, 0(%0)" : : "r"(p) : "memory");
             if (e->projected) {
                 v->x = 0.85f;
-                VU0_LQC2(1, 0, v);
-                VU0_LQC2(2, 0, v);
-                VU0_OP("vmulx.xyz $vf2, $vf2, $vf1x");
-                VU0_SQC2(2, 0, v);
+                __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(v) : "memory");
+                __asm__ volatile("lqc2 $vf2, 0(%0)" : : "r"(v) : "memory");
+                __asm__ volatile("vmulx.xyz $vf2, $vf2, $vf1x");
+                __asm__ volatile("sqc2 $vf2, 0(%0)" : : "r"(v) : "memory");
             } else
                 v->y *= 0.85f;
             v->w *= 0.75f;

@@ -585,9 +585,8 @@ void func_002159A8(int idx, int a1, int cmd)
     switch (cmd) {
     case 0xFE:
         r->selectionIndex = 0;
-        r->selectionCount = 1;
-        __asm__ volatile("" ::: "memory"); /* DEBT(ORDER): keep sb +0xB before sh +0x6 */
         r->kind = 0;
+        r->selectionCount = 1;
         break;
     case 0xFFFE:
         r->kind = 0xD;
@@ -701,13 +700,12 @@ void TOBtlScanCommandWH(BattleMenuWindow *o)
             case 17: {
                 u16 x;
                 u16 t;
-                register int lim __asm__("$2"); /* DEBT(REG): use v0 for the label count on the loop back edge */
                 i = 0;
                 if (o->nlabels > 0) {
                     do {
                         _TOGetMessageWH(-1, o->label[i], &w1, &h1, 0, 0);
                         t = w1;
-                    } while (++i < (lim = o->nlabels));
+                    } while (++i < (cond = o->nlabels));
                 } else {
                     t = w1;
                 }
@@ -727,13 +725,9 @@ void TOBtlScanCommandWH(BattleMenuWindow *o)
     }
     {
         int finalW = w0;
-        register int h64v __asm__("$2"); /* DEBT(REG): keep the row height in v0 until the width store */
-        __asm__ volatile("" : "+r"(finalW)); /* DEBT(ORDER): finish computing the width before loading the row height */
-        h64v = 18;
         o->nameWidth = maxW;
-        o->h64 = h64v;
-        __asm__ volatile("" : "+r"(finalW) : "r"(h64v)); /* DEBT(ORDER): write the row height before the column width */
         o->colWidth = finalW;
+        o->h64 = 18;
     }
 }
 

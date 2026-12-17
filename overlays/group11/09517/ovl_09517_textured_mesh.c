@@ -91,8 +91,8 @@ extern void func_01B00CF0(Vec *, Vec *, int);
 
 static inline void copy_qword(void *dst, const void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
 void func_01B00D40(void *unused, MdcHdr *mesh, Matrix model, Matrix texture, Matrix texture2,
@@ -175,16 +175,16 @@ void func_01B00D40(void *unused, MdcHdr *mesh, Matrix model, Matrix texture, Mat
 
         /* DEBT(ORDER): keeps the lui after the vector stores. */
         __asm__ volatile("lui %0, 0x437f" : "=r"(unit));
-        VU0_CTC2(21, unit);
+        __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
     }
-    VU0_OP("vsub.xyzw $vf21, $vf0, $vf0");
-    VU0_LQC2(25, 0, bias);
-    VU0_LQC2(19, 0, scale);
-    VU0_LQC2(16, 0, positionScale);
+    __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0");
+    __asm__ volatile("lqc2 $vf25, 0(%0)" : : "r"(bias) : "memory");
+    __asm__ volatile("lqc2 $vf19, 0(%0)" : : "r"(scale) : "memory");
+    __asm__ volatile("lqc2 $vf16, 0(%0)" : : "r"(positionScale) : "memory");
     {
         /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
         register u64 guard __asm__("$7") = 0x4580000045800000ULL;
-        VU0_QMTC2(20, guard);
+        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
     }
     LOAD_ROWS(5, 6, 7, 8, texture);
     LOAD_ROWS(9, 10, 11, 12, texture2);
@@ -196,8 +196,8 @@ void func_01B00D40(void *unused, MdcHdr *mesh, Matrix model, Matrix texture, Mat
     scale[2] = 100.0f;
     bias[3] = 0.0f;
     scale[3] = 0.0f;
-    VU0_LQC2(17, 0, bias);
-    VU0_LQC2(15, 0, scale);
+    __asm__ volatile("lqc2 $vf17, 0(%0)" : : "r"(bias) : "memory");
+    __asm__ volatile("lqc2 $vf15, 0(%0)" : : "r"(scale) : "memory");
 
     pkt = (Qword *)0x70000000;
     p = (Qword *)0x70000010;

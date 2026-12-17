@@ -50,15 +50,11 @@ void ovl_09493_13a0(P9Vm *arg)
         func_01B012E8();
     }
     if (s2->w5720 <= 0) {
-        /* DEBT(REG): Keep the vector source in s6 through the quadword copy. */
-        u_long128 *src = (u_long128 *)s2->fFA0;
-        /* DEBT(REG): Keep the vector destination in s5 through the quadword copy. */
-        register u_long128 *dst __asm__("$21") = (u_long128 *)s2->fF60;
-        /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
-        /* DEBT(ORDER): Form both vector addresses before the quadword load. */
-        MMI_COPY_LQ_A3(dst, src);
-        MMI_COPY_SQ_A3(dst);
-        /* DEBT(ORDER): Finish this vector copy before the next memory access. */
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(s2->fF60), "r"(s2->fFA0)
+                         : "$7", "memory");
         arg->state = P9_RUNNING;
     }
 }

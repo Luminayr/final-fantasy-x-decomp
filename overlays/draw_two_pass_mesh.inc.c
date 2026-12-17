@@ -130,8 +130,8 @@ static inline float face_z(Vec normal, Triangle *tri, Vec *projected)
 
 static inline void copy_qword(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
 void DRAW_TWO_PASS_MESH(int unused, MdcHdr *mesh, Matrix model, Matrix normalMatrix, Matrix light, Matrix texture,
@@ -212,14 +212,14 @@ void DRAW_TWO_PASS_MESH(int unused, MdcHdr *mesh, Matrix model, Matrix normalMat
 
         /* DEBT(ORDER): keeps the lui after the vector stores. */
         __asm__ volatile("lui %0, 0x437f" : "=r"(unit));
-        VU0_CTC2(21, unit);
+        __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
     }
-    VU0_OP("vsub.xyzw $vf21, $vf0, $vf0");
+    __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0");
     __asm__ volatile("lqc2 $vf25, 0(%0)\n\tlqc2 $vf12, 0(%1)" : : "r"(bias), "r"(scale) : "memory");
     {
         /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
         register u64 guard __asm__("$7") = 0x4580000045800000ULL;
-        VU0_QMTC2(20, guard);
+        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
     }
     LOAD_ROWS(5, 6, 7, 8, texture);
     LOAD_ROWS(13, 14, 15, 16, light);
@@ -227,7 +227,7 @@ void DRAW_TWO_PASS_MESH(int unused, MdcHdr *mesh, Matrix model, Matrix normalMat
     neutral[1] = 128.0f;
     neutral[2] = 128.0f;
     neutral[3] = 128.0f;
-    VU0_LQC2(19, 0, neutral);
+    __asm__ volatile("lqc2 $vf19, 0(%0)" : : "r"(neutral) : "memory");
 
     pkt = (Qword *)0x70000000;
     p = (Qword *)0x70000010;

@@ -16,7 +16,7 @@ extern u8 *D_01B07B68;
 extern void func_01B00FB0(void);
 
 float func_01B00EF0(void);
-void func_01B04488(void *, void *, int, int, float, int, void *);
+int func_01B04488(void *, void *, int, int, float, int, void *);
 
 void func_01B00FC0(void)
 {

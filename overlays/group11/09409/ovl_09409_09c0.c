@@ -23,14 +23,11 @@ extern void fn_ovl_0968(P8Task *);
 int ovl_09409_09c0(void)
 {
     u8 *p = g_ovl_buf;
-    P8PppMgr *mgr = &g_ovl_mgr;
+    P8PppMgr *mgr;
 
     g_ovl_ptr_4440 = p;
-    {
-        /* DEBT(REG): pin v0 for p + 0x40000 to match original v0/v1 allocation */
-        register u8 *q __asm__("$2") = p + 0x40000;
-        g_ovl_ptr_4444 = q;
-    }
+    g_ovl_ptr_4444 = p + 0x40000;
+    mgr = &g_ovl_mgr;
     mgr->cfg = P8ParticleConfig(g_ovl_res, 0);
     fn_ovl_36f8(mgr, g_ovl_dat_0040, g_ovl_ptr_4440, 0x40000);
     fn_ovl_37d0(mgr, &g_ovl_ctx, 0, 0, 40, g_ovl_dat_3d70, 0.07f);

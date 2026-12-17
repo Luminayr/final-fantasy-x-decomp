@@ -515,6 +515,7 @@ extern s16 _s16_D_006938B8[2] __asm__("D_006938B8");
 void func_00229F98(int chr, int x)
 {
     FlagRec r;
+    int cy;
     int px;
     register int py __asm__("$17");
     int w;
@@ -963,16 +964,16 @@ int TkMenuGetDispCommand(int a0, int a1, int a2, int chr, int *out)
         for (i = 0; i < n; i++) {
             int c64 = 0x64;
             u16 id;
-            int arg;
 
             id = (tbl + i)[off].id;
-            arg = 0xF;
             if (id != c64) {
-                __asm__("");
-                arg = id;
-            }
-            if (MsGetSavePlyJoin(arg)) {
-                *out = id;
+                if (MsGetSavePlyJoin(id)) {
+                    *out = id;
+                }
+            } else {
+                if (MsGetSavePlyJoin(0xF)) {
+                    *out = id;
+                }
             }
             out++;
         }

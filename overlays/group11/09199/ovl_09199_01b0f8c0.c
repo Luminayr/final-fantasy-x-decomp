@@ -100,28 +100,20 @@ void func_01B0F8C0(CtxF8C0 *a0)
 
     if (a0->f04 & 1) {
         NodeF8C0 *s0 = a0->obj;
-        if (s0->f54 & 1) {
+        {
             MsgF8C0 *p = &msg;
-            u8 *p44;
-            u8 *pos;
-            p44 = s0->f44;
-            __asm__("" : : "r"(vec.v)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            msg.f00 = (u32)s0;
-            __asm__("" : "+r"(p44) : "m"(msg.f00)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            pos = p44 + 0x20;
-            __asm__("" : "+r"(p) : "r"(pos)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            {
-                MsgF8C0 *a0p = p;
-                __asm__("" : "+r"(pos), "+r"(p) : "r"(a0p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                msg.f04 = (u32)pos;
+            if (s0->f54 & 1) {
+                u8 *p44 = s0->f44;
+                msg.f00 = (u32)s0;
+                __asm__("" : "+r"(p), "+r"(p44));
+                msg.f04 = (u32)(p44 + 0x20);
                 p->f08 = (u32)vec.v;
-                func_01B0F738(a0p);
+                func_01B0F738(p);
+                s0->f54 &= 0xFE;
             }
-            s0->f54 &= 0xFE;
         }
         {
-            register u8 *sp_p __asm__("$29") = unused; /* DEBT(REG): pin to match ee-gcc register allocation */
-            __asm__("" : "+r"(sp_p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            register u8 *sp_p __asm__("$29");
             func_002DCEC8((float *)(sp_p + 0x40), s0->f48 + 0xB0);
         }
         vec.v[3] = 1.0f;

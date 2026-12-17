@@ -1,11 +1,15 @@
 #include "p8_motion.h"
 #include "common.h"
 
-#include "vector_ops.h"
 #define COPY_VEC4(dst, src) do { \
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory"); \
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory"); \
 } while (0)
+
+static __inline__ void copy_vec4_a3(void *dst, void *src)
+{
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
+}
 
 typedef struct {
     u8 pad00[0x730];
@@ -48,23 +52,10 @@ void func_01B01CD8(Sub1CD8 *s)
     if (s->f958 == 0) {
         func_01B02BD8(-1, s->v7A0, 0);
         func_01B01790(s);
-        {
-            void *d = s->v740;
-            /* DEBT(REG): Keep src in $2 to avoid a register copy during setup. */
-            register void *src __asm__("$2") = s->v730;
-            int six;
-            int one;
-            copy_vec4_a3(d, src);
-            six = 6;
-            /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
-            __asm__("" : : "r"(src));
-            one = 1;
-            /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
-            __asm__("" : : "r"(d));
-            s->f968 = six;
-            s->f97C = one;
-            func_01B045C0(-1, &D_01B09228, D_01B00650);
-        }
+        copy_vec4_a3(s->v740, s->v730);
+        s->f968 = 6;
+        s->f97C = 1;
+        func_01B045C0(-1, &D_01B09228, D_01B00650);
     }
     func_01B02BD8(-1, tmp, 0);
     {
@@ -76,10 +67,9 @@ void func_01B01CD8(Sub1CD8 *s)
             frames = 300;
         }
         frames++;
-        s->f960 = frames;
-        /* DEBT(ORDER): Store the first frame count before the second. */
-        __asm__ volatile("" : : : "memory");
         s->f964 = frames;
+        /* DEBT(ORDER): Store the first frame count before the second. */
+        s->f960 = frames;
         copy_vec4_a3(p770, p760);
         {
             void *d = s->v7B0;

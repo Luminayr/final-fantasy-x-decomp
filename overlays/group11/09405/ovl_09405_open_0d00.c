@@ -216,7 +216,7 @@ void func_01B011C8(W3Task *t)
     D_01B01CF0[3] = 0.0f;
     func_0018F170(D_01B01CF0);
     s = 1.5f;
-    MIPS_MFC1(ki, s);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(s));
     VEC3_SCALE(D_01B01CF0, D_01B01CF0, ki);
     D_01B01D00[0] = -D_01B01CF0[0] / 6.0f;
     D_01B01D00[1] = -D_01B01CF0[1] / 6.0f;
@@ -292,7 +292,7 @@ void func_01B012E8(W3Task *t)
         {
             float s = -2.0f;
             int k2;
-            MIPS_MFC1(k2, s);
+            __asm__ volatile("mfc1 %0, %1" : "=r"(k2) : "f"(s));
             VEC3_SCALE(D_01B01CF0, D_01B01CF0, k2);
         }
         D_01B01D00[2] = -D_01B01CF0[2] / 20.0f;
@@ -318,10 +318,10 @@ void func_01B016C8(W3Task *t)
         register int k __asm__("$5");
         register float s1 __asm__("$f1");
         float s0 = 0.6f;
-        MIPS_MFC1(k, s0);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(k) : "f"(s0));
         VEC3_SCALE(D_01B01CF0, D_01B01CF0, k);
         s1 = 0.8f;
-        MIPS_MFC1(k, s1);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(k) : "f"(s1));
         VEC3_SCALE(D_01B01D00, D_01B01D00, k);
         D_01B01CE0[1] = 0.0f;
         D_01B01CF0[1] = -D_01B01CF0[1];
@@ -383,7 +383,7 @@ void func_01B01930(W3Task *t)
         c2[2] = 0.1f;
         c2[3] = 1.0f;
         f = (float)(10 - D_01B01D10) / 10.0f;
-        MIPS_MFC1(ki, f);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(f));
         VEC4_SCALE(c0, c0, ki);
         VEC4_SUB(c3, c2, c1);
         VEC4_SCALE(c3, c3, ki);

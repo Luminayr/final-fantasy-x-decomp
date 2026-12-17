@@ -65,7 +65,7 @@ extern float fn_1b40(int);
 extern void fn_16f0(int, void *, int);
 extern void fn_4d40(void *, void *, void *);
 extern void fn_4e48(void *, void *, void *);
-extern void fn_4010(void *, void *, int, float, int, int, void *);
+extern int fn_4010(void *, void *, int, float, int, int, void *);
 extern void fn_3798(void *, void *, void *);
 extern void fn_5a48(void *, int, float);
 extern float fn_4ee8(void *, void *);
@@ -78,8 +78,11 @@ extern void fn_5fe0(void *, int);
 
 static inline void copy_vec(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 #define COPY_VEC(dst_ptr, src_ptr) copy_vec((dst_ptr), (src_ptr))
@@ -96,7 +99,6 @@ int ovl_09349_0b50(void)
     float y;
     int t;
     float ang;
-    u8 *buf;
     u8 *p;
 
     float *p10;
@@ -132,20 +134,11 @@ int ovl_09349_0b50(void)
 
     obj = (Ovl09349Obj *)&g_proj_65b0;
     fn_4010(mgr, obj, 4, 0.1f, 24, 0, 0);
-    {
-        /* DEBT(REG): Keep the vector destination in v1 for the quadword copy. */
-        register void *d __asm__("$3") = ((OvlProj *)obj)->pos;
-        MMI_COPY_LQ_A3(d, p10);
-        MMI_COPY_SQ_A3(d);
-    }
+    MMI_COPY_LQ_A3(((OvlProj *)obj)->pos, p10);
+    MMI_COPY_SQ_A3(((OvlProj *)obj)->pos);
     ((OvlProj *)obj)->fC4 = v00[1];
-    {
-        /* DEBT(REG): Keep the heap offset in s0 for the buffer calculation. */
-        register int off __asm__("$16") = 0x168000;
-        buf = heap + off;
-    }
-    fn_3798(buf, &g_res_data, g_data_06a8);
-    ((OvlProj *)obj)->p110 = buf;
+    fn_3798(heap + 0x168000, &g_res_data, g_data_06a8);
+    ((OvlProj *)obj)->p110 = heap + 0x168000;
     COPY_VEC(((OvlProj *)obj)->pos2, p20);
     ((OvlProj *)obj)->mgr = mgr;
     ((OvlProj *)obj)->cb1 = fn_11a0;
@@ -173,22 +166,13 @@ int ovl_09349_0b50(void)
         ang += 6.2831855f;
     }
     obj->fC4 = ang;
-    {
-        /* DEBT(REG): Keep the heap offset in s0 for the buffer calculation. */
-        register int off __asm__("$16") = 0x168040;
-        buf = heap + off;
-    }
-    fn_3798(buf, &g_res_data, g_data_06c0);
-    obj->p110 = buf;
+    fn_3798(heap + 0x168040, &g_res_data, g_data_06c0);
+    obj->p110 = heap + 0x168040;
 
     obj = &g_objs_6a20[0];
     fn_4010(mgr, obj, 0, 0.25f, t + 47, 0, 0);
-    {
-        /* DEBT(REG): Keep the vector destination in v1 for the quadword copy. */
-        register void *d __asm__("$3") = obj->pos;
-        MMI_COPY_LQ_A3(d, p20);
-        MMI_COPY_SQ_A3(d);
-    }
+    MMI_COPY_LQ_A3(obj->pos, p20);
+    MMI_COPY_SQ_A3(obj->pos);
     obj->fE8 = -6.0f;
     ang = v00[1] + 3.1415927f;
     if (ang > 3.1415927f) {

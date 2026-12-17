@@ -38,8 +38,7 @@ void func_01B05AB8(P8Task *task)
     float diff[4];
     /* DEBT(REG): Preserve the flight in s0 across movement and draw callbacks. */
     register Flight *s __asm__("$16") = task->arg.work;
-    /* DEBT(REG): Keep the destination in s3 across the distance check. */
-    register P9Vec *target __asm__("$19");
+    P9Vec *target;
     /* DEBT(REG): Transfer the VU distance through a3 before mtc1. */
     register u32 len_i __asm__("$7");
     float len;
@@ -49,22 +48,28 @@ void func_01B05AB8(P8Task *task)
         return;
     }
     if (s->delay == 0) {
-        MMI_COPY_LQ_A3(diff, &s->pos);
-        MMI_COPY_SQ_A3(diff);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(diff), "r"(&s->pos)
+                         : "$7", "memory");
     } else {
         func_002DD020(diff, (float *)&s->pos, (float *)&s->vel);
     }
     target = &s->target;
     func_002DD038(diff, diff, (float *)target);
-    VU0_LQC2(1, 0, diff);
-    VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
-    VU0_OP("vaddy.x $vf1, $vf1, $vf1y");
-    VU0_OP("vaddz.x $vf1, $vf1, $vf1z");
-    VU0_OP("vsqrt Q, $vf1x");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.x $vf1, $vf0, Q");
-    VU0_QMFC2_NI(len_i, 1);
-    MIPS_MTC1(len, len_i);
+    __asm__ volatile("lqc2     $vf1, 0(%2)\n"
+                     "vmul.xyz $vf1, $vf1, $vf1\n"
+                     "vaddy.x  $vf1, $vf1, $vf1y\n"
+                     "vaddz.x  $vf1, $vf1, $vf1z\n"
+                     "vsqrt    Q, $vf1x\n"
+                     "vwaitq\n"
+                     "vaddq.x  $vf1, $vf0, Q\n"
+                     "qmfc2.ni %0, $vf1\n"
+                     "mtc1     %0, %1"
+                     : "=r"(len_i), "=f"(len)
+                     : "r"(diff)
+                     : "memory");
 
     if (len > s->speed) {
         if (s->delay == 0) {
@@ -83,8 +88,11 @@ void func_01B05AB8(P8Task *task)
             func_01B04F68(s, m, 1);
         }
     } else {
-        MMI_COPY_LQ_A3(&s->pos, target);
-        MMI_COPY_SQ_A3(&s->pos);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&s->pos), "r"(target)
+                         : "$7", "memory");
         if (s->cbHit != 0) {
             s->cbHit(s);
         }

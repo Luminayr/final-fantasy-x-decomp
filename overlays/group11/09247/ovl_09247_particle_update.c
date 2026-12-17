@@ -64,18 +64,18 @@ void func_01B04280(Update *ctx)
             __asm__ volatile("" : : "r"(previous));
             framePair[0] = frames;
             framePair[1] = o->duration;
-            VU0_LQC2_INPUTS(31, color, start, end);
-            VU0_OP("vitof0.xyzw $vf31xyzw, $vf31xyzw");
-            VU0_OP("vdiv Q, $vf31x, $vf31y");
-            VU0_LQC2(30, 0, start);
-            VU0_LQC2(29, 0, end);
-            VU0_OP("vsub.xyzw $vf30xyzw, $vf30xyzw, $vf29xyzw");
-            VU0_OP("vwaitq");
-            VU0_OP("vmulq.xyzw $vf30xyzw, $vf30xyzw, Q");
-            VU0_OP("vadd.xyzw $vf29xyzw, $vf29xyzw, $vf30xyzw");
-            VU0_OP("vftoi12.xyzw $vf29xyzw, $vf29xyzw");
-            VU0_OP("vitof0.xyzw $vf29, $vf29");
-            VU0_SQC2(29, 0, color);
+            __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(color), "r"(start), "r"(end) : "memory"); /* DEBT(ORDER) */
+            __asm__ volatile("vitof0.xyzw $vf31xyzw, $vf31xyzw");
+            __asm__ volatile("vdiv Q, $vf31x, $vf31y");
+            __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(start) : "memory");
+            __asm__ volatile("lqc2 $vf29, 0(%0)" : : "r"(end) : "memory");
+            __asm__ volatile("vsub.xyzw $vf30xyzw, $vf30xyzw, $vf29xyzw");
+            __asm__ volatile("vwaitq");
+            __asm__ volatile("vmulq.xyzw $vf30xyzw, $vf30xyzw, Q");
+            __asm__ volatile("vadd.xyzw $vf29xyzw, $vf29xyzw, $vf30xyzw");
+            __asm__ volatile("vftoi12.xyzw $vf29xyzw, $vf29xyzw");
+            __asm__ volatile("vitof0.xyzw $vf29, $vf29");
+            __asm__ volatile("sqc2 $vf29, 0(%0)" : : "r"(color) : "memory");
             if (frames == 0) {
                 o->flags &= ~1U;
             }
@@ -98,11 +98,11 @@ void func_01B04280(Update *ctx)
     {
         Transform *owner = o->owner;
         float f = owner->f13C;
-        VU0_LQC2(31, 0, scale);
-        VU0_LQC2(29, 0, scale);
-        VU0_QMTC2(30, f);
-        VU0_OP("vmulx.xyz $vf29xyz, $vf31xyz, $vf30x");
-        VU0_SQC2(29, 0, scale);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(scale) : "memory");
+        __asm__ volatile("lqc2 $vf29, 0(%0)" : : "r"(scale) : "memory");
+        __asm__ volatile("qmtc2 %0, $vf30" : : "r"(f));
+        __asm__ volatile("vmulx.xyz $vf29xyz, $vf31xyz, $vf30x");
+        __asm__ volatile("sqc2 $vf29, 0(%0)" : : "r"(scale) : "memory");
         func_002DD050(scale, scale, owner->vec130);
     }
     scale[3] = 1.0f;

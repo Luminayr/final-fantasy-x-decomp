@@ -27,10 +27,10 @@ void ovl_09622_da18(InitArgsDA18 *args)
     register InitArgsDA18 *a __asm__("$3") = args; /* DEBT(REG): pin to match ee-gcc register allocation */
     OvlNodeDA18 *node;
     OvlNodeDA18 *parent;
-    ParticleNode *particle;
+    ParticleTracker *tracker;
 
-    node = a->node;
-    parent = a->parent;
+    node = args->node;
+    parent = args->parent;
 
     node->flag1A = 0xFF;
     node->head = node;

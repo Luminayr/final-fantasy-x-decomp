@@ -49,15 +49,13 @@ void func_01B026A0(void)
 
     s->velocity[1] = -2.0f;
     s->acceleration[1] = 0.066666603f;
-    s->velocity[0] = 0;
     s->transform[3][1] = s->front[1] - 60.0f;
     s->velocity[2] = 0;
     s->velocity[3] = 0;
     s->acceleration[0] = 0;
     s->acceleration[2] = 0;
-    /* DEBT(ORDER): Keep the W store after the Z reset. */
-    __asm__ volatile("" : : "m"(s->acceleration[2]));
     s->acceleration[3] = 0;
+    s->velocity[0] = 0;
 }
 
 void func_01B026F8(void)
@@ -66,8 +64,11 @@ void func_01B026F8(void)
     ParticleModel *o = &D_01B0DF50;
 
     func_01B08B18(D_01B0D6B8, o, 7, 0, 0, 0, 0.12f);
-    MMI_COPY_LQ_A3(o->position, s->front);
-    MMI_COPY_SQ_A3(o->position);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(o->position), "r"(s->front)
+                     : "$7", "memory");
     o->heading = s->heading;
     o->position[1] -= 1.0f;
 }

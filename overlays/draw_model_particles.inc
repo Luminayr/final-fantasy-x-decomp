@@ -8,23 +8,23 @@
         func_002DCE08(rotatedCenter, &mtx[0][0], particle->offset);
         func_002DCE08(mtx[3], scene->emitter.matrix[0], particle->offset);
 
-        VU0_LQC2(1, 0, mtx[3]);
-        VU0_LQC2(2, 0, rotatedCenter);
-        VU0_OP("vsub.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, mtx[3]);
+        __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(mtx[3]) : "memory");
+        __asm__ volatile("lqc2 $vf2, 0(%0)" : : "r"(rotatedCenter) : "memory");
+        __asm__ volatile("vsub.xyz $vf1, $vf1, $vf2");
+        __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(mtx[3]) : "memory");
 
         func_002DD998(mtx[3], mtx[3], 0.045f);
 
-        VU0_LQC2(1, 0, mtx[3]);
-        VU0_LQC2(2, 0, scene->emitter.position);
-        VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, mtx[3]);
+        __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(mtx[3]) : "memory");
+        __asm__ volatile("lqc2 $vf2, 0(%0)" : : "r"(scene->emitter.position) : "memory");
+        __asm__ volatile("vadd.xyz $vf1, $vf1, $vf2");
+        __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(mtx[3]) : "memory");
 
         displacement = particle->position;
-        VU0_LQC2(1, 0, mtx[3]);
-        VU0_LQC2(2, 0, displacement);
-        VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, mtx[3]);
+        __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(mtx[3]) : "memory");
+        __asm__ volatile("lqc2 $vf2, 0(%0)" : : "r"(displacement) : "memory");
+        __asm__ volatile("vadd.xyz $vf1, $vf1, $vf2");
+        __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(mtx[3]) : "memory");
 
         MESH_SCALE(&mtx[0][0], 0.045f);
         MESH_DRAW(entry->model, &mtx[0][0]);

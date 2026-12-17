@@ -1055,6 +1055,10 @@ typedef union {
 
 void func_0016AC00(void)
 {
+    register u32 tag __asm__("$4");
+    register u32 etag __asm__("$6");
+    register u32 qwc __asm__("$3");
+    register u32 d __asm__("$2");
     int flag;
     int mw, mh;
     s32 w, h;
@@ -1181,11 +1185,6 @@ void func_0016AC00(void)
                         end = func_001F4350(pkt + 0x10, 7, (u8 *)D_0030E0B8, x, y, 0, 0x80, 0x80, 0x80, 0x80);
                         {
                             u_long128 z1 = 0;
-                            register u32 d __asm__("$2");
-                            register u32 qwc __asm__("$3");
-                            register u32 etag __asm__("$6");
-                            register u32 htag __asm__("$2");
-                            register u32 tag __asm__("$4");
                             register u_long128 z2 __asm__("$2");
                             __asm__("" : "+r"(end));
                             __asm__("" : "+r"(z1));
@@ -1194,8 +1193,8 @@ void func_0016AC00(void)
                             etag = 0x70000000;
                             qwc = d - 1;
                             ((ToDmaQword *)end)->w[0] = etag;
-                            htag = 0x10000000;
-                            tag = qwc | htag;
+                            d = 0x10000000;
+                            tag = qwc | d;
                             z2 = 0;
                             __asm__("" : "+r"(z2));
                             ((ToDmaQword *)pkt)->q = z2;
@@ -1248,11 +1247,6 @@ void func_0016AC00(void)
                     send_dma_tag:
                         {
                             u_long128 z1 = 0;
-                            register u32 d __asm__("$2");
-                            register u32 qwc __asm__("$3");
-                            register u32 etag __asm__("$6");
-                            register u32 htag __asm__("$2");
-                            register u32 tag __asm__("$4");
                             u_long128 z2;
                             __asm__("" : "+r"(end), "+r"(etag) : "r"(d));
                             ((ToDmaQword *)end)->q = z1;
@@ -1260,9 +1254,9 @@ void func_0016AC00(void)
                             etag = 0x70000000;
                             qwc = d - 1;
                             ((ToDmaQword *)end)->w[0] = etag;
-                            htag = 0x10000000;
-                            __asm__("" : "+r"(qwc), "+r"(htag) : "m"(((ToDmaQword *)end)->w[0]));
-                            tag = qwc | htag;
+                            d = 0x10000000;
+                            __asm__("" : "+r"(qwc), "+r"(d) : "m"(((ToDmaQword *)end)->w[0]));
+                            tag = qwc | d;
                             z2 = 0;
                             ((ToDmaQword *)pkt)->q = z2;
                             ((ToDmaQword *)pkt)->w[0] = tag;

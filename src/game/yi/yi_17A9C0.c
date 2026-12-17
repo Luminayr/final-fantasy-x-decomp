@@ -828,6 +828,8 @@ int func_0017C470(int width, int height, u8 *src, u8 *dst);
 
 void func_0017BC40(YiLoadCtx *ctx, void *texture, void *pixels)
 {
+    register int nextBlock __asm__("$4");
+    register int block __asm__("$8");
     YiLoadTex28 *tex = texture;
     u32 (*src)[4] = pixels;
     u32 (*dst)[4] = (void *)(ctx->textureData + ((tex->w04 - 0x3C00) << 8));
@@ -840,24 +842,16 @@ void func_0017BC40(YiLoadCtx *ctx, void *texture, void *pixels)
         count = (s32)(tex->w * tex->h);
         count = count / 32;
         {
-            /* DEBT(REG): keep the current swizzle block in t0 across the inner loop. */
-            register int block __asm__("$8");
-            /* DEBT(REG): carry the next swizzle block in a0. */
-            register int nextBlock __asm__("$4");
-
             block = 0;
             if (block < count) {
                 do {
                     nextBlock = block + 1;
                     {
                         u32 *write = *dst;
-                        u32 *read = *src;
-                        /* DEBT(REG): reuse t0 for the word index inside the block. */
-                        register int word __asm__("$8");
+                        u32 *read = *src++;
 
                         dst++;
-                        src++;
-                        for (word = 3; word >= 0; --word) {
+                        for (block = 3; block >= 0; --block) {
                             *write++ = *read++;
                         }
                     }
@@ -872,32 +866,21 @@ void func_0017BC40(YiLoadCtx *ctx, void *texture, void *pixels)
         break;
     }
     case 0: { /* PSMCT32 */
-        /* DEBT(REG): keep the output cursor in a3 across rows. */
         register u8 *out __asm__("$7") = (u8 *)dst;
-        /* DEBT(REG): start the height calculation in a0. */
-        register int height __asm__("$4") = tex->h;
         int width = (s32)tex->w;
-        count = width * height;
+        count = width * tex->h;
         count = count / 8;
         {
-            /* DEBT(REG): keep the current swizzle block in t0 across the inner loop. */
-            register int block __asm__("$8");
-            /* DEBT(REG): carry the next swizzle block in a0. */
-            register int nextBlock __asm__("$4");
-
             block = 0;
             if (block > minBlock && block < count) {
                 do {
                     nextBlock = block + 1;
                     {
-                        /* DEBT(REG): reuse t0 for the word index inside the block. */
-                        register int word __asm__("$8");
                         u32 *write = (u32 *)out;
-                        /* DEBT(REG): load the source word pointer into v1. */
                         register u32 *read __asm__("$3") = *src++;
 
                         out += 16;
-                        for (word = 3; word >= 0; --word) {
+                        for (block = 3; block >= 0; --block) {
                             *write++ = *read++;
                         }
                     }
@@ -1425,7 +1408,11 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
 
         switch (TEX(i).psm) {
         case 0x14:
+            size /= 2;
+            break;
         case 0x24:
+            size /= 2;
+            break;
         case 0x2C:
             size /= 2;
             break;
@@ -1433,6 +1420,8 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
             size <<= 1;
             break;
         case 0:
+            size <<= 2;
+            break;
         case 1:
             size <<= 2;
             break;
@@ -1456,7 +1445,10 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
             func_002DA610(0, 0);
             func_002F8660(0);
             for (j = 0; j < size; j++) {
-                buf[j] = (buf[j * 8 + 3] >> 4) | (buf[j * 8 + 7] & 0xF0);
+                u8 lo = buf[j * 8 + 3] >> 4;
+                u8 hi = buf[j * 8 + 7] & 0xF0;
+                u8 val = lo | hi;
+                buf[j] = val;
             }
             func_002F8660(0);
             break;
@@ -1527,8 +1519,7 @@ int func_0017CD70(YiSaveTexCtx *ctx, const char *filename)
                 dst[0] = src[0];
                 dst[1] = src[1];
                 dst[2] = src[2];
-                /* DEBT(FAKE): repeated empty constraints delay the fourth store until the original scheduling slot. */
-                { u32 _c = src[3]; __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c)); __asm__("" : "+r"(_c));  dst[3] = _c; }
+                dst[3] = src[3];
                 src += 4;
                 dst += 4;
             }

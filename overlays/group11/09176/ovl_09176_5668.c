@@ -18,11 +18,14 @@ void ovl_09176_5668(AnimatedTrail *trail, ShapeAnimation *data, float *src)
     trail->endScale = 1.0f;
     i = 0;
     do {
-        MMI_COPY_LQ_A3(&trail->position[i], src);
-        MMI_COPY_SQ_A3(&trail->position[i]);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&trail->position[i]), "r"(src)
+                         : "$7", "memory");
         i++;
         cond = (i < 0x20);
         /* DEBT(FAKE): Explicit nop reproduces the original copy loop timing before the branch. */
-        VU0_OP("nop");
+        __asm__ volatile("nop");
     } while (cond);
 }

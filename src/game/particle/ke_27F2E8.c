@@ -109,26 +109,29 @@ void KeLnsLp_Update(ParticleLensUpdate *arg)
         func_002DD0B0(&w->basis.rows[3], &w->transform[3]);
     } else {
         Vec4 *basis = w->basis.rows;
-        VU0_LQC2(18, 0, &delta);
-        VU0_OP("vmul.xy $vf26, $vf18, $vf18");
-        VU0_OP("vaddy.x $vf26, $vf26, $vf26y");
-        VU0_OP("vsqrt Q, $vf26x");
-        VU0_OP("vsub.zw $vf22, $vf0, $vf0");
-        VU0_OP("vsub.w $vf21, $vf0, $vf0");
-        VU0_OP("vsub.xyw $vf20, $vf0, $vf0");
-        VU0_OP("vaddw.z $vf20, $vf0, $vf0w");
-        VU0_SQC2(20, 0x20, basis);
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf26, $vf0, Q");
-        VU0_OP("vdiv Q, $vf0w, $vf26x");
-        VU0_LQC2(17, 0, &w->transform[3]);
-        VU0_SQC2(17, 0x30, basis);
-        VU0_OP("vwaitq");
-        VU0_OP("vmulq.xy $vf22, $vf18, Q");
-        VU0_SQC2(22, 0, basis);
-        VU0_OP("vopmula.xyz ACC, $vf22, $vf20");
-        VU0_OP("vopmsub.xyz $vf21, $vf20, $vf22");
-        VU0_SQC2(21, 0x10, basis);
+        __asm__ volatile("lqc2     $vf18, 0(%0)\n"
+                         "vmul.xy  $vf26, $vf18, $vf18\n"
+                         "vaddy.x  $vf26, $vf26, $vf26y\n"
+                         "vsqrt    Q, $vf26x\n"
+                         "vsub.zw  $vf22, $vf0, $vf0\n"
+                         "vsub.w   $vf21, $vf0, $vf0\n"
+                         "vsub.xyw $vf20, $vf0, $vf0\n"
+                         "vaddw.z  $vf20, $vf0, $vf0w\n"
+                         "sqc2     $vf20, 0x20(%1)\n"
+                         "vwaitq\n"
+                         "vaddq.x  $vf26, $vf0, Q\n"
+                         "vdiv     Q, $vf0w, $vf26x\n"
+                         "lqc2     $vf17, 0(%2)\n"
+                         "sqc2     $vf17, 0x30(%1)\n"
+                         "vwaitq\n"
+                         "vmulq.xy $vf22, $vf18, Q\n"
+                         "sqc2     $vf22, 0(%1)\n"
+                         "vopmula.xyz ACC, $vf22, $vf20\n"
+                         "vopmsub.xyz $vf21, $vf20, $vf22\n"
+                         "sqc2     $vf21, 0x10(%1)"
+                         :
+                         : "r"(&delta), "r"(basis), "r"(&w->transform[3])
+                         : "memory");
     }
 
     if (w->directional != 0) {
@@ -256,9 +259,8 @@ void func_0027F960(ParticleLineDraw *arg, int flags)
         px = 0.0f;
     } else {
         Vec4 *b = D_006A39B0;
-        py = b[3].y;
-        __asm__("" : "+r"(b) : "f"(py)); /* DEBT(ORDER): Load view y before x. */
         px = b[3].x;
+        py = b[3].y;
     }
     {
         float start = (float)s->start;

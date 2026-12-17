@@ -502,21 +502,18 @@ void func_00237180(Task *o)
             ok = 1;
         }
         func_001F3808(txt, curx, ty, ok == 0);
-        TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
-        {
-            register int sel __asm__("$3") = o->selection; /* DEBT(REG): keep the selected index in v1 across the cursor test. */
-            if (i == sel) {
-                if (o->selectionStep <= 0) {
-                    if (o->transition == 0x1000) {
-                        func_001FE7F8(0, curx, ty);
-                        func_00201F20(o->data.list.cursorOffset + 0xF);
-                    }
-                } else {
-                    int tw = func_00226AD0(txt);
-                    func_00201D48(o->data.list.cursorOffset + 0xF, curx, ty, tw);
-                    func_00201D20(o->data.list.cursorOffset + 0xF, 1);
-                    func_002020A0(o->data.list.cursorOffset + 0xF);
+        ((int (*)(int, int, int, int))TODrawScissorXYWH)(0, 0, 0x1FF, 0x19F);
+        if (i == o->selection) {
+            if (o->selectionStep <= 0) {
+                if (o->transition == 0x1000) {
+                    func_001FE7F8(0, curx, ty);
+                    func_00201F20(o->data.list.cursorOffset + 0xF);
                 }
+            } else {
+                int tw = func_00226AD0(txt);
+                func_00201D48(o->data.list.cursorOffset + 0xF, curx, ty, tw);
+                func_00201D20(o->data.list.cursorOffset + 0xF, 1);
+                func_002020A0(o->data.list.cursorOffset + 0xF);
             }
         }
         curx += w + spc;

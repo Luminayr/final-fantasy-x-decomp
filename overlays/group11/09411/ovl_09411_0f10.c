@@ -28,8 +28,11 @@ void ovl_09411_0f10(u128 *src)
             return;
         }
         fn_ovl_52d0(p, func_002B49A0(g_ovl_res, 9, 0));
-        MMI_COPY_LQ_A3(&p->base.position, src);
-        MMI_COPY_SQ_A3(&p->base.position);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&p->base.position), "r"(src)
+                         : "$7", "memory");
         p->base.velocity[0] = func_002B3DB0(0.4f);
         p->base.velocity[1] = func_002B3DB0(0.4f);
         p->base.velocity[2] = func_002B3DB0(0.4f);
@@ -51,8 +54,11 @@ void ovl_09411_0f10(u128 *src)
             return;
         }
         fn_ovl_52d0(p, func_002B49A0(g_ovl_res, 9, 1));
-        MMI_COPY_LQ_A3(&p->base.position, src);
-        MMI_COPY_SQ_A3(&p->base.position);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&p->base.position), "r"(src)
+                         : "$7", "memory");
         p->base.velocity[0] = func_002B3DB0(2.0f);
         p->base.velocity[1] = 2.0f;
         p->base.velocity[2] = func_002B3DB0(2.0f);

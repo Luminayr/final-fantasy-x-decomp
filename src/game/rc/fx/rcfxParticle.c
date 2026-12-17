@@ -137,8 +137,8 @@ void rcfxParticleCalcForce(R2Obj1A44 *o)
     Vec4 *force = o->force;
     Vec4 *pos = o->positions;
     Vec4 *vel = o->velocity;
-    register float mass __asm__("$f0") = o->mass; /* DEBT(REG): divide by the mass in f0 before dispatch */
-    register float dt_mass __asm__("$f21"); /* DEBT(REG): preserve the step to mass ratio across force callbacks */
+    float mass = o->mass; /* DEBT(REG): divide by the mass in f0 before dispatch */
+    float dt_mass; /* DEBT(REG): preserve the step to mass ratio across force callbacks */
     float dt = o->step;
     float tmp[4];
 
@@ -154,30 +154,39 @@ void rcfxParticleCalcForce(R2Obj1A44 *o)
     }
     {
         int k_dm;
-        MIPS_MFC1(k_dm, dt_mass);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(k_dm) : "f"(dt_mass));
         for (i = 0; i < n; i++) {
             register float *t __asm__("$2") = tmp; /* DEBT(REG): keep the VU0 scratch vector address in v0 */
             register int k_dt __asm__("$7"); /* DEBT(REG): feed the time step to VU0 through a3 */
-            VU0_LQC2(31, 0, &force[i]);
-            VU0_QMTC2_NI(30, k_dm);
-            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-            VU0_SQC2(31, 0, t);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "qmtc2.ni %1, $vf30\n"
+                             "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                             "sqc2     $vf31, 0(%2)"
+                             :
+                             : "r"(&force[i]), "r"(k_dm), "r"(t)
+                             : "memory");
 
-            VU0_LQC2(31, 0, &vel[i]);
-            VU0_LQC2(30, 0, t);
-            VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0, &vel[i]);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "lqc2     $vf30, 0(%1)\n"
+                             "vadd.xyz $vf31, $vf31, $vf30\n"
+                             "sqc2     $vf31, 0(%0)"
+                             :
+                             : "r"(&vel[i]), "r"(t)
+                             : "memory");
 
-            MIPS_MFC1(k_dt, dt);
-            VU0_LQC2(31, 0, &vel[i]);
-            VU0_QMTC2_NI(30, k_dt);
-            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-            VU0_SQC2(31, 0, t);
+            __asm__ volatile("mfc1     %0, %1\n"
+                             "lqc2     $vf31, 0(%2)\n"
+                             "qmtc2.ni %0, $vf30\n"
+                             "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                             "sqc2     $vf31, 0(%3)"
+                             : "=&r"(k_dt)
+                             : "f"(dt), "r"(&vel[i]), "r"(t)
+                             : "memory");
 
-            VU0_LQC2(31, 0, &pos[i]);
-            VU0_LQC2(30, 0, t);
-            VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0, &pos[i]);
+            __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(&pos[i]) : "memory");
+            __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(t) : "memory");
+            __asm__ volatile("vadd.xyz $vf31, $vf31, $vf30");
+            __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(&pos[i]) : "memory");
         }
     }
     o->step = dt;

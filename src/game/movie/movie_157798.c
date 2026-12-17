@@ -251,6 +251,8 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
     u32 hist;
     int sw;
     int sh;
+    register int tw __asm__("$7");
+    register int c6 __asm__("$5");
 
     trig = TkGetControlerTrigHist(1, 0, 0);
     hist = TkGetControlerHist(1, 0, 0);
@@ -295,7 +297,6 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
 
     if (D_0030D41C == 0) {
         u64 tex0;
-        register int tw __asm__("$7");
 
         if (!(hist & 0x80)) {
             if (hist & 0x1000) {
@@ -311,22 +312,10 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
                 D_0030D420 = 0xFF;
             }
         }
-        {
-            int cond1 = (w <= 0x10);
-            int c1;
-            int cond2;
-            register int c2 __asm__("$5");
-            __asm__ volatile("" : "+r"(cond1));
-            c1 = 5;
-            tw = 1;
-            __asm__ volatile("" : "+r"(tw));
-            cond2 = (w <= 0x20);
-            __asm__ volatile("" : "+r"(cond2));
-            if (!cond1) tw = c1;
-            c2 = 6;
-            if (!cond2) tw = c2;
-        }
-        { int cond = (w <= 0x40); int c; __asm__ volatile("" : "+r"(cond)); c = 7; if (!cond) tw = c; }
+        tw = 1;
+        { int c = 5; if (w > 0x10) tw = c; }
+        c6 = 6; if (w > 0x20) tw = c6;
+        { int c = 7; if (w > 0x40) tw = c; }
         { int c = 8; if (w > 0x80) tw = c; }
         { int c = 9; if (w > 0x100) tw = c; }
         { int c = 10; if (w > 0x200) tw = c; }
@@ -351,17 +340,13 @@ void func_00157BE8(MovGifQword *p, u32 tbp0, int x, int y, int w, int h, int psm
         p[15].q = 0;
         p[15].w.w0 = 0x70000000;
     } else {
-        register int tw __asm__("$7");
-
-        int c9 = 9;
-
         tw = 1;
         { int c = 5; if (w > 0x10) tw = c; }
-        { register int c __asm__("$5") = 6; tw = (w > 0x20) ? c : tw; }
+        c6 = 6; if (w > 0x20) tw = c6;
         { int c = 7; if (w > 0x40) tw = c; }
         { int c = 8; if (w > 0x80) tw = c; }
-        if (w > 0x100) tw = c9;
-        if (w > 0x200) tw = 10;
+        { int c = 9; if (w > 0x100) tw = c; }
+        { int c = 10; if (w > 0x200) tw = c; }
 
         p[0].q = 0;
         p[0].w.w0 = 0x1000000B;
@@ -1244,6 +1229,7 @@ void func_00159E80(int c, int *a, int *b)
 
 int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
 {
+    register MovieWork *r_3_1 __asm__("$3");
     int v0;
     int v4;
     int flags;
@@ -1270,16 +1256,16 @@ int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
     D_0058FE5C = (s32)user_malloc(size + 0x3F, 10, D_0056B5C0, 0x782);
     {
         s32 buf = D_0058FE5C;
-        register MovieWork *p3 __asm__("$3") = (MovieWork *)((D_0058FE58 + 0x3F) & 0xFFFFFFC0U); /* DEBT(REG): keep the aligned allocation in v1 for the initial stores. */
-        D_0058FE60 = p3;
-        p3->stop = 0;
-        p3->bytes = size;
-        p3->buffer = (MovieHeader *)((buf + 0x3F) & 0xFFFFFFC0U);
+        r_3_1 = (MovieWork *)((D_0058FE58 + 0x3F) & 0xFFFFFFC0U); /* DEBT(REG): keep the aligned allocation in v1 for the initial stores. */
+        D_0058FE60 = r_3_1;
+        r_3_1->stop = 0;
+        r_3_1->bytes = size;
+        r_3_1->buffer = (MovieHeader *)((buf + 0x3F) & 0xFFFFFFC0U);
     }
     {
-        register MovieWork *p3b __asm__("$3") = D_0058FE60; /* DEBT(REG): reload the work pointer in v1 for the ownership flag. */
         int keep5;
-        p3b->ownsBuffers = one;
+        r_3_1 = D_0058FE60; /* DEBT(REG): reload the work pointer in v1 for the ownership flag. */
+        r_3_1->ownsBuffers = one;
         D_0058FE60->group = v0;
     }
     task = D_0030D418->call.movie(func_0015FC20, 0, 0);

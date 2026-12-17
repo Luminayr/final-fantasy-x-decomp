@@ -52,8 +52,11 @@ void func_01B021E0(void)
 {
     ParticleScene9607 *w = D_01B0BC98;
     func_01B072F0(D_01B0BB70, &w->startModel, 0, 0, 0, 0, 0.12f);
-    MMI_COPY_LQ_A3(w->startModel.position, w->start);
-    MMI_COPY_SQ_A3(w->startModel.position);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(w->startModel.position), "r"(w->start)
+                     : "$7", "memory");
     w->startModel.heading = w->heading;
     w->startModel.position[1] -= 1.0f;
 }

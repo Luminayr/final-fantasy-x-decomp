@@ -2,7 +2,6 @@
 #include "particle_runtime.h"
 #include "common.h"
 
-#include "ovl_resident.h"
 typedef struct Ovl09645FlagObj {
     u8 pad00[0x1B];
     u8 b1B;
@@ -14,7 +13,7 @@ typedef struct Ovl09645VecObj {
         float f[4];
         s32 w[4];
         u_long128 q;
-    } v20_09645_01b07860;
+    } v20;
 } Ovl09645VecObj;
 
 typedef struct Ovl09645Node {
@@ -79,12 +78,19 @@ extern u8 D_01C1C870[];
 extern u8 D_01D1C870[];
 
 void func_00105018(s32, s32);
-int func_001134A8(s32);
+void func_001134A8(s32);
 void func_00118F70(s32, s32, s32, s32);
+s32 func_001B4E58(s32);
 void func_001B6B40(s32, void *);
 int func_001B6E48(s32, float *);
+void func_001B72F0(s32, void *);
 void func_001D9F08(s32);
+s32 func_00294468(void *, s32, s32);
+int func_002944B0(struct Oef2Hdr *, u16, u16, int);
+void func_002B4980(struct Oef2Hdr *);
 struct Oef2Hdr;
+int func_002D02E8(struct Oef2Hdr *p, u16 start, u16 end, int mask);
+void func_002DD0B0(void *, void *);
 
 void func_01B06240(void);
 void func_01B07090(void *);
@@ -109,23 +115,20 @@ DEF_CALL2(func_01B0E1B0)
 DEF_CALL4(func_01B0E680)
 DEF_CALL4(func_01B0F198)
 DEF_CALL2(func_01B0FEF0)
-#define SHARED_FN call_func_01B0E1B0_store
-#define SHARED_S1 func_01B0E1B0
-#include "shared/call_func_01B11270_store_09196.inc.c"
-#undef SHARED_FN
-#undef SHARED_S1
 
-#define SHARED_FN call_func_01B10BA8_a
-#define SHARED_S1 func_01B10BA8
-#include "shared/call_func_01B14AC8_a_09196.inc.c"
-#undef SHARED_FN
-#undef SHARED_S1
-
-#define SHARED_FN call_func_01B10BA8_c
-#define SHARED_S1 func_01B10BA8
-#include "shared/call_func_01B14AC8_c_09196.inc.c"
-#undef SHARED_FN
-#undef SHARED_S1
+static __inline__ void call_func_01B10BA8_a(void *a, void *b, void *c, void *d, void *e, void *f)
+{
+    void *m[6];
+    /* DEBT(REG): use a0 for the first word before passing the message address */
+    register void *a0_tmp __asm__("$4") = a;
+    m[0] = a0_tmp;
+    m[4] = e;
+    m[1] = b;
+    m[2] = c;
+    m[3] = d;
+    m[5] = f;
+    func_01B10BA8(m);
+}
 
 static __inline__ void call_func_01B0A758(void *a, void *b, s32 c, u8 d)
 {
@@ -155,11 +158,7 @@ s32 func_01B07860(void)
     func_00294468(func_002B49A0(D_01B00734, 6, 1), 0, 2);
     func_00294468(func_002B49A0(D_01B00734, 6, 2), 1, 2);
 
-    {
-        /* DEBT(REG): stage the node address in v1 before building the message */
-        register void *v1 __asm__("$3") = D_01B00B00;
-        call_func_01B14008(v1);
-    }
+    call_func_01B14008(D_01B00B00);
     call_func_01B14008(D_01B00B18);
 
     call_func_01B09928(&D_01B00B30, 0);
@@ -173,28 +172,28 @@ s32 func_01B07860(void)
     D_01B00BB0.f[3] = 1.0f;
 
     call_func_01B0E1B0(&D_01B00DD0, &D_01B00B30);
-    func_002DD0B0(D_01B00DD0.v20_09645_01b07860.f, &D_01B00BB0);
-    D_01B00DD0.v20_09645_01b07860.f[1] -= 600.0f;
+    func_002DD0B0(D_01B00DD0.v20.f, &D_01B00BB0);
+    D_01B00DD0.v20.f[1] -= 600.0f;
 
     call_func_01B0E1B0(&D_01B00E00, &D_01B00B30);
-    func_002DD0B0(D_01B00E00.v20_09645_01b07860.f, &D_01B00BB0);
+    func_002DD0B0(D_01B00E00.v20.f, &D_01B00BB0);
 
     call_func_01B10BA8_a(D_01B00E30, &D_01B00B30, D_01B008F0, &D_01B00E00, D_01B008C0, D_01B00890);
 
     D_01B02400 = func_001B4E58(D_01B00740);
 
     call_func_01B0E1B0(&D_01B02440, &D_01B00B30);
-    D_01B02440.v20_09645_01b07860.q = D_01B00BB0.q;
+    D_01B02440.v20.q = D_01B00BB0.q;
 
     call_func_01B0E1B0(&D_01B02410, &D_01B00B30);
-    func_001B6B40(D_01B00740, D_01B02410.v20_09645_01b07860.f);
-    D_01B02410.v20_09645_01b07860.f[3] = 0.001f;
+    func_001B6B40(D_01B00740, D_01B02410.v20.f);
+    D_01B02410.v20.f[3] = 0.001f;
 
     call_func_01B0FEF0(&D_01B02470, &D_01B00B30);
-    D_01B02470.v20_09645_01b07860.w[0] = 0;
+    D_01B02470.v20.w[0] = 0;
     func_001B6E48(D_01B00740, &f38);
-    D_01B02470.v20_09645_01b07860.w[2] = 0;
-    D_01B02470.v20_09645_01b07860.w[1] = (s32)((4.712389f - f38) * 32768.0f / 3.1415927f);
+    D_01B02470.v20.w[2] = 0;
+    D_01B02470.v20.w[1] = (s32)((4.712389f - f38) * 32768.0f / 3.1415927f);
 
     call_func_01B10BA8(&D_01B024A0, &D_01B00B30, D_01B008F0, &D_01B02440, &D_01B02470, &D_01B02410);
     D_01B024A0.b14C = 1;
@@ -203,35 +202,30 @@ s32 func_01B07860(void)
 
     call_func_01B0FEF0(&D_01B01CC0, &D_01B00B30);
     {
-        s32 y = D_01B02470.v20_09645_01b07860.w[1];
-        s32 z = D_01B02470.v20_09645_01b07860.w[2];
-        /* DEBT(REG): use v1 for the middle store of the Y/X/Z copy */
-        register s32 x __asm__("$3");
-        /* DEBT(ORDER): load Y and Z before X */
-        __asm__("" : "+r"(y), "+r"(z));
-        x = D_01B02470.v20_09645_01b07860.w[0];
-        /* DEBT(ORDER): finish loading the vector before storing Y */
-        __asm__("" : "+r"(y), "+r"(z) : "r"(x));
-        D_01B01CC0.v20_09645_01b07860.w[1] = y;
-        D_01B01CC0.v20_09645_01b07860.w[0] = x;
-        D_01B01CC0.v20_09645_01b07860.w[2] = z;
+        s32 x = D_01B02470.v20.w[0];
+        s32 y = D_01B02470.v20.w[1];
+        s32 z = D_01B02470.v20.w[2];
+        D_01B01CC0.v20.w[0] = x;
+        D_01B01CC0.v20.w[1] = y;
+        D_01B01CC0.v20.w[2] = z;
     }
-    call_func_01B10BA8_c(D_01B01D50, &D_01B00B30, D_01B008F0, &D_01B00E00, &D_01B01CC0, D_01B00890);
+    call_func_01B10BA8(D_01B01D50, &D_01B00B30, D_01B008F0, &D_01B00E00, &D_01B01CC0, D_01B00890);
 
-    call_func_01B0E1B0_store(&D_01B02680, &D_01B00B30, &D_01B02640, func_001B4E58(D_01B00750));
-    D_01B02680.v20_09645_01b07860.f[3] = 1.0f;
-    D_01B02680.v20_09645_01b07860.w[0] = 0;
-    D_01B02680.v20_09645_01b07860.w[1] = 0;
-    D_01B02680.v20_09645_01b07860.w[2] = 0;
+    D_01B02640 = func_001B4E58(D_01B00750);
+    call_func_01B0E1B0(&D_01B02680, &D_01B00B30);
+    D_01B02680.v20.f[3] = 1.0f;
+    D_01B02680.v20.w[0] = 0;
+    D_01B02680.v20.w[1] = 0;
+    D_01B02680.v20.w[2] = 0;
 
     call_func_01B0E1B0(&D_01B02650, &D_01B00B30);
-    func_001B6B40(D_01B00750, D_01B02650.v20_09645_01b07860.f);
-    D_01B02650.v20_09645_01b07860.f[3] = 0.001f;
+    func_001B6B40(D_01B00750, D_01B02650.v20.f);
+    D_01B02650.v20.f[3] = 0.001f;
 
     call_func_01B0FEF0(&D_01B026B0, &D_01B00B30);
-    D_01B026B0.v20_09645_01b07860.w[0] = 0;
-    D_01B026B0.v20_09645_01b07860.w[1] = 0;
-    D_01B026B0.v20_09645_01b07860.w[2] = 0;
+    D_01B026B0.v20.w[0] = 0;
+    D_01B026B0.v20.w[1] = 0;
+    D_01B026B0.v20.w[2] = 0;
 
     call_func_01B10BA8(&D_01B026E0, &D_01B00B30, D_01B01D50, &D_01B02680, &D_01B026B0, &D_01B02650);
     D_01B026E0.b14C = 1;
@@ -240,19 +234,19 @@ s32 func_01B07860(void)
     func_001134A8(0x300F);
 
     call_func_01B0FEF0(&D_01B01FE0, &D_01B00B30);
-    D_01B01FE0.v20_09645_01b07860.w[0] = 0;
-    D_01B01FE0.v20_09645_01b07860.w[1] = 0;
-    D_01B01FE0.v20_09645_01b07860.w[2] = 0;
+    D_01B01FE0.v20.w[0] = 0;
+    D_01B01FE0.v20.w[1] = 0;
+    D_01B01FE0.v20.w[2] = 0;
 
     call_func_01B0E1B0(&D_01B01FB0, &D_01B00B30);
-    func_002DD0B0(D_01B01FB0.v20_09645_01b07860.f, D_01B02410.v20_09645_01b07860.f);
-    D_01B01FB0.v20_09645_01b07860.f[3] *= 4.0f;
+    func_002DD0B0(D_01B01FB0.v20.f, D_01B02410.v20.f);
+    D_01B01FB0.v20.f[3] *= 4.0f;
 
     call_func_01B0E1B0(&D_01B01F80, &D_01B00B30);
-    D_01B01F80.v20_09645_01b07860.w[0] = 0;
-    D_01B01F80.v20_09645_01b07860.w[2] = 0;
-    D_01B01F80.v20_09645_01b07860.f[1] = D_01B02410.v20_09645_01b07860.f[1] * -350.0f;
-    D_01B01F80.v20_09645_01b07860.w[3] = 0;
+    D_01B01F80.v20.w[0] = 0;
+    D_01B01F80.v20.w[2] = 0;
+    D_01B01F80.v20.f[1] = D_01B02410.v20.f[1] * -350.0f;
+    D_01B01F80.v20.w[3] = 0;
 
     call_func_01B0F198(D_01B01F40, &D_01B00B30, &D_01B01F80, &D_01B00DD0);
 

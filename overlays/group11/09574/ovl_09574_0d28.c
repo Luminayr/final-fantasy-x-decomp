@@ -12,17 +12,18 @@ extern void Ch_OptposGet(struct Chr *chr, int index, void *dst);
 struct PtrHolder8;
 extern int op_oef2_se_3d_on(struct PtrHolder8 *ent, int a, int b);
 
+static __inline__ void start_part(HeapMgr *env, Slot80 *p, HeapMgr **envslot)
+{
+    PppPdt **parts = D_01B007D8->parts;
+    *envslot = env;
+    _pppStartPart(p, 0x1000, parts[0], 1);
+}
+
 int func_01B00D28(Slot80 *p)
 {
     float s;
     s32 flag;
-    {
-        PppPdt **parts = D_01B007D8->parts;
-        /* DEBT(REG): Keep env in $3 to avoid an extra move. */
-        register HeapMgr *env __asm__("$3") = &D_01B007E0;
-        D_006A3924 = env;
-        _pppStartPart(p, 0x1000, parts[0], 1);
-    }
+    start_part(&D_01B007E0, p, &D_006A3924);
     Ch_OptposGet(D_01B00920, 0x10, &p->pose.position.x);
 
     s = D_01B0079C;

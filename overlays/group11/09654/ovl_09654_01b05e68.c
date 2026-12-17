@@ -4,7 +4,7 @@ extern u8 *g_state_db20;
 extern u8 g_sym_d9d8[];
 
 extern float g_fn_4a18(void);
-extern void g_fn_8ec0(void *, void *, int, int, int, int, float);
+extern int g_fn_8ec0(void *, void *, int, int, int, int, float);
 extern void g_fn_4b40(void *);
 extern void g_fn_cad0(void *, int);
 extern void g_fn_cc88(void *, int, int, float, float);

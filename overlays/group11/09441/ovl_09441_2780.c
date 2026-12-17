@@ -65,8 +65,11 @@ void func_01B02780(void) {
             func_01B05C48(&D_01B092E0, object, 0.3f, 2, rnd + 48, 0, func_01B02750);
             {
                 float *d = object->trans.f;
-                MMI_COPY_LQ_A3(d, v);
-                MMI_COPY_SQ_A3(d);
+                __asm__ volatile("lq       $7, 0(%1)\n"
+                                 "sq       $7, 0(%0)"
+                                 :
+                                 : "r"(d), "r"(v)
+                                 : "$7", "memory");
             }
             object->trans.v.y -= 1.0f;
             object->rot.v.y = base->targetYaw;

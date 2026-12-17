@@ -69,15 +69,19 @@ void ovl_09491_0ed8(void)
 
     {
         /* DEBT(REG): Use a0 for the first position copy. */
-        register void *d1 __asm__("$4") = &w->pos610;
-        MMI_COPY_LQ_A3(d1, &w->pos5f0);
-        MMI_COPY_SQ_A3(d1);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"((&w->pos610)), "r"(&w->pos5f0)
+                         : "$7", "memory");
     }
     {
         /* DEBT(REG): Use v1 for the second position copy. */
-        register void *d2 __asm__("$3") = &w->pos620;
-        MMI_COPY_LQ_A3(d2, &w->pos600);
-        MMI_COPY_SQ_A3(d2);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"((&w->pos620)), "r"(&w->pos600)
+                         : "$7", "memory");
     }
     w->f7f8 = 30;
     w->f7f4 = 30;
@@ -146,17 +150,24 @@ void ovl_09491_1218(void)
 
     {
         void *d1 = &w->pos610;
-        MMI_COPY_LQ_A3(d1, &w->pos600);
-        MMI_COPY_SQ_A3(d1);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(d1), "r"(&w->pos600)
+                         : "$7", "memory");
     }
     {
         void *d2 = &w->pos620;
-        MMI_COPY_LQ_A3(d2, &w->pos5f0);
-        MMI_COPY_SQ_A3(d2);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(d2), "r"(&w->pos5f0)
+                         : "$7", "memory");
     }
     {
         /* DEBT(REG): Load the frame count in a0 before the stores. */
-        register int c __asm__("$4") = 30;
+        int c;
+        c = 30;
         w->f7f8 = c;
         w->f7f4 = c;
     }

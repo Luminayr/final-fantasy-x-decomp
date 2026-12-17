@@ -2,8 +2,7 @@
 #include "vu0.h"
 
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
 extern MeshEffect09206 *D_01B0C888;
@@ -16,8 +15,7 @@ extern void func_01B06D50(s32, void *, void *);
 void func_01B03F70(void) {
     MeshEffect09206 *s = D_01B0C888;
     P8PObj *obj = &s->objects[2];
-    /* DEBT(REG): Preserve the third transform in s2 across setup calls. */
-    register P8Vec *p8d0 __asm__("$18");
+    P8Vec *p8d0;
 
     func_01B07E80(&D_01B0C700, obj, 2, 0, 0, 0, 0.2f);
     copy_vec(obj->trans.f, s->restorePosition.f);

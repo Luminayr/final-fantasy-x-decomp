@@ -4,27 +4,29 @@
 static __inline__ void copy_first_position(float *dest, float *src)
 {
     /* DEBT(REG): Keep the first position destination in s7. */
-    register float *rd __asm__("$23") = dest;
-    MMI_COPY_LQ_A3(rd, src);
-    MMI_COPY_SQ_A3(rd);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dest), "r"(src)
+                     : "$7", "memory");
 }
 
 static __inline__ void copy_middle_position(float *dest, float *src)
 {
     /* DEBT(REG): Carry the middle position source in fp. */
-    register float *rs __asm__("$30") = src;
-    MMI_COPY_LQ_A3(dest, rs);
-    MMI_COPY_SQ_A3(dest);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dest), "r"(src)
+                     : "$7", "memory");
 }
 
 static __inline__ void copy_last_position(P8PObj *part, float *src)
 {
-    /* DEBT(REG): Keep the last position source in fp. */
-    register float *rs __asm__("$30") = src;
-    MMI_COPY_LQ_A3(rs, rs);
+    float *rs = src;
+    __asm__ volatile("lq $7, 0(%0)" : : "r"(rs) : "$7", "memory");
     /* DEBT(ORDER): Consume the source before storing the last position. */
-    __asm__("" : "+r"(rs));
-    MMI_COPY_SQ_A3(part->trans.f);
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(part->trans.f) : "memory");
 }
 
 extern PartScene9348 *D_01B0AB88;
@@ -44,7 +46,7 @@ extern void func_01B09A68(ParticleShake *, int);
 void func_01B02328(void)
 {
     /* DEBT(REG): Preserve the scene pointer in s2 across object setup. */
-    register PartScene9348 *s __asm__("$18") = D_01B0AB88;
+    PartScene9348 *s;
     int id;
     float half;
     float opacity;
@@ -59,6 +61,7 @@ void func_01B02328(void)
     BlurTrack *secondBlur;
     ParticleShake *p15C8;
 
+    s = D_01B0AB88;
     s->liftVelocity = 0.0f;
     id = func_001AF358();
     found = -1;

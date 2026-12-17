@@ -29,9 +29,8 @@ void func_01B07960(Arg7960 *a)
     a->obj->p1C = a->p08;
     h0E = a->h0E;
     a->obj->h24 = 0;
-    a->obj->h22 = h0E;
     a->obj->h28 = 0;
-    /* DEBT(ORDER): Complete the read index store before clearing the count. */
-    __asm__("" : : "m"(a->obj->h28));
     a->obj->h26 = 0;
+    /* DEBT(ORDER): Complete the read index store before clearing the count. */
+    a->obj->h22 = h0E;
 }

@@ -45,20 +45,26 @@ void EMIT_JOINT(void)
     float heightLimit;
     float (*point)[4];
     /* DEBT(REG): Keep i in $21 across particle allocation calls. */
-    register s32 i __asm__("$21");
+    s32 i;
 
     GET_JOINT(-1, 0x11, 0, joint11);
     GET_JOINT(-1, 0x37, 0, joint37);
 
-    VU0_LQC2_INPUTS(1, joint11, joint37, delta);
-    VU0_LQC2(2, 0, joint37);
-    VU0_OP("vsub.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, delta);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vsub.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%2)"
+                     :
+                     : "r"(joint11), "r"(joint37), "r"(delta)
+                     : "memory");
 
-    VU0_LQC2_INPUTS(1, joint37, delta, emitter->position);
-    VU0_LQC2(2, 0, delta);
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, emitter->position);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%2)"
+                     :
+                     : "r"(joint37), "r"(delta), "r"(emitter->position)
+                     : "memory");
 
     emitter->position[1] -= 3.0f;
     func_002DD128(emitter->matrix);
@@ -77,10 +83,13 @@ void EMIT_JOINT(void)
     offset[3] = 1.0f;
     func_002DCE08(offset, emitter->matrix, offset);
 
-    VU0_LQC2(1, 0, emitter->position);
-    VU0_LQC2(2, 0, offset);
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, emitter->position);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%0)"
+                     :
+                     : "r"(emitter->position), "r"(offset)
+                     : "memory");
 
     animation = *GET_ANIMATION(RESOURCES, ANIMATION_ID);
     heightLimit = GET_HEIGHT(-1) - 1.0f;

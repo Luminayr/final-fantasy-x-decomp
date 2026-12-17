@@ -1,4 +1,4 @@
-/* Mesh_09206 bounds, vertex centroid and face normals, shared by 9206 and 9630. */
+/* Mesh bounds, vertex centroid and face normals, shared by 9206 and 9630. */
 #include "vu0.h"
 
 extern void func_01B01A08(float *, float *, float *, float *);
@@ -10,7 +10,7 @@ typedef struct {
     s32 packet_offset, vertex_offset;
     u8 padC[4];
     s16 face_count;
-} Mesh_09206;
+} Mesh;
 typedef struct {
     u8 pad;
     s8 type;
@@ -26,9 +26,9 @@ typedef struct {
     s16 x, y, z;
 } Vertex;
 
-static inline void extend_bounds(float *v, float *min, float *max, float min_x)
+static inline void extend_bounds(float *v, float *min, float *max)
 {
-    if (min_x > v[0])
+    if (min[0] > v[0])
         min[0] = v[0];
     if (min[1] > v[1])
         min[1] = v[1];
@@ -41,112 +41,8 @@ static inline void extend_bounds(float *v, float *min, float *max, float min_x)
     if (max[2] < v[2])
         max[2] = v[2];
 }
-/* The first vertex initializes the bounds comparison while subsequent vertices
- * contribute the preceding point to the running centroid. The separate register
- * copies preserve the three independent six-byte address calculations. */
-static inline void load_first_vertex(float *v, Vertex *verts, unsigned index, float *min, float *max)
-{
-    int x, z, vertex_stride;
-    /* DEBT(REG): Keep y in $4 for the assignment from x. */
-    register int y __asm__("$4");
-    /* DEBT(REG): Keep px in $5 for the assignment from (Vertex *)((u8 *)verts + x * vertex_stride). */
-    register Vertex *px __asm__("$5");
-    Vertex *py;
-    /* DEBT(REG): Keep pz in $6 for the assignment from (Vertex *)((u8 *)verts + z * vertex_stride). */
-    register Vertex *pz __asm__("$6");
-    float vertex_y;
-    /* DEBT(REG): Keep vertex_x_raw in $3 for the assignment from px->x. */
-    register int vertex_x_raw __asm__("$3");
-    /* DEBT(REG): Keep vertex_y_raw in $7 for the assignment from py->y. */
-    register int vertex_y_raw __asm__("$7");
-    int vertex_z_raw;
-    float min_x;
-    min_x = min[0];
-    x = index;
-    vertex_stride = sizeof(Vertex);
-    y = x;
-    /* DEBT(ORDER): Keep y live across this point. */
-    __asm__("" : "+r"(y));
-    z = y;
-    /* DEBT(ORDER): Keep z live across this point. */
-    __asm__("" : "+r"(z));
-    px = (Vertex *)((u8 *)verts + x * vertex_stride);
-    /* DEBT(ORDER): Keep px live across this point. */
-    __asm__("" : "+r"(px));
-    py = (Vertex *)((u8 *)verts + y * vertex_stride);
-    pz = (Vertex *)((u8 *)verts + z * vertex_stride);
-    /* DEBT(ORDER): Keep pz live across this point. */
-    __asm__("" : "+r"(pz));
-    vertex_y_raw = py->y;
-    vertex_y = vertex_y_raw;
-    vertex_x_raw = px->x;
-    vertex_z_raw = pz->z;
-    v[0] = vertex_x_raw;
-    v[1] = vertex_y;
-    v[2] = vertex_z_raw;
-    extend_bounds(v, min, max, min_x);
-}
-static inline int load_next_vertex(float *v, Vertex *verts, unsigned index, int stride, float *previous,
-                                   float *min, float *max, float *sum)
-{
-    int x, y, offset;
-    /* DEBT(REG): Keep z in $4 for the assignment from y. */
-    register int z __asm__("$4");
-    /* DEBT(REG): Keep vertex_stride in $7 for the assignment from stride. */
-    register int vertex_stride __asm__("$7");
-    /* DEBT(REG): Keep px in $5 for the assignment from (Vertex *)((u8 *)verts + offset). */
-    register Vertex *px __asm__("$5");
-    Vertex *py;
-    Vertex *pz;
-    float vertex_y;
-    int vertex_x_raw;
-    /* DEBT(REG): Keep vertex_y_raw in $6 for the assignment from py->y. */
-    register int vertex_y_raw __asm__("$6");
-    int vertex_z_raw;
-    /* DEBT(REG): Keep sum_x in $f0 for the assignment from sum[0]. */
-    register float sum_x __asm__("$f0");
-    /* DEBT(REG): Keep sum_y in $f1 for the assignment from sum[1]. */
-    register float sum_y __asm__("$f1");
-    float sum_z;
-    sum_x = sum[0];
-    x = index;
-    vertex_stride = stride;
-    /* DEBT(ORDER): Reserve v1 and f1 until the index and first centroid load are ready. */
-    __asm__("" : "+r"(vertex_stride) : "r"(x), "f"(sum_x) : "$3", "$f1");
-    /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to sum_y. */
-    sum_y = ((volatile float *)sum)[1];
-    /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to sum_z. */
-    sum_z = ((volatile float *)sum)[2];
-    offset = x * vertex_stride;
-    /* DEBT(FAKE): Use a single nonvolatile move for the independent Y index.
-     * The stride input keeps the copy after the X multiply on both vertices. */
-    __asm__("move %0, %1" : "=&r"(y) : "r"(x), "r"(vertex_stride));
-    z = y;
-    /* DEBT(ORDER): Keep z live across this point with sum_z available. */
-    __asm__("" : "+r"(z) : "f"(sum_z));
-    sum_x += previous[0];
-    sum_y += previous[1];
-    sum_z += previous[2];
-    px = (Vertex *)((u8 *)verts + offset);
-    /* DEBT(ORDER): Keep px live across this point with sum_y available. */
-    __asm__("" : "+r"(px) : "f"(sum_y));
-    py = (Vertex *)((u8 *)verts + y * vertex_stride);
-    sum[0] = sum_x;
-    sum[1] = sum_y;
-    sum[2] = sum_z;
-    pz = (Vertex *)((u8 *)verts + z * vertex_stride);
-    vertex_y_raw = py->y;
-    vertex_y = vertex_y_raw;
-    vertex_x_raw = px->x;
-    vertex_z_raw = pz->z;
-    v[0] = vertex_x_raw;
-    v[1] = vertex_y;
-    v[2] = vertex_z_raw;
-    extend_bounds(v, min, max, min[0]);
 
-    return vertex_stride;
-}
-void func_01B01550(Mesh_09206 *mesh, float *min, float *max, float *center, float *unused)
+void func_01B01550(Mesh *mesh, float *min, float *max, float *center, float *unused)
 {
     float a[4], b[4], c[4], face[4], normal[4];
     Batch *batch;
@@ -169,22 +65,38 @@ void func_01B01550(Mesh_09206 *mesh, float *min, float *max, float *center, floa
     normal[3] = 0.0f;
     count = mesh->face_count;
     while (count > 0) {
-        /* DEBT(REG): Keep the triangle cursor in $19 for the test (i = 0; i < batch->face_count; i++, triangle++). */
-        register TriangleRecord *triangle __asm__("$19") = (TriangleRecord *)(batch + 1);
+        TriangleRecord *triangle = (TriangleRecord *)(batch + 1);
         if (batch->type == 3) {
             for (i = 0; i < batch->face_count; i++, triangle++) {
-                int stride;
-                load_first_vertex(a, verts, triangle->vertex_index[0], min, max);
-                stride = load_next_vertex(b, verts, triangle->vertex_index[1], sizeof(Vertex), a, min, max, center);
-                load_next_vertex(c, verts, triangle->vertex_index[2], stride, b, min, max, center);
+                a[0] = verts[triangle->vertex_index[0]].x;
+                a[1] = verts[triangle->vertex_index[0]].y;
+                a[2] = verts[triangle->vertex_index[0]].z;
+                extend_bounds(a, min, max);
+                center[0] += a[0];
+                center[1] += a[1];
+                center[2] += a[2];
+
+                b[0] = verts[triangle->vertex_index[1]].x;
+                b[1] = verts[triangle->vertex_index[1]].y;
+                b[2] = verts[triangle->vertex_index[1]].z;
+                extend_bounds(b, min, max);
+                center[0] += b[0];
+                center[1] += b[1];
+                center[2] += b[2];
+
+                c[0] = verts[triangle->vertex_index[2]].x;
+                c[1] = verts[triangle->vertex_index[2]].y;
+                c[2] = verts[triangle->vertex_index[2]].z;
+                extend_bounds(c, min, max);
                 center[0] += c[0];
                 center[1] += c[1];
                 center[2] += c[2];
+
                 func_01B01A08(face, a, b, c);
-                VU0_LQC2(1, 0, normal);
-                VU0_LQC2(2, 0, face);
-                VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-                VU0_SQC2(1, 0, normal);
+                __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(normal) : "memory");
+                __asm__ volatile("lqc2 $vf2, 0(%0)" : : "r"(face) : "memory");
+                __asm__ volatile("vadd.xyz $vf1, $vf1, $vf2");
+                __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(normal) : "memory");
             }
         }
         count -= batch->face_count;

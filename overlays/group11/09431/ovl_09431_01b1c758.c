@@ -71,7 +71,7 @@ extern void func_01B2CC48(void *m);
 extern void func_01B2D050(void *m);
 extern void func_01B266C0(void *m);
 extern void func_01B27870(void *m);
-extern void func_01B22728(void *m);
+extern int func_01B22728(void *m);
 extern void func_01B28CC0(void *m);
 extern int func_001BB3F0(void *a0, s32 a1, void *a2, void *a3, void *t0);
 

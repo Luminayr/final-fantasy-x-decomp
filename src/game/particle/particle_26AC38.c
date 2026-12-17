@@ -25,10 +25,13 @@ void func_0026AC38(char *a0, int *a1, char *a2) {
         q = a1 + 4;
         off = **(int **)(a2 + 0xC) + 0xA0;
         p = a0 + off;
-        VU0_LQC2(10, 0, p);
-        VU0_LQC2(11, 0, q);
-        VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-        VU0_SQC2(10, 0, p);
+        __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                         "lqc2     $vf11, 0(%1)\n"
+                         "vadd.xyzw $vf10, $vf10, $vf11\n"
+                         "sqc2     $vf10, 0(%0)"
+                         :
+                         : "r"(p), "r"(q)
+                         : "memory");
     }
 }
 
@@ -39,23 +42,27 @@ void func_0026AC80(char *a0, char *a1) {
 
 void func_0026ACA0(char *a0, int *a1, char *a2) {
     int *offs = *(int **)(a2 + 0xC);
-    int off0 = offs[0] + 0xA0;
-    register int off1 __asm__("$3") = offs[1] + 0xA0;
-    char *p0 = a0 + off0;
-    register char *p1 __asm__("$6") = a0 + off1;
+    char *p0 = a0 + (offs[0] + 0xA0);
+    char *p1 = a0 + (offs[1] + 0xA0);
 
     if (D_006A3BC4 == 0) {
         if (a1[0] == *(int *)(a0 + 0xC)) {
             int *q = a1 + 4;
-            VU0_LQC2(10, 0, p1);
-            VU0_LQC2(11, 0, q);
-            VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-            VU0_SQC2(10, 0, p1);
+            __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                             "lqc2     $vf11, 0(%2)\n"
+                             "vadd.xyzw $vf10, $vf10, $vf11\n"
+                             "sqc2     $vf10, 0(%0)"
+                             :
+                             : "r"(p1), "r"(p1), "r"(q)
+                             : "memory");
         }
-        VU0_LQC2(10, 0, p0);
-        VU0_LQC2(11, 0, p1);
-        VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-        VU0_SQC2(10, 0, p0);
+        __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                         "lqc2     $vf11, 0(%2)\n"
+                         "vadd.xyzw $vf10, $vf10, $vf11\n"
+                         "sqc2     $vf10, 0(%0)"
+                         :
+                         : "r"(p0), "r"(p0), "r"(p1)
+                         : "memory");
     }
 }
 
@@ -66,23 +73,27 @@ void func_0026AD08(char *a0, char *a1) {
 
 void func_0026AD28(char *a0, int *a1, char *a2) {
     int *offs = *(int **)(a2 + 0xC);
-    int off0 = offs[0] + 0xA0;
-    register int off1 __asm__("$3") = offs[1] + 0xA0;
-    char *p0 = a0 + off0;
-    register char *p1 __asm__("$6") = a0 + off1;
+    char *p0 = a0 + (offs[0] + 0xA0);
+    char *p1 = a0 + (offs[1] + 0xA0);
 
     if (D_006A3BC4 == 0) {
         if (a1[0] == *(int *)(a0 + 0xC)) {
             int *q = a1 + 4;
-            VU0_LQC2(10, 0, p1);
-            VU0_LQC2(11, 0, q);
-            VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-            VU0_SQC2(10, 0, p1);
+            __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                             "lqc2     $vf11, 0(%2)\n"
+                             "vadd.xyzw $vf10, $vf10, $vf11\n"
+                             "sqc2     $vf10, 0(%0)"
+                             :
+                             : "r"(p1), "r"(p1), "r"(q)
+                             : "memory");
         }
-        VU0_LQC2(10, 0, p0);
-        VU0_LQC2(11, 0, p1);
-        VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-        VU0_SQC2(10, 0, p0);
+        __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                         "lqc2     $vf11, 0(%2)\n"
+                         "vadd.xyzw $vf10, $vf10, $vf11\n"
+                         "sqc2     $vf10, 0(%0)"
+                         :
+                         : "r"(p0), "r"(p0), "r"(p1)
+                         : "memory");
     }
 }
 
@@ -102,68 +113,76 @@ void func_0026ADB0(char *a0, int *a1, char *a2) {
         p = a0 + off;
         MMI_LQ(2, 0x0, p);
         MMI_LQ(3, 0x0, q);
-        VU0_OP("paddw $2, $2, $3");
+        __asm__ volatile("paddw $2, $2, $3");
         MMI_SQ(2, 0x0, p);
     }
 }
 
 void func_0026ADF8(char *a0, char *a1) {
     a0 += **(int **)(a1 + 0xC) + 0xA0;
-    MMI_SQ_ZERO(0, a0);
+    __asm__ volatile("sq $0, 0(%0)" : : "r"(a0) : "memory");
 }
 
 void func_0026AE18(char *a0, int *a1, char *a2) {
     int *offs = *(int **)(a2 + 0xC);
-    int off0 = offs[0] + 0xA0;
-    register int off1 __asm__("$3") = offs[1] + 0xA0;
-    char *p0 = a0 + off0;
-    register char *p1 __asm__("$6") = a0 + off1;
+    char *p0 = a0 + (offs[0] + 0xA0);
+    char *p1 = a0 + (offs[1] + 0xA0);
 
     if (D_006A3BC4 == 0) {
         if (a1[0] == *(int *)(a0 + 0xC)) {
             int *q = a1 + 4;
-            MMI_LQ(2, 0x0, p1);
-            MMI_LQ(3, 0x0, q);
-            VU0_OP("paddw $2, $2, $3");
-            MMI_SQ(2, 0x0, p1);
+            __asm__ volatile("lq $2, 0(%1)\n"
+                             "lq $3, 0(%2)\n"
+                             "paddw $2, $2, $3\n"
+                             "sq $2, 0(%0)"
+                             :
+                             : "r"(p1), "r"(p1), "r"(q)
+                             : "$2", "$3", "memory");
         }
-        MMI_LQ(2, 0x0, p0);
-        MMI_LQ(3, 0x0, p1);
-        VU0_OP("paddw $2, $2, $3");
-        MMI_SQ(2, 0x0, p0);
+        __asm__ volatile("lq $2, 0(%1)\n"
+                         "lq $3, 0(%2)\n"
+                         "paddw $2, $2, $3\n"
+                         "sq $2, 0(%0)"
+                         :
+                         : "r"(p0), "r"(p0), "r"(p1)
+                         : "$2", "$3", "memory");
     }
 }
 
 void func_0026AE80(char *a0, char *a1) {
     a0 += (*(int **)(a1 + 0xC))[1] + 0xA0;
-    MMI_SQ_ZERO(0, a0);
+    __asm__ volatile("sq $0, 0(%0)" : : "r"(a0) : "memory");
 }
 
 void func_0026AEA0(char *a0, int *a1, char *a2) {
     int *offs = *(int **)(a2 + 0xC);
-    int off0 = offs[0] + 0xA0;
-    register int off1 __asm__("$3") = offs[1] + 0xA0;
-    char *p0 = a0 + off0;
-    register char *p1 __asm__("$6") = a0 + off1;
+    char *p0 = a0 + (offs[0] + 0xA0);
+    char *p1 = a0 + (offs[1] + 0xA0);
 
     if (D_006A3BC4 == 0) {
         if (a1[0] == *(int *)(a0 + 0xC)) {
             int *q = a1 + 4;
-            MMI_LQ(2, 0x0, p1);
-            MMI_LQ(3, 0x0, q);
-            VU0_OP("paddw $2, $2, $3");
-            MMI_SQ(2, 0x0, p1);
+            __asm__ volatile("lq $2, 0(%1)\n"
+                             "lq $3, 0(%2)\n"
+                             "paddw $2, $2, $3\n"
+                             "sq $2, 0(%0)"
+                             :
+                             : "r"(p1), "r"(p1), "r"(q)
+                             : "$2", "$3", "memory");
         }
-        MMI_LQ(2, 0x0, p0);
-        MMI_LQ(3, 0x0, p1);
-        VU0_OP("paddw $2, $2, $3");
-        MMI_SQ(2, 0x0, p0);
+        __asm__ volatile("lq $2, 0(%1)\n"
+                         "lq $3, 0(%2)\n"
+                         "paddw $2, $2, $3\n"
+                         "sq $2, 0(%0)"
+                         :
+                         : "r"(p0), "r"(p0), "r"(p1)
+                         : "$2", "$3", "memory");
     }
 }
 
 void func_0026AF08(char *a0, char *a1) {
     a0 += (*(int **)(a1 + 0xC))[1] + 0xA0;
-    MMI_SQ_ZERO(0, a0);
+    __asm__ volatile("sq $0, 0(%0)" : : "r"(a0) : "memory");
 }
 
 void func_0026AF28(char *a0, int *a1, char *a2) {
@@ -175,10 +194,13 @@ void func_0026AF28(char *a0, int *a1, char *a2) {
         q = a1 + 4;
         off = **(int **)(a2 + 0xC) + 0xA0;
         p = a0 + off;
-        VU0_LQC2(10, 0, p);
-        VU0_LQC2(11, 0, q);
-        VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-        VU0_SQC2(10, 0, p);
+        __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                         "lqc2     $vf11, 0(%1)\n"
+                         "vadd.xyzw $vf10, $vf10, $vf11\n"
+                         "sqc2     $vf10, 0(%0)"
+                         :
+                         : "r"(p), "r"(q)
+                         : "memory");
     }
 }
 
@@ -189,23 +211,27 @@ void func_0026AF70(char *a0, char *a1) {
 
 void func_0026AF90(char *a0, int *a1, char *a2) {
     int *offs = *(int **)(a2 + 0xC);
-    int off0 = offs[0] + 0xA0;
-    register int off1 __asm__("$3") = offs[1] + 0xA0;
-    char *p0 = a0 + off0;
-    register char *p1 __asm__("$6") = a0 + off1;
+    char *p0 = a0 + (offs[0] + 0xA0);
+    char *p1 = a0 + (offs[1] + 0xA0);
 
     if (D_006A3BC4 == 0) {
         if (a1[0] == *(int *)(a0 + 0xC)) {
             int *q = a1 + 4;
-            VU0_LQC2(10, 0, p1);
-            VU0_LQC2(11, 0, q);
-            VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-            VU0_SQC2(10, 0, p1);
+            __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                             "lqc2     $vf11, 0(%2)\n"
+                             "vadd.xyzw $vf10, $vf10, $vf11\n"
+                             "sqc2     $vf10, 0(%0)"
+                             :
+                             : "r"(p1), "r"(p1), "r"(q)
+                             : "memory");
         }
-        VU0_LQC2(10, 0, p0);
-        VU0_LQC2(11, 0, p1);
-        VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-        VU0_SQC2(10, 0, p0);
+        __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                         "lqc2     $vf11, 0(%2)\n"
+                         "vadd.xyzw $vf10, $vf10, $vf11\n"
+                         "sqc2     $vf10, 0(%0)"
+                         :
+                         : "r"(p0), "r"(p0), "r"(p1)
+                         : "memory");
     }
 }
 
@@ -216,23 +242,27 @@ void func_0026AFF8(char *a0, char *a1) {
 
 void func_0026B018(char *a0, int *a1, char *a2) {
     int *offs = *(int **)(a2 + 0xC);
-    int off0 = offs[0] + 0xA0;
-    register int off1 __asm__("$3") = offs[1] + 0xA0;
-    char *p0 = a0 + off0;
-    register char *p1 __asm__("$6") = a0 + off1;
+    char *p0 = a0 + (offs[0] + 0xA0);
+    char *p1 = a0 + (offs[1] + 0xA0);
 
     if (D_006A3BC4 == 0) {
         if (a1[0] == *(int *)(a0 + 0xC)) {
             int *q = a1 + 4;
-            VU0_LQC2(10, 0, p1);
-            VU0_LQC2(11, 0, q);
-            VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-            VU0_SQC2(10, 0, p1);
+            __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                             "lqc2     $vf11, 0(%2)\n"
+                             "vadd.xyzw $vf10, $vf10, $vf11\n"
+                             "sqc2     $vf10, 0(%0)"
+                             :
+                             : "r"(p1), "r"(p1), "r"(q)
+                             : "memory");
         }
-        VU0_LQC2(10, 0, p0);
-        VU0_LQC2(11, 0, p1);
-        VU0_OP("vadd.xyzw $vf10, $vf10, $vf11");
-        VU0_SQC2(10, 0, p0);
+        __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                         "lqc2     $vf11, 0(%2)\n"
+                         "vadd.xyzw $vf10, $vf10, $vf11\n"
+                         "sqc2     $vf10, 0(%0)"
+                         :
+                         : "r"(p0), "r"(p0), "r"(p1)
+                         : "memory");
     }
 }
 
@@ -252,7 +282,7 @@ void func_0026B0A0(char *a0, int *a1, char *a2) {
         p = a0 + off;
         MMI_LD(2, 0x0, p);
         MMI_LD(3, 0x0, q);
-        VU0_OP("paddh $2, $2, $3");
+        __asm__ volatile("paddh $2, $2, $3");
         MMI_SD(2, 0x0, p);
     }
 }
@@ -264,23 +294,27 @@ void func_0026B0E8(char *a0, char *a1) {
 
 void func_0026B108(char *a0, int *a1, char *a2) {
     int *offs = *(int **)(a2 + 0xC);
-    int off0 = offs[0] + 0xA0;
-    register int off1 __asm__("$3") = offs[1] + 0xA0;
-    char *p0 = a0 + off0;
-    register char *p1 __asm__("$6") = a0 + off1;
+    char *p0 = a0 + (offs[0] + 0xA0);
+    char *p1 = a0 + (offs[1] + 0xA0);
 
     if (D_006A3BC4 == 0) {
         if (a1[0] == *(int *)(a0 + 0xC)) {
             int *q = a1 + 2;
-            MMI_LD(2, 0x0, p1);
-            MMI_LD(3, 0x0, q);
-            VU0_OP("paddh $2, $2, $3");
-            MMI_SD(2, 0x0, p1);
+            __asm__ volatile("ld $2, 0(%1)\n"
+                             "ld $3, 0(%2)\n"
+                             "paddh $2, $2, $3\n"
+                             "sd $2, 0(%0)"
+                             :
+                             : "r"(p1), "r"(p1), "r"(q)
+                             : "$2", "$3", "memory");
         }
-        MMI_LD(2, 0x0, p0);
-        MMI_LD(3, 0x0, p1);
-        VU0_OP("paddh $2, $2, $3");
-        MMI_SD(2, 0x0, p0);
+        __asm__ volatile("ld $2, 0(%1)\n"
+                         "ld $3, 0(%2)\n"
+                         "paddh $2, $2, $3\n"
+                         "sd $2, 0(%0)"
+                         :
+                         : "r"(p0), "r"(p0), "r"(p1)
+                         : "$2", "$3", "memory");
     }
 }
 
@@ -291,23 +325,27 @@ void func_0026B170(char *a0, char *a1) {
 
 void func_0026B190(char *a0, int *a1, char *a2) {
     int *offs = *(int **)(a2 + 0xC);
-    int off0 = offs[0] + 0xA0;
-    register int off1 __asm__("$3") = offs[1] + 0xA0;
-    char *p0 = a0 + off0;
-    register char *p1 __asm__("$6") = a0 + off1;
+    char *p0 = a0 + (offs[0] + 0xA0);
+    char *p1 = a0 + (offs[1] + 0xA0);
 
     if (D_006A3BC4 == 0) {
         if (a1[0] == *(int *)(a0 + 0xC)) {
             int *q = a1 + 2;
-            MMI_LD(2, 0x0, p1);
-            MMI_LD(3, 0x0, q);
-            VU0_OP("paddh $2, $2, $3");
-            MMI_SD(2, 0x0, p1);
+            __asm__ volatile("ld $2, 0(%1)\n"
+                             "ld $3, 0(%2)\n"
+                             "paddh $2, $2, $3\n"
+                             "sd $2, 0(%0)"
+                             :
+                             : "r"(p1), "r"(p1), "r"(q)
+                             : "$2", "$3", "memory");
         }
-        MMI_LD(2, 0x0, p0);
-        MMI_LD(3, 0x0, p1);
-        VU0_OP("paddh $2, $2, $3");
-        MMI_SD(2, 0x0, p0);
+        __asm__ volatile("ld $2, 0(%1)\n"
+                         "ld $3, 0(%2)\n"
+                         "paddh $2, $2, $3\n"
+                         "sd $2, 0(%0)"
+                         :
+                         : "r"(p0), "r"(p0), "r"(p1)
+                         : "$2", "$3", "memory");
     }
 }
 

@@ -520,8 +520,6 @@ int MsGetDirDivide(float *from, float *to, int id, int div, int full) {
     float ang;
     int q;
     int r;
-    register int next __asm__("$3"); /* DEBT(REG): rounding and modulus operands pinned to v1/a1 */
-    register int div2 __asm__("$5");
 
     func_001B6E48(id, &base);
     base = MsNearRag(0.0f, base);
@@ -533,14 +531,13 @@ int MsGetDirDivide(float *from, float *to, int id, int div, int full) {
     }
     if (full != 0) {
         q = (ang * 180.0f / 3.1415927f + 360.0f) * (float)div / 360.0f;
-        return q % div;
+        r = q % div;
+    } else {
+        q = (ang * 180.0f / 3.1415927f + 360.0f) * (float)div / 180.0f;
+        r = (q + 1) % (div * 2);
+        r /= 2;
     }
-    q = (ang * 180.0f / 3.1415927f + 360.0f) * (float)div / 180.0f;
-    next = q + 1;
-    div2 = div * 2;
-    r = next % div2;
-    /* DEBT(FAKE): r / 2 spelled out so the remainder stays in a0 */
-    return (int)(((u32)r >> 31) + r) >> 1;
+    return r;
 }
 
 int func_001E8DF0(int id, int div, int mode) {
@@ -665,19 +662,15 @@ float func_001E9320(Actor *a, AtelOpState *u, ScriptCtx *c) {
 s32 func_001E9380(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
     BtlChr *temp_2_2;
     float temp_f20;
-    /* DEBT(REG): Save the popped selection in s1 until MsGetChrBit. */
-    register s32 temp_17 __asm__("$17");
-    /* DEBT(REG): Reuse s1 for the returned character mask. */
-    register s32 temp_2 __asm__("$17");
+    s32 mask;
     s32 var_18;
-    s32 var_2;
 
     var_18 = 0;
     temp_f20 = MsNearRag(0.0f, (AtelPopStackFloat(arg0, arg2) * 3.1415927f) / 180.0f);
-    temp_17 = AtelPopStackInteger(arg0, arg2);
-    temp_2 = MsGetChrBit((s32) *func_00144158(arg0), temp_17, 0, 1);
+    mask = AtelPopStackInteger(arg0, arg2);
+    mask = MsGetChrBit((s32) *func_00144158(arg0), mask, 0, 1);
     do {
-        if ((temp_2 >> var_18) & 1) {
+        if ((mask >> var_18) & 1) {
             temp_2_2 = MsGetChr(var_18);
             temp_2_2->f1D2 = 1;
             temp_2_2->f1D4[0] = temp_f20;

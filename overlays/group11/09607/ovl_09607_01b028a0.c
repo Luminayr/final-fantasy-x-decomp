@@ -13,8 +13,11 @@ void func_01B0AC18(ParticleShake *a0, int a1);
 
 static inline void copy_vec(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 void func_01B028A0(void)
@@ -71,8 +74,11 @@ void func_01B028A0(void)
     func_01B072F0(D_01B0BB70, s, 4, 0, 0, 0, 0.5f);
     {
         float *p = s->position;
-        MMI_COPY_LQ_A3(p, w->ground);
-        MMI_COPY_SQ_A3(p);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(p), "r"(w->ground)
+                         : "$7", "memory");
     }
     s->heading = w->heading;
     s->position[1] -= 20.0f;

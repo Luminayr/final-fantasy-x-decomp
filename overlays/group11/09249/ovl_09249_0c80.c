@@ -39,7 +39,7 @@ extern P8Motion D_01B06290;
 
 extern void func_01B01068(void);
 extern void func_01B05A98(void *, float, float, s32, s32);
-extern void func_01B04018(void *, void *, s32, s32, s32, void *, float);
+extern P8PObj *func_01B04018(void *, void *, s32, s32, s32, void *, float);
 extern void func_01B037A0(void *, void *, void *);
 extern void func_01B016F8(s32, void *, s32);
 extern float func_01B04B38(float, float, float, float, float);
@@ -64,24 +64,22 @@ void ovl_09249_0c80(void)
             func_01B05A98(s4->sub400, 1.0f, 0.3f, 30, 0);
             obj = &s4->objs[2];
             func_01B04018(D_01B062C0, obj, 2, 0, 0, 0, 0.035f);
-            {
-                /* DEBT(REG): Keep the translation copy destination in v1. */
-                register P8Vec *d __asm__("$3") = &obj->trans;
-                MMI_COPY_LQ_A3(d, &s4->vec3F0);
-                MMI_COPY_SQ_A3(d);
-            }
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(&obj->trans), "r"(&s4->vec3F0)
+                             : "$7", "memory");
             obj->rot.v.y = s4->f3D4;
             obj->trans.v.y -= 70.0f;
             func_01B037A0(s4->sub480, D_01B0BA10, D_01B00518);
             obj->attachment = s4->sub480;
 
             func_01B04018(D_01B062C0, &s4->objs[0], 0, 125, 0, 0, 0.03f);
-            {
-                /* DEBT(REG): Keep the translation copy destination in v1. */
-                register P8Vec *d __asm__("$3") = &s4->objs[0].trans;
-                MMI_COPY_LQ_A3(d, &s4->vec3F0);
-                MMI_COPY_SQ_A3(d);
-            }
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(&s4->objs[0].trans), "r"(&s4->vec3F0)
+                             : "$7", "memory");
             s4->objs[0].rot.v.y = s4->f3D4;
             s4->objs[0].offset.v.z = -3.0f;
             s4->objs[0].trans.v.y -= 1.5f;
@@ -145,7 +143,10 @@ void ovl_09249_0c80(void)
     if (st != 0 && st != 4) {
         func_01B011B8();
     }
-    MMI_COPY_LQ_A3(&s4->vec3C0, &s4->vec3E0);
-    MMI_COPY_SQ_A3(&s4->vec3C0);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&s4->vec3C0), "r"(&s4->vec3E0)
+                     : "$7", "memory");
     func_01B03198(&D_01B06290);
 }

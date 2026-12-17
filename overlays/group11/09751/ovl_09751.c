@@ -297,12 +297,10 @@ int func_01B00D80(void)
         func_001CE2F0(D_01D01788.chr, 0);
         func_001CDDD8(D_01B00F40);
     }
-    if (D_006A3BC4 == 0) {
-        /* DEBT(REG): increment the effect frame counter in v1. */
-        register int c __asm__("$3");
-        c = D_01D01780;
-        D_01D01780 = c + 1;
+    if (D_006A3BC4 != 0) {
+        return 0;
     }
+    D_01D01780++;
     return 0;
 }
 

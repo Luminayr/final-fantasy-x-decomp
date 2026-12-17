@@ -7,8 +7,11 @@
 } while (0)
 
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 extern PartScene9612 *D_01B0A568;
@@ -27,10 +30,11 @@ void func_01B01E90(void) {
     float v1[4];
     float v2[4];
     /* DEBT(REG): Keep the scene in s1 across setup calls. */
-    register PartScene9612 *s __asm__("$17") = D_01B0A568;
+    PartScene9612 *s;
     /* DEBT(REG): Keep the rotation vector in s2 across matrix calls. */
-    register float *v1_p __asm__("$18");
+    float *v1_p;
 
+    s = D_01B0A568;
     func_01B03390(-1, v0, 0);
     copy_vec(s->vec1510, v0);
     v1[0] = 0.0f;

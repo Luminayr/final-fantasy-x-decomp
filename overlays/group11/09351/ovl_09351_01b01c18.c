@@ -36,8 +36,11 @@ void ovl_09351_01b01c18(void)
     rot[2] = 0.0f;
     rot[3] = 0.0f;
 
-    MMI_COPY_LQ_A3(v0, s3->front);
-    MMI_COPY_SQ_A3(v0);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(v0), "r"(s3->front)
+                     : "$7", "memory");
     func_01B09950(rot, v0, off);
 
     a = s3->facing[1] - 1.74532926f;
@@ -52,16 +55,18 @@ void ovl_09351_01b01c18(void)
     func_002DD3C0(&m0[0][0], &m0[0][0], rot);
 
     {
-        float sc = 0.100000001f;
         float *dst;
+        float sc = 0.100000001f;
         dst = m0[3];
         /* DEBT(ORDER): Materialize the translation address before moving the scale into the VU. */
-        __asm__ volatile("" : "+r"(dst));
-        MIPS_MFC1(bits, sc);
-        VU0_LQC2(1, 0, v0);
-        VU0_QMTC2(2, bits);
-        VU0_OP("vmulx.xyz $vf1, $vf1, $vf2x");
-        VU0_SQC2(1, 0, dst);
+        __asm__ volatile("mfc1     %0, %1\n"
+                         "lqc2     $vf1, 0(%2)\n"
+                         "qmtc2    %0, $vf2\n"
+                         "vmulx.xyz $vf1, $vf1, $vf2x\n"
+                         "sqc2     $vf1, 0(%3)"
+                         : "=&r"(bits)
+                         : "f"(sc), "r"(v0), "r"(dst)
+                         : "memory");
     }
 
     func_002DCF48(&m1[0][0], &m0[0][0]);
@@ -78,9 +83,15 @@ void ovl_09351_01b01c18(void)
 
     {
         float *pcc0 = s3->bounds.min;
-        MMI_COPY_LQ_A3(pcc0, pmin);
-        MMI_COPY_SQ_A3(pcc0);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(pcc0), "r"(pmin)
+                         : "$7", "memory");
     }
-    MMI_COPY_LQ_A3(s3->bounds.max, pmax);
-    MMI_COPY_SQ_A3(s3->bounds.max);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(s3->bounds.max), "r"(pmax)
+                     : "$7", "memory");
 }

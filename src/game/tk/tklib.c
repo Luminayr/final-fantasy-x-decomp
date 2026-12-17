@@ -816,7 +816,18 @@ extern const char D_0056A268[];
 extern const char D_0056A280[];
 extern const char D_0056A298[];
 
-void func_001258D0(int a)
+static inline void tkLoadOptionalBuffer(int id, int load, void **buf, int *size)
+{
+    if (load) {
+        *buf = func_001250E8(id, 1);
+        *size = TkCdSize(id, 1);
+    } else {
+        *buf = 0;
+        *size = 0;
+    }
+}
+
+void func_001258D0(int load)
 {
     void *buf;
     int size;
@@ -825,13 +836,7 @@ void func_001258D0(int a)
 
     if (D_00576479 == 0) {
         func_00125558(D_0056A200);
-        if (*(u32 *)&a != 0) { /* DEBT(FAKE): ADDRESSOF suppresses sibling tail call to TkFree */
-            buf = func_001250E8(0x2C, 1);
-            size = TkCdSize(0x2C, 1);
-        } else {
-            buf = 0;
-            size = 0;
-        }
+        tkLoadOptionalBuffer(0x2C, load, &buf, &size);
         func_00125558(D_0056A220);
         cd = GetCD();
         cd->f10(0x2C);
@@ -845,7 +850,7 @@ void func_001258D0(int a)
     }
 }
 
-void func_001259B8(int a)
+void func_001259B8(int load)
 {
     void *buf;
     int size;
@@ -854,13 +859,7 @@ void func_001259B8(int a)
 
     if (D_00576479 == 0) {
         func_00125558(D_0056A268);
-        if (*(u32 *)&a != 0) { /* DEBT(FAKE): ADDRESSOF suppresses sibling tail call to TkFree */
-            buf = func_001250E8(0x2D, 1);
-            size = TkCdSize(0x2D, 1);
-        } else {
-            buf = 0;
-            size = 0;
-        }
+        tkLoadOptionalBuffer(0x2D, load, &buf, &size);
         cd = GetCD();
         cd->f10(0x2D);
         addr = cd->f04(0);
@@ -1025,7 +1024,7 @@ void func_20645E0(void);
 void func_002D8978(void);
 void func_002D2370(void);
 void TkInitMc(void);
-void func_00162DE0(void);
+s32 func_00162DE0(void);
 void func_00165B08(void);
 void TOInit(void);
 void func_00145950(void);
@@ -1073,7 +1072,6 @@ void func_00125E40(void)
     }
     func_00125638();
     func_00162DE0();
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_00162DE0. */
     if (D_00576479 == 0) {
         func_00165B08();
     }

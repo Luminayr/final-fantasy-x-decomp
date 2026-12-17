@@ -89,8 +89,11 @@ int MsSEP3Dregist(int mode, int id, int key, int flag, int pos)
             found->h4 = 0;
             found->h6 = 0;
             if (mode == 0 && pos != 0) {
-                MMI_COPY_LQ_T0(found->pos, pos);
-                MMI_COPY_SQ_T0(found->pos);
+                __asm__ volatile("lq       $8, 0(%1)\n"
+                                 "sq       $8, 0(%0)"
+                                 :
+                                 : "r"(found->pos), "r"(pos)
+                                 : "$8", "memory");
             } else {
                 func_001E1F58(mode, id, found->pos);
             }

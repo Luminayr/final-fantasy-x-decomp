@@ -20,7 +20,7 @@ typedef struct {
 } ObjEff;
 
 typedef struct {
-    s32 w00;
+    float w00;
     float f04;
     s32 w08;
     s32 w0C;
@@ -94,18 +94,19 @@ int ovl_09319_0b50(void)
     func_002DD318(mat, mat, ang);
     func_002DCE08(&v40, mat, &v40);
     VEC_COPY(&w->v10, &eff->vD0);
-    VU0_LQC2(1, 0, &w->v10);
-    VU0_LQC2(2, 0, &v40);
-    VU0_OP("vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz");
-    VU0_SQC2(1, 0, &w->v10);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz\n"
+                     "sqc2     $vf1, 0(%0)"
+                     :
+                     : "r"(&w->v10), "r"(&v40)
+                     : "memory");
     {
         float y;
         ang += 3.1415927f;
         y = eff->vD0.y - 1.0f;
         eff->vD0.y = y;
-        /* DEBT(ORDER): Keep w live through the access to eff->vD0.y. */
-        __asm__("" : "+r"(w) : "m"(eff->vD0.y));
-        w->w00 = 0;
+        w->w00 = 0.0f;
     }
     if (ang > 3.1415927f) {
         ang -= 6.2831855f;

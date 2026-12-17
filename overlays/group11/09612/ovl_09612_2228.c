@@ -39,16 +39,11 @@ void func_01B02228(void)
     /* DEBT(ORDER): Load the phase increment before adding the second displacement. */
     __asm__ volatile("" : "+f"(f4), "+f"(f5) : "f"(f2) : "$f2");
     f5 += d;
-    /* DEBT(ORDER): Displace the second object before the first. */
-    f3 += d;
-    /* DEBT(ORDER): Finish the first displacement before advancing phase. */
-    __asm__("" : "+f"(f3), "+f"(f1) : "f"(f5));
-    f1 += f2;
-    /* DEBT(ORDER): Advance phase before applying the center displacement. */
-    __asm__("" : "+f"(f4) : "f"(f1));
     f4 += d;
-    /* DEBT(ORDER): Finish the center displacement before storing the three results. */
-    __asm__("" : "+f"(f5), "+f"(f3), "+f"(f1) : "f"(f4));
+    f3 += d;
+    f1 += f2;
+    /* DEBT(ORDER): Finish the displacements before storing the results. */
+    __asm__("" : "+f"(f4), "+f"(f3), "+f"(f1) : "f"(f5));
     *(volatile float *)&s->parts.objects[5].trans.v.y = f5;
     *(volatile float *)&s->parts.objects[3].trans.v.y = f3;
     *(volatile float *)&s->phase = f1;

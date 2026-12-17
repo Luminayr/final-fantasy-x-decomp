@@ -290,29 +290,21 @@ void func_01B00AA8(void *hnd, void *buf, int cur, int start, int dur, int v0, in
     }
 }
 
-void func_01B00B40(Mdl *m, float *mtx, float *ref, float *out_, float k0, float k1)
+void func_01B00B40(Mdl *m, float *mtx, float *ref, float *out, float k0, float k1)
 {
-    /* DEBT(REG): preserve the output cursor in s6 across vector calls. */
-    register float *out __asm__("$22") = out_;
     MdlEnt *e = m->e;
-    /* DEBT(REG): keep the outer model countdown in s2. */
-    register int i __asm__("$18") = m->cnt - 1;
+    int i = m->cnt;
     float *w;
     MdlSub *sub;
     float *src;
-    float *p40;
-    float *p50;
-    float *p60;
     float *q;
     /* DEBT(REG): preserve the inner vertex countdown in s0 across calls. */
     register int n __asm__("$16");
     int tmp;
     float len;
-    MdlEnt *en;
-    int i2;
 
     w = func_002B3888(0x80);
-    while (i != -1) {
+    for (i--; i != -1; i--) {
         sub = e->sub;
         q = e->q;
         n = sub->n;
@@ -347,57 +339,44 @@ void func_01B00B40(Mdl *m, float *mtx, float *ref, float *out_, float k0, float 
             "sqc2 $vf26, 0x20(%0)\n"
             "sqc2 $vf27, 0x30(%0)\n"
             : : "r"(w), "r"(mtx), "r"(q) : "memory");
-        i2 = i - 1;
-        if (--n != -1) {
-            en = e + 1;
-            p40 = w + 16;
-            p50 = w + 20;
-            p60 = w + 24;
-            do {
-                VU0_LQC2(27, 0x00, src);
-                VU0_LQC2(28, 0x00, w);
-                VU0_LQC2(29, 0x10, w);
-                VU0_LQC2(30, 0x20, w);
-                VU0_LQC2(31, 0x30, w);
-                VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x");
-                VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y");
-                VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z");
-                VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w");
-                VU0_SQC2(26, 0x00, p40);
-                func_002DD038(p50, p40, ref);
-                VU0_LQC2(10, 0x00, p50);
-                VU0_OP("vadd.xyz $vf8, $vf0, $vf10");
-                VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-                VU0_OP("vmove.xyz $vf9, $vf10");
-                VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
-                VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
-                VU0_OP(".word 0x4B0903BD");
-                VU0_OP("vwaitq");
-                VU0_OP("vaddq.x $vf10, $vf0, Q");
-                VU0_QMFC2(tmp, 10);
-                VU0_OP(".word 0x4A6A03BC");
-                VU0_OP("vwaitq");
-                VU0_OP("vmulq.xyz $vf9, $vf8, Q");
-                VU0_SQC2(9, 0x00, p60);
-                __asm__("mtc1 %1, %0" : "=f"(len) : "r"(tmp));
-                w[28] = len;
-                VU0_QMTC2(9, k0);
-                VU0_LQC2(10, 0x00, p60);
-                VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-                VU0_SQC2(10, 0x00, p60);
-                func_002DCFF8(p40, p60, p50, k1);
-                src += 4;
-                /* DEBT(ORDER): compute the next entry and index before the output call. */
-                __asm__("" : : "r"(i2), "r"(en));
-                func_002DD020(out, p40, ref);
-                out += 4;
-            } while (--n != -1);
+        for (n--; n != -1; n--) {
+            __asm__ volatile("lqc2 $vf27, 0x00(%0)" : : "r"(src) : "memory");
+            __asm__ volatile("lqc2 $vf28, 0x00(%0)" : : "r"(w) : "memory");
+            __asm__ volatile("lqc2 $vf29, 0x10(%0)" : : "r"(w) : "memory");
+            __asm__ volatile("lqc2 $vf30, 0x20(%0)" : : "r"(w) : "memory");
+            __asm__ volatile("lqc2 $vf31, 0x30(%0)" : : "r"(w) : "memory");
+            __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf27x");
+            __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf27y");
+            __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf27z");
+            __asm__ volatile("vmaddw.xyzw $vf26, $vf31, $vf0w");
+            __asm__ volatile("sqc2 $vf26, 0x00(%0)" : : "r"(w + 16) : "memory");
+            func_002DD038(w + 20, w + 16, ref);
+            __asm__ volatile("lqc2 $vf10, 0x00(%0)" : : "r"(w + 20) : "memory");
+            __asm__ volatile("vadd.xyz $vf8, $vf0, $vf10");
+            __asm__ volatile("vmul.xyz $vf10, $vf10, $vf10");
+            __asm__ volatile("vmove.xyz $vf9, $vf10");
+            __asm__ volatile("vaddx.y $vf9, $vf9, $vf9x");
+            __asm__ volatile("vaddy.z $vf9, $vf9, $vf9y");
+            __asm__ volatile(".word 0x4B0903BD");
+            __asm__ volatile("vwaitq");
+            __asm__ volatile("vaddq.x $vf10, $vf0, Q");
+            __asm__ volatile("qmfc2 %0, $vf10" : "=r"(tmp));
+            __asm__ volatile(".word 0x4A6A03BC");
+            __asm__ volatile("vwaitq");
+            __asm__ volatile("vmulq.xyz $vf9, $vf8, Q");
+            __asm__ volatile("sqc2 $vf9, 0x00(%0)" : : "r"(w + 24) : "memory");
+            __asm__("mtc1 %1, %0" : "=f"(len) : "r"(tmp));
+            w[28] = len;
+            __asm__ volatile("qmtc2 %0, $vf9" : : "r"(k0));
+            __asm__ volatile("lqc2 $vf10, 0x00(%0)" : : "r"(w + 24) : "memory");
+            __asm__ volatile("vmulx.xyz $vf10, $vf10, $vf9x");
+            __asm__ volatile("sqc2 $vf10, 0x00(%0)" : : "r"(w + 24) : "memory");
+            func_002DCFF8(w + 16, w + 24, w + 20, k1);
+            src += 4;
+            func_002DD020(out, w + 16, ref);
+            out += 4;
         }
-        else {
-            en = e + 1;
-        }
-        e = en;
-        i = i2;
+        e++;
     }
     func_002B39C0(0x80);
 }
@@ -427,15 +406,10 @@ int func_01B00E30(Mdl *m)
     int i = m->cnt;
     int sum = 0;
 
-    i--;
-    /* DEBT(ORDER): decrement the entry count before testing for an empty model. */
-    __asm__("" : "+r"(i));
-    if (i != -1) {
-        e = m->e;
-        do {
-            sum += e->sub->n;
-            e++;
-        } while (--i != -1);
+    e = m->e;
+    for (i--; i != -1; i--) {
+        sum += e->sub->n;
+        e++;
     }
     return sum;
 }

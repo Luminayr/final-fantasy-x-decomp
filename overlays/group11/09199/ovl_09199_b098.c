@@ -159,6 +159,9 @@ typedef union {
 
 void func_01B0B098(ArgB098 *s0)
 {
+    register float *r_5_1 __asm__("$5");
+    register float rf3 __asm__("$f3");
+    s32 k800;
     float mat00[16];
     float vec40[4];
     u8 pad50[0x20];
@@ -406,26 +409,23 @@ next_chr:
             m->fade.colorRate = f29;
             func_01B10410(&a0->fade);
             {
-                /* DEBT(REG): Keep the reloaded 0.0f x coordinate in f1. */
                 float z;
                 s32 k1000;
                 float fm10;
                 /* DEBT(REG): Keep -1.0f in f2 across the vector stores. */
-                register float fm1 __asm__("$f2");
-                /* DEBT(REG): Keep the initial controller height 60.0 in f3 through the stores. */
-                register float f60 __asm__("$f3");
+                float fm1;
                 /* DEBT(REG): Keep the vector address in v1 for the ED18 message. */
                 float *vp;
                 /* DEBT(REG): Use a0 for the ED18 message address while initializing the vectors. */
                 Msg70 *a0b;
                 p7420->coord[0] = 0.0f;
                 k1000 = -0x1000;
+                fm1 = -1.0f;
                 fm10 = -10.0f;
 
                 z = p7420->coord[0];
                 /* DEBT(ORDER): Materialize -1.0f after reloading the cleared x coordinate. */
 
-                fm1 = -1.0f;
                 /* DEBT(ORDER): Form the vector address after materializing -1.0f. */
                 vp = vec40;
                 /* DEBT(ORDER): Finish the vector address before storing the height. */
@@ -444,14 +444,14 @@ next_chr:
                 p7220->translation[0] = z;
                 /* DEBT(ORDER): Reserve f3 until the target X store completes. */
                 __asm__("" : "+f"(z) : : "$f3", "memory");
-                f60 = 60.0f;
+                rf3 = 60.0f;
                 /* DEBT(ORDER): Load the camera height before clearing origin X. */
-                __asm__("" : "+f"(z) : "f"(f60));
+                __asm__("" : "+f"(z) : "f"(rf3));
                 p71d0->translation[0] = z;
                 /* DEBT(ORDER): Clear origin Y after X. */
                 __asm__("" : "+f"(z) : : "memory");
                 p71d0->translation[1] = z;
-                s1->f1C = f60;
+                s1->f1C = rf3;
                 s1->f20 = f1;
                 vec40[0] = z;
                 p7780->w24 = k1000;
@@ -459,7 +459,6 @@ next_chr:
                     float v;
                     v = s1->f1C;
                     p7780->w28 = 0;
-                    /* DEBT(ORDER): Clear the last rotation before copying the camera height. */
                     __asm__("" : "+f"(v) : : "memory");
                     vec40[1] = v;
                 }
@@ -479,44 +478,26 @@ next_chr:
         t = func_001ACED8();
         {
             float f99 = 0.99f;
-            /* DEBT(REG): Use a1 for the 0x5300 object pointer while preparing the random displacement. */
-            register void *p53 __asm__("$5");
-            float f10;
+            void *p53 = p5300;
+            float f10 = 10.0f;
             float f20;
             float f1c;
-            /* DEBT(REG): Use v0 as the message base before copying its address to the argument register. */
-            register Msg70 *m __asm__("$2");
+            Msg70 *m;
             float *vp;
-            /* DEBT(REG): Use a0 for the ED18 message while writing the displacement vector. */
-            register Msg70 *a0 __asm__("$4");
 
-            /* DEBT(FAKE): Split the camera address to load 10.0f after the high half. */
-            MIPS_LUI_HI(p53, D_01B05300);
-            f10 = 10.0f;
-            /* DEBT(FAKE): Complete the camera address before the timer subtraction. */
-            MIPS_ADDIU_LO(p53, p53, D_01B05300);
             t = t - f99;
             f20 = s1->f20;
             f1c = s1->f1C;
             m = &m70;
             vp = vec40;
-            /* DEBT(ORDER): Tie the vector address to the prepared message base before storing both pointers. */
-            __asm__ volatile("" : "+r"(vp) : "r"(m));
             m70.cameraPosition.object = p53;
-
             t = t * f10;
-
             m->cameraPosition.position = vp;
-            a0 = m;
-
             vec40[2] = 0.0f;
-            /* DEBT(ORDER): Separate the vector z clear from multiplication by the controller scale. */
-            __asm__ volatile("" : "+f"(t));
             t = t * f20;
-            /* DEBT(ORDER): Materialize the scaled displacement before adding the controller height. */
             f1c = f1c + t;
             vec40[1] = f1c;
-            func_01B0ED18(&a0->cameraPosition);
+            func_01B0ED18(&m->cameraPosition);
         }
         s1->f20 *= 0.98f;
         break;
@@ -548,8 +529,8 @@ next_chr:
         m->cameraPosition.position = vec40;
         {
             /* DEBT(REG): Use v1 for the -0x800 y rotation stored during state 151 setup. */
-            register s32 k800 __asm__("$3") = -0x800;
             float v24 = s1->f24;
+            k800 = -0x800;
             /* DEBT(ORDER): Keep the rotation update after the f24 reset. */
             __asm__("" : "+r"(k800) : "m"(s1->f24));
             p7780->w24 = k800;
@@ -649,8 +630,7 @@ next_chr:
         /* DEBT(ORDER): Separate the last position clear from loading the state 200 initialization constants. */
         __asm__ volatile("");
         {
-            /* DEBT(REG): Keep initial height 200.0 in f0 for the controller store. */
-            register float f200 __asm__("$f0") = 200.0f;
+            float f200 = 200.0f;
             s32 k1000 = 0x3E8;
             float f40 = 40.0f;
             float f100;
@@ -658,7 +638,6 @@ next_chr:
             Msg70 *a0;
 
             /* DEBT(ORDER): Make the integer 1000 depend on the materialized 200.0 height. */
-            __asm__("" : "+r"(k1000), "+f"(f40) : "f"(f200));
             /* DEBT(ORDER): Order the 40.0 scale after the integer 1000. */
             m = &m70;
             /* DEBT(ORDER): Form the message address after the 40.0 scale. */
@@ -666,7 +645,7 @@ next_chr:
 
             vp = vec40;
             /* DEBT(ORDER): Form the vector address after the 100.0 height. */
-            __asm__("" : "+r"(m), "+r"(vp) : "f"(f40), "f"(f100));
+            __asm__ volatile("" : "+f"(f200), "+f"(f40), "+r"(k1000), "+r"(m) : "r"(vp), "f"(f100));
 
             s1->cameraAngle = k1000;
             a0 = m;
@@ -705,51 +684,16 @@ next_chr:
         s1->state = 181;
         /* fallthrough */
     case 181: {
-        /* DEBT(REG): Use f3 for controller+0x1C through the addition and the x-coordinate store. */
-        register float v1c __asm__("$f3") = s1->f1C;
-        float v20a = s1->f20;
-        float c15 = 1.5f;
-        float c10 = 1.0f;
-        s32 cameraAngle;
-        /* DEBT(REG): Use f0 for the 0.7 decrement shared by the two coordinate updates. */
-        register float c07 __asm__("$f0");
-        float a2;
-        s32 w20;
-        float a1;
-        s32 w24;
-        float v20b;
-        /* DEBT(ORDER): Materialize both controller floats before updating either one. */
-        __asm__("" : "+f"(v1c), "+f"(v20a));
-
-        v1c = v1c + c15;
-        cameraAngle = s1->cameraAngle;
-        v20a = v20a - c10;
-        c07 = 0.7f;
-
-        cameraAngle = (s32)((u32)cameraAngle - 0x10U);
-        *(float volatile *)&s1->f1C = v1c;
-        *(float volatile *)&s1->f20 = v20a;
-        s1->cameraAngle = cameraAngle;
-        a2 = p7220->translation[2];
-        w20 = *(s32 volatile *)&p7780->w20;
-        a1 = *(float volatile *)&p7220->translation[1];
-        a2 = a2 - c07;
-        w24 = *(s32 volatile *)&p7780->w24;
-        w20 = (s32)((u32)w20 - 1U);
-        *(float volatile *)&vec40[0] = v1c;
-        /* DEBT(ORDER): Separate the vector x store from the y-coordinate decrement. */
-        __asm__ volatile("");
-        a1 = a1 - c07;
-        w24 = (s32)((u32)w24 + 0x48U);
-        /* DEBT(ORDER): Keep the advanced y rotation live before storing the x rotation. */
-        __asm__ volatile("" : "+r"(w24));
-        *(s32 volatile *)&p7780->w20 = w20;
-        v20b = *(float volatile *)&s1->f20;
-        *(s32 volatile *)&p7780->w24 = w24;
-        *(float volatile *)&p7220->translation[2] = a2;
-        *(float volatile *)&vec40[1] = v20b;
-        *(float volatile *)&p7220->translation[1] = a1;
+        s1->f1C += 1.5f;
+        s1->f20 -= 1.0f;
+        s1->cameraAngle -= 0x10;
+        vec40[0] = s1->f1C;
+        vec40[1] = s1->f20;
         vec40[2] = 0.0f;
+        p7220->translation[1] -= 0.7f;
+        p7220->translation[2] -= 0.7f;
+        p7780->w20 -= 1;
+        p7780->w24 += 0x48;
         break;
     }
 
@@ -761,25 +705,23 @@ next_chr:
         {
             float fm40 = -40.0f;
             /* DEBT(REG): Use a1 for the vector address stored in the state 410 ED18 message. */
-            register float *vp __asm__("$5");
             float fm14;
             s32 k3000;
             /* DEBT(REG): Use v1 for the 0x1000 y rotation in state 410. */
-            register s32 k1000 __asm__("$3");
             void *p53;
             Msg70 *a0;
 
             m = &m70;
 
-            vp = vec40;
+            r_5_1 = vec40;
 
             fm14 = -14.0f;
 
             *(float volatile *)&p71d0->translation[2] = fm40;
             k3000 = -0x3000;
 
-            *(const float *volatile *)&m->cameraPosition.position = vp;
-            k1000 = 0x1000;
+            *(const float *volatile *)&m->cameraPosition.position = r_5_1;
+            k800 = 0x1000;
 
             *(float volatile *)&p7420->coord[1] = fm14;
             p53 = &D_01B05300;
@@ -788,7 +730,7 @@ next_chr:
             a0 = m;
 
             *(s32 volatile *)&p7780->w20 = k3000;
-            *(s32 volatile *)&p7780->w24 = k1000;
+            *(s32 volatile *)&p7780->w24 = k800;
             *(s32 volatile *)&p7780->w28 = 0;
             *(float volatile *)p71d0->translation = 0.0f;
             *(float volatile *)&p71d0->translation[1] = 0.0f;
@@ -828,26 +770,24 @@ next_chr:
         {
             float fm80 = -80.0f;
             /* DEBT(REG): Use a1 for the vector address stored in the state 400 ED18 message. */
-            register float *vp __asm__("$5");
             float fm14;
             s32 k3000;
             /* DEBT(REG): Use v1 for the 0x1000 y rotation in state 400. */
-            register s32 k1000 __asm__("$3");
             void *p53;
             Msg70 *a0;
             /* DEBT(ORDER): Materialize the state 400 message address before preparing the -80.0 displacement. */
             __asm__("" : "+r"(m));
             /* DEBT(ORDER): Tie the -80.0 displacement to the prepared ED18 message address. */
             __asm__("" : "+f"(fm80) : "r"(m));
-            vp = vec40;
+            r_5_1 = vec40;
 
             fm14 = -14.0f;
 
             p71d0->translation[2] = fm80;
             k3000 = -0x3000;
 
-            m->cameraPosition.position = vp;
-            k1000 = 0x1000;
+            m->cameraPosition.position = r_5_1;
+            k800 = 0x1000;
 
             *(float volatile *)&p7420->coord[1] = fm14;
             p53 = &D_01B05300;
@@ -856,7 +796,7 @@ next_chr:
             a0 = m;
 
             *(s32 volatile *)&p7780->w20 = k3000;
-            *(s32 volatile *)&p7780->w24 = k1000;
+            *(s32 volatile *)&p7780->w24 = k800;
             *(s32 volatile *)&p7780->w28 = 0;
             *(float volatile *)p71d0->translation = 0.0f;
             *(float volatile *)&p71d0->translation[1] = 0.0f;
@@ -933,11 +873,10 @@ next_chr:
         p7780->w24 = -0x1000;
         p7780->w28 = 0;
         p71d0->translation[2] = 150.0f;
+        p71d0->translation[1] = 0.0f;
         p71d0->translation[0] = 0.0f;
         s1->state++;
         /* DEBT(ORDER): Separate the state increment from the final y-coordinate clear. */
-        __asm__ volatile("");
-        p71d0->translation[1] = 0.0f;
         break;
     }
     case 701:

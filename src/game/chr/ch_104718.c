@@ -852,6 +852,7 @@ void Ch_ClothSetAtariJimenCheck(Chr *chr);
 
 int Ch_SetSequence(Chr *chr, u32 seq)
 {
+    register s32 v __asm__("$2");
     char buf[0x80]; /* DEBT(PADDING): unused 0x80-byte frame slot in the original */
     ChrVm *vm = &chr->vm;
     u32 grp = seq >> 16;
@@ -864,8 +865,8 @@ int Ch_SetSequence(Chr *chr, u32 seq)
         if (m->identity.flagsWord & 1) {
             ChrBoneRemap **arr = m->p114;
             if (arr != 0) {
-                register s32 v __asm__("$2") = m->h110;
                 s32 i = 0;
+                v = m->h110;
                 if (v > 0) {
                     s32 n = v;
                     do {
@@ -889,21 +890,18 @@ int Ch_SetSequence(Chr *chr, u32 seq)
                         chr->boneRemap = p0;
                     } else {
                         s32 hv;
-                        register ChrBoneRemap *pi __asm__("$2");
                         do {
-                            register s32 cnt __asm__("$2") = old2->count;
+                            v = old2->count;
                             i++;
-                            if (i >= cnt) {
-                                goto done_old; /* DEBT(GOTO): preserve ee-gcc CFG */
+                            if (i >= v) {
+                                goto done_old;
                             }
-                            {
-                                register u32 addr __asm__("$2") = (u32)old + (i << 2);
-                                __asm__("" : "+r"(addr));
-                                pi = *(ChrBoneRemap **)(addr + 16);
-                            }
-                            hv = (s16)pi->h00;
+                            v = (s32)((u32)old + (i << 2));
+                            __asm__("" : "+r"(v));
+                            v = (s32)*(ChrBoneRemap **)((u32)v + 16);
+                            hv = (s16)((ChrBoneRemap *)v)->h00;
                         } while (hv != (s32)grp);
-                        chr->boneRemap = pi;
+                        chr->boneRemap = (ChrBoneRemap *)v;
                     done_old:;
                     }
                 }
@@ -927,10 +925,8 @@ int Ch_SetSequence(Chr *chr, u32 seq)
     Ch_ClothSetAtariJimenCheck(chr);
     seq &= 0xFFFF;
     {
-        register int dummy __asm__("$2");
-        __asm__("" : "=r"(dummy));
+        __asm__ volatile("" : "=r"(v));
         hdl = D_0057E2A8;
-        __asm__("" : : "r"(dummy));
         for (; hdl != 0; hdl = hdl->link) {
             if (hdl->h4 == (s32)grp) {
                 break;

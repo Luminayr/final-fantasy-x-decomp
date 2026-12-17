@@ -60,24 +60,18 @@ void func_01B02198(void) {
 
         {
             float yaw = func_01B03F70(i);
-            float scale = 0.75f;
-            s32 index = i;
-            void *matrix;
-            /* DEBT(ORDER): Keep mode and rotation resets before the timer stores. */
-            volatile ParticleTarget *state = target;
-            /* DEBT(ORDER): Keep scale, index live at this point to preserve instruction scheduling. */
-            __asm__ volatile("" : "+f"(scale), "+r"(index));
-            state->mode = 1;
-            matrix = target->matrix;
-            state->rotation[2] = 0;
-            state->rotation[3] = 0;
-            state->remaining = 0;
-            state->delay = 0;
-            state->slowRotation = 1;
-            target->finished = 0;
             target->rotation[1] = yaw;
-            target->scale[2] = target->scale[1] = target->scale[0] = scale;
-            func_01B05308(index, matrix);
+            target->rotation[2] = 0;
+            target->rotation[3] = 0;
+            target->scale[0] = 0.75f;
+            target->scale[1] = 0.75f;
+            target->scale[2] = 0.75f;
+            target->remaining = 0;
+            target->delay = 0;
+            target->slowRotation = 1;
+            target->mode = 1;
+            target->finished = 0;
+            func_01B05308(i, target->matrix);
         }
 
         target++;
@@ -85,16 +79,9 @@ void func_01B02198(void) {
     }
 
     if (35.0f < maxDistance) {
-        ParticleObjectConfig *p = &D_01B008F0;
-        s32 n;
-        /* DEBT(ORDER): Keep p live at this point to preserve instruction scheduling. */
-        __asm__ volatile("" : "+r"(p));
-        maxDistance = 35.0f / maxDistance;
-        /* DEBT(ORDER): Keep maxDistance, p live at this point to preserve instruction scheduling. */
-        __asm__ volatile("" : "+f"(maxDistance) : "r"(p));
-        n = p->count;
         target = first;
-        for (i = 0; i < n; i++) {
+        maxDistance = 35.0f / maxDistance;
+        for (i = 0; i < D_01B008F0.count; i++) {
             target->endRadius *= maxDistance;
             target++;
         }

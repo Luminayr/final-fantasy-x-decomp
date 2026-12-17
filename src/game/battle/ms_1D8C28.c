@@ -932,7 +932,7 @@ int MsCheckStatusBeforeAction(int id, BtlChr *c)
                 if (val > 0) {
                     d->captureOnDeath = 0;
                     if ((d->params.statusFlags >> 1) & 1) {
-                        d->fAAD = i;
+                        d->actionSourceId = i;
                         func_001C7DC0(i, d, val, val, 0, 1, d->fA9B != 0 ? 0x81 : 1);
                         MsSetChrWeak(i, -1);
                         MsCheckAutoStatus(i, d);
@@ -1084,7 +1084,7 @@ void MsPoisonProcess(int id, BtlChr *c) {
         MsActionRequest(id, id, 8, 0, 1, 0);
         MsSetChrWeak(id, -1);
         MsCheckAutoStatus(id, c);
-        c->fAAD = id;
+        c->actionSourceId = id;
         if (!MsDamageCheckDeath(id, id, 0, 1)) {
             MsDamageSetMotion(id, 8, 1);
         }

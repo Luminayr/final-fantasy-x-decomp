@@ -143,6 +143,7 @@ static __inline__ void start_effect(SceneAnimationInit *f, SceneAnimationInit *e
     e->index = index;
 }
 
+
 /* DEBT(FAKE): The dummy output keeps the X store ahead of the scale pointer.
  * The caller writes the actual pointer before submitting the transform. */
 #define PREPARE_SCALE(node, message, factor) { \
@@ -155,6 +156,7 @@ static __inline__ void start_effect(SceneAnimationInit *f, SceneAnimationInit *e
 
 void func_01B07890(Task_09621_scene *task)
 {
+    register void *r2_4_1 __asm__("$4");
     Vec v;
     Args_09621_scene a;
     void *release0, *release1, *release2, *release3, *release4, *release5, *release6, *release7, *release8,
@@ -201,9 +203,8 @@ again:
         q = &a.attach.command;
         {
             /* DEBT(REG): Build the transform address in a0 before passing the message. */
-            register void *node asm("$4");
-            node = &w->transforms[0];
-            a.attach.command.object = node;
+            r2_4_1 = &w->transforms[0];
+            a.attach.command.object = r2_4_1;
             a.attach.command.position = &w->positionNode;
             w->rotation.angles[0] = x;
             w->rotation.angles[1] = y;
@@ -292,14 +293,13 @@ again:
             /* DEBT(ORDER): Form the actor address before storing the initial ramp value. */
             asm volatile("" : : "r"(&w->actor));
             p->ramp.value = 1.0f;
-            a.ramp.object = &w->actor;
+            asm volatile("" : "+r"(r2_4_1));
             /* DEBT(ORDER): Finish the object store before copying the argument pointer. */
-            asm volatile("" : : "m"(a.ramp.object));
-            rampArgs = p;
+            a.ramp.object = &w->actor;
             /* DEBT(ORDER): Set up a0 before the duration store in the call delay slot. */
-            asm volatile("" : "+r"(rampArgs));
+            r2_4_1 = p;
             p->ramp.duration = 10;
-            func_01B0D840(rampArgs);
+            func_01B0D840(r2_4_1);
         }
         w->baseA = w->actorScale.value[3];
         w->baseB = w->scale.value[3];
@@ -535,8 +535,6 @@ again:
         if (limit > 0) {
             do {
                 if (func_001CE920(D_01B007C8[i])) {
-                    /* DEBT(FAKE): In this EE frame v starts at sp and a.v[0] follows
-                     * at sp+16. The call computes its address independently of p. */
                     func_001B72F0(D_01B007C8[i], stack + sizeof(Vec));
                     OVL_VEC3_OP("vsub", p->v[0], p->v[0], p->v[2]);
                     sum = a.v[1];
@@ -551,11 +549,11 @@ again:
 
         sum = a.v[1];
         inverse = 1.0f / count;
-        VU0_LQC2(31, 0, sum);
-        VU0_LQC2(29, 0, p->v[0]);
-        VU0_QMTC2(30, inverse);
-        VU0_OP("vmulx.xyz $vf29, $vf31, $vf30x");
-        VU0_SQC2(29, 0, p->v[0]);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(sum) : "memory");
+        __asm__ volatile("lqc2 $vf29, 0(%0)" : : "r"(p->v[0]) : "memory");
+        __asm__ volatile("qmtc2 %0, $vf30" : : "r"(inverse));
+        __asm__ volatile("vmulx.xyz $vf29, $vf31, $vf30x");
+        __asm__ volatile("sqc2 $vf29, 0(%0)" : : "r"(p->v[0]) : "memory");
         dst = center;
         OVL_VEC3_OP("vadd", dst, base, p->v[0]);
         dst[3] = 1.0f;

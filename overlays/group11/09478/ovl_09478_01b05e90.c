@@ -13,8 +13,11 @@ extern void g_fn_9b78(s32);
 
 static inline void copy_vec(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 void ovl_09478_01b05e90(void)
@@ -25,7 +28,7 @@ void ovl_09478_01b05e90(void)
     P8Vec *matrix;
     float *position;
     /* DEBT(REG): Preserve the rotation vector in s2 across the matrix calls. */
-    register float *p_v1 __asm__("$18");
+    float *p_v1;
 
     g_fn_8d70(-1, v0, 0);
     copy_vec(base->scene.origin.f, v0);
@@ -35,8 +38,8 @@ void ovl_09478_01b05e90(void)
     {
         float *rotation = base->scene.poses[0].rotation.f;
         v1[2] = 0.0f;
-        p_v1 = v1;
         v1[3] = 0.0f;
+        p_v1 = v1;
         copy_vec(rotation, p_v1);
     }
     position = base->scene.poses[0].position.f;

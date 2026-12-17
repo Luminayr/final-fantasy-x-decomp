@@ -2,7 +2,11 @@
 #include "p8_types.h"
 #include "common.h"
 
-#include "vector_ops.h"
+static __inline__ void copy_vec4_a3(void *dst, void *src)
+{
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
+}
+
 typedef struct {
     P8PObj parts[6];
     float v720[4];
@@ -81,18 +85,7 @@ void func_01B02358(Sub2358 *s)
     p->attachment = sub;
     func_01B04E88(D_01B0ED00, 1, 0);
     func_01B02BD8(-1, s->v7B0, 0);
-    {
-        /* DEBT(REG): Keep the quadword destination in a0. */
-        register void *d __asm__("$4") = s->v7C0;
-        void *src = s->v7A0;
-        /* DEBT(ORDER): Compute the destination before loading the quadword. */
-        __asm__("" : "+r"(d));
-        copy_vec4_a3(d, src);
-    }
-    {
-        /* DEBT(REG): Store the counter reset value from v1. */
-        register int v __asm__("$3") = 0x24;
-        s->f964 = v;
-        s->f960 = v;
-    }
+    copy_vec4_a3(s->v7C0, s->v7A0);
+    s->f964 = 0x24;
+    s->f960 = 0x24;
 }

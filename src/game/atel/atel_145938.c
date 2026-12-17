@@ -71,11 +71,8 @@ void func_00145950(void)
     func_0014AD08(0);
     D_0058E994 = 0;
     D_0058E93C = 0;
-    func_002D1F48(2, func_00138AA8);
-    {
-        register s32 status __asm__("$3") = ATEL_END_DEFAULT; /* DEBT(REG): keep the initial status in v1 while v0 holds the global address. */
-        D_0058E3F8 = status;
-    }
+    ((s32 (*)(s32, void (*)(void)))func_002D1F48)(2, func_00138AA8);
+    D_0058E3F8 = ATEL_END_DEFAULT;
     func_00138BF8(0);
     func_00138B40(0, 0);
     for (i = 0; i < 16; i++) {
@@ -1512,12 +1509,8 @@ int func_00148390(int a, int battleKey, int c, int d)
             }
             func_00147988(ok);
             if (ok) {
-                SaveDataIsScreenClosed(0x40010002);
-                {
-                    /* DEBT(REG): the status flags are cleared in v1 after closing the save screen. */
-                    register s32 flags __asm__("$3") = D_0058E3FC;
-                    D_0058E3FC = flags & ~ATEL_END_MODE_MASK;
-                }
+                ((s32 (*)(s32))SaveDataIsScreenClosed)(0x40010002);
+                D_0058E3FC &= ~ATEL_END_MODE_MASK;
             }
         }
         D_0058E3F8 = ATEL_END_DEFAULT;

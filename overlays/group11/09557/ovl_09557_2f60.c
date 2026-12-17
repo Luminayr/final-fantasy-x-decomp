@@ -69,30 +69,20 @@ loop:
         {
             Args30 *p;
             float f3 = 3.0f;
-            /* DEBT(REG): Keep f1 in $f1 to reuse the same unit scale for both stores. */
-            register float f1 __asm__("$f1");
+            float f1;
             Args30 *a0_arg;
             void *p00;
-            /* DEBT(ORDER): Load the scale before clearing the packet fields. */
-            __asm__ volatile("" : "+f"(f3));
             p = &a10;
             a10.p04 = 0;
-            /* DEBT(ORDER): Complete the a10.p04 store before preparing the next argument. */
-            __asm__ volatile("" : : "m"(a10.p04));
             p00 = D_01B00A68;
             a10.p08 = 0;
             f1 = 1.0f;
-            /* DEBT(ORDER): Keep f1 and p00 live across the next packet setup step. */
             a0_arg = p;
-            /* DEBT(ORDER): Keep a0_arg live across the next packet setup step. */
-            __asm__ volatile("" : "+f"(f1), "+r"(p00), "+r"(a0_arg));
             p->u10.f = f3;
-            *(volatile float *)&p->u14.f = f1;
-            *(volatile float *)&p->u0C.f = f1;
+            p->u0C.f = f1;
+            p->u14.f = f1;
             {
                 float f15 = 15.0f;
-                /* DEBT(ORDER): Load the duration before clearing the packet pointer. */
-                __asm__ volatile("" : "+f"(f15));
                 *(void *volatile *)&a10.p18 = 0;
                 a10.p00 = p00;
                 *(volatile float *)&p->f1C = f15;

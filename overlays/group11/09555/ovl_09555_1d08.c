@@ -5,8 +5,11 @@
 #include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 typedef struct {
@@ -240,12 +243,10 @@ void func_01B02078(void)
     t = (float)w->w22F4 / 40.0f;
     sc = (1.0f - t) * 0.0165f + t * 0.0055f;
     s = &w->sub[12];
-    /* DEBT(ORDER): Materialize the subobject pointer before the scale stores. */
-    __asm__ volatile("" : "+r"(s));
-    s->scale[2] = sc;
-    s->scale[0] = sc;
-    s->scale[1] = sc;
     s->scale[3] = sc;
+    s->scale[2] = sc;
+    s->scale[1] = sc;
+    s->scale[0] = sc;
 }
 
 void func_01B020F8(void)

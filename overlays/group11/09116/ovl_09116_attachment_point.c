@@ -1,3 +1,4 @@
+#include "effect_vector_copy.h"
 #include "vu0.h"
 
 #include "ovl_resident.h"
@@ -23,7 +24,7 @@ void func_01B01830(AttachmentEffect *effect)
     /* DEBT(REG): Keep saved in $19 for the assignment from &origin. */
     register QuadVector *saved __asm__("$19");
     /* DEBT(REG): Keep delta in $17 for the assignment from &offset. */
-    register QuadVector *delta __asm__("$17");
+    QuadVector *delta;
 
     func_002DD128(rotation[0].vector);
     func_002DD270(rotation[0].vector, rotation[0].vector, 0.87266463f);
@@ -33,12 +34,9 @@ void func_01B01830(AttachmentEffect *effect)
     saved = &origin;
     {
         QuadVector *source = &transform[3];
-        /* DEBT(REG): Keep quad in $7 for the update quad = source->quad. */
-        register u_long128 quad __asm__("$7");
         /* DEBT(ORDER): Keep saved, source live across this point. */
         __asm__("" : "+r"(saved), "+r"(source));
-        quad = source->quad;
-        saved->quad = quad;
+        copyEffectVector(&saved->quad, &source->quad);
         /* DEBT(ORDER): Prevent memory operations from moving across this point. */
         __asm__ volatile("" ::: "memory");
     }
@@ -46,11 +44,14 @@ void func_01B01830(AttachmentEffect *effect)
     offset.vector[1] = 2.0f;
     offset.vector[2] = -2.0f;
     offset.vector[3] = 1.0f;
-    transform[3].vector[0] = transform[3].vector[1] = transform[3].vector[2] = offset.vector[0];
     delta = &offset;
+    transform[3].vector[0] = transform[3].vector[1] = transform[3].vector[2] = offset.vector[0];
     func_002DCE08(delta, transform, delta);
-    VU0_LQC2_INPUTS(1, saved, delta, effect->attachment);
-    VU0_LQC2(2, 0, delta);
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, effect->attachment);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%2)"
+                     :
+                     : "r"(saved), "r"(delta), "r"(effect->attachment)
+                     : "memory");
 }

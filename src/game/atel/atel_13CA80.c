@@ -188,31 +188,30 @@ int func_0013CF40(Actor *a, ScriptCtx *ctx) {
 }
 
 float AtelPopStackFloat(Actor *a, ScriptCtx *ctx) {
-    register ScriptCtx *c __asm__("$6") = ctx; /* DEBT(REG): keep the stack in a2 until the underflow branch */
-    int n = c->argc;
+    register int a2 __asm__("$6") = (int)ctx; /* DEBT(REG): keep the stack in a2 until the underflow branch, then reuse for pos */
+    int n = ((ScriptCtx *)a2)->argc;
     float r;
 
     if (n <= 0) {
         ActorBind *b;
         char *fmt;
         int id;
-        register int pos __asm__("$6"); /* DEBT(REG): reuse a2 for the bytecode position in the diagnostic */
         func_002EF240(D_0056A860);
         b = func_0013C9C8(a, a->slotIdx);
         fmt = D_0056A878;
         id = a->id;
-        pos = func_0013CB48(a, b);
-        func_002EF240(fmt, id, pos);
+        a2 = func_0013CB48(a, b);
+        func_002EF240(fmt, id, a2);
         func_0013AB38(a, 2);
         return 0.0f;
     }
     n--;
-    if (c->tag[n] == ATEL_STACK_FLOAT) {
-        r = (n + c->values)->real;
+    if (((ScriptCtx *)a2)->tag[n] == ATEL_STACK_FLOAT) {
+        r = (n + ((ScriptCtx *)a2)->values)->real;
     } else {
-        r = (float)(n + c->values)->integer;
+        r = (float)(n + ((ScriptCtx *)a2)->values)->integer;
     }
-    c->argc = n;
+    ((ScriptCtx *)a2)->argc = n;
     return r;
 }
 

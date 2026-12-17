@@ -1,10 +1,10 @@
-typedef unsigned char u8;
+#include "transform_node_init.h"
 
 extern int fn_sys_1c5e90(void *a0, void *a1, int a2);
 extern void fn_ovl_358d0(void *msg);
 extern void fn_sys_2dd0b0(void *a0, void *a1);
 extern float fn_sys_1aced8(void);
-extern void fn_ovl_36a58(void *msg);
+extern void fn_ovl_36a58(ComponentTransformInit *msg);
 extern void fn_ovl_38bb8(void *msg);
 extern void fn_ovl_39c10(void *msg);
 
@@ -20,7 +20,7 @@ extern u8 g_ovl_dat_3af50[];
 
 void ovl_09374_30c58(void **arg) {
     u8 *ctx = (u8 *)arg[1];
-    void *m0[10];
+    void *words[10];
     void *m_end;
     float t;
     int step;
@@ -37,9 +37,9 @@ void ovl_09374_30c58(void **arg) {
 
         {
             u8 *p768 = g_ovl_dat_768;
-            m0[0] = ctx + step * 48 + 1056;
-            m0[1] = p768;
-            fn_ovl_358d0(m0);
+            words[0] = ctx + step * 48 + 1056;
+            words[1] = p768;
+            fn_ovl_358d0(words);
 
             fn_sys_2dd0b0(ctx + *(int *)(ctx + 2836) * 48 + 1088, ctx + 1472);
 
@@ -50,9 +50,9 @@ void ovl_09374_30c58(void **arg) {
                 u8 *p = ctx + *(int *)(ctx + 2836) * 48;
                 *(float *)(p + 1096) += r;
                 *(float *)(p + 1100) = 1.0f;
-                m0[0] = p + 1248;
-                m0[1] = p768;
-                fn_ovl_358d0(m0);
+                words[0] = p + 1248;
+                words[1] = p768;
+                fn_ovl_358d0(words);
             }
 
             {
@@ -62,37 +62,39 @@ void ovl_09374_30c58(void **arg) {
                 *(float *)(p + 1288) = 1.0f;
             }
             {
-                /* DEBT(FAKE): pin v1/a2/a1/a0/v0 for 36a58 message at 16(sp) */
                 float s = (fn_sys_1aced8() - 1.0f) * 0.6f + 0.9f;
                 int st = *(int *)(ctx + 2836);
                 void *p540 = g_ovl_dat_540;
                 void *p510 = g_ovl_dat_510;
+                /* DEBT(REG): Build the transform address in a0 before filling the command. */
                 register void *slot __asm__("$4") = ctx + st * 336 + 1488;
+                /* DEBT(REG): Keep the indexed vector base in v1 until both pointers are formed. */
                 register u8 *p __asm__("$3") = ctx + st * 48;
-                m0[4] = slot;
+                words[4] = slot;
                 {
-                    void **v0 = m0 + 4;
+                    ComponentTransformInit *init = (ComponentTransformInit *)(words + 4);
                     void *p1056 = p + 1056;
+                    /* DEBT(REG): Keep the scale pointer in t0 while setting the position. */
                     register void *p1248 __asm__("$8") = p + 1248;
                     *(volatile float *)(p + 1292) = s;
-                    v0[1] = p768;
-                    v0[2] = p540;
-                    *(void *volatile *)&m0[7] = p1056;
-                    v0[4] = p510;
-                    m0[9] = p1248;
-                    fn_ovl_36a58(v0);
+                    init->parent = p768;
+                    init->componentData = p540;
+                    *(void *volatile *)&words[7] = p1056;
+                    init->rotation = p510;
+                    words[9] = p1248;
+                    fn_ovl_36a58(init);
                 }
             }
 
             {
                 int st = *(int *)(ctx + 2836);
-                m0[0] = (u8 *)(st << 8) + (int)ctx + 32;
-                m0[1] = g_ovl_dat_788;
-                m0[2] = ctx + st * 336 + 1488;
-                m0[3] = g_ovl_ptr_3af7c;
-                m0[4] = g_ovl_dat_3af50;
-                m0[5] = 0;
-                fn_ovl_38bb8(m0);
+                words[0] = (u8 *)(st << 8) + (int)ctx + 32;
+                words[1] = g_ovl_dat_788;
+                words[2] = ctx + st * 336 + 1488;
+                words[3] = g_ovl_ptr_3af7c;
+                words[4] = g_ovl_dat_3af50;
+                words[5] = 0;
+                fn_ovl_38bb8(words);
             }
         }
 

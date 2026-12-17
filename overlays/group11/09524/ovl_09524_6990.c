@@ -3,7 +3,6 @@
 
 #include "vu0.h"
 
-#include "vector_ops.h"
 typedef struct {
     float v00[4];
     float v10[4];
@@ -11,16 +10,16 @@ typedef struct {
     s32 timer;
     s32 duration;
     u8 pad38[0x8];
-} LightSlot_09524_6990;
+} LightSlot;
 
 typedef struct {
-    LightSlot_09524_6990 dir[3];
-    LightSlot_09524_6990 col[4];
+    LightSlot dir[3];
+    LightSlot col[4];
     float raw1C0[3][4];
     float raw1F0[3][4];
     float raw220[4][4];
     void *task;
-} LightMgr_09524_6990;
+} LightMgr;
 
 extern void Sg_LightGetDir(s32, float *);
 extern void Sg_LightGetColor(s32, float *);
@@ -29,13 +28,18 @@ extern P8Task *ovl_3630(P8TaskFn);
 extern void ovl_37f8(P8Task *);
 extern void ovl_6c30(P8Task *);
 
-void ovl_09524_6990(LightMgr_09524_6990 *m)
+static __inline__ void copy_vec4_a3(void *dst, void *src)
+{
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
+}
+
+void ovl_09524_6990(LightMgr *m)
 {
     float v0[4];
     float v10[4];
     s32 i;
-    LightSlot_09524_6990 *dir;
-    LightSlot_09524_6990 *col;
+    LightSlot *dir;
+    LightSlot *col;
     P8Task *t;
 
     for (i = 0; i < 3; i++) {
@@ -63,26 +67,14 @@ void ovl_09524_6990(LightMgr_09524_6990 *m)
         dir->duration = 1;
         dir++;
 
-        {
-            /* DEBT(REG): Keep r220 in $3 to avoid an extra move. */
-            register float *r220 __asm__("$3") = m->raw220[i];
-            /* DEBT(ORDER): Keep r220 live at this point to preserve instruction scheduling. */
-            __asm__("" : "+r"(r220));
-            copy_vec4_a3(col->v00, r220);
-        }
+        copy_vec4_a3(col->v00, m->raw220[i]);
         copy_vec4_a3(col->v20, col->v00);
         col->timer = 0;
         col->duration = 1;
     }
 
     copy_vec4_a3(col->v00, m->raw220[i]);
-    {
-        /* DEBT(REG): Keep v20 in $3 to avoid an extra move. */
-        register float *v20 __asm__("$3") = col->v20;
-        /* DEBT(ORDER): Keep v20 live at this point to preserve instruction scheduling. */
-        __asm__("" : "+r"(v20));
-        copy_vec4_a3(v20, col->v00);
-    }
+    copy_vec4_a3(col->v20, col->v00);
     col->timer = 0;
     col->duration = 1;
 

@@ -22,14 +22,20 @@ void func_01B0A148(P9Track *s, float *dst)
 void func_01B0A198(P9Track *s, float *dst)
 {
     __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(&s->from), "r"(&s->to) : "memory");
-    VU0_LQC2(2, 0, &s->to);
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, &s->from);
+    __asm__ volatile("lqc2     $vf2, 0(%0)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%1)"
+                     :
+                     : "r"(&s->to), "r"(&s->from)
+                     : "memory");
 
-    VU0_LQC2(1, 0, dst);
-    VU0_LQC2(2, 0, &s->from);
-    VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-    VU0_SQC2(1, 0, dst);
+    __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                     "lqc2     $vf2, 0(%1)\n"
+                     "vadd.xyz $vf1, $vf1, $vf2\n"
+                     "sqc2     $vf1, 0(%0)"
+                     :
+                     : "r"(dst), "r"(&s->from)
+                     : "memory");
 
     if (--s->total <= 0) {
         s->type = 0;

@@ -150,7 +150,7 @@ void func_002AF4B8(u16 *src)
     pkt->sprite.st1 = (u_long128)0x000000003F8000003F8000003F800000;
     pkt->sprite.xyz1 = (u_long128)0x00000000FFFFFFFE0000880000008000;
     pkt->sprite.restore = D_006F2CE0.tex1.quad;
-    MMI_SQ_ZERO(0x0, pkt);
+    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(pkt) : "memory");
     pkt->header.dma.tag = 0x7000000A;
     func_002F8660(0);
     func_002DA610(0, 0);
@@ -197,8 +197,8 @@ void func_002B56D8(void *a, void *b, void *c);
 static inline u_long128 oppLineColor(u32 rgba)
 {
     u_long128 color;
-    MMI_OP2Z("pextlb", color, rgba);
-    MMI_OP2Z("pextlh", color, color);
+    __asm__ volatile("pextlb %0, $0, %1" : "=r"(color) : "r"(rgba));
+    __asm__ volatile("pextlh %0, $0, %1" : "=r"(color) : "r"(color));
     return color;
 }
 
@@ -225,7 +225,7 @@ void func_002AF648(ScriptThread *o, OpusPool *b)
     register void *p40 __asm__("$21") = arg0->m40; /* DEBT(REG): retain the bone transform in s5 */
     register void *p90 __asm__("$22") = arg0->m80[1]; /* DEBT(REG): keep the endpoint address in s6 across projection calls */
     register u_long128 *p80 __asm__("$30") = (u_long128 *)(arg0->m80); /* DEBT(REG): hold the first endpoint in fp until projection */
-    register u_long128 *p30 __asm__("$3"); /* DEBT(REG): copy translation through v1 */
+    register void *v1p __asm__("$3"); /* DEBT(REG): hold translation and pool pointers in v1 */
     void *loc;
 
     __asm__("" : "+r"(pC0), "+r"(p40), "+r"(p90), "+r"(p80)); /* DEBT(ORDER): prepare scratch addresses before the character lookup */
@@ -244,9 +244,9 @@ void func_002AF648(ScriptThread *o, OpusPool *b)
     opus_chara_root_m_get(arg0, chr);
     opus_get_bone_matrix(p40, chr, bone);
     func_002B56D8(arg0, arg0, p40);
-    p30 = (u_long128 *)(arg0->translation);
-    __asm__("" : "+r"(p30)); /* DEBT(ORDER): finish the translation address before copying it */
-    *p80 = *p30;
+    v1p = arg0->translation;
+    __asm__("" : "+r"(v1p)); /* DEBT(ORDER): finish the translation address before copying it */
+    *p80 = *(u_long128 *)v1p;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): copy translation before computing the second endpoint */
     func_002B5880(p90, arg0, pC0);
     loc = opus_local_get(arg0, t);
@@ -266,10 +266,9 @@ void func_002AF648(ScriptThread *o, OpusPool *b)
     s0 = (u8 *)(line + 1);
     {
         register OpusPool *bp __asm__("$2") = b_slot; /* DEBT(REG): reload the packet source into v0 */
-        register OpusPool *bp3 __asm__("$3"); /* DEBT(REG): reload the destination into v1 after submission */
         func_002B2AD8(bp->packetCursor, (s32)(s0 - bp->packetCursor) / 16, 0, 0);
-        bp3 = b_slot;
-        bp3->packetCursor = s0;
+        v1p = b_slot;
+        ((OpusPool *)v1p)->packetCursor = s0;
     }
 }
 
@@ -320,6 +319,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     register int i __asm__("$17"); /* DEBT(REG): reuse s1 for both marker counters */
     int n;
     register int col __asm__("$23"); /* DEBT(REG): keep the circle colour in s7 across rotation calls */
+    register s32 r4 __asm__("$4"); /* DEBT(REG): reuse a0 for rotated point address and blend mode */
 
     targets[0].endpoint = opus_no_get(pool, t, pA8[1]);
     {
@@ -344,35 +344,30 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     s0 = pool->packetCursor;
     line = (OppLinePacket *)s0;
     oppInitDebugLine(line);
-    line->color0.packed = oppLineColor(0xF0F0F0F0);
-    __asm__ volatile(""); /* DEBT(ORDER): finish the colour store before loading the endpoint */
     {
-        register ScriptSub *g __asm__("$2") = targets[0].endpoint; /* DEBT(REG): address the first endpoint through v0 */
+        register ScriptSub *g __asm__("$2"); /* DEBT(REG): address the line endpoints through v0 */
+        line->color0.packed = oppLineColor(0xF0F0F0F0);
+        __asm__ volatile(""); /* DEBT(ORDER): finish the colour store before loading the endpoint */
+        g = targets[0].endpoint;
         func_002B58B0(&line->position0, o, g->pos);
-    }
-    line->color1.packed = oppLineColor(0xF00000F0);
-    __asm__ volatile(""); /* DEBT(ORDER): finish the colour store before loading the endpoint */
-    {
-        register ScriptSub *g __asm__("$2") = targets[1].endpoint; /* DEBT(REG): address the second endpoint through v0 */
+        line->color1.packed = oppLineColor(0xF00000F0);
+        __asm__ volatile(""); /* DEBT(ORDER): finish the colour store before loading the endpoint */
+        g = targets[1].endpoint;
         func_002B58B0(&line->position1, o, g->pos);
     }
     s0 = (u8 *)(line + 1);
     func_002B2AD8(pool->packetCursor, (s32)(s0 - pool->packetCursor) / 16, 0, 0);
     {
-        /* DEBT(FAKE)/DEBT(ORDER): the high half of &D_00551BD0 is loaded before the store and reused by both reads */
-        u32 *hi;
         u32 dv;
         float four;
         float tf;
-        MIPS_LUI_HI(hi, D_00551BD0);
         pool->packetCursor = s0;
-        MIPS_ASM_LW(dv, %%lo(D_00551BD0), hi);
+        dv = D_00551BD0;
         tf = (float)dv;
-        MIPS_ASM_LW(dv, %%lo(D_00551BD0), hi);
+        dv = D_00551BD0;
         four = 4.0f;
         dv &= 0x1F;
         ang = tf * four;
-        __asm__ volatile("" : "+f"(ang)); /* DEBT(ORDER): compute the angle before testing the blink phase */
         {
             /* DEBT(FAKE): the original computes this blink condition and then uses the same colour either way */
             int blink = (s32)dv < 0x10;
@@ -382,29 +377,28 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     s0 = pool->packetCursor;
     {
         /* DEBT(REG)/DEBT(ORDER): loop set-up in the original's registers and order */
-        register u8 *a __asm__("$4") = (u8 *)o->scratch.matrix[1]; /* DEBT(REG): form the rotated point address in a0 */
         u64 k;
         u64 k2;
         float sc;
         float step;
-        targets[2].scratch = a;
+        r4 = (s32)o->scratch.matrix[1];
+        targets[2].scratch = (u8 *)r4;
         k = 0x4003400000008040ULL;
         *(u64 *)(s0 + 0x10) = k;
         k2 = 0x441EULL;
         sc = 0.0625f;
         t390 = (u8 *)t3->pos;
-        pt = *(u8 **)&targets[2].scratch;
+        pt = *(u8 *volatile *)&targets[2].scratch;
         p100 = (u8 *)o->scratch.matrix[0];
         __asm__ volatile("" : "+r"(p100)); /* DEBT(ORDER): prepare the intersection buffer before the GIF registers */
         *(u64 *)(s0 + 0x18) = k2;
         col = 0x40;
         step = 64.0f;
         s0 += 0x20;
-        __asm__ volatile("" : "+r"(s0)); /* DEBT(ORDER): advance past the GIF tag before starting the marker loop */
         i = 0x3F;
         do {
             OppMarker *marker = (OppMarker *)s0;
-            MMI_SQ_ZERO(0x100, o);
+            __asm__ volatile("sq $0, 0x100(%0)" : : "r"(o) : "memory");
             o->scratch.matrix[0][0] = t3->pos[0];
             o->scratch.matrix[0][1] = 0.0f;
             o->scratch.matrix[0][2] = t3->pos[2] + t3->params[0].w * sc;
@@ -418,30 +412,14 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
             __asm__ volatile(""); /* DEBT(ORDER): finish rotation before decrementing the counter */
             i--;
             func_002B37A8();
-            {
-                s32 kk;
-                u64 kq;
-                u8 *x0;
-                void *x1;
-                u8 *x2;
-                kk = -0x78;
-                marker->high.bytes[4] = 0;
-                marker->alpha.signedByte[0] = kk;
-                x0 = marker->low.bytes;
-                kq = 0x42;
-                marker->color.bytes[4] = col;
-                __asm__ volatile("" : "+r"(x0), "+r"(kq)); /* DEBT(ORDER): prepare the first corner before the ALPHA register */
-                marker->alphaReg.q = kq;
-                x1 = o;
-                __asm__ volatile("" : "+r"(x1)); /* DEBT(ORDER): prepare the transform before the red channel */
-                kk = -0x80;
-                marker->color.bytes[8] = col;
-                marker->color.signedByte[0] = kk;
-                x2 = pt;
-                __asm__ volatile("" : "+r"(x2)); /* DEBT(ORDER): prepare the point before writing opacity */
-                marker->color.bytes[12] = col;
-                func_002B58B0(x0, x1, x2);
-            }
+            marker->high.bytes[4] = 0;
+            marker->alpha.signedByte[0] = -0x78;
+            marker->color.bytes[4] = col;
+            marker->alphaReg.q = 0x42;
+            marker->color.bytes[8] = col;
+            marker->color.signedByte[0] = -0x80;
+            marker->color.bytes[12] = col;
+            func_002B58B0(marker->low.bytes, o, pt);
             marker->high.packed = marker->low.packed;
             __asm__ volatile(""); /* DEBT(ORDER): copy the projected corner before expanding the marker */
             {
@@ -466,8 +444,6 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
         } while (i >= 0);
     }
     func_002B2AD8(pool->packetCursor, (s32)(s0 - pool->packetCursor) / 16, 0, 0);
-    pt = p100;
-    __asm__ volatile("" : "+r"(pt) : "r"(t390)); /* DEBT(ORDER): retain the circle center until the intersection call */
     {
         /* DEBT(REG)/DEBT(ORDER): argument preparation order of the original */
         u8 *a1 = targets[2].scratch;
@@ -496,6 +472,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
         f17v = g->pos[0];
         n = op_point_get_line_circle(p100, a1, f12v, f13v, f14v, f15v, f16v, f17v, f18v);
     }
+    pt = p100;
     s0 = pool->packetCursor;
     *(u64 *)(s0 + 0x10) = (u64)(n | 0x8000) | 0x4003400000000000ULL;
     *(u64 *)(s0 + 0x18) = 0x441EULL;
@@ -503,18 +480,17 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     if (n > 0) {
         /* DEBT(REG)/DEBT(ORDER): second loop in the original's registers and order */
         u64 k42;
-        register s32 m80 __asm__("$23"); /* DEBT(REG): hold the red channel in s7 across intersection projections */
         s32 m10;
         k42 = 0x42ULL;
-        m80 = -0x80;
+        col = -0x80;
         m10 = -0x10;
         i = n;
         do {
             OppMarker *marker = (OppMarker *)s0;
             {
-                register s32 m78 __asm__("$4") = -0x78; /* DEBT(REG): load the blend mode through a0 */
+                r4 = -0x78;
                 marker->high.bytes[4] = 0;
-                marker->alpha.signedByte[0] = m78;
+                marker->alpha.signedByte[0] = r4;
             }
             {
                 void *x1 = o;
@@ -522,9 +498,9 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
                 u8 *x2;
                 marker->alphaReg.q = k42;
                 x0 = marker->low.bytes;
-                marker->color.signedByte[0] = m80;
+                marker->color.signedByte[0] = col;
                 x2 = pt;
-                marker->color.signedByte[4] = m80;
+                marker->color.signedByte[4] = col;
                 marker->color.signedByte[8] = m10;
                 marker->color.signedByte[12] = m10;
                 func_002B58B0(x0, x1, x2);
@@ -643,11 +619,9 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
     }
     req->matrix = pC0;
     req->viewMatrix = p80;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Publish both matrices before the packet. */
+    req->secondMatrix = 0;
     req->packet = packet;
     req->geometry.packed = 0;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Clear point data before the second matrix. */
-    req->secondMatrix = 0;
     b->packetCursor = op1_md_draw((OmdH *)sub->data.draw.playback.resource, (OpMdDrawReq *)a1);
 }
 
@@ -691,12 +665,11 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
     ScriptThread *p1 = arg1;
     u32 c80 = 0x80;
     void *pC0 = p1->mC0;
-    register void *p40 __asm__("$9") = p1->m40; /* DEBT(REG): keep light positions in t1 */
-    register void *p80 __asm__("$7") = p1->m80; /* DEBT(REG): retain the local matrix in a3 */
+    void *p40 = p1->m40; /* DEBT(REG): keep light positions in t1 */
+    void *p80 = p1->m80; /* DEBT(REG): retain the local matrix in a3 */
     register u32 v0 __asm__("$2"); /* DEBT(REG): alternate colour and packet loads through v0 */
     register u32 v1 __asm__("$3"); /* DEBT(REG): pair draw flags and ID loads in v1 */
 
-    __asm__("" : "+r"(pC0) : "r"(c80)); /* DEBT(ORDER): prepare the matrix after the level constant */
     v0 = p3->data.draw.color.word;
     d->specular = 0;
     d->color.packed = v0;
@@ -711,10 +684,9 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
     v1 = *(u16 *)&p3->data.draw.mode.drawId;
     *(u32 *)&d->packet = v0;
     d->drawId = v1;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): finish the ID before writing matrices */
-    d->lightPositions = (Vec4 *)p40;
-    d->localMatrix = p80;
-    d->matrix = pC0;
+    *(volatile void **)&d->lightPositions = (Vec4 *)p40;
+    *(volatile void **)&d->localMatrix = p80;
+    *(volatile void **)&d->matrix = pC0;
     d->secondMatrix = 0;
     d->textureOffsets.packed = 0;
     d->x40 = 0;
@@ -731,37 +703,35 @@ static inline void opSetLightLevels(OpMdDrawReq *req, ScriptSub *sub)
 {
     s32 c80 = 0x80;
     s32 cm1 = -1;
-    {
-        register s32 t __asm__("$7") = (s32)sub->params[0].xyz[0]; /* DEBT(REG): reuse a3 for conversion and the clamped level */
-        register s32 v __asm__("$2") = (u32)t >> 31; /* DEBT(REG): hold the rounded half in v0 */
-        register s32 r __asm__("$7"); /* DEBT(REG): reuse a3 for conversion and the clamped level */
-        v = (t + v) >> 1;
-        if (v >= 0x80) {
-            r = c80;
-        } else {
-            r = v;
-        }
-        if (r <= cm1) {
-            r = 0;
-        }
-        __asm__("" : "+r"(r) : "r"(v)); /* DEBT(ORDER): finish the base level before converting the light level */
-        req->baseLevel = r;
+    s32 r;
+    register s32 v __asm__("$2"); /* DEBT(REG): hold the rounded half in v0 */
+
+    r = (s32)sub->params[0].xyz[0];
+    v = (u32)r >> 31;
+    v = (r + v) >> 1;
+    if (v >= 0x80) {
+        r = c80;
+    } else {
+        r = v;
     }
-    {
-        register s32 t __asm__("$7") = (s32)sub->params[1].w; /* DEBT(REG): reuse a3 for conversion and the clamped level */
-        register s32 v __asm__("$2") = (u32)t >> 31; /* DEBT(REG): hold the rounded half in v0 */
-        register s32 r __asm__("$7"); /* DEBT(REG): reuse a3 for conversion and the clamped level */
-        v = (t + v) >> 1;
-        if (v >= 0x80) {
-            r = c80;
-        } else {
-            r = v;
-        }
-        if (r <= cm1) {
-            r = 0;
-        }
-        req->lightLevel = r;
+    if (r <= cm1) {
+        r = 0;
     }
+    __asm__("" : "+r"(r) : "r"(v)); /* DEBT(ORDER): finish the base level before converting the light level */
+    req->baseLevel = r;
+
+    r = (s32)sub->params[1].w;
+    v = (u32)r >> 31;
+    v = (r + v) >> 1;
+    if (v >= 0x80) {
+        r = c80;
+    } else {
+        r = v;
+    }
+    if (r <= cm1) {
+        r = 0;
+    }
+    req->lightLevel = r;
 }
 
 static inline void opParallelLights(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args)
@@ -776,14 +746,14 @@ static inline void opParallelLights(OpMdDrawReq *req, ScriptThread *thread, Opus
     u32 scratchAddr;
     register s32 i __asm__("$20"); /* DEBT(REG): count parallel lights in s4 */
 
-    MMI_SQ_ZERO(0x0, colors);
-    MMI_SQ_ZERO(0x10, colors);
-    MMI_SQ_ZERO(0x20, colors);
-    MMI_SQ_ZERO(0x30, colors);
-    MMI_SQ_ZERO(0x0, positions);
-    MMI_SQ_ZERO(0x10, positions);
-    MMI_SQ_ZERO(0x20, positions);
-    MMI_SQ_ZERO(0x30, positions);
+    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(colors) : "memory");
+    __asm__ volatile("sq $0, 0x10(%0)" : : "r"(colors) : "memory");
+    __asm__ volatile("sq $0, 0x20(%0)" : : "r"(colors) : "memory");
+    __asm__ volatile("sq $0, 0x30(%0)" : : "r"(colors) : "memory");
+    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(positions) : "memory");
+    __asm__ volatile("sq $0, 0x10(%0)" : : "r"(positions) : "memory");
+    __asm__ volatile("sq $0, 0x20(%0)" : : "r"(positions) : "memory");
+    __asm__ volatile("sq $0, 0x30(%0)" : : "r"(positions) : "memory");
     scratchAddr = 0x70003F00;
     i = 3;
     do {
@@ -793,53 +763,53 @@ static inline void opParallelLights(OpMdDrawReq *req, ScriptThread *thread, Opus
             u_long128 q;
             register s32 zero __asm__("$0"); /* DEBT(REG): preserve the unconditional branch before the dead nop */
 
-            VU0_LQC2(31, 0x90, source);
-            VU0_LQC2(30, 0x90, t);
-            VU0_OP("vsub.xyzw $vf29, $vf30, $vf31");
-            VU0_SQC2(29, 0x0, positions);
+            __asm__ volatile("lqc2 $vf31, 0x90(%0)" : : "r"(source) : "memory");
+            __asm__ volatile("lqc2 $vf30, 0x90(%0)" : : "r"(t) : "memory");
+            __asm__ volatile("vsub.xyzw $vf29, $vf30, $vf31");
+            __asm__ volatile("sqc2 $vf29, 0x0(%0)" : : "r"(positions) : "memory");
             v0 = *(u32 *)&t->params[1].w;
             if (v0 == 0) {
-                MIPS_NOP();
+                __asm__ volatile("nop");
                 v0 = 0x3F800000;
-                VU0_QMTC2_NI(28, v0);
+                __asm__ volatile("qmtc2.ni %0, $vf28" : : "r"(v0));
                 /* DEBT(FAKE): the original asm block has an explicit (dead) nop after its `b`; an always-taken
                  * branch on $zero (same encoding as `b`) keeps the nop reachable for the compiler */
                 if (zero == 0) {
-                    goto join; /* DEBT(GOTO): preserve ee-gcc CFG */
+                    goto join;
                 }
-                MIPS_NOP();
+                __asm__ volatile("nop");
             }
             {
-                VU0_OP("vmul.xyz $vf28, $vf29, $vf29");
-                VU0_OP("vaddy.x $vf28, $vf28, $vf28y");
-                VU0_OP("vaddz.x $vf28, $vf28, $vf28z");
-                VU0_OP("vsqrt Q, $vf28x");
-                VU0_QMTC2_NI(27, v0);
-                VU0_OP("vwaitq");
-                VU0_OP("vaddq.x $vf28, $vf0, Q");
-                VU0_OP("vdiv Q, $vf27x, $vf28x");
-                VU0_OP("vwaitq");
-                VU0_OP("vaddq.x $vf28, $vf0, Q");
+                __asm__ volatile("vmul.xyz $vf28, $vf29, $vf29");
+                __asm__ volatile("vaddy.x $vf28, $vf28, $vf28y");
+                __asm__ volatile("vaddz.x $vf28, $vf28, $vf28z");
+                __asm__ volatile("vsqrt Q, $vf28x");
+                __asm__ volatile("qmtc2.ni %0, $vf27" : : "r"(v0));
+                __asm__ volatile("vwaitq");
+                __asm__ volatile("vaddq.x $vf28, $vf0, Q");
+                __asm__ volatile("vdiv Q, $vf27x, $vf28x");
+                __asm__ volatile("vwaitq");
+                __asm__ volatile("vaddq.x $vf28, $vf0, Q");
             }
         join:
             __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
             v0 = 0x3B800000;
-            VU0_QMTC2_NI(26, v0);
+            __asm__ volatile("qmtc2.ni %0, $vf26" : : "r"(v0));
             v0 = *(u32 *)&t->params[0].w;
-            VU0_QMTC2_NI(25, v0);
-            VU0_OP("vmulx.x $vf28, $vf28, $vf26x");
-            VU0_OP("vmulx.x $vf28, $vf28, $vf25x");
-            VU0_QMFC2_NI(v0, 28);
+            __asm__ volatile("qmtc2.ni %0, $vf25" : : "r"(v0));
+            __asm__ volatile("vmulx.x $vf28, $vf28, $vf26x");
+            __asm__ volatile("vmulx.x $vf28, $vf28, $vf25x");
+            __asm__ volatile("qmfc2.ni %0, $vf28" : "=r"(v0));
             *(u32 *)&positions->w = v0;
             v0 = t->data.draw.color.word;
-            MMI_OP2Z("pextlb", q, v0);
-            MMI_OP2Z("pextlh", q, q);
-            VU0_QMTC2_NI(31, q);
-            VU0_OP("vitof0.xyzw $vf31, $vf31");
+            __asm__ volatile("pextlb %0, $0, %1" : "=r"(q) : "r"(v0));
+            __asm__ volatile("pextlh %0, $0, %1" : "=r"(q) : "r"(q));
+            __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(q));
+            __asm__ volatile("vitof0.xyzw $vf31, $vf31");
             v0 = 0x3C800000;
-            VU0_QMTC2_NI(30, v0);
-            VU0_OP("vmulx.xyzw $vf31, $vf31, $vf30x");
-            VU0_SQC2(31, 0x0, colors);
+            __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(v0));
+            __asm__ volatile("vmulx.xyzw $vf31, $vf31, $vf30x");
+            __asm__ volatile("sqc2 $vf31, 0x0(%0)" : : "r"(colors) : "memory");
         }
         colors++;
         positions++;
@@ -866,14 +836,14 @@ void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
     const s16 *p = args + 1;
     register s32 i __asm__("$19"); /* DEBT(REG): count point lights in s3 */
 
-    MMI_SQ_ZERO(0x0, colors);
-    MMI_SQ_ZERO(0x10, colors);
-    MMI_SQ_ZERO(0x20, colors);
-    MMI_SQ_ZERO(0x30, colors);
-    MMI_SQ_ZERO(0x0, positions);
-    MMI_SQ_ZERO(0x10, positions);
-    MMI_SQ_ZERO(0x20, positions);
-    MMI_SQ_ZERO(0x30, positions);
+    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(colors) : "memory");
+    __asm__ volatile("sq $0, 0x10(%0)" : : "r"(colors) : "memory");
+    __asm__ volatile("sq $0, 0x20(%0)" : : "r"(colors) : "memory");
+    __asm__ volatile("sq $0, 0x30(%0)" : : "r"(colors) : "memory");
+    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(positions) : "memory");
+    __asm__ volatile("sq $0, 0x10(%0)" : : "r"(positions) : "memory");
+    __asm__ volatile("sq $0, 0x20(%0)" : : "r"(positions) : "memory");
+    __asm__ volatile("sq $0, 0x30(%0)" : : "r"(positions) : "memory");
     scratchAddr = 0x70003F00;
     fp = 0;
     i = 3;
@@ -883,24 +853,35 @@ void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
             u32 v0;
             u_long128 q;
 
-            VU0_LQC2(30, 0x90, t);
-            VU0_SQC2(30, 0x0, positions);
+            __asm__ volatile("lqc2     $vf30, 0x90(%0)\n"
+                             "sqc2     $vf30, 0x0(%1)"
+                             :
+                             : "r"(t), "r"(positions)
+                             : "memory");
             v0 = *(u32 *)&t->params[1].w;
-            VU0_QMTC2_NI(28, v0);
+            __asm__ volatile("qmtc2.ni %0, $vf28" : : "r"(v0));
             v0 = 0x3D800000;
-            VU0_QMTC2_NI(26, v0);
-            VU0_OP("vmulx.x $vf28, $vf28, $vf26x");
-            VU0_QMFC2_NI(v0, 28);
+            __asm__ volatile("qmtc2.ni %0, $vf26\n"
+                             "vmulx.x  $vf28, $vf28, $vf26x"
+                             :
+                             : "r"(v0));
+            __asm__ volatile("qmfc2.ni %0, $vf28"
+                             : "=r"(v0));
             *(u32 *)&positions->w = v0;
             v0 = t->data.draw.color.word;
-            MMI_OP2Z("pextlb", q, v0);
-            MMI_OP2Z("pextlh", q, q);
-            VU0_QMTC2_NI(31, q);
-            VU0_OP("vitof0.xyzw $vf31, $vf31");
+            __asm__ volatile("pextlb   %0, $0, %1\n"
+                             "pextlh   %0, $0, %0\n"
+                             "qmtc2.ni %0, $vf31\n"
+                             "vitof0.xyzw $vf31, $vf31"
+                             : "=r"(q)
+                             : "r"(v0));
             v0 = 0x3C800000;
-            VU0_QMTC2_NI(30, v0);
-            VU0_OP("vmulx.xyzw $vf31, $vf31, $vf30x");
-            VU0_SQC2(31, 0x0, colors);
+            __asm__ volatile("qmtc2.ni %0, $vf30\n"
+                             "vmulx.xyzw $vf31, $vf31, $vf30x\n"
+                             "sqc2     $vf31, 0x0(%1)"
+                             :
+                             : "r"(v0), "r"(colors)
+                             : "memory");
         }
         colors++;
         positions++;
@@ -1012,56 +993,57 @@ void opp_mdc_point4(ScriptThread *arg0, OpusPool *arg1)
 
 void *rcefChrDraw(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, ScriptSub *a3, s32 a4)
 {
-    u32 v0;
-    register u32 c80 __asm__("$10"); /* DEBT(REG): share t2 across both level stores */
+    u32 c808080;
+    u32 c80;
     ScriptThread *r_a1;
-    register void *pC0 __asm__("$13"); /* DEBT(REG): retain the matrix in t5 */
-    register void *p40 __asm__("$11"); /* DEBT(REG): keep light positions in t3 */
+    void *pC0;
+    void *p40;
     register u32 v1 __asm__("$3"); /* DEBT(REG): reuse v1 for colour and draw ID */
-    register void *p80 __asm__("$12"); /* DEBT(REG): retain the local matrix in t4 */
-    register u32 v6 __asm__("$6"); /* DEBT(REG): reuse a2 for draw parameters */
-    register s32 neg1 __asm__("$5"); /* DEBT(REG): prepare the texture index in a1 */
+    void *p80;
+    u32 alpha;
+    u32 flg;
+    u32 params;
+    u32 pkt;
     Chr *hd;
 
-    v0 = 0x808080;
+    c808080 = 0x808080;
     c80 = 0x80;
     r_a1 = a1;
     pC0 = r_a1->mC0;
     p40 = r_a1->m40;
     v1 = a3->data.draw.color.word;
     p80 = r_a1->m80;
-    a0->color.packed = v0;
+    a0->color.packed = c808080;
     a0->specular = v1;
     ((u8 *)&a0->specular)[3] = 0;
-    neg1 = -1;
-    v0 = a3->data.draw.color.channel[3];
+    alpha = a3->data.draw.color.channel[3];
     a0->uv.packed = 0;
-    a0->color.channel[3] = v0;
-    v0 = a3->data.draw.flags;
+    a0->color.channel[3] = alpha;
+    flg = a3->data.draw.flags;
     a0->textureOffsets.packed = 0;
-    a0->flags = v0;
+    a0->flags = flg;
     v1 = (u32)a2->slots.workBuffer;
-    v6 = a3->data.draw.params.word;
+    params = a3->data.draw.params.word;
     *(volatile u8 *)&a0->lightLevel = c80;
     a0->baseLevel = c80;
     a0->workBuffer = (void *)v1;
     v1 = a3->data.draw.mode.drawId;
-    v0 = (u32)a2->packetCursor;
-    a0->x40 = v6;
-    *(volatile u32 *)&a0->packet = v0;
+    pkt = (u32)a2->packetCursor;
+    a0->x40 = params;
+    *(volatile u32 *)&a0->packet = pkt;
     a0->drawId = v1;
-    a0->lightPositions = (Vec4 *)p40;
-    a0->localMatrix = p80;
-    a0->matrix = pC0;
+    *(volatile void **)&a0->lightPositions = (Vec4 *)p40;
+    *(volatile void **)&a0->localMatrix = p80;
+    *(volatile void **)&a0->matrix = pC0;
     a0->secondMatrix = 0;
     {
         unsigned long *pair = &a0->geometry.packed;
         *pair = 0;
     }
     __asm__("" : "+r"(a0)); /* DEBT(ORDER): clear point data before light colours */
-    a0->lightColors = r_a1;
+    *(volatile void **)&a0->lightColors = r_a1;
     hd = owu_chr_hd[a3->characterId];
-    Ch_TextureLoadImage(hd, neg1);
+    Ch_TextureLoadImage(hd, -1);
     func_0010D4D8(hd, -1);
     if (a4 != -1) {
         return (void *)op_oef2_a_get(a2->resources[a3->resourceIndex].effect, 4, a4);
@@ -1074,50 +1056,52 @@ void *opps_mdc_init_notc(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, Script
     ScriptSub *r_a3 = a3;
     u32 c808080;
     OpusPool *r_a2;
-    u32 v3;
-    register u32 c80 __asm__("$7"); /* DEBT(REG): reuse a3 for both levels */
-    register void *pC0 __asm__("$11"); /* DEBT(REG): retain the matrix in t3 */
-    register void *p40 __asm__("$9"); /* DEBT(REG): keep light positions in t1 */
-    register void *p80 __asm__("$10"); /* DEBT(REG): retain the local matrix in t2 */
+    u32 spec;
+    u32 c80;
+    void *pC0;
+    void *p40;
+    void *p80;
     int r_a4;
-    register int neg1 __asm__("$8"); /* DEBT(REG): compare the resource index against t0 */
-    register u32 v6 __asm__("$6"); /* DEBT(REG): reuse a2 for draw parameters */
+    int neg1;
+    u32 flg;
+    u32 wb;
+    u32 params;
+    u32 pkt;
+    u32 did;
 
     c808080 = 0x808080;
     r_a2 = a2;
-    v3 = r_a3->data.draw.color.word;
+    spec = r_a3->data.draw.color.word;
     c80 = 0x80;
     a0->color.packed = c808080;
     pC0 = a1->mC0;
-    a0->specular = v3;
+    a0->specular = spec;
     p40 = a1->m40;
     ((u8 *)&a0->specular)[3] = 0;
     p80 = a1->m80;
     r_a4 = a4;
-    v3 = r_a3->data.draw.color.channel[3];
-    __asm__ volatile("" : "+r"(r_a4), "+r"(v3)); /* DEBT(ORDER): load alpha before preparing the sentinel */
+    spec = r_a3->data.draw.color.channel[3];
+    __asm__ volatile("" : "+r"(r_a4), "+r"(spec)); /* DEBT(ORDER): load alpha before preparing the sentinel */
     neg1 = -1;
     a0->uv.packed = 0;
     __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): clear UV before storing alpha */
-    a0->color.channel[3] = v3;
-    c808080 = r_a3->data.draw.flags;
+    a0->color.channel[3] = spec;
+    flg = r_a3->data.draw.flags;
     a0->textureOffsets.packed = 0;
-    a0->flags = c808080;
-    v3 = (u32)r_a2->slots.workBuffer;
-    v6 = r_a3->data.draw.params.word;
-    a0->lightLevel = c80;
-    __asm__ volatile("" : "+r"(c808080) :  : "memory"); /* DEBT(ORDER): write light level before the pool word */
+    a0->flags = flg;
+    wb = (u32)r_a2->slots.workBuffer;
+    params = r_a3->data.draw.params.word;
     {
-        /* DEBT(ORDER): write the scratch address before the base level. */
         volatile OpMdDrawReq *draw = a0;
-        draw->workBuffer = (void *)v3;
+        draw->lightLevel = c80;
+        draw->workBuffer = (void *)wb;
         draw->baseLevel = c80;
     }
-    a0->x40 = v6;
-    c808080 = (u32)r_a2->packetCursor;
-    v3 = r_a3->data.draw.mode.drawId;
-    a0->packet = (u8 *)c808080;
-    a0->drawId = v3;
+    a0->x40 = params;
+    pkt = (u32)r_a2->packetCursor;
+    did = r_a3->data.draw.mode.drawId;
+    a0->packet = (u8 *)pkt;
+    a0->drawId = did;
     a0->lightPositions = (Vec4 *)p40;
     a0->localMatrix = p80;
     a0->matrix = pC0;
@@ -1137,7 +1121,7 @@ void func_002B0BF0(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
 }
 
 
-void func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args)
+int func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args)
 {
     register OpusPool *lightPool __asm__("$23") = pool; /* DEBT(REG): retain the pool across light lookups */
     OpMdDrawReq *draw = req;
@@ -1149,14 +1133,14 @@ void func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
     const s16 *p = args + 1;
     register s32 i __asm__("$19"); /* DEBT(REG): count point lights in s3 */
 
-    MMI_SQ_ZERO(0x0, colors);
-    MMI_SQ_ZERO(0x10, colors);
-    MMI_SQ_ZERO(0x20, colors);
-    MMI_SQ_ZERO(0x30, colors);
-    MMI_SQ_ZERO(0x0, positions);
-    MMI_SQ_ZERO(0x10, positions);
-    MMI_SQ_ZERO(0x20, positions);
-    MMI_SQ_ZERO(0x30, positions);
+    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(colors) : "memory");
+    __asm__ volatile("sq $0, 0x10(%0)" : : "r"(colors) : "memory");
+    __asm__ volatile("sq $0, 0x20(%0)" : : "r"(colors) : "memory");
+    __asm__ volatile("sq $0, 0x30(%0)" : : "r"(colors) : "memory");
+    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(positions) : "memory");
+    __asm__ volatile("sq $0, 0x10(%0)" : : "r"(positions) : "memory");
+    __asm__ volatile("sq $0, 0x20(%0)" : : "r"(positions) : "memory");
+    __asm__ volatile("sq $0, 0x30(%0)" : : "r"(positions) : "memory");
     scratchAddr = 0x70003F00;
     fp = 0;
     i = 3;
@@ -1167,30 +1151,43 @@ void func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
             register u32 v1 __asm__("$3"); /* DEBT(REG): load the intensity bits through v1 */
             register u_long128 q __asm__("$2"); /* DEBT(REG): unpack the colour channels in v0 */
 
-            VU0_LQC2(30, 0x90, t);
-            VU0_SQC2(30, 0x0, positions);
+            __asm__ volatile("lqc2     $vf30, 0x90(%0)\n"
+                             "sqc2     $vf30, 0x0(%1)"
+                             :
+                             : "r"(t), "r"(positions)
+                             : "memory");
             v0 = *(u32 *)&t->params[1].w;
-            VU0_QMTC2_NI(28, v0);
+            __asm__ volatile("qmtc2.ni %0, $vf28" : : "r"(v0));
             v0 = 0x3D800000;
-            VU0_QMTC2_NI(26, v0);
-            VU0_OP("vmulx.x $vf28, $vf28, $vf26x");
-            VU0_QMFC2_NI(v0, 28);
+            __asm__ volatile("qmtc2.ni %0, $vf26\n"
+                             "vmulx.x  $vf28, $vf28, $vf26x"
+                             :
+                             : "r"(v0));
+            __asm__ volatile("qmfc2.ni %0, $vf28"
+                             : "=r"(v0));
             *(u32 *)&positions->w = v0;
             v0 = t->data.draw.color.word;
-            MMI_OP2Z("pextlb", q, v0);
-            MMI_OP2Z("pextlh", q, q);
-            VU0_QMTC2_NI(31, q);
+            __asm__ volatile("pextlb   %0, $0, %1\n"
+                             "pextlh   %0, $0, %0\n"
+                             "qmtc2.ni %0, $vf31"
+                             : "=r"(q)
+                             : "r"(v0));
             v1 = *(u32 *)&t->params[0].w;
-            VU0_QMTC2_NI(29, v1);
-            VU0_OP("vitof0.xyzw $vf31, $vf31");
+            __asm__ volatile("qmtc2.ni %0, $vf29\n"
+                             "vitof0.xyzw $vf31, $vf31"
+                             :
+                             : "r"(v1));
             v0 = 0x3B800000;
-            VU0_QMTC2_NI(30, v0);
+            __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(v0));
             v1 = 0x38000000;
-            VU0_QMTC2_NI(28, v1);
-            VU0_OP("vmulx.w $vf31, $vf31, $vf30x");
-            VU0_OP("vmulx.xyz $vf31, $vf31, $vf29x");
-            VU0_OP("vmulx.xyz $vf31, $vf31, $vf28x");
-            VU0_SQC2(31, 0x0, colors);
+            __asm__ volatile("qmtc2.ni %0, $vf28\n"
+                             "vmulx.w  $vf31, $vf31, $vf30x\n"
+                             "vmulx.xyz $vf31, $vf31, $vf29x\n"
+                             "vmulx.xyz $vf31, $vf31, $vf28x\n"
+                             "sqc2     $vf31, 0x0(%1)"
+                             :
+                             : "r"(v1), "r"(colors)
+                             : "memory");
         }
         colors++;
         positions++;
@@ -1212,9 +1209,12 @@ void opp_weapon_shadow(ScriptThread *o, OpusPool *b)
     progress.f = t->params[1].xyz[1];
     v = progress.bits;
 
-    VU0_QMTC2_NI(31, v);
-    VU0_OP("vftoi0.xyzw $vf31, $vf31");
-    VU0_QMFC2_NI(v, 31);
+    __asm__ volatile("qmtc2.ni %0, $vf31\n"
+                     "vftoi0.xyzw $vf31, $vf31"
+                     :
+                     : "r"(v));
+    __asm__ volatile("qmfc2.ni %0, $vf31"
+                     : "=r"(v));
     b->packetCursor = func_002A88F8(t->work.trail, v, packet, t->data.shadow.color,
                                     t->a8.trailColor, t->data.shadow.alphaMode);
 }

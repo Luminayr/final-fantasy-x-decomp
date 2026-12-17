@@ -1,7 +1,11 @@
 #include "p9_vm.h"
 #include "common.h"
 
-#include "vector_ops.h"
+static __inline__ void copy_vec4_a3(void *dst, void *src)
+{
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
+}
+
 typedef struct {
     u8 pad00[0x720];
     float v720[4];
@@ -72,18 +76,8 @@ void func_01B02590(P9Vm *a0)
             } else if (s->f960 == 0x17) {
                 func_01B02BD8(-1, pos, 0);
                 func_01B04BE8(D_01B0ED00, 0, pos, 0x100);
-                {
-                    /* DEBT(REG): Use a0 for the vector destination before the copy. */
-                    register void *d __asm__("$4") = s->v740;
-                    /* DEBT(ORDER): Materialize the destination address before copying the vector. */
-                    __asm__("" : "+r"(d));
-                    copy_vec4_a3(d, s->v730);
-                }
-                {
-                    /* DEBT(REG): Keep the countdown constant in v1 across the reset stores. */
-                    register int ten __asm__("$3") = 10;
-                    s->f968 = ten;
-                }
+                copy_vec4_a3(s->v740, s->v730);
+                s->f968 = 10;
             }
         }
         break;

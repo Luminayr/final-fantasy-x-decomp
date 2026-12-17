@@ -54,17 +54,16 @@ void func_01B100E8(CenterCommand *cmd)
         result = command->result;
     } else {
         i = 0;
-        frame = &buffers;
-        /* DEBT(ORDER): Keep frame live across this point. */
-        __asm__("" : "+r"(frame));
         func_002DD0B0(frame->origin, command->origin);
+        /* DEBT(ORDER): Keep frame live across this point. */
+        frame = &buffers;
         buffers.sum[0] = 0.0f;
         buffers.sum[1] = 0.0f;
         buffers.sum[2] = 0.0f;
         buffers.sum[3] = 1.0f;
         for (; i < group->count; i++) {
             /* DEBT(REG): Keep current in $29 for the func_01B13A60 operands. */
-            register CenterFrame *current __asm__("$29") = &buffers;
+            frame = &buffers;
             {
                 /* DEBT(REG): retain the EE query setup and target stride scheduling. */
                 int stride = sizeof(Target_09208);
@@ -75,16 +74,16 @@ void func_01B100E8(CenterCommand *cmd)
                 entry = (TargetGroup_09208 *)((unsigned)offset + (unsigned)group);
                 buffers.query.target = entry->targets;
             }
-            func_01B13A60(&current->query);
+            func_01B13A60(&frame->query);
             OVL_VEC3_OP("vsub", buffers.position, buffers.position, buffers.origin);
             OVL_VEC3_OP("vadd", buffers.sum, buffers.sum, buffers.position);
         }
         inverseCount = 1.0f / group->count;
-        VU0_LQC2(31, 0, buffers.sum);
-        VU0_LQC2(29, 0, buffers.position);
-        VU0_QMTC2(30, inverseCount);
-        VU0_OP("vmulx.xyz $vf29, $vf31, $vf30x");
-        VU0_SQC2(29, 0, buffers.position);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(buffers.sum) : "memory");
+        __asm__ volatile("lqc2 $vf29, 0(%0)" : : "r"(buffers.position) : "memory");
+        __asm__ volatile("qmtc2 %0, $vf30" : : "r"(inverseCount));
+        __asm__ volatile("vmulx.xyz $vf29, $vf31, $vf30x");
+        __asm__ volatile("sqc2 $vf29, 0(%0)" : : "r"(buffers.position) : "memory");
         result = command->result;
         OVL_VEC3_OP("vadd", result, buffers.origin, buffers.position);
     }

@@ -50,12 +50,9 @@ void func_01B00580(W3Task *t)
             D_01B01B1C = (int)(dist / 3.0f);
             D_01B01B10 = func_001A2A58(i);
         }
-        {
-            /* DEBT(FAKE): match mov.s $f1,$f0 copy after func_001A3360 */
-            register float ang_r __asm__("$f1") = func_001A3360(func_001A2A38(i), base_ang);
-            if (max_ang < ang_r) {
-                max_ang = ang_r;
-            }
+        dist = func_001A3360(func_001A2A38(i), base_ang);
+        if (max_ang < dist) {
+            max_ang = dist;
         }
         func_001A3040(D_00313CB0.targets[i], 0, D_01B01B30[i]);
     }

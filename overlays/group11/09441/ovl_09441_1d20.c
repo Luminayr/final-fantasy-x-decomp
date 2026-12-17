@@ -1,8 +1,11 @@
 #include "scene.h"
 
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 /* DEBT(FAKE): This copy loads the center into $7 before preparing the stack destination. */
@@ -36,8 +39,7 @@ void func_01B01D20(void) {
     copy_vec(s->destination, s->objects[0].trans.f);
     {
         /* DEBT(REG): Load the duration in $3 before copying the center. */
-        register s32 c120 __asm__("$3") = 120;
-        s->moveFrames = c120;
+        s->moveFrames = 120;
     }
     copy_vec_r(v0, center);
     v2[2] = 105.0f;

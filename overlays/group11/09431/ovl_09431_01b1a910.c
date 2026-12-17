@@ -57,6 +57,7 @@ typedef struct {
 
 void ovl_09431_01b1a910(EventA910 *ctx)
 {
+    register int prod __asm__("$2");
     float point[4];
     void *msg[4];
     void *c0, *c1, *c2, *c3, *c4, *c5, *c6, *c7, *c8;
@@ -170,20 +171,20 @@ again:
         cursor = (u8 *)&obj->model[0].state;
         for (i = 1; i >= 0; i--) {
             word = *(u32 *)cursor;
-            mask = finished & 4;
-            finished = mask & word;
+            prod = side & 4;
+            side = prod & word;
             cursor += sizeof(obj->model[0]);
         }
-        if (finished) {
-            finished = 0x2000;
+        if (side) {
+            side = 0x2000;
             cursor = (u8 *)&obj->slots[0].state;
             for (i = 7; i >= 0; i--) {
                 word = *(u32 *)cursor;
-                mask = finished & 0x2000;
-                finished = mask & word;
+                prod = side & 0x2000;
+                side = prod & word;
                 cursor += sizeof(obj->slots[0]);
             }
-            if (finished) {
+            if (side) {
                 i = 0;
                 if (0 < obj->targets->count) {
                     do {

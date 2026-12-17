@@ -84,12 +84,14 @@ void *func_002B2F30(u8 *p, u32 col, u8 a2, u8 a3)
 
     *(u64 *)(p + 0x10) = t10;
     *(u64 *)(p + 0x18) = t18;
-    MMI_SQ_ZERO(0x20, p);
+    __asm__ volatile("sq $0, 0x20(%0)" : : "r"(p) : "memory");
     p[0x20] = a2;
     p[0x24] = a3;
     *(u64 *)(p + 0x28) = 0x42ULL;
-    MMI_OP2Z("pextlb", qcol, col);
-    MMI_OP2Z("pextlh", qcol, qcol);
+    __asm__ volatile("pextlb   %0, $0, %1\n"
+                     "pextlh   %0, $0, %0"
+                     : "=r"(qcol)
+                     : "r"(col));
     *(u_long128 *)(p + 0x30) = qcol;
     MAKE_XYZ2_7000(v0);
     MAKE_XYZ2_9000(v1);
@@ -116,14 +118,14 @@ void func_002B2FF0(s32 col, s32 a1, s32 a2)
     *(u64 *)(p + 0x00) = 0x70000007ULL;
     *(u64 *)(p + 0x10) = 0x60A3400000008001ULL;
     *(u64 *)(p + 0x18) = 0xE441EEULL;
-    MMI_SQ_ZERO(0x20, p);
+    __asm__ volatile("sq $0, 0x20(%0)" : : "r"(p) : "memory");
     *(u64 *)(p + 0x28) = 0x42ULL;
     *(u64 *)(p + 0x30) = 0x3000DULL;
     *(u64 *)(p + 0x38) = 0x47ULL;
     p[0x20] = b1;
     p[0x24] = b2;
-    MMI_OP2Z("pextlb", col, col);
-    MMI_OP2Z("pextlh", col, col);
+    __asm__ volatile("pextlb %0, $0, %1" : "=r"(col) : "r"(col));
+    __asm__ volatile("pextlh %0, $0, %1" : "=r"(col) : "r"(col));
     __asm__ volatile("sq %0, 0x40(%1)" : : "r"(col), "r"(p) : "memory");
     MAKE_XYZ2_7000(v0);
     MAKE_XYZ2_9000(v1);
@@ -261,8 +263,10 @@ void func_002B3168(int arg0)
     pkt.xyz1_z = 1;
     pkt.xyz1_f = 0;
     c = 0x80808080;
-    MMI_OP2Z("pextlb", col, c);
-    MMI_OP2Z("pextlh", col, col);
+    __asm__ volatile("pextlb   %0, $0, %1\n"
+                     "pextlh   %0, $0, %0"
+                     : "=r"(col)
+                     : "r"(c));
     pkt.rgbaq = col;
     pkt.gif2_hi = 0xEEEEEEEEEEULL;
     __asm__ volatile("" ::: "memory");

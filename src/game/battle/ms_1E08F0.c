@@ -670,13 +670,12 @@ int func_001E1C70(int arg0, BtlChr *chr, int key, int val)
             }
         }
         if (found != 0) {
-            register int count __asm__("$10");
             int i;
             found = (u16 *)(base + found[1]);
             base = (u8 *)found;
-            count = *(u16 *)base;
+            hi = *(u16 *)base;
             found++;
-            for (i = 0; i < count; i++, found++) {
+            for (i = 0; i < hi; i++, found++) {
                 u8 *rec = base + *found;
                 u16 *p = (u16 *)(rec + 4);
                 int j;

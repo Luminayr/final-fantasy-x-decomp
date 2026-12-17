@@ -186,6 +186,7 @@ int func_001B5860(int id, int idx, int v) {
     int i;
     BtlChr *c;
     Chr *chr;
+    Chr *wchr;
 
     id &= 0xFF;
     c = MsGetChr(id);
@@ -197,18 +198,15 @@ int func_001B5860(int id, int idx, int v) {
             vis = 0;
         }
     }
-    {
-        /* DEBT(REG): keep the effect handle in s0 across the visibility update. */
-        register Chr *chr2 __asm__("$16") = chr;
-        c->f15 = vis;
-        if (vis != 0 && (s8)c->f36 != 0) {
-            if (chr2 == 0) {
-                goto after_chr; /* DEBT(GOTO): preserve ee-gcc CFG */
-            }
-            c->f36 = 0;
-            c->f1F = 1;
-            op_et_bindeff(chr2);
+    wchr = chr;
+    c->f15 = vis;
+    if (vis != 0 && (s8)c->f36 != 0) {
+        if (wchr == 0) {
+            goto after_chr;
         }
+        c->f36 = 0;
+        c->f1F = 1;
+        op_et_bindeff(wchr);
     }
     if (chr != 0) {
         if (vis != 0) {
@@ -244,7 +242,7 @@ after_chr:
     for (i = 0; i < 2; i++) {
         BtlChr *s = MsGetWeapon(id, i);
         if (s != 0) {
-            Chr *wchr = s->chr;
+            wchr = s->chr;
             if (wchr != 0) {
                 if (vis != 0) {
                     func_00110738(wchr, 0);

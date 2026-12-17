@@ -1,10 +1,15 @@
 /* tu_009 0x10ad70-0x10d0a0: low; ~Ch (config/tu_map.tsv) */
+#define func_001074C0 _hdr_func_001074C0
 #define func_0010B358 _hdr_func_0010B358
 #define func_0010B558 _hdr_func_0010B558
 #define func_0010BE38 _hdr_func_0010BE38
 #define func_0010BFA0 _hdr_func_0010BFA0
 #define func_0010EA70 _hdr_func_0010EA70
+#define func_0010EA80 _hdr_func_0010EA80
 #define func_0010EA90 _hdr_func_0010EA90
+#define func_0010EAA0 _hdr_func_0010EAA0
+#define func_0010EAC0 _hdr_func_0010EAC0
+#define func_0010EAD0 _hdr_func_0010EAD0
 #define func_0010EAE0 _hdr_func_0010EAE0
 #include "common.h"
 #include "ffx/dma_channel.h"
@@ -16,12 +21,17 @@
 #undef Sg_GsloadSetBase
 /* DEBT(TYPE): this caller reserves v0 for an unused result after setting the GS base. */
 s32 Sg_GsloadSetBase(ChrTextureUpload *t);
+#undef func_001074C0
 #undef func_0010B358
 #undef func_0010B558
 #undef func_0010BE38
 #undef func_0010BFA0
 #undef func_0010EA70
+#undef func_0010EA80
 #undef func_0010EA90
+#undef func_0010EAA0
+#undef func_0010EAC0
+#undef func_0010EAD0
 #undef func_0010EAE0
 
 
@@ -874,11 +884,11 @@ extern float D_00303820[4][4];
 
 void func_0010EA60(s32);
 s32 func_0010EA70(s32);
-void func_0010EA80(s32);
+s32 func_0010EA80(s32);
 void func_0010EA90(u8);
-void func_0010EAA0(s32, s32, s32);
-void func_0010EAC0(s32);
-void func_0010EAD0(s32);
+s32 func_0010EAA0(s32, s32, s32);
+s32 func_0010EAC0(s32);
+s32 func_0010EAD0(s32);
 void func_0010EAE0(s8);
 void func_0010EAF0(float);
 void func_0010EB00(float);
@@ -931,13 +941,11 @@ void func_0010C278(Chr *chr)
         func_0010EAC0(chr->param->b65);
         __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010EAC0. */
         func_0010EAA0(D_0057EAEC, D_0057EAED, D_0057EAEE);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010EAA0. */
         func_0010EA90(D_0057EAEB);
     } else {
         func_0010EA80(0);
     }
     func_0010EAD0(D_003036A6);
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0010EAD0. */
     func_0010EAE0(D_003036A7 == 0);
     if (D_003036A5 == 0) {
         float f = chr->tweens[CHR_TWEEN_EFFECT].cur;
@@ -1151,7 +1159,8 @@ void func_0010C798(s32 use_spad)
 void func_00107EC8(Chr *chr);
 s32 func_00114BA0(Chr *chr);
 void func_0010DC60(Chr *chr);
-void func_00107D80(void);
+s32 func_001074C0(s32 i, s32 v);
+s32 func_00107D80(void);
 void *func_0010F060(void *p);
 void *func_00117700(void *p);
 void func_002EF340(void *base, s32 nmemb, s32 size, s32 (*compar)(Chr **, Chr **));
@@ -1220,7 +1229,7 @@ void func_0010CA88(void)
     }
     func_001074C0(3, *(volatile u32 *)0x10000000 - timer);
 
-    for (p = D_00300664; p != D_00300664 + ({ register s32 _n __asm__("$3") = D_00300668; _n; }); p++) {
+    for (p = D_00300664; p != D_00300664 + D_00300668; p++) {
         if (!p->active) {
             continue;
         }
@@ -1278,11 +1287,8 @@ void func_0010CA88(void)
     ((Chr *)list[count - 1])->drawNext = 0;
 
     func_00107D80();
-    {
-        register volatile u32 *treg __asm__("$3") = (volatile u32 *)0x10000000;
-        *treg = 0;
-        timer = *treg;
-    }
+    *(volatile u32 *)0x10000000 = 0;
+    timer = *(volatile u32 *)0x10000000;
     pkt = func_0010F060(Sg_GetSpadPtr());
     if (sum != 0 || D_003036A6 != 0) {
         pkt = func_00117700(pkt);

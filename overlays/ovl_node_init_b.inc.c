@@ -67,30 +67,25 @@ void OVL_NODE_INIT_B_FUNC(InitArgsB *args)
     {
         void *p40r = ap->p40;
         void *d30 = node->data30;
-        {
-            void *p4Cr = ap->p4C;
-            {
-                register void *p44r __asm__("$3") = ap->p44;
-                register void *p48r __asm__("$5") = ap->p48;
-                float one = 1.0f;
-                __asm__("" : "+r"(ap), "+r"(p44r), "+r"(p48r), "+f"(one));
-                {
-                    register void *p50r __asm__("$6") = ap->p50;
-                    node->p4C = p4Cr;
-                    node->p44 = p44r;
-                    node->p48 = p48r;
-                    node->p50 = p50r;
-                    node->p40 = p40r;
-                    node->f20 = one;
-                    node->flag54 = 0;
-                    node->f2C = one;
-                    node->f28 = one;
-                    __asm__("" : : "m"(node->f28));
-                    node->f24 = one;
-                }
-            }
-        }
+        void *p4Cr = ap->p4C;
+        void *p44r = ap->p44;
+        void *p48r = ap->p48;
+        float one = 1.0f;
+        void *p50r;
+
+        __asm__("" : "+r"(ap), "+r"(p4Cr), "+r"(p44r), "+r"(p48r), "+f"(one));
+        p50r = ap->p50;
+        node->p4C = p4Cr;
+        node->p44 = p44r;
+        node->p48 = p48r;
+        node->p50 = p50r;
+        node->p40 = p40r;
+        node->flag54 = 0;
+        node->f2C = one;
+        node->f28 = one;
+        node->f24 = one;
+        node->f20 = one;
         func_00282478(d30);
-        __asm__ volatile(""); /* DEBT(ORDER): keep the normal call and shared epilogue. */
+        __asm__ volatile("");
     }
 }

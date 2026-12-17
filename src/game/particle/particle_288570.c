@@ -26,7 +26,7 @@ void func_00288570(void *arg0, u8 *arg1)
     u64 tex0;
     SgXyoffsetBits *xy;
     u32 x;
-    register s32 y __asm__("$4"); /* DEBT(REG): retain OFY in a0 for both sprite corners */
+    s32 y;
 
     if (arg1[4] == 2) {
         return;
@@ -65,35 +65,19 @@ void func_00288570(void *arg0, u8 *arg1)
     p32[32] = x;
     p32[24] = x;
     y = xy->OFY;
-    {
-        u32 ff = 0xFFFFFFFFU;
-        register u32 c2000 __asm__("$8"); /* DEBT(REG): keep the horizontal span in t0 through the frame copy */
-        register u32 x2000 __asm__("$10"); /* DEBT(REG): hold the right edge in t2 until the second vertex store */
-        register u32 c1a00 __asm__("$9"); /* DEBT(REG): preserve the vertical span in t1 across both packet loads */
-        u128 q5;
-        s32 y1a00;
-        c2000 = 0x2000;
-        x2000 = x + 0x2000;
-        c1a00 = 0x1A00;
-        __asm__("" : "+r"(c2000), "+r"(c1a00), "+r"(y) : "r"(ff)); /* DEBT(ORDER): build both spans before copying FRAME */
-        ((volatile u128 *)p128)[9] = D_006F2D00[0];
-        ((volatile u32 *)p32)[28] = c2000;
-        q5 = ((volatile u128 *)D_006F2D00)[5];
-        __asm__("" : "+r"(y) : "r"(q5)); /* DEBT(ORDER): load TEX1 before adding the vertical span */
-        y1a00 = y + 0x1A00;
-        __asm__("" : "+r"(x2000) : "r"(y1a00)); /* DEBT(ORDER): finish the lower edge before storing the right edge */
-        ((volatile u32 *)p32)[32] = x2000;
-        ((volatile u32 *)p32)[29] = c1a00;
-        ((volatile u32 *)p32)[33] = y1a00;
-        ((volatile u32 *)p32)[26] = ff;
-        ((volatile u128 *)p128)[10] = q5;
-        ((volatile u32 *)p32)[25] = y;
-        ((volatile u32 *)p32)[21] = 0;
-        ((volatile u32 *)p32)[20] = 0;
-        ((volatile u32 *)p32)[34] = ff;
-        ((volatile u32 *)p32)[35] = 0;
-        ((volatile u32 *)p32)[27] = 0;
-    }
+    p128[9] = D_006F2D00[0];
+    p32[28] = 0x2000;
+    p32[32] = x + 0x2000;
+    p32[29] = 0x1A00;
+    p32[33] = y + 0x1A00;
+    p32[21] = 0;
+    p32[20] = 0;
+    p32[34] = 0xFFFFFFFFU;
+    p32[35] = 0;
+    p32[26] = 0xFFFFFFFFU;
+    p128[10] = D_006F2D00[5];
+    p32[27] = 0;
+    p32[25] = y;
 
     while (DMA_GIF_CHANNEL->chcr.word & 0x100) {
     }

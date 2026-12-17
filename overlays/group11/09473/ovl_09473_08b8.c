@@ -16,13 +16,9 @@ int ovl_09473_08b8(Slot80 *a0) {
     int diff;
 
     {
-        /* DEBT(REG): retain the config in a2 until the parts load. */
-        register HeapCfg *ac __asm__("$6") = D_01B006AC;
-        /* DEBT(REG): load the active heap address into v1. */
-        register HeapMgr *b0 __asm__("$3") = &D_01B006B0;
-        PppPdt **parts = ac->parts;
-        D_006A3924 = b0;
-        func_00267658(a0, 0x1000, parts[3], 1);
+        HeapCfg *cfg = D_01B006AC;
+        SelectParticleHeap(&D_01B006B0);
+        func_00267658(a0, 0x1000, cfg->parts[3], 1);
     }
     func_00108910(D_01B00760, 16, &a0->pose.position.x);
     func_00107378(D_01B00760, mat);

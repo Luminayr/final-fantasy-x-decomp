@@ -290,8 +290,7 @@ void func_0015CB00(void)
         typedef struct { u8 pad[0x84]; void (*f84)(int); } Vt84;
         int dead_a, dead_b;
         Vt84 *vt = (Vt84 *)&D_0078E498;
-        __asm__("" : "=r"(dead_a) : "r"(_movm_D_0030DDF0), "r"(dead_b));
-        __asm__("" : "=r"(dead_b) : "r"(dead_a));
+        __asm__("" : "=r"(dead_a), "=r"(dead_b) : "r"(_movm_D_0030DDF0), "r"(dead_b), "r"(dead_a));
         vt->f84((s8)TkGetFFXCofingAdrs()[0xF]);
     }
     func_00158FE8();
@@ -646,11 +645,7 @@ void func_0015D730(void)
         ((void (*)(int, int))func_0011A5A0)(_mov2_D_0030DDF0->b5075F, 0); /* DEBT(TYPE): movie calls clear a1 */
         func_00159640(_mov2_D_0030DDF0->b5075F);
         func_0020D468();
-        {
-            register MovieStrView *mv __asm__("$3") = _mov2_D_0030DDF0; /* DEBT(REG): ee-gcc picks $v0 instead of $v1 */
-
-            TOInitMovieMessage(mv->w5051C, mv->w50520);
-        }
+        TOInitMovieMessage(_mov2_D_0030DDF0->w5051C, _mov2_D_0030DDF0->w50520);
         func_0015C9F0();
     }
     func_0015F338();
@@ -841,6 +836,9 @@ typedef struct MovieFrameHeader {
 
 int func_0015DE90(void *arg)
 {
+    register u32 r2_2_1 __asm__("$2");
+    register u32 r2_4_1 __asm__("$4");
+    u32 r2_5_1;
     MovieFrameHeader *hdr = *(MovieFrameHeader **)(D_0030DDF0 + 0x5059C);
     volatile int sz;
     register u32 bE __asm__("$7"); /* DEBT(REG): shift the frame control byte in a3 */
@@ -852,22 +850,21 @@ int func_0015DE90(void *arg)
 
     sz = hdr->payloadSize;
     {
-        register u32 bF2 __asm__("$2") = hdr->controlF; /* DEBT(REG): split both control fields from v0 */
         u32 f0;
+        r2_2_1 = hdr->controlF; /* DEBT(REG): split both control fields from v0 */
         bE = hdr->controlE;
-        f0 = bF2 & 1;
-        bF2 >>= 1;
+        f0 = r2_2_1 & 1;
+        r2_2_1 >>= 1;
         f0 <<= 22;
-        bF2 <<= 16;
+        r2_2_1 <<= 16;
         ctrl_flags = bE << 20;
-        f0 += bF2;
+        f0 += r2_2_1;
         ctrl_flags += f0;
     }
     {
         volatile u32 *p5 = (volatile u32 *)0x10002010;
         u32 b9;
         register u32 v6 __asm__("$6"); /* DEBT(REG): stage the initial IPU control write in a2 */
-        register u32 r2 __asm__("$2"); /* DEBT(REG): merge the reset bit with the IPU read in v0 */
         register u32 v3 __asm__("$3"); /* DEBT(REG): combine control flags in v1 before the IPU store */
         __asm__("" : "+r"(hdr) : "r"(ctrl_flags)); /* DEBT(ORDER): finish control flags before loading command9 */
         b9 = hdr->command9;
@@ -876,8 +873,8 @@ int func_0015DE90(void *arg)
         *p5 = v6;
         __asm__("" : "+r"(b9) : : "memory"); /* DEBT(ORDER): delay the command shift until after the control write */
         p9 = b9 << 16;
-        r2 = *p5 | 0x40000000;
-        v3 = r2 + ctrl_flags;
+        r2_2_1 = *p5 | 0x40000000;
+        v3 = r2_2_1 + ctrl_flags;
         *p5 = v3;
     }
     while (*(volatile s32 *)0x10002010 < 0)
@@ -886,8 +883,8 @@ int func_0015DE90(void *arg)
     mb = 0;
     func_0015F198((int)(*(u8 **)(D_0030DDF0 + 0x5059C) += sizeof(MovieFrameHeader)), sz);
     {
-        register u32 ic __asm__("$2") = ctrl_flags + 0x01200000; /* DEBT(REG): spill the prepared control word from v0 */
-        ipu_ctrl = ic;
+        r2_2_1 = ctrl_flags + 0x01200000; /* DEBT(REG): spill the prepared control word from v0 */
+        ipu_ctrl = r2_2_1;
     }
     while (1) {
         int next_mb;
@@ -898,8 +895,8 @@ int func_0015DE90(void *arg)
             ;
         func_0015F1F8(D_0030DDF4->decoded, 0x300);
         {
-            register u32 ic5 __asm__("$5") = ipu_ctrl; /* DEBT(REG): reload the saved control word in a1 */
-            *(volatile u32 *)0x10002010 = ic5;
+            r2_5_1 = ipu_ctrl;
+            *(volatile u32 *)0x10002010 = r2_5_1;
         }
         *(u32 *)0x10002000 = p9 | (mb == 0 ? 0x2C000000 : 0x28000000);
         mb = next_mb;
@@ -919,14 +916,12 @@ int func_0015DE90(void *arg)
     }
     {
         volatile u32 *p3 = (volatile u32 *)0x10002010;
-        register u32 v4 __asm__("$4"); /* DEBT(REG): read IPU status in a0 before reset */
         u32 c5 = 0x40000000;
         register volatile s32 *p8 __asm__("$8") = (volatile s32 *)0x10002010; /* DEBT(REG): keep the polling address separate from the reset store */
-        register u32 v2 __asm__("$2"); /* DEBT(REG): assemble the IPU write in v0 */
         *(volatile u32 *)0x1000B400 = 0;
-        v4 = *p3;
-        v2 = (v4 | c5) + ctrl_flags;
-        *p3 = v2;
+        r2_4_1 = *p3;
+        r2_2_1 = (r2_4_1 | c5) + ctrl_flags;
+        *p3 = r2_2_1;
         while (*p8 < 0)
             ;
     }
@@ -937,12 +932,13 @@ int func_0015DE90(void *arg)
             u8 pad[0x59C];
             u8 *p59C;
         } MovOff59C;
-        register int off5 __asm__("$5") = 0x50000; /* DEBT(REG): form the stream base in a1 before loading the size */
-        MovOff59C *base = (MovOff59C *)(D_0030DDF0 + off5);
-        register u8 *cur __asm__("$4") = base->p59C; /* DEBT(REG): hold the stream cursor in a0 across the size reload */
-        register int s5 __asm__("$5"); /* DEBT(REG): reuse a1 for the payload length */
-        s5 = sz;
-        base->p59C = cur + s5;
+        r2_5_1 = 0x50000;
+        {
+            MovOff59C *base = (MovOff59C *)(D_0030DDF0 + (int)r2_5_1);
+            r2_4_1 = (u32)base->p59C;
+            r2_5_1 = sz;
+            base->p59C = (u8 *)r2_4_1 + (int)r2_5_1;
+        }
     }
     return 0;
 }
@@ -952,6 +948,10 @@ void func_0015F028(int idx, int mvx, int mvy, int type);
 
 int func_0015E1D0(void *arg)
 {
+    register u32 r2_4_1 __asm__("$4");
+    register u32 r2_3_1 __asm__("$3");
+    register u32 r2_2_1 __asm__("$2");
+    register u32 r2_5_1 __asm__("$5");
     MovieFrameHeader *hdr = *(MovieFrameHeader **)(D_0030DDF0 + 0x5059C);
     volatile int b9;
     int sz;
@@ -984,13 +984,11 @@ int func_0015E1D0(void *arg)
     {
         volatile u32 *p5 = (volatile u32 *)0x10002010;
         u32 v6;
-        register u32 r2 __asm__("$2"); /* DEBT(REG): merge the reset bit with the IPU read in v0 */
-        register u32 v3 __asm__("$3"); /* DEBT(REG): combine control flags in v1 before the IPU store */
         v6 = ctrl_flags + 0x01200000;
         *p5 = v6;
-        r2 = *p5 | 0x40000000;
-        v3 = r2 + ctrl_flags;
-        *p5 = v3;
+        r2_2_1 = *p5 | 0x40000000;
+        r2_3_1 = r2_2_1 + ctrl_flags;
+        *p5 = r2_3_1;
     }
     while (*(volatile s32 *)0x10002010 < 0)
         ;
@@ -1010,12 +1008,8 @@ int func_0015E1D0(void *arg)
         } while ((*(volatile u32 *)0x10002000 & 0xFFFF) == 0x23);
         if (val & 1) {
             *(volatile u32 *)0x10002000 = 0x38000000;
-            {
-                volatile s32 *p4 = (volatile s32 *)0x10002010;
-                __asm__ volatile("" : "+r"(p4)); /* DEBT(ORDER): keep the control address live for the first motion-vector poll */
-                while (*p4 < 0)
-                    ;
-            }
+            while (*(volatile s32 *)0x10002010 < 0)
+                ;
             mvx = ((s32)(*(u32 *)0x10002000 << 20)) >> 16;
             *(u32 *)0x10002000 = 0x38000000;
             {
@@ -1037,8 +1031,8 @@ int func_0015E1D0(void *arg)
             }
             *(u32 *)0x10002000 = 0x38000000;
             {
-                register volatile s32 *p5b __asm__("$5") = (volatile s32 *)0x10002010; /* DEBT(REG): keep the IPU polling address in a1 */
-                while (*p5b < 0)
+                r2_5_1 = 0x10002010;
+                while (*(volatile s32 *)r2_5_1 < 0)
                     ;
             }
             {
@@ -1051,19 +1045,17 @@ int func_0015E1D0(void *arg)
             func_0015F1F8(D_0030DDF4->decoded, 0x300);
             {
                 volatile u32 *p6 = (volatile u32 *)0x10002010;
-                register u32 c3 __asm__("$3") = 0x01000000; /* DEBT(REG): build the control word in v1 before issuing the command */
-                register u32 c5 __asm__("$5"); /* DEBT(REG): stage the command bit in a1 during the control write */
                 volatile u32 *p4;
-                register u32 v2 __asm__("$2"); /* DEBT(REG): assemble the IPU write in v0 */
-                c3 = ctrl_flags + c3;
-                c5 = 0x20000000;
+                r2_3_1 = 0x01000000; /* DEBT(REG): build the control word in v1 before issuing the command */
+                r2_3_1 = ctrl_flags + r2_3_1;
+                r2_5_1 = 0x20000000;
                 p4 = (volatile u32 *)0x10000000;
                 __asm__ volatile("" : "+r"(p4)); /* DEBT(ORDER): form the command port after loading the mode bit */
-                v2 = bA << 16;
-                *p6 = c3;
-                v2 |= c5;
+                r2_2_1 = bA << 16;
+                *p6 = r2_3_1;
+                r2_2_1 |= r2_5_1;
                 p4 = (volatile u32 *)((u32)p4 | 0x2000);
-                *p4 = v2;
+                *p4 = r2_2_1;
             }
             {
                 int a5 = mvx;
@@ -1085,25 +1077,25 @@ int func_0015E1D0(void *arg)
         case 2:
             func_0015F1F8(D_0030DDF4->decoded, 0x300);
             {
-                register int v9 __asm__("$2") = b9; /* DEBT(REG): reload the command byte in v0 */
-                volatile u32 *p6 = (volatile u32 *)0x10000000;
-                register u32 c4 __asm__("$4") = 0x01200000; /* DEBT(REG): form the IPU control mask in a0 */
-                register u32 v3 __asm__("$3"); /* DEBT(REG): combine control flags in v1 before the IPU store */
+                volatile u32 *p6;
                 u32 v5;
-                __asm__ volatile("" : "+r"(v9), "+r"(p6), "+r"(c4)); /* DEBT(ORDER): stage the command and mode before combining flags */
-                v3 = first << 26;
-                v5 = v9 << 16;
-                c4 = ctrl_flags + c4;
-                __asm__ volatile("" : "+r"(c4), "+r"(v3), "+r"(v5)); /* DEBT(ORDER): keep the control write ordered against command assembly */
+                r2_2_1 = b9;
+                p6 = (volatile u32 *)0x10000000;
+                r2_4_1 = 0x01200000;
+                __asm__ volatile("" : "+r"(r2_2_1), "+r"(p6), "+r"(r2_4_1)); /* DEBT(ORDER): stage the command and mode before combining flags */
+                r2_3_1 = first << 26;
+                v5 = r2_2_1 << 16;
+                r2_4_1 = ctrl_flags + r2_4_1;
+                __asm__ volatile("" : "+r"(r2_4_1), "+r"(r2_3_1), "+r"(v5)); /* DEBT(ORDER): keep the control write ordered against command assembly */
                 p6 = (u32 *)((u32)p6 | 0x2010);
                 v5 |= 0x28000000;
-                *p6 = c4;
-                v3 |= v5;
+                *p6 = r2_4_1;
+                r2_3_1 |= v5;
                 {
-                    register volatile u32 *p2 __asm__("$2") = (volatile u32 *)0x10002000; /* DEBT(REG): keep the command port in v0 for the first block */
+                    r2_2_1 = 0x10002000;
                     first = 0;
                     __asm__ volatile("" : "+r"(first)); /* DEBT(ORDER): test the first block after forming the command address */
-                    *p2 = v3;
+                    *(volatile u32 *)r2_2_1 = r2_3_1;
                 }
             }
             while (*(volatile s32 *)0x10002010 < 0)
@@ -1141,14 +1133,12 @@ int func_0015E1D0(void *arg)
     }
     {
         volatile u32 *p3 = (volatile u32 *)0x10002010;
-        register u32 v4 __asm__("$4"); /* DEBT(REG): read IPU status in a0 before reset */
         u32 c5 = 0x40000000;
         register volatile s32 *p8 __asm__("$8") = (volatile s32 *)0x10002010; /* DEBT(REG): keep the polling address separate from the reset store */
-        register u32 v2 __asm__("$2"); /* DEBT(REG): assemble the IPU write in v0 */
         *(volatile u32 *)0x1000B400 = 0;
-        v4 = *p3;
-        v2 = (v4 | c5) + ctrl_flags;
-        *p3 = v2;
+        r2_4_1 = *p3;
+        r2_2_1 = (r2_4_1 | c5) + ctrl_flags;
+        *p3 = r2_2_1;
         while (*p8 < 0)
             ;
     }
@@ -1862,6 +1852,7 @@ void func_0017135C(int a);
 
 void func_0015FCE8(MovieWork *arg, MovieHeader *hdr)
 {
+    u32 r2_2_1;
     s32 buf_idx;
     MovieChunk *p = (MovieChunk *)(hdr + 1);
     int w = hdr->width;
@@ -1925,17 +1916,16 @@ void func_0015FCE8(MovieWork *arg, MovieHeader *hdr)
                     func_0017135C(hdr->delay);
                 }
                 {
-                    register u32 cond2 __asm__("$2") = (frame < p->frames); /* DEBT(REG): test the remaining frame count in v0 before signaling the IPU. */
-                    if (cond2) {
+                    r2_2_1 = (frame < p->frames); /* DEBT(REG): test the remaining frame count in v0 before signaling the IPU. */
+                    if (r2_2_1) {
                         *(volatile u32 *)0x10002000 = 0x40000020;
                     }
                 }
                 func_002DA610(0, 0);
                 if (arg->flags & 0x400) {
-                    register s32 b __asm__("$2"); /* DEBT(REG): increment the display buffer index in v0. */
                     Sg_GetDBuffDC(&buf_idx);
-                    b = buf_idx;
-                    buf_idx = (b + 1) & 1;
+                    r2_2_1 = buf_idx;
+                    buf_idx = (r2_2_1 + 1) & 1;
                 }
                 func_0015C068((int)arg->displayTags[buf_idx]);
                 if (arg->flags & 0x400) {
@@ -1947,14 +1937,14 @@ void func_0015FCE8(MovieWork *arg, MovieHeader *hdr)
                 }
                 {
                     s32 cnt = arg->frame;
-                    register s32 b __asm__("$3") = buf_idx; /* DEBT(REG): delay the v1 buffer toggle until the frame is published. */
+                    s32 b = buf_idx; /* DEBT(REG): delay the v1 buffer toggle until the frame is published. */
                     arg->frameReady = 1;
                     arg->frame = cnt + 1;
                     buf_idx = b ^ 1;
                 }
                 {
-                    register u32 cond __asm__("$2") = (frame < p->frames); /* DEBT(REG): branch on the final frame comparison in v0. */
-                    if (!cond) {
+                    r2_2_1 = (frame < p->frames); /* DEBT(REG): branch on the final frame comparison in v0. */
+                    if (!r2_2_1) {
                         break;
                     }
                 }

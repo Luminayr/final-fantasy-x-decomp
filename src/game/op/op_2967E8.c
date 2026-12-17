@@ -1,6 +1,9 @@
 /* tu_316 0x2967e8-0x29a8a8: medium; ~op (config/tu_map.tsv) */
 /* Module guess: event-script VM / field-event runtime (no __FILE__ string found for this range). */
+#define func_00295C50 _hdr_func_00295C50
 #define func_002967E8 _hdr_func_002967E8
+#define opus_clip_off_all_in_battle _hdr_opus_clip_off_all_in_battle
+#define func_00299AD8 _hdr_func_00299AD8
 #include "common.h"
 #include "ffx/mdc_model.h"
 #include "ffx/particle_prog_ext.h"
@@ -11,7 +14,10 @@
 #include "ffx/op_sif_ext.h"
 #include "ffx/particle_work_ext.h"
 #include "ffx/sif_rpc.h"
+#undef func_00295C50
 #undef func_002967E8
+#undef opus_clip_off_all_in_battle
+#undef func_00299AD8
 
 u8 *MsGetTargetRandomList(int id, int *cnt, int mode);
 u8 *MsGetTargetList(int id, int *cnt);
@@ -207,6 +213,7 @@ extern int D_007649C4;
 extern int D_00704014;
 extern char D_00574A80[];
 extern ScriptSub *D_00551F00;
+s32 func_00295C50(ScriptSub *sub);
 void func_00295C00(u16 a, u16 b);
 void func_00120108(char *fmt, ...);
 
@@ -217,7 +224,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     /* DEBT(FAKE): reproduce the handwritten four-list clear with explicit MMI stores, trapping increments and two nops per iteration. */
     OpusPoolHeader *header = (OpusPoolHeader *)obj;
     u_long128 *p;
-    register u8 *q0 __asm__("$11"); /* DEBT(REG): retain the first list base across the header clear. */
+    u8 *q0; /* DEBT(REG): retain the first list base across the header clear. */
     register u8 *q1 __asm__("$8"); /* DEBT(REG): advance the second list in t0. */
     register u8 *q2 __asm__("$7"); /* DEBT(REG): advance the third list in a3. */
     u8 *q3;
@@ -258,47 +265,42 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     obj->slots.draw_list = (s16 *)q3;
     i = 0;
     if (cnt != 0) {
-        register u8 *q __asm__("$9"); /* DEBT(REG): advance the first list independently of its base. */
         long c;
-        q = q0;
+        half = (u32)q0;
         do {
-            MMI_SQV(ones, 0, q);
-            MMI_SQV(ones, 0, q1);
-            MMI_SQV(ones, 0, q2);
-            MMI_SQV(ones, 0, q3);
-            MIPS_ADDI(q, 0x10);
-            MIPS_ADDI(q1, 0x10);
-            MIPS_ADDI(q2, 0x10);
-            MIPS_ADDI(q3, 0x10);
+            __asm__ volatile("sq       %2, 0(%3)\n"
+                             "sq       %2, 0(%4)\n"
+                             "sq       %2, 0(%5)\n"
+                             "sq       %2, 0(%6)\n"
+                             "addi     %0, %0, 0x10\n"
+                             "addi     %1, %1, 0x10"
+                             : "+r"(half), "+r"(q1)
+                             : "r"(ones), "r"(half), "r"(q1), "r"(q2), "r"(q3)
+                             : "memory");
+            __asm__ volatile("addi     %0, %0, 0x10\n"
+                             "addi     %1, %1, 0x10"
+                             : "+r"(q2), "+r"(q3));
             i++;
             c = i < (int)cnt;
-            MIPS_NOP();
-            MIPS_NOP_B();
+            __asm__ volatile("nop\n"
+                             "sll      $0, $0, 0");
         } while (c);
     }
     {
-        int one;
-        int m;
+        int one = 1;
+        int m = -0x8000;
         u_long128 k;
-        register OpusPool *c0 __asm__("$4"); /* DEBT(REG): prepare the pool argument before storing its kind. */
-        int c2;
-        one = 1;
-        m = -0x8000;
         obj->slots.count = n;
         k = 0x3F8000003F8000003F8000003F800000;
         __asm__ volatile("" : "+r"(one), "+r"(m), "+r"(k)); /* DEBT(ORDER): prepare both initial counters before storing the capacity. */
+        obj->cur_used = one;
         obj->slots.owner = obj;
-        c0 = obj;
         obj->slots.kind = kind;
-        c2 = 1;
-        __asm__ volatile("" : "+r"(c0), "+r"(c2)); /* DEBT(ORDER): copy the pool argument before writing the kind. */
         obj->slots.max_used = one;
-        __asm__ volatile(""); /* DEBT(ORDER): separate the max-used and serial stores. */
         obj->slots.serial = m;
         obj->slots.entryPc = entryPc;
         header->clear[offsetof(OpusPool, initialVector) / sizeof(u_long128)] = k;
-        obj->cur_used = one;
-        idx = func_00299E68(c0, effect, c2);
+        idx = func_00299E68(obj, effect, 1);
     }
     obj->slots.lists[0][0] = 0;
     func_00295C00(kind, n);
@@ -306,33 +308,19 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     func_00295C50(sub);
     {
         u16 *w;
-        register u32 hi __asm__("$3"); /* DEBT(REG): split the global sub pointer store around the task load. */
         u8 *base;
         u32 ff;
-        register int st_i __asm__("$4"); /* DEBT(REG): reuse a0 for the lookup result. */
         OpEffectStatus *st; /* DEBT(REG): reuse v1 for the scaled status address. */
         u32 b; /* DEBT(REG): select the target or source byte in v0. */
-        /* DEBT(FAKE): D_00551F00 = sub, with the load of obj->slots.entryPc between the two halves of the store */
-        MIPS_LUI_HI(hi, D_00551F00);
+        D_00551F00 = sub;
         w = obj->slots.entryPc;
-        __asm__ volatile("" : "+r"(w)); /* DEBT(ORDER): load the task between the two halves of the global store. */
-        MIPS_SW_LO(sub, hi, D_00551F00);
-        {
-            int c1;
-            int c0;
-            int c2;
-            c1 = idx & 0xFF;
-            sub->serial = 0;
-            c0 = effectKey;
-            __asm__ volatile("" : "+r"(c0)); /* DEBT(ORDER): prepare the lookup key before the resource index store. */
-            sub->resourceIndex = idx;
-            c2 = 1;
-            sub->tasks.pc[0] = w;
-            st_i = opus_get_eff_status_index(c0, c1, c2);
-        }
-        sub->effectIndex = st_i;
+        sub->serial = 0;
+        sub->resourceIndex = idx;
+        sub->tasks.pc[0] = w;
+        i = opus_get_eff_status_index(effectKey, idx & 0xFF, 1);
+        sub->effectIndex = i;
         base = (u8 *)owu_eff_status;
-        st = (OpEffectStatus *)(st_i * sizeof(*st));
+        st = (OpEffectStatus *)(i * sizeof(*st));
         st = (OpEffectStatus *)((u32)st + (u32)base);
         ff = 0xFF;
         b = st->targets[0];
@@ -375,11 +363,9 @@ u32 opu_et_unit(struct Oef2Hdr *effect, int table, int entry, int effectKey)
     sub->resourceIndex = idx;
     offsets = op_oef2_a_get(obj->resources[idx].effect, 1, table);
     sub->tasks.pc[0] = oef2ObjectAt(offsets, entry);
-    {
-        register int st_i __asm__("$5") = opus_get_eff_status_index(effectKey, idx, 1); /* DEBT(REG): keep the status index in a1 for the slot address calculation. */
-        sub->effectIndex = st_i;
-        st = &owu_eff_status[st_i];
-    }
+    i = opus_get_eff_status_index(effectKey, idx, 1);
+    sub->effectIndex = i;
+    st = &owu_eff_status[i];
     st->sub = sub;
     if ((effectKey & 0x70000000) != 0) {
         sub->flags.drawOffMask = 0x7F;
@@ -400,13 +386,13 @@ u32 opu_et_unit(struct Oef2Hdr *effect, int table, int entry, int effectKey)
             for (i = 0; (v = D_00764B30[i]) >= 0; i++) {
                 ScriptSub *e = &obj->slots.subs[v];
                 if (e->serial == id && e->resourceIndex == idx) {
-                    goto bump; /* DEBT(GOTO): preserve ee-gcc CFG */
+                    goto bump;
                 }
             }
             for (i = 0; (v = D_00764F30[i]) >= 0; i++) {
                 ScriptSub *e = &obj->slots.subs[v];
                 if (e->serial == id && e->resourceIndex == idx) {
-                    goto bump; /* DEBT(GOTO): preserve ee-gcc CFG */
+                    goto bump;
                 }
             }
             break;
@@ -599,7 +585,7 @@ void op_et_monster_init(Chr *chr, int key)
             j = 0;
             do {
                 if (characterIndices[j] == OP_CHARACTER_UNMAPPED) {
-                    goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
+                    goto found;
                 }
                 j++;
             } while (j < OP_CHARACTER_COUNT);
@@ -607,23 +593,16 @@ void op_et_monster_init(Chr *chr, int key)
 found:
             e = &owu_chr_status[i];
             Ch_EffectSetEffectLevel(e->chr, 1);
-            {
-                int d1, d2, d3;
-                int res = func_00297A10(e->effect);
-                /* DEBT(FAKE): occupy $v0..$a0 in local-alloc so res gets $a1 */
-                __asm__("" : "=r"(d1), "=r"(d2), "=r"(d3));
-                __asm__("" : : "r"(d1), "r"(d2), "r"(d3), "r"(d1), "r"(d2), "r"(d3));
-
-                switch (res) {
-                case 1:
-                    func_00120108(D_00574B10, e->key, chr, e->effect);
-                    break;
-                case 0:
-                    func_00120108(D_00574B90, e->key, chr);
-                    break;
-                case -1:
-                    break;
-                }
+            j = func_00297A10(e->effect);
+            switch (j) {
+            case 1:
+                func_00120108(D_00574B10, e->key, chr, e->effect);
+                break;
+            case 0:
+                func_00120108(D_00574B90, e->key, chr);
+                break;
+            case -1:
+                break;
             }
         }
     }
@@ -826,8 +805,8 @@ void op_et_battle_effect_free(void)
 void func_00297DA8(void) {
 }
 
-extern void opus_clip_off_all_in_battle(void);
-extern void func_00299AD8(void);
+extern s32 opus_clip_off_all_in_battle(void);
+extern s32 func_00299AD8(void);
 
 void op_ovl_effect_init(void)
 {
@@ -836,7 +815,6 @@ void op_ovl_effect_init(void)
     op_oef2_sep_free_all(0xFFFF);
     op_mdc_mem_transfer_cue_free_all();
     opus_clip_off_all_in_battle();
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after opus_clip_off_all_in_battle. */
     D_00703FF0.bA = 1;
     D_00703FF0.hC = 0;
     D_00703FF0.b23 = 0;
@@ -886,7 +864,6 @@ void op_event_effect_free(void)
 {
     func_00120108((char *)D_00574DA8);
     func_00299AD8();
-    __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_00299AD8. */
     D_00703FFB = 0;
 }
 
@@ -913,28 +890,28 @@ int op_et_eff(struct Oef2Hdr *a0, int a1, int a2, int a3)
     if (D_007649A0 != 0) {
         __asm__("" : "+r"(h)); /* DEBT(ORDER): keep the selected resource separate from the original argument. */
         if (h == 0) {
-            goto type1; /* DEBT(GOTO): preserve ee-gcc CFG */
+            goto type1;
         }
         if (func_00298680(h) >= 0) {
-            goto type0; /* DEBT(GOTO): preserve ee-gcc CFG */
+            goto type0;
         }
         if (func_00298698(h) >= 0) {
-            goto type1; /* DEBT(GOTO): preserve ee-gcc CFG */
+            goto type1;
         }
         if (func_002986D0(h) >= 0) {
-            goto type2; /* DEBT(GOTO): preserve ee-gcc CFG */
+            goto type2;
         }
         if (hw->h40 & OP_TEST_BATTLE) {
             h = hw->battle.header;
-            goto do_bit1; /* DEBT(GOTO): preserve ee-gcc CFG */
+            goto do_bit1;
         }
         if (hw->h40 & OP_TEST_MONSTER) {
             h = hw->monster.header;
-            goto do_bit2; /* DEBT(GOTO): preserve ee-gcc CFG */
+            goto do_bit2;
         }
         if (hw->h40 & OP_TEST_WEAPON) {
             h = hw->weapon.header;
-            goto do_bit4; /* DEBT(GOTO): preserve ee-gcc CFG */
+            goto do_bit4;
         }
         func_00120108(D_00574DC8);
         return -1;
@@ -1107,7 +1084,7 @@ int func_002984F8(Chr *key) {
 int func_00298518(Chr *key, int off)
 {
     int i = opus_get_chr_status_index(key, 0, 0);
-    register OpCharacterStatus *e __asm__("$2"); /* DEBT(REG): form the character status address in v0. */
+    register u32 r2 __asm__("$2"); /* DEBT(REG): form the character status address and backup byte in v0. */
     int characterIndex;
     u8 *p;
     u8 old;
@@ -1115,25 +1092,23 @@ int func_00298518(Chr *key, int off)
     if (i < 0) {
         return 0;
     }
-    e = owu_chr_status;
-    i *= sizeof(*e);
-    e = (OpCharacterStatus *)(i + (int)e);
-    characterIndex = e->characterIndex;
+    r2 = (u32)owu_chr_status;
+    i *= sizeof(OpCharacterStatus);
+    r2 = i + r2;
+    characterIndex = ((OpCharacterStatus *)r2)->characterIndex;
     p = &owu_chr_drawoff[characterIndex];
     old = *p;
     if (off == 0) {
         register int clearIndex __asm__("$4") = characterIndex; /* DEBT(REG): keep a second character index in a0 for clearing the backup. */
         register u8 *back __asm__("$3") = owu_chr_drawoff_back; /* DEBT(REG): keep the backup table base in v1. */
         u8 *restore;
-        register u8 *clear __asm__("$4"); /* DEBT(REG): reuse a0 as the destination of the clear. */
-        register u8 bval __asm__("$2"); /* DEBT(REG): load the backup byte into v0 before restoring visibility. */
         __asm__ volatile("" : "+r"(clearIndex), "+r"(back)); /* DEBT(ORDER): keep the two character indices distinct until address calculation. */
         restore = (u8 *)(characterIndex + (int)back);
-        clear = (u8 *)(clearIndex + (int)back);
-        __asm__ volatile("" : "+r"(restore), "+r"(clear)); /* DEBT(ORDER): retain separate read and clear addresses for the backup byte. */
-        bval = *restore;
-        *clear = 0;
-        *p = bval | 0x80;
+        clearIndex += (int)back;
+        __asm__ volatile("" : "+r"(restore), "+r"(clearIndex)); /* DEBT(ORDER): retain separate read and clear addresses for the backup byte. */
+        r2 = *restore;
+        *(u8 *)clearIndex = 0;
+        *p = (u8)r2 | 0x80;
     } else {
         u8 *back = owu_chr_drawoff_back;
         u8 m = old & 0x7F;
@@ -1216,8 +1191,11 @@ void func_00298740(s32 i) {
     if (i <= OP_CHARACTER_COUNT) {
         status = &owu_chr_status[i];
         chr = status->chr;
-        MMI_SQ_ZERO(0, status);
-        MMI_SQ_ZERO(0x10, status);
+        __asm__ volatile("sq       $0, 0(%0)\n"
+                         "sq       $0, 0x10(%0)"
+                         :
+                         : "r"(status)
+                         : "memory");
         status->statusFlags = 0;
         status->mdcSlot[0] = 0xFF;
         status->previousFieldMode = 0;
@@ -1271,20 +1249,20 @@ int opus_get_chr_status_index(Chr *chr, int key, int add)
             if (owu_chr_status[i].chr == 0) {
                 for (j = 0; j < OP_CHARACTER_COUNT; j++) {
                     if (owu_chr_hd[j] == chr) {
-                        goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
+                        goto found;
                     }
                 }
                 if (res != 0) {
                     for (j = OP_BATTLE_HANDLES; j < OP_CHARACTER_COUNT; j++) {
                         if (owu_chr_hd[j] == 0) {
-                            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
+                            goto found;
                         }
                     }
                     return -1;
                 } else {
                     for (j = OP_CHARACTER_COUNT - 1; j >= OP_BATTLE_HANDLES; j--) {
                         if (owu_chr_hd[j] == 0) {
-                            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
+                            goto found;
                         }
                     }
                     return -1;
@@ -1379,7 +1357,7 @@ int func_00298AF0(OpCharacterRemap *remap)
             j = 0;
             do {
                 if (e->chr == owu_chr_hd[j]) {
-                    goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
+                    goto found;
                 }
                 j++;
             } while (j < OP_CHARACTER_COUNT);
@@ -1557,7 +1535,7 @@ void op_et_bindeff(Chr *key)
         }
         if ((h40 & OP_TEST_MONSTER) && (u32)h <= 0x1FFFFFF) {
             h = hw->monster.header;
-            goto ok; /* DEBT(GOTO): preserve ee-gcc CFG */
+            goto ok;
         }
         if (h40 != 0) {
             if (h == 0) {
@@ -1851,7 +1829,7 @@ void func_00299A90(Chr *key) {
     }
 }
 
-void func_00299AD8(void) {
+s32 func_00299AD8(void) {
     D_00703FF0.h20 = (D_00703FF0.h20 & 0xC3FF) | 0x800;
 }
 
@@ -2225,21 +2203,25 @@ int opus_end_all_sub(int a)
             u8 *p3 = *(u8 **)(o + 0x1C);
             u8 *p0 = *(u8 **)(o + 0x10);
             u8 *p1 = *(u8 **)(o + 0x14);
-            register u8 *p2 __asm__("$5") = *(u8 **)(o + 0x18);
             long c;
+            o = *(u8 **)(o + 0x18);
             do {
-                MMI_SQV(ones, 0, p0);
-                MMI_SQV(ones, 0, p1);
-                MMI_SQV(ones, 0, p2);
-                MMI_SQV(ones, 0, p3);
-                MIPS_ADDI(p0, 0x10);
-                MIPS_ADDI(p1, 0x10);
-                MIPS_ADDI(p2, 0x10);
-                MIPS_ADDI(p3, 0x10);
+                __asm__ volatile("sq       %2, 0(%3)\n"
+                                 "sq       %2, 0(%4)\n"
+                                 "sq       %2, 0(%5)\n"
+                                 "sq       %2, 0(%6)\n"
+                                 "addi     %0, %0, 0x10\n"
+                                 "addi     %1, %1, 0x10"
+                                 : "+r"(p0), "+r"(p1)
+                                 : "r"(ones), "r"(p0), "r"(p1), "r"(o), "r"(p3)
+                                 : "memory");
+                __asm__ volatile("addi     %0, %0, 0x10\n"
+                                 "addi     %1, %1, 0x10"
+                                 : "+r"(o), "+r"(p3));
                 i++;
                 c = i < n;
-                MIPS_NOP();
-                MIPS_NOP_B();
+                __asm__ volatile("nop\n"
+                                 "sll      $0, $0, 0");
             } while (c);
         }
     }
@@ -2253,7 +2235,7 @@ int opus_end_all_sub(int a)
             if (e->key != 0) {
                 key = (u32)e->sub;
                 if (key >= 0x1B00000) {
-                    goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
+                    goto found;
                 }
             }
         }

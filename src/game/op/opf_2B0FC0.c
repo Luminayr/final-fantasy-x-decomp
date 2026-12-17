@@ -11,16 +11,21 @@
 
 u16 *func_002B0FC0(ScriptThread *thread, u16 *pc)
 {
-    register float *base __asm__("$6") = thread->sub->params[0].xyz; /* DEBT(REG): base in $6 anchors the relative VU loads and stores. */
+    float *base; /* DEBT(REG): base in $6 anchors the relative VU loads and stores. */
     register u32 scaleBits __asm__("$3"); /* DEBT(REG): scaleBits in $3 holds the 1/16 scalar transferred to the vector unit. */
     u16 *ret;
+    base = thread->sub->params[0].xyz;
     __asm__ volatile("" : "+r"(base)); /* DEBT(ORDER): Form the parameter address before the VU scale. */
     scaleBits = 0x3D800000;
-    VU0_QMTC2_NI(26, scaleBits);
-    VU0_LQC2(21, 0x10, base);
-    VU0_OP("vmulx.xyzw $vf21, $vf21, $vf26x");
-    VU0_SQC2(21, 0x60, base);
-    MIPS_MOVE(ret, pc); /* DEBT(ORDER): Place the PC copy in the return delay slot. */
+    /* DEBT(ORDER): Place the PC copy in the return delay slot. */
+    __asm__ volatile("qmtc2.ni %1, $vf26\n"
+                     "lqc2     $vf21, 0x10(%2)\n"
+                     "vmulx.xyzw $vf21, $vf21, $vf26x\n"
+                     "sqc2     $vf21, 0x60(%2)\n"
+                     "move     %0, %3"
+                     : "=&r"(ret)
+                     : "r"(scaleBits), "r"(base), "r"(pc)
+                     : "memory");
     return ret;
 }
 
@@ -53,9 +58,9 @@ static inline u16 *opfOrbit(ScriptThread *th, u16 *pc, int relativeHeight)
     u32 quarterTurn;
 
     ang = opfAngleBits(sub);
-    VU0_QMTC2_NI(31, ang);
-    VU0_OP("vftoi0.xyzw $vf31, $vf31");
-    VU0_QMFC2_NI(ang, 31);
+    __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(ang));
+    __asm__ volatile("vftoi0.xyzw $vf31, $vf31");
+    __asm__ volatile("qmfc2.ni %0, $vf31" : "=r"(ang));
     sineTable = eff_sin_t;
     ang &= 0xFFF;
     {
@@ -75,13 +80,12 @@ static inline u16 *opfOrbit(ScriptThread *th, u16 *pc, int relativeHeight)
     {
         u32 off = ang << 2;
         float *sample;
-        register u16 *ret __asm__("$2"); /* DEBT(REG): Reuse v0 for the return value before writing XYZ. */
         __asm__ volatile("" : "+r"(off)); /* DEBT(ORDER): Compute the cosine offset before loading the height. */
         height = sub->params[1].xyz[1];
         __asm__ volatile("" : "+f"(height)); /* DEBT(ORDER): Load height before forming the cosine address. */
         sample = (float *)((u8 *)sineTable + off);
-        ret = pc;
-        __asm__ volatile("" : "+r"(ret)); /* DEBT(ORDER): Set the return register before the first position store. */
+        origin = (ScriptSub *)pc;
+        __asm__ volatile("" : "+r"(origin)); /* DEBT(ORDER): Set the return register before the first position store. */
         sub->pos[0] = component * scale + originX;
         wave = *sample;
         if (relativeHeight) {
@@ -94,7 +98,7 @@ static inline u16 *opfOrbit(ScriptThread *th, u16 *pc, int relativeHeight)
             sub->pos[1] = height;
             sub->pos[2] = radius * scale + component;
         }
-        return ret;
+        return (u16 *)origin;
     }
 }
 
@@ -170,7 +174,7 @@ u16 *func_002B1170(ScriptThread *th, u16 *pc)
     f0 *= f0;
     f0 += f2;
     VU0_SQRT(bits, f0);
-    MIPS_ASM_MTC1(d, bits);
+    __asm__ volatile("mtc1 %1, %0" : "=f"(d) : "r"(bits));
     f1 = sub->params[0].xyz[0];
     r *= sc;
     f1 *= sc;
@@ -198,10 +202,12 @@ static inline u16 *opfCircle(ScriptThread *th, u16 *pc, int xy)
     float scale = 0.0625f;
     float cosineBase = s->params[1].xyz[cosineAxis];
     float heightBase = s->params[1].xyz[heightAxis];
-    register float sine __asm__("$f0") = eff_sin_t[ang]; /* DEBT(REG): Use f0 for the sine while the cosine is fetched. */
+    float t;
 
-    s->pos[sineAxis] = (sine * radius + sineBase) * scale;
-    s->pos[cosineAxis] = (eff_sin_t[(ang + 0x400) & 0xFFF] * radius + cosineBase) * scale;
+    t = eff_sin_t[ang];
+    s->pos[sineAxis] = (t * radius + sineBase) * scale;
+    t = eff_sin_t[(ang + 0x400) & 0xFFF];
+    s->pos[cosineAxis] = (t * radius + cosineBase) * scale;
     s->pos[heightAxis] = (heightBase + height) * scale;
     return pc;
 }
@@ -240,15 +246,15 @@ static inline u_long128 opfLerp(float *factor, float *start, float *end)
 {
     u_long128 q;
     u32 scaleBits = 0x3B800000; /* 1/256 */
-    VU0_LQC2(20, 0, factor);
-    VU0_LQC2(22, 0, start);
-    VU0_LQC2(23, 0, end);
-    VU0_QMTC2_NI(31, scaleBits);
-    VU0_OP("vsub.xyz $vf30, $vf23, $vf22");
-    VU0_OP("vmulx.xyz $vf30, $vf30, $vf20x");
-    VU0_OP("vmulx.xyz $vf30, $vf30, $vf31x");
-    VU0_OP("vadd.xyz $vf30, $vf30, $vf22");
-    VU0_QMFC2_NI(q, 30);
+    __asm__ volatile("lqc2 $vf20, 0(%0)" : : "r"(factor) : "memory");
+    __asm__ volatile("lqc2 $vf22, 0(%0)" : : "r"(start) : "memory");
+    __asm__ volatile("lqc2 $vf23, 0(%0)" : : "r"(end) : "memory");
+    __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(scaleBits));
+    __asm__ volatile("vsub.xyz $vf30, $vf23, $vf22");
+    __asm__ volatile("vmulx.xyz $vf30, $vf30, $vf20x");
+    __asm__ volatile("vmulx.xyz $vf30, $vf30, $vf31x");
+    __asm__ volatile("vadd.xyz $vf30, $vf30, $vf22");
+    __asm__ volatile("qmfc2.ni %0, $vf30" : "=r"(q));
     return q;
 }
 
@@ -257,7 +263,7 @@ static inline void opfStorePosition(float *dst, u_long128 q)
 {
     u32 z;
     __asm__ volatile("sd %1, 0(%0)" : : "r"(dst), "r"(q) : "memory");
-    MMI_OP2Z("pextuw", z, q);
+    __asm__ volatile("pextuw %0, $0, %1" : "=r"(z) : "r"(q));
     __builtin_memcpy(&dst[2], &z, sizeof(z));
 }
 

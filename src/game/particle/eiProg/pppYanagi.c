@@ -77,28 +77,34 @@ int func_00270DD8(char *m, char *v, int n) {
     register int f __asm__("$2"); /* DEBT(REG): accumulate the clip mask in the return register. */
     int c;
 
-    VU0_LQC2(4, 0, m);
-    VU0_LQC2(5, 0x10, m);
-    VU0_LQC2(6, 0x20, m);
-    VU0_LQC2(7, 0x30, m);
+    __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                     "lqc2     $vf5, 0x10(%0)\n"
+                     "lqc2     $vf6, 0x20(%0)\n"
+                     "lqc2     $vf7, 0x30(%0)"
+                     :
+                     : "r"(m)
+                     : "memory");
     f = 0x3F;
 loop:
-    VU0_LQC2(8, 0, v);
-    MIPS_ADDI(v, 0x10);
-    VU0_OP("vmulax.xyzw ACC, $vf4, $vf8x");
-    VU0_OP("vmadday.xyzw ACC, $vf5, $vf8y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf6, $vf8z");
-    VU0_OP("vmaddw.xyzw $vf9, $vf7, $vf8w");
-    VU0_OP("vclipw.xyz $vf9, $vf9w");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_OP("vnop");
-    VU0_CFC2_NI(c, 18);
+    __asm__ volatile("lqc2     $vf8, 0(%2)\n"
+                     "addi     %0, %0, 0x10\n"
+                     "vmulax.xyzw ACC, $vf4, $vf8x\n"
+                     "vmadday.xyzw ACC, $vf5, $vf8y\n"
+                     "vmaddaz.xyzw ACC, $vf6, $vf8z\n"
+                     "vmaddw.xyzw $vf9, $vf7, $vf8w\n"
+                     "vclipw.xyz $vf9, $vf9w\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "vnop\n"
+                     "cfc2.ni  %1, $vi18"
+                     : "+r"(v), "=r"(c)
+                     : "r"(v)
+                     : "memory");
     f &= c;
     if (f != 0) {
-        MIPS_ADDI(n, -1);
+        __asm__ volatile("addi %0, %0, -1" : "+r"(n));
         if (n > 0) {
             goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
@@ -324,7 +330,7 @@ void func_00271790(Particle *p, PtEmitter *k, T6_PSysW *s)
     p->frame = 0;
     p->age = 0;
     p->flags |= 1;
-    VU0_SQC2(0, 0, &p->position);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->position) : "memory");
     p->vel.x = k->velocity.x;
     p->vel.y = k->velocity.y;
     p->vel.z = k->velocity.z;
@@ -339,7 +345,7 @@ void func_00271790(Particle *p, PtEmitter *k, T6_PSysW *s)
     p->scaleStep.y = k->scaleStep.y;
     p->scaleStep.z = k->scaleStep.z;
     p->scaleStep.w = 0.0f;
-    VU0_SQC2(0, 0, &p->rotation);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->rotation) : "memory");
     func_00270E40(&p->rotation.x, k->rotationRange, 0);
     func_002DD128(p->transform);
     op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);
@@ -356,7 +362,7 @@ void func_002718A0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
         for (i = 0; i < k->draw.burst; i++) {
             Particle *p = &s->parts[s->next];
             func_00271790(p, k, s);
-            VU0_SQC2(0, 0, &p->position);
+            __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->position) : "memory");
             func_00270E40(&p->position.x, k->spread, k->spreadMode);
             if (++s->next >= (u32)k->count) {
                 s->next = 0;
@@ -838,9 +844,9 @@ int func_00272F80(YanagiGridKey *k, YanagiGridWork *w)
         return;
     }
     func_002DD128(w->matrix);
-    VU0_SQC2(0, 0, &w->translation);
-    VU0_SQC2(0, 0, &w->rotation);
-    VU0_SQC2(0, 0, &w->scrollStep);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&w->translation) : "memory");
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&w->rotation) : "memory");
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&w->scrollStep) : "memory");
     w->phaseX.x = w->phaseX.y = w->phaseX.z = w->phaseXZ.x = w->phaseXZ.y = w->phaseXZ.z = 0.0f;
     if (mdl->vc > 0) {
         vtx = omdVertices(mdl);
@@ -1148,7 +1154,7 @@ void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
     rot[1] = w->rotation.y * 651.89862060546875f;
     rot[2] = w->rotation.z * 651.89862060546875f;
     rot[3] = 0.0f;
-    VU0_SQC2(0, 0, trans);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(trans) : "memory");
     YANAGI_VEC_LENGTH(tmp, base->m10);
     len = tmp[0];
     scale[0] = len;
@@ -1160,7 +1166,7 @@ void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
     stepx = w->width * len;
     stepz = w->depth * len;
     if (k->followCamera == 0) {
-        VU0_SQC2(0, 0, ofs);
+        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(ofs) : "memory");
     } else {
         func_002DCF48(matD, D_006A3970);
         VU0_KE_COPY_XYZW(ofs, &matD[12]);
@@ -1313,15 +1319,18 @@ s32 func_00274350(ScriptWork *base, SimulationEvent *key, YanagiSimulationWork *
     w->simulation = sim;
     {
         register void *r0 __asm__("$3") = base->m10; /* DEBT(REG): feed the first basis vector to VU0 through v1 */
-        VU0_LQC2(10, 0, r0);
-        VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-        VU0_OP("vmove.xyz $vf9, $vf10");
-        VU0_OP("vaddx.y $vf9, $vf9, $vf9x");
-        VU0_OP("vaddy.z $vf9, $vf9, $vf9y");
-        VU0_OP("vsqrt Q, $vf9z");
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf10, $vf0, Q");
-        VU0_SQC2(10, 0, v0);
+        __asm__ volatile("lqc2     $vf10, 0(%0)\n"
+                         "vmul.xyz $vf10, $vf10, $vf10\n"
+                         "vmove.xyz $vf9, $vf10\n"
+                         "vaddx.y  $vf9, $vf9, $vf9x\n"
+                         "vaddy.z  $vf9, $vf9, $vf9y\n"
+                         "vsqrt    Q, $vf9z\n"
+                         "vwaitq\n"
+                         "vaddq.x  $vf10, $vf0, Q\n"
+                         "sqc2     $vf10, 0(%1)"
+                         :
+                         : "r"(r0), "r"(v0)
+                         : "memory");
     }
     rcbgPSimCreateFromOMD(sim, (int)mdl, v0[0]);
     n = key->anchorCount;
@@ -1553,15 +1562,21 @@ void func_00274A30(YanagiStreak *m, YanagiFieldKey *key, float *pos, int a) {
     m->vel[2] = key->velocity[2];
     m->vel[3] = 0.0f;
     func_00270E40(p1, key->variation, 0);
-    VU0_LQC2(31, 0, p1);
-    VU0_SQC2(31, 0, p2);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(p1), "r"(p2)
+                     : "memory");
     func_002DCEC8(p2, p2);
     f = -(key->length + func_002B3DB0(key->lengthVariation));
-    MIPS_MFC1(v, f);
-    VU0_LQC2(31, 0, p2);
-    VU0_QMTC2_NI(30, v);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, p2);
+    __asm__ volatile("mfc1     %0, %1\n"
+                     "lqc2     $vf31, 0(%2)\n"
+                     "qmtc2.ni %0, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%2)"
+                     : "=&r"(v)
+                     : "f"(f), "r"(p2)
+                     : "memory");
 }
 
 int func_00274BC8(YanagiFieldKey *key, YanagiFieldWork *w)
@@ -1632,16 +1647,20 @@ void func_00274D80(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
     maxv[2] = center[2] + r;
     for (i = 0; i < k->count; i++, p++) {
         float *v1 = p->vel;
-        register float *v2 __asm__("$3"); /* DEBT(REG): use v1 for the VU load of the streak endpoint offset */
-        VU0_LQC2(31, 0, p->pos);
-        VU0_LQC2(30, 0, v1);
-        VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, p->pos);
-        v2 = p->ofs;
-        VU0_LQC2(31, 0, p->pos);
-        VU0_LQC2(30, 0, v2);
-        VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, tmp);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vadd.xyzw $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(p->pos), "r"(v1)
+                         : "memory");
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vadd.xyzw $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%2)"
+                         :
+                         : "r"(p->pos), "r"(p->ofs), "r"(tmp)
+                         : "memory");
         if (p->pos[0] < minv[0] && tmp[0] < minv[0]) {
             func_00274A30(p, k, center, 2);
         }
@@ -1701,13 +1720,19 @@ void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
     q++;
     for (i = 0; i < k->count; i++, p++) {
         float *ofs;
-        VU0_LQC2(31, 0, p->pos);
-        VU0_SQC2(31, 0, v0);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(p->pos), "r"(v0)
+                         : "memory");
         ofs = p->ofs;
-        VU0_LQC2(31, 0, p->pos);
-        VU0_LQC2(30, 0, ofs);
-        VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, v1);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vadd.xyzw $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%2)"
+                         :
+                         : "r"(p->pos), "r"(ofs), "r"(v1)
+                         : "memory");
         if (func_00270DD8((char *)&m1, (char *)v0, 2) == 0) {
             func_002DCE08(v0, &m2, v0);
             func_002DCFD8(v0, v0, v0[3]);
@@ -1724,13 +1749,19 @@ void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
                 q->ui32[2] = (s32)col[2];
                 q->ui32[3] = (s32)col[3];
                 q++;
-                VU0_LQC2(31, 0, v0);
-                VU0_OP("vftoi4.xyzw $vf31, $vf31");
-                VU0_SQC2(31, 0, p4);
+                __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                                 "vftoi4.xyzw $vf31, $vf31\n"
+                                 "sqc2     $vf31, 0(%1)"
+                                 :
+                                 : "r"(v0), "r"(p4)
+                                 : "memory");
                 p0 = iv0;
-                VU0_LQC2(31, 0, v0);
-                VU0_OP("vftoi0.xyzw $vf31, $vf31");
-                VU0_SQC2(31, 0, p0);
+                __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                                 "vftoi0.xyzw $vf31, $vf31\n"
+                                 "sqc2     $vf31, 0(%1)"
+                                 :
+                                 : "r"(v0), "r"(p0)
+                                 : "memory");
                 q->ui32[0] = iv4[0];
                 q->ui32[1] = iv4[1];
                 q->ui32[2] = iv0[2];
@@ -1741,12 +1772,15 @@ void func_00274FB0(ScriptWork *base, YanagiFieldKey *k, T6_PrEnt *ctx)
                 q->ui32[2] = (s32)col[2];
                 q->ui32[3] = 0;
                 q++;
-                VU0_LQC2(31, 0, v1);
-                VU0_OP("vftoi4.xyzw $vf31, $vf31");
-                VU0_SQC2(31, 0, p4);
-                VU0_LQC2(31, 0, v1);
-                VU0_OP("vftoi0.xyzw $vf31, $vf31");
-                VU0_SQC2(31, 0, p0);
+                __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                                 "vftoi4.xyzw $vf31, $vf31\n"
+                                 "sqc2     $vf31, 0(%1)\n"
+                                 "lqc2     $vf31, 0(%0)\n"
+                                 "vftoi0.xyzw $vf31, $vf31\n"
+                                 "sqc2     $vf31, 0(%2)"
+                                 :
+                                 : "r"(v1), "r"(p4), "r"(p0)
+                                 : "memory");
                 q->ui32[0] = iv4[0];
                 q->ui32[1] = iv4[1];
                 q->ui32[2] = iv0[2];
@@ -1769,8 +1803,11 @@ void func_00275320(void *buf) {
     } t;
 
     func_002DCF48(&t, D_006A3970);
-    VU0_LQC2(31, 0, &t.v);
-    VU0_SQC2(31, 0, buf);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(&t.v), "r"(buf)
+                     : "memory");
 }
 
 /* This property keeps the first event until the object slot is reset. */
@@ -1829,9 +1866,9 @@ void func_002753C8(YanagiMotionKey *k, YanagiMotion *w) {
             return;
         }
         func_002DD128(w->matrix);
-        VU0_SQC2(0, 0, &w->translation);
-        VU0_SQC2(0, 0, &w->rotation);
-        VU0_SQC2(0, 0, &w->step);
+        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&w->translation) : "memory");
+        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&w->rotation) : "memory");
+        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&w->step) : "memory");
         f0 = 0.0f;
         w->key = k;
         w->uv.av = f0;
@@ -1902,6 +1939,7 @@ extern u8 D_006A3A70[];
 
 void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
 {
+    register Vec4 *b20 __asm__("$3");
     OpMdDrawReq draw;
     float rot[4] __attribute__((aligned(16)));
     float trans[4] __attribute__((aligned(16)));
@@ -1963,13 +2001,13 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     rot[1] = w->rotation.y * 651.89862060546875f;
     rot[2] = w->rotation.z * 651.89862060546875f;
     rot[3] = 0.0f;
-    VU0_SQC2(0, 0, trans);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(trans) : "memory");
     b10 = base->m10;
     tmp_p = tmp;
     VU0_LEN_275500(b10, tmp_p);
     len = tmp[0];
     {
-        register Vec4 *b20 __asm__("$3") = &base->m10[1]; /* DEBT(REG): load the second basis vector through v1 */
+        b20 = &base->m10[1]; /* DEBT(REG): load the second basis vector through v1 */
         /* DEBT(ORDER): form the second basis address before storing scale[0]. */
         __asm__ volatile("" : "+r"(b20));
         scale[0] = len;
@@ -1977,8 +2015,8 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     }
     scale[1] = len;
     {
-        register Vec4 *b30 __asm__("$3") = &base->m10[2]; /* DEBT(REG): reuse v1 for the third basis vector */
-        VU0_LEN_275500(b30, tmp_p);
+        b20 = &base->m10[2]; /* DEBT(REG): reuse v1 for the third basis vector */
+        VU0_LEN_275500(b20, tmp_p);
     }
     {
         register float one __asm__("$f1") = 1.0f; /* DEBT(REG): keep the unit scale in f1 and the measured length in f0 */
@@ -2150,7 +2188,7 @@ void func_00275DF0(Particle *p, PtEmitterB *k, T6_PSysB *s)
     p->frame = 0;
     p->age = 0;
     p->flags |= 1;
-    VU0_SQC2(0, 0, &p->position);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->position) : "memory");
     p->vel.x = k->velocity.x;
     p->vel.y = k->velocity.y;
     p->vel.z = k->velocity.z;
@@ -2165,7 +2203,7 @@ void func_00275DF0(Particle *p, PtEmitterB *k, T6_PSysB *s)
     p->scaleStep.y = k->scaleStep.y;
     p->scaleStep.z = k->scaleStep.z;
     p->scaleStep.w = 0.0f;
-    VU0_SQC2(0, 0, &p->rotation);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->rotation) : "memory");
     func_00270E40(&p->rotation.x, k->rotationRange, 0);
     func_002DD128(p->transform);
     op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);
@@ -2185,8 +2223,11 @@ void func_00275F00(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
             Vec4 *position;
             func_00275DF0(p, k, s);
             position = &p->position;
-            VU0_LQC2(31, 0, mat[3]);
-            VU0_SQC2(31, 0, position);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "sqc2     $vf31, 0(%1)"
+                             :
+                             : "r"(mat[3]), "r"(position)
+                             : "memory");
             func_00270E40(&position->x, k->spread, k->spreadMode);
             if (++s->next >= (u32)k->count) {
                 s->next = 0;

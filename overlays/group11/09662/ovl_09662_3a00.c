@@ -103,25 +103,19 @@ void ovl_09662_3a00(Task9662 *a0)
                 {
                     /* DEBT(REG): Keep p670 in $5 to match the original register allocation. */
                     register void *p670 __asm__("$5") = g_ovl_dat_670;
+                    void **a0_;
                     w->scale2D0.w = f1;
-                    v0[1] = p8c8;
                     /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
                     __asm__("" : : : "memory");
-                    {
-                        /* DEBT(REG): Keep a0_ in $4 to match the original register allocation. */
-                        register void **a0_ __asm__("$4") = v0;
-                        /* DEBT(ORDER): Keep a0_ live at this point to preserve instruction scheduling. */
-                        __asm__("" : "+r"(a0_) : : "memory");
-                        v0[2] = p6a0;
-                        p[7] = sub250;
-                        v0[4] = p670;
-                        p[9] = sub2B0;
-                        w->scale2D0.x = f0;
-                        /* DEBT(ORDER): Keep f0 live at this point to preserve instruction scheduling. */
-                        __asm__("" : : "f"(f0) : "memory");
-                        w->scale2D0.y = f0;
-                        fn_ovl_a8b8(a0_);
-                    }
+                    v0[1] = p8c8;
+                    a0_ = v0;
+                    v0[2] = p6a0;
+                    p[7] = sub250;
+                    v0[4] = p670;
+                    p[9] = sub2B0;
+                    w->scale2D0.y = f0;
+                    w->scale2D0.x = f0;
+                    fn_ovl_a8b8(a0_);
                 }
             }
 

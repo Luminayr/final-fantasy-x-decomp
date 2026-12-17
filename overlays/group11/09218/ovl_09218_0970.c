@@ -94,8 +94,11 @@ void ovl_09218_0fd0(OvlCtxSmall *a0);
 
 static inline void copy_vec(Vec4 *dst, Vec4 *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 int ovl_09218_0970(void)
@@ -228,14 +231,15 @@ void ovl_09218_0f28(OvlCtxSmall *a0)
     func_002DCE38(a0->mat80, a0->mat80, mat);
     {
         /* DEBT(REG): Keep dst in $4 to avoid an extra move. */
-        register Vec4 *dst __asm__("$4") = &a0->pos;
+        Vec4 *dst = &a0->pos;
         Vec4 *src = (Vec4 *)a0->mat80[3];
         /* DEBT(REG): Keep two in $3 to avoid an extra move. */
-        register u8 two __asm__("$3");
-        MMI_COPY_LQ_A3(dst, src);
-        MMI_COPY_SQ_A3(dst);
-        two = 2;
-        a0->b126 = two;
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(dst), "r"(src)
+                         : "$7", "memory");
+        a0->b126 = 2;
     }
 }
 
@@ -251,39 +255,10 @@ void ovl_09218_0fd0(OvlCtxSmall *a0)
         return;
     }
     func_01B01AA0(-1, 21, mat);
-    {
-        float z = 0.0f;
-        Vec4 *a0_;
-        float f1;
-        float (*a1_)[4];
-        float f2;
-        Vec4 *a2_;
-        /* DEBT(ORDER): Keep z live across this instruction boundary. */
-        __asm__("" : "+f"(z) : : "memory");
-        a0_ = &out;
-        f1 = -1000.0f;
-        /* DEBT(ORDER): Keep a0_, f1 live across this instruction boundary. */
-        __asm__("" : "+r"(a0_), "+f"(f1) : : "memory");
-        a1_ = mat;
-        f2 = 1.0f;
-        /* DEBT(ORDER): Keep a1_, f2 live across this instruction boundary. */
-        __asm__("" : "+r"(a1_), "+f"(f2) : : "memory");
-        a2_ = &in;
-        /* DEBT(ORDER): Keep a2_ live across this instruction boundary. */
-        __asm__("" : "+r"(a2_) : : "memory");
-        /* DEBT(ORDER): Preserve the order of writes to the effect state. */
-        *(volatile float *)&in.x = f1;
-        *(volatile float *)&in.z = z;
-        in.w = f2;
-        /* DEBT(ORDER): Preserve the order of writes to the effect state. */
-        *(volatile float *)&mat[3][2] = z;
-        mat[3][1] = z;
-        mat[3][0] = z;
-        /* DEBT(ORDER): Prevent the compiler from moving adjacent memory accesses across this point. */
-        __asm__("" : : : "memory");
-        in.y = z;
-        func_002DCE08(a0_, a1_, a2_);
-    }
+    in.x = -1000.0f;
+    in.z = in.y = mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
+    in.w = 1.0f;
+    func_002DCE08(&out, mat, &in);
     ang = 3.1415927f - func_002E94A0(out.z, out.x);
     if (ang > 3.1415927f) {
         ang -= 6.2831855f;

@@ -88,14 +88,11 @@ void rcbgSceneChkSortLayer(W3Pool *t) {
 
     for (i = 0; i < n; i++, e++) {
         if (e->flags & 0x10) {
-            register int w0 __asm__("$4");
+            register int w0 __asm__("$4") = e->i04;
             register int neg1 __asm__("$6");
-            int w;
             int h;
-            int sz;
             int tmp;
             register int cond __asm__("$5");
-            w0 = e->i04;
             __asm__ volatile("" : "+r"(w0));
             neg1 = -1;
             h = e->i08;
@@ -108,21 +105,13 @@ void rcbgSceneChkSortLayer(W3Pool *t) {
             if (cond) {
                 tmp = addr;
             }
-            __asm__("" : "+r"(w0) : "r"(tmp));
-            w = w0 & ~0x7F;
-            __asm__("" : "+r"(h) : "r"(w));
-            h &= ~0x3F;
-            __asm__("" : "+r"(tmp) : "r"(h));
-            tmp >>= 6;
-            __asm__("" : "+r"(w) : "r"(tmp));
-            sz = w * h;
-            __asm__("" : "+r"(tmp) : "r"(sz));
-            e->tbp0 = tmp;
+            w0 = (w0 & ~0x7F) * (h & ~0x3F);
+            e->tbp0 = tmp >> 6;
             if (overflow != 0) {
                 __asm__("");
-                sz >>= 2;
+                w0 >>= 2;
             }
-            addr += sz;
+            addr += w0;
             if (overflow == 0 && addr > 0x67FFF) {
                 addr = 0xBC000;
                 e->tbp0 = 0x2F00;

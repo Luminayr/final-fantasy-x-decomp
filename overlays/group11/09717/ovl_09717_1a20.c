@@ -238,8 +238,11 @@ Ovl09717Obj *ovl_09717_1db8(int idx)
     t = &g_tbl_0660[idx];
     obj = &g_ovl_998c->objs[idx];
     func_01B05288(&g_ovl_9888, obj, t->w18, 0, 0, 0, t->f10);
-    MMI_COPY_LQ_A3(obj->pos, t->pos);
-    MMI_COPY_SQ_A3(obj->pos);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(obj->pos), "r"(t->pos)
+                     : "$7", "memory");
     obj->fC4 = t->f14;
     return obj;
 }
@@ -450,13 +453,19 @@ void ovl_09717_22b8(OvlEvt *e)
     pos = g_tbl_0c20[idx];
     f = (func_002B3DB0(0.1f) + 1.0f) * 0.3f;
     func_01B05288(&g_ovl_9888, obj, 5, 0, 0, 0, f);
-    MMI_COPY_LQ_A3(obj->pos, pos);
-    MMI_COPY_SQ_A3(obj->pos);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(obj->pos), "r"(pos)
+                     : "$7", "memory");
     obj++;
     f = (func_002B3DB0(0.1f) + 1.0f) * 0.3f;
     func_01B05288(&g_ovl_9888, obj, 7, 30, 0, 0, f);
-    MMI_COPY_LQ_A3(obj->pos, pos);
-    MMI_COPY_SQ_A3(obj->pos);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(obj->pos), "r"(pos)
+                     : "$7", "memory");
     obj->p104 = ovl_09717_2298;
     obj->w120 = 36;
 }

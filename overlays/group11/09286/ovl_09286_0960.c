@@ -52,7 +52,7 @@ int ovl_09286_0960(void)
     P8PppMgr *mgr;
     Ovl09286State *state;
     /* DEBT(REG): Keep ctx in $17 to avoid an extra move. */
-    register P8PObj *ctx __asm__("$17");
+    P8PObj *ctx;
     P8Task *t;
     int idx;
     int val;
@@ -66,8 +66,8 @@ int ovl_09286_0960(void)
 
     state = &g_ovl_state;
     idx = fn_ovl_0e88();
-    val = g_ovl_tab_0478[idx];
     ctx = g_ovl_ctx;
+    val = g_ovl_tab_0478[idx];
 
     fn_ovl_3bb0(mgr, ctx, 0, val - 1, 0, 0, 0.12f);
     fn_ovl_1290(-1, ctx->trans.f, 0);
@@ -80,13 +80,19 @@ int ovl_09286_0960(void)
     fn_ovl_3bb0(mgr, ctx, 1, val + 0x13, 0, (void *)fn_ovl_4150, 0.9f);
     fn_ovl_1290(0, ctx->trans.f, 0);
     ctx->rot.v.y = fn_ovl_1168(-1);
-    MMI_COPY_LQ_A3(ctx->trans.f, &v);
-    MMI_COPY_SQ_A3(ctx->trans.f);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(ctx->trans.f), "r"(&v)
+                     : "$7", "memory");
     fn_ovl_3338(p + 0x163040, g_ovl_res, g_ovl_dat_0498);
     ctx->attachment = p + 0x163040;
 
-    MMI_COPY_LQ_A3(&v, &v);
-    MMI_COPY_SQ_A3(&state->vec00);
+    __asm__ volatile("lq       $7, 0(%0)\n"
+                     "sq       $7, 0(%1)"
+                     :
+                     : "r"(&v), "r"(&state->vec00)
+                     : "$7", "memory");
     state->w24 = val;
     state->w28 = idx;
     state->w20 = 0;

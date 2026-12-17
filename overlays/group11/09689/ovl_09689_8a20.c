@@ -64,6 +64,7 @@ void func_01B08A20(Ctx8A20 *a0) {
     } arg;
     void *tmp0, *tmp1, *tmp2, *tmp3, *tmp4;
     u8 *s = a0->p04;
+    float f1;
 
 retry:
     switch (*(u32 *)(s + 0x18)) {
@@ -143,15 +144,13 @@ retry:
             func_01B0D668(p);
 
             {
-                float f1 = -1000.0f;
                 Args6 *a0p = p;
-                register float f0 __asm__("$f0") = 1.0f; /* DEBT(REG): pin to match ee-gcc register allocation */
-                __asm__ volatile("" : "+f"(f1), "+r"(a0p), "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                *(volatile float *)&vec[1] = fz;
-                *(volatile float *)&vec[2] = f1;
-                *(volatile float *)&vec[3] = f0;
+                f1 = -1000.0f;
+                vec[0] = fz;
+                vec[1] = fz;
+                vec[2] = f1;
+                vec[3] = 1.0f;
                 arg.p.a = s2;
-                *(volatile float *)&vec[0] = fz;
                 arg.p.b = mat;
                 func_01B0A708(a0p);
                 {
@@ -205,8 +204,8 @@ retry:
                     __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {
                         void *c = D_01B007D0;
-                        register float f1 __asm__("$f1") = 0.3f; /* DEBT(REG): pin to match ee-gcc register allocation */
-                        __asm__ volatile("" : "+f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        f1 = 0.3f;
+                        __asm__ volatile("" : "+f"(f1));
                         arg.p.a = s3;
                         {
                             void *d = s + 0x5D80;

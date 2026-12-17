@@ -284,7 +284,9 @@
       "func_01B2BC98": "0x01B2BC98",
       "func_01B2CCC8": "0x01B2CCC8",
       "func_01B2CCF0": "0x01B2CCF0",
-      "g_ptr_2e0d4": "0x01B2E0D4"
+      "g_ptr_2e0d4": "0x01B2E0D4",
+      "g_sym_0b28": "0x01B00B28",
+      "g_sym_2e0a8": "0x01B2E0A8"
     }
   },
   {

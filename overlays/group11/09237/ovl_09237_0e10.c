@@ -38,10 +38,13 @@ void func_01B00E10(W3Task *t)
     i = t->frame[t->sp].count;
     g = g + e;
     MIPS_MFC1_NV(v, g);
-    VU0_LQC2_INPUTS(31, D_01B01400, tmp, tmp);
-    VU0_QMTC2(30, v);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, tmp);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "qmtc2    %2, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(D_01B01400), "r"(tmp), "r"(v)
+                     : "memory");
 
     if (i == 0) {
         o->acc[0] = tmp[0];
@@ -74,11 +77,14 @@ void func_01B00E10(W3Task *t)
         n = (int)((x - D_01B013A4) * 32768.0f / ((float)D_01B01398 - D_01B013A4));
         y = -eff_sin_t[(n & 0xFFFF) >> 4] * 15.0f;
     }
-    old = *(float *)&t->frame[t->sp].arg2;
+    g = *(float *)&t->frame[t->sp].arg2;
     *(float *)&t->frame[t->sp].arg2 = y;
-    VU0_LQC2(31, 0, o->pos);
-    VU0_SQC2(31, 0, p);
-    dy = y - old;
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(o->pos), "r"(p)
+                     : "memory");
+    dy = y - g;
     p[1] += dy;
     o->pos[0] = p[0];
     o->pos[2] = p[2];

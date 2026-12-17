@@ -9,8 +9,11 @@
 #include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 typedef struct {
@@ -143,7 +146,7 @@ extern void func_01B061E8(void *, float);
 extern void func_01B040D8(s32, float);
 extern void func_01B08AA0(void *, s32, s32, float, float);
 extern void func_01B056A8(void *, void *);
-extern void func_01B05238(void *, void *, s32, s32, s32, s32, float);
+extern s32 func_01B05238(void *, void *, s32, s32, s32, s32, float);
 extern void func_01B088E8(void *, s32);
 extern void func_01B09270(void *, s32);
 
@@ -266,10 +269,11 @@ void ovl_09646_1668(void)
     float v00[4];
     float v10[4];
     /* DEBT(REG): Keep w in $16 to avoid an extra move. */
-    register Work9646 *w __asm__("$16") = D_01B098A0;
+    Work9646 *w;
     /* DEBT(REG): Keep p10 in $18 to avoid an extra move. */
-    register float *p10 __asm__("$18");
+    float *p10;
 
+    w = D_01B098A0;
     func_01B02918(0, v00, 0);
     copy_vec(w->v1A60, v00);
     v10[0] = 0.0f;
@@ -277,8 +281,8 @@ void ovl_09646_1668(void)
     {
         float *dst = w->v1980;
         v10[2] = 0.0f;
-        p10 = v10;
         v10[3] = 0.0f;
+        p10 = v10;
         copy_vec(dst, p10);
     }
     copy_vec(w->v1990, v00);
@@ -395,9 +399,8 @@ void ovl_09646_1940(void)
     copy_vec(w->v1A00, w->v19A0);
     {
         /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-        register float *d __asm__("$3") = w->v1A10;
+        float *d = w->v1A10;
         /* DEBT(ORDER): Keep d live across this instruction boundary. */
-        __asm__ volatile("" : "+r"(d));
         copy_vec(d, w->v19B0);
     }
     w->v1A10[1] -= 1.0f;
@@ -409,9 +412,8 @@ void ovl_09646_1940(void)
     copy_vec(w->v1A20, w->v19C0);
     {
         /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-        register float *d __asm__("$3") = w->v1A30;
+        float *d = w->v1A30;
         /* DEBT(ORDER): Keep d live across this instruction boundary. */
-        __asm__ volatile("" : "+r"(d));
         copy_vec(d, w->v19D0);
     }
     w->v1A30[1] -= 1.0f;
@@ -423,9 +425,8 @@ void ovl_09646_1940(void)
     copy_vec(w->v1A40, w->v19E0);
     {
         /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-        register float *d __asm__("$3") = w->v1A50;
+        float *d = w->v1A50;
         /* DEBT(ORDER): Keep d live across this instruction boundary. */
-        __asm__ volatile("" : "+r"(d));
         copy_vec(d, w->v19F0);
     }
     w->v1A50[1] -= 1.0f;
@@ -664,25 +665,13 @@ void ovl_09646_2278(void)
 
     s = &w->sub2[0];
     func_01B05238(&D_01B09718, s, 0xD, 0x13, 0, 0, 0.015f);
-    {
-        /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-        register float *d __asm__("$3") = s->pos;
-        /* DEBT(ORDER): Keep d live across this instruction boundary. */
-        __asm__ volatile("" : "+r"(d));
-        copy_vec(d, w->v1AA0[0]);
-    }
+    copy_vec(s->pos, w->v1AA0[0]);
     s->fC4 = w->f22F0;
     s->pos[1] -= 0.5f;
 
     s = &w->sub2[1];
     func_01B05238(&D_01B09718, s, 0xD, 0x1B, 0, 0, 0.015f);
-    {
-        /* DEBT(REG): Keep d in $3 to avoid an extra move. */
-        register float *d __asm__("$3") = s->pos;
-        /* DEBT(ORDER): Keep d live across this instruction boundary. */
-        __asm__ volatile("" : "+r"(d));
-        copy_vec(d, w->v1AA0[1]);
-    }
+    copy_vec(s->pos, w->v1AA0[1]);
     s->fC4 = w->f22F0;
     s->pos[1] -= 0.5f;
 }
@@ -698,11 +687,10 @@ void ovl_09646_2470(void)
     float *p19D0 = w->v19D0;
     /* DEBT(REG): Keep p19F0 in $9 to avoid an extra move. */
     register float *p19F0 __asm__("$9") = w->v19F0;
-    /* DEBT(REG): Keep v2 in $8 to avoid an extra move. */
-    register float *v2 __asm__("$8") = v[2];
+    float *v2 = v[2];
     float (*vp)[4] = v;
-    s32 *tp = w->timer;
     s32 i;
+    s32 *tp = w->timer;
 
     for (i = 0; i < 3; i++) {
         float t;

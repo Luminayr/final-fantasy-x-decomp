@@ -1,17 +1,22 @@
 #include "scene.h"
 #include "vu0.h"
 
-#include "ovl_resident.h"
-#define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
+static inline void copy_vec(void *dst, void *src)
+{
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
+}
+#define COPY_VEC(dst, src) copy_vec((dst), (src))
 
 extern void D_01B05230(P8Task *);
 extern void D_01B05608(P8PObj *);
 
 extern void func_01B066A0(float *dst);
+extern float func_002B3DB0(float a0);
 extern void func_01B0ABF8(float *dst, float *a1, float *a2);
 extern void func_01B07328(s32 a0, float *a1, s32 a2);
 extern void func_01B0AAF0(float *a0, float *a1, float *a2);
 extern float func_01B0AC98(float *a0, float *a1);
+extern s32 func_001ACEA0(void);
 
 void func_01B05650(P9Vm *a0)
 {
@@ -51,21 +56,17 @@ void func_01B05650(P9Vm *a0)
         func_01B0ABF8(v10, v00, v20);
     }
 
-    {
-        /* DEBT(REG): Retain the entry vector in s3 across transform calls. */
-        register float *v260 __asm__("$19") = ent->start;
-        COPY_VEC(v260, v00);
-        target = g->cur_slot->targets[subC->next];
-        func_01B07328(target, ent->end, 4);
-        if (subC->mode == 0) {
-            ent->end[0] += func_002B3DB0(4.0f);
-            ent->end[1] += func_002B3DB0(4.0f);
-            ent->end[2] += func_002B3DB0(4.0f);
-        }
-
-        func_01B0AAF0(ent->rotation, v260, ent->end);
-        frames = (s32)(func_01B0AC98(v260, ent->end) / 10.0f) + 1;
+    COPY_VEC(ent->start, v00);
+    target = g->cur_slot->targets[subC->next];
+    func_01B07328(target, ent->end, 4);
+    if (subC->mode == 0) {
+        ent->end[0] += func_002B3DB0(4.0f);
+        ent->end[1] += func_002B3DB0(4.0f);
+        ent->end[2] += func_002B3DB0(4.0f);
     }
+
+    func_01B0AAF0(ent->rotation, ent->start, ent->end);
+    frames = (s32)(func_01B0AC98(ent->start, ent->end) / 10.0f) + 1;
     ent->remaining = frames;
     if (frames < 0) {
         ent->remaining = 1;

@@ -33,16 +33,6 @@ DEFINE_THREE_QUARTER(centerThreeQuarter, "$3")
 /* DEBT(REG): DEFINE_THREE_QUARTER selects $5 for register operand 1 at this call. */
 DEFINE_THREE_QUARTER(sideThreeQuarter, "$5")
 
-static __inline__ void defaultThreeQuarter(float *out, float *start, float *end)
-{
-    /* DEBT(REG): Keep factor in $3 for the assignment from 0x3f400000. */
-    register unsigned int factor __asm__("$3");
-    VECTOR_DELTA(out, start, end);
-    factor = 0x3f400000;
-    SCALE_VECTOR(out, factor, "memory");
-    addStart(out, start);
-}
-
 /* DEBT(REG): The quarter-point interpolation loads the scalar in the GPR
  * consumed by qmtc2 at each call site. */
 #define DEFINE_QUARTER(name, reg) \
@@ -84,19 +74,13 @@ static __inline__ PathFrame *stackFrame(PathFrame *base)
     float dx = (sign) > 0 ? initialX : -2.0f; \
     /* DEBT(REG): Keep dz in $f1 for the assignment to frame.offset.f[2]. */ \
     register float dz __asm__("$f1") = -18.0f; \
-    /* DEBT(REG): Keep rotationArg in $4 for the assignment from (sign) > 0 ? initialRotation : scratch->rotation.f. */ \
-    register float *rotationArg __asm__("$4"); \
-    /* DEBT(REG): Keep offsetArg in $6 for the assignment from (sign) > 0 ? frame.offset.f : initialOffset. */ \
-    register float *offsetArg __asm__("$6"); \
-    rotationArg = (sign) > 0 ? initialRotation : scratch->rotation.f; \
-    offsetArg = (sign) > 0 ? frame.offset.f : initialOffset; \
-    /* DEBT(ORDER): Require offsetArg at this point to constrain instruction scheduling. */ \
-    if ((sign) > 0) __asm__("" : : "r"(offsetArg)); \
-    /* DEBT(ORDER): Require rotationArg at this point to constrain instruction scheduling. */ \
-    if ((sign) < 0) __asm__("" : : "r"(rotationArg)); \
+    initialRotation = (sign) > 0 ? initialRotation : scratch->rotation.f; \
+    initialOffset = (sign) > 0 ? frame.offset.f : initialOffset; \
+    /* DEBT(ORDER): Require argument pointer at this point to constrain instruction scheduling. */ \
+    __asm__("" : : "r"((sign) > 0 ? initialOffset : initialRotation)); \
     frame.offset.f[0] = dx; \
     frame.offset.f[2] = dz; \
-    func_01B06FE8(rotationArg, frame.point.f, offsetArg); \
+    func_01B06FE8(initialRotation, frame.point.f, initialOffset); \
     frame.point.f[1] += 1; \
     objectPosition = path->moving.trans.f; \
     copyPathPoint(objectPosition, frame.point.f); \
@@ -237,7 +221,7 @@ void func_01B02D18(void)
         default:
             initialRotation = frame.rotation.f;
             initialOffset = frame.offset.f;
-            SIDE_PATH(-1, defaultThreeQuarter, stackFrame(&frame), centerQuarter, centerMiddle);
+            SIDE_PATH(-1, centerThreeQuarter, stackFrame(&frame), centerQuarter, centerMiddle);
             break;
         }
         copyPathPoint(path->spline.endCopy[0], endpoint);

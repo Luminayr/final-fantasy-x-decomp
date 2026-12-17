@@ -1,9 +1,8 @@
 /* One function shared by containers 09487, 09730: the includer defines SHARED_FN and declares the types and externs. */
 int SHARED_FN(Slot80 *p)
 {
-    PppPdt **arr = D_01B007B0->parts;
-    /* DEBT(REG): Keep h in $3 to avoid an extra move. */
-    register HeapMgr *h __asm__("$3") = &D_01B007B8;
+    HeapCfg *cfg = D_01B007B0;
+    PppPdt **arr = cfg->parts;
     float s;
     float y;
 

@@ -38,8 +38,6 @@ extern int func_002EC198(double, double);
             model[0][0] = model[1][1] = model[2][2] = scale;                                       \
             row = translation_row;                                                                 \
             TRANSFORM_POINT(row, D_006A3970, v);                                                   \
-            /* DEBT(ORDER): Keep row live across this point. */ \
-                                                                  \
             projection = D_006A3A70;                                                               \
             VU0_ABM_MUL_MATRIX(projected, projection, model);                                      \
             shape = curve->shape;                                                                  \

@@ -135,10 +135,11 @@ void func_00119840(void)
     }
     {
         register u8 *b0 __asm__("$6") = (u8 *)0x2000000;
-        register u8 *b1 __asm__("$3") = (u8 *)0x2000000;
+        u8 *b1;
         u8 *b2;
         s32 btn;
         btn = *(volatile s32 *)(b0 + 0x4ABC);
+        b1 = (u8 *)0x2000000;
         b2 = (u8 *)0x2000000;
         __asm__ volatile("" : "+r"(b2));
         fx = *(float *)(b1 + 0x4AC0);

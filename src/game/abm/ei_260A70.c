@@ -2,6 +2,7 @@
 #define func_00264248 _hdr_func_00264248
 #define func_002DD968 _hdr_func_002DD968
 #define func_001BE7B8 _hdr_func_001BE7B8
+#define func_00293740 _hdr_func_00293740
 #include "common.h"
 #include "ffx/menu_sound.h"
 #include "ffx/particle_slot.h"
@@ -16,6 +17,9 @@
 #undef func_001BE7B8
 #undef func_002DD968
 #undef func_00264248
+#undef func_00293740
+
+extern s32 func_00293740(void);
 
 AbmGridPoint *func_0025A0C8(int i);
 
@@ -161,7 +165,6 @@ float func_002DCEA0(float *, float *);
 
 WorkEnt *func_00260F88(AbmGridPoint *pt, float *dir, EntFilterFn cb)
 {
-    register AbmGridPoint *rpt __asm__("$19") = pt; /* DEBT(REG): retain the cursor across filter calls */
     float v[4];
     WorkEnt *best = 0;
     WorkEnt *e = lpamng->ents;
@@ -175,10 +178,6 @@ WorkEnt *func_00260F88(AbmGridPoint *pt, float *dir, EntFilterFn cb)
         float dot;
         float dist;
         float score;
-        union {
-            int i;
-            float f;
-        } u;
 
         if (e->parameterId == 0xFFFF) {
             continue;
@@ -187,24 +186,22 @@ WorkEnt *func_00260F88(AbmGridPoint *pt, float *dir, EntFilterFn cb)
             continue;
         }
         {
-            float px = rpt->x;
-            float py = rpt->y;
+            float px = pt->x;
+            float py = pt->y;
             v[0] = (float)e->x - px;
             v[1] = (float)e->y - py;
         }
         dot = func_002DCEA0(v, dir);
         if (dot > 0.5f) {
-            register int bits __asm__("$2"); /* DEBT(REG): VU length before conversion to float */
-            VU0_LQC2(10, 0, v);
-            VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-            VU0_OP("vaddx.y $vf10, $vf10, $vf10x");
-            VU0_OP("vaddy.z $vf10, $vf10, $vf10y");
-            VU0_OP("vsqrt Q, $vf10z");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf10, $vf0, Q");
-            VU0_QMFC2_NI(bits, 10);
-            u.i = bits;
-            dist = u.f;
+            __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                             "vmul.xyz $vf10, $vf10, $vf10\n"
+                             "vaddx.y  $vf10, $vf10, $vf10x\n"
+                             "vaddy.z  $vf10, $vf10, $vf10y\n"
+                             "vsqrt    Q, $vf10z\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf10, $vf0, Q\n"
+                             "qmfc2.ni %0, $vf10"
+                             : "=r"(dist) : "r"(v));
             if (dist > 0.0f) {
                 score = dot / (dist * dist);
                 if (score > best_score) {
@@ -229,10 +226,6 @@ WorkEnt *func_00261130(float *out_dist, AbmGridPoint *pt, EntFilterFn cb)
     v[2] = 0.0f;
     for (; e < end; e++) {
         float dist;
-        union {
-            int i;
-            float f;
-        } u;
 
         if (e->parameterId == 0xFFFF) {
             continue;
@@ -243,17 +236,15 @@ WorkEnt *func_00261130(float *out_dist, AbmGridPoint *pt, EntFilterFn cb)
         v[0] = (float)e->x - pt->x;
         v[1] = (float)e->y - pt->y;
         {
-            register int bits __asm__("$2"); /* DEBT(REG): VU length before conversion to float */
-            VU0_LQC2(10, 0, v);
-            VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-            VU0_OP("vaddx.y $vf10, $vf10, $vf10x");
-            VU0_OP("vaddy.z $vf10, $vf10, $vf10y");
-            VU0_OP("vsqrt Q, $vf10z");
-            VU0_OP("vwaitq");
-            VU0_OP("vaddq.x $vf10, $vf0, Q");
-            VU0_QMFC2_NI(bits, 10);
-            u.i = bits;
-            dist = u.f;
+            __asm__ volatile("lqc2     $vf10, 0(%1)\n"
+                             "vmul.xyz $vf10, $vf10, $vf10\n"
+                             "vaddx.y  $vf10, $vf10, $vf10x\n"
+                             "vaddy.z  $vf10, $vf10, $vf10y\n"
+                             "vsqrt    Q, $vf10z\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf10, $vf0, Q\n"
+                             "qmfc2.ni %0, $vf10"
+                             : "=r"(dist) : "r"(v));
         }
         if (dist < best_dist) {
             best_dist = dist;
@@ -674,16 +665,19 @@ finish:
             }
             {
                 float dist;
-                VU0_LQC2(9, 0, lpamng->moveStart);
-                VU0_LQC2(10, 0, v0);
-                VU0_OP("vsub.xyz $vf10, $vf10, $vf9");
-                VU0_OP("vmul.xyz $vf10, $vf10, $vf10");
-                VU0_OP("vaddy.x $vf10, $vf10, $vf10y");
-                VU0_OP("vaddz.x $vf10, $vf10, $vf10z");
-                VU0_OP("vsqrt Q, $vf10x");
-                VU0_OP("vwaitq");
-                VU0_OP("vaddq.x $vf10, $vf0, Q");
-                VU0_QMFC2_NI(dist, 10);
+                __asm__ volatile("lqc2     $vf9, 0(%1)\n"
+                                 "lqc2     $vf10, 0(%2)\n"
+                                 "vsub.xyz $vf10, $vf10, $vf9\n"
+                                 "vmul.xyz $vf10, $vf10, $vf10\n"
+                                 "vaddy.x  $vf10, $vf10, $vf10y\n"
+                                 "vaddz.x  $vf10, $vf10, $vf10z\n"
+                                 "vsqrt    Q, $vf10x\n"
+                                 "vwaitq\n"
+                                 "vaddq.x  $vf10, $vf0, Q\n"
+                                 "qmfc2.ni %0, $vf10"
+                                 : "=r"(dist)
+                                 : "r"(lpamng->moveStart), "r"(v0)
+                                 : "memory");
                 if (dist > 0.0f) {
                     lpamng->moveStep = 8.0f / dist;
                 } else {
@@ -746,12 +740,14 @@ void func_00262740(void)
         lpamng->active.update = lpamng->resume.update;
         lpamng->resume.update = 0;
     } else {
-        VU0_QMTC2_NI(2, mng->moveProgress);
-        VU0_OP("vsqrt Q, $vf2x");
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf2, $vf0, Q");
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): reload the manager after the VU square root */
-        VU0_QMFC2_NI(t, 2);
+        __asm__ volatile("qmtc2.ni %0, $vf2\n"
+                         "vsqrt    Q, $vf2x\n"
+                         "vwaitq\n"
+                         "vaddq.x  $vf2, $vf0, Q"
+                         :
+                         : "r"(mng->moveProgress)
+                         : "memory");
+        __asm__ volatile("qmfc2.ni %0, $vf2" : "=r"(t));
         mng = lpamng;
         t = (mng->targetRadius - mng->startRadius) * t + mng->startRadius;
         p = mng->points;
@@ -1483,8 +1479,7 @@ void ATTR_REG_PREC_S3 func_00264330(int slot, int filter)
     u8 *pos;
     int count;
     int i;
-    /* DEBT(FAKE): retain the incoming high half of s1. Only the low item ID is consumed. */
-    register u32 packed __asm__("$17"); /* DEBT(REG): s1 carries the unused high half across the item loop. */
+    union { u32 w; u16 id; } packed;
 
     func_0024CB58(filter);
     count = MsGetSaveSP();
@@ -1492,9 +1487,8 @@ void ATTR_REG_PREC_S3 func_00264330(int slot, int filter)
         int item = TOAmapGetItemType(i);
 
         if (func_001BFE30(item) > 0 && MsGetRomItem(item, &pos)->sphereIndex != 0xFF) {
-            u16 id = item;
-            packed = (packed & 0xFFFF0000U) | id;
-            func_0025B050(slot, 0, packed);
+            packed.id = item;
+            func_0025B050(slot, 0, packed.w);
         }
     }
 }
@@ -1608,12 +1602,12 @@ void func_00264748(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, i
 #endif
 void ATTR_REG_PREC_S3 func_00264780(AbmMenuWindow *menu, AbmMenuEntry *entry, s32 index, s32 x, s32 rowY) {
     PartySlot *player;
-    register s32 y __asm__("$19"); /* DEBT(REG): keeps row Y in s3 across the label and number draws. */
+    s32 y; /* DEBT(REG): keeps row Y in s3 across the label and number draws. */
     s32 value;
     u32 stat;
 
-    y = rowY - 4;
     player = MsGetSavePlayerPtr(lpamng->currentPlayer);
+    y = rowY - 4;
     func_00257108(entry->label.text, x, y);
     /* Slot 1 registers exactly ten stat rows with indices 0 through 9. */
     stat = entry->arg.word;
@@ -1980,16 +1974,19 @@ after_25B160:
     {
         u8 *m = lpamng->transform.matrix;
         float *s = &lpamng->scale[0];
-        VU0_LQC2(9, 0x0, s);
-        VU0_LQC2(10, 0x0, m);
-        VU0_LQC2(11, 0x10, m);
-        VU0_LQC2(12, 0x20, m);
-        VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-        VU0_OP("vmuly.xyz $vf11, $vf11, $vf9y");
-        VU0_OP("vmulz.xyz $vf12, $vf12, $vf9z");
-        VU0_SQC2(10, 0x0, m);
-        VU0_SQC2(11, 0x10, m);
-        VU0_SQC2(12, 0x20, m);
+        __asm__ volatile("lqc2     $vf9, 0x0(%0)\n"
+                         "lqc2     $vf10, 0x0(%1)\n"
+                         "lqc2     $vf11, 0x10(%1)\n"
+                         "lqc2     $vf12, 0x20(%1)\n"
+                         "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                         "vmuly.xyz $vf11, $vf11, $vf9y\n"
+                         "vmulz.xyz $vf12, $vf12, $vf9z\n"
+                         "sqc2     $vf10, 0x0(%1)\n"
+                         "sqc2     $vf11, 0x10(%1)\n"
+                         "sqc2     $vf12, 0x20(%1)"
+                         :
+                         : "r"(s), "r"(m)
+                         : "memory");
     }
     v0.w = 1.0f;
     func_002DCE08(&lpamng->transform.parts.translation[0], lpamng->transform.matrix, &v0);
@@ -2023,7 +2020,6 @@ void func_002659F8(void)
         func_00260980();
         func_002B2810();
         func_00293740();
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep the manager address in v1 after reset. */
         lpamng->f1156B = 0;
     }
 }

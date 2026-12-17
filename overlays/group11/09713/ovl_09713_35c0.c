@@ -20,6 +20,7 @@ extern void func_01B03490(s32, s32, s32, s32, s32, s32, unsigned long);
 
 s32 func_01B035C0(float *a0, float *a1, unsigned long a2)
 {
+    register struct vector_frame *vectors __asm__("$29");
     struct vector_frame {
         float p0[4];
         float p1[4];

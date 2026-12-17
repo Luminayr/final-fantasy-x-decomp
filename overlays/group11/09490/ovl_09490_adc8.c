@@ -71,15 +71,21 @@ void func_01B0ADC8(P8Task *task) {
             if ((p->flags & 2) != 0) {
                 func_002DD998(&p->acceleration, &p->acceleration, p->accelerationScale);
             }
-            VU0_LQC2(1, 0, &p->velocity);
-            VU0_LQC2(2, 0, &p->acceleration);
-            VU0_OP("vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz");
-            VU0_SQC2(1, 0, &p->velocity);
+            __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                             "lqc2     $vf2, 0(%1)\n"
+                             "vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz\n"
+                             "sqc2     $vf1, 0(%0)"
+                             :
+                             : "r"(&p->velocity), "r"(&p->acceleration)
+                             : "memory");
 
-            VU0_LQC2(1, 0, &p->pos);
-            VU0_LQC2(2, 0, &p->velocity);
-            VU0_OP("vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz");
-            VU0_SQC2(1, 0, &p->pos);
+            __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                             "lqc2     $vf2, 0(%1)\n"
+                             "vadd.xyz $vf1xyz, $vf1xyz, $vf2xyz\n"
+                             "sqc2     $vf1, 0(%0)"
+                             :
+                             : "r"(&p->pos), "r"(&p->velocity)
+                             : "memory");
         }
 
         sc = p->baseScale;

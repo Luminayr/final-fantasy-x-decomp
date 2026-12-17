@@ -20,12 +20,15 @@ void ovl_09621_01b0acb0(char **a0)
     p = *a0;
     v1 = vec1;
     src = p + 0x80;
-    VU0_OP("vaddw.xyz $vf31, $vf0, $vf0w");
-    VU0_OP("vmove.w $vf31, $vf0");
-    VU0_SQC2(31, 0, vec0);
-    VU0_LQC2(31, 0, src);
-    VU0_OP("vftoi0.xyzw $vf31, $vf31");
-    VU0_SQC2(31, 0, v1);
+    __asm__ volatile("vaddw.xyz $vf31, $vf0, $vf0w\n"
+                     "vmove.w  $vf31, $vf0\n"
+                     "sqc2     $vf31, 0(%0)\n"
+                     "lqc2     $vf31, 0(%1)\n"
+                     "vftoi0.xyzw $vf31, $vf31\n"
+                     "sqc2     $vf31, 0(%2)"
+                     :
+                     : "r"(vec0), "r"(src), "r"(v1)
+                     : "memory");
     func_00173650(p + 0xC0);
     func_00173720(vec0);
     yiRenderDisable(4);

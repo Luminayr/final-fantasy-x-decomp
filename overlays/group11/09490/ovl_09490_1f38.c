@@ -3,8 +3,11 @@
 
 #include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src) {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 void func_01B01F38(P8Task *arg0) {
@@ -32,8 +35,11 @@ void func_01B01F38(P8Task *arg0) {
             func_01B01B58(blk->mode, pos);
         }
         func_01B04478(item->angles, pos, 0x80);
-        MMI_COPY_LQ_A3(pos, pos);
-        MMI_COPY_SQ_A3(item->moving.trans.f);
+        __asm__ volatile("lq       $7, 0(%0)\n"
+                         "sq       $7, 0(%1)"
+                         :
+                         : "r"(pos), "r"(item->moving.trans.f)
+                         : "$7", "memory");
 
         if (item->remaining == 0) {
             func_01B01E90(item, item->angles, blk->mode);
@@ -50,8 +56,11 @@ void func_01B01F38(P8Task *arg0) {
             if (func_00116068() != 0) {
                 trail->steps--;
             }
-            MMI_COPY_LQ_A3(pos, item->end);
-            MMI_COPY_SQ_A3(pos);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(pos), "r"(item->end)
+                             : "$7", "memory");
         } else {
             blk->completed++;
             func_01B07080(arg0);

@@ -25,7 +25,7 @@ struct Node1168_09114_01b110d8 {
     u8 pad9E[0x2E];
     float fCC;
     u8 padD0[0x1C];
-    u32 wEC;
+    float fEC;
     u8 padF0[0x38];
     u32 w128;
     u32 w12C;
@@ -94,14 +94,17 @@ void func_01B11168(CameraInit *a)
     }
 
     v = n->vec20;
-    VU0_SQC2(0, 0x0, v);
-    VU0_SQC2(0, 0x10, v);
-    VU0_SQC2(0, 0x20, v);
-    VU0_SQC2(0, 0x30, v);
-    VU0_SQC2(0, 0x40, v);
-    VU0_SQC2(0, 0x90, v);
-    VU0_SQC2(0, 0xA0, v);
-    VU0_SQC2(0, 0xC0, v);
+    __asm__ volatile("sqc2     $vf0, 0x0(%0)\n"
+                     "sqc2     $vf0, 0x10(%0)\n"
+                     "sqc2     $vf0, 0x20(%0)\n"
+                     "sqc2     $vf0, 0x30(%0)\n"
+                     "sqc2     $vf0, 0x40(%0)\n"
+                     "sqc2     $vf0, 0x90(%0)\n"
+                     "sqc2     $vf0, 0xA0(%0)\n"
+                     "sqc2     $vf0, 0xC0(%0)"
+                     :
+                     : "r"(v)
+                     : "memory");
 
     n->w12C = 0;
     n->w128 = 0;
@@ -113,19 +116,11 @@ void func_01B11168(CameraInit *a)
     n->p134 = func_001CEA70(1, 0, 7);
     n->f6C = func_001AA038();
     {
-        int arg1 = 1;
         int r;
         f = a->distance;
-        /* DEBT(ORDER): Keep the index and distance ready before clearing the interpolation phase. */
-        __asm__("" : "+r"(arg1), "+f"(f) : : "memory");
-        n->wEC = 0;
-        /* DEBT(ORDER): Clear the interpolation phase before storing its target. */
-        __asm__("" : : "m"(n->wEC));
-        n->fCC = f;
-        /* DEBT(ORDER): Store the target distance before initializing the current distance. */
-        __asm__("" : : "m"(n->fCC));
-        n->f68 = f;
-        func_001D9F08(arg1);
+        n->fEC = 0.0f;
+        n->fCC = n->f68 = f;
+        func_001D9F08(1);
         func_001A9DB8(n->p134, 0);
         r = func_001A9DB8(n->p134, 1);
         /* DEBT(ORDER): Keep the second channel setup call before the function epilogue. */

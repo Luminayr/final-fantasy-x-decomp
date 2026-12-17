@@ -6,8 +6,11 @@
 #include "ovl_resident.h"
 static inline void copy_vec(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 #define COPY_VEC(dst, src) do { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); } while (0)
@@ -109,17 +112,9 @@ void func_01B04D48(void)
 
     func_01B09C48(&D_01B0DBE0, w, 15, 0, 0, 0, 0.5f);
     {
-        /* DEBT(REG): Keep the vector destination in a0 through the quadword copy. */
-        register void *dst __asm__("$4") = &w->trans.q;
-        COPY_VEC(dst, base->origin);
-    }
-    {
-        /* DEBT(REG): Keep the high work offset in v1 for the address calculation. */
-        register u32 off __asm__("$3") = 0x8000;
         u8 *hi;
-        /* DEBT(ORDER): Form the high offset before adding the work pointer. */
-        __asm__("" : "+r"(off));
-        hi = (u8 *)base + off;
+        copy_vec(&w->trans.q, base->origin);
+        hi = (u8 *)base + 0x8000;
         *(s32 *)(hi + (offsetof(Scene9688, subC.mode) - 0x8000)) = 0;
         w->rot.v.y = *(float *)(hi + (offsetof(Scene9688, heading) - 0x8000));
     }
@@ -169,19 +164,17 @@ void func_01B04EE8(P8Task *task)
     }
     {
         float *pos = sub->start;
-        float y;
         float *vel;
-        COPY_VEC(tmp, pos);
-        y = sub->velocity[1];
-        /* DEBT(ORDER): Compute the height before updating the velocity pointer. */
+        copy_vec(tmp, pos);
         vel = sub->velocity;
-        /* DEBT(ORDER): Keep the velocity address live until the height update. */
-        __asm__ volatile("" : "+f"(y), "+r"(vel));
-        sub->velocity[1] = y + 0.05f;
-        VU0_LQC2(1, 0, pos);
-        VU0_LQC2(2, 0, vel);
-        VU0_OP("vadd.xyz $vf1, $vf1, $vf2");
-        VU0_SQC2(1, 0, pos);
+        sub->velocity[1] += 0.05f;
+        __asm__ volatile("lqc2     $vf1, 0(%0)\n"
+                         "lqc2     $vf2, 0(%1)\n"
+                         "vadd.xyz $vf1, $vf1, $vf2\n"
+                         "sqc2     $vf1, 0(%0)"
+                         :
+                         : "r"(pos), "r"(vel)
+                         : "memory");
     }
 
     wrap_angle(&sub->rotation[0], sub->spin[0]);
@@ -289,8 +282,6 @@ void func_01B05230(P8Task *task)
             func_01B07828(-1, 11, sub->start);
             task->top->fn = func_01B050A0;
         } else {
-            /* DEBT(REG): Preserve the random rotation increment in f3 through the clamp. */
-            register float r __asm__("$f3");
             float *v2a0;
             float *v2b0;
             __asm__ volatile("lq $7, 0(%0)" : : "r"(tmp) : "$7", "memory");
@@ -304,25 +295,21 @@ void func_01B05230(P8Task *task)
             __asm__ volatile("sq $7, 0(%0)" : : "r"(v2a0) : "memory");
             tmp[0] = func_002B3DB0(0.5f);
             tmp[1] = -(func_002B3DB0(0.5f) + 1.0f);
-            r = func_002B3DB0(0.05f) + 0.05f;
-            if (r < 0.025f && r > -0.025f) {
-                r = 0.05f;
+            t = func_002B3DB0(0.05f) + 0.05f;
+            if (t < 0.025f && t > -0.025f) {
+                t = 0.05f;
             }
             {
-                /* DEBT(REG): Hold the velocity multiplier in f0 for the product. */
-                register float c10 __asm__("$f0") = 10.0f;
-                /* DEBT(REG): Prepare the first transform argument in a0 before the multiply. */
+                float c10 = 10.0f;
                 float *p0;
                 float *p1;
                 float *p2;
                 float one;
                 float prod;
                 p0 = sub->rotation;
-                /* DEBT(ORDER): Form the first transform argument before loading the unit constant. */
                 one = 1.0f;
                 p1 = v2a0;
-                /* DEBT(ORDER): Prepare the second transform argument before the multiply. */
-                prod = r * c10;
+                prod = t * c10;
                 p2 = tmp;
                 /* DEBT(ORDER): Finish the product and third argument before the vector stores. */
                 tmp[3] = one;
@@ -347,18 +334,19 @@ void func_01B05230(P8Task *task)
             __asm__ volatile("lq $7, 0(%0)" : : "r"(v2a0) : "$7", "memory");
             __asm__ volatile("sq $7, 0(%0)" : : "r"(sub->end) : "memory");
             {
-                /* DEBT(REG): Receive the squared length from VU0 in a3. */
-                register u32 len_bits __asm__("$7");
                 float len;
-                VU0_LQC2(1, 0, v2a0);
-                VU0_OP("vmul.xyz $vf1, $vf1, $vf1");
-                VU0_OP("vaddy.x $vf1x, $vf1x, $vf1y");
-                VU0_OP("vaddz.x $vf1x, $vf1x, $vf1z");
-                VU0_OP("vsqrt Q, $vf1x");
-                VU0_OP("vwaitq");
-                VU0_OP("vaddq.x $vf1x, $vf0x, Q");
-                VU0_QMFC2(len_bits, 1);
-                __asm__ volatile("mtc1 %1, %0" : "=f"(len) : "r"(len_bits));
+                __asm__ volatile("lqc2     $vf1, 0(%1)\n"
+                                 "vmul.xyz $vf1, $vf1, $vf1\n"
+                                 "vaddy.x  $vf1x, $vf1x, $vf1y\n"
+                                 "vaddz.x  $vf1x, $vf1x, $vf1z\n"
+                                 "vsqrt    Q, $vf1x\n"
+                                 "vwaitq\n"
+                                 "vaddq.x  $vf1x, $vf0x, Q\n"
+                                 "qmfc2    $7, $vf1\n"
+                                 "mtc1     $7, %0"
+                                 : "=f"(len)
+                                 : "r"(v2a0)
+                                 : "$7", "memory");
                 sub->end[3] = len;
             }
             sub->spin[0] = (func_002B3DB0(0.1f) + 0.05f) * 3.1415927f;

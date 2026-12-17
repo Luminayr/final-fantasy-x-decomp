@@ -1,3 +1,4 @@
+#include "effect_vector_copy.h"
 #include "ffx/model_work.h"
 #include "p8_motion.h"
 #include "p8_types.h"
@@ -84,10 +85,10 @@ void func_01B01EA0(Ovl09293Sub *a0)
         return;
     }
     {
-        /* DEBT(REG): Keep v in $2 to avoid an extra move. */
-        register int v __asm__("$2") = (u16)a0->h16 - 1;
-        /* DEBT(REG): Keep t in $3 to avoid an extra move. */
-        register int t __asm__("$3") = v << 16;
+        int v = (u16)a0->h16 - 1;
+        int t = v << 16;
+        /* DEBT(ORDER): Keep v separate from t so sh fills the branch delay slot. */
+        __asm__("" : : "r"(v));
         a0->h16 = v;
         if (t == 0) {
             func_01B04E00();
@@ -170,9 +171,7 @@ void func_01B02178(void)
     u_long128 *s = D_01B00690;
 
     for (i = 0; i < 6; i++) {
-        /* DEBT(REG): Keep q in $7 to avoid an extra move. */
-        register u_long128 q __asm__("$7") = *s;
-        d->q00 = q;
+        copyEffectVector(&d->q00, s);
         /* DEBT(ORDER): Keep d live at this point to preserve instruction scheduling. */
         __asm__ volatile("" : "+r"(d));
         d->w28 = 1;

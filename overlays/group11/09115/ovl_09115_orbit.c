@@ -33,10 +33,8 @@ extern P6NodeVt D_01B04FE8;
 void func_01B07D70(OrbitInitCommand *command)
 {
     float params[4] __attribute__((aligned(16)));
-    OrbitInitCommand *input = command;
-    /* DEBT(REG): Keep node in $4 for the assignment from D_01B04FE8. */
-    register OrbitNode *node __asm__("$4") = input->node;
-    P6Node *parent = input->parent;
+    OrbitNode *node = command->node;
+    P6Node *parent = command->parent;
 
     node->node.vt = &D_01B04FE8;
     node->node.mark = 0xFF;
@@ -55,52 +53,37 @@ void func_01B07D70(OrbitInitCommand *command)
         parent->last = &node->node;
         parent->count++;
     }
-    {
-        float *origin = node->origin;
-        /* DEBT(REG): Keep axisX in $5 for the VU0_SQC2 operands. */
-        register float *axisX __asm__("$5") = node->axisX;
-        /* DEBT(REG): Keep axisY in $4 for the VU0_SQC2 operands. */
-        register float *axisY __asm__("$4") = node->axisY;
-        const float *end;
-        const float *start;
-        float half = 0.5f;
-        float minimum = 20.0f;
-        float height = 60.0f;
-
-        params[0] = half;
-        params[1] = minimum;
-        params[2] = height;
-        /* DEBT(ORDER): params are committed before reading the two endpoints. */
-        __asm__ volatile("" ::: "memory");
-        start = ((volatile OrbitInitCommand *)input)->start;
-        end = ((volatile OrbitInitCommand *)input)->end;
-        VU0_LQC2_INPUTS(31, end, start, origin);
-        VU0_LQC2(30, 0, start);
-        VU0_LQC2(29, 0, params);
-
-        /* Place the center halfway between the endpoints and save the first semiaxis. */
-        VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf29x");
-        VU0_SQC2(31, 0, axisX);
-        VU0_OP("vadd.xyz $vf28, $vf30, $vf31");
-        VU0_SQC2(28, 0, origin);
-
-        /* Construct the perpendicular semiaxis and clamp its length from below. */
-        VU0_OP("vmove.xz $vf28, $vf0");
-        VU0_OP("vsubw.y $vf28, $vf0, $vf0w");
-        VU0_OP("vopmula.xyz ACC, $vf28, $vf31");
-        VU0_OP("vopmsub.xyz $vf28, $vf31, $vf28");
-        VU0_OP("vmul.xyz $vf31, $vf28, $vf28");
-        VU0_OP("vaddy.x $vf31, $vf31, $vf31y");
-        VU0_OP("vaddz.x $vf31, $vf31, $vf31z");
-        VU0_OP("vsqrt Q, $vf31x");
-        VU0_OP("vwaitq");
-        VU0_OP("vaddq.x $vf31, $vf0, Q");
-        VU0_OP("vsubx.z $vf29, $vf29, $vf28x");
-        VU0_OP("vmaxy.z $vf29, $vf29, $vf29y");
-        VU0_OP("vdiv Q, $vf29z, $vf31x");
-        VU0_OP("vwaitq");
-        VU0_OP("vmulq.xyz $vf28, $vf28, Q");
-        VU0_SQC2(28, 0, axisY);
-    }
+    params[0] = 0.5f;
+    params[1] = 20.0f;
+    params[2] = 60.0f;
+    /* Place the center halfway between the endpoints, save the first semiaxis,
+     * then construct the perpendicular semiaxis and clamp its length from below. */
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "lqc2     $vf30, 0(%1)\n"
+                     "lqc2     $vf29, 0(%2)\n"
+                     "vsub.xyz $vf31, $vf31, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf29x\n"
+                     "sqc2     $vf31, 0(%3)\n"
+                     "vadd.xyz $vf28, $vf30, $vf31\n"
+                     "sqc2     $vf28, 0(%5)\n"
+                     "vmove.xz $vf28, $vf0\n"
+                     "vsubw.y  $vf28, $vf0, $vf0w\n"
+                     "vopmula.xyz ACC, $vf28, $vf31\n"
+                     "vopmsub.xyz $vf28, $vf31, $vf28\n"
+                     "vmul.xyz $vf31, $vf28, $vf28\n"
+                     "vaddy.x  $vf31, $vf31, $vf31y\n"
+                     "vaddz.x  $vf31, $vf31, $vf31z\n"
+                     "vsqrt    Q, $vf31x\n"
+                     "vwaitq\n"
+                     "vaddq.x  $vf31, $vf0, Q\n"
+                     "vsubx.z  $vf29, $vf29, $vf28x\n"
+                     "vmaxy.z  $vf29, $vf29, $vf29y\n"
+                     "vdiv     Q, $vf29z, $vf31x\n"
+                     "vwaitq\n"
+                     "vmulq.xyz $vf28, $vf28, Q\n"
+                     "sqc2     $vf28, 0(%4)"
+                     :
+                     : "r"(command->end), "r"(command->start), "r"(params),
+                       "r"(node->axisX), "r"(node->axisY), "r"(node->origin)
+                     : "memory");
 }

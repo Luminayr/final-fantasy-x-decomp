@@ -48,15 +48,17 @@ void func_002D70F8(u32 a, char *buf)
     c1 += 0x60;
     c2 += 0x60;
     switch (lang) {
+    case 0:
+        func_002F0008(buf, D_00576180, id);
+        break;
+    case 1:
+        func_002F0008(buf, D_00576180, id);
+        break;
     case 2:
     case 3:
     case 4:
     case 5:
     case 6:
-        __asm__("");
-    case 1:
-        __asm__("" : : "r"(id)); /* DEBT(FAKE): case split + reg weight */
-    case 0:
         func_002F0008(buf, D_00576180, id);
         break;
     default:

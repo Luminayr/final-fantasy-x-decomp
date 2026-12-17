@@ -367,13 +367,10 @@ void func_00255238(void)
                             func_0017135C(1);
                         }
                         {
-                            register int decode_state __asm__("$3");
                             D_0030DE34 = 1;
                             D_0057CB80.request = req;
-                            TkSignalSemaBGThread();
-                            decode_state = D_0030DE34;
-                            __asm__("" : "+r"(decode_state));
-                            if (decode_state) {
+                            ((int (*)(void))TkSignalSemaBGThread)();
+                            if (D_0030DE34) {
                                 do {
                                     func_0017135C(1);
                                 } while (D_0030DE34);

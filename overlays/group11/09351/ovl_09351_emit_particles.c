@@ -23,24 +23,20 @@ void func_01B04F20(void) {
     ColorTrack *first, *second;
     Burst *burst;
     int i;
+    /* DEBT(REG): Keep accel/tag in $4 across disjoint live ranges. */
+    register u32 a0_tmp __asm__("$4");
 
     {
         float *velocity = effect->emitter.velocity;
-        /* DEBT(REG): Keep accel in $4 for the EMITTER_ADD_VECTOR operands. */
-        register float *accel __asm__("$4") = effect->emitter.acceleration;
-        float *position;
-        EMITTER_ADD_VECTOR(velocity, accel);
-        position = effect->emitter.position;
-        EMITTER_ADD_VECTOR(position, velocity);
+        a0_tmp = (u32)effect->emitter.acceleration;
+        EMITTER_ADD_VECTOR(velocity, (float *)a0_tmp);
+        EMITTER_ADD_VECTOR(effect->emitter.position, velocity);
     }
     func_002DD128(matrix);
     func_002DD270(matrix, matrix, -0.122173056f);
     func_002DCE38(effect->emitter.matrix, effect->emitter.matrix, matrix);
-    /* Keep the effect and emitter bases live across the countdown check. */
-    /* DEBT(ORDER): Keep effect live across this point. */
-    __asm__("" : "+r"(effect));
-    /* DEBT(ORDER): Keep effect, emitter live across this point. */
-    __asm__("" : "+r"(effect), "+r"(emitter));
+    /* DEBT(ORDER): Keep effect and emitter live across the countdown check. */
+    __asm__ volatile("" : "+r"(effect), "+r"(emitter));
     if (--emitter->countdown != 0)
         return;
 
@@ -67,27 +63,22 @@ void func_01B04F20(void) {
     model = &D_01B0D700;
     func_01B08B18(D_01B0D6B8, model, 0, 0, 0, 0, 0.2f);
     {
-        /* DEBT(REG): Keep the update routine address in v1 until it is stored in the model. */
-        register ParticleModelUpdate callback __asm__("$3") = func_01B04ED8;
-        /* DEBT(REG): Keep position in $2 for the update position = model->position. */
+        /* DEBT(REG): Keep callback/phase in $3, position in $2, tag in $4. */
+        register u32 v1_tmp __asm__("$3") = (u32)func_01B04ED8;
         register float *position __asm__("$2");
-        /* DEBT(REG): Keep phase in $3 for the assignment from 2. */
-        register int phase __asm__("$3");
-        {
-            /* DEBT(REG): Keep tag in $4 for the assignment to model->mode. */
-            register int tag __asm__("$4") = 2;
-            /* DEBT(ORDER): Require tag at this point to constrain instruction scheduling. */
-            __asm__("" : : "r"(tag));
-            model->mode = tag;
-        }
-        /* DEBT(ORDER): Prevent memory operations from moving across this point. */
+        a0_tmp = 2;
+        model->mode = (u8)a0_tmp;
+        model->update = (ParticleModelUpdate)v1_tmp;
+        /* DEBT(ORDER): Keep model->update store before model->position address setup. */
         __asm__ volatile("" ::: "memory");
-        model->update = callback;
         position = model->position;
-        MMI_COPY_LQ_A3(position, effect->origin);
-        MMI_COPY_SQ_A3(position);
-        phase = 2;
-        emitter->phase = phase;
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(position), "r"(effect->origin)
+                         : "$7", "memory");
+        v1_tmp = 2;
+        emitter->phase = (s32)v1_tmp;
     }
 
     first = &effect->colors[0];
@@ -110,14 +101,8 @@ void func_01B04F20(void) {
     second->delay = 43;
     func_01B0C4E0(second, 60);
 
-    {
-        /* DEBT(REG): Keep object_index in $20 for the test (object_index = 0; (stop = (object_index < D_01B011F0.count)); object_index++). */
-        register int object_index __asm__("$20");
-        /* DEBT(REG): Keep stop in $2 for the test (object_index = 0; (stop = (object_index < D_01B011F0.count)); object_index++). */
-        register int stop __asm__("$2");
-        for (object_index = 0; (stop = (object_index < D_01B011F0.count)); object_index++) {
-            func_01B07588(object_index, 6);
-        }
+    for (i = 0; i < D_01B011F0.count; i++) {
+        func_01B07588(i, 6);
     }
     burst = &effect->burst;
     burst->color[0] = 128;

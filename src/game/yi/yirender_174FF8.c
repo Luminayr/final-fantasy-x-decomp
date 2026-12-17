@@ -418,16 +418,9 @@ void func_00175468(Sys597F00 *s0, int a1, int a2, int a3)
     s->w9F1F4 = 0;
     s->f68250[0] = s->f68250[1] = s->f68250[2] = 0.0f;
     s->f68250[3] = 1.0f;
-    yiAnimInfo_init(&s->anim9F1FC);
-    {
-        u8 *pA = (u8 *)s + 0xA0000;
-        /* DEBT(REG): keep the low renderer base in v0 for the second clear. */
-        register u8 *p6 __asm__("$2") = (u8 *)s + 0x60000;
-        /* DEBT(ORDER): materialize both bases before clearing the counters. */
-        __asm__ volatile("" : "+r"(pA), "+r"(p6));
-        *(u32 *)(pA + 0x108) = 0;
-        *(u32 *)(p6 + 0x7F34) = 0;
-    }
+    ((int (*)(YiAnimInfo *))yiAnimInfo_init)(&s->anim9F1FC);
+    *(u32 *)((u8 *)s + 0xA0108) = 0;
+    *(u32 *)((u8 *)s + 0x67F34) = 0;
     yiImage_GSSInit(0, 0);
     if (a1 != 0) {
         s->pBCB10 = (u8 *)func_0017DBA0(a1 << 4);
@@ -845,7 +838,7 @@ void _r778_func_00175C08(void *) __asm__("func_00175C08");
 void _r778_func_00176138(float, float) __asm__("func_00176138");
 /* seen as returning int here, like func_00175270: after a call whose int result is unused the allocator
  * starts the next temporaries in $v1, as the original does */
-void func_0018B680(void *);
+s32 func_0018B680(void *);
 void _r778_func_00178608(void *, void *) __asm__("func_00178608");
 void _r778_func_001766D0(void *) __asm__("func_001766D0");
 void _r778_func_00176368(void *, u32, void *, u32) __asm__("func_00176368");
@@ -991,21 +984,22 @@ typedef float R778Mat[16] __attribute__((aligned(16)));
 /* frustum test of one node; returns the distance, or -1 when it is outside */
 static inline float r778_cull(float *pos, float *dv, float *sc, float *c, float *r, float *rad)
 {
+    register float nx __asm__("$f1");
     YIR_CULL_XFORM(pos, rad, sc, c, r);
     if (c[2] + r[3] < 0.0f) {
         return -1.0f;
     }
     {
-        register float nx __asm__("$f1") = -c[0]; /* DEBT(REG) */
+        nx = -c[0]; /* DEBT(REG) */
 
         if (r[3] < _r778_D_0065B540 * (_r778_D_0065B530 * c[2] + nx)) {
             return -1.0f;
         }
     }
     {
-        register float ny __asm__("$f1") = -c[1]; /* DEBT(REG) */
+        nx = -c[1]; /* DEBT(REG) */
 
-        if (r[3] < _r778_D_0065B544 * (_r778_D_0065B534 * c[2] + ny)) {
+        if (r[3] < _r778_D_0065B544 * (_r778_D_0065B534 * c[2] + nx)) {
             return -1.0f;
         }
     }
@@ -1071,7 +1065,6 @@ void func_00176778(void *p, int v)
     r778_ref(s, s->pkt27630, 0x4008);
     if (s->w67F20 & 0x100) {
         func_0018B680(s);
-        __asm__ volatile("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0018B680. */
         r778_ref(s, s->pkt13B20, s->w13B10);
     } else {
         r778_ref(s, s, s->w13B10);
@@ -1086,10 +1079,12 @@ void func_00176778(void *p, int v)
     m90[5] = s->f68210[1];
     m90[10] = s->f68210[2];
     func_002DCE38(m90, s->m67F90, m90);
-    VU0_LQC2_NC(1, 0x0, m90);
-    VU0_LQC2_NC(2, 0x10, m90);
-    VU0_LQC2_NC(3, 0x20, m90);
-    VU0_LQC2_NC(4, 0x30, m90);
+    __asm__ volatile("lqc2     $vf1, 0x0(%0)\n"
+                     "lqc2     $vf2, 0x10(%0)\n"
+                     "lqc2     $vf3, 0x20(%0)\n"
+                     "lqc2     $vf4, 0x30(%0)"
+                     :
+                     : "r"(m90));
     func_002DD128(m90);
     m90[0] = s->f68210[0];
     m90[5] = s->f68210[1];
@@ -1180,10 +1175,12 @@ void func_00176778(void *p, int v)
         }
         func_002DCE38(m90, s->ent[i].m10, s->m67DB0);
         func_002DCE38(m90, s->m67F90, m90);
-        VU0_LQC2_NC(1, 0x0, m90);
-        VU0_LQC2_NC(2, 0x10, m90);
-        VU0_LQC2_NC(3, 0x20, m90);
-        VU0_LQC2_NC(4, 0x30, m90);
+        __asm__ volatile("lqc2     $vf1, 0x0(%0)\n"
+                         "lqc2     $vf2, 0x10(%0)\n"
+                         "lqc2     $vf3, 0x20(%0)\n"
+                         "lqc2     $vf4, 0x30(%0)"
+                         :
+                         : "r"(m90));
         node = s->ent[i].head;
         while (node != 0) {
             if (node->qwc > 0xFFFF) {

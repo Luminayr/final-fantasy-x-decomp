@@ -6,25 +6,29 @@
 #include "common.h"
 #include "vu0.h"
 
-#include "ovl_vec.h"
+typedef struct Vec4 {
+    float x, y, z, w;
+} Vec4;
+
+
 typedef struct Mat40 {
     u8 pad00[0x30];
     Vec4 pos;
 } Mat40;
 
-typedef struct Work09393_09393_0db8 {
+typedef struct Work09393 {
     u8 pad0000[0x18F0];
     Mat40 unk18F0[3];    /* 0x18F0 */
     Vec4 unk19B0[3];     /* 0x19B0 */
     Vec4 unk19E0[3];     /* 0x19E0 */
     u8 pad1A10[0x250];
     int unk1C60;         /* 0x1C60 */
-} Work09393_09393_0db8;
+} Work09393;
 
 extern P9Vm D_01B07B30;
 extern P8Motion D_01B07B90;
 extern P8Motion D_01B07BB0[3];
-extern Work09393_09393_0db8 *D_01B07C10;
+extern Work09393 *D_01B07C10;
 
 int func_01B074C0(P9Vm *);
 extern int func_01B03740(P8Motion *);
@@ -33,11 +37,11 @@ void func_01B042E0(void *a0);
 
 void func_01B00DB8(void *a0)
 {
-    Work09393_09393_0db8 *w = D_01B07C10;
+    int r2;
+    int r1;
+    Work09393 *w = D_01B07C10;
     /* DEBT(REG): Keep the VM result in s4 across motion updates. */
-    register int r1 __asm__("$20");
     /* DEBT(REG): Preserve the first motion result in s3 until the completion test. */
-    register int r2 __asm__("$19");
     int i;
 
     r1 = func_01B074C0(&D_01B07B30);
@@ -56,8 +60,11 @@ void func_01B00DB8(void *a0)
         Vec4 *src = w->unk19E0;
         u8 *dp = (u8 *)&w->unk18F0[0].pos;
         for (i = 0; i < 3; ) {
-            MMI_COPY_LQ_A3(dp, src);
-            MMI_COPY_SQ_A3(dp);
+            __asm__ volatile("lq       $7, 0(%1)\n"
+                             "sq       $7, 0(%0)"
+                             :
+                             : "r"(dp), "r"(src)
+                             : "$7", "memory");
             i++;
             /* DEBT(ORDER): Advance the loop count before updating the vector pointers. */
             src++;
@@ -67,8 +74,7 @@ void func_01B00DB8(void *a0)
         }
     }
     /* DEBT(ORDER): Finish the copy loop before testing the script result. */
-    __asm__("" : "+r"(r1));
-    if (r1 == 1 && r2 == r1) {
+    if (1 == r1 && r2 == r1) {
         w->unk1C60 = 1;
         func_01B00FB0();
         func_01B042E0(a0);

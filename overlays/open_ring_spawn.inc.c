@@ -6,7 +6,6 @@
 #define VEC3_ADD(d, a, b) \
     __asm__ volatile(".set noreorder\n\tlqc2 $vf31, 0(%1)\n\tlqc2 $vf30, 0(%2)\n\tvadd.xyz $vf31, $vf31, $vf30\n\tsqc2 $vf31, 0(%0)\n\t.set reorder" \
                      : : "r"(d), "r"(a), "r"(b) : "memory")
-#define MFC1_NV(v, f) __asm__("mfc1 %0, %1" : "=r"(v) : "f"(f))
 
 extern float OPEN_RING_ANG_TBL[3];
 extern float OPEN_RING_DIST;
@@ -41,10 +40,8 @@ void OPEN_RING_SPAWN_FN(RcefObj *o, float ang, int idx, int count)
     float sc_v;
     float *vel_p;
 #ifdef OPEN_RING_USE_POS_P
-    register float *pos_p __asm__("$16");
+    float *pos_p;
 #endif
-    int inv_i;
-    int t_i;
     float c;
 
     if (idx != 0) {
@@ -54,19 +51,9 @@ void OPEN_RING_SPAWN_FN(RcefObj *o, float ang, int idx, int count)
     vel[1] = OPEN_RING_VEL_Y;
     one_f = 1.0f;
     c = func_002E8648(ang_r);
-    {
-        float f_inv = (float)OPEN_RING_DUR;
-        float dist;
-        dist = OPEN_RING_DIST;
-        c = -c;
-        vel_p = vel;
-        f_inv = one_f / f_inv;
-        __asm__("" : "+f"(c) : "f"(f_inv));
-        vel[2] = c * dist;
-        __asm__("" : "+f"(f_inv) : "m"(vel[2]));
-        MFC1_NV(inv_i, f_inv);
-    }
-    VEC3_SCALE(vel_p, vel_p, inv_i);
+    vel[2] = -c * OPEN_RING_DIST;
+    vel_p = vel;
+    VEC3_SCALE(vel_p, vel_p, one_f / (float)OPEN_RING_DUR);
     v0[0] = OPEN_RING_V0_X;
     v0[1] = 0.0f;
     v0[2] = 0.0f;
@@ -84,41 +71,16 @@ void OPEN_RING_SPAWN_FN(RcefObj *o, float ang, int idx, int count)
         r0 *= rng_k;
         ang_r = r0 * k360;
     }
-    sc = (float)func_002EFD78();
+    sc = (float)func_002EFD78() * rng_k * 0.2f + 0.14f;
     {
-        float k02 = 0.2f;
-        register float k014 __asm__("$f5") = 0.14f;
-        float f_cnt = (float)count;
-        register float k15 __asm__("$f4") = 1.5f;
-        register float f_idx __asm__("$f1") = (float)idx;
-        register float k05 __asm__("$f2");
-        register float f_dur __asm__("$f6");
-        register float *tmp_p __asm__("$2");
-        __asm__("" : "+f"(k02), "+f"(k014) : "f"(sc));
-        __asm__("" : "+f"(f_cnt), "+f"(k15) : "f"(k014));
-        sc = sc * rng_k;
-        __asm__("" : "+f"(f_idx), "+f"(sc) : "f"(k15) : "$f2", "$f6", "$2");
-        k05 = 0.5f;
-        f_dur = (float)OPEN_RING_DUR;
-        tmp_p = tmp;
-        __asm__("" : "+f"(f_dur), "+r"(tmp_p), "+f"(f_idx) : "f"(k05));
-        f_idx = f_idx / f_cnt;
-        __asm__("" : "+f"(sc) : "f"(f_idx));
-        sc *= k02;
-        sc += k014;
-        __asm__("" : "+f"(f_idx) : "f"(sc));
-        MFC1_NV(t_i, f_idx);
-        sc_v = sc * k15;
-        sc = sc * k05;
-        {
-            float diff = sc_v - sc;
-            sc_v = diff / f_dur;
-        }
-        VEC3_SCALE(tmp_p, vel_p, t_i);
+        sc_v = sc * 1.5f;
+        sc = sc * 0.5f;
+        sc_v = (sc_v - sc) / (float)OPEN_RING_DUR;
+        VEC3_SCALE(tmp, vel_p, (float)idx / (float)count);
 #ifdef OPEN_RING_USE_POS_P
-        VEC3_ADD(pos_p, pos_p, tmp_p);
+        VEC3_ADD(pos_p, pos_p, tmp);
 #else
-        VEC3_ADD(pos, pos, tmp_p);
+        VEC3_ADD(pos, pos, tmp);
 #endif
     }
     vel[1] -= ((float)func_002EFD78() * rng_k * 15.0f) / (float)OPEN_RING_DUR;

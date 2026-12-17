@@ -119,8 +119,11 @@ extern void func_01B04320(Vec *, Vec *, int);
 
 static inline void copy_qword(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src)
+                     : "$7", "memory");
 }
 
 void func_01B04360(int unused, Entry *entry, Matrix normalMatrix, Matrix model, Matrix envMatrix, Matrix texture,
@@ -218,13 +221,13 @@ void func_01B04360(int unused, Entry *entry, Matrix normalMatrix, Matrix model, 
 
         /* DEBT(ORDER): keeps the lui after the vector stores. */
         __asm__ volatile("lui %0, 0x437f" : "=r"(unit));
-        VU0_CTC2(21, unit);
+        __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
     }
     __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0\n\tlqc2 $vf25, 0(%0)\n\tlqc2 $vf16, 0(%1)" : : "r"(v), "r"(scale) : "memory");
     {
         /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
         register u64 guard __asm__("$7") = 0x4580000045800000ULL;
-        VU0_QMTC2(20, guard);
+        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
     }
 
     pkt = (Qword *)0x70000000;
@@ -263,7 +266,7 @@ void func_01B04360(int unused, Entry *entry, Matrix normalMatrix, Matrix model, 
                      :
                      : "r"(texture)
                      : "memory");
-    VU0_LQC2(26, 0, v);
+    __asm__ volatile("lqc2 $vf26, 0(%0)" : : "r"(v) : "memory");
     projected = func_001038F8();
     func_01B04320(vertices, projected, sub->points);
     for (left = sub->faces; left > 0; left -= grp->count, grp = (Group *)tri) {

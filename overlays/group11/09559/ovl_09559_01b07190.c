@@ -56,10 +56,13 @@ void ovl_09559_01b07190(void)
     Model7190 *mdl;
 
     mdl = D_006A3924->sub->mdl;
-    MMI_SQ_ZERO(0, mtx);
-    MMI_SQ_ZERO(16, mtx);
-    MMI_SQ_ZERO(32, mtx);
-    MMI_SQ_ZERO(48, mtx);
+    __asm__ volatile("sq       $0, 0(%0)\n"
+                     "sq       $0, 16(%0)\n"
+                     "sq       $0, 32(%0)\n"
+                     "sq       $0, 48(%0)"
+                     :
+                     : "r"(mtx)
+                     : "memory");
     mtx[3][0] = D_01B0D210[0];
     mtx[3][1] = D_01B0D210[1] + 0.2f;
     mtx[3][2] = D_01B0D210[2];

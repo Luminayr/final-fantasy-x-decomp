@@ -904,7 +904,6 @@ void func_002F8660(s32 mode);
 void func_0028D2F0(ScriptWork *base, ParticleClutKey *key, T6_PrEnt *ctx)
 {
     ParticleFadeWork *w = SLOT_WORK(ParticleFadeWork, base, ctx, 0);
-    register ParticleClutKey *msg __asm__("$17") = key; /* DEBT(REG): preserve the gradient key in s1 across allocation. */
     ParticleClutBuffer *buf;
     u32 *dst;
     s32 pos;
@@ -918,17 +917,15 @@ void func_0028D2F0(ScriptWork *base, ParticleClutKey *key, T6_PrEnt *ctx)
     V2Tex0 tex0;
 
     if (D_006A3BC4 == 0) {
-        /* DEBT(ORDER): Read the key after checking the update flag. */
-        __asm__("" : "+r"(msg));
         w->velocity += w->acceleration;
         w->value += w->velocity;
-        if (base->frameTime == msg->triggerTime) {
-            w->value += msg->delta.value;
-            w->velocity += msg->delta.velocity;
-            w->acceleration += msg->delta.acceleration;
+        if (base->frameTime == key->triggerTime) {
+            w->value += key->delta.value;
+            w->velocity += key->delta.velocity;
+            w->acceleration += key->delta.acceleration;
         }
     }
-    if (msg->resIdx == 0xFFFF) {
+    if (key->resIdx == 0xFFFF) {
         return;
     }
     buf = (ParticleClutBuffer *)func_002B3888(sizeof(ParticleClutBuffer));
@@ -942,18 +939,18 @@ void func_0028D2F0(ScriptWork *base, ParticleClutKey *key, T6_PrEnt *ctx)
         f0 = w->value;
         q = src->quad[0];
         /* DEBT(ORDER): Read the palette index after position and the first stride quadword. */
-        idx = msg->resIdx;
+        idx = key->resIdx;
         buf->steps.quad[0] = q;
-        col1 = msg->startColor;
+        col1 = key->startColor;
         /* DEBT(ORDER): Load the second stride quadword after the color and texture offset. */
-        __asm__("" : "+r"(msg), "+r"(src) : "f"(f0), "r"(q), "r"(col1), "r"(idx * sizeof(T6_LtRes)));
+        __asm__("" : "+r"(key), "+r"(src) : "f"(f0), "r"(q), "r"(col1), "r"(idx * sizeof(T6_LtRes)));
         q = src->quad[1];
         /* DEBT(ORDER): Convert the gradient position after the second stride load. */
         __asm__("" : "+f"(f0) : "r"(q));
         pos = (s32)f0;
         /* DEBT(ORDER): Read the first color after converting the position. */
-        __asm__("" : "+r"(msg) : "r"(pos));
-        col0 = msg->endColor;
+        __asm__("" : "+r"(key) : "r"(pos));
+        col0 = key->endColor;
         buf->steps.quad[1] = q;
         /* DEBT(ORDER): Store both stride quadwords before loading texture metadata. */
         __asm__("" : "+r"(col0) : "r"(q), "r"(pos) : "memory");

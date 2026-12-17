@@ -41,9 +41,12 @@ void func_01B0B1A0(TransitionCommand *command)
         register float *nextEnd __asm__("$2") = transition->end2;
         transition->flags &= ~1U;
         VU0_KE_SUB_XYZW(delta, end, start);
-        VU0_LQC2(31, 0, nextEnd);
-        VU0_LQC2(30, 0, nextStart);
-        VU0_OP("vsub.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2_NR(31, 0, nextDelta);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vsub.xyzw $vf31, $vf31, $vf30"
+                         :
+                         : "r"(nextEnd), "r"(nextStart)
+                         : "memory");
+        __asm__ volatile(".set noreorder\n\tsqc2 $vf31, 0(%0)\n\t.set reorder" : : "r"(nextDelta) : "memory");
     }
 }

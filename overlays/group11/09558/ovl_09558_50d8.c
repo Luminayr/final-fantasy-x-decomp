@@ -4,7 +4,7 @@
 typedef struct {
     void *task;
     EffectScene *work;
-} SceneTask_09558;
+} SceneTask;
 
 extern struct Oef2Hdr *D_01B007A8;
 extern s32 D_01B007BC;
@@ -17,9 +17,9 @@ typedef struct {
     float f30, f34, f38;
     u8 pad3C[0x24];
     float f60, f64, f68, f6C;
-} FadeState_09558;
+} FadeState;
 
-extern FadeState_09558 D_01B00BE0;
+extern FadeState D_01B00BE0;
 extern u8 D_01B00CA0[];
 extern u8 D_01B11100[];
 
@@ -45,7 +45,8 @@ extern void func_01B07A10(void *);
 extern void func_01B07908(void *);
 extern void func_01B0FC98(void *);
 
-void func_01B050D8(SceneTask_09558 *a0) {
+void func_01B050D8(SceneTask *a0) {
+    u32 r_3_1;
     /* DEBT(PADDING): Keep the message union at sp + 0x10. */
     u8 pad00[0x10];
     union {
@@ -94,10 +95,10 @@ loop:
             u8 *context = fp->context;
             u8 *parent = D_01B00B98;
             u8 *root;
-            volatile FadeState_09558 *fade;
+            volatile FadeState *fade;
             u8 *model;
 
-            p[1] = parent;
+            *(volatile void **)&p[1] = parent;
             a10.character.node = character;
             a10.character.id = D_01B007BC;
             a10.character.mode = 0;
@@ -105,7 +106,7 @@ loop:
 
             {
                 struct ActorInit *actor = &a10.actorInit.message;
-                actor->parent = parent;
+                *(volatile void **)&actor->parent = parent;
                 a10.actorInit.message.actor = fp->actor;
                 a10.actorInit.message.id = D_01B007BC;
                 a10.actorInit.message.data = 0;
@@ -114,7 +115,7 @@ loop:
             }
 
             a10.p[0] = origin;
-            p[1] = parent;
+            *(volatile void **)&p[1] = parent;
             func_01B0B2C0(p);
 
             a10.p[0] = character;
@@ -123,7 +124,7 @@ loop:
             fp->origin.v.w = 1.0f;
 
             a10.p[0] = scale;
-            p[1] = parent;
+            *(volatile void **)&p[1] = parent;
             func_01B0B2C0(p);
 
             a10.p[0] = character;
@@ -131,7 +132,7 @@ loop:
             func_01B06F70(p);
 
             a10.p[0] = rotation;
-            p[1] = parent;
+            *(volatile void **)&p[1] = parent;
             func_01B0BE28(p);
 
             a10.p[0] = character;
@@ -148,7 +149,7 @@ loop:
             func_01B0CAE0(p);
 
             a10.p[0] = &fp->targetOrigin;
-            p[1] = parent;
+            *(volatile void **)&p[1] = parent;
             func_01B0B2C0(p);
 
             a10.p[0] = context;
@@ -157,7 +158,7 @@ loop:
             fp->targetOrigin.v.w = 1.0f;
 
             a10.p[0] = &fp->targetScale;
-            p[1] = parent;
+            *(volatile void **)&p[1] = parent;
             func_01B0B2C0(p);
 
             a10.p[0] = context;
@@ -166,14 +167,14 @@ loop:
 
             a10.p[LINK_TRANSFORM] = &fp->target;
             a10.p[LINK_ORIGIN] = &fp->targetOrigin;
-            p[LINK_SOURCE] = root;
+            *(volatile void **)&p[LINK_SOURCE] = root;
             a10.p[LINK_ROTATION] = rotation;
             a10.p[LINK_SCALE] = &fp->targetScale;
-            p[LINK_PARENT] = parent;
+            *(volatile void **)&p[LINK_PARENT] = parent;
             func_01B0CAE0(p);
 
             fade = &D_01B00BE0;
-            p[1] = D_01B00BB8;
+            *(volatile void **)&p[1] = D_01B00BB8;
             a10.p[0] = (void *)fade;
             func_01B0A608(p);
 
@@ -197,9 +198,9 @@ loop:
                 model = D_01B00CA0;
                 /* DEBT(ORDER): Preserve resource loads before the model setup message. */
                 __asm__ volatile("" : : "r"(v7a8), "r"(model));
-                p[1] = parent;
+                *(volatile void **)&p[1] = parent;
                 a0_arg = p;
-                p[3] = D_01B008E0;
+                *(volatile void **)&p[3] = D_01B008E0;
                 a10.p[4] = v7a8;
                 {
                     void *source = &fp->source;
@@ -217,7 +218,7 @@ loop:
             func_01B03E30(&fp->animation, character);
             func_01B04080(&fp->model, character, &fp->source, (MdcHdr *)D_01B11100, 0x20000);
             fp->state = 10;
-            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
+            goto loop;
         }
     case 10:
         if (fp->frame < 40) {
@@ -231,7 +232,7 @@ loop:
             break;
         }
         fp->state = 30;
-        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
+        goto loop;
     case 30:
         func_01B05018(&fp->emitter, &fp->source, &fp->target, fp->context, &fp->rotation);
         fp->timer = 39;
@@ -252,7 +253,7 @@ loop:
         fp->emitter.state = 10000;
         fp->attached.state = 20;
         fp->state = 20;
-        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
+        goto loop;
     case 20:
         fp->timer = 20;
         fp->state = 21;
@@ -262,44 +263,39 @@ loop:
             break;
         }
         {
-            volatile FadeState_09558 *fade = &D_01B00BE0;
+            FadeState *fade = &D_01B00BE0;
             float f1 = 1.0f;
-            float f2;
-            /* DEBT(REG): Keep the fade message address in v1 across float stores. */
-            register struct FadeMessage *pf __asm__("$3");
-            f2 = 0.02f;
+            float f2 = 0.02f;
+            struct FadeMessage *pf = &a10.fade;
             a10.fade.state = (void *)fade;
-            pf = &a10.fade;
-            /* DEBT(ORDER): Keep the message address live across argument setup. */
-            __asm__ volatile("" : "+r"(pf) : "m"(a10.fade.state));
             pf->step = f2;
             pf->target = f1;
-            fade->f6C = f1;
             fade->f68 = f1;
             fade->f64 = f1;
             fade->f60 = f1;
             fade->f38 = f1;
             fade->f34 = f1;
             fade->f30 = f1;
+            fade->f6C = f1;
             a10.fade.context = 0;
             func_01B0A818(pf);
         }
         fp->state = 10000;
-        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
+        goto loop;
     case 10000:
         {
             /* DEBT(REG): Preserve the alternating v0/v1 mask reduction for child completion. */
-            register u32 t __asm__("$2");
+            u32 t;
             {
                 /* DEBT(REG): Preserve the alternating v0/v1 mask reduction for child completion. */
-                register u32 r __asm__("$3") = fp->animation.state & 20000;
-                t = r & fp->attached.state;
+                r_3_1 = fp->animation.state & 20000;
+                t = r_3_1 & fp->attached.state;
             }
             t &= fp->emitter.state;
             {
                 /* DEBT(REG): Preserve the alternating v0/v1 mask reduction for child completion. */
-                register u32 ok __asm__("$3") = t & fp->model.state;
-                if (ok != 0) {
+                r_3_1 = t & fp->model.state;
+                if (r_3_1 != 0) {
                     u8 *s0 = fp->actor;
                     CharacterNode *s1 = &fp->character;
                     m40[0] = s0;

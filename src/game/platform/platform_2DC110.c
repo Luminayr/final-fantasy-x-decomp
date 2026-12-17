@@ -17,16 +17,17 @@ typedef struct Vu0RegisterState {
     u16 vi[16];
 } Vu0RegisterState;
 
-void func_002DC110(volatile u32 *p)
+u32 func_002DC110(volatile u32 *p)
 {
-    register u32 res __asm__("$3");
+    u32 old;
 
     if (*(volatile u32 *)0x1000F520 == 0) {
         *(volatile u32 *)0x1000F590 = 0x1000;
     }
-    res = *p & ~0x100;
-    *p = res;
+    old = *p;
+    *p = old & ~0x100;
     *(volatile u32 *)0x1000F590 = 0;
+    return old;
 }
 
 u32 func_002DC158(u32 *p, u32 v)
@@ -41,6 +42,6 @@ int func_002DC170(void)
 {
     u32 v;
 
-    VU0_CFC2_NI(v, 29);
+    __asm__ volatile("cfc2.ni %0, $vi29" : "=r"(v));
     return (v & 0xF) == 1;
 }

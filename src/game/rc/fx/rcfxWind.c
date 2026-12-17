@@ -17,23 +17,31 @@ void func_001A4FC8(RcfxForce *force, R2Obj1A44 *particles)
     for (i = 0; i < nail->count; i++) {
         u32 src = (nail->indices[i] << 4) + b18;
         u32 dst = (i * 16) + (u32)nail->local;
-        VU0_LQC2(31, 0, src);
-        VU0_SQC2(31, 0, dst);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(src), "r"(dst)
+                         : "memory");
         if (nail->anchor != 0) {
             func_0018F038(&nail->target[i], &nail->local[i], nail->anchor);
         } else {
             u32 d2 = (i * 16) + (u32)nail->target;
             u32 s2 = (i * 16) + (u32)nail->local;
-            VU0_LQC2(31, 0, s2);
-            VU0_SQC2(31, 0, d2);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "sqc2     $vf31, 0(%1)"
+                             :
+                             : "r"(s2), "r"(d2)
+                             : "memory");
         }
         {
             u32 d3 = (i * 16) + (u32)nail->current;
             u32 s3 = (i * 16) + (u32)nail->target;
-            VU0_LQC2(31, 0, s3);
-            VU0_SQC2(31, 0, d3);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "sqc2     $vf31, 0(%1)"
+                             :
+                             : "r"(s3), "r"(d3)
+                             : "memory");
             /* DEBT(ORDER): keep both vector addresses live through the last copy. */
-            __asm__ volatile("" : : "r"(d3), "r"(s3));
         }
     }
     nail->lastTime = particles->time;
@@ -63,26 +71,29 @@ void func_001A50B8(RcfxForce *force, R2Obj1A44 *particles)
         u32 dst = p28;
         i = cnt;
         do {
-            VU0_LQC2(31, 0, src);
-            VU0_SQC2(31, 0, dst);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "sqc2     $vf31, 0(%1)"
+                             :
+                             : "r"(src), "r"(dst)
+                             : "memory");
             src += 16;
             dst += 16;
             i--;
             /* DEBT(FAKE): reproduce the handwritten VU0 copy loop padding. */
-            VU0_OP("nop");
+            __asm__ volatile("nop");
         } while (i != 0);
     }
 
     {
         float prev = nail->lastTime;
-        register float denom __asm__("$f0"); /* DEBT(REG): place the remaining interval in f0 for interpolation */
+        float denom; /* DEBT(REG): place the remaining interval in f0 for interpolation */
         float b0;
         i = 0;
-        denom = particles->endTime - prev;
         b0 = particles->time;
+        denom = particles->endTime - prev;
         prev = b0 - prev;
         prev = prev / denom;
-        MIPS_MFC1(ti, prev);
+        __asm__ volatile("mfc1 %0, %1" : "=r"(ti) : "f"(prev));
         nail->lastTime = b0;
     }
 
@@ -95,24 +106,36 @@ void func_001A50B8(RcfxForce *force, R2Obj1A44 *particles)
             Vec4 *dst24;
             float z;
 
-            VU0_LQC2(31, 0, v1);
-            VU0_LQC2(30, 0, v0);
-            VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0, &tmp0);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "lqc2     $vf30, 0(%1)\n"
+                             "vsub.xyz $vf31, $vf31, $vf30\n"
+                             "sqc2     $vf31, 0(%2)"
+                             :
+                             : "r"(v1), "r"(v0), "r"(&tmp0)
+                             : "memory");
 
-            VU0_LQC2(31, 0, &tmp0);
-            VU0_QMTC2_NI(30, ti);
-            VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-            VU0_SQC2(31, 0, &tmp1);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "qmtc2.ni %1, $vf30\n"
+                             "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                             "sqc2     $vf31, 0(%2)"
+                             :
+                             : "r"(&tmp0), "r"(ti), "r"(&tmp1)
+                             : "memory");
 
-            VU0_LQC2(31, 0, v0);
-            VU0_LQC2(30, 0, &tmp1);
-            VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0, v0);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "lqc2     $vf30, 0(%1)\n"
+                             "vadd.xyz $vf31, $vf31, $vf30\n"
+                             "sqc2     $vf31, 0(%0)"
+                             :
+                             : "r"(v0), "r"(&tmp1)
+                             : "memory");
 
             dst18 = (idx << 4) + b18;
-            VU0_LQC2(31, 0, v0);
-            VU0_SQC2(31, 0, dst18);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "sqc2     $vf31, 0(%1)"
+                             :
+                             : "r"(v0), "r"(dst18)
+                             : "memory");
 
             dst24 = (Vec4 *)((idx << 4) + b24);
             z = 0.0f;
@@ -164,10 +187,16 @@ void rcfxWindCalc(RcfxWind *wind, const Vec4 *direction, const Vec4 *variation, 
     Vec4 *dst = &wind->direction;
     Vec4 *spread;
 
-    VU0_LQC2(31, 0, direction);
-    VU0_SQC2(31, 0, dst);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(direction), "r"(dst)
+                     : "memory");
     spread = &wind->variation;
-    VU0_LQC2(31, 0, variation);
-    VU0_SQC2(31, 0, spread);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(variation), "r"(spread)
+                     : "memory");
     wind->interval = windInterval;
 }

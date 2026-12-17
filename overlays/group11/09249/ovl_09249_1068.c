@@ -66,8 +66,11 @@ void ovl_09249_1068(void)
     s1->f3D4 = ang;
     func_01B016F8(0, &s1->vec3F0, 0);
     s1->vec3F0.y -= 20.0f;
-    MMI_COPY_LQ_A3(&s1->vec3E0, &s1->vec3F0);
-    MMI_COPY_SQ_A3(&s1->vec3E0);
+    __asm__ volatile("lq       $7, 0(%1)\n"
+                     "sq       $7, 0(%0)"
+                     :
+                     : "r"(&s1->vec3E0), "r"(&s1->vec3F0)
+                     : "$7", "memory");
     s1->vec3E0.y -= 50.0f;
     func_01B02968(1, s1->sub390);
     func_01B02EE8(1, s1->sub390, &s1->w3D0);
@@ -81,8 +84,11 @@ void ovl_09249_11b8(void)
 
     if (s0 != 0) {
         func_01B053E0(&s0->animation, func_002B49A0(D_01B0BA10, 9, 0));
-        MMI_COPY_LQ_A3(&s0->pos, &s1->vec3E0);
-        MMI_COPY_SQ_A3(&s0->pos);
+        __asm__ volatile("lq       $7, 0(%1)\n"
+                         "sq       $7, 0(%0)"
+                         :
+                         : "r"(&s0->pos), "r"(&s1->vec3E0)
+                         : "$7", "memory");
         s0->pos[0] += func_002B3DB0(4.0f);
         s0->pos[1] += func_002B3DB0(4.0f);
         s0->pos[2] += func_002B3DB0(4.0f);

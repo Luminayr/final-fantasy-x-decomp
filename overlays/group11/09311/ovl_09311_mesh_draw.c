@@ -106,8 +106,8 @@ extern double fabs(double);
 
 static inline void copy_qword(void *dst, void *src)
 {
-    MMI_COPY_LQ_A3(dst, src);
-    MMI_COPY_SQ_A3(dst);
+    __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory");
+    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
 }
 
 #define CORNER(k, vf)                                                                              \
@@ -310,16 +310,16 @@ void func_01B00C48(Mesh_09311 *mesh, float *view, float *light, u32 fix, int mod
     nrm[3] = 1.0f;
     /* DEBT(ORDER): retail builds I = 255.0f in a3 right before the ctc2. */
     __asm__ volatile("lui $7, 0x437f\n\tctc2 $7, $vi21" : : : "$7");
-    VU0_OP("vsub.xyzw $vf21, $vf0, $vf0");
+    __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0");
     {
         /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
         register u64 guard __asm__("$7") = 0x4580000045800000ULL;
-        VU0_QMTC2(20, guard);
+        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
     }
-    VU0_LQC2(5, 0x00, light);
-    VU0_LQC2(6, 0x10, light);
-    VU0_LQC2(7, 0x20, light);
-    VU0_LQC2(8, 0x30, light);
+    __asm__ volatile("lqc2 $vf5, 0x00(%0)" : : "r"(light) : "memory");
+    __asm__ volatile("lqc2 $vf6, 0x10(%0)" : : "r"(light) : "memory");
+    __asm__ volatile("lqc2 $vf7, 0x20(%0)" : : "r"(light) : "memory");
+    __asm__ volatile("lqc2 $vf8, 0x30(%0)" : : "r"(light) : "memory");
     grp = (MeshGroup *)((u8 *)mesh + mesh->groups);
     src = (s16 *)((u8 *)mesh + mesh->verts);
     {

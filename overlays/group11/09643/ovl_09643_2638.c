@@ -13,7 +13,7 @@ void func_00118098(int a0, int a1);
 void func_01B05980(void *a0, void *a1);
 void func_01B06348(void *a0, void *a1, void *a2);
 void func_01B043E0(int a0, void *a1, void *a2);
-void func_01B05510(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
+int func_01B05510(void *a0, void *a1, int a2, int a3, int a4, void *a5, float f0);
 void func_01B08D30(BlurTrack *a0, int a1);
 void func_01B08E38(ParticleShake *a0, int a1);
 void func_01B04A60(int a0);

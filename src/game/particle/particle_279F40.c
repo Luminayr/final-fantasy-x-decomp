@@ -19,40 +19,23 @@ void func_00279F40(ScriptWork *base, ParticleModelKey *key, T6_PrEnt *ctx)
 {
     float s[4];
     Vec4 *mat = base->m10;
-    s32 *ofs = ctx->slot;
-    s32 scaleOffset = ofs[2];
-    register s32 flipOffset __asm__("$2") = ofs[5]; /* DEBT(REG): retain the flip slot offset in v0 until the header adjustment. */
-    register s32 positionOffset __asm__("$6") = ofs[0]; /* DEBT(REG): reuse a2 for the position offset after reading the slot table. */
-    s32 rotationOffset;
-    register ParticleModelFlip *fl __asm__("$18"); /* DEBT(REG): preserve the flip state in s2 across the rotation call. */
-    Vec4 *sc;
-    Vec4 *pos;
-    s32 *rot;
+    ParticleModelFlip *fl = SLOT_WORK(ParticleModelFlip, base, ctx, 5);
+    Vec4 *pos = SLOT_WORK(Vec4, base, ctx, 0);
+    s32 *rot = SLOT_WORK(s32, base, ctx, 1);
+    Vec4 *sc = SLOT_WORK(Vec4, base, ctx, 2);
     Vec4 *row1;
     Vec4 *row2;
 
-    __asm__("" : "+r"(scaleOffset), "+r"(flipOffset), "+r"(positionOffset) : "r"(ofs)); /* DEBT(ORDER): load scale, flip and position offsets before adding the script header. */
-    scaleOffset += sizeof(ScriptWork);
-    __asm__("" : "+r"(scaleOffset), "+r"(ofs) : "r"(flipOffset), "r"(positionOffset)); /* DEBT(ORDER): adjust the scale offset before loading rotation. */
-    rotationOffset = ofs[1];
-    __asm__("" : "+r"(rotationOffset), "+r"(flipOffset), "+r"(positionOffset)); /* DEBT(ORDER): load rotation before adjusting flip and position. */
-    flipOffset += sizeof(ScriptWork);
-    positionOffset += sizeof(ScriptWork);
-    fl = (ParticleModelFlip *)((char *)base + flipOffset);
-    __asm__("" : "+r"(fl), "+r"(rotationOffset), "+r"(scaleOffset), "+r"(positionOffset)); /* DEBT(ORDER): form the flip pointer before adjusting rotation. */
-    rotationOffset += sizeof(ScriptWork);
-    sc = (Vec4 *)((char *)base + scaleOffset);
-    pos = (Vec4 *)((char *)base + positionOffset);
-    rot = (s32 *)((char *)base + rotationOffset);
     pppGetRotMatrixXYZ(mat, rot);
     {
-        register u32 f1 __asm__("$2") = fl->x; /* DEBT(REG): load the X flip into v0 before the scale test. */
-        float t0 = sc->x;
+        float t0;
         u32 f2;
         float t1;
         u32 f3;
         float t2;
-        if (f1 != 0) t0 = -t0;
+        s32 flipOffset = fl->x;
+        t0 = sc->x;
+        if (flipOffset != 0) t0 = -t0;
         f2 = fl->y;
         s[0] = t0;
         t1 = sc->y;
@@ -64,26 +47,34 @@ void func_00279F40(ScriptWork *base, ParticleModelKey *key, T6_PrEnt *ctx)
         s[2] = t2;
     }
 
-    VU0_QMTC2_NI(9, s[0]);
-    VU0_LQC2(10, 0, mat);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, mat);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(s[0]), "r"(mat)
+                     : "memory");
 
     row1 = &base->m10[1];
-    VU0_QMTC2_NI(9, s[1]);
-    VU0_LQC2(10, 0, row1);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, row1);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(s[1]), "r"(row1)
+                     : "memory");
 
     row2 = &base->m10[2];
-    VU0_QMTC2_NI(9, s[2]);
-    VU0_LQC2(10, 0, row2);
-    VU0_OP("vmulx.xyz $vf10, $vf10, $vf9x");
-    VU0_SQC2(10, 0, row2);
+    __asm__ volatile("qmtc2.ni %0, $vf9\n"
+                     "lqc2     $vf10, 0(%1)\n"
+                     "vmulx.xyz $vf10, $vf10, $vf9x\n"
+                     "sqc2     $vf10, 0(%1)"
+                     :
+                     : "r"(s[2]), "r"(row2)
+                     : "memory");
 
     {
-        register float p0 __asm__("$f1") = pos->x; /* DEBT(REG): load translation X into f1 before copying Y and Z. */
-        base->position.vector.x = p0;
+        base->position.vector.x = pos->x;
     }
     base->position.vector.y = pos->y;
     base->position.vector.z = pos->z;
@@ -295,8 +286,7 @@ void func_0027A600(ScriptWork *base, ParticleShapeKey *k, T6_PrEnt *ctx)
     ofs = frame->offset;
     shapeWork.draw.packet = D_006A3BCC;
     D_006A3BCC = func_002CD590(shapePacketAt(data, ofs), &shapeWork.draw);
-    if (D_006A3BC4 == 0) {
-        __asm__("" : : "r"(k)); /* DEBT(ORDER): keep the key live until the playback step. */
+    if (0 == D_006A3BC4) {
         w->elapsed += k->frameStep;
         if (w->elapsed >= frame->duration) {
             u16 oldFrame = w->frame;
@@ -304,9 +294,8 @@ void func_0027A600(ScriptWork *base, ParticleShapeKey *k, T6_PrEnt *ctx)
             w->frame = oldFrame + 1;
             if (w->frame >= data->packetCount) {
                 if (frame->flags & 0x80) {
-                    w->elapsed = 0;
-                    __asm__("" : : : "memory"); /* DEBT(ORDER): reset elapsed time before wrapping the frame index. */
                     w->frame = 0;
+                    w->elapsed = 0;
                 } else {
                     w->frame = oldFrame;
                     w->elapsed = 0;
@@ -427,7 +416,7 @@ void func_0027ABB0(Particle *p, PtEmitter *k, T6_PSysW *s)
     p->frame = 0;
     p->age = 0;
     p->flags |= 1;
-    VU0_SQC2(0, 0, &p->position);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->position) : "memory");
     p->vel.x = k->velocity.x;
     p->vel.y = k->velocity.y;
     p->vel.z = k->velocity.z;
@@ -442,7 +431,7 @@ void func_0027ABB0(Particle *p, PtEmitter *k, T6_PSysW *s)
     p->scaleStep.y = k->scaleStep.y;
     p->scaleStep.z = k->scaleStep.z;
     p->scaleStep.w = 0.0f;
-    VU0_SQC2(0, 0, &p->rotation);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->rotation) : "memory");
     func_00270E40(&p->rotation.x, k->rotationRange, 0);
     func_002DD128(p->transform);
     op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);
@@ -468,7 +457,7 @@ void func_0027AD60(struct T6_PObj *o, struct PtEmitter *k, T6_PrEnt *ctx)
                 Particle *p = &s->parts[s->next];
                 u32 idx;
                 func_0027ABB0(p, k, s);
-                VU0_SQC2(0, 0, &p->position.x);
+                __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->position.x) : "memory");
                 func_00270E40(&p->position.x, k->spread, k->spreadMode);
                 idx = s->next + 1;
                 s->next = idx;

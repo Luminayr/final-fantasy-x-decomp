@@ -387,19 +387,15 @@ void *func_001F46D0(void *list, u8 *str, int x, int y, int clut, int r, int g, i
 {
     R4CharInfo *glyph = &D_00323930;
     TextItem *it = &D_00323918;
-    int rx = x;
-    int ry = y; /* DEBT(FAKE): break s4/s5 regalloc tie */
-    int rg = g; /* DEBT(FAKE): break s2/s3 regalloc tie */
-    int rb = b; /* DEBT(FAKE): break s2/s3 regalloc tie */
 
     func_002EF0D0(glyph, 0, 0x20);
     func_002EF0D0(it, 0, 0x14);
     InvokedFromSelectCursor = list;
-    it->box.x0 = rx;
-    it->box.y0 = ry;
+    it->box.x0 = x;
+    it->box.y0 = y;
     it->col.c[0] = r;
-    it->col.c[1] = rg;
-    it->col.c[2] = rb;
+    it->col.c[1] = g;
+    it->col.c[2] = b;
     it->col.c[3] = a;
     it->f12 = 0;
     it->f13 = clut;

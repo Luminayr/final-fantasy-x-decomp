@@ -39,7 +39,6 @@ void DRAW_WARP_GRID(float phase, int intensity)
     WarpQword *packet;
     WarpUV *uv;
     int x;
-    /* DEBT(REG): Carry the vertical warp-grid index in $16 across rows. */
     register int y __asm__("$16");
     int bottom;
     int right;
@@ -151,9 +150,7 @@ void DRAW_WARP_GRID(float phase, int intensity)
         p->d[1] = 0x512;
         {
             WarpQword *colors = p + 2;
-            /* DEBT(REG): Keep count in $16 for the test (count = 3; count >= 0; count--). */
-            register int count __asm__("$16");
-            for (count = 3; count >= 0; count--) {
+            for (y = 3; y >= 0; y--) {
                 colors->w[0] = intensity;
                 colors->w[1] = intensity;
                 colors->w[2] = intensity;
@@ -170,9 +167,7 @@ void DRAW_WARP_GRID(float phase, int intensity)
         int next_col_offset;
         WarpUV *column;
 
-        /* DEBT(REG): Reuse $4 for the right edge before and after converting it to GS coordinates. */
         register int right_pixel __asm__("$4");
-        /* DEBT(REG): Keep the previous column coordinate in $3 until both horizontal edges are computed. */
         register int left_pixel __asm__("$3") = left;
         int col_offset;
         y = 0;
@@ -187,10 +182,7 @@ void DRAW_WARP_GRID(float phase, int intensity)
         right_pixel <<= 4;
         right_x = right_pixel - 8;
         next_col_offset = col_offset + sizeof(WarpUV);
-        /* DEBT(ORDER): Keep the UV column and both screen coordinates live at row-loop entry. */
-        __asm__("" : "+r"(column), "+r"(left_x), "+r"(right_x));
-        /* DEBT(ORDER): Carry the next UV column offset into the row loop. */
-        __asm__("" : "+r"(next_col_offset));
+        __asm__("" : "+r"(column), "+r"(left_x), "+r"(right_x) : "r"(next_col_offset));
         for (; y < 32;) {
             int row_offset;
             int next_row_offset;

@@ -16,148 +16,14 @@ void func_0028FDD8(ScriptWork *base, PropertyEvent *ev, T6_PrEnt *ctx)
     particleTrailRecord(base, ctx);
 }
 
-/* Scales the xyz of a row; a function (not the bare macro) so the operands are evaluated once. */
-static inline void KeScaleRowXyz(Vec4 *dst, Vec4 *src, float f)
-{
-    VU0_KE_SCALE_XYZ(dst, src, f);
-}
-
-
 /* Draws the shape n times along the ring of recorded positions (see func_002889F0 and func_00289160 in
  * particle_288570.c), with 8-bit colours faded by the alpha of slot 1, an optional first copy and draw flags. */
 void func_0028FEB8(ScriptWork *base, ParticleGradientKey *ev, T6_PrEnt *ctx)
 {
-    ParticleTrailDrawWork wk;
-    T6_ColMgr *mng = ppvMng;
-    s16 *c;
-    ParticleTrail *w;
-    OpShapePacket *shape;
-    ShapeAnimation *anm;
-    ShapeFrame *ent;
-    Vec4 *pts;
-    int n;
-    int idx0;
-    int idx;
-    int last;
-    ShapeAnimation **ref;
-    float t;
-    float dt;
-    float step; /* DEBT(FAKE): first holds the alpha fade of slot 1 (one register, $f22) */
-    float dstep;
-    float acc;
-    float seg; /* DEBT(FAKE): also holds the float copy count before the loop (one register, $f23) */
-    float rest;
-
-    if (ev->id == 0xFFFF) {
-        return;
-    }
-    c = SLOT_WORK(s16, base, ctx, 1);
-    step = c[3] * (1.0f / 16384.0f);
-    wk.color.x = (ev->startColor[0] * mng->scale[0]) >> 12;
-    wk.color.y = (ev->startColor[1] * mng->scale[1]) >> 12;
-    wk.color.z = (ev->startColor[2] * mng->scale[2]) >> 12;
-    wk.color.w = ((ev->startColor[3] * mng->scale[3]) >> 12) * step;
-    wk.current.x = (ev->endColor[0] * mng->scale[0]) >> 12;
-    wk.current.y = (ev->endColor[1] * mng->scale[1]) >> 12;
-    wk.current.z = (ev->endColor[2] * mng->scale[2]) >> 12;
-    wk.current.w = ((ev->endColor[3] * mng->scale[3]) >> 12) * step;
-    n = ev->copies - 1;
-    seg = n;
-    func_002DD038(&wk.previous, &wk.color, &wk.current);
-    func_002DCFB8(&wk.colorStep, &wk.previous, seg);
-    w = SLOT_WORK(ParticleTrail, base, ctx, 0);
-    wk.shape.draw.flags = 0x80;
-    ref = &D_006A3924->tbl[ev->id];
-    wk.shape.draw.params.depthBias = 0;
-    wk.shape.draw.params.otIndex = 0;
-    wk.shape.draw.params.p1 = 0;
-    wk.shape.draw.params.p0 = 0;
-    wk.shape.draw.field18 = 0;
-    wk.shape.draw.matrix = wk.projected;
-    if (ev->flag800 != 0) {
-        wk.shape.draw.flags = 0x880;
-    }
-    if (ev->flag400 != 0) {
-        wk.shape.draw.flags |= 0x400;
-    }
-    if (ev->secondMatrix != 0) {
-        wk.shape.draw.secondMatrix = SLOT_WORK(void, base, ctx, 3);
-    } else {
-        wk.shape.draw.secondMatrix = 0;
-    }
-    anm = *ref;
-    ent = &anm->frames[w->frame];
-    shape = shapePacketAt(anm, ent->offset);
-    func_002DD0C0(wk.basis, base->m10);
-    func_002DD128(wk.projected);
-    t = ev->startScale;
-    step = ev->spacing;
-    dt = (t - ev->endScale) / seg;
-    dstep = step * (dt / t);
-    if (step == 0.0f) {
-        n = -1;
-    }
-    idx = w->cur;
-    idx0 = idx;
-    pts = w->points;
-    last = w->count - 1;
-    func_002DD0B0(&wk.current, &pts[idx]);
-    idx++;
-    func_002DD0B0(&wk.previous, &wk.current);
-    rest = step;
-    if (idx0 == last) {
-        idx = 0;
-    }
-    func_002DD0B0(&wk.next, &pts[idx]);
-    func_002DD038(&wk.delta, &wk.next, &wk.previous);
-    acc = KeVu0VecLen(&wk.delta);
-    seg = acc;
-    if (ev->drawFirst == 0) {
-        goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
-    }
-    for (;;) {
-        VU0_KE_FTOI0_SB4(&wk.shape.draw.color.channel[0], &wk.color);
-        KeScaleRowXyz(&wk.projected[0], &wk.basis[0], t * mng->pose.scale[0]);
-        KeScaleRowXyz(&wk.projected[1], &wk.basis[1], t * mng->pose.scale[1]);
-        VU0_KE_APPLY_MATRIX(&wk.projected[3], D_006A39B0, &wk.current);
-        VU0_MUL_MATRIX(wk.projected, D_006A3A70, wk.projected);
-        wk.shape.draw.packet = D_006A3BCC;
-        D_006A3BCC = func_002CD590(shape, &wk.shape.draw);
-    skip:
-        if (n == 0) {
-            goto done; /* DEBT(FAKE): a break here makes the compiler rotate the loop */ /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
-        VU0_KE_SUB_XYZW(&wk.color, &wk.color, &wk.colorStep);
-        step -= dstep;
-        t -= dt;
-        if (step <= 0.0f) {
-            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
-        for (;;) {
-            if (step <= acc) {
-                VU0_KE_SCALE_XYZW(&wk.current, &wk.delta, rest / seg);
-                VU0_KE_ADD_XYZW(&wk.current, &wk.previous, &wk.current);
-                rest += step;
-                acc -= step;
-                break;
-            }
-            if (idx++ == last) {
-                idx = 0;
-            }
-            if (idx == idx0) {
-                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
-            }
-            VU0_KE_COPY_XYZW(&wk.previous, &wk.next);
-            VU0_KE_COPY_XYZW(&wk.next, particleTrailPoint(pts, idx));
-            VU0_KE_SUB_XYZW(&wk.delta, &wk.next, &wk.previous);
-            rest -= seg;
-            seg = VU0_KE_LENGTH_XYZ(&wk.delta);
-            acc += seg;
-        }
-        n--;
-    }
-done:
-    particleTrailAdvanceFrame(w, &ev->rate, ent, anm);
+    enum { extended = 1 };
+#define TRAIL_GRADIENT 1
+#include "particle_trail_draw.inc"
+#undef TRAIL_GRADIENT
 }
 
 
@@ -287,7 +153,7 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
     setup();
     VU0_TAIL_LOAD_RING(&wk.current, &wk.previous, &wk.delta, &wk.next);
     if (ev->tail.drawFirst == 0) {
-        goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
+        goto skip;
     }
     for (;;) {
         seed = (seed * 0x80D + 7) & 0xFFFF;
@@ -311,13 +177,13 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
         VU0_TAIL_LOAD_STATE(buf);
     skip:
         if (n == 0) {
-            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
+            goto done;
         }
         VU0_KE_SUB_XYZW(&wk.color, &wk.color, &wk.colorStep);
         step -= dstep;
         t -= dt;
         if (step <= 0.0f) {
-            goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
+            goto done;
         }
         for (;;) {
             if (step <= acc) {
@@ -334,7 +200,7 @@ void func_002908D0(ScriptWork *base, TailMatrixKey *ev, T6_PrEnt *ctx)
                 idx = 0;
             }
             if (idx == idx0) {
-                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
+                goto done;
             }
             VU0_TAIL_NEXT(&pts[idx]);
             rest -= seg;

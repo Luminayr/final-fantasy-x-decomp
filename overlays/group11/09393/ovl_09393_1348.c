@@ -62,15 +62,13 @@ void func_01B01348(Task09393 *t)
         t->b14--;
     } else {
         int slot;
-        /* DEBT(REG): Keep chr in $20 to avoid an extra move. */
-        register int chr __asm__("$20");
+        int chr;
         int slot4;
         /* DEBT(REG): Keep tgt in $22 to avoid an extra move. */
         register int tgt __asm__("$22");
         int idx;
         int fp_tgt;
         void *cb;
-        int buf_off;
         idx = t->b17;
         {
             int c304 = 304;
@@ -125,7 +123,6 @@ void func_01B01348(Task09393 *t)
             cb = func_01B04B80;
         }
 
-        buf_off = idx << 6;
         sc = (func_002B3DB0(0.2f) + 1.0f) * 0.13f;
         {
             int off = idx * 304;
@@ -134,11 +131,9 @@ void func_01B01348(Task09393 *t)
         func_01B045C0(D_01B07AE8, ctx, 0, 6, sc, 0, cb);
         ctx->rot.v.y = w->unk1A14;
         func_01B01CA0(tgt, ctx->trans.f, 3);
-        /* DEBT(ORDER): Keep owner, buf_off live across this instruction boundary. */
-        __asm__("" : "+r"(owner), "+r"(buf_off) : "r"(idx), "m"(ctx->trans.f[1]));
         ctx->trans.f[1] -= 10.0f;
         ctx->param.chr = owner;
-        buf = (u8 *)w->unk1AE0 + buf_off;
+        buf = w->unk1AE0[idx];
         func_01B03D48(buf, D_01B0DB50, D_01B005F8);
         ctx->attachment = buf;
         func_01B042E0(t);

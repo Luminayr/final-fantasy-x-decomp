@@ -40,6 +40,7 @@ void func_00294CD8(int id_, int chr_)
 {
     u16 id = id_;
     u8 chr = chr_;
+    register u32 r2_2_1 __asm__("$2");
     ScriptThread *th = func_002B3888(0x400);
     OpusPool *res;
     /* DEBT(REG): Keep the pool copy base across handlers. */
@@ -60,12 +61,10 @@ void func_00294CD8(int id_, int chr_)
         /* DEBT(REG): Reserve the source pointer for the matrix copy. */
         register u8 *s __asm__("$8");
         u8 *d;
-        /* DEBT(REG): Form the pool table address after the call result. */
-        register OpusPool **tab __asm__("$2");
         OpusPool **slot;
         D_0054D5E0 = th;
-        tab = D_0054D5E8;
-        slot = &tab[id];
+        r2_2_1 = (u32)D_0054D5E8;
+        slot = &((OpusPool **)r2_2_1)[id];
         s = (u8 *)D_004F3FD0;
         /* DEBT(ORDER): Keep the pointer independent of its base at this use. */
         __asm__ volatile("" : "+r"(th));
@@ -74,11 +73,8 @@ void func_00294CD8(int id_, int chr_)
         O4_M_COPY(d, 0, s, 0);
     }
     {
-        u8 *d;
-        u8 *s;
-        MIPS_LUI_HI(s, D_004F4010);
-        d = (u8 *)th->m2C0;
-        MIPS_ADDIU_LO(s, s, D_004F4010);
+        u8 *s = (u8 *)D_004F4010;
+        u8 *d = (u8 *)th->m2C0;
         O4_M_COPY(d, 0, s, 0);
     }
     pool = (u8 *)&th->pool;
@@ -89,7 +85,7 @@ void func_00294CD8(int id_, int chr_)
     {
         /* DEBT(REG): Keep the clear address separate from the thread pointer. */
         register u8 *z __asm__("$6") = &th->yieldTicks;
-        MMI_SQ_ZERO(0, z);
+        __asm__ volatile("sq $0, 0(%0)" : : "r"(z) : "memory");
     }
     th->listIndex = chr;
     {
@@ -165,8 +161,6 @@ vu:
         /* DEBT(REG): Keep the flag address live across the vector update. */
         register u8 *pb __asm__("$5");
         u32 b;
-        /* DEBT(REG): Stage the 0.0625f constant for transfer to vf26. */
-        register u32 k __asm__("$2");
         /* DEBT(REG): Pass the update selector through a0 before dispatch. */
         register u32 c __asm__("$4");
         u32 t;
@@ -177,26 +171,32 @@ vu:
         /* DEBT(ORDER): Materialize the vector and flag addresses before the VU block. */
         __asm__ volatile("" : "+r"(a3), "+r"(pb));
         b = *pb;
-        k = 0x3D800000;
-        VU0_LQC2(20, 0x0, a3);
-        VU0_LQC2(21, 0x10, a3);
+        r2_2_1 = 0x3D800000;
+        __asm__ volatile("lqc2     $vf20, 0x0(%0)\n"
+                         "lqc2     $vf21, 0x10(%0)"
+                         :
+                         : "r"(a3)
+                         : "memory");
         b &= OPUS_SKIP_INTEGRATION;
-        VU0_QMTC2_NI(26, k);
+        __asm__ volatile("qmtc2.ni %0, $vf26" : : "r"(r2_2_1));
         if (b == 0) {
             t = (u16)th->updatesPaused;
-            VU0_LQC2(22, 0x20, a3);
+            __asm__ volatile("lqc2 $vf22, 0x20(%0)" : : "r"(a3) : "memory");
             if (t == 0) {
-                VU0_LQC2(23, 0x30, a3);
-                VU0_LQC2(24, 0x40, a3);
-                VU0_LQC2(25, 0x50, a3);
-                VU0_OP("vadd.xyzw $vf22, $vf22, $vf24");
-                VU0_OP("vadd.xyzw $vf23, $vf23, $vf25");
-                VU0_SQC2(22, 0x20, a3);
-                VU0_SQC2(23, 0x30, a3);
-                VU0_OP("vadd.xyzw $vf20, $vf22, $vf20");
-                VU0_OP("vadd.xyzw $vf21, $vf23, $vf21");
-                VU0_SQC2(20, 0x0, a3);
-                VU0_SQC2(21, 0x10, a3);
+                __asm__ volatile("lqc2     $vf23, 0x30(%0)\n"
+                                 "lqc2     $vf24, 0x40(%0)\n"
+                                 "lqc2     $vf25, 0x50(%0)\n"
+                                 "vadd.xyzw $vf22, $vf22, $vf24\n"
+                                 "vadd.xyzw $vf23, $vf23, $vf25\n"
+                                 "sqc2     $vf22, 0x20(%0)\n"
+                                 "sqc2     $vf23, 0x30(%0)\n"
+                                 "vadd.xyzw $vf20, $vf22, $vf20\n"
+                                 "vadd.xyzw $vf21, $vf23, $vf21\n"
+                                 "sqc2     $vf20, 0x0(%0)\n"
+                                 "sqc2     $vf21, 0x10(%0)"
+                                 :
+                                 : "r"(a3)
+                                 : "memory");
             }
         }
         /* DEBT(ORDER): keeps the compiler from pulling the next load into the delay slots of the branches above */
@@ -204,8 +204,11 @@ vu:
         c = sub->flags.mode;
         c &= OPUS_SKIP_POSITION_UPDATE;
         if (c == 0) {
-            VU0_OP("vmulx.xyzw $vf21, $vf21, $vf26x");
-            VU0_SQC2(21, 0x60, a3);
+            __asm__ volatile("vmulx.xyzw $vf21, $vf21, $vf26x\n"
+                             "sqc2     $vf21, 0x60(%0)"
+                             :
+                             : "r"(a3)
+                             : "memory");
             c = sub->updateSelector;
             /* DEBT(ORDER): Separate command decoding from the table lookup. */
             __asm__ volatile("" : "+r"(c));
@@ -261,17 +264,15 @@ op_loop:
     }
     {
         s32 i = th->taskIndex;
-        /* DEBT(REG): Keep the counter address separate from its base. */
-        register u8 *q __asm__("$2");
         s32 v;
         c = th->yieldTicks;
-        q = cnt + i;
+        r2_2_1 = (u32)(cnt + i);
         /* DEBT(ORDER): Keep the pointer independent of its base at this use. */
-        __asm__ volatile("" : "+r"(q));
-        v = *q;
+        __asm__ volatile("" : "+r"(r2_2_1));
+        v = *(u8 *)r2_2_1;
         c--;
         v += c;
-        *q = v;
+        *(u8 *)r2_2_1 = v;
     }
     th->yieldTicks = 0;
     if (pc != 0 && (s8)th->secondPass != 0) {
@@ -418,7 +419,6 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
     register u32 hi __asm__("$4"); /* DEBT(REG): Use a0 for the upper byte before resolving the target. */
     float *source;
     float temp;
-    register float *dst __asm__("$3"); /* DEBT(REG): All copies converge on the store through v1. */
     float v;
 
     if (flags & 0x400) {
@@ -443,7 +443,7 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
     case 0x1000: {
         hi = raw >> 24;
         source = OPUS_FLOAT_AT(tgt, hi);
-        dst = OPUS_FLOAT_AT(tgt, op1 & 0xFF);
+        op1 = (s32)OPUS_FLOAT_AT(tgt, op1 & 0xFF);
         v = *source;
         pc += 2;
         goto storeValue; /* DEBT(GOTO): preserve ee-gcc CFG */
@@ -465,7 +465,7 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         hi = raw >> 24;
         source = OPUS_FLOAT_AT(tgt, hi);
         op1 &= 0xFF;
-        dst = OPUS_FLOAT_AT(sub, op1);
+        op1 = (s32)OPUS_FLOAT_AT(sub, op1);
         v = *source;
         __asm__("" : "+r"(pc) : "f"(v)); /* DEBT(ORDER): Load the target value before advancing the cursor. */
         pc += 2;
@@ -479,8 +479,8 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         pc += 2;
         __asm__("" : "+r"(hi), "+r"(src) : "r"(op1), "r"(pc)); /* DEBT(ORDER): Mask the local offset before using the target offset. */
         v = *src;
-        dst = OPUS_FLOAT_AT(tgt, hi);
-        goto storeValue; /* DEBT(GOTO): preserve ee-gcc CFG */
+        op1 = (s32)OPUS_FLOAT_AT(tgt, hi);
+        goto storeValue;
     }
     case 0x5000: {
         float *src;
@@ -488,11 +488,11 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         pc += 2;
         src = OPUS_FLOAT_AT(sub, op1);
         v = *src;
-        dst = OPUS_FLOAT_AT(tgt, op1);
+        op1 = (s32)OPUS_FLOAT_AT(tgt, op1);
         v = -v;
     }
     storeValue:
-        *dst = v;
+        *(float *)op1 = v;
         break;
     }
     if (flags & 0x200) {
@@ -541,12 +541,11 @@ u16 *opu_gw(ScriptThread *th, u16 *pc)
         u8 *bp = (u8 *)pc;
         register int imm __asm__("$2") = (s16)pc[1];
         int o5 = bp[5];
-        register float *p0 __asm__("$2");
         b = (float)imm;
         dst_off = bp[4];
-        p0 = OPUS_FLOAT_AT(src, o5);
-        __asm__("" : "+r"(p0));
-        a = *p0;
+        imm = (int)OPUS_FLOAT_AT(src, o5);
+        __asm__("" : "+r"(imm));
+        a = *(float *)imm;
     }
     dp = OPUS_FLOAT_AT(dst, dst_off);
     switch (flags & 0xF000) {
@@ -670,15 +669,15 @@ u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     s32 op = (s16)th->flags & 0xF000;
     OpEffectStatus *es = &owu_eff_status[sub->effectIndex];
-    register u32 off __asm__("$6") = ((u8 *)pc)[2]; /* DEBT(REG): Address the result field through a2 before dispatch. */
+    s32 off = ((u8 *)pc)[2];
     float *dp = OPUS_FLOAT_AT(sub, off);
     s32 val;
 
     switch (op) {
     case 0x0000: {
-        register s32 b __asm__("$6") = es->targetCount; /* DEBT(REG): Reuse a2 for the target count before converting it to float. */
+        off = es->targetCount;
         pc += 2;
-        *dp = (float)b;
+        *dp = (float)off;
         break;
     }
     case 0x1000: {
@@ -746,22 +745,25 @@ void func_00295C00(u16 i, u16 n) {
 #endif
 /* DEBT(ORDER): direct sq stores avoid materializing a zero quadword in v0. */
 void func_00295C50(ScriptSub *b) {
-    MMI_SQ_ZERO(0, b);
-    MMI_SQ_ZERO(0x10, b);
-    MMI_SQ_ZERO(0x20, b);
-    MMI_SQ_ZERO(0x30, b);
-    MMI_SQ_ZERO(0x40, b);
-    MMI_SQ_ZERO(0x50, b);
-    MMI_SQ_ZERO(0x60, b);
-    MMI_SQ_ZERO(0x70, b);
-    MMI_SQ_ZERO(0x80, b);
-    MMI_SQ_ZERO(0x90, b);
-    MMI_SQ_ZERO(0xA0, b);
-    MMI_SQ_ZERO(0xB0, b);
-    MMI_SQ_ZERO(0xC0, b);
-    MMI_SQ_ZERO(0xD0, b);
-    MMI_SQ_ZERO(0xE0, b);
-    MMI_SQ_ZERO(0xF0, b);
+    __asm__ volatile("sq       $0, 0(%0)\n"
+                     "sq       $0, 0x10(%0)\n"
+                     "sq       $0, 0x20(%0)\n"
+                     "sq       $0, 0x30(%0)\n"
+                     "sq       $0, 0x40(%0)\n"
+                     "sq       $0, 0x50(%0)\n"
+                     "sq       $0, 0x60(%0)\n"
+                     "sq       $0, 0x70(%0)\n"
+                     "sq       $0, 0x80(%0)\n"
+                     "sq       $0, 0x90(%0)\n"
+                     "sq       $0, 0xA0(%0)\n"
+                     "sq       $0, 0xB0(%0)\n"
+                     "sq       $0, 0xC0(%0)\n"
+                     "sq       $0, 0xD0(%0)\n"
+                     "sq       $0, 0xE0(%0)\n"
+                     "sq       $0, 0xF0(%0)"
+                     :
+                     : "r"(b)
+                     : "memory");
     b->data.draw.color.word = 0x80808080;
 }
 
@@ -964,6 +966,7 @@ found:
 
 ScriptSub *opus_no_get(OpusPool *o, ScriptSub *sub, s16 id)
 {
+    register s32 r2_3_1 __asm__("$3");
     ScriptSub *cur;
     s16 *p;
     int idx;
@@ -972,31 +975,28 @@ ScriptSub *opus_no_get(OpusPool *o, ScriptSub *sub, s16 id)
     search:
         p = o->slots.lists[1];
         while ((idx = *p) >= 0) {
-            register int h1a __asm__("$3"); /* DEBT(REG): matches $v1 for cur->serial compare */
             cur = &o->slots.subs[idx];
             p++;
-            h1a = cur->serial;
-            if (h1a == id && cur->resourceIndex == sub->resourceIndex) {
+            r2_3_1 = cur->serial;
+            if (r2_3_1 == id && cur->resourceIndex == sub->resourceIndex) {
                 return cur;
             }
         }
         p = o->slots.lists[0];
         while ((idx = *p) >= 0) {
-            register int h1a __asm__("$3"); /* DEBT(REG): matches $v1 for cur->serial compare */
             cur = &o->slots.subs[idx];
             p++;
-            h1a = cur->serial;
-            if (h1a == id && cur->resourceIndex == sub->resourceIndex) {
+            r2_3_1 = cur->serial;
+            if (r2_3_1 == id && cur->resourceIndex == sub->resourceIndex) {
                 return cur;
             }
         }
         p = o->slots.lists[2];
         while ((idx = *p) >= 0) {
-            register int h1a __asm__("$3"); /* DEBT(REG): matches $v1 for cur->serial compare */
             cur = &o->slots.subs[idx];
             p++;
-            h1a = cur->serial;
-            if (h1a == id && cur->resourceIndex == sub->resourceIndex) {
+            r2_3_1 = cur->serial;
+            if (r2_3_1 == id && cur->resourceIndex == sub->resourceIndex) {
                 return cur;
             }
         }

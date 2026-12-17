@@ -295,8 +295,11 @@ void func_001914C0(R2Pkt *pkt, void *item)
             v->z = -eff_sin_t[((a + 0x4000) >> 4) & 0xFFF] * r;
         }
     }
-    VU0_LQC2(31, 0, &verts[0]);
-    VU0_SQC2(31, 0, &verts[4]);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(&verts[0]), "r"(&verts[4])
+                     : "memory");
     verts[2].x = verts[2].y = verts[2].z = verts[2].w = 0.0f;
     col = (dbg->arr874[dbg->w8B4] == item) ? 1 : 6;
     func_00190230(pkt, verts, 5, D_003135C0[col], mtx);
@@ -341,7 +344,7 @@ void func_001916D0(R2Pkt *pkt, void *item)
         func_00192618((float *)sp40);
         func_001925D8(sp00, sp40);
         v = (float *)((u32)(i << 4) + (u32)s6);
-        VU0_SQC2(0, 0, v);
+        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(v) : "memory");
         func_002DCE08(v, sp00, v);
         func_002DCFD8(v, v, v[3]);
     }
@@ -384,7 +387,7 @@ void func_00191920(R2Pkt *a0, void *a1)
         func_001089E0(a1, i, 0, sp40);
         func_00192618((float *)sp40);
         func_001925D8(sp00, sp40);
-        VU0_SQC2(0, 0, sp80);
+        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(sp80) : "memory");
         func_002DCE08(sp80, sp00, sp80);
         func_002DCFD8(sp80, sp80, sp80[3]);
         col = (i == *(s32 *)(s3 + 0x8D4)) ? 1 : 6;
@@ -413,37 +416,48 @@ void func_00191A78(R2Pkt *a0, void *a1, int a2)
     float v1[4];
     float s = (float)a2;
     u8 *w = (u8 *)R2_DBGWORK_FULL;
-    register u8 *tbl __asm__("$17") = D_003135D0;
     float fmod;
 
-    VU0_LQC2_INPUTS(31, tbl, v1, tbl);
-    VU0_QMTC2_NI(30, s);
-    VU0_OP("vmulx.xyzw $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, v1);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "qmtc2.ni %2, $vf30\n"
+                     "vmulx.xyzw $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(D_003135D0), "r"(v1), "r"(s)
+                     : "memory");
     func_00190230(a0, D_00313640, 3, v1, a1);
 
-    VU0_LQC2(31, 0, tbl + 0x10);
-    VU0_QMTC2_NI(30, s);
-    VU0_OP("vmulx.xyzw $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, v1);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "qmtc2.ni %1, $vf30\n"
+                     "vmulx.xyzw $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%2)"
+                     :
+                     : "r"(D_003135D0 + 0x10), "r"(s), "r"(v1)
+                     : "memory");
     func_00190230(a0, D_00313670, 3, v1, a1);
 
-    VU0_LQC2(31, 0, tbl + 0x30);
-    VU0_QMTC2_NI(30, s);
-    VU0_OP("vmulx.xyzw $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, v1);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "qmtc2.ni %1, $vf30\n"
+                     "vmulx.xyzw $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%2)"
+                     :
+                     : "r"(D_003135D0 + 0x30), "r"(s), "r"(v1)
+                     : "memory");
     func_00190230(a0, D_003136A0, 3, v1, a1);
 
     func_001925D8(a1, a1);
-    VU0_SQC2(0, 0, v0);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(v0) : "memory");
     func_002DCE08(v0, a1, v0);
     func_002DCFD8(v0, v0, v0[3]);
 
     fmod = (float)(*(s32 *)(w + 0x58) % 8);
-    VU0_LQC2(31, 0, tbl + 0x60);
-    VU0_QMTC2_NI(30, s);
-    VU0_OP("vmulx.xyzw $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, v1);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "qmtc2.ni %1, $vf30\n"
+                     "vmulx.xyzw $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%2)"
+                     :
+                     : "r"(D_003135D0 + 0x60), "r"(s), "r"(v1)
+                     : "memory");
     func_0018FFD8(a0, v1, v0[0], v0[1], fmod);
 }
 
@@ -703,15 +717,21 @@ void rcbgSetViewMatrix(void *out, float *eye, float *tgt, void *up, float ang)
         pool = 0;
     }
     s = *(int *)&pool->fFC; /* DEBT(CAST): the scale is moved as raw bits */
-    VU0_LQC2(31, 0, eye);
-    VU0_QMTC2_NI(30, s);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, e);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "qmtc2.ni %1, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%2)"
+                     :
+                     : "r"(eye), "r"(s), "r"(e)
+                     : "memory");
     tp = t;
-    VU0_LQC2(31, 0, tgt);
-    VU0_QMTC2_NI(30, s);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, tp);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "qmtc2.ni %1, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%2)"
+                     :
+                     : "r"(tgt), "r"(s), "r"(tp)
+                     : "memory");
     func_001ACB48(out, e, tp, up, ang);
 }
 
@@ -822,10 +842,13 @@ void func_001925D8(void *a, void *b) {
 
 /* scale the xyz of one 16-byte matrix row by the x of $vf30 */
 #define RCBG_SCALE_ROW(row, s) \
-    VU0_LQC2(31, 0, row); \
-    VU0_QMTC2_NI(30, s); \
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x"); \
-    VU0_SQC2(31, 0, row)
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"          \
+                     "qmtc2.ni %1, $vf30\n"             \
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n" \
+                     "sqc2     $vf31, 0(%0)"            \
+                     :                                  \
+                     : "r"(row), "r"(s)                 \
+                     : "memory")
 
 void func_00192618(float *matrix)
 {
@@ -834,7 +857,7 @@ void func_00192618(float *matrix)
     RCBG_SCALE_ROW(matrix, scale);
     RCBG_SCALE_ROW(matrix + 4, scale);
     RCBG_SCALE_ROW(matrix + 8, scale);
-    MIPS_NOP(); /* DEBT(ORDER): delay slot of jr $ra */
+    __asm__ volatile("nop"); /* DEBT(ORDER): delay slot of jr $ra */
 }
 
 void rcCalcTex0Prm(int w, int h, int *tw, int *th, int *tbw) {

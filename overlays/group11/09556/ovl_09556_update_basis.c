@@ -48,13 +48,17 @@ static inline void update_child(Node_09556_update_basis *child, Update_09556_upd
 static inline float horizontal_length(float *v)
 {
     float len;
-    VU0_LQC2(31, 0, v);
-    VU0_OP("vmul.xz $vf31, $vf31, $vf31");
-    VU0_OP("vaddz.x $vf31, $vf31, $vf31");
-    VU0_OP("vsqrt Q, $vf31x");
-    VU0_OP("vwaitq");
-    VU0_OP("vaddq.x $vf31, $vf0, Q");
-    VU0_QMFC2(len, 31);
+    __asm__ volatile("lqc2     $vf31, 0(%1)\n"
+                     "vmul.xz  $vf31, $vf31, $vf31\n"
+                     "vaddz.x  $vf31, $vf31, $vf31\n"
+                     "vsqrt    Q, $vf31x\n"
+                     "vwaitq\n"
+                     "vaddq.x  $vf31, $vf0, Q\n"
+                     "qmfc2    $2, $vf31\n"
+                     "mtc1     $2, %0"
+                     : "=f"(len)
+                     : "r"(v)
+                     : "$2", "memory");
     return len;
 }
 
@@ -85,9 +89,6 @@ void func_01B06468(Update_09556_update_basis *ctx)
         func_002DCEC8(v, v);
         if (n->horizontal) {
             length *= horizontal_length(v);
-            /* Preserve the projected length before normalizing the horizontal vector. */
-            /* DEBT(ORDER): Require length at this point to constrain instruction scheduling. The memory clobber also constrains loads and stores. */
-            __asm__ volatile("" : : "f"(length) : "memory");
             v[1] = 0;
             func_002DCEC8(v, v);
         }

@@ -45,26 +45,24 @@ void func_01B00E28(void)
     Big9248 *s1 = D_01B09248;
     Sub280 *s0 = (Sub280 *)s1->f280;
     int id;
-    /* DEBT(REG): Keep idx in $5 to avoid a register copy during setup. */
-    register int idx __asm__("$5");
     int res;
     float radius;
 
     func_01B02BD8(-1, s1->f260, 0);
     s1->fD30 = func_01B02AB0(-1);
     id = func_001AF358();
-    /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
     __asm__("" : "+r"(id));
     res = -1;
-    idx = 0;
-    /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
-    __asm__("" : "+r"(id) : "r"(res) : "memory");
     {
-        int *p0 = D_01B004A0;
-        for (; *p0 != -1; p0++, idx++) {
-            if (*p0 == id) {
-                res = idx;
-                break;
+        int idx = 0;
+        __asm__("" : "+r"(id) : "r"(res) : "memory");
+        {
+            int *p0 = D_01B004A0;
+            for (; *p0 != -1; p0++, idx++) {
+                if (*p0 == id) {
+                    res = idx;
+                    break;
+                }
             }
         }
     }
@@ -84,11 +82,12 @@ void func_01B00E28(void)
             }
         }
         id = func_01B03050(0);
+        __asm__("" : "+r"(id));
         res = -1;
-        __asm__("" : "+r"(id) : "r"(res) : "$4", "$5", "memory");
-        idx = 0;
+        __asm__ volatile("" : "+r"(id) : "r"(res) : "$4", "$5", "memory");
         {
-            register int *p0 __asm__("$4") = D_01B004E8;
+            int idx = 0;
+            int *p0 = D_01B004E8;
             for (; *p0 != -1; p0++, idx++) {
                 if (*p0 == id) {
                     res = idx;

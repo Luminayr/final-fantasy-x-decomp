@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "quadword.h"
 
 INCLUDE_HASM("sdk/newlib/libc/libc_2F032C", func_002F05E8);
 
@@ -13,7 +14,7 @@ INCLUDE_HASM("sdk/newlib/libc/libc_2F032C", func_002F05E8);
     MMI_OP3V("pand", mask, mask, inverted); \
     MMI_OP3V("pand", mask, mask, highBits); \
     MMI_OP3V("pcpyud", high, mask, value); \
-    __asm__("" : "=r"(low) : "0"(mask)); /* DEBT(FAKE): Expose low from mask without emitting a move. */ \
+    low = quadwordLow(mask); \
     (result) = low | high; \
 } while (0)
 
@@ -29,7 +30,7 @@ char *func_002F072C(char *dst, const char *source)
     alignment = (u32)src | (u32)result;
     tail = result;
     if (!(alignment & 7)) {
-        register unsigned offset16 __asm__("$2") = alignment & 15; /* DEBT(REG): offset16 in $2 holds the source and destination alignment bits selecting the widest safe copy. */
+        register unsigned long offset16 __asm__("$2") = alignment & 15; /* DEBT(REG): offset16 in $2 holds alignment bits and later the complemented word in the 8-byte loop. */
         register unsigned long ones __asm__("$9") = 0x0101010101010101UL; /* DEBT(REG): ones in $9 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
         unsigned long signs = 0x8080808080808080UL;
         char *out; /* DEBT(REG): out in $6 holds the advancing destination cursor. */
@@ -39,9 +40,9 @@ char *func_002F072C(char *dst, const char *source)
             register u_long128 block __asm__("$9"); /* DEBT(REG): block in $9 holds the current 16-byte input to the packed-byte test. */
             register unsigned long any __asm__("$3"); /* DEBT(REG): any in $3 holds the folded mask controlling the transition to the byte scan. */
 
-            MMI_OP3V("pcpyld", quadOnes, ones, ones);
+            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadOnes) : "r"(ones), "r"(ones));
             block = *(const u_long128 *)src;
-            MMI_OP3V("pcpyld", quadSigns, signs, signs);
+            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadSigns) : "r"(signs), "r"(signs));
             MMI_ZERO_BYTE_MASK(any, block, quadOnes, quadSigns);
             out = result;
             if (!any) {
@@ -67,9 +68,9 @@ char *func_002F072C(char *dst, const char *source)
                     src += 8;
                     word = *(const unsigned long *)src;
                     {
-                        register unsigned long inverted __asm__("$2") = ~word; /* DEBT(REG): inverted in $2 holds the complemented input used to discard false byte matches. */
+                        offset16 = ~word;
                         again = word - ones;
-                        again &= inverted;
+                        again &= offset16;
                         again &= signs;
                     }
                     out += 8;

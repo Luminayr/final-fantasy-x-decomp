@@ -58,6 +58,7 @@ void rcbgModelDump(void *dst, void *src, int n, float scale);
 
 void func_00197E10(R2ObjA8 *o, S2Vt *model)
 {
+    Vec4 *pos; /* DEBT(REG): retain the vertex array in s6 during spring construction */
     R2Obj1A44 *part;
     RcModelHdr *hdr;
     RcfxSpring *spring;
@@ -69,7 +70,6 @@ void func_00197E10(R2ObjA8 *o, S2Vt *model)
     int n_edges = 0;
     int n_unique;
     int i, j;
-    register Vec4 *pos __asm__("$22"); /* DEBT(REG): retain the vertex array in s6 during spring construction */
     float *sp_len;
     Vec4 diff;
 
@@ -162,16 +162,19 @@ void func_00197E10(R2ObjA8 *o, S2Vt *model)
     sp_len = spring->rest;
     for (i = 0; i < n_edges; i++) {
         if (dup[i] == 0) {
-            register int a __asm__("$3") = edges[i].a; /* DEBT(REG): use v1 for the first endpoint index when building the spring */
+            int a = edges[i].a; /* DEBT(REG): use v1 for the first endpoint index when building the spring */
             int b = edges[i].b;
-            register Vec4 *pa __asm__("$4") = &pos[a]; /* DEBT(REG): feed the first spring endpoint to VU0 through a0 */
-            register Vec4 *pb __asm__("$2") = &pos[b]; /* DEBT(REG): feed the second spring endpoint to VU0 through v0 */
+            Vec4 *pa = &pos[a]; /* DEBT(REG): feed the first spring endpoint to VU0 through a0 */
+            Vec4 *pb = &pos[b]; /* DEBT(REG): feed the second spring endpoint to VU0 through v0 */
             dst->a = a;
             dst->b = b;
-            VU0_LQC2_INPUTS(31, pa, pb, pa);
-            VU0_LQC2(30, 0, pb);
-            VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0, &diff);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "lqc2     $vf30, 0(%1)\n"
+                             "vsub.xyz $vf31, $vf31, $vf30\n"
+                             "sqc2     $vf31, 0(%2)"
+                             :
+                             : "r"(pa), "r"(pb), "r"(&diff)
+                             : "memory");
             *sp_len = rcVec3fLength(&diff);
             dst++;
             sp_len++;
@@ -221,17 +224,20 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
     center[0] = center[1] = center[2] = center[3] = 0.0f;
     for (i = 0; i < count; i++) {
         u32 p = (indices[i] << 4) + pos;
-        VU0_LQC2(31, 0, center);
-        VU0_LQC2(30, 0, p);
-        VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, center);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vadd.xyz $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(center), "r"(p)
+                         : "memory");
     }
     inv = 1.0f / (float)count;
-    MIPS_MFC1(kinv, inv);
-    VU0_LQC2(31, 0, center);
-    VU0_QMTC2_NI(30, kinv);
-    VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-    VU0_SQC2(31, 0, center);
+    __asm__ volatile("mfc1 %0, %1" : "=r"(kinv) : "f"(inv));
+    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(center) : "memory");
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(kinv));
+    __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
+    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(center) : "memory");
 
     func_001A4F20(nail, count);
     {
@@ -239,14 +245,19 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
         for (j = 0; j < count; j++) {
             u32 p = (indices[j] << 4) + pos;
             float *c = center;
-            VU0_LQC2(31, 0, p);
-            VU0_LQC2(30, 0, c);
-            VU0_OP("vsub.xyz $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0, p);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "lqc2     $vf30, 0(%1)\n"
+                             "vsub.xyz $vf31, $vf31, $vf30\n"
+                             "sqc2     $vf31, 0(%0)"
+                             :
+                             : "r"(p), "r"(c)
+                             : "memory");
             {
-                register u32 p2 __asm__("$3") = (indices[j] << 4) + pos; /* DEBT(REG): reload the translated vertex through v1 */
-                VU0_LQC2(31, 0, p2);
-                VU0_SQC2(31, 0, &dst[j]);
+                __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                                 "sqc2     $vf31, 0(%1)"
+                                 :
+                                 : "r"(((indices[j] << 4) + pos)), "r"(&dst[j])
+                                 : "memory");
             }
         }
     }
@@ -289,8 +300,11 @@ void rcbgPSimAddGravity(R2ObjA8 *o, float *g)
     func_0018F5E8(D_0056DAD0, (double)g[0], (double)g[1], (double)g[2]);
     p = rcfxGravityNew();
     dst = &p->acceleration;
-    VU0_LQC2(31, 0, g);
-    VU0_SQC2(31, 0, dst);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(g), "r"(dst)
+                     : "memory");
     rcfxParticleAddForce(o->particles, &p->base);
 }
 

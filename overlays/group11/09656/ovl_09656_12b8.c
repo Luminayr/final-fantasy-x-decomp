@@ -13,10 +13,8 @@ extern void func_01B06F20(void *, void *, void *);
 extern void func_01B013D8(void);
 extern void func_01B01628(void);
 
-#define COPY_VEC(dst, src) do { \
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src), "r"(dst) : "$7", "memory"); \
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory"); \
-} while (0)
+#define COPY_VEC(dst, src) \
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory")
 
 void func_01B012B8(void) {
     float v0[4];
@@ -40,15 +38,8 @@ void func_01B012B8(void) {
         COPY_VEC(source, v0);
     }
 
-    {
-        u8 *transform = scene->transform;
-        /* DEBT(REG): Load the actor selector into a0 before setting up the transform argument. */
-        register s32 actor __asm__("$4") = -1;
-        /* DEBT(ORDER): Keep the a1 move in the call delay slot. */
-        __asm__("" : "+r"(transform), "+r"(actor));
-        func_01B04A38(actor, transform);
-        func_01B04FB8(-1, transform, v1);
-    }
+    func_01B04A38(-1, scene->transform);
+    func_01B04FB8(-1, scene->transform, v1);
 
     scene->heading = v1[1];
     {

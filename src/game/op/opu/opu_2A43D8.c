@@ -79,10 +79,13 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
     {
         u32 one;
         __asm__ volatile("lui %0, 0x3f80" : "=r"(one) : "r"(s1), "r"(a0));
-        VU0_LQC2(31, 0x90, s1);
-        VU0_LQC2(30, 0x90, a0);
-        VU0_OP("vsub.xyzw $vf31, $vf30, $vf31");
-        VU0_SQC2(31, 0, s2);
+        __asm__ volatile("lqc2     $vf31, 0x90(%0)\n"
+                         "lqc2     $vf30, 0x90(%1)\n"
+                         "vsub.xyzw $vf31, $vf30, $vf31\n"
+                         "sqc2     $vf31, 0(%2)"
+                         :
+                         : "r"(s1), "r"(a0), "r"(s2)
+                         : "memory");
         s2->result.bits[3] = one;
         __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the update of flag. */
     }
@@ -97,8 +100,11 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
         {
             u32 one;
             __asm__ volatile("lui %0, 0x3f80" : "=r"(one) : "r"(s3), "r"(s0));
-            VU0_LQC2(31, 0x90, s3);
-            VU0_SQC2(31, 0x30, s0);
+            __asm__ volatile("lqc2     $vf31, 0x90(%0)\n"
+                             "sqc2     $vf31, 0x30(%1)"
+                             :
+                             : "r"(s3), "r"(s0)
+                             : "memory");
             __asm__ volatile("sw %0, 0x3c(%1)" : : "r"(one), "r"(s0) : "memory");
         }
     }
@@ -270,13 +276,15 @@ static inline u64 opuReadTex0(const s16 *words)
     register s32 hi __asm__("$3"); /* DEBT(REG): hi in $3 holds the halfwords assembled into the texture descriptor. */
     register u64 value __asm__("$16"); /* DEBT(REG): value in $16 holds the packed texture descriptor reconstructed from its fields. */
 
-    MIPS_LH(lo, 0, words);
-    MIPS_LH(hi, 4, words);
-    MMI_OP3V("pextlh", value, hi, lo);
-    MIPS_LH(lo, 2, words);
-    MIPS_LH(hi, 6, words);
-    MMI_OP3V("pextlh", lo, hi, lo);
-    MMI_OP3V("pextlh", value, lo, value);
+    __asm__ volatile("lh       %0, 0(%3)\n"
+                     "lh       %1, 4(%3)\n"
+                     "pextlh   %2, %1, %0\n"
+                     "lh       %0, 2(%3)\n"
+                     "lh       %1, 6(%3)\n"
+                     "pextlh   %0, %1, %0\n"
+                     "pextlh   %2, %0, %2"
+                     : "=&r"(lo), "=&r"(hi), "=&r"(value)
+                     : "r"(words));
     return value;
 }
 
@@ -465,7 +473,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
     float *f = th->result.values[0];
     s8 r;
     void *loc;
-    register u8 *base __asm__("$3"); /* DEBT(REG): form the entry address from v1 */
+    u8 *base; /* DEBT(REG): form the entry address from v1 */
 
     if (sub->drawSelector == OPUS_PARTICLE_DRAW) {
         if (th->updatesPaused != 0) {
@@ -501,27 +509,34 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
         f[2] = sub->params[0].xyz[2] * 16.0f;
         f[3] = 1.0f;
         {
-            register s32 *q __asm__("$3") = p->pose.angles; /* DEBT(REG): sqc2 addresses angles through v1 */
+            base = (u8 *)p->pose.angles;
             if (sub->data.particle.flags & 1) {
                 f[1] = -f[1];
             }
-            VU0_LQC2(31, 0, th);
-            VU0_OP("vftoi0.xyzw $vf31, $vf31");
-            VU0_SQC2(31, 0, q);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "vftoi0.xyzw $vf31, $vf31\n"
+                             "sqc2     $vf31, 0(%1)"
+                             :
+                             : "r"(th), "r"(base)
+                             : "memory");
         }
         func_002DD068(p->pose.scale, e, sub->data.particle.scale * sub->params[0].w * 0.00390625f);
         pppSetMatrix_p(p);
         loc = opus_local_get(th, sub);
         op_m_copy(D_006A3970, loc);
-        if (sub->matrixFlags & OPUS_ALT_MATRIX) {
-            register u_long128 *cp __asm__("$6") = (u_long128 *)D_004F4050; /* DEBT(REG): keep the matrix address out of the four quad temporaries */
-            register u_long128 *cq __asm__("$7") = (u_long128 *)D_006A3A70; /* DEBT(REG): keep the matrix address out of the four quad temporaries */
-            OPU_PART_M_COPY(cq, cp);
-        } else {
-            register u_long128 *cq __asm__("$7") = (u_long128 *)th->m2C0; /* DEBT(REG): keep the matrix address out of the four quad temporaries */
-            register u_long128 *cp __asm__("$6") = (u_long128 *)D_006A3A70; /* DEBT(REG): keep the matrix address out of the four quad temporaries */
-            __asm__ volatile("" : "+r"(cq) : "r"(cp)); /* DEBT(ORDER): compute both addresses before the quad loads */
-            OPU_PART_M_COPY(cp, cq);
+        {
+            register u_long128 *cp __asm__("$6");
+            u_long128 *cq;
+            if (sub->matrixFlags & OPUS_ALT_MATRIX) {
+                cp = (u_long128 *)D_004F4050;
+                cq = (u_long128 *)D_006A3A70;
+                OPU_PART_M_COPY(cq, cp);
+            } else {
+                cq = (u_long128 *)th->m2C0;
+                cp = (u_long128 *)D_006A3A70;
+                __asm__ volatile("" : "+r"(cq) : "r"(cp)); /* DEBT(ORDER): compute both addresses before the quad loads */
+                OPU_PART_M_COPY(cp, cq);
+            }
         }
         func_002DCE38(D_006A39B0, D_006A3970, D_006A3930);
         func_002DCE38(D_006A3AB0, D_006A3A70, D_006A39B0);
@@ -736,6 +751,8 @@ extern u8 D_00373688[];
 
 u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
 {
+    register float *r2_2_1 __asm__("$2");
+    register s32 r2_7_1 __asm__("$7");
     ScriptSub *sub = th->sub;
     int flag1 = th->flags & 1;
     u16 bone = pc[1];
@@ -807,9 +824,9 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         break;
     }
     case 4: {
-        register float *v __asm__("$2") = sub->params[0].xyz; /* DEBT(REG): address the operand vector through v0 */
-        __asm__("" : "+r"(v)); /* DEBT(ORDER): materialize the vector base before indexing by bone */
-        p30 = v;
+        r2_2_1 = sub->params[0].xyz; /* DEBT(REG): address the operand vector through v0 */
+        __asm__("" : "+r"(r2_2_1)); /* DEBT(ORDER): materialize the vector base before indexing by bone */
+        p30 = r2_2_1;
         f = p30[bone];
         bone = (u16)(int)f;
         goto case1_body; /* DEBT(GOTO): preserve ee-gcc CFG */
@@ -836,15 +853,15 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         pc += 5;
         break;
     case 6: {
-        register int a3 __asm__("$7") = func_0010B948(chr) - 1; /* DEBT(REG): keep the last bone index in a3 */
-        __asm__("" : "+r"(a3)); /* DEBT(ORDER): finish subtracting one before the bounds check */
-        max_bone = a3;
+        r2_7_1 = func_0010B948(chr) - 1;
+        __asm__("" : "+r"(r2_7_1)); /* DEBT(ORDER): finish subtracting one before the bounds check */
+        max_bone = r2_7_1;
         tmp0 = (s16)pc[2];
-        if (tmp0 < a3) {
-            a3 = tmp0;
+        if (tmp0 < r2_7_1) {
+            r2_7_1 = tmp0;
         }
         tmp0 = (s16)pc[1];
-        bone = func_002B3D68(a3 - tmp0) + tmp0;
+        bone = func_002B3D68(r2_7_1 - tmp0) + tmp0;
         if ((int)bone > max_bone) {
             bone = max_bone;
         }
@@ -877,9 +894,12 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         register u8 b __asm__("$3") = sub->flags.mode; /* DEBT(REG): keep the selector in v1 across the sine table address load */
 
         ang = *(u32 *)&sub->params[1].xyz[2];
-        VU0_QMTC2_NI(31, ang);
-        VU0_OP("vftoi0.xyzw $vf31, $vf31");
-        VU0_QMFC2_NI(ang, 31);
+        __asm__ volatile("qmtc2.ni %0, $vf31\n"
+                         "vftoi0.xyzw $vf31, $vf31"
+                         :
+                         : "r"(ang));
+        __asm__ volatile("qmfc2.ni %0, $vf31"
+                         : "=r"(ang));
         ang &= 0xFFF;
         {
             float *sin_tbl;
@@ -908,28 +928,26 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
             int i2;
             u8 *p1;
             u8 *p2;
-            register u32 b0 __asm__("$7"); /* DEBT(REG): reuse a3 for the output axis and final byte offset */
             float *fp;
-            register float *fp2 __asm__("$2"); /* DEBT(REG): address the last component through v0 */
 
             p0 = D_00373688 + oidx;
             i1 = oidx + 1;
-            b0 = *p0;
+            r2_7_1 = *p0;
             p1 = i1 + D_00373688;
             i2 = oidx + 2;
             p2 = i2 + D_00373688;
-            fp = &pC0[b0];
+            fp = &pC0[r2_7_1];
             *fp = th->result.vectors[0].x;
-            b0 = *p1;
-            fp = &pC0[b0];
+            r2_7_1 = *p1;
+            fp = &pC0[r2_7_1];
             *fp = th->result.vectors[0].y;
             {
                 register u32 b2 __asm__("$6") = *p2; /* DEBT(REG): load the last axis index into a2 before scaling */
-                b0 = b2 << 2;
+                r2_7_1 = b2 << 2;
             }
-            fp2 = (float *)((u8 *)pC0 + b0);
-            __asm__("" : "+r"(fp2)); /* DEBT(ORDER): finish forming the address before loading Z */
-            *fp2 = th->result.vectors[0].z;
+            r2_2_1 = (float *)((u8 *)pC0 + r2_7_1);
+            __asm__("" : "+r"(r2_2_1)); /* DEBT(ORDER): finish forming the address before loading Z */
+            *r2_2_1 = th->result.vectors[0].z;
         }
         opus_chara_root_m_get(th, chr);
         opus_get_bone_matrix(th->m40[0], chr, (s16)pc[1]);
@@ -952,17 +970,20 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
             {
                 u32 fraction;
                 u32 scale;
-                VU0_LQC2(24, 0xC0, th);
-                VU0_LQC2(25, 0xD0, th);
-                MIPS_MFC1(fraction, f);
-                VU0_QMTC2_NI(26, fraction);
+                __asm__ volatile("lqc2 $vf24, 0xC0(%0)" : : "r"(th) : "memory");
+                __asm__ volatile("lqc2 $vf25, 0xD0(%0)" : : "r"(th) : "memory");
+                __asm__ volatile("mfc1 %0, %1" : "=r"(fraction) : "f"(f));
+                __asm__ volatile("qmtc2.ni %0, $vf26" : : "r"(fraction));
                 scale = 0x41800000;
-                VU0_QMTC2_NI(27, scale);
-                VU0_OP("vsub.xyz $vf31, $vf25, $vf24");
-                VU0_OP("vmulx.xyz $vf31, $vf31, $vf26x");
-                VU0_OP("vadd.xyz $vf31, $vf31, $vf24");
-                VU0_OP("vmulx.xyz $vf31, $vf31, $vf27x");
-                VU0_SQC2(31, 0x40, sub);
+                __asm__ volatile("qmtc2.ni %0, $vf27\n"
+                                 "vsub.xyz $vf31, $vf25, $vf24\n"
+                                 "vmulx.xyz $vf31, $vf31, $vf26x\n"
+                                 "vadd.xyz $vf31, $vf31, $vf24\n"
+                                 "vmulx.xyz $vf31, $vf31, $vf27x\n"
+                                 "sqc2     $vf31, 0x40(%1)"
+                                 :
+                                 : "r"(scale), "r"(sub)
+                                 : "memory");
             }
         }
         pc += 4;
@@ -1127,7 +1148,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
                 func_002B0DC8(_a0, _a1, _a2, sub, _t0);
             }
             {
-                register float *fp_v1 __asm__("$3") = OPUS_FLOAT_AT(sub, (s16)pc[6]); /* DEBT(REG): address the model index through v1 */
+                float *fp_v1 = OPUS_FLOAT_AT(sub, (s16)pc[6]);
                 float fv, fv2;
                 m100->matrix = mC0;
                 __asm__("" : "+r"(m100) : "r"(fp_v1)); /* DEBT(ORDER): load the index address between matrix stores */
@@ -1250,12 +1271,12 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     Chr *chr = owu_chr_hd[sub->characterId];
     MdcBreakWork *work;
+    int i;
 
     switch ((s16)th->flags & 0xF000) {
     case 0:
         {
             s8 bit;
-            int i;
             MdcBreakParams *params;
             void *center;
 
@@ -1297,25 +1318,23 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
     case 0x2000:
         {
             register s32 bit __asm__("$3"); /* DEBT(REG): keep the release mask in v1 */
-            register int n __asm__("$4"); /* DEBT(REG): count down the buffer index in a0 */
 
             func_002967E8(th, pc);
             Ch_TextureSetImageBase(chr, -1, -1);
             Ch_TextureSetClutBase(chr, -1, -1);
-            n = sub->a8.w;
-            n = (n - MDC_BREAK_BASE) / MDC_BREAK_STRIDE;
+            i = sub->a8.w;
+            i = (i - MDC_BREAK_BASE) / MDC_BREAK_STRIDE;
             bit = 1;
-            while (n > 0) {
+            while (i > 0) {
                 register s32 t __asm__("$2") = (s32)((u32)bit << 25); /* DEBT(REG): shift the mask through v0 before sign extension */
                 bit = t >> 24;
-                n--;
+                i--;
             }
             {
                 u32 ub = (u8)bit;
-                register s32 inv __asm__("$3"); /* DEBT(REG): reuse v1 for the inverted byte mask */
                 ub = (~ub) << 24;
-                inv = (s32)ub >> 24;
-                pool->breakSlots = inv & pool->breakSlots;
+                bit = (s32)ub >> 24;
+                pool->breakSlots = bit & pool->breakSlots;
             }
             sub->flags.mode &= ~OPUS_GLOBAL_PACKET;
             if (pool->breakSlots == 0) {
@@ -1340,7 +1359,7 @@ void opus_get_bone_matrix(void *dst, Chr *chr, int bone)
         func_002B5880(d + 0x30, d, &sp);
     } else {
         Ch_ElemGetBaseMatrix(chr, bone, dst);
-        MMI_SQ_ZERO(0x40, d);
+        __asm__ volatile("sq $0, 0x40(%0)" : : "r"(d) : "memory");
     }
 }
 

@@ -103,7 +103,7 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
         obj->f078 += (func_001ACED8() - 1.49f) * 70.0f;
         obj->f07C = f20;
 
-        u.p.f0 = p0B0;
+        u.p.f0 = obj->s0B0;
         u.p.f4 = D_01B00C38;
         func_01B0A598(&u.p);
 

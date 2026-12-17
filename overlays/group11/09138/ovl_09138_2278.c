@@ -194,17 +194,16 @@ void ovl_09138_2278(Work9138_09138_2278 *w)
 
     {
         float third = 1.0f / 3.0f;
-        float f01 = 0.1f;
-        *(volatile float *)&pf80->f30 = third;
-        *(void *volatile *)&p[0] = pf80;
-        *(volatile float *)&p[2] = f01;
-        *(volatile float *)&pf80->f6C = third;
-        *(volatile float *)&pf80->f68 = third;
-        *(volatile float *)&pf80->f64 = third;
-        *(volatile float *)&pf80->f60 = third;
-        *(volatile float *)&pf80->f38 = third;
-        *(volatile float *)&pf80->f34 = third;
+        pf80->f6C = third;
+        pf80->f68 = third;
+        pf80->f64 = third;
+        pf80->f60 = third;
+        pf80->f38 = third;
+        pf80->f34 = third;
+        pf80->f30 = third;
+        p[0] = pf80;
+        *(float *)&p[2] = 0.1f;
+        p[1] = 0;
+        func_01B06BD8(p);
     }
-    p[1] = 0;
-    func_01B06BD8(p);
 }

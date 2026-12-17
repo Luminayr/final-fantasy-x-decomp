@@ -98,9 +98,12 @@ void func_0018FE80(R2Pkt *pkt, float *col, float cx, float cy, float w, float h)
         ftmp[2] = x1;
         ftmp[3] = y1;
     }
-    VU0_LQC2(31, 0, ftmp);
-    VU0_OP("vftoi4.xyzw $vf31, $vf31");
-    VU0_SQC2(31, 0, ip);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "vftoi4.xyzw $vf31, $vf31\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(ftmp), "r"(ip)
+                     : "memory");
     prim = ((s32)col[3] != 0x80) ? 0x44 : 0xC4;
     cur->d.hi = 5;
     cur->d.lo = 0x1000400000000004UL | (prim << 47);
@@ -161,9 +164,12 @@ void func_0018FFD8(R2Pkt *pkt, float *col, float cx, float cy, float r)
     for (ang2 = 0x4000; i < 0x11; i++, ang2 += 0x1000) {
         ftmp[0] = cx + eff_sin_t[(i << 8) & 0xF00] * r;
         ftmp[1] = cy + eff_sin_t[(ang2 >> 4) & 0xFFF] * r * (7.0f / 6.0f);
-        VU0_LQC2(31, 0, fp);
-        VU0_OP("vftoi4.xyzw $vf31, $vf31");
-        VU0_SQC2(31, 0, ip);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "vftoi4.xyzw $vf31, $vf31\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(fp), "r"(ip)
+                         : "memory");
         cur->w[0] = itmp[0];
         cur->w[1] = itmp[1];
         cur->w[2] = 0;
@@ -178,7 +184,7 @@ void func_00190120(R2Pkt *pkt, float *col, float x0, float y0, float x1, float y
     R2Qw *cur = pkt->cur;
     float ftmp[4];
     s32 itmp[4];
-    register s32 *ip __asm__("$8");
+    s32 *ip;
     u64 prim;
 
     cur->d.lo = 0x1000000000000001UL;
@@ -195,13 +201,16 @@ void func_00190120(R2Pkt *pkt, float *col, float x0, float y0, float x1, float y
     }
     cur->d.hi = 5;
     cur->d.lo = (prim << 47) | 0x1000400000000002UL;
-    cur++;
     ip = itmp;
+    cur++;
     ftmp[0] = x0;
     ftmp[1] = y0;
-    VU0_LQC2(31, 0, ftmp);
-    VU0_OP("vftoi4.xyzw $vf31, $vf31");
-    VU0_SQC2(31, 0, ip);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "vftoi4.xyzw $vf31, $vf31\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(ftmp), "r"(ip)
+                     : "memory");
     cur->w[0] = itmp[0];
     cur->w[1] = itmp[1];
     cur->w[2] = 0;
@@ -209,9 +218,12 @@ void func_00190120(R2Pkt *pkt, float *col, float x0, float y0, float x1, float y
     cur++;
     ftmp[0] = x1;
     ftmp[1] = y1;
-    VU0_LQC2(31, 0, ftmp);
-    VU0_OP("vftoi4.xyzw $vf31, $vf31");
-    VU0_SQC2(31, 0, ip);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "vftoi4.xyzw $vf31, $vf31\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(ftmp), "r"(ip)
+                     : "memory");
     cur->w[0] = itmp[0];
     cur->w[1] = itmp[1];
     cur->w[2] = 0;
@@ -251,8 +263,11 @@ void func_00190230(R2Pkt *pkt, float *verts, int n, float *col, float *mat)
     }
     cur++;
     for (i = 0; i < n; i++) {
-        VU0_LQC2(31, 0, (float *)((i << 4) + (u32)verts));
-        VU0_SQC2(31, 0, v);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"((float *)((i << 4) + (u32)verts)), "r"(v)
+                         : "memory");
         v[3] = 1.0f;
         func_002DCE08(v, m, v);
         flag <<= 1;
@@ -261,9 +276,12 @@ void func_00190230(R2Pkt *pkt, float *verts, int n, float *col, float *mat)
         flag &= 3;
         if (flag == 0) {
             register s32 *ip = itmp;
-            VU0_LQC2(31, 0, v);
-            VU0_OP("vftoi4.xyzw $vf31, $vf31");
-            VU0_SQC2(31, 0, ip);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "vftoi4.xyzw $vf31, $vf31\n"
+                             "sqc2     $vf31, 0(%1)"
+                             :
+                             : "r"(v), "r"(ip)
+                             : "memory");
             cur->w[0] = itmp[0];
             cur->w[1] = itmp[1];
             cur->w[2] = 0;
@@ -304,9 +322,12 @@ void func_00190408(int prim, float *verts, int n, int col_arg)
         cur->w[2] = itmp[2];
         cur->w[3] = itmp[3];
         cur++;
-        VU0_LQC2(31, 0, vp);
-        VU0_OP("vftoi4.xyzw $vf31, $vf31");
-        VU0_SQC2(31, 0, itmp);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "vftoi4.xyzw $vf31, $vf31\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(vp), "r"(itmp)
+                         : "memory");
         cur->w[0] = itmp[0];
         cur->w[1] = itmp[1];
         cur->w[2] = 0;
@@ -359,8 +380,11 @@ void func_00190608(int a, float cx, float cy, float w, float h)
     v[12] = cx + hw;
     v[13] = cy + hh;
     v[14] = 256.0f;
-    VU0_LQC2(31, 0, v);
-    VU0_SQC2(31, 0, tp);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(v), "r"(tp)
+                     : "memory");
     func_00190408(0x42, v, 5, a);
 }
 
@@ -407,8 +431,11 @@ void func_001907A8(int a, float cx, float cy, float r, float rot)
         p[1] = cy + eff_sin_t[((cur + 0x4000) >> 4) & 0xFFF] * r * (7.0f / 6.0f);
         p[2] = 256.0f;
     }
-    VU0_LQC2(31, 0, &v[0][0]);
-    VU0_SQC2(31, 0, tp);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(&v[0][0]), "r"(tp)
+                     : "memory");
     func_00190408(0x42, &v[0][0], 4, a);
 }
 
@@ -467,8 +494,11 @@ void func_00190A00(float cx, float cy, float r, float rot, int color)
         p[0] += cx;
         p[1] += cy;
     }
-    VU0_LQC2(31, 0, &v[0][0]);
-    VU0_SQC2(31, 0, closing_vertex);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(&v[0][0]), "r"(closing_vertex)
+                     : "memory");
     func_00190408(0x42, &v[0][0], 5, color);
 }
 

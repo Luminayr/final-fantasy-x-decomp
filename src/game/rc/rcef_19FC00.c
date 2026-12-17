@@ -172,18 +172,27 @@ void func_001A0080(RcefMainCtx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
     func_001A1378(obj, arg3, arg4);
     {
         float *d0 = obj->pos;
-        VU0_LQC2(31, 0, arg5);
-        VU0_SQC2(31, 0, d0);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(arg5), "r"(d0)
+                         : "memory");
     }
     {
         float *d1 = obj->rot;
-        VU0_LQC2(31, 0, arg6);
-        VU0_SQC2(31, 0, d1);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(arg6), "r"(d1)
+                         : "memory");
     }
     {
         float *d2 = obj->scale;
-        VU0_LQC2(31, 0, arg7);
-        VU0_SQC2(31, 0, d2);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(arg7), "r"(d2)
+                         : "memory");
     }
     {
         u32 f = obj->flagsBC & 0xFFFFF00F;
@@ -198,29 +207,31 @@ void func_001A01B0(RcefMainCtx *ctx, const Vec4 *target, s32 duration)
     Vec4 *end;
 
     ctx->color.mode = one;
-    VU0_SQC2(0, 0, start);
+    __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(start) : "memory");
     end = &ctx->color.end;
-    VU0_LQC2(31, 0, target);
-    VU0_SQC2(31, 0, end);
+    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(target) : "memory");
+    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(end) : "memory");
     ctx->color.duration = duration;
     ctx->color.active = one;
-    ctx->color.manual = 0;
-    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the store to ctx->color.elapsed. */
     ctx->color.elapsed = 0;
+    ctx->color.manual = 0;
 }
 
 void func_001A01E0(RcefMainCtx *ctx, const Vec4 *from, const Vec4 *to, s32 duration)
 {
     s32 one = 1;
-    Vec4 *start = &ctx->color.start;
-    register Vec4 *end __asm__("$3"); /* DEBT(REG): end in $3 holds the ending vector of the transition. */
 
     ctx->color.mode = one;
-    VU0_LQC2(31, 0, from);
-    VU0_SQC2(31, 0, start);
-    end = &ctx->color.end;
-    VU0_LQC2(31, 0, to);
-    VU0_SQC2(31, 0, end);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(from), "r"(&ctx->color.start)
+                     : "memory");
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(to), "r"(&ctx->color.end)
+                     : "memory");
     ctx->color.active = one;
     ctx->color.duration = duration;
     ctx->color.elapsed = 0;
@@ -232,18 +243,24 @@ void func_001A0210(RcefMainCtx *ctx)
     Vec4 *b = &ctx->color.end;
     Vec4 *a;
 
-    VU0_LQC2(31, 0, b);
-    VU0_SQC2(31, 0, &tmp);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(b), "r"(&tmp)
+                     : "memory");
     a = &ctx->color.start;
-    VU0_LQC2(31, 0, a);
-    VU0_SQC2(31, 0, b);
-    VU0_LQC2(31, 0, &tmp);
-    VU0_SQC2(31, 0, a);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(a), "r"(b)
+                     : "memory");
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "sqc2     $vf31, 0(%1)"
+                     :
+                     : "r"(&tmp), "r"(a)
+                     : "memory");
     ctx->color.elapsed = 0;
-    {
-        register s32 one __asm__("$3") = 1; /* DEBT(REG): reuse v1 after the end vector store to keep v0 for start. */
-        ctx->color.active = one;
-    }
+    ctx->color.active = 1;
 }
 
 int func_001A0248(Chr *chr)
@@ -293,33 +310,38 @@ void func_001A0308(RcefMainCtx *ctx)
 
     if (cur == 0) {
         Vec4 *src = &ctx->color.start;
-        VU0_LQC2(31, 0, src);
-        VU0_SQC2(31, 0, col);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(src), "r"(col)
+                         : "memory");
     } else if (cur == ctx->color.duration) {
         Vec4 *src = &ctx->color.end;
-        VU0_LQC2(31, 0, src);
-        VU0_SQC2(31, 0, col);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(src), "r"(col)
+                         : "memory");
     } else {
         Vec4 *pE0 = &ctx->color.end;
         register Vec4 *pD0 __asm__("$2") = &ctx->color.start; /* DEBT(REG): pD0 in $2 holds the starting vector of the transition. */
-        float f0 = (float)cur;
-        float f1 = (float)ctx->color.duration;
-        float t = f0 / f1;
-        register u32 ti __asm__("$3");
+        float t = (float)cur / (float)ctx->color.duration;
 
-        VU0_LQC2(31, 0, pE0);
-        VU0_LQC2(30, 0, pD0);
-        VU0_OP("vsub.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, col);
-        MIPS_MFC1(ti, t);
-        VU0_LQC2(31, 0, col);
-        VU0_QMTC2_NI(30, ti);
-        VU0_OP("vmulx.xyzw $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, col);
-        VU0_LQC2(31, 0, col);
-        VU0_LQC2(30, 0, pD0);
-        VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, col);
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(pE0) : "memory");
+        __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(pD0) : "memory");
+        __asm__ volatile("vsub.xyzw $vf31, $vf31, $vf30");
+        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
+        __asm__ volatile("lqc2 $vf31, 0(%0)\n"
+                         "qmtc2.ni %1, $vf30\n"
+                         "vmulx.xyzw $vf31, $vf31, $vf30x\n"
+                         "sqc2 $vf31, 0(%0)"
+                         :
+                         : "r"(col), "r"(t)
+                         : "memory");
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
+        __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(pD0) : "memory");
+        __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
+        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
     }
     a = (u32)(s32)col[3] & 0xFF;
     if (a != 0) {
@@ -632,6 +654,7 @@ typedef union RcefVector {
 
 void rcefObjCalcLocalMatrix(RcefObj *o)
 {
+    float *rot_acc;
     float m0[4][4];
     float rot[4];
     union { float v[4][4]; Vec4 rows[4]; } basis;
@@ -649,67 +672,88 @@ void rcefObjCalcLocalMatrix(RcefObj *o)
     vel = o->vel;
     {
         float *acc = o->acc;
-        VU0_LQC2_INPUTS(31, vel, acc, vel);
-        VU0_LQC2(30, 0, acc);
-        VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, vel);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vadd.xyz $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(vel), "r"(acc)
+                         : "memory");
     }
     pos = o->pos;
-    VU0_LQC2(31, 0, pos);
-    VU0_LQC2(30, 0, vel);
-    VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-    VU0_SQC2(31, 0, pos);
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "lqc2     $vf30, 0(%1)\n"
+                     "vadd.xyz $vf31, $vf31, $vf30\n"
+                     "sqc2     $vf31, 0(%0)"
+                     :
+                     : "r"(pos), "r"(vel)
+                     : "memory");
 
     {
         float *rot_vel = o->rot_vel;
-        register float *rot_acc __asm__("$3") = o->rot_acc; /* DEBT(REG): preserve the VU load base across vector updates. */
-        VU0_LQC2(31, 0, rot_vel);
-        VU0_LQC2(30, 0, rot_acc);
-        VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, rot_vel);
+        rot_acc = o->rot_acc; /* DEBT(REG): preserve the VU load base across vector updates. */
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vadd.xyz $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(rot_vel), "r"(rot_acc)
+                         : "memory");
         angles = o->rot;
-        VU0_LQC2(31, 0, angles);
-        VU0_LQC2(30, 0, rot_vel);
-        VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, angles);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vadd.xyz $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(angles), "r"(rot_vel)
+                         : "memory");
     }
     {
         float *scale_vel = o->scale_vel;
-        register float *scale_acc __asm__("$2") = o->scale_acc; /* DEBT(REG): preserve the VU load base across vector updates. */
-        VU0_LQC2(31, 0, scale_vel);
-        VU0_LQC2(30, 0, scale_acc);
-        VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, scale_vel);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vadd.xyz $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(scale_vel), "r"(o->scale_acc)
+                         : "memory");
         scale = o->scale;
-        VU0_LQC2(31, 0, scale);
-        VU0_LQC2(30, 0, scale_vel);
-        VU0_OP("vadd.xyz $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, scale);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vadd.xyz $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(scale), "r"(scale_vel)
+                         : "memory");
     }
     {
         float *rgba_vel = o->rgba_vel;
-        register float *rgba_acc __asm__("$3") = o->rgba_acc; /* DEBT(REG): preserve the VU load base across vector updates. */
-        register float *rgba __asm__("$2"); /* DEBT(REG): preserve the VU load base across vector updates. */
-        VU0_LQC2(31, 0, rgba_vel);
-        VU0_LQC2(30, 0, rgba_acc);
-        VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, rgba_vel);
-        rgba = o->rgba;
-        VU0_LQC2(31, 0, rgba);
-        VU0_LQC2(30, 0, rgba_vel);
-        VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-        VU0_SQC2(31, 0, rgba);
+        rot_acc = o->rgba_acc; /* DEBT(REG): preserve the VU load base across vector updates. */
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vadd.xyzw $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(rgba_vel), "r"(rot_acc)
+                         : "memory");
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf30, 0(%1)\n"
+                         "vadd.xyzw $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(o->rgba), "r"(rgba_vel)
+                         : "memory");
     }
     {
         float k = 11.377778053283691f;
-        u32 ki;
         pRot = rot;
-        __asm__ volatile("" : "+r"(pRot));
-        MIPS_MFC1(ki, k);
-        VU0_LQC2(31, 0, angles);
-        VU0_QMTC2_NI(30, ki);
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, pRot);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "qmtc2.ni %1, $vf30\n"
+                         "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                         "sqc2     $vf31, 0(%2)"
+                         :
+                         : "r"(angles), "r"(k), "r"(pRot)
+                         : "memory");
     }
     func_002DD128(m0);
     rcMat4fSetScaleVec3f((float *)m0, scale);
@@ -721,15 +765,21 @@ void rcefObjCalcLocalMatrix(RcefObj *o)
         direction.v[0] = direction.v[1] = direction.v[2] = direction.v[3] = 0.0f;
         op_rt_m_yxz((float *)m2, (float *)m0, pRot, direction.v);
         rot[0] = rot[1] = rot[2] = rot[3] = 0.0f;
-        MIPS_MFC1(ni, neg1);
-        VU0_LQC2(31, 0, vel);
-        VU0_QMTC2_NI(30, ni);
-        VU0_OP("vmulx.xyz $vf31, $vf31, $vf30x");
-        VU0_SQC2(31, 0, direction.v);
+        __asm__ volatile("mfc1     %0, %1\n"
+                         "lqc2     $vf31, 0(%2)\n"
+                         "qmtc2.ni %0, $vf30\n"
+                         "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                         "sqc2     $vf31, 0(%3)"
+                         : "=&r"(ni)
+                         : "f"(neg1), "r"(vel), "r"(direction.v)
+                         : "memory");
         rcVec3fNormalize(&direction.vec);
         m1_2 = basis.v[2];
-        VU0_LQC2(31, 0, direction.v);
-        VU0_SQC2(31, 0, m1_2);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(direction.v), "r"(m1_2)
+                         : "memory");
         v1[0] = 0.0f;
         v1[1] = neg1;
         v1[2] = 0.0f;
@@ -797,13 +847,19 @@ void rcefObjCalcParentMatrix(RcefObj *o, Vec4 *rows)
     }
     if (o->flagsBC & 0x20) {
         float *m2 = (float *)&rows[2];
-        VU0_LQC2(31, 0, m2);
-        VU0_SQC2(31, 0, direction.v);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(m2), "r"(direction.v)
+                         : "memory");
         direction.v[1] = 0.0f;
         rcVec3fNormalize(&direction.vec);
         if (direction.v[0] != 0.0f || direction.v[1] != 0.0f || direction.v[2] != 0.0f) {
-            VU0_LQC2(31, 0, direction.v);
-            VU0_SQC2(31, 0, m2);
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "sqc2     $vf31, 0(%1)"
+                             :
+                             : "r"(direction.v), "r"(m2)
+                             : "memory");
             v1[0] = 0.0f;
             v1[1] = 1.0f;
             v1[2] = 0.0f;
@@ -818,8 +874,11 @@ void rcefObjCalcParentMatrix(RcefObj *o, Vec4 *rows)
         float *p1 = v1;
         float *m3;
         m3 = (float *)&rows[3];
-        VU0_LQC2(31, 0, m3);
-        VU0_SQC2(31, 0, p1);
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(m3), "r"(p1)
+                         : "memory");
         v2[0] = v2[1] = v2[2] = v2[3] = 0.0f;
         v2[1] = -func_00110288(rcefGetChrHandle(o->character)) * 651.89862060546875f - 1024.0f;
         func_002DD128(rows);

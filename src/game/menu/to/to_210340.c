@@ -962,14 +962,10 @@ s32 func_002123B8(BattleMenuWindow *o)
         func_00212288(id, D_00324358, D_00324360 * 2 + 0xB4);
     }
     {
-        register s32 cols __asm__("$7") = o->cols; /* DEBT(REG): keep the column count in a3 across cursor arithmetic */
-        s16 cursor = o->cursor;
-        s32 col = cursor % cols;
-        register s32 top __asm__("$6") = o->top; /* DEBT(REG): keep the first visible row in a2 across cursor arithmetic */
-        s32 x = o->area[0];
-        s32 y = o->area[1];
+        s32 x = o->area[0] + (o->cursor % o->cols) * (o->colWidth + 0x10);
+        s32 y = o->area[1] + ((o->cursor - o->top) / o->cols) * 0x14;
 
-        _func_0021F448(0, x + col * (o->colWidth + 0x10), y + (cursor - top) / cols * 0x14);
+        _func_0021F448(0, x, y);
     }
     return 0;
 }
@@ -1011,14 +1007,10 @@ s32 func_00212578(BattleMenuWindow *o)
 
     func_00211E80(o);
     {
-        register s32 cols __asm__("$7") = o->cols; /* DEBT(REG): keep the column count in a3 across cursor arithmetic */
-        s16 cursor = o->cursor;
-        s32 col = cursor % cols;
-        register s32 top __asm__("$6") = o->top; /* DEBT(REG): keep the first visible row in a2 across cursor arithmetic */
-        s32 x = o->area[0];
-        s32 y = o->area[1];
+        s32 x = o->area[0] + (o->cursor % o->cols) * (o->colWidth + 0x10);
+        s32 y = o->area[1] + ((o->cursor - o->top) / o->cols) * 0x14;
 
-        _func_0021F448(0, x + col * (o->colWidth + 0x10), y + (cursor - top) / cols * 0x14);
+        _func_0021F448(0, x, y);
     }
     id = o->items[o->cursor];
     if (id != 0xFF) {

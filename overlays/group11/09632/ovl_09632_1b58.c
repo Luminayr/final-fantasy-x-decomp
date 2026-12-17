@@ -2,8 +2,7 @@
 
 static inline void copy_vec(float *src, float *dst)
 {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
 typedef struct {
@@ -46,18 +45,15 @@ void func_01B01B58(void)
 
     v1[0] = 0.0f;
     v1[1] = func_01B028E8(-1);
-    __asm__("" : : "m"(v1[1])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     {
         float *dst = s->vecBD0;
-        float *p;
         v1[2] = 0.0f;
-        p = v1;
         v1[3] = 0.0f;
-        copy_vec(p, dst);
+        copy_vec(v1, dst);
         copy_vec(v0, s->vecBE0);
 
         func_01B03C80(-1, s->vecAD0);
-        func_01B04200(-1, s->vecAD0, p);
+        func_01B04200(-1, s->vecAD0, v1);
     }
 
     copy_vec(s->vecBE0, s->vecB00);

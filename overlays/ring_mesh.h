@@ -41,12 +41,9 @@ typedef struct P2Mesh {
 
 typedef struct P2Wave {
     u8 pad00[0x30];
-    float r;           /* 0x30 */
-    float dr;          /* 0x34 */
-    u8 pad38[4];
-    float drawParameter3C;
-    u8 pad40[0x0C];
-    float drawParameter4C;
+    /* The ring uses X/Y for radius and radial step. Model lighting uses
+     * W of each parameter vector, as in ScriptSub. */
+    OpusParameterVector params[2];
 } P2Wave;
 
 typedef struct P2Ring {

@@ -19,11 +19,14 @@ typedef struct {
     float fEC8;
     u8 padECC[0x10];
     s32 wEDC;
-} Work8A90_09644_12c8;
+} Work8A90;
 
-#include "../../types/QVec.h"
+typedef union {
+    float f[4];
+    u_long128 q;
+} QVec;
 
-extern Work8A90_09644_12c8 *D_01B08A90;
+extern Work8A90 *D_01B08A90;
 extern s32 D_01B08A64;
 extern s32 D_01B08A84;
 
@@ -36,13 +39,12 @@ extern void func_01B02AC8(int, int);
 
 static __inline__ void copy_q(void *dst, void *src)
 {
-    __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory");
-    __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
 void func_01B012C8(void)
 {
-    register Work8A90_09644_12c8 *w __asm__("$16") = D_01B08A90; /* DEBT(REG): pin to match ee-gcc register allocation */
+    Work8A90 *w = D_01B08A90;
     QVec v0;
     QVec v1;
 
@@ -51,25 +53,19 @@ void func_01B012C8(void)
 
     v1.f[0] = 0.0f;
     v1.f[1] = func_01B01CD8(0);
-    {
-        void *pC50 = &w->vC50;
-        QVec *p1;
-        v1.f[2] = 0.0f;
-        __asm__("" : "+r"(pC50) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        p1 = &v1;
-        v1.f[3] = 0.0f;
-        copy_q(pC50, &p1->q);
-        copy_q(&w->vC60, &v0.q);
-        func_01B03070(0, w->mAD0);
-        func_01B035F0(0, w->mAD0, p1);
-        copy_q(&w->vB00, &w->vC60);
+    v1.f[2] = 0.0f;
+    v1.f[3] = 0.0f;
+    copy_q(&w->vC50, &v1.q);
+    copy_q(&w->vC60, &v0.q);
+    func_01B03070(0, w->mAD0);
+    func_01B035F0(0, w->mAD0, &v1);
+    copy_q(&w->vB00, &w->vC60);
 
-        copy_q(&w->vC70, &p1->q);
-        copy_q(&w->vC80, &v0.q);
-        func_01B03070(-1, w->mB10);
-        func_01B035F0(-1, w->mB10, p1);
-        copy_q(&w->vB40, &w->vC80);
-    }
+    copy_q(&w->vC70, &v1.q);
+    copy_q(&w->vC80, &v0.q);
+    func_01B03070(-1, w->mB10);
+    func_01B035F0(-1, w->mB10, &v1);
+    copy_q(&w->vB40, &w->vC80);
 
     func_01B02B68(-1, 1);
     func_01B02AC8(-1, 0);

@@ -122,13 +122,10 @@ void func_002CF258(OpTim2 *tim2)
         int tbp = pic->gsTex0Lo & 0x3FFF;
 
         tim2->bF = 0x6F;
-        data = tim2->data;
         bw = pic->b28;
         func_002DA928(&li1, tbp, bw / 4, psm,
                       pic->b2A << 4, pic->b2B << 4, pic->width, pic->height);
-        /* DEBT(FAKE): keep tim2 live across call so it is allocated to $s0 */
-        /* DEBT(ORDER): Keep tim2 live here to preserve the original instruction order. */
-        __asm__("" : : "r"(tim2));
+        data = tim2->data;
         func_002DA610(0, 0);
         func_002F8660(0);
         func_002DAC50(&li1, data);
@@ -192,29 +189,22 @@ void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
         __asm__ volatile("" : "+r"(p));
         func_002DA610(0, 0);
         {
-            u64 c_e;
-            /* DEBT(REG): Keep the tag in a0 for the packet store. */
-            register u64 c_tag __asm__("$4");
             int i;
-            c_e = 0xE;
             if (n > 0) {
                 i = n;
-                c_tag = 0x1000000000008001;
                 do {
                     u_long128 q;
-                    MMI_SQ_ZERO(0, p);
+                    __asm__ volatile("sq $0, 0(%0)" : : "r"(p) : "memory");
                     k = 0x10000003;
                     p->count.tag = k;
-                    ORD(p);
                     q = buf[1].ul128;
-                    p->gif.tag = c_tag;
+                    p->gif.tag = 0x1000000000008001ULL;
                     p->buffer.quad = q;
-                    p->gif.registers = c_e;
+                    p->gif.registers = 0xE;
                     p->buffer.bitblt.destination = tbp;
-                    ORD(p);
                     q = buf[5].ul128;
                     p->image.ul128 = q;
-                    MMI_SQ_ZERO(0x40, p);
+                    __asm__ volatile("sq $0, 0x40(%0)" : : "r"(p) : "memory");
                     k = 0x30000040;
                     p->reference.tag = k;
                     ORD(p);
@@ -226,7 +216,7 @@ void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
                 } while (--i != 0);
             }
         }
-        MMI_SQ_ZERO(0, p);
+        __asm__ volatile("sq $0, 0(%0)" : : "r"(p) : "memory");
         k = 0x70000000;
         p->count.tag = k;
         {
@@ -236,7 +226,7 @@ void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
             r = (volatile u32 *)0x1000A000;
             v = *r;
             v &= 0x100;
-            MIPS_NOP();
+            __asm__ volatile("nop");
             if (v != 0) {
                 goto wait; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
@@ -252,7 +242,7 @@ void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
             tadr = (u32)buf + tadr;
             ORD(tadr);
             d = (volatile u32 *)0x10008000;
-            MIPS_ADDIU0(four, 4);
+            __asm__ volatile("addiu %0, $0, 4" : "=r"(four));
             chcr = 0x105;
             ORD(chcr);
             d[0x2020 / 4] = 0;
@@ -292,40 +282,43 @@ void op_oef2_texture_load(Oef2Texture *t, int flag)
     if (t->data == 0) {
         /* debug register dump to the scratchpad (one instruction per macro) */
         u32 *dump = (u32 *)0x70003F00;
-        MIPS_SW_REG(0, 0x0, dump);
-        MIPS_SW_REG(2, 0x8, dump);
-        MIPS_SW_REG(3, 0xC, dump);
-        MIPS_SW_REG(4, 0x10, dump);
-        MIPS_SW_REG(5, 0x14, dump);
-        MIPS_SW_REG(6, 0x18, dump);
-        MIPS_SW_REG(7, 0x1C, dump);
-        MIPS_SW_REG(8, 0x20, dump);
-        MIPS_SW_REG(9, 0x24, dump);
-        MIPS_SW_REG(10, 0x28, dump);
-        MIPS_SW_REG(11, 0x2C, dump);
-        MIPS_SW_REG(12, 0x30, dump);
-        MIPS_SW_REG(13, 0x34, dump);
-        MIPS_SW_REG(14, 0x38, dump);
-        MIPS_SW_REG(15, 0x3C, dump);
-        MIPS_SW_REG(16, 0x40, dump);
-        MIPS_SW_REG(17, 0x44, dump);
-        MIPS_SW_REG(18, 0x48, dump);
-        MIPS_SW_REG(19, 0x4C, dump);
-        MIPS_SW_REG(20, 0x50, dump);
-        MIPS_SW_REG(21, 0x54, dump);
-        MIPS_SW_REG(22, 0x58, dump);
-        MIPS_SW_REG(23, 0x5C, dump);
-        MIPS_SW_REG(24, 0x60, dump);
-        MIPS_SW_REG(25, 0x64, dump);
-        MIPS_SW_REG(26, 0x68, dump);
-        MIPS_SW_REG(27, 0x6C, dump);
-        MIPS_SW_REG(28, 0x70, dump);
-        MIPS_SW_REG(29, 0x74, dump);
-        MIPS_SW_REG(30, 0x78, dump);
-        MIPS_SW_REG(31, 0x7C, dump);
-        MIPS_NOP();
-        MIPS_NOP();
-        MIPS_NOP();
+        __asm__ volatile("sw       $0, 0x0(%0)\n"
+                         "sw       $2, 0x8(%0)\n"
+                         "sw       $3, 0xC(%0)\n"
+                         "sw       $4, 0x10(%0)\n"
+                         "sw       $5, 0x14(%0)\n"
+                         "sw       $6, 0x18(%0)\n"
+                         "sw       $7, 0x1C(%0)\n"
+                         "sw       $8, 0x20(%0)\n"
+                         "sw       $9, 0x24(%0)\n"
+                         "sw       $10, 0x28(%0)\n"
+                         "sw       $11, 0x2C(%0)\n"
+                         "sw       $12, 0x30(%0)\n"
+                         "sw       $13, 0x34(%0)\n"
+                         "sw       $14, 0x38(%0)\n"
+                         "sw       $15, 0x3C(%0)\n"
+                         "sw       $16, 0x40(%0)\n"
+                         "sw       $17, 0x44(%0)\n"
+                         "sw       $18, 0x48(%0)\n"
+                         "sw       $19, 0x4C(%0)\n"
+                         "sw       $20, 0x50(%0)\n"
+                         "sw       $21, 0x54(%0)\n"
+                         "sw       $22, 0x58(%0)\n"
+                         "sw       $23, 0x5C(%0)\n"
+                         "sw       $24, 0x60(%0)\n"
+                         "sw       $25, 0x64(%0)\n"
+                         "sw       $26, 0x68(%0)\n"
+                         "sw       $27, 0x6C(%0)\n"
+                         "sw       $28, 0x70(%0)\n"
+                         "sw       $29, 0x74(%0)\n"
+                         "sw       $30, 0x78(%0)\n"
+                         "sw       $31, 0x7C(%0)\n"
+                         "nop\n"
+                         "nop\n"
+                         "nop"
+                         :
+                         : "r"(dump)
+                         : "memory");
         func_00120108(D_00575F40);
         func_002B41A8(&D_00764740, D_00575F68);
         func_002B4190(D_00764740.masks, D_00575F78);
@@ -468,41 +461,33 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     y = env->xyoffset.words[1];
     r = func_002CF8F8(*(u64 *)tex, a5, a6);
     {
-        /* DEBT(REG)/DEBT(ORDER): the GS register values are formed in fixed registers before the first store */
-        register u64 r20 __asm__("$5") = (u64)(v / 32) | ((u64)(w / 64) << 16);
+        u64 r20 = (u64)(v / 32) | ((u64)(w / 64) << 16);
         u64 r30 = ((u64)(w - 1) << 16) | ((u64)(h - 1) << 48);
         u64 k10;
-        /* DEBT(REG): Keep k18 in $6 until the corresponding GS packet store. */
         register u64 k18 __asm__("$6");
         u64 k28;
         u64 k38;
-        /* DEBT(REG): Keep k48 in $9 until the corresponding GS packet store. */
-        register u64 k48 __asm__("$9");
-        /* DEBT(REG): Keep k50 in $10 until the corresponding GS packet store. */
-        register u64 k50 __asm__("$10");
-        /* DEBT(REG): Keep k58 in $11 until the corresponding GS packet store. */
-        register u64 k58 __asm__("$11");
-        /* DEBT(REG): Keep k68 in $12 until the corresponding GS packet store. */
-        register u64 k68 __asm__("$12");
-        /* DEBT(REG): Keep k78 in $13 until the corresponding GS packet store. */
-        register u64 k78 __asm__("$13");
+        u64 k48;
+        u64 k50;
+        u64 k58;
+        u64 k68;
+        u64 k78;
         u64 k88;
-        /* DEBT(ORDER): the extra reference to tex keeps it in $s7 (x and y stay in caller-saved $t6/$t7) */
-        __asm__ volatile("" : : "r"(r20), "r"(r30), "r"(tex));
-        k10 = 0xC02B400000000001; OPQ(k10);
-        k18 = 0x42412EEEEEEE; OPQ(k18);
-        k28 = 0x4C; OPQ(k28);
-        k38 = 0x40; OPQ(k38);
-        k48 = 0x47; OPQ(k48);
-        k50 = 1; OPQ(k50);
-        k58 = 0x14; OPQ(k58);
-        k68 = 8; OPQ(k68);
-        k78 = 0x42; OPQ(k78);
+        k10 = 0xC02B400000000001;
+        k18 = 0x42412EEEEEEE;
+        k28 = 0x4C;
+        k38 = 0x40;
+        k48 = 0x47;
+        k50 = 1;
+        k58 = 0x14;
+        k68 = 8;
+        k78 = 0x42;
+        __asm__ volatile("" : : "r"(k10), "r"(k18), "r"(k28), "r"(k38), "r"(k48), "r"(k50), "r"(k58), "r"(k68), "r"(k78));
         *(u64 *)(pkt + 0x10) = k10;
         *(u64 *)(pkt + 0x18) = k18;
-        MMI_OP2Z("por", q, r);
+        __asm__ volatile("por %0, $0, %1" : "=r"(q) : "r"(r));
         *(u64 *)(pkt + 0x20) = r20;
-        k88 = 6; OPQ(k88);
+        k88 = 6;
         *(u64 *)(pkt + 0x28) = k28;
         *(u64 *)(pkt + 0x30) = r30;
         *(u64 *)(pkt + 0x38) = k38;
@@ -515,11 +500,9 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         pkt[0x70] = s0_;
         *(u64 *)(pkt + 0x60) = 0;
         pkt[0x74] = s1_;
-        MMI_ASM_SQ(4, 0x90, pkt);
+        __asm__ volatile("sq $4, 0x90(%0)" : : "r"(pkt) : "memory");
         {
-            /* DEBT(REG): Keep TEX0 in v0 for the packet store. */
-            register u64 tex0 __asm__("$2");
-            tex0 = *(u64 *)tex; OPQ(tex0);
+            register u64 tex0 __asm__("$2") = *(u64 *)tex;
             *(u64 *)(pkt + 0x88) = k88;
             *(u64 *)(pkt + 0x80) = tex0;
         }
@@ -529,9 +512,11 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         u_long128 cc;
         /* DEBT(REG): Expand the color in v0 before packing it. */
         register int ci __asm__("$2");
-        ci = col; OPQ(ci);
-        MMI_OP2Z("pextlb", cc, ci);
-        MMI_OP2Z("pextlh", cc, cc);
+        ci = col;
+        __asm__ volatile("pextlb   %0, $0, %1\n"
+                         "pextlh   %0, $0, %0"
+                         : "=r"(cc)
+                         : "r"(ci));
         *(u_long128 *)(pkt + 0xA0) = cc;
     }
     /* DEBT(ORDER): x is brought back from its save slot before the next constant is formed */
@@ -545,11 +530,11 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     /* DEBT(ORDER): Write the coordinates before expanding the vector constant. */
     __asm__ volatile("");
     one = 0x3F800000;
-    MMI_OP3V("pextlw", one, one, one);
-    VU0_QMTC2_NI(31, q);
-    VU0_QMTC2_NI(30, one);
-    VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-    VU0_SQC2(31, 0xC0, pkt);
+    __asm__ volatile("pextlw %0, %1, %2" : "=r"(one) : "r"(one), "r"(one));
+    __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(q));
+    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(one));
+    __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
+    __asm__ volatile("sqc2 $vf31, 0xC0(%0)" : : "r"(pkt) : "memory");
     {
         register u_long128 t __asm__("$3") = env->frame.quad; /* DEBT(REG): Keep FRAME in v1 while scaling the sprite dimensions. */
         bw <<= 8;
@@ -559,35 +544,33 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         y += bh;
     }
     {
-        /* DEBT(REG)/DEBT(ORDER): the tail of the packet and the argument set-up of the call, in original order */
-        u64 ke0;
-        u64 ke8;
-        /* DEBT(REG): Keep the packet quadword in v0 while preparing the call. */
-        register u_long128 c __asm__("$2");
+        u64 ke0 = 0x4000000000008001;
+        u64 ke8 = 0xEEEE;
         u8 *a0;
         int a1;
-        /* DEBT(REG): Build the third argument directly in a2. */
         register int a2 __asm__("$6");
         int a3;
-        ke0 = 0x4000000000008001; OPQ(ke0);
-        ke8 = 0xEEEE; OPQ(ke8);
-        c = env->scissor.quad; OPQ(c);
-        a0 = pkt; OPQ(a0);
-        a2 = prio; OPQ(a2);
-        a1 = 0x13; OPQ(a1);
-        *(u_long128 *)(pkt + 0x100) = c;
-        a3 = 0; OPQ(a3);
+        {
+            u_long128 c = env->scissor.quad;
+            a0 = pkt; OPQ(a0);
+            a2 = prio;
+            a1 = 0x13; OPQ(a1);
+            *(u_long128 *)(pkt + 0x100) = c;
+        }
+        a3 = 0;
         *(int *)(pkt + 0xD0) = x;
-        c = env->test.quad; OPQ(c);
-        *(int *)(pkt + 0xD4) = y;
-        *(u_long128 *)(pkt + 0x110) = c;
-        /* DEBT(ORDER): Write TEST before the mask at offset 0xD8. */
-        __asm__ volatile("");
+        {
+            u_long128 c = env->test.quad;
+            *(int *)(pkt + 0xD4) = y;
+            *(u_long128 *)(pkt + 0x110) = c;
+        }
         *(u64 *)(pkt + 0xD8) = km;
-        c = env->tex1.quad; OPQ(c);
-        *(u64 *)(pkt + 0xE0) = ke0;
-        *(u64 *)(pkt + 0xE8) = ke8;
-        *(u_long128 *)(pkt + 0x120) = c;
+        {
+            u_long128 c = env->tex1.quad;
+            *(u64 *)(pkt + 0xE0) = ke0;
+            *(u64 *)(pkt + 0xE8) = ke8;
+            *(u_long128 *)(pkt + 0x120) = c;
+        }
         func_002B2A28((OpChain10 *)a0, a1, a2, a3);
     }
     return pkt + 0x130;
@@ -596,10 +579,8 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
 
 void func_002B2B30(void *pkt, int a1, int a2, int a3);
 
-void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
+void *func_002CFC70(u8 *pkt, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
 {
-    /* DEBT(REG): Preserve the packet pointer in s5 across calls. */
-    register u8 *pkt __asm__("$21") = arg0;
     OpTim2Pic *pic = &tim2->pic;
     u8 *cur = pkt;
     u8 *data;
@@ -625,8 +606,8 @@ void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
         u32 tag;
 
         func_002DA928(cur + 0x10, cbp, 1, 0, 0, 0, 16, 16);
-        tag = (*(u32 *)(cur + 0x60) & 0x7FFF) | 0x30000000;
-        MMI_SQ_ZERO(0x70, cur);
+        tag = (*(u32 *)(0x60 + cur) & 0x7FFF) | 0x30000000;
+        __asm__ volatile("sq $0, 0x70(%0)" : : "r"(cur) : "memory");
         *(u32 *)(cur + 0x70) = tag;
         *(u32 *)(cur + 0x74) = (u32)clut;
         cur += 0x80;
@@ -654,7 +635,7 @@ void *func_002CFC70(u8 *arg0, int a1, OpTim2 *tim2, s16 tbp, s16 cbp)
     }
     func_002B2B30(pkt, 1, a1, 0);
     cur += 0x80;
-    MMI_SQ_ZERO(0, pkt);
+    __asm__ volatile("sq $0, 0(%0)" : : "r"(pkt) : "memory");
     *(u32 *)pkt = 0x10000006;
     func_002B2B30(cur, 1, a1, 0);
     return cur + 0x10;
@@ -673,26 +654,13 @@ int func_002CFE38(void *arg0, int mask, int kind)
 
     if (kind == OEF2_TEXTURE) {
         Oef2Texture *p = arg0;
-        int v0_tmp;
-        /* DEBT(REG): Reuse v1 for the vertical offset and the packed word. */
-        register int v1_tmp __asm__("$3");
-        /* DEBT(REG): Retain the width in a1 while loading the texture dimensions. */
-        register int a1_tmp __asm__("$5");
-        /* DEBT(REG): Keep the buffer width in a0 for the shift. */
-        register int a0_tmp __asm__("$4");
-        v0_tmp = p->x;
-        v1_tmp = p->y;
-        a1_tmp = p->width;
-        x0 = v0_tmp << 4;
-        y0 = v1_tmp << 4;
-        a0_tmp = p->bufferWidth;
-        v0_tmp = p->height;
-        w0 = a1_tmp - 1;
-        v1_tmp = p->header.word;
-        bw0 = a0_tmp << 4;
-        h0 = v0_tmp - 1;
+        x0 = p->x << 4;
+        y0 = p->y << 4;
+        bw0 = p->bufferWidth << 4;
+        w0 = p->width - 1;
+        h0 = p->height - 1;
         psm0 = p->format;
-        tbp0 = v1_tmp & 0x3FFF;
+        tbp0 = p->header.word & 0x3FFF;
     } else {
         Oef2Clut *p = arg0;
         psm0 = p->format;
@@ -727,14 +695,12 @@ int func_002CFE38(void *arg0, int mask, int kind)
                 x1 = 0;
                 y1 = 0;
                 bw1 = 16;
-                tbp1 = q->address;
                 /* DEBT(ORDER): Keep q live here to preserve the original instruction order. */
-                __asm__("" : "+r"(q));
                 w1 = 15;
                 psm1 = q->format;
-                /* DEBT(ORDER): load the palette format before the height constant. */
-                __asm__ volatile("" : "+r"(psm1));
                 h1 = 15;
+                /* DEBT(ORDER): load the palette format before the height constant. */
+                tbp1 = q->address;
             }
 
             tbp1_end = tbp1 + ((bw1 * h1 * D_004F45D0[psm1]) / 4096) - 1;

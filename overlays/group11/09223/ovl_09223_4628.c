@@ -4,7 +4,7 @@
 extern void func_01B043D8(void *);
 extern void func_01B0BDC0(void *);
 extern void func_01B0C1C8(void *);
-extern void func_002DD0B0(void *, void *);
+extern void *func_002DD0B0(void *, void *);
 extern void func_01B05C60(void *);
 extern void func_01B08CB0(void *);
 extern void func_01B06EB0(void *);
@@ -56,7 +56,7 @@ void func_01B04628(u8 *a0, void *a1, void *a2, s32 a3) {
     {
         register void *t __asm__("$4") = a0 + 0x80; /* DEBT(REG): pin to match ee-gcc register allocation */
         Args6 *q = &arg.u.q;
-        arg.u.q.a = t;
+        arg.u.q.a = a0 + 0x80;
         arg.u.q.d = s2;
         q->b = D_01B008C8;
         q->c = D_01B006A0;

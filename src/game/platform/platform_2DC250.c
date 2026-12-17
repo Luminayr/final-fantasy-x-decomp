@@ -8,16 +8,16 @@
 
 void func_002DC250(int enabled) {
     u32 status;
-    VU0_CFC2_NI(status, 28);
+    __asm__ volatile("cfc2.ni %0, $vi28" : "=r"(status));
     if (enabled == 1) status |= 0x4;
     else status &= 0xFFFFFFFB;
-    VU0_CTC2_NI(28, status);
+    __asm__ volatile("ctc2.ni %0, $vi28" : : "r"(status));
 }
 
 void func_002DC280(int enabled) {
     u32 status;
-    VU0_CFC2_NI(status, 28);
+    __asm__ volatile("cfc2.ni %0, $vi28" : "=r"(status));
     if (enabled == 1) status |= 0x8;
     else status &= 0xFFFFFFF7;
-    VU0_CTC2_NI(28, status);
+    __asm__ volatile("ctc2.ni %0, $vi28" : : "r"(status));
 }

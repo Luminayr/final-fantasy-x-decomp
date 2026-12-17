@@ -9,33 +9,37 @@ void func_01B03DA8(void *dst, void *m1, void *m2)
     register void *a __asm__("$17") = m1; /* DEBT(REG): pin to match ee-gcc register allocation */
     void *d = dst;
     func_00300280();
-    VU0_LQC2(31, 0x0, b);
-    VU0_LQC2(27, 0x0, a);
-    VU0_LQC2(28, 0x10, a);
-    VU0_LQC2(29, 0x20, a);
-    VU0_LQC2(30, 0x30, a);
-    VU0_OP("vmulax.xyzw ACC, $vf27, $vf31x");
-    VU0_OP("vmadday.xyzw ACC, $vf28, $vf31y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf29, $vf31z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf30, $vf31w");
-    VU0_LQC2(31, 0x10, b);
-    VU0_SQC2(26, 0x0, d);
-    VU0_OP("vmulax.xyzw ACC, $vf27, $vf31x");
-    VU0_OP("vmadday.xyzw ACC, $vf28, $vf31y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf29, $vf31z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf30, $vf31w");
-    VU0_LQC2(31, 0x20, b);
-    VU0_SQC2(26, 0x10, d);
-    VU0_OP("vmulax.xyzw ACC, $vf27, $vf31x");
-    VU0_OP("vmadday.xyzw ACC, $vf28, $vf31y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf29, $vf31z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf30, $vf31w");
-    VU0_LQC2(31, 0x30, b);
-    VU0_SQC2(26, 0x20, d);
-    VU0_OP("vmulax.xyzw ACC, $vf27, $vf31x");
-    VU0_OP("vmadday.xyzw ACC, $vf28, $vf31y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf29, $vf31z");
-    VU0_OP("vmaddw.xyzw $vf26, $vf30, $vf31w");
-    VU0_SQC2(26, 0x30, d);
+    __asm__ volatile(
+        "lqc2 $vf31, 0x0(%2)\n"
+        "lqc2 $vf27, 0x0(%1)\n"
+        "lqc2 $vf28, 0x10(%1)\n"
+        "lqc2 $vf29, 0x20(%1)\n"
+        "lqc2 $vf30, 0x30(%1)\n"
+        "vmulax.xyzw ACC, $vf27, $vf31x\n"
+        "vmadday.xyzw ACC, $vf28, $vf31y\n"
+        "vmaddaz.xyzw ACC, $vf29, $vf31z\n"
+        "vmaddw.xyzw $vf26, $vf30, $vf31w\n"
+        "lqc2 $vf31, 0x10(%2)\n"
+        "sqc2 $vf26, 0x0(%0)\n"
+        "vmulax.xyzw ACC, $vf27, $vf31x\n"
+        "vmadday.xyzw ACC, $vf28, $vf31y\n"
+        "vmaddaz.xyzw ACC, $vf29, $vf31z\n"
+        "vmaddw.xyzw $vf26, $vf30, $vf31w\n"
+        "lqc2 $vf31, 0x20(%2)\n"
+        "sqc2 $vf26, 0x10(%0)\n"
+        "vmulax.xyzw ACC, $vf27, $vf31x\n"
+        "vmadday.xyzw ACC, $vf28, $vf31y\n"
+        "vmaddaz.xyzw ACC, $vf29, $vf31z\n"
+        "vmaddw.xyzw $vf26, $vf30, $vf31w\n"
+        "lqc2 $vf31, 0x30(%2)\n"
+        "sqc2 $vf26, 0x20(%0)\n"
+        "vmulax.xyzw ACC, $vf27, $vf31x\n"
+        "vmadday.xyzw ACC, $vf28, $vf31y\n"
+        "vmaddaz.xyzw ACC, $vf29, $vf31z\n"
+        "vmaddw.xyzw $vf26, $vf30, $vf31w\n"
+        "sqc2 $vf26, 0x30(%0)"
+        :
+        : "r"(dst), "r"(m1), "r"(m2)
+        : "memory");
     func_003002C8();
 }

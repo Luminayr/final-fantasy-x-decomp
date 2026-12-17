@@ -19,7 +19,7 @@ typedef struct Work64E8 {
     int f154;       /* 0x154 */
 } Work64E8;
 
-extern void Sg_AccSetAlpha(int, int);
+extern int Sg_AccSetAlpha(int, int);
 extern void MsSetScreenInfo(int, int, int);
 extern int MsCameraFree(int id);
 extern void MsCameraSetRect(int h, int which, void *v);
