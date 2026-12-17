@@ -309,7 +309,7 @@ loop:
     case 1:
         if (s4->f130 <= 0x4000) {
             s4->state = 0x10;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x10:
@@ -323,7 +323,7 @@ loop:
             break;
         }
         s4->state = 0x20;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x20:
         ba30_follow(s4->f2C, s4->f40);
         vec[0] = 0.0f;
@@ -347,7 +347,7 @@ loop:
             func_002DCEC8(dir, s4->fD0);
             if (func_002DCEA0(vec, dir) < 0.0f || len <= 15.0f) {
                 s4->state = 0x50;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             {
                 float t = s4->f28;
@@ -387,7 +387,7 @@ loop:
         if (s4->timer <= 0) {
             s4->f568 = 0x1000;
             s4->state = 0x1000;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x1000:

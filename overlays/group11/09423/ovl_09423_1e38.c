@@ -133,7 +133,7 @@ retry:
     case 11:
         if (fn_sys_1ce1a8(*(void **)(g_ovl_dat_b50 + 116)) != 0) {
             ctx->state = 20;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
@@ -197,7 +197,7 @@ retry:
             break;
         }
         ctx->state = 10000;
-        goto retry;
+        goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 10000:
         m_end = arg[0];

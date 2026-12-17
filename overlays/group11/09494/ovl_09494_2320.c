@@ -15,9 +15,9 @@ typedef struct {
     Vec4 v1C40;
     u8 pad1C50[0x2D0];
     int w1F20;
-} Ovl09494Work;
+} Ovl09494Work_09494_2320;
 
-extern Ovl09494Work *D_01B0A310;
+extern Ovl09494Work_09494_2320 *D_01B0A310;
 
 extern void func_01B04FD8(int, void *, void *);
 extern void func_01B06F40(void *, void *, void *);
@@ -25,7 +25,7 @@ extern void func_01B06F40(void *, void *, void *);
 void func_01B02320(void)
 {
     Vec4 off;
-    Ovl09494Work *w = D_01B0A310;
+    Ovl09494Work_09494_2320 *w = D_01B0A310;
 
     copy_vec(&w->v1C30, &w->v1BA0);
     copy_vec(&w->v1C40, &w->v1BA0);

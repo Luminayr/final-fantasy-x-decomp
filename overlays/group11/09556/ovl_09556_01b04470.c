@@ -122,7 +122,7 @@ retry:
             trail->opacity -= 0.06666667f;
             if (trail->opacity <= 0) {
                 trail->state = 0x1000;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             opacity = trail->opacity;
         } else {
@@ -196,12 +196,12 @@ retry:
                 work.draw.packet = D_01B00048;
                 D_01B00048 = func_002CD590(image, &work.draw);
                 if (--copies == 0)
-                    goto endTrail;
+                    goto endTrail; /* DEBT(GOTO): preserve ee-gcc CFG */
                 VU0_KE_SUB_XYZW(work.color, work.color, work.colorStep);
                 spacing -= fade;
                 scale -= fade;
                 if (spacing <= 0)
-                    goto endTrail;
+                    goto endTrail; /* DEBT(GOTO): preserve ee-gcc CFG */
                 for (;;) {
                     if (spacing <= distance) {
                         VU0_KE_SCALE_XYZW(work.current, work.difference, remaining / length);
@@ -217,7 +217,7 @@ retry:
                             index = 0;
                     }
                     if (index == stop)
-                        goto endTrail;
+                        goto endTrail; /* DEBT(GOTO): preserve ee-gcc CFG */
                     VU0_KE_COPY_XYZW(work.previous, work.next);
                     VU0_KE_COPY_XYZW(work.next, (float *)(index * sizeof(Vector) + (u32)history));
                     VU0_KE_SUB_XYZW(work.difference, work.next, work.previous);

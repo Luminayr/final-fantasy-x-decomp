@@ -27,7 +27,7 @@ typedef struct {
 typedef struct {
     u8 pad[0x20];
     float value[4];
-} VectorNode;
+} VectorNode_09150_1e68;
 typedef struct {
     u8 pad[0x30];
     float offset[3];
@@ -55,7 +55,7 @@ extern TargetGroup D_01B00C10;
 extern ColorTransition D_01B01150;
 extern Fade D_01B011B0;
 extern PositionNode D_01B01270;
-extern VectorNode D_01B012B0[2];
+extern VectorNode_09150_1e68 D_01B012B0[2];
 extern ComponentTransformNode D_01B008C0, D_01B01310;
 extern AnimationNode D_01B01460[3];
 extern void func_01B02E70(void *), func_01B07E78(void *), func_01B0AFC0(void *), func_01B0AF88(void *),
@@ -220,7 +220,7 @@ again:
         /* fall through */
     case 10:
         s->state = 40;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 40:
         start_particles(&D_01B01460[0], D_01B00B08, &D_01B008C0, D_01B0DBFC, D_01B0DBD0, 2);
         s->frame = 0;
@@ -243,7 +243,7 @@ again:
             for (k = 0; k < listCount; k++, list++) {
                 for (j = 0; j < group->count; j++)
                     if (targets[j].actor == *list)
-                        goto nextActor;
+                        goto nextActor; /* DEBT(GOTO): preserve ee-gcc CFG */
                 MsSetChrTransparent(*list, 0.0f, 15);
                 s->hidden[s->hiddenCount] = *list;
                 s->hiddenCount++;
@@ -262,9 +262,9 @@ again:
                 MsSetChrVisible(s->hidden[k], 0);
         }
         s->state = 20;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 20: {
-        VectorNode *scale = &D_01B012B0[1];
+        VectorNode_09150_1e68 *scale = &D_01B012B0[1];
         PositionNode *position = &D_01B01270;
         ComponentTransformNode *transform = &D_01B01310;
         AnimationNode *particles = &D_01B01460[1];
@@ -286,7 +286,7 @@ again:
     case 21:
         if (s->frame >= 122) {
             s->state = 30;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 30:
@@ -307,7 +307,7 @@ again:
         if (s->frame >= 90) {
             func_001C5E90(D_01B00710, -5, 0);
             s->state = 50;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 50:
@@ -332,7 +332,7 @@ again:
                 D_01B011B0.targetAmbient[3] = 1;
         restore_light(&D_01B011B0, 0, 0.05f, 1);
         s->state = 10000;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10000:
         call_func_01B0C888(u->node);
         break;

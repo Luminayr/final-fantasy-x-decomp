@@ -225,7 +225,7 @@ retry:
 
             ctx->timer = 0;
             ctx->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

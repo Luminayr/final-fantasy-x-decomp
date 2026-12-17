@@ -20,7 +20,7 @@ typedef struct {
     u8 pad1C[0x0C];
     s32 counter28;
     s32 counter2C;
-    void *node;
+    Entry0950 *node;
     u8 pad34[0x0C];
     u8 sub40[0x40];
 } State;
@@ -203,7 +203,7 @@ again:
             __asm__("" : : "r"(st->sub40), "r"(st->sub40), "r"(st->sub40), "r"(&args.p10), "r"(&args.p10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         }
         st->state = 10;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
     case 10:
@@ -334,7 +334,7 @@ again:
     case 12:
         if (func_001CE1A8(D_01B00530) != 0) {
             st->state = 20;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
@@ -435,14 +435,14 @@ again:
     case 22:
         if (func_001CE1A8(D_01B00530) != 0) {
             st->state = 30;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
     case 30:
         {
             int r = func_001CE050(D_01B00530, 0xBB);
-            func_001D41D8(D_01B00530, 1, *(int *)((u8 *)st->node + 0x54),
+            func_001D41D8(D_01B00530, 1, st->node->actor,
                           r, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
         }
         st->state++;
@@ -459,7 +459,7 @@ again:
         if (func_001CE1A8(D_01B00530) != 0) {
             func_001CE2F0(D_01B00530, 0);
             st->state = 10000;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

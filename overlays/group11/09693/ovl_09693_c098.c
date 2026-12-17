@@ -589,7 +589,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
         func_01B0CDF0(a0p);
       }
       obj->state = 10;
-      goto again;
+      goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
     case 10:
@@ -624,7 +624,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
       break;
     }
       obj->state = 10000;
-      goto again;
+      goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 10000:
     {

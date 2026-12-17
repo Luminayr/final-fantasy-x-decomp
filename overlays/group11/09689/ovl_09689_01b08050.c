@@ -3,7 +3,7 @@
 typedef struct {
     void *p00;
     void *p04;
-} OvlCtx;
+} OvlCtx_09689_01b08050;
 
 typedef struct {
     u8 pad00[0x18];
@@ -32,7 +32,7 @@ extern void func_01B0A350(void *);
 extern void func_01B11980(void *);
 extern void func_01B119A8(void *);
 
-void func_01B08050(OvlCtx *a0) {
+void func_01B08050(OvlCtx_09689_01b08050 *a0) {
     struct {
         void *p00;
         int p04;
@@ -55,7 +55,7 @@ retry:
     case 1:
         if (s->timer1C <= 0) {
             s->state18 = 20;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 20:
@@ -81,7 +81,7 @@ retry:
         s->f88 += 0x20;
         if (s->timer1C <= 0) {
             s->state18 = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

@@ -23,7 +23,7 @@ typedef struct {
     u8 padC8[0x8];
     Vec4 pos;
     u8 padE0[0x50];
-} OvlObj; /* size 0x130 */
+} OvlObj_09631_30c0; /* size 0x130 */
 
 typedef struct {
     s32 w00;
@@ -33,7 +33,7 @@ typedef struct {
 } OvlSubBFC;
 
 typedef struct {
-    OvlObj obj[8]; /* 0x000..0x980 */
+    OvlObj_09631_30c0 obj[8]; /* 0x000..0x980 */
     u8 f980[0x40]; /* 0x980 */
     Vec4 v9C0;     /* 0x9C0 */
     u8 pad9D0[0x30];
@@ -81,7 +81,7 @@ void func_01B030C0(void) {
     func_01B05138(-1, w->f980, &w->vA40);
 
     {
-        OvlObj *sub = &w->obj[6];
+        OvlObj_09631_30c0 *sub = &w->obj[6];
         sub->pos.y += 8.333333f;
         cnt = --w->w314C;
         sub = &w->obj[7];

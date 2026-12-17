@@ -1,0 +1,341 @@
+#include "ffx/particle_step.h"
+#include "particle_bindings.h"
+#ifdef V6_RT0_FN_INIT_SLOT
+#include "particle_slot.h"
+#else
+#include "v6_runtime.h"
+#endif
+
+#ifdef V6_RT0_FN_INIT
+extern u8 V6_RT0_VT50[];
+#endif
+#ifdef V6_RT0_FN_INIT_SLOT
+extern T6_PrOps *V6_RT0_PR_OPS[];
+#endif
+extern PartPointers V6_RT0_PART_PTRS;
+extern char V6_RT0_ERR_MEM[];
+extern char V6_RT0_ERR_SLOT[];
+extern HeapCfg *V6_RT0_CFGS[64];
+extern HeapCfg *V6_RT0_SAVED_CFGS[64];
+extern int V6_RT0_KEYS[64];
+extern Slot80 V6_RT0_SLOTS[64];
+extern HeapMgr V6_RT0_HEAP;
+#ifdef V6_RT0_FN_BOOT
+extern Oef2Hdr V6_RT0_OEF2_HDR;
+extern u8 V6_RT0_OEF2_END[];
+
+OvlR6Obj *opu_init(int a, void *b, Oef2Hdr *c, void *d, int e, int f, int g);
+#endif
+
+void V6_RT0_FN_RESET(int a);
+
+#ifdef V6_RT0_FN_INIT
+void V6_RT0_FN_INIT(OvlR6Obj *o)
+{
+    Slot80 *s;
+    int i;
+
+    func_002B22F8(0x3400, 0x800);
+    if (D_007649A0 != 0) {
+        V6DebugState *hw = &D_2008250;
+
+        if (hw->h40 & 0x10) {
+            s16 saved = hw->h40;
+
+            hw->h40 = 0x10;
+            opu_test_data_read(1);
+            hw->h40 = saved;
+        }
+    }
+    o->vt50 = V6_RT0_VT50;
+    s = V6_RT0_SLOTS;
+    for (i = 0; i < 64; i++) {
+        func_002EF0D0(s, 0, sizeof(Slot80));
+        s->slotIndex = i;
+        s++;
+        V6_RT0_KEYS[i] = 0;
+    }
+    for (i = 63; i >= 0; i--) {
+        V6_RT0_CFGS[i] = 0;
+    }
+    func_002EF0D0(&V6_RT0_HEAP, 0, sizeof(HeapMgr));
+    o->p0C = (char *)o + 0x21200;
+}
+#elif defined(V6_RT0_FN_INIT_DECL)
+void V6_RT0_FN_INIT_DECL(OvlR6Obj *o);
+#endif
+
+#ifdef V6_RT0_FN_SHUTDOWN
+void V6_RT0_FN_SHUTDOWN(void)
+{
+    V6MirrorState *d = &D_00764990;
+
+    D_0054D5E8[1] = 0;
+    d->b11 = 0;
+    if (d->mirror != 0) {
+        func_206C3B8(1);
+        func_206C3B8(2);
+        func_206C3B8(0x8003);
+    }
+}
+#endif
+
+void V6_RT0_FN_NOOP1(void)
+{
+}
+
+void V6_RT0_FN_STEP(void)
+{
+    OvlR6Obj *o = D_0054D5E8[1];
+    u16 t0 = *(volatile u32 *)0x10000000;
+
+    if (o->w58 != 0) {
+        o->w54 = o->w58;
+    } else {
+        o->w54 = D_003F3944;
+    }
+    func_00294CD8(1, 0);
+    if (o->w58 == 0) {
+        D_003F3944 = o->w54;
+    } else if (o->w58 != o->w54) {
+        func_00120108(V6_RT0_ERR_MEM);
+        func_002EA328(1);
+    }
+    D_00551C98 = *(volatile u32 *)0x10000000 - t0;
+}
+
+void V6_RT0_FN_DRAW(void)
+{
+    OvlR6Obj *o = D_0054D5E8[1];
+    u16 t0 = *(volatile u32 *)0x10000000;
+
+    if (o->w58 != 0) {
+        o->w54 = o->w58;
+    } else {
+        o->w54 = D_003F3944;
+    }
+    func_001A9EE0(D_004F3FD0);
+    func_001AACA0(D_004F4010);
+    func_00294CD8(1, 1);
+    func_002AC750(1);
+    if (o->w58 == 0) {
+        D_003F3944 = o->w54;
+    }
+    if (D_007649A0 != 0) {
+        D_00551CA0 = *(volatile u32 *)0x10000000 - t0;
+        if (o->heapBuffer != 0) {
+            func_206C3F8(o->w54 - o->w58, o->wB0, 1);
+            func_206C3F8(func_00293CD8(o->pA8), o->wAC, 2);
+        }
+    }
+}
+
+void V6_RT0_FN_NOOP2(void)
+{
+}
+
+void V6_RT0_FN_POST(void)
+{
+    OvlR6Obj *o = D_0054D5E8[1];
+
+    (void)*(volatile u32 *)0x10000000;
+    if (o != 0) {
+        if (o->w58 == 0) {
+            o->w54 = D_003F3944;
+        }
+        func_00294CD8(1, 2);
+        if (o->w58 == 0) {
+            D_003F3944 = o->w54;
+        }
+    }
+}
+
+void V6_RT0_FN_START(V6HeapOwner *o)
+{
+    HeapCfg *c;
+    s16 i;
+    int key;
+
+    c = o->u.cfg;
+    BindParticleResources(&V6_RT0_HEAP, c);
+    D_006A3924 = &V6_RT0_HEAP;
+    key = (o->keyHigh << 16) + o->keyLow;
+    for (i = 0; i < 64; i++) {
+        if (V6_RT0_KEYS[i] == key) {
+            goto found;
+        }
+    }
+    for (i = 0; i < 64; i++) {
+        if (V6_RT0_KEYS[i] == 0) {
+            goto alloc;
+        }
+    }
+    func_00120108(V6_RT0_ERR_SLOT);
+    func_002EA328(1);
+found:
+    D_006A3924 = &V6_RT0_HEAP;
+    _pppAllFreePObject(&V6_RT0_SLOTS[i]);
+alloc:
+    D_006A3924 = &V6_RT0_HEAP;
+    V6_RT0_KEYS[i] = key;
+    o->slot = &V6_RT0_SLOTS[i];
+    _pppStartPart(&V6_RT0_SLOTS[i], 0x1000, o->u.cfg->parts[o->partIndex], 1);
+}
+
+int V6_RT0_FN_RUN(V6HeapOwner *o)
+{
+    Slot80 *s = o->slot;
+    HeapCfg *c = o->u.cfg;
+    HeapMgr *m = &V6_RT0_HEAP;
+    int r;
+
+    D_006A3924 = m;
+    BindParticleResources(m, c);
+    r = _pppRunPart(s, PARTICLE_STEP_CALLBACKS);
+    if (r != 0) {
+        D_006A3924 = m;
+        V6_RT0_KEYS[s->slotIndex] = 0;
+        _pppAllFreePObject(s);
+    }
+    return r;
+}
+
+void V6_RT0_FN_PUSH(void)
+{
+    int i;
+
+    for (i = 0; i < 64; i++) {
+        V6_RT0_SAVED_CFGS[i] = V6_RT0_CFGS[i];
+    }
+    V6_RT0_FN_RESET(0);
+}
+
+void V6_RT0_FN_POP(void)
+{
+    int i;
+
+    for (i = 0; i < 64; i++) {
+        V6_RT0_CFGS[i] = V6_RT0_SAVED_CFGS[i];
+    }
+}
+
+void V6_RT0_FN_RESET(int a)
+{
+    int i;
+    int j;
+
+    D_006A3924 = &V6_RT0_HEAP;
+    for (i = 63; i >= 0; i--) {
+        V6_RT0_CFGS[i] = 0;
+    }
+    for (j = 0; j < 64; j++) {
+        if (V6_RT0_KEYS[j] != 0) {
+            V6_RT0_KEYS[j] = 0;
+            D_006A3924 = &V6_RT0_HEAP;
+            _pppAllFreePObject(&V6_RT0_SLOTS[j]);
+        }
+    }
+}
+
+int V6_RT0_FN_STOP(V6HeapOwner *o)
+{
+    Slot80 *s;
+
+    if (o->state == 3) {
+        s = o->slot;
+        if (s != 0) {
+            HeapMgr *m = &V6_RT0_HEAP;
+
+            D_006A3924 = m;
+            _pppAllFreePObject(s);
+            V6_RT0_KEYS[s->slotIndex] = 0;
+            o->slot = 0;
+            o->state = 0;
+        }
+    }
+}
+
+void V6_RT0_FN_UNLOAD(Oef2Hdr *res)
+{
+    int i;
+    int j;
+    void *p;
+
+    for (i = 0; i < res->cnt[8]; i++) {
+        p = op_oef2_a_get(res, 8, i);
+        if (p != 0) {
+            for (j = 0; j < 64; j++) {
+                if (V6_RT0_CFGS[j] == p) {
+                    V6_RT0_CFGS[j] = 0;
+                }
+            }
+        }
+    }
+}
+
+void V6_RT0_FN_INIT_HEAP(OvlR6Obj *o)
+{
+    HeapMgr *m = &V6_RT0_HEAP;
+
+    if (m->res == 0) {
+        pppInitEnv(m, 0, o->heapBuffer, o->heapSize);
+        if (D_007649A0 != 0) {
+            func_00293D48((int)m, 0x8003);
+        }
+    }
+}
+
+void V6_RT0_FN_BIND(ScriptWork *work, void *context)
+{
+    bindPartData(&V6_RT0_PART_PTRS, work, context);
+}
+
+void V6_RT0_FN_NOOP3(void)
+{
+}
+
+int V6_RT0_FN_FIND_CFG(void *target)
+{
+    Oef2Hdr *res = D_00703E20.ovl;
+    int i;
+
+    if (res != 0) {
+        for (i = 0; i < res->cnt[8]; i++) {
+            if (op_oef2_a_get(res, 8, i) == target) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+
+#ifdef V6_RT0_FN_BOOT
+void V6_RT0_FN_BOOT(int a)
+{
+    V6DebugState *hw = &D_2008250;
+    void *end = V6_RT0_OEF2_END;
+    Oef2Hdr *h;
+
+    if (D_007649A0 == 0) {
+        (&D_00703E20)->ovl = &V6_RT0_OEF2_HDR;
+    } else if (hw->h40 & 0x10) {
+        (&D_00703E20)->ovl = hw->wA8;
+    } else {
+        (&D_00703E20)->ovl = &V6_RT0_OEF2_HDR;
+    }
+    h = (&D_00703E20)->ovl;
+    op_oef2_set2(h);
+#ifdef V6_RT0_FN_INIT
+    V6_RT0_FN_INIT(opu_init(1, op_oef2_a_get(h, 1, 0), h, end, 0x200, 0, a));
+#else
+    V6_RT0_FN_INIT_DECL(opu_init(1, op_oef2_a_get(h, 1, 0), h, end, 0x200, 0, a));
+#endif
+}
+#endif
+
+#ifdef V6_RT0_FN_INIT_SLOT
+void V6_RT0_FN_INIT_SLOT(V6HeapOwner *o)
+{
+    INIT_PARTICLE_SLOT(o, V6_RT0_HEAP, V6_RT0_FN_FIND_CFG, V6_RT0_CFGS, V6_RT0_PR_OPS);
+}
+#endif

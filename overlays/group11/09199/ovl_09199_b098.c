@@ -255,7 +255,7 @@ void func_01B0B098(ArgB098 *s0)
                 s32 j;
                 for (j = 0; j < n; j++) {
                     if (id == p5440->targets[j].character.id) {
-                        goto next_chr;
+                        goto next_chr; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
                 switch (func_001B4E18(id)) {

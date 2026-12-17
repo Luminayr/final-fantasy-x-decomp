@@ -8,7 +8,7 @@ typedef struct {
     int w51C;
     int w520;
     u8 pad524[0x0C];
-} OvlWork;
+} OvlWork_09391_0960;
 
 typedef struct {
     u8 pad00[0x14];
@@ -47,7 +47,7 @@ int ovl_09391_0960(void)
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr;
     u8 *list;
-    OvlWork *work;
+    OvlWork_09391_0960 *work;
     OvlTaskObj *t;
     int i;
     int delay;
@@ -60,7 +60,7 @@ int ovl_09391_0960(void)
     fn_ovl_40f8(mgr, g_ovl_dat_0040, g_ovl_ptr_6528, 0x40000);
 
     list = func_001E58F8(g_ovl_6430, &count);
-    work = (OvlWork *)(p + 0x190000);
+    work = (OvlWork_09391_0960 *)(p + 0x190000);
     delay = 1;
     for (i = 0; i < count; i++, work++) {
         work->w518 = fn_ovl_0c60(list[i]);

@@ -491,7 +491,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
         obj->f20 = (float)p6a0->b07;
         obj->f24 = f1;
         obj->state = st31;
-        goto case31_body;
+        goto case31_body; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 31:
         ha1 = 0x01B00000;

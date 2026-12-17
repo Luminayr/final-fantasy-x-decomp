@@ -86,7 +86,7 @@ loop:
     case 2:
         if (s4->common.timer <= 0) {
             s4->common.state = 10;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10: {
@@ -130,7 +130,7 @@ loop:
     case 11:
         if (s4->common.timer <= 0) {
             s4->common.state = 20;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 20: {

@@ -5,7 +5,7 @@
 typedef struct {
     int pad0[121];
     int count;
-} OvlCtx;
+} OvlCtx_09536_08b0;
 
 typedef struct {
     float r0;
@@ -42,7 +42,7 @@ extern unsigned char *g_ovl_ptr_5c04;
 extern unsigned char g_ovl_dat_0040[];
 extern unsigned char g_ovl_dat_0450[];
 extern P8MotCmd g_ovl_cam_cfg[];
-extern OvlCtx g_ovl_ctx;
+extern OvlCtx_09536_08b0 g_ovl_ctx;
 extern unsigned char g_ovl_dat_3f20[];
 extern P8Motion g_ovl_dat_4808;
 extern OvlFade g_ovl_fades[];

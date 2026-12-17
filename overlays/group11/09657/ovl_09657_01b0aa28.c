@@ -521,7 +521,7 @@ void func_01B0AA28(ControllerTask *a0)
                 n = group->count;
                 for (j = 0; j < n; j++) {
                     if (id == group->targets[j].character.id) {
-                        goto next_i;
+                        goto next_i; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
                 switch (func_001B4E18(id)) {

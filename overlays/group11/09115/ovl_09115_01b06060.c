@@ -268,7 +268,7 @@ again:
             func_001CE050(D_01B006A8, 0x58);
             work->state = 20;
             work->ticks = 0;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 20:
@@ -353,7 +353,7 @@ again:
             scratch.words[5].i = 0;
             func_01B0C4F8(p);
             work->state++;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 21:

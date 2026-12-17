@@ -227,7 +227,7 @@ again:
             u32 st10 = 10;
             obj->state = st10;
         }
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
     case 10: {
@@ -286,7 +286,7 @@ again:
             func_01B04BC0(a0p);
             obj->state = 20;
             obj->timer = 0;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
@@ -550,7 +550,7 @@ again:
     case 23:
         if (obj->timer >= 210) {
             obj->state = 10000;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

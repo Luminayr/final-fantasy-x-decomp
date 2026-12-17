@@ -3,9 +3,9 @@
 typedef struct {
     u8 pad00[0x5D20];
     u8 sub5D20[0x40];
-} OvlState;
+} OvlState_09209_01b02fa0;
 
-extern OvlState *D_01B0BD58;
+extern OvlState_09209_01b02fa0 *D_01B0BD58;
 
 extern void func_00118098(int, int);
 extern void func_01B051C8(int, int, int, void *);

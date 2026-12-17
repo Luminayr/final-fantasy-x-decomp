@@ -48,7 +48,7 @@ retry:
     case 1:
         if (o->timer <= 0) {
             o->state = 10;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10:
@@ -68,7 +68,7 @@ retry:
             func_001C5E90((int)g_ptr_0730, (int)o->list->elems[idx].p74, 6);
             if (--o->rem <= 0) {
                 o->state = 10000;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             o->cnt[idx]--;
             {

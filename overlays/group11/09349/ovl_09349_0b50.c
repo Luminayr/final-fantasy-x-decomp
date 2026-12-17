@@ -16,7 +16,7 @@ typedef struct {
     u8 pad108[0x8];
     void *p110;
     u8 pad114[0x1C];
-} OvlObj;
+} OvlObj_09349_0b50;
 
 typedef struct {
     u8 pad00[0xC4];
@@ -45,7 +45,7 @@ extern u8 *g_ptr_69d0;
 extern int g_69d4;
 extern int g_69d8;
 extern P8PppMgr g_mgr_69e0;
-extern OvlObj g_objs_6a20[4];
+extern OvlObj_09349_0b50 g_objs_6a20[4];
 extern OvlProj g_proj_65b0;
 extern u8 g_fade_6950[];
 extern P8Motion g_data_6588;
@@ -92,7 +92,7 @@ int ovl_09349_0b50(void)
     float v30[4];
     u8 *heap = g_heap_base;
     P8PppMgr *mgr;
-    OvlObj *obj;
+    OvlObj_09349_0b50 *obj;
     float y;
     int t;
     float ang;
@@ -130,7 +130,7 @@ int ovl_09349_0b50(void)
     obj->fC4 = v00[1];
     obj->p104 = fn_1188;
 
-    obj = (OvlObj *)&g_proj_65b0;
+    obj = (OvlObj_09349_0b50 *)&g_proj_65b0;
     fn_4010(mgr, obj, 4, 0.1f, 24, 0, 0);
     {
         /* DEBT(REG): Keep the vector destination in v1 for the quadword copy. */

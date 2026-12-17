@@ -218,7 +218,7 @@ retry:
 
             st->state18 = 20;
             st->timer1C = 30;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
@@ -226,7 +226,7 @@ retry:
         if (st->timer1C <= 0) {
             st->timer1C = 135;
             st->state18 = 10;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
@@ -354,7 +354,7 @@ retry:
             func_01B0D6B8(&u00);
 
             st->state18 = 30;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
@@ -380,7 +380,7 @@ retry:
             st->state18 = 10000;
             st->p2A30 = st->sub23E0;
             st->p28E0 = st->sub23E0;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

@@ -115,7 +115,7 @@ retry:
     case 3:
         if (!(o->flags & 1)) {
             o->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

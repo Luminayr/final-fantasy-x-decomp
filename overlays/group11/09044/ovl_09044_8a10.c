@@ -279,7 +279,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                     }
                     break;
                 } while (1);
-                goto next_ent_lbl;
+                goto next_ent_lbl; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             next_ent = ent + 1;
             cnt_list = list->count;

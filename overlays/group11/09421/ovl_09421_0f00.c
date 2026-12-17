@@ -9,11 +9,11 @@ typedef struct {
     float pos2[4];
     s32 w140;
     s32 w144;
-} OvlCtx;
+} OvlCtx_09421_0f00;
 
 typedef struct {
     u8 pad00[0x14];
-    OvlCtx *w14;
+    OvlCtx_09421_0f00 *w14;
 } OvlTaskObj;
 
 typedef struct {
@@ -29,7 +29,7 @@ extern AnimatedParticleSlot *fn_ovl_5068(void);
 
 void ovl_09421_0f00(OvlTaskObj *task)
 {
-    OvlCtx *ctx = task->w14;
+    OvlCtx_09421_0f00 *ctx = task->w14;
     float *pos2;
     s32 i;
     s32 c50;

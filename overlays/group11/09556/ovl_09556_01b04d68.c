@@ -33,18 +33,18 @@ void ovl_09556_01b04d68(Arg4D68 *arg)
 retry:
     st = o->state;
     if (st == 1) {
-        goto state1;
+        goto state1; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (st == 0) {
-        goto state0;
+        goto state0; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (st == 2) {
-        goto state2;
+        goto state2; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (st == 10000) {
-        goto state10000;
+        goto state10000; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 state0:
     __asm__("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
@@ -83,14 +83,14 @@ state1:
         func_01B0F910(a0r);
         o->state++;
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 state2:
     if (o->flags & 4) {
         o->state = 10000;
-        goto retry;
+        goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 state10000:
     m1[0] = arg->p00;

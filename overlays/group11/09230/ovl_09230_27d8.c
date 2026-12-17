@@ -677,7 +677,7 @@ void func_01B027D8(Ctx27D8 *ctx)
       if (func_001CE1A8(D_01B005F8))
     {
       st->state = 30;
-      goto again;
+      goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
       break;
 
@@ -866,7 +866,7 @@ void func_01B027D8(Ctx27D8 *ctx)
         p.w[1].i = 0;
         func_01B0DA60(&p);
         st->state = 10000;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
       }
       p_1160->v[0] -= 0.005f;
       break;

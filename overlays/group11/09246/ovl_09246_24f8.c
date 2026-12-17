@@ -827,7 +827,7 @@ retry:
         func_01B041E8(&stk.u);
         if (stk.u.control.value) {
             effect->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

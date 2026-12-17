@@ -20,11 +20,11 @@ typedef struct {
     u8 sub5D20[0x40];
     u8 sub5D60[0x518];
     float f6278;
-} OvlState;
+} OvlState_09650_26b0;
 
 extern Info968 D_01B00968;
 extern u8 D_01B0A350[];
-extern OvlState *D_01B0A478;
+extern OvlState_09650_26b0 *D_01B0A478;
 
 extern void func_00118098(int, int);
 extern void func_01B03D80(int, int, int, void *);
@@ -35,7 +35,7 @@ extern void func_01B09B70(void *, int, int, float, float);
 
 void func_01B026B0(void)
 {
-    OvlState *s = D_01B0A478;
+    OvlState_09650_26b0 *s = D_01B0A478;
 
     func_00118098(0, 0x10000);
     func_00118098(1, 0x20000);
@@ -58,7 +58,7 @@ void func_01B02720(void)
 
 void func_01B027A8(void)
 {
-    OvlState *s = D_01B0A478;
+    OvlState_09650_26b0 *s = D_01B0A478;
     int i;
 
     for (i = 0; i < D_01B00968.count; i++) {
@@ -87,7 +87,7 @@ void func_01B028B8(void)
 
 void func_01B02918(void)
 {
-    OvlState *s = D_01B0A478;
+    OvlState_09650_26b0 *s = D_01B0A478;
     Sub720 *m = &s->sub720;
     float ang;
 

@@ -794,7 +794,7 @@ again:
                 p0->multiplier = 1.17f;
             }
             work->state = 50;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
         break;
@@ -1011,11 +1011,11 @@ again:
                 }
                 cond = i;
                 if (cond >= 0) {
-                    goto loop50;
+                    goto loop50; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             work->state = 10000;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

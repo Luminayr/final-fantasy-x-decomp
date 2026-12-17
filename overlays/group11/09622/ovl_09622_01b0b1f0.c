@@ -49,7 +49,7 @@ loop:
         if (w->remaining <= 0.0f) {
             w->remaining = 0.0f;
             w->state = 20;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 20:

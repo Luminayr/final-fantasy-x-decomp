@@ -7,7 +7,7 @@ typedef struct {
     int w51C;
     int w520;
     u8 pad524[0x0C];
-} OvlWork;
+} OvlWork_09176_0948;
 
 typedef struct {
     u8 pad00[0x14];
@@ -42,7 +42,7 @@ int ovl_09176_0948(void)
 {
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr;
-    OvlWork *work;
+    OvlWork_09176_0948 *work;
     OvlTaskObj *t;
     int i;
     int delay;
@@ -58,7 +58,7 @@ int ovl_09176_0948(void)
         info[3] = func_001BB3F0(g_ovl_6320, fn_ovl_1550(-1), &info[0], &info[1], &info[2]);
     }
 
-    work = (OvlWork *)(p + 0x190000);
+    work = (OvlWork_09176_0948 *)(p + 0x190000);
     delay = 1;
     for (i = 0; i < 1; i++, work++) {
         work->w518 = 0;

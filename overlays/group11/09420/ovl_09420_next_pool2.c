@@ -1,102 +1,14 @@
-#include "animated_particle.h"
+#define ANIM_PART_POOL_EXT_DRAW_ANIM func_01B03980
+#define ANIM_PART_POOL_EXT_SPAWN_ONE func_01B03B70
+#define ANIM_PART_POOL_EXT_RESET_ONE func_01B03BD0
+#define ANIM_PART_POOL_EXT_STEP_ONE func_01B03C00
 
-void *func_01B03980(ParticleAnimation *, ShapeDrawParams *, void *, float);
-void func_01B03B70(AnimatedParticle *, ShapeAnimation *);
-void func_01B03BD0(AnimatedParticle *);
-int func_01B03C00(AnimatedParticle *);
+#define ANIM_PART_POOL_FN_SET_ALPHA func_01B03DE0
+#define ANIM_PART_POOL_FN_INIT func_01B03DE8
+#define ANIM_PART_POOL_FN_UPDATE func_01B03E60
+#define ANIM_PART_POOL_FN_ALLOC func_01B03F98
+#define ANIM_PART_POOL_FN_DRAW func_01B03FF8
+#define ANIM_PART_POOL_FN_SET_FORCES func_01B040D0
+#define ANIM_PART_POOL_FN_COUNT_ACTIVE func_01B04138
 
-void func_01B03DE0(AnimatedParticle *p, float alpha)
-{
-    p->anim.alpha = alpha;
-}
-
-void func_01B03DE8(AnimatedParticlePool *p, AnimatedParticle *items, int n)
-{
-    int i;
-    func_002EF0D0(p, 0, sizeof(*p));
-    p->count = n;
-    p->items = items;
-    p->gravity_on = 0;
-    p->drag_on = 0;
-    p->matrix_on = 0;
-    for (i = 0; i < n; i++, items++) {
-        func_01B03BD0(items);
-    }
-}
-
-void func_01B03E60(AnimatedParticlePool *p)
-{
-    int i;
-    AnimatedParticle *q;
-    q = p->items;
-    for (i = 0; i < p->count; i++, q++) {
-        if (q->active != 0) {
-            if (func_01B03C00(q)==0) {
-                func_01B03BD0(q);
-            } else {
-                ApplyParticleForces(p, q);
-            }
-        }
-    }
-}
-
-AnimatedParticle *func_01B03F98(AnimatedParticlePool *p, ShapeAnimation *a)
-{
-    int i;
-    AnimatedParticle *q = p->items;
-    for (i = 0; i < p->count; i++, q++) {
-        if (q->active == 0) {
-            func_01B03B70(q, a);
-            return q;
-        }
-    }
-    return 0;
-}
-
-void *func_01B03FF8(AnimatedParticlePool *p, ShapeDrawParams *draw, void *packet, float depth)
-{
-    int i;
-    AnimatedParticle *q = p->items;
-    for (i = 0; i < p->count; i++, q++) {
-        if (q->active != 0) {
-            UpdateParticlePosition(p, q);
-            packet = func_01B03980(&q->anim, draw, packet, depth);
-        }
-    }
-    return packet;
-}
-
-void func_01B040D0(AnimatedParticlePool *p, float *matrix, float gravity, float drag)
-{
-    if (gravity != 0.0f) {
-        p->gravity_on = 1;
-        p->gravity = gravity;
-    } else {
-        p->gravity_on = 0;
-    }
-    if (drag != 0.0f) {
-        p->drag_on = 1;
-        p->drag = drag;
-    } else {
-        p->drag_on = 0;
-    }
-    if (matrix != 0) {
-        p->matrix_on = 1;
-        func_002DD0C0(p->matrix, matrix);
-    } else {
-        p->matrix_on = 0;
-    }
-}
-
-int func_01B04138(AnimatedParticlePool *p)
-{
-    int i;
-    int n = 0;
-    AnimatedParticle *q = p->items;
-    for (i = 0; i < p->count; i++, q++) {
-        if (q->active != 0) {
-            n++;
-        }
-    }
-    return n;
-}
+#include "../../animated_particle_pool.inc.c"

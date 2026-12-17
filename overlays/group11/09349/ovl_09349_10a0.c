@@ -5,7 +5,7 @@
 typedef struct {
     u8 pad00[0xD0];
     u8 sD0[0x10];
-} OvlObj;
+} OvlObj_09349_10a0;
 
 extern u8 g_ovl_res[];
 extern P8Motion g_ovl_6588;
@@ -44,7 +44,7 @@ void ovl_09349_10a0(P8Task *task)
     }
 }
 
-void ovl_09349_1188(OvlObj *obj)
+void ovl_09349_1188(OvlObj_09349_10a0 *obj)
 {
     fn_ovl_1b90(-1, 92, 0, obj->sD0);
 }

@@ -39,7 +39,7 @@ void func_01B01F40(P8Task *task) {
 
         if (p->delay > 0) {
             p->delay -= 1;
-            goto next;
+            goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (p->frames > 0) {
             float ratio = (float)(p->frames) / 500.0f;

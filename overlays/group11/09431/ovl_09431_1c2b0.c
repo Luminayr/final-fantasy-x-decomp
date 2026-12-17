@@ -114,7 +114,7 @@ again:
         msg[1] = 0;
         func_01B2B3F0(packet);
         obj->state = 10;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 10:
         obj->remaining = 0x70;
@@ -153,7 +153,7 @@ again:
         obj->sequence++;
         if (obj->remaining <= 0) {
             obj->state = 10000;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (useWeights) {
             obj->weights[target]--;

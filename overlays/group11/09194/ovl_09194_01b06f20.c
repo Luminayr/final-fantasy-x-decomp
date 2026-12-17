@@ -281,7 +281,7 @@ s32 func_01B06F20(void)
         break;
     case 0x108C:
         D_01B011E0 = 1;
-        goto common;
+        goto common; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x1071:
         D_01B011E0 = 1;
         switch (func_001B6FB8(D_01B00690[0])) {
@@ -304,12 +304,12 @@ s32 func_01B06F20(void)
             func_002DD038(ofs, D_01B00CB0.v20, ofs);
             break;
         default:
-            goto common;
+            goto common; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x106B:
         D_01B011E0 = 2;
-        goto common;
+        goto common; /* DEBT(GOTO): preserve ee-gcc CFG */
     default:
         D_01B011E0 = 0;
     common:

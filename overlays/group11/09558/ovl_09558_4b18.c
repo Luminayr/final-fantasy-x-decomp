@@ -34,7 +34,7 @@ loop:
         s3->count = 16;
         s3->timer = 0;
         s3->state += 1;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 2:
         if (s3->timer > 0) {
             break;
@@ -48,7 +48,7 @@ loop:
             } else {
                 func_01B045A8(&s3->secondary[v], s3->target, s3->context, s3->rotation, 1);
                 s3->state = 10000;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         break;

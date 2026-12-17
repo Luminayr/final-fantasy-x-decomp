@@ -13,9 +13,9 @@ typedef struct {
     int w5720;
     int w5724;
     int w5728;
-} OvlWork;
+} OvlWork_09493_1120;
 
-extern OvlWork *D_01B08E28;
+extern OvlWork_09493_1120 *D_01B08E28;
 
 extern int func_00297C28(int, int, int, int, int, int, int);
 extern int func_01B02540(int);
@@ -31,7 +31,7 @@ void ovl_09493_1120(void)
         float sp10[4];
         float sp20[4];
     } s;
-    OvlWork *s0 = D_01B08E28;
+    OvlWork_09493_1120 *s0 = D_01B08E28;
 
     {
         register u_long128 *src __asm__("$3") = &s0->vF70; /* DEBT(REG): pin to match ee-gcc register allocation */

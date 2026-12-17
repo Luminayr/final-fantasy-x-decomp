@@ -11,7 +11,7 @@ typedef struct {
     int w104;
     u8 pad108[0x10];
     int w118;
-} OvlObj;
+} OvlObj_09421_0d00;
 
 extern u8 g_ovl_mgr[];
 
@@ -19,7 +19,7 @@ extern void **fn_ovl_43c8(void *, int);
 extern void fn_ovl_4960(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *fn_ovl_5068(void);
 
-void ovl_09421_0d00(OvlObj *obj)
+void ovl_09421_0d00(OvlObj_09421_0d00 *obj)
 {
     u8 *pos;
     int i;

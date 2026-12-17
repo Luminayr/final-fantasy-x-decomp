@@ -1,78 +1,15 @@
-/* Overlay 9575: particle and scene helpers. */
-#include "timed_effect.h"
+#define TT_RING_STUB_V1 func_01B01AB8
+#define TT_RING_STUB_V2 func_01B01B08
+#define TT_RING_STUB_V3 func_01B01B50
+#define TT_RING_STUB_0 func_01B01BA0
+#define TT_RING_STUB_1 func_01B01BA8
+#define TT_RING_STUB_2 func_01B01BB0
+#define TT_RING_STUB_3 func_01B01BB8
+#define TT_RING_STUB_4 func_01B01BC0
+#define TT_RING_STUB_5 func_01B01BC8
 
-void *func_002EF0D0(void *, int, int);
-typedef union TtVec { float v[4]; double d[2]; } TtVec;
+#define TT_RING_FN_INIT func_01B01BD0
+#define TT_RING_FN_UPDATE func_01B01C50
+#define TT_RING_FN_END func_01B01DB0
 
-int func_01B01AB8(char *fmt, ...)
-{
-    return 0;
-}
-
-void func_01B01B08(char *fmt, ...)
-{
-}
-
-int func_01B01B50(char *fmt, ...)
-{
-    return 0;
-}
-
-void func_01B01BA0(void)
-{
-}
-
-void func_01B01BA8(void)
-{
-}
-
-void func_01B01BB0(int a, int b)
-{
-}
-
-void func_01B01BB8(void)
-{
-}
-
-void func_01B01BC0(void) {}
-void func_01B01BC8(void) {}
-
-void func_01B01BD0(TtRing *r, TtEnt *tbl, int n)
-{
-    int i;
-
-    func_002EF0D0(r, 0, sizeof(*r));
-    r->entries = tbl;
-    r->count = n;
-    r->active = n;
-    for (i = 0; i < n; i++) {
-        r->slot[i].enabled = 1;
-    }
-}
-
-int func_01B01C50(TtRing *r)
-{
-#include "timed_effect_update.inc"
-}
-
-int func_01B01DB0(TtRing *r)
-{
-    int i;
-    TtEnt *e;
-    TtSlot *sl;
-
-    if (r->active == 0) {
-        return 0;
-    }
-    sl = r->slot;
-    e = r->entries;
-    for (i = 0; i < r->count; i++, sl++, e++) {
-        if (sl->enabled != 0) {
-            if (e->on_end != 0) {
-                e->on_end(e->arg);
-            }
-            sl->enabled = 0;
-            r->active = r->active - 1;
-        }
-    }
-}
+#include "../../timed_effect_ring.inc.c"

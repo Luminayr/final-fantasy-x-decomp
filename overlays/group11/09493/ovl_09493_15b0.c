@@ -4,9 +4,9 @@
 typedef struct {
     u8 pad00[0xFF0];
     ColorTrack ff0;
-} OvlWork;
+} OvlWork_09493_15b0;
 
-extern OvlWork *D_01B08E28;
+extern OvlWork_09493_15b0 *D_01B08E28;
 
 extern void func_01B086C8(void *, int);
 

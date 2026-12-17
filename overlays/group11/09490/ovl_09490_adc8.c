@@ -154,7 +154,7 @@ void func_01B0ADC8(P8Task *task) {
                                 sub->frame = old_idx;
                                 sub->playing = 0;
                                 cur_frame = frame;
-                                goto skip_frame;
+                                goto skip_frame; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
                         }
                         frame = &anim->frames[sub->frame];

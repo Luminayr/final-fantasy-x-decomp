@@ -27,10 +27,10 @@ typedef struct {
     u8 f1DD0[0x140];/* 0x1DD0 */
     float f1F10;    /* 0x1F10 */
     int w1F14;      /* 0x1F14 */
-} Ovl09494Work;
+} Ovl09494Work_09494_1f90;
 
 extern u8 D_01B0A228[];
-extern Ovl09494Work *D_01B0A310;
+extern Ovl09494Work_09494_1f90 *D_01B0A310;
 
 extern int func_00297C28(int, int, int, int, int, int, int);
 struct Chr;
@@ -47,20 +47,20 @@ extern void func_01B09970(void *, int, int, float, float);
 
 void func_01B01F90(void)
 {
-    Ovl09494Work *w = D_01B0A310;
+    Ovl09494Work_09494_1f90 *w = D_01B0A310;
     w->w1F14 = func_00297C28(func_01B03630(-1), 0, 0, 0, 0, 0, 0);
 }
 
 void func_01B01FE0(void)
 {
-    Ovl09494Work *w = D_01B0A310;
+    Ovl09494Work_09494_1f90 *w = D_01B0A310;
     func_00297CE8((struct Chr *)w->w1F14);
     w->w1F14 = -1;
 }
 
 void func_01B02018(void)
 {
-    Ovl09494Work *w = D_01B0A310;
+    Ovl09494Work_09494_1f90 *w = D_01B0A310;
     Sub260 *s = &w->s260;
 
     func_01B06108(D_01B0A228, s, 2, 0, 0, 0, 0.0149999997f);
@@ -80,7 +80,7 @@ void func_01B02018(void)
 
 void func_01B02120(void)
 {
-    Ovl09494Work *w = D_01B0A310;
+    Ovl09494Work_09494_1f90 *w = D_01B0A310;
     Vec4 rot;
     Vec4 off;
 

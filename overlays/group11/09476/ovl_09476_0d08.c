@@ -7,11 +7,11 @@ typedef struct {
     float f3380;
     int w3384;
     int w3388;
-} OvlWork;
+} OvlWork_09476_0d08;
 
 extern int D_01B0063C;
 extern int D_01B0885C;
-extern OvlWork *D_01B08868;
+extern OvlWork_09476_0d08 *D_01B08868;
 
 extern float func_01B01D48(int);
 extern void func_01B01E70(int, void *, int);
@@ -23,7 +23,7 @@ void ovl_09476_0d08(void)
     float sp10[4];
     float sp20[4];
     int s2;
-    OvlWork *s1;
+    OvlWork_09476_0d08 *s1;
 
     if (D_01B0063C == 1) {
         s2 = 0;

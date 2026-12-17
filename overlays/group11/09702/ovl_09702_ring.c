@@ -1,78 +1,18 @@
-/* Overlay 09702: ring; byte-exact C. */
-#include "timed_effect.h"
+#define TT_RING_STR_INIT D_01B01520
+#define TT_RING_STR_END D_01B01530
+#define TT_RING_FN_LOG func_01B01110
+#define TT_RING_FN_ERR func_01B01140
+#define TT_RING_LOG_END 1
 
-extern char D_01B01520[];
-extern char D_01B01530[];
+#define TT_RING_STUB_0 func_01B01198
+#define TT_RING_STUB_1 func_01B011A0
+#define TT_RING_STUB_2 func_01B011A8
+#define TT_RING_STUB_3 func_01B011B0
+#define TT_RING_STUB_4 func_01B011B8
+#define TT_RING_STUB_5 func_01B011C0
 
-void *func_002EF0D0(void *p, int v, int n);
+#define TT_RING_FN_INIT func_01B011C8
+#define TT_RING_FN_UPDATE func_01B01278
+#define TT_RING_FN_END func_01B013D0
 
-int func_01B01110(char *fmt, ...);
-void func_01B01140(char *fmt, ...);
-
-void func_01B01198(void)
-{
-}
-
-void func_01B011A0(void)
-{
-}
-
-void func_01B011A8(int a, int b)
-{
-}
-
-void func_01B011B0(void)
-{
-}
-
-void func_01B011B8(void) {}
-void func_01B011C0(void) {}
-
-void func_01B011C8(TtRing *r, TtEnt *tbl, int n)
-{
-    int i;
-
-    func_01B01110(D_01B01520);
-    if (n > 32) {
-        func_01B01140(D_01B01520);
-    }
-    func_002EF0D0(r, 0, sizeof(*r));
-    r->entries = tbl;
-    r->count = n;
-    r->active = n;
-    for (i = 0; i < n; i++) {
-        r->slot[i].enabled = 1;
-    }
-}
-
-int func_01B01278(TtRing *r)
-{
-#include "timed_effect_update.inc"
-}
-
-int func_01B013D0(TtRing *r)
-{
-    int i;
-    TtEnt *e;
-    TtSlot *sl;
-
-    func_01B01110(D_01B01530);
-
-    if (r->active == 0) {
-        return 0;
-    }
-    sl = r->slot;
-    e = r->entries;
-    for (i = 0; i < r->count; i++, sl++, e++) {
-        if (sl->enabled != 0) {
-            if (e->on_end != 0) {
-                e->on_end(e->arg);
-            }
-            sl->enabled = 0;
-            r->active = r->active - 1;
-        }
-    }
-    if (r->active != 0) {
-        func_01B01140(D_01B01530);
-    }
-}
+#include "../../timed_effect_ring.inc.c"

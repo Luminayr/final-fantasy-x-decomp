@@ -292,7 +292,7 @@ retry:
         }
         if (D_01B011E0 == 1) {
             D_01B01574 = 100;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         func_002DCEC8(u10.v, D_01B00FC0);
         {

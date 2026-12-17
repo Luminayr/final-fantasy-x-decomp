@@ -471,7 +471,7 @@ void func_01B0B008(ArgB008 *s0)
                     for (j = 0; j < n; j++) {
                         Target *target = &p5450->targets[j];
                         if (id == target->character.id) {
-                            goto next_chr;
+                            goto next_chr; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                     }
                     switch (func_001B4E18(id)) {

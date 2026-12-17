@@ -158,7 +158,7 @@ retry:
         break;
     case 3:
         o->state = 10000;
-        goto retry;
+        goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10000:
         m1[0] = arg->p00;
         func_01B10968(m1);

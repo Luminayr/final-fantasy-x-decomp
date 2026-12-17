@@ -17,7 +17,7 @@ typedef struct {
 typedef struct {
     u8 pad[0x20];
     float value[4];
-} VectorNode;
+} VectorNode_09489_3370;
 typedef struct {
     u8 pad[0x20];
     float currentColor[4], targetColor[4];
@@ -54,12 +54,12 @@ extern int D_01B00720, D_01B00724, D_01B00728;
 extern void *D_01B0EA8C;
 extern u8 D_01B00730[], D_01B008A0[], D_01B00AF8[], D_01B00B18[], D_01B0EA60[];
 extern float D_01B00860[4];
-extern VectorNode D_01B00840;
+extern VectorNode_09489_3370 D_01B00840;
 extern Emitter D_01B011A0[2];
 extern TargetGroup D_01B00C00;
 extern ColorTransition D_01B01210;
 extern Fade D_01B00B40;
-extern VectorNode D_01B01140[2];
+extern VectorNode_09489_3370 D_01B01140[2];
 extern ComponentTransformNode D_01B008D0, D_01B01270;
 extern AnimationNode D_01B013C0[2];
 extern void func_01B043D0(void *), func_01B093D8(void *), func_01B0BE50(void *), func_01B0BE18(void *),
@@ -247,7 +247,7 @@ again:
             for (k = 0; k < listCount; k++, list++) {
                 for (j = 0; j < targets->count; j++)
                     if (entries[j].actor == *list)
-                        goto nextActor;
+                        goto nextActor; /* DEBT(GOTO): preserve ee-gcc CFG */
                 MsSetChrTransparent(*list, 0.0f, 15);
                 s->hidden[s->hiddenCount] = *list;
                 s->hiddenCount++;
@@ -266,9 +266,9 @@ again:
                 MsSetChrVisible(s->hidden[k], 0);
         }
         s->state = 80;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 80: {
-        VectorNode *scale = &D_01B01140[1];
+        VectorNode_09489_3370 *scale = &D_01B01140[1];
         ComponentTransformNode *transform = &D_01B01270;
         AnimationNode *particles = &D_01B013C0[1];
         call_func_01B093D8(scale, D_01B00AF8);
@@ -285,7 +285,7 @@ again:
     case 81:
         if (s->frame >= 122) {
             s->state = 10;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10: {
@@ -355,7 +355,7 @@ again:
         call_func_01B04368(&D_01B01210);
         call_func_01B04118(&D_01B01210);
         s->state = 10000;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10000:
         call_func_01B0D718(u->node);
         break;

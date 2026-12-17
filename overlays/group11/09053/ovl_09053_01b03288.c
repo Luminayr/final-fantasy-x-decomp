@@ -48,13 +48,13 @@ loop:
     switch (c->cmd) {
     case -2:
         func_01B03520(m, c->arg);
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case -3:
         func_00110AC0(m->handle.chr, 0);
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case -4:
         func_01B022C0(m->id);
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case -5:
         func_001CDD38(D_01B00788);
         wait_val = 1;

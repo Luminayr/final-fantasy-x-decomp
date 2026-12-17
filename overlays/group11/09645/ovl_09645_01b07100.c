@@ -108,7 +108,7 @@ again:
     switch (s5->w29E8) {
     case 0:
         s5->w29E8 = 0x36;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 0x36:
         func_00105050(0x300F, 1);

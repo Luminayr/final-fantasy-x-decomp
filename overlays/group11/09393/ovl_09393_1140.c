@@ -6,14 +6,14 @@
 #include "vu0.h"
 
 #include "ovl_vec.h"
-typedef struct OvlCtx {
+typedef struct OvlCtx_09393_1140 {
     u8 pad00[0xC4];
     float fC4;
     u8 padC8[0x08];
     Vec4 pos;
     Vec4 vecE0;
     u8 padF0[0x40];
-} OvlCtx;
+} OvlCtx_09393_1140;
 
 typedef struct Sub1A60 {
     u8 pad00[0x14];
@@ -22,7 +22,7 @@ typedef struct Sub1A60 {
 
 typedef struct Work09393 {
     u8 pad0000[0x4C0];
-    OvlCtx ctx[5];       /* 0x4C0 */
+    OvlCtx_09393_1140 ctx[5];       /* 0x4C0 */
     u8 pad0AB0[0xF64];
     float unk1A14;       /* 0x1A14 */
     u8 pad1A18[0x08];
@@ -44,7 +44,7 @@ void func_01B078A0(void *, int, int, float, float);
 void func_01B01140(void)
 {
     Work09393 *w = D_01B07C10;
-    OvlCtx *ctx = w->ctx;
+    OvlCtx_09393_1140 *ctx = w->ctx;
     Vec4 *vpos = &w->unk1A20;
     ParticleShake *sub = &w->unk1A30;
     Sub1A60 *sub2 = &w->unk1A60;

@@ -122,7 +122,7 @@ retry:
 
             if (g_state_11e0 == 1) {
                 g_step = 100;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             func_002DCEC8(&u0.vec, &g_vec_0fc0);
             func_002DCEC8(&g_vec_15b0, &g_vec_0fe0);

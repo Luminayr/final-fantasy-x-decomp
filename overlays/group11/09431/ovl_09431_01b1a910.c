@@ -81,7 +81,7 @@ again:
         if (obj->wait > 0)
             break;
         obj->state = 10;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10: {
         void **m;
         int stride48;
@@ -163,7 +163,7 @@ again:
         obj->sequence++;
         if (obj->remaining <= 0) {
             obj->state = 10000;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         obj->wait = func_001ACEA0() % 6 + 2;
         break;

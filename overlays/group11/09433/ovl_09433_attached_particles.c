@@ -151,7 +151,7 @@ void func_01B04380(P6Iter *arg)
             register float sizeFactor __asm__("$f23");
 
             if (--st->cooldown != (u32)-1)
-                goto draw;
+                goto draw; /* DEBT(GOTO): preserve ee-gcc CFG */
             random = func_001ACEA0();
             spawn.count = ((random >> 2) & 3) + 2;
             st->cooldown = (random & 3) + 1;

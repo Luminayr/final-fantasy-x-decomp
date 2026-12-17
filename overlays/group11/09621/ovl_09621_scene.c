@@ -12,7 +12,7 @@ typedef struct {
 typedef struct {
     u8 pad00[0x20];
     Vec value;
-} VectorNode;
+} VectorNode_09621_scene;
 typedef struct {
     u8 pad00[0x20];
     s32 angles[3];
@@ -61,7 +61,7 @@ typedef struct {
     u8 pad8c[0x24];
     ActorNode actor;
     PositionNode positionNode;
-    VectorNode actorScale, offset, scale, endOffset, endScale, initialScale;
+    VectorNode_09621_scene actorScale, offset, scale, endOffset, endScale, initialScale;
     RotationNode sourceRotation, rotation, tilt;
     TrackingTransform tracking;
     ComponentTransformNode transforms[4];
@@ -258,7 +258,7 @@ again:
     case 2:
         if (w->delay <= 0) {
             w->stage = 20;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 20: {
@@ -351,7 +351,7 @@ again:
             func_01B15A78(&a.tint);
             func_002DD0B0(w->tracking.position, w->target);
             w->stage = 50;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 50: {
@@ -438,7 +438,7 @@ again:
     case 53:
         if (w->delay <= 0) {
             w->stage = 30;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 30:
@@ -464,7 +464,7 @@ again:
             release5 = &w->effects[2];
             func_01B15B38(&release5);
             w->stage = 10;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10: {
@@ -575,7 +575,7 @@ again:
             func_002DD020(w->tracking.position, w->start, w->target);
             w->tracking.position[3] = 1.0f;
             w->stage = 60;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 60: {
@@ -637,7 +637,7 @@ again:
         }
         if (bits) {
             w->stage = 10000;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     }

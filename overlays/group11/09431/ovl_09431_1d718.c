@@ -263,7 +263,7 @@ again:
             for (i = 0; i < obj->actors->count; i++)
                 func_001C5E90((int)D_01B00730, (int)obj->actors->actors[i].handle, 0);
             obj->state = 0x1000;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x1000: {

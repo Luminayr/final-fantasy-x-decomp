@@ -182,13 +182,13 @@ retry:
 
             *(s32 *)(s + 0x1C) = 30;
             *(u32 *)(s + 0x18) = 20;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         case 20:
             if (*(s32 *)(s + 0x1C) <= 0) {
                 *(s32 *)(s + 0x1C) = 130;
                 *(u32 *)(s + 0x18) = 10;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 10:
@@ -265,7 +265,7 @@ retry:
                     func_01B109A0(&tmp1);
                 }
                 *(u32 *)(s + 0x18) = 10000;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 10000: {

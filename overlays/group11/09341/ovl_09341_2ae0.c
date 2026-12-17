@@ -8,10 +8,10 @@ typedef struct {
 typedef struct {
     u8 pad00[0x88];
     OvlSub *sub;
-} OvlObj;
+} OvlObj_09341_2ae0;
 
 typedef struct {
-    OvlObj *obj;
+    OvlObj_09341_2ae0 *obj;
 } Arg4;
 
 extern s32 func_0010D380(void *, int, int);

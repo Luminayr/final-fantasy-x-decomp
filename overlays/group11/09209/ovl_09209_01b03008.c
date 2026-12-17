@@ -45,7 +45,7 @@ void ovl_09209_01b03008(P8Task *task)
     if (g->w629C > 0) {
         g->w629C--;
         if (g->w629C > 0) {
-            goto active;
+            goto active; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     if (g->sub6040.w228 >= 2) {

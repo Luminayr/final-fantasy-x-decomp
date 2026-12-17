@@ -522,7 +522,7 @@ void func_01B02B90(void)
     if (w->w22F8 > 0) {
         w->w22F8--;
         if (w->w22F8 > 0) {
-            goto run;
+            goto run; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     if (w->trail.w228 <= 8) {

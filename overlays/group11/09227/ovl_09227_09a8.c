@@ -55,7 +55,7 @@ int ovl_09227_09a8(void)
     }
     if (D_01B00638 == 0) {
         if (func_001CDAF8(D_01B012C0) <= 0) {
-            goto ret;
+            goto ret; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         D_01B00638++;
     }
@@ -93,7 +93,7 @@ int ovl_09227_09a8(void)
         p0 = vec50;
         p1 = vec60;
         p2 = D_01D01440;
-        goto do_lerp;
+        goto do_lerp; /* DEBT(GOTO): preserve ee-gcc CFG */
     } else if (t < 0x32) {
         func_01B00938(vec50, D_01D01514);
     } else if (t >= 0x46) {

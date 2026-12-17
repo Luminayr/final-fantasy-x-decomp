@@ -5,7 +5,7 @@
  * a span switch re-entering the body below the head. The face indices are computed before
  * each pair of quads and reused when the cursor switches to the second span. */
 #include "vu0.h"
-#include "ffx/t2.h"
+#include "ffx/yi_image.h"
 #include "../../trail_ring.h"
 
 typedef struct {
@@ -329,7 +329,7 @@ void func_01B1F7D8(TrailEffect *e)
                 edge.x = center.x - (side.x + side.x) * prev.w;
                 edge.z = center.z - (side.z + side.z) * prev.w;
                 func_002DD0B0(out2, f_edge);
-                goto tail;
+                goto tail; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             { register Vec *q1 asm("$6") = (Vec *)q.points[1];  CUR = q1; }
         }
@@ -415,7 +415,7 @@ tail:
         prevRight = vi - 1;
         rightIndex = vi + 2;
 
-        goto check_span;
+        goto check_span; /* DEBT(GOTO): preserve ee-gcc CFG */
         do {
             {
                 register int sp_i __asm__("$7");
@@ -429,7 +429,7 @@ check_span:
             {
                 register int s __asm__("$3") = span;
                 if (s >= 2)
-                    goto last;
+                    goto last; /* DEBT(GOTO): preserve ee-gcc CFG */
                 {
                     Vec *q1 = (Vec *)q.points[1];
                     int off = s << 2;
@@ -443,7 +443,7 @@ check_span:
                 }
                 if (left > 0) {
                     span = s + 1;
-                    goto main;
+                    goto main; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
         } while (1);

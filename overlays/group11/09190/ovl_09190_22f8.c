@@ -175,7 +175,7 @@ retry:
                 int n = node->w524;
                 for (j = 0; j < n; j++) {
                     if (*(int *)((u8 *)node + j * 0xA0 + 0x74) == *p) {
-                        goto next_item;
+                        goto next_item; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
                 func_001B5D38(*p, 10, 0.0f);
@@ -184,7 +184,7 @@ retry:
             next_item:;
             }
             st->state = 20;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     case 20:
         st->frame = 0;
@@ -222,7 +222,7 @@ retry:
             func_01B0BEC8(&sk.args);
 
             st->state = 40;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 40:
@@ -308,7 +308,7 @@ retry:
     case 43:
         if (st->frame >= 50) {
             st->state = 30;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 30:
@@ -347,7 +347,7 @@ retry:
         func_01B022A0(D_01B0E2B0 + st->w30 * 0x1020);
         if (++st->w30 >= 8) {
             st->state = 50;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         st->w28 = (func_001ACEA0() & 3) + 2;
         break;
@@ -377,7 +377,7 @@ retry:
             func_01B07A68(&sk.args);
 
             st->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

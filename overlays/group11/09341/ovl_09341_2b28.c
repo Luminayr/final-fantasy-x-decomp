@@ -428,7 +428,7 @@ void func_01B02B28(Visitor *visitor)
                         s32 tri_cnt;
                         prim = spr->prim;
                         if (prim->type != 0x10) {
-                            goto flush_cur_live;
+                            goto flush_cur_live; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                         tri = (ChrTri *)(prim + 1);
                         tri_cnt = prim->tri_cnt;
@@ -439,7 +439,7 @@ void func_01B02B28(Visitor *visitor)
                             register volatile u32 *d2_qwc __asm__("$20") = (volatile u32 *)0x1000A020; /* DEBT(REG): pin to match ee-gcc register allocation */
                             register volatile u32 *d2_chcr __asm__("$19") = (volatile u32 *)0x1000A000; /* DEBT(REG): pin to match ee-gcc register allocation */
                             u32 c4 = 4;
-                            goto tri_loop_entry;
+                            goto tri_loop_entry; /* DEBT(GOTO): preserve ee-gcc CFG */
                             do {
                                 prim = spr->prim;
                                 cur = spr->cur;

@@ -46,7 +46,7 @@ void func_01B01E38(ModelTrail *tr, TrailPoint4 *basis, TrailPoint4 *curPos)
                 } else {
                     tr->frame--;
                     tr->active = 0;
-                    goto done_anim;
+                    goto done_anim; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             fr = &tr->res->frames[tr->frame];
@@ -158,7 +158,7 @@ draw_step:
                 cmp = (i < steps);
                 if (cmp) {
                     if (!(acc >= segLen)) {
-                        goto draw_step;
+                        goto draw_step; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                     {
                         int neg1_2 = -1;
@@ -169,7 +169,7 @@ draw_step:
                     }
                     acc -= segLen;
                     if (tr->valid[prev] != 0) {
-                        goto next_seg;
+                        goto next_seg; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
             }

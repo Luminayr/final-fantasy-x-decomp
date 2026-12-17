@@ -51,7 +51,7 @@ typedef struct S0fb8Obj {
     void *p1C;
     u8 pad20[0x20];
     u8 mat40[0x40];
-    u8 mat80[0x40];
+    float mat80[4][4];
     u8 matC0[0x40];
     u8 pad100[0x120];
     S0fb8Node *p220;
@@ -190,10 +190,10 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
             VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w");
             VU0_SQC2(26, 0, pos);
 
-            if (*(float *)((u8 *)obj + 0xB4) > node->f94) {
+            if (obj->mat80[3][1] > node->f94) {
                 node->hB0 |= 0x1000;
                 node2->hB0 |= 0x1000;
-                goto after_loop;
+                goto after_loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
 
             {

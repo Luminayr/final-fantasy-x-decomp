@@ -57,13 +57,13 @@ loop:
     switch (s4->state) {
     case 0:
         s4->state = 0x10;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x10:
         m0[0] = s4->f32D0;
         func_01B20DF0(m0);
         if (m0[1] != 0) {
             s4->state = 0x50;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x50:
@@ -72,7 +72,7 @@ loop:
     case 0x51:
         if (s4->timer <= 0) {
             s4->state = 0x80;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x80:
@@ -96,7 +96,7 @@ loop:
         s4->f32FC -= 0.125f;
         if (s4->timer <= 0) {
             s4->state = 0x1000;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x1000:

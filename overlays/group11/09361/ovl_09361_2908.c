@@ -575,7 +575,7 @@ top:
     case 15:
         if (call_4890(D_01B00F90) != 0) {
             ctx->state = 10000;
-            goto top;
+            goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

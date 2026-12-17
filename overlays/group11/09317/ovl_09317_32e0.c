@@ -100,7 +100,7 @@ loop_1:
         func_01B06508((Args *)&frame[0]);
         if (frame[1].p != 0) {
             state->state = 0xA;
-            goto loop_1;
+            goto loop_1; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0xA: {
@@ -137,7 +137,7 @@ loop_1:
         func_01B06508((Args *)&frame[4]);
         if (frame[5].p != 0) {
             state->state = 0x14;
-            goto loop_1;
+            goto loop_1; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x14: {
@@ -436,7 +436,7 @@ loop_1:
         func_01B06508((Args *)&frame[8]);
         if (frame[9].p != 0) {
             state->state = 0x1E;
-            goto loop_1;
+            goto loop_1; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x1E: {
@@ -476,7 +476,7 @@ loop_1:
         func_01B06508((Args *)&frame[20]);
         if ((s32) frame[21].p != 0) {
             state->state = 0x2710;
-            goto loop_1;
+            goto loop_1; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 0x2710:

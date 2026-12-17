@@ -217,7 +217,7 @@ loop:
             func_01B03E30(&fp->animation, character);
             func_01B04080(&fp->model, character, &fp->source, (MdcHdr *)D_01B11100, 0x20000);
             fp->state = 10;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     case 10:
         if (fp->frame < 40) {
@@ -231,7 +231,7 @@ loop:
             break;
         }
         fp->state = 30;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 30:
         func_01B05018(&fp->emitter, &fp->source, &fp->target, fp->context, &fp->rotation);
         fp->timer = 39;
@@ -252,7 +252,7 @@ loop:
         fp->emitter.state = 10000;
         fp->attached.state = 20;
         fp->state = 20;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 20:
         fp->timer = 20;
         fp->state = 21;
@@ -285,7 +285,7 @@ loop:
             func_01B0A818(pf);
         }
         fp->state = 10000;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10000:
         {
             /* DEBT(REG): Preserve the alternating v0/v1 mask reduction for child completion. */

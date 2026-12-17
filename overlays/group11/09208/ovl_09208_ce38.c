@@ -334,7 +334,7 @@ void func_01B0CE38(EffectUpdate *update)
                     for (j = 0; j < n; j++) {
                         register int step __asm__("$2") = 0x290; /* DEBT(REG): Keep step in $2 to reproduce the original temporary-register allocation. */
                         if (id == ((Entry7240 *)((u8 *)p7240 + j * step))->id) {
-                            goto next_i;
+                            goto next_i; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
                     }
                     switch (func_001B4E18(id)) {
@@ -351,7 +351,7 @@ void func_01B0CE38(EffectUpdate *update)
         next_i:;
         }
         obj->state++;
-        goto case_101_body;
+        goto case_101_body; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 101: {
         register CallMsg *m0_101 __asm__("$17"); /* DEBT(REG): Keep m0_101 in $17 to reproduce the original callee-saved register allocation. */
@@ -726,7 +726,7 @@ void func_01B0CE38(EffectUpdate *update)
 
         obj->f3C = 0;
         obj->state++;
-        goto case_152_body;
+        goto case_152_body; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 152:
         m0_152 = &frame.u.m0;

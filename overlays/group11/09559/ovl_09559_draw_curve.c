@@ -116,7 +116,7 @@ void func_01B05780(void) {
                 spacing = curve->spacing;
                 /* DEBT(ORDER): Require spacing at this point to constrain instruction scheduling. */
                 __asm__("" : : "f"(spacing));
-                goto first;
+                goto first; /* DEBT(GOTO): preserve ee-gcc CFG */
                 do {
                     if (!(color & 0xFF000000))
                         break;

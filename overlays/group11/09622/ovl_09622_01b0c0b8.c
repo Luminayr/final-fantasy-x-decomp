@@ -229,7 +229,7 @@ loop:
             *(volatile void **)&mp[2] = (void *)1;
             func_01B0CDB8(mp);
             w->state = 10;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10:
@@ -264,7 +264,7 @@ loop:
                 func_001B5D38(w->ids[i], 15, 1.0f);
             }
             w->state = 10000;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

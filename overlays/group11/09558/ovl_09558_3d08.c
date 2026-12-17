@@ -30,7 +30,7 @@ loop:
     case 11:
         if (s0->timer <= 0) {
             s0->state = 20;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 20:

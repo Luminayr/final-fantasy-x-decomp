@@ -88,7 +88,7 @@ int func_01B010F8(float *out, float *p1, float *p2, float radius)
         if (f0 >= f6) {
             f0 = z1 - f5;
             if (f1 * f0 >= f6) {
-                goto done;
+                goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         *(volatile float *)&out[2] = z2;

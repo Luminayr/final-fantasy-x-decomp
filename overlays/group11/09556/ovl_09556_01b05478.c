@@ -56,19 +56,19 @@ void ovl_09556_01b05478(Arg5478 *arg)
 retry:
     st = o->state;
     if (st == 1) {
-        goto state1;
+        goto state1; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (st == 0) {
-        goto state0;
+        goto state0; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (st == 2) {
-        goto state2;
+        goto state2; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (st == 10000) {
-        goto state10000;
+        goto state10000; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     tmr = o->timer;
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 state0:
     {
@@ -82,7 +82,7 @@ state0:
         __asm__ volatile("" : "+r"(tmr)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         o->state = next;
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 state1:
     tmr = o->timer;
@@ -212,18 +212,18 @@ state1:
         }
         tmr = o->timer;
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 state2:
     if (o->w4A8 & 4) {
         if (o->w1C == 0 || (o->w5A8 & 4)) {
             o->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        goto done_load;
+        goto done_load; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     tmr = o->timer;
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 state10000:
     m1[0] = arg->p00;
@@ -233,7 +233,7 @@ state10000:
         tmr = o->timer;
         o->state = c20000;
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 done_load:
     tmr = o->timer;

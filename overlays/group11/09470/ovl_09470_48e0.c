@@ -16,10 +16,10 @@ typedef struct {
     u8 pad94[0x20];
     u16 hB4;
     u16 hB6;
-} OvlObj;
+} OvlObj_09470_48e0;
 
 typedef struct {
-    OvlObj *obj;
+    OvlObj_09470_48e0 *obj;
     void *w04;
     s32 w08;
     u32 w0C;
@@ -30,7 +30,7 @@ typedef struct {
 } Arg48E0;
 
 typedef struct {
-    OvlObj *obj;
+    OvlObj_09470_48e0 *obj;
     s32 w04;
     u32 *p08;
 } Arg49A8;
@@ -43,7 +43,7 @@ struct Chr;
 
 void ovl_09470_48e0(Arg48E0 *s0)
 {
-    OvlObj *s2 = s0->obj;
+    OvlObj_09470_48e0 *s2 = s0->obj;
     void *s1 = s2->p88->p58;
     s32 v1 = func_002A7120((int)s1, s0->w14, s0->w1C);
 
@@ -63,7 +63,7 @@ void ovl_09470_48e0(Arg48E0 *s0)
 
 void ovl_09470_49a8(Arg49A8 *a)
 {
-    OvlObj *a1 = a->obj;
+    OvlObj_09470_48e0 *a1 = a->obj;
 
     a1->hB4 &= ~2;
     switch (a->w04) {

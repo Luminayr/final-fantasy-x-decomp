@@ -18,10 +18,10 @@ typedef struct {
     u8 pad110[0x08];
     int f118;
     u8 pad11C[0x14];
-} OvlObj;
+} OvlObj_09474_01b02310;
 
 typedef struct {
-    OvlObj obj[9];
+    OvlObj_09474_01b02310 obj[9];
     void *arrAB0[5];
     u8 padAC4[0x0C];
     float matAD0[16];
@@ -38,10 +38,10 @@ typedef struct {
     int fED0;
     int fED4;
     int fED8;
-} OvlState;
+} OvlState_09474_01b02310;
 
 extern u8 D_01B0A2F8;
-extern OvlState *D_01B0A480;
+extern OvlState_09474_01b02310 *D_01B0A480;
 extern int D_01B0A48C;
 extern u8 D_01B0FA30;
 
@@ -52,7 +52,7 @@ extern void func_01B060D0(void *, void *, int, int, int, int, float);
 extern void func_01B07498(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B09D10(void);
 
-void func_01B02310(OvlObj *a0) {
+void func_01B02310(OvlObj_09474_01b02310 *a0) {
     AnimatedParticleSlot *p;
     ShapeAnimation *t;
     float vz;
@@ -86,14 +86,14 @@ void func_01B02310(OvlObj *a0) {
     p->endColor.rgba[3] = 0x50;
 }
 
-void func_01B02448(OvlObj *a0) {
+void func_01B02448(OvlObj_09474_01b02310 *a0) {
     func_01B022D8(a0->pos);
     a0->f104 = 0;
 }
 
 void func_01B02478(void) {
-    OvlState *s = D_01B0A480;
-    OvlObj *obj;
+    OvlState_09474_01b02310 *s = D_01B0A480;
+    OvlObj_09474_01b02310 *obj;
 
     obj = &s->obj[4];
     func_01B060D0(&D_01B0A2F8, obj, 4, 0, 0, 0, 0.012f);
@@ -113,7 +113,7 @@ void func_01B02478(void) {
 }
 
 void func_01B02598(void *arg0, void *arg1) {
-    OvlState *s = D_01B0A480;
+    OvlState_09474_01b02310 *s = D_01B0A480;
     float f = 0.0f;
     int a = 128;
 

@@ -5,16 +5,16 @@ typedef struct {
     u8 pad00[0xE0C];
     int wE0C;
     int wE10;
-} OvlState;
+} OvlState_09632_1de8;
 
-extern OvlState *D_01B096A0;
+extern OvlState_09632_1de8 *D_01B096A0;
 extern int D_01B096A8;
 
 extern void func_01B01360(float, int);
 
 void func_01B01DE8(void *arg0, void *arg1)
 {
-    OvlState *s = D_01B096A0;
+    OvlState_09632_1de8 *s = D_01B096A0;
     float f = 0.0f;
     int val = 128;
 

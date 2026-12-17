@@ -2,14 +2,8 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "clip_vert.h"
 typedef unsigned long u64;
-
-typedef struct ClipVert {
-    s32 x, y, z, w;
-    float f10;
-    u8 clipped;
-    u8 pad15[0xB];
-} __attribute__((aligned(16))) ClipVert;
 
 extern u8 D_006A3970[];
 extern u8 D_006A3A70[];

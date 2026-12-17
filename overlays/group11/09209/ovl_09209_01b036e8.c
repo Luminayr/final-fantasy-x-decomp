@@ -11,10 +11,10 @@ typedef struct {
     Vec4Q vec9F0;
     u8 padA00[0x5878];
     float f6278;
-} OvlState;
+} OvlState_09209_01b036e8;
 
 extern u8 D_01B0BC30[];
-extern OvlState *D_01B0BD58;
+extern OvlState_09209_01b036e8 *D_01B0BD58;
 
 extern void func_01B07648(void *, void *, int, int, int, int, float);
 
@@ -33,7 +33,7 @@ static inline void copy_vec(void *dst, void *src)
 void func_01B036E8(void)
 {
     P8PObj *it = &D_01B0BD58->items[4];
-    OvlState *s = D_01B0BD58;
+    OvlState_09209_01b036e8 *s = D_01B0BD58;
 
     func_01B07648(D_01B0BC30, it, 4, 0, 0, 0, 0.12f);
     copy_vec(&s->items[4].trans.f, &s->vec9F0);

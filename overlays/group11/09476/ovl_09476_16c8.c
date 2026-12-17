@@ -9,17 +9,17 @@ typedef struct {
     float fD4;
     float fD8;
     float fDC;
-} OvlObj;
+} OvlObj_09476_16c8;
 
 extern u8 D_01B087A0[];
 
 extern float func_002B3DF8(float);
 extern void func_01B04790(void *, void *, int, int, float, int, int);
-extern OvlObj *func_01B08708(void);
+extern OvlObj_09476_16c8 *func_01B08708(void);
 
-void ovl_09476_16c8(OvlObj *s1)
+void ovl_09476_16c8(OvlObj_09476_16c8 *s1)
 {
-    OvlObj *s0 = func_01B08708();
+    OvlObj_09476_16c8 *s0 = func_01B08708();
 
     if (s0 != 0) {
         float r = (func_002B3DF8(1.0f) + 0.5f) * 0.02f;

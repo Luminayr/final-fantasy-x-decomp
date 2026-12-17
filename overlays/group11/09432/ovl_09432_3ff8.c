@@ -28,7 +28,7 @@ top:
     switch (st->state) {
     case 0:
         st->state = 20;
-        goto top;
+        goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 20:
         st->timer = 0x3C;
         st->f24 = 7.0f;
@@ -40,7 +40,7 @@ top:
             break;
         }
         st->state = 10;
-        goto top;
+        goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10:
         st->w20 = 0;
         st->state = 11;

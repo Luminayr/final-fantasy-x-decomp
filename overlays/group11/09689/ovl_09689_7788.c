@@ -61,12 +61,12 @@ loop:
         }
         st->alpha = 0xFF;
         st->batch.phase = 10;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
 
     case 10:
         if (st->alpha <= 0) {
             st->batch.phase = 10000;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         {
             int i = st->batch.count;
@@ -77,7 +77,7 @@ loop:
             next = end;
             st->batch.count = end;
             if (i < end) {
-                goto loop_body;
+                goto loop_body; /* DEBT(GOTO): preserve ee-gcc CFG */
             loop_top:
                 next = i + 1;
             loop_body:
@@ -130,7 +130,7 @@ loop:
                     /* DEBT(ORDER): Test continuation after the scale product is ready. */
                     __asm__("" : "+r"(cont));
                     SPRITE_VELOCITY(p)[3] = (w + 0.15f) * 1.6f * 0.5f;
-                    if (cont) goto loop_top;
+                    if (cont) goto loop_top; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
                 }
             }

@@ -19,7 +19,7 @@ typedef struct {
     float pos[4];
     u8 padE0[0x2C];
     void *w10C;
-} OvlCtx;
+} OvlCtx_09290_0d48;
 
 typedef struct {
     u8 pad00[0x24];
@@ -39,15 +39,15 @@ extern float g_ovl_5140;
 extern u8 g_ovl_5f90[12];
 extern int g_ovl_5f9c;
 extern u8 g_ovl_mgr[];
-extern OvlCtx g_ovl_6110;
-extern OvlCtx g_ovl_6240;
+extern OvlCtx_09290_0d48 g_ovl_6110;
+extern OvlCtx_09290_0d48 g_ovl_6240;
 
 extern void func_002DD3C0(float *, float *, float *);
 extern void func_002DD948(float *, float *);
 extern void func_002DD968(float *, float *, float *, float);
 
 extern void fn_ovl_0ee8(OvlPart *);
-extern OvlCtx *fn_ovl_1020(void);
+extern OvlCtx_09290_0d48 *fn_ovl_1020(void);
 extern void fn_ovl_1428(int, void *, int);
 extern void fn_ovl_3a68(void *);
 extern int fn_ovl_3d48(void *, void *, float, int, int, int, void *);
@@ -57,7 +57,7 @@ void ovl_09290_0d48(void *task)
 {
     float tmp[4];
     OvlArc *arc = &g_ovl_5110;
-    OvlCtx *ctx;
+    OvlCtx_09290_0d48 *ctx;
 
     if (arc->w28 != 0) {
         arc->w28--;
@@ -99,7 +99,7 @@ void ovl_09290_0ee8(OvlPart *part)
     float m[16];
     float v[4];
     float *pos = part->pos;
-    OvlCtx *ctx = &g_ovl_6240;
+    OvlCtx_09290_0d48 *ctx = &g_ovl_6240;
 
     func_002DD128(m);
     m[0] = ((float *)ctx->s60)[0];

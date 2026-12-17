@@ -331,7 +331,7 @@ void func_01B01610(TargetMotion *motion)
                                 motion->destination[2] = f1;
                                 vectors.offset[2] = ten;
                                 vectors.offset[3] = f20;
-                                goto do_6188;
+                                goto do_6188; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
                         } else {
                             a0 = FRAME_VECTOR(rotation);

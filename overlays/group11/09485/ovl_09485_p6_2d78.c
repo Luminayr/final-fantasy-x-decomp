@@ -1,4 +1,4 @@
-typedef unsigned char u8;
+#include "ovl_9664_types.h"
 
 extern u8 g_ovl_dat_b10[];
 extern u8 g_ovl_dat_a50[];
@@ -20,28 +20,6 @@ extern void fn_ovl_2ad0(void *a0, void *a1, float farg);
 extern int fn_sys_1ce1a8(void *a0);
 extern void fn_sys_1ce2f0(void *a0, int a1);
 extern void fn_sys_1cdd38(void *a0);
-
-typedef struct {
-    void *a;
-    void *b;
-    void *c;
-    void *d;
-    u8 e;
-    u8 pad[3];
-} Msg3550;
-
-typedef struct {
-    void *a;
-    void *b;
-    float c;
-} Msg79d0;
-
-typedef struct {
-    void *a;
-    void *b;
-    float c;
-    float d;
-} Msg7ab0;
 
 static __inline__ void call_3550(void *a, void *b, void *c, void *d, u8 e) {
     Msg3550 m;
@@ -76,23 +54,6 @@ static __inline__ void call_7ab0(void *a, void *b, float c, float d) {
     m.d = d;
     fn_ovl_7ab0(&m);
 }
-
-typedef struct {
-    u8 pad0[32];
-    u8 items[8][160];
-    int count;
-} Ovl9664B10;
-
-typedef struct {
-    u8 pad0[24];
-    unsigned int state;
-    float probs[8];
-    int timer;
-    int frame;
-    int total;
-    int counts[10];
-    u8 slots[6][800];
-} Ovl9664Ctx;
 
 void ovl_09485_p6_2d78(void **arg) {
     Ovl9664Ctx *ctx = (Ovl9664Ctx *)arg[1];

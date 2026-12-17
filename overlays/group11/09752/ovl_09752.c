@@ -661,7 +661,7 @@ int func_01B01650(void)
     float kk;
 
     if (D_01B00688 == 0 || D_01E023C0 < 0) {
-        goto out;
+        goto out; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     D_006A3BCC = D_01D01B40;
     D_006A3924 = &D_01B01B10;
@@ -708,7 +708,7 @@ int func_01B01650(void)
         } else {
             n = D_01E023C0 - 0x78;
             if ((u32)n >= 0x64) {
-                goto skip;
+                goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             c.f18.b[3] = (u32)((0x64 - n) << 7) / 0x64;
         }

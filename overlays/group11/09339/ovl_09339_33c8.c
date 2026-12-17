@@ -7,10 +7,10 @@ typedef struct {
     float f2c;
     u32 w30;
     u32 w34;
-} OvlObj;
+} OvlObj_09339_33c8;
 
 typedef struct {
-    OvlObj *obj;
+    OvlObj_09339_33c8 *obj;
     u32 w04;
     u32 w08;
     u32 w0c;

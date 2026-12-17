@@ -5,7 +5,7 @@
 typedef struct {
     u8 pad00[0x390];
     int done;
-} OvlWork;
+} OvlWork_09733_0bb0;
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -15,7 +15,7 @@ extern P9Vm g_ovl_script;
 extern int g_ovl_arg0;
 extern void *g_ovl_ptr_6bd8;
 extern void *g_ovl_ptr_6bdc;
-extern OvlWork *g_ovl_work;
+extern OvlWork_09733_0bb0 *g_ovl_work;
 extern P8PppMgr g_ovl_mgr;
 
 extern void fn_ovl_3ab0(void *, void *, void *, int);
@@ -40,7 +40,7 @@ int ovl_09733_0bb0(void)
 
     g_ovl_ptr_6bdc = p + 0x40000;
     g_ovl_ptr_6bd8 = p;
-    g_ovl_work = (OvlWork *)(p + 0x140000);
+    g_ovl_work = (OvlWork_09733_0bb0 *)(p + 0x140000);
     mgr->cfg = P8ParticleConfig(g_ovl_res, 0);
     fn_ovl_3ab0(mgr, g_ovl_dat_0040, g_ovl_ptr_6bd8, 0x40000);
     ovl_09733_0d68();
@@ -56,7 +56,7 @@ int ovl_09733_0bb0(void)
 
 void ovl_09733_0c98(P8Task *task)
 {
-    OvlWork *w = g_ovl_work;
+    OvlWork_09733_0bb0 *w = g_ovl_work;
 
     if (fn_ovl_6a88(&g_ovl_script) == 1) {
         w->done = 1;
@@ -67,7 +67,7 @@ void ovl_09733_0c98(P8Task *task)
 
 void ovl_09733_0d00(P8Task *task)
 {
-    OvlWork *w = g_ovl_work;
+    OvlWork_09733_0bb0 *w = g_ovl_work;
 
     if (fn_ovl_3c68(&g_ovl_mgr, g_ovl_ptr_6bdc) == 1 && w->done == 1) {
         func_001CDDD8(g_ovl_arg0);

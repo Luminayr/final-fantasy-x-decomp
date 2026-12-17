@@ -94,7 +94,7 @@ retry:
     switch (o->state) {
     case 0:
         o->state = 0x10;
-        goto retry;
+        goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 0x10:
         m0[0] = o->subC20;
         func_01B20DF0(m0);

@@ -4,7 +4,7 @@
 typedef struct {
     void *p00;
     void *p04;
-} OvlCtx;
+} OvlCtx_09689_01b07c60;
 
 typedef struct {
     u8 pad00[0xE50];
@@ -70,7 +70,7 @@ void func_01B07C60(OvlEmitter *a0, void *a1) {
     a0->stateE6C = 0;
 }
 
-void func_01B07CF0(OvlCtx *a0) {
+void func_01B07CF0(OvlCtx_09689_01b07c60 *a0) {
     struct {
         void *p00;
         int p04;
@@ -93,7 +93,7 @@ retry:
     case 1:
         if (s->timer1C <= 0) {
             s->state18 = 20;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 20:
@@ -118,7 +118,7 @@ retry:
     case 22:
         if (s->timer1C <= 0) {
             s->state18 = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

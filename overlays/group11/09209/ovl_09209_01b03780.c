@@ -47,7 +47,7 @@ typedef struct {
     float f6278;
     int arr627C[12];
     int idx62AC;
-} OvlState;
+} OvlState_09209_01b03780;
 
 typedef struct {
     u8 pad00[0x30];
@@ -56,7 +56,7 @@ typedef struct {
 
 extern InfoE48 D_01B00E48;
 extern u8 D_01B0BC30[];
-extern OvlState *D_01B0BD58;
+extern OvlState_09209_01b03780 *D_01B0BD58;
 
 extern void func_01B02FF0(void *);
 extern void func_01B05750(int, int);
@@ -77,7 +77,7 @@ void func_01B03780(void)
 
 void func_01B03808(void)
 {
-    OvlState *s = D_01B0BD58;
+    OvlState_09209_01b03780 *s = D_01B0BD58;
     int i;
 
     for (i = 0; i < D_01B00E48.count; i++) {
@@ -88,7 +88,7 @@ void func_01B03808(void)
 
 void func_01B038B8(Work38B8 *w)
 {
-    OvlState *s = D_01B0BD58;
+    OvlState_09209_01b03780 *s = D_01B0BD58;
     int t = w->w30;
     int i;
 
@@ -112,7 +112,7 @@ void func_01B03968(void)
 
 void func_01B039C8(void)
 {
-    OvlState *s = D_01B0BD58;
+    OvlState_09209_01b03780 *s = D_01B0BD58;
     Item130 *it = &s->items[s->idx62AC];
 
     it->flags124 |= 1;
@@ -121,7 +121,7 @@ void func_01B039C8(void)
 
 void func_01B03A00(void)
 {
-    OvlState *s = D_01B0BD58;
+    OvlState_09209_01b03780 *s = D_01B0BD58;
     Item130 *it = &s->items[s->idx62AC];
 
     it->flags124 &= ~1;

@@ -4,9 +4,9 @@ typedef struct {
     u8 pad00[0xC80];
     u8 fC80[0x248];
     float fEC8;
-} OvlWork;
+} OvlWork_09474_31e8;
 
-extern OvlWork *D_01B0A480;
+extern OvlWork_09474_31e8 *D_01B0A480;
 
 extern s32 func_0010D380(void *, int, int);
 extern s32 func_0010D3A8(void *, int, int);
@@ -29,7 +29,7 @@ void func_01B03248(void)
 {
     float sp00[4];
     float sp10[4];
-    OvlWork *w = D_01B0A480;
+    OvlWork_09474_31e8 *w = D_01B0A480;
 
     sp00[0] = 0.0f;
     sp00[1] = w->fEC8;

@@ -23,5 +23,5 @@ void func_01B08398(Ovl9141Arg8398 *arg)
     func_01B084E0(arg);
     arg->p->vt = &D_01B01110;
     arg->p->w20 = 0;
-    *(unsigned long *)((u8 *)arg->p + 0x28) = 0;
+    *(unsigned long *)((u8 *)arg->p + 0x28) = 0; /* DEBT(CAST): -O0 requires explicit addiu; direct member access shrinks .text by 4B */
 }

@@ -136,7 +136,7 @@ static inline void d2_wait(void)
 {
 wait:
     if (*(volatile u32 *)0x1000A000 & 0x100) {
-        goto wait;
+        goto wait; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 }
 
@@ -144,7 +144,7 @@ static inline void d2_wait_ptr(u32 *chcr)
 {
 wait:
     if (*chcr & 0x100) {
-        goto wait;
+        goto wait; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 }
 
@@ -284,7 +284,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                             pt->h00 = (u16)(s32)sub->f4C;
                         } while (acc > 0);
                         em_cnt = emit->count;
-                        goto next_emit;
+                        goto next_emit; /* DEBT(GOTO): preserve ee-gcc CFG */
                     }
                 }
                 next_e = e + 1;
@@ -462,7 +462,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                             tot = buf->total_verts;
                         wait_in:
                             if (*d2_chcr & 0x100) {
-                                goto wait_in;
+                                goto wait_in; /* DEBT(GOTO): preserve ee-gcc CFG */
                             }
                             d2_kick_kseg(start, kseg);
                             /* DEBT(ORDER): Preserve the bank index and total through the DMA kick. */

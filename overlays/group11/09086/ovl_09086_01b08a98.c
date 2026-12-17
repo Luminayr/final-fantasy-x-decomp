@@ -247,7 +247,7 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
             VU0_SQC2(31, 0x0, s2->v20);
             VU0_SQC2(29, 0x0, v50);
             if (t >= 1.0f) {
-                goto set_v30;
+                goto set_v30; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         if (s2->f5C >= 1.0f) {
@@ -257,7 +257,7 @@ void func_01B08A98(Ovl09086BCtx *arg0) {
             s2->f5C += s2->f58;
             s2->f60 += s2->f68 * s2->f58;
             if (t >= 1.0f) {
-                goto set_f64;
+                goto set_f64; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
     }

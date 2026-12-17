@@ -228,7 +228,7 @@ loop:
         call_func_01B2B3F0(w->emitter, 0);
         func_01B1A2D0(&w->finalChild, D_01B00C10);
         w->state = 10;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 10:
         if (w->frame >= 40) {
@@ -239,7 +239,7 @@ loop:
     case 11:
         if (w->frame >= 52) {
             w->state = 30;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 30:
@@ -247,7 +247,7 @@ loop:
             func_01B1C758(w->secondWave, D_01B00C10, w->actor, w->motion);
             func_01B1CC08(w->trail, w->actor);
             w->state = 20;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 20:
@@ -262,7 +262,7 @@ loop:
         if (w->releaseDelay <= 0) {
             fade_out(&D_01B00B50, 0.02f, 1.0f);
             w->state = 10000;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

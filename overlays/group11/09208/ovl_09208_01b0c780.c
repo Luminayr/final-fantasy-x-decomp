@@ -59,47 +59,47 @@ void func_01B0C780(MsgC780 *a0)
     register u32 k20 __asm__("$3") = 20;
 
     if (state == k20) {
-        goto case_20;
+        goto case_20; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (state < 21) {
         if (state == 10) {
-            goto case_10;
+            goto case_10; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state < 11) {
             if (state == 0) {
-                goto case_0;
+                goto case_0; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
-            goto end_sw;
+            goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state == 11) {
-            goto case_11;
+            goto case_11; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        goto end_sw;
+        goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
     } else {
         if (state == 30) {
-            goto case_30;
+            goto case_30; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state < 31) {
             if (state == 21) {
-                goto case_21;
+                goto case_21; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
-            goto end_sw;
+            goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state == 32) {
-            goto end_sw;
+            goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state < 32) {
-            goto case_31;
+            goto case_31; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if (state == 10000) {
-            goto case_10000;
+            goto case_10000; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        goto end_sw;
+        goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
 case_0:
     s7->state = 1;
-    goto end_sw;
+    goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 case_30:
     s7->f30 = 0;
@@ -108,7 +108,7 @@ case_31:
     if (s7->f30 >= 0x14) {
         s7->state++;
     }
-    goto end_sw;
+    goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 case_10:
     s7->f30 = 0;
@@ -117,7 +117,7 @@ case_11:
     if (s7->f30 >= 0x5A) {
         s7->state++;
     }
-    goto end_sw;
+    goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 case_20:
     s7->f34 = 7;
@@ -218,7 +218,7 @@ case_21:
                 s7->state++;
             }
         }
-        goto end_sw;
+        goto end_sw; /* DEBT(GOTO): preserve ee-gcc CFG */
 
 case_10000:
     m2[0] = a0->f00;

@@ -28,7 +28,7 @@ retry:
     case 1:
         if (s0->timer <= 0) {
             s0->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

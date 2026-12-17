@@ -14,7 +14,7 @@ typedef float Vec[4] __attribute__((aligned(16)));
 typedef struct {
     u8 pad00[0x20];
     Vec value;
-} VectorNode;
+} VectorNode_09621_89b8;
 
 typedef struct {
     u8 pad00[0x20];
@@ -92,11 +92,11 @@ typedef struct {
     u8 pad554[0x1C];
     Actor *actor;
     u8 pad574[0xC];
-    VectorNode position;
-    VectorNode scale;
-    VectorNode glowScale;
-    VectorNode bodyPosition;
-    VectorNode bodyScale;
+    VectorNode_09621_89b8 position;
+    VectorNode_09621_89b8 scale;
+    VectorNode_09621_89b8 glowScale;
+    VectorNode_09621_89b8 bodyPosition;
+    VectorNode_09621_89b8 bodyScale;
     RotationNode bodyRotation;
     LinkNode leftLink;
     LinkNode rightLink;
@@ -229,10 +229,10 @@ again:
         /* DEBT(REG): Keep p in a saved register across the call sequence. */
         register Args *p __asm__("$16");
         u8 *parent;
-        VectorNode *bodyPosition;
+        VectorNode_09621_89b8 *bodyPosition;
         /* DEBT(REG): Keep bodyRotation in a saved register across the call sequence. */
         register RotationNode *bodyRotation __asm__("$18");
-        VectorNode *bodyScale;
+        VectorNode_09621_89b8 *bodyScale;
         /* DEBT(REG): Keep bodyTransform in a saved register across the call sequence. */
         register ComponentTransformNode *bodyTransform __asm__("$20");
         u8 *componentData;
@@ -374,7 +374,7 @@ again:
         PositionNode *left;
         ComponentTransformNode *rightTransform;
         /* DEBT(REG): Keep glowScale in a saved register across the call sequence. */
-        register VectorNode *glowScale __asm__("$20");
+        register VectorNode_09621_89b8 *glowScale __asm__("$20");
         EffectNode *leftEffect;
         /* DEBT(REG): Keep pBB0 in a saved register across the call sequence. */
         register u8 *pBB0 __asm__("$18");
@@ -576,7 +576,7 @@ again:
             func_01B15AE8(a0p);
         }
         w->stage = 20;
-        goto again;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 20:
         w->delay = 110;
@@ -584,7 +584,7 @@ again:
     case 21:
         if (w->delay <= 0) {
             Args *p = &a;
-            VectorNode *sc;
+            VectorNode_09621_89b8 *sc;
             /* DEBT(REG): Keep exf in a saved register across the call sequence. */
             register ComponentTransformNode *exf __asm__("$22");
             /* DEBT(REG): Keep pBF0 in a saved register across the call sequence. */
@@ -596,7 +596,7 @@ again:
 
             {
                 /* DEBT(REG): Form the address in place to avoid a pointer copy. */
-                register VectorNode *pos __asm__("$4");
+                register VectorNode_09621_89b8 *pos __asm__("$4");
                 Args *a0p;
                 pos = &w->position;
                 /* DEBT(ORDER): Keep pos live at this point. */
@@ -609,7 +609,7 @@ again:
                 sc = &w->scale;
                 /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(sc), "+r"(pos), "=m"(((u8 *)&p->init.parent)[0]), "=r"(exf) : "m"(a.init.object) : "memory");
-                *(VectorNode**)&a.init.object = pos;
+                *(VectorNode_09621_89b8**)&a.init.object = pos;
                 /* DEBT(FAKE): Model a partial store to preserve field ordering. */
                 exf = &w->effectTransform;
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
@@ -664,7 +664,7 @@ again:
                     __asm__("" : "+r"(be) : : "memory");
                     *(volatile float *)&w->position.value[1] = f1;
                     *(volatile float *)&w->position.value[2] = f2;
-                    *(VectorNode *volatile *)&a.init.object = sc;
+                    *(VectorNode_09621_89b8 *volatile *)&a.init.object = sc;
                     *(void *volatile *)&r[SLOT_BLUR] = bl;
                     p->init.parent = pBB0;
                     func_01B10B58(a0p);
@@ -694,7 +694,7 @@ again:
                     a.transform.componentData = bt;
                     {
                         /* DEBT(REG): Keep pv available for the position store. */
-                        register VectorNode *pv __asm__("$3") = ACD_V(VectorNode *, r[SLOT_POSITION]);
+                        register VectorNode_09621_89b8 *pv __asm__("$3") = ACD_V(VectorNode_09621_89b8 *, r[SLOT_POSITION]);
                         a.transform.position = pv;
                     }
                     p->transform.rotation = rot;
@@ -778,7 +778,7 @@ again:
                 func_01B0B758(a0q);
             }
             w->stage = 40;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 40:
@@ -795,7 +795,7 @@ again:
             w->position.value[3] = 1.0f;
             func_01B06C08(w->burst, &w->bodyTransform, &w->position);
             w->stage = 30;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 30:
@@ -930,7 +930,7 @@ again:
             }
             func_01B08700(&w->spawner, &w->rightLink, &w->bodyTransform, w->pulseTarget);
             w->stage = 50;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 50:
@@ -962,7 +962,7 @@ again:
                 func_01B15A40(p);
             }
             w->stage = 60;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 60:
@@ -1055,11 +1055,11 @@ again:
                     /* DEBT(FAKE): Reserve output registers before the following assignments. */
                     __asm__("" : "+r"(cnt), "=r"(pv) : "r"(hv1));
                     if (k < cnt)
-                        goto next;
+                        goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             } else {
                 /* DEBT(REG): Form the address in place to avoid a pointer copy. */
-                register VectorNode *p5 __asm__("$5") = &w->position;
+                register VectorNode_09621_89b8 *p5 __asm__("$5") = &w->position;
                 Blur *b2 = &w->blur;
                 void **r3 = &r[3];
                 r[SLOT_POSITION] = p5;
@@ -1101,12 +1101,12 @@ again:
             }
             {
                 u32 flg = w->bodyEffect.flags;
-                VectorNode *vp = ACD_V(VectorNode *, r[SLOT_POSITION]);
+                VectorNode_09621_89b8 *vp = ACD_V(VectorNode_09621_89b8 *, r[SLOT_POSITION]);
                 flg &= 4;
                 /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
                 __asm__("" : "+r"(flg) : : "memory");
                 *(volatile float *)&w->scale.value[0] = 1.0f;
-                *(VectorNode *volatile *)&w->effectTransform.position = vp;
+                *(VectorNode_09621_89b8 *volatile *)&w->effectTransform.position = vp;
                 w->scale.value[1] = 1.0f;
                 if (!flg) {
                     r[2] = effect;
@@ -1230,7 +1230,7 @@ again:
                     *(volatile float *)&w->glowScale.value[0] = f1;
                     *(volatile float *)&w->glowScale.value[1] = f1;
                 }
-                ((VectorNode *)w->leftTransform.scale)->value[3] *= 0.9f * 0.8f;
+                ((VectorNode_09621_89b8 *)w->leftTransform.scale)->value[3] *= 0.9f * 0.8f;
                 if (!(w->leftEffect.flags & 4)) {
                     effect = &w->leftEffect;
                     r[4] = effect;
@@ -1384,7 +1384,7 @@ again:
     case 66:
         if (w->delay <= 0) {
             w->stage = 10000;
-            goto again;
+            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000: {

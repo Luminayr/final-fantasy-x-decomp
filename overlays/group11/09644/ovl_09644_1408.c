@@ -8,16 +8,16 @@ typedef struct {
     u_long128 vC60;
     u8 padC70[0x258];
     float fEC8;
-} OvlWork;
+} OvlWork_09644_1408;
 
-extern OvlWork *D_01B08A90;
+extern OvlWork_09644_1408 *D_01B08A90;
 
 extern void func_01B06158(int);
 extern P9Camera *func_01B06488(int);
 
 void ovl_09644_1408(void)
 {
-    OvlWork *s1 = D_01B08A90;
+    OvlWork_09644_1408 *s1 = D_01B08A90;
     P9Camera *s0;
 
     func_01B06158(0);

@@ -165,7 +165,7 @@ retry:
         case 11:
             if (eff->frame > 19) {
                 eff->state = 20;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 20:
@@ -217,7 +217,7 @@ retry:
         case 21:
             if (eff->frame > 24) {
                 eff->state = 30;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 30:
@@ -269,7 +269,7 @@ retry:
         case 31:
             if (eff->frame > 29) {
                 eff->state = 40;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 40:
@@ -320,13 +320,13 @@ retry:
                 msg.fade.value = 1.0f;
                 func_01B07100(&msg);
                 eff->state = 10000;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 42:
             if (eff->frame > 64) {
                 eff->state = 10000;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 10000:

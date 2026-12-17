@@ -5,11 +5,11 @@ typedef struct {
     unsigned int state;
     u8 pad1C[0x18];
     int w34;
-} OvlState;
+} OvlState_09526_2068;
 
 typedef struct {
     int w00;
-    OvlState *p04;
+    OvlState_09526_2068 *p04;
 } OvlTask;
 
 extern int g_ovl_6c0;
@@ -22,7 +22,7 @@ extern void func_01B0D6D0(void *);
 void ovl_09526_2068(OvlTask *task)
 {
     int x;
-    OvlState *st;
+    OvlState_09526_2068 *st;
 
     st = task->p04;
 retry:
@@ -33,7 +33,7 @@ retry:
     case 1:
         if (st->w34 <= 0) {
             st->state = 10;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10:

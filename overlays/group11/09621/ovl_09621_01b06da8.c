@@ -40,18 +40,18 @@ void func_01B06DA8(S6DA8Ctx *a0)
         if (func_001CE1A8(s0->p20->s54)) {
             p = s0->p20;
             motion = 24;
-            goto set_motion;
+            goto set_motion; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 50:
         p = s0->p20;
         motion = 64;
-        goto set_motion;
+        goto set_motion; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 51:
         if (func_001CE1A8(s0->p20->s54)) {
             motion = 24;
             p = s0->p20;
-            goto set_motion;
+            goto set_motion; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 1:

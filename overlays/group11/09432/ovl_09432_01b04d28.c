@@ -3,7 +3,7 @@
 typedef struct {
     void *p00;
     void *p04;
-} OvlCtx;
+} OvlCtx_09432_01b04d28;
 
 typedef struct {
     u8 pad00[0x18];
@@ -64,7 +64,7 @@ void func_01B04D28(OvlA *a0, void *a1) {
     a0->state18 = 0;
 }
 
-void func_01B04DC0(OvlCtx *a0) {
+void func_01B04DC0(OvlCtx_09432_01b04d28 *a0) {
     struct {
         void *p00;
         int res;

@@ -117,7 +117,7 @@ loop:
     case 2:
         if (*(u32 *)(s1 + 0x2E8) & 4) {
             *(s32 *)(s1 + 0x18) = 10000;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

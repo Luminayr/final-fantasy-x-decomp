@@ -19,7 +19,7 @@ loop:
             d->f24 += 0.05f;
             if (d->f24 >= 0.7f) {
                 w->state = 10;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         break;
@@ -31,7 +31,7 @@ loop:
         if (w->timer <= 0) {
             if (w->count == 0) {
                 w->state = 40;
-                goto loop;
+                goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             w->count--;
             w->timer = 15;
@@ -45,7 +45,7 @@ loop:
         if (w->timer <= 0) {
             w->fade = 1.0f;
             w->state++;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 42:
@@ -58,7 +58,7 @@ loop:
             m1[0] = &w->emitter;
             func_01B0D7B8(m1);
             w->state = 20;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         } else {
             D_01B004F0[w->side].col[0] = (u8)((float)D_01B004F0[w->side].col[0] * w->fade);
             D_01B004F0[w->side].col[1] = (u8)((float)D_01B004F0[w->side].col[1] * w->fade);

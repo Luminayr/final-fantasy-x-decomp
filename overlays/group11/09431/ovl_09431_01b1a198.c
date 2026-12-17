@@ -46,7 +46,7 @@ loop:
             break;
         }
         data->state = 10;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10:
         func_001CE050((int)sub->obj, 188);
         data->state++;
@@ -54,7 +54,7 @@ loop:
     case 11:
         if (func_001CE1A8(sub->obj) != 0) {
             data->state = 20;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 20:

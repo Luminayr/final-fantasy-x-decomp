@@ -60,7 +60,7 @@ void func_01B03F18(SeededTrail *tr, P9Vec *basis, float *curPos) {
                 } else {
                     tr->animation.frame--;
                     tr->animation.playing = 0;
-                    goto done_anim;
+                    goto done_anim; /* DEBT(GOTO): preserve ee-gcc CFG */
                 }
             }
             frame = ShapePlayerFrame(data, tr->animation.frame);

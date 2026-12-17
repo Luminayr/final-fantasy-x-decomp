@@ -73,7 +73,7 @@ retry:
             s0->bCB -= 4;
             if (s0->bCB == 0) {
                 s0->state = 10;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 10:

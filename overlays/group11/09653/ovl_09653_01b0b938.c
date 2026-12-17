@@ -411,7 +411,7 @@ retry:
                 func_01B16360(arg13);
             }
             s4->state = 20;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         case 20:
             s4->state = 21;
@@ -448,7 +448,7 @@ retry:
             /* fallthrough */
         case 24:
             s4->state = 30;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 30:
             s4->w2C = 0;
             s4->state = 31;
@@ -534,7 +534,7 @@ retry:
         }
         case 33:
             s4->state = 40;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 40: {
             Msg50 *m = &m50;
             m50.scaleInit.node = (P6Node *)p7400;
@@ -641,7 +641,7 @@ retry:
             /* fallthrough */
         case 44:
             s4->state = 50;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 50:
             s4->state = 51;
             /* fallthrough */
@@ -752,7 +752,7 @@ retry:
                 trackerTransformAfterDetach = p7d00;
                 func_01B163B0(&trackerTransformAfterDetach);
                 s4->state = 60;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 60:
@@ -846,7 +846,7 @@ retry:
                 firstAnimationAfterDetach = p8ec0;
                 func_01B19388(&firstAnimationAfterDetach);
                 s4->state = 70;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 70:
@@ -932,7 +932,7 @@ retry:
         case 74:
             if (s4->w2C >= 90) {
                 s4->state = 10000;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 10000:

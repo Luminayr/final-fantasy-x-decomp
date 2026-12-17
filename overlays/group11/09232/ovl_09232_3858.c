@@ -47,7 +47,7 @@ reload:
                 if (D_01B00BFC < 0) {
                     D_01B00BFC = count - 1;
                 }
-                goto reload;
+                goto reload; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         *(u_long128 *)p = D_01B00C00;

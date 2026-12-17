@@ -12,13 +12,13 @@ retry:
     case 0:
         if (fn_sys_29b830(2) == 0) {
             g_ovl_state_44 += 1;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         return 0;
     case 1:
         if (fn_sys_2d0570(2) == 0) {
             g_ovl_state_44 += 1;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         return 0;
     case 2:
@@ -27,7 +27,7 @@ retry:
         }
         fn_sys_1cdc58(g_ovl_ptr_374, 1);
         g_ovl_state_44 += 1;
-        goto retry;
+        goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 3:
         if (fn_sys_1cdaf8(g_ovl_ptr_374) > 0) {
             g_ovl_state_44 += 1;

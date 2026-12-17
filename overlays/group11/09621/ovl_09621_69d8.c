@@ -101,7 +101,7 @@ retry:
             break;
         case 12:
             *(u32 *)(s + 0x1C) = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 10000: {
             u32 f = *(u32 *)(s + 0x408) & 4;
             if (f & *(u32 *)(s + 0x508)) {

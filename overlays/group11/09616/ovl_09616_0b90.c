@@ -3,12 +3,12 @@
 typedef struct {
     unsigned char pad00[0x104];
     void *w104;
-} OvlCtx;
+} OvlCtx_09616_0b90;
 
 extern unsigned char g_ovl_res[];
 extern void fn_ovl_3238(void *, int, int);
 
-void ovl_09616_0b90(OvlCtx *ctx)
+void ovl_09616_0b90(OvlCtx_09616_0b90 *ctx)
 {
     fn_ovl_3238(g_ovl_res, 0, 0);
     ctx->w104 = 0;

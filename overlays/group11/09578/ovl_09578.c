@@ -163,7 +163,6 @@ void func_01B00938(W3Task *t)
     int n;
     float k;
     register int ki __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    W3Frame *fp;
     register int cn __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
     int tgt;
     float z = 0;
@@ -171,8 +170,7 @@ void func_01B00938(W3Task *t)
     d[2] = z;
     d[1] = z;
     d[0] = z;
-    fp = (W3Frame *)((char *)t + t->sp * 16);
-    cn = *(int *)((char *)fp + 0x2C);
+    cn = t->frame[t->sp].count;
     tgt = D_00313CB0.targets[cn];
     func_001A2F50(D_00313CB0.caster, 0x48, d, a);
     func_001A3000(tgt, 6, b);

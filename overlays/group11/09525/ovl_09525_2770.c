@@ -1,14 +1,8 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "clip_vert.h"
 typedef unsigned long u64;
-
-typedef struct ClipVert {
-    s32 x, y, z, w;
-    float f10;
-    u8 clipped;
-    u8 pad15[0xB];
-} __attribute__((aligned(16))) ClipVert;
 
 typedef struct Part30 {
     u8 pad00[0x28];
@@ -156,7 +150,7 @@ void func_01B02B90(void *a0, u_long128 *pts, int n)
                 if (D_01B00574 < 0) {
                     D_01B00574 = n - 1;
                 }
-                goto reload;
+                goto reload; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         *cur = D_01B06340;

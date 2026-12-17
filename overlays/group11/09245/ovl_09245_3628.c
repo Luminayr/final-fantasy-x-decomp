@@ -584,7 +584,7 @@ retry:
         func_01B05A08(&st.s10.u10.m22);
         if (st.s10.u10.m22.ret != 0) {
             ctx->state = 30;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
@@ -628,7 +628,7 @@ retry:
         func_01B05A08(&st.s20.u40.m32);
         if (st.s20.u40.m32.ret != 0) {
             ctx->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

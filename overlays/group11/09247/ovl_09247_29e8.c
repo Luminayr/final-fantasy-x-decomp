@@ -70,12 +70,12 @@ void func_01B029E8(Arg29E8 *arg) {
 loop:
     st = *(s32 *)(s + 0x4AC);
     if (st == 0) {
-        goto case_0;
+        goto case_0; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     if (st == 10000) {
-        goto case_10000;
+        goto case_10000; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 case_0:
     *(float *)(s + 0x44) += *(float *)(s + 0x494);
     *(float *)(s + 0x494) += 0.2f;
@@ -118,9 +118,9 @@ case_0:
             }
         }
         *(s32 *)(s + 0x4AC) = 10000;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
-    goto done;
+    goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
 case_10000:
     if (*(u32 *)(s + 0x468) & 4) {
         sp28 = s + 0x20;

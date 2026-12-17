@@ -43,7 +43,7 @@ retry:
         case 2:
             if (func_001CE1A8(*(void **)(*(u8 **)(s + 0x48) + 0x54)) != 0) {
                 *(u32 *)(s + 0x28) = 30;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 30:
@@ -67,7 +67,7 @@ retry:
                 p->b = (void *)1;
                 func_01B0D610(p);
                 *(u32 *)(s + 0x28) = 10;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 10:
@@ -129,7 +129,7 @@ retry:
                 p->b = (void *)1;
                 func_01B0D610(p);
                 *(u32 *)(s + 0x28) = 10000;
-                goto retry;
+                goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             break;
         case 10000:

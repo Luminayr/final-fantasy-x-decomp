@@ -355,7 +355,7 @@ loop:
 
             func_01B02C48(fp + 0xB40, p5a0, p640, p40);
             *(s32 *)(fp + 0x18) = 10;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     case 10:
         func_01B030E0(fp + 0x14A0, fp + 0x40, fp + 0x700);
@@ -367,7 +367,7 @@ loop:
             break;
         }
         *(s32 *)(fp + 0x18) = 30;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 30:
         *(float *)(fp + 0x754) = -10.0f;
         *(s32 *)(fp + 0x18) = 31;
@@ -383,7 +383,7 @@ loop:
             break;
         }
         *(s32 *)(fp + 0x18) = 20;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 20:
         *(s32 *)(fp + 0xB58) = 30;
         *(float *)(fp + 0x794) = 0.5f;
@@ -510,7 +510,7 @@ loop:
             func_01B0D8F0(p);
         }
         *(s32 *)(fp + 0x18) = 60;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 60:
         *(s32 *)(fp + 0xB58) = 10000;
         *(s32 *)(fp + 0x54) = 30;
@@ -542,7 +542,7 @@ loop:
             func_01B08BF8(p);
         }
         *(s32 *)(fp + 0x18) = 10000;
-        goto loop;
+        goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 10000:
         if (*(u32 *)(fp + 0xB58) & 20000) {
             TaskArg3760 *t = a0;

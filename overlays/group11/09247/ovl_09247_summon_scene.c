@@ -20,7 +20,7 @@ typedef struct {
 typedef struct {
     u8 node[0x20];
     float value[4];
-} VectorNode;
+} VectorNode_09247_summon_scene;
 typedef struct {
     u8 node[0x20];
     int angle[3];
@@ -77,7 +77,7 @@ extern Group D_01B00DA0;
 extern Actor D_01B01370;
 extern Rotation D_01B01340;
 extern Child D_01B0F790[16];
-extern VectorNode D_01B01410[3];
+extern VectorNode_09247_summon_scene D_01B01410[3];
 extern Light D_01B00CE0;
 extern ColorTransition D_01B00C80;
 extern void func_01B04B00(void *), func_01B06670(void *), func_01B0A0C8(void *), func_01B0A598(void *),
@@ -88,7 +88,7 @@ extern void func_01B04B00(void *), func_01B06670(void *), func_01B0A0C8(void *),
     func_01B09620(void *), func_01B04DB0(void *), func_01B0E408(void *);
 extern void func_01B02970(void *, Actor *);
 extern void func_01B02CB8(Child *, float *, int, Actor **, int);
-extern void func_01B02720(void *, VectorNode *, Rotation *);
+extern void func_01B02720(void *, VectorNode_09247_summon_scene *, Rotation *);
 extern s8 MsEffectGetTargetFlag(u8 id);
 extern int MsGetSaveChrSummon(int a);
 struct Oef2Hdr;
@@ -334,7 +334,7 @@ void func_01B02F90(Update *update)
                 continue;
             for (j = 0; j < D_01B00860; j++)
                 if (group->actors[i].actor == D_01B00868[j])
-                    goto found;
+                    goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
             continue;
         found:
             s->selected[s->count] = &group->actors[i];
@@ -364,7 +364,7 @@ void func_01B02F90(Update *update)
         D_01B00CE0.color[1] = 0.35f;
         D_01B00CE0.color[3] = 1;
         fade_light(&D_01B00CE0, 0, 0.03f);
-        goto advance;
+        goto advance; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 1:
         if (s->frame >= 20) {
@@ -410,7 +410,7 @@ void func_01B02F90(Update *update)
         D_01B01410[0].value[3] = 1.25f;
         start_transform(&D_01B014A0[0], D_01B00C38, &D_01B014A0[2], D_01B00980, D_01B009E0, &D_01B01410[0]);
         start_particles(&D_01B01890, D_01B00C58, &D_01B014A0[0], D_01B0F77C, D_01B0F750, 0);
-        goto advance;
+        goto advance; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 21:
         s->state = 22;
         /* fall through */
@@ -464,7 +464,7 @@ void func_01B02F90(Update *update)
         flash->target.b = 165;
         flash->target.a = 128;
         blend_color(flash, 0.125f, 1);
-        goto advance;
+        goto advance; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
     case 23:
         if (s->frame >= 7) {

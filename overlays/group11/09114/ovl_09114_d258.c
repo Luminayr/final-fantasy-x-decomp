@@ -1485,7 +1485,7 @@ retry:
         position->v.z = z - s8->zStep;
         if (!beforeTransition) {
             s8->state = 90;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     }
@@ -1734,7 +1734,7 @@ retry:
     case 96:
         if (s8->stateFrames >= 125) {
             s8->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

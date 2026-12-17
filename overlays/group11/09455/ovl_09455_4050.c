@@ -41,11 +41,11 @@ typedef struct {
     int arr48[8];
     u8 pad68[0x08];
     OvlSlot slots[6];
-} OvlState;
+} OvlState_09455_4050;
 
 typedef struct {
     int w00;
-    OvlState *p04;
+    OvlState_09455_4050 *p04;
 } OvlTask;
 
 typedef union {
@@ -86,7 +86,7 @@ void ovl_09455_4050(OvlTask *task)
     OvlArgs args;
     int tmp;
     int x;
-    OvlState *st;
+    OvlState_09455_4050 *st;
     OvlG9D0 *g9d0;
     OvlG910 *g910;
     int i;

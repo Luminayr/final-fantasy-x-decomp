@@ -414,7 +414,7 @@ retry:
         }
 
         fp->state = 40;
-        goto retry;
+        goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
     case 40:
@@ -484,7 +484,7 @@ retry:
             func_01B032E8(fp->sub1880);
             fp->cnt = 70;
             fp->state = 10;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 
@@ -576,7 +576,7 @@ retry:
     case 12:
         if (fp->cnt <= 0) {
             fp->state = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
 

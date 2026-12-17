@@ -15,7 +15,7 @@ typedef struct {
     u8 padE0[0x34];
     s32 w114;
     u8 pad118[0x18];
-} OvlCtx;
+} OvlCtx_09243_0900;
 
 extern u8 D_01B00040[];
 extern u8 D_01B004A0[];
@@ -23,7 +23,7 @@ extern const P8MotCmd D_01B004B8[];
 extern void D_01B008E0(P8Task *);
 extern u8 D_01B03EE0[];
 extern P8Motion D_01B05168;
-extern OvlCtx D_01B05190[];
+extern OvlCtx_09243_0900 D_01B05190[];
 extern P8CharacterPath D_01B05520;
 extern P8SoundFollower D_01B056A0;
 extern P8PppMgr D_01B05700;
@@ -52,7 +52,7 @@ int ovl_09243_0900(void)
 {
     u8 *p = D_01B9B5C0;
     P8PppMgr *mgr;
-    OvlCtx *ctx;
+    OvlCtx_09243_0900 *ctx;
     Vec4 v00;
     Vec4 v10;
     Vec4 v20;

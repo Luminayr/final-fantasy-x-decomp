@@ -191,7 +191,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
             /* DEBT(FAKE): Retail reads the next frame in the BLEZ delay slot,
              * even on exhaustion. The register value is discarded on exit. */
             __asm__ volatile(".set noreorder");
-            if (remaining <= 0) goto partial;
+            if (remaining <= 0) goto partial; /* DEBT(GOTO): preserve ee-gcc CFG */
             __asm__ volatile("lh %0,28(%1)\n.set reorder" : "=r"(frame) : "r"(particle) : "memory");
             active = frame < 32;
             if (active) {
@@ -209,7 +209,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
                     /* DEBT(FAKE): The following branch executes the first
                      * falling-ramp subtraction in its delay slot. */
                     __asm__ volatile(".set noreorder");
-                    goto alpha_ready;
+                    goto alpha_ready; /* DEBT(GOTO): preserve ee-gcc CFG */
                 } else {
                     /* DEBT(REG): Keep distance in $3 for the assignment to alpha. */
                     register int distance __asm__("$3");
@@ -251,7 +251,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
                 /* DEBT(ORDER): Keep count, out live across this point. */
                 __asm__("" : "+r"(count), "+r"(out));
                 count++;
-                if (count >= 16) goto full;
+                if (count >= 16) goto full; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             remaining--;
             particle++;
@@ -265,7 +265,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
         /* DEBT(ORDER): Keep batch live across this point. The memory clobber also constrains loads and stores. */
         __asm__ volatile("" : "+r"(batch) : : "memory");
         batch++;
-        goto next_batch;
+        goto next_batch; /* DEBT(GOTO): preserve ee-gcc CFG */
     partial:
         if (count) submit(buffer, count);
     }

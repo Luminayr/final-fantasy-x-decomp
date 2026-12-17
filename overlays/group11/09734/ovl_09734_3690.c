@@ -40,7 +40,7 @@ void ovl_09734_3690(void *s5, u_long128 *s3, s32 s2) {
                 if (D_01B00BEC < 0) {
                     D_01B00BEC = s2 - 1;
                 }
-                goto copy_sel;
+                goto copy_sel; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
         *s1 = *(u_long128 *)D_01B00BF0;

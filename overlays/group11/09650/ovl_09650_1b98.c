@@ -15,7 +15,7 @@ typedef struct {
     float vec9D0[4];
     u8 pad9E0[0x58AC];
     int w628C;
-} OvlState;
+} OvlState_09650_1b98;
 
 extern void *D_01B00B74;
 extern int D_01B0A348;
@@ -24,7 +24,7 @@ extern void *D_01B0A394;
 extern P9Vm D_01B0A398;
 extern P9Vm D_01B0A3F8;
 extern P8Motion D_01B0A458;
-extern OvlState *D_01B0A478;
+extern OvlState_09650_1b98 *D_01B0A478;
 extern void *D_01B0A480;
 
 extern void func_001CDDD8(int);
@@ -38,7 +38,7 @@ extern int func_01B097B0(P9Vm *);
 
 void func_01B01B98(void *a0)
 {
-    OvlState *s = D_01B0A478;
+    OvlState_09650_1b98 *s = D_01B0A478;
     int r;
 
     func_01B07588();
@@ -66,7 +66,7 @@ void func_01B01B98(void *a0)
 
 void func_01B01C48(void)
 {
-    OvlState *s = D_01B0A478;
+    OvlState_09650_1b98 *s = D_01B0A478;
 
     if (func_01B062E0(D_01B0A350, D_01B0A394) == 1 && s->w628C == 1) {
         func_001CDDD8(D_01B0A348);

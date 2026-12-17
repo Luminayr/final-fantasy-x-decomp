@@ -27,10 +27,10 @@ typedef struct {
     u8 f1DD0[0x140];/* 0x1DD0 */
     float f1F10;    /* 0x1F10 */
     int w1F14;      /* 0x1F14 */
-} Ovl09494Work;
+} Ovl09494Work_09437_2000;
 
 extern u8 D_01B0A228[];
-extern Ovl09494Work *D_01B0A310;
+extern Ovl09494Work_09437_2000 *D_01B0A310;
 
 extern int func_00297C28(int, int, int, int, int, int, int);
 struct Chr;
@@ -47,13 +47,13 @@ extern void func_01B09970(void *, int, int, float, float);
 
 void func_01B01F90(void)
 {
-    Ovl09494Work *w = D_01B0A310;
+    Ovl09494Work_09437_2000 *w = D_01B0A310;
     w->w1F14 = func_00297C28(func_01B03630(-1), 0, 0, 0, 0, 0, 0);
 }
 
 void func_01B01FE0(void)
 {
-    Ovl09494Work *w = D_01B0A310;
+    Ovl09494Work_09437_2000 *w = D_01B0A310;
     func_00297CE8((struct Chr *)w->w1F14);
     w->w1F14 = -1;
 }

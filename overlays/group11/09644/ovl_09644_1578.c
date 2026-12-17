@@ -6,9 +6,9 @@ typedef struct {
     ColorTrack ce0;
     u8 padD80[0xC0];
     u8 fE40[0x10];
-} OvlWork;
+} OvlWork_09644_1578;
 
-extern OvlWork *D_01B08A90;
+extern OvlWork_09644_1578 *D_01B08A90;
 
 extern void func_00118098(int, int);
 extern void func_01B07DD0(void *, int);
@@ -16,7 +16,7 @@ extern void func_01B08090(void *, int, int, float, float);
 
 void ovl_09644_1578(void)
 {
-    OvlWork *w = D_01B08A90;
+    OvlWork_09644_1578 *w = D_01B08A90;
     ColorTrack *s0;
 
     func_00118098(0, 0x10000);

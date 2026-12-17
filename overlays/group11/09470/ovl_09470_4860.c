@@ -10,17 +10,17 @@ typedef struct {
     void *p88;
     u8 pad8C[0x28];
     u16 hB4;
-} OvlObj;
+} OvlObj_09470_4860;
 
 typedef struct {
-    OvlObj *obj;
+    OvlObj_09470_4860 *obj;
 } Arg4860;
 
 extern void func_1B05C58(Call5C58 *);
 
 void ovl_09470_4860(Arg4860 *a)
 {
-    OvlObj *s0 = a->obj;
+    OvlObj_09470_4860 *s0 = a->obj;
     Call5C58 c;
 
     c.w04 = 1;

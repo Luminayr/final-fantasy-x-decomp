@@ -6,7 +6,7 @@
 typedef struct {
     u8 pad00[0xD0];
     u8 pos[0x10];
-} OvlObj;
+} OvlObj_09349_11a0;
 
 extern u8 g_ovl_mgr[];
 
@@ -15,7 +15,7 @@ extern ShapeAnimation **fn_ovl_45a0(void *, int);
 extern void fn_ovl_53d8(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *fn_ovl_6078(void);
 
-void ovl_09349_11a0(OvlObj *obj)
+void ovl_09349_11a0(OvlObj_09349_11a0 *obj)
 {
     u8 *pos = obj->pos;
     int i;

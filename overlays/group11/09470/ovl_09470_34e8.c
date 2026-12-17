@@ -100,7 +100,7 @@ retry:
     case 1:
         if (s3->w1C <= 0) {
             s3->w18 = 10000;
-            goto retry;
+            goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

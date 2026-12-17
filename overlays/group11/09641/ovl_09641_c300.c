@@ -937,7 +937,7 @@ loop:
     case 97:
         if (w->w2C >= 125) {
             w->state = 10000;
-            goto loop;
+            goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         break;
     case 10000:

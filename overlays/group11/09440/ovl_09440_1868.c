@@ -306,7 +306,7 @@ void func_01B01FF0(PathTask *arg)
         MMI_COPY_SQ_A3(path->moving.trans.f);
     } else {
         if (path->intensity < 2) {
-            goto kill;
+            goto kill; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         path->intensity -= 2;
         MMI_COPY_LQ_A3(pos, path->moving.trans.f);

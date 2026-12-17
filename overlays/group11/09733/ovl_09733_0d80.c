@@ -31,18 +31,18 @@ typedef struct {
     int w120;
     u16 h124;
     u8 pad126[0x0A];
-} OvlCtx;
+} OvlCtx_09733_0d80;
 
-extern OvlCtx *g_ovl_work;
+extern OvlCtx_09733_0d80 *g_ovl_work;
 extern SpawnTbl g_ovl_tbl[];
 extern u8 g_ovl_mgr[];
 
 extern void fn_ovl_3b88(void *, void *, int, int, float, int, int);
 
-OvlCtx *ovl_09733_0d80(int idx)
+OvlCtx_09733_0d80 *ovl_09733_0d80(int idx)
 {
     SpawnTbl *e = &g_ovl_tbl[idx];
-    OvlCtx *ctx = &g_ovl_work[idx];
+    OvlCtx_09733_0d80 *ctx = &g_ovl_work[idx];
     /* DEBT(FAKE): pin dst to v1 to match register allocation */
     register Vec4 *dst __asm__("$3");
 
@@ -54,7 +54,7 @@ OvlCtx *ovl_09733_0d80(int idx)
     return ctx;
 }
 
-void ovl_09733_0e08(OvlCtx *ctx)
+void ovl_09733_0e08(OvlCtx_09733_0d80 *ctx)
 {
     int t = --ctx->w120;
 
@@ -74,7 +74,7 @@ void ovl_09733_0e08(OvlCtx *ctx)
 
 void ovl_09733_0e60(int idx, int delay)
 {
-    OvlCtx *ctx = ovl_09733_0d80(idx);
+    OvlCtx_09733_0d80 *ctx = ovl_09733_0d80(idx);
 
     ctx->w120 = delay + 164;
     ctx->fn104 = (void *)ovl_09733_0e08;

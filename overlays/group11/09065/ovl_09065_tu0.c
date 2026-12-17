@@ -146,12 +146,12 @@ void func_01B00C18(V6HeapOwner *o)
     key = (o->keyHigh << 16) + o->keyLow;
     for (i = 0; i < 64; i++) {
         if (D_01B0A7C0[i] == key) {
-            goto found;
+            goto found; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     for (i = 0; i < 64; i++) {
         if (D_01B0A7C0[i] == 0) {
-            goto alloc;
+            goto alloc; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
     }
     func_00120108(D_01B0A5A8);
