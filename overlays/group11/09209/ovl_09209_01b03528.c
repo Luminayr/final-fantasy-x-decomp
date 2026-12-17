@@ -10,7 +10,7 @@ extern void func_01B0B788(void *, s32);
 
 static inline void copy_vec128(void *dst, void *src)
 {
-    register u_long128 *d __asm__("$3") = (u_long128 *)dst; /* DEBT(REG): pin to match ee-gcc register allocation */
+    u_long128 *d = (u_long128 *)dst;
     u_long128 *s = (u_long128 *)src;
     MMI_COPY_LQ_A3(d, s);
     MMI_COPY_SQ_A3(d);

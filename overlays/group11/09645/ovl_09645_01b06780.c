@@ -159,19 +159,15 @@ void ovl_09645_01b06780(Arg6780 *arg0) {
             func_001B5810(g_sym_0740, 0);
             func_001B6210(g_sym_0740, 0);
 
-            {
-                u8 *p26e0 = g_sym_26e0;
-                msg.p[0] = p2830;
-                msg.p[1] = p26e0;
-                fn_01b0a058(&msg);
-            }
+            msg.p[0] = p2830;
+            msg.p[1] = g_sym_26e0;
+            fn_01b0a058(&msg);
 
             msg.p[0] = fp->f2D0;
             msg.p[1] = g_sym_0b50;
             fn_01b0fef0(&msg);
 
             {
-                register void *p180 __asm__("$3") = fp->f180; /* DEBT(REG): pin to match ee-gcc register allocation */
                 u8 *p1d50 = g_sym_1d50;
                 u8 *p0860 = g_sym_0860;
                 register u8 *p0890 __asm__("$19") = g_sym_0890; /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -266,14 +262,9 @@ void ovl_09645_01b06780(Arg6780 *arg0) {
             }
             {
                 u8 *list = func_001E4F58(0xB, &count);
-                s32 i = 0;
-                register s32 n __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                if ((n = count) > 0) {
-                    do {
-                        func_001B5810(*list++, 0);
-                        i++;
-                        n = count;
-                    } while (i < n);
+                s32 i;
+                for (i = 0; i < count; i++) {
+                    func_001B5810(*list++, 0);
                 }
             }
             g_sym_0bc0.f170 = 1.0f;

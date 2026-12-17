@@ -124,7 +124,7 @@ extern void func_001736F0(u32);
 extern void func_001AAC18(float, float);
 
 void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
-    register u8 *p180 __asm__("$3");
+    register u8 *p180 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
     union {
         void *p[10];
         MsgFade5EC8 mf;
@@ -247,48 +247,17 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
             msg.p[1] = s5->f2D0;
             fn_01b118c8(&msg);
             {
-                float f28 = s5->f28;
-                float d;
-                u8 *p180;
-                float d90;
-                register u8 c55 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                float c20;
-                float cm40;
-                float c80;
-                float c85;
-                CamObj5EC8 *cam = &g_sym_0b70;
-                __asm__("" : "+f"(f28) :  : "$2", "$3"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                d = 1.0f;
-                p180 = s5->f180;
-                d90 = 90.0f;
-                c55 = 0x55;
-                __asm__("" :  : "r"(c55) : "$2", "$f4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                d = d - f28;
-                c20 = 20.0f;
-                __asm__("" : "+f"(d) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                cam->f164 = p180;
-                s5->f3AC = c55;
-                __asm__("" :  :  : "$f3", "$f0"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                d90 = d * d90;
-                cm40 = -40.0f;
-                d = d * c20;
-                c80 = 80.0f;
-                c85 = 0.85f;
-                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                {
-                    s32 st = g_sym_0b18;
-                    d90 = d90 + c80;
-                    __asm__("" : "+f"(d90) : "r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                    cm40 = cm40 - d;
-                    f28 = f28 * c85;
-                    __asm__("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                    g_sym_0b18 = st + 1;
-                    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                    s5->f354 = cm40;
-                    s5->f358 = d90;
-                    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                    s5->f28 = f28;
-                }
+                float d = 1.0f - s5->f28;
+                float f354;
+                float f358;
+                g_sym_0b70.f164 = s5->f180;
+                s5->f3AC = 0x55;
+                g_sym_0b18++;
+                f354 = -40.0f - d * 20.0f;
+                f358 = d * 90.0f + 80.0f;
+                s5->f358 = f358;
+                s5->f28 *= 0.85f;
+                s5->f354 = f354;
             }
             break;
 
@@ -348,7 +317,6 @@ void ovl_09086_01b05ec8(Arg5EC8 *arg0) {
 
         case 60:
             {
-                register u8 *p860 __asm__("$3") = g_sym_0860; /* DEBT(REG): pin to match ee-gcc register allocation */
                 register void *p734 __asm__("$6") = g_sym_0734; /* DEBT(REG): pin to match ee-gcc register allocation */
                 register void *c3 __asm__("$5") = (void *)3; /* DEBT(REG): pin to match ee-gcc register allocation */
                 void **m = &msg.p[4];

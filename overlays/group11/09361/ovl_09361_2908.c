@@ -232,10 +232,10 @@ static __inline__ void call_4d60(void *a0, void *a1) {
 
 static __inline__ void call_99b0_0(void *a0, void *a1, void *a2, void *a3, void *a4, void *a5) {
     Msg6_09361_2908 m;
-    register Msg6_09361_2908 *a0r __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    Msg6_09361_2908 *a0r;
     m.a0 = a0;
     a0r = &m;
-    __asm__("" : "+r"(a0r) : "r"(a2), "r"(a5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__("" : "+r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     m.a1 = a1;
     m.a2 = a2;
     m.a3 = a3;

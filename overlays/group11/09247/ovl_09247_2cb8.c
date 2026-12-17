@@ -43,7 +43,7 @@ typedef struct {
     void *fc;
     void *f10;
     void *f14;
-} Param6_09247_2cb8;
+} Param6_09247;
 
 extern u8 D_01B009B0[];
 extern u8 D_01B009E0[];
@@ -64,15 +64,13 @@ extern void func_01B0D3B0(void *);
 
 void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
 {
-    u8 *p050 = obj->s050;
-    register u8 *p0B0 __asm__("$22") = obj->s0B0; /* DEBT(REG): pin to match ee-gcc register allocation */
-    register u8 *p230 __asm__("$30") = obj->s230; /* DEBT(REG): pin to match ee-gcc register allocation */
+    register u8 *p050 __asm__("$23") = obj->s050; /* DEBT(REG): pin to match ee-gcc register allocation */
     float f20;
     union {
-        Param6_09247_2cb8 p;
+        Param6_09247 p;
         struct {
             void *a[4];
-            Param6_09247_2cb8 q;
+            Param6_09247 q;
         } s;
     } u;
 
@@ -103,7 +101,7 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
         obj->f078 += (func_001ACED8() - 1.49f) * 70.0f;
         obj->f07C = f20;
 
-        u.p.f0 = p0B0;
+        u.p.f0 = obj->s0B0;
         u.p.f4 = D_01B00C38;
         func_01B0A598(&u.p);
 
@@ -111,27 +109,26 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
         obj->w0D4 = a2 - 16384;
         {
             int r = func_001ACEA0() & 0x400;
-            register u8 *pA10 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
-            register Param6_09247_2cb8 *q __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            u8 *pA10;
+            register Param6_09247 *q __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
             register u8 *p9B0 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
             pA10 = (u8 *)0x01B00000;
-            __asm__("" : "+r"(pA10) : "r"(r) : "$3"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(p050), "+r"(pA10) : "r"(r), "m"(u.s.q.fc) : "$3", "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.s.q.fc = p050;
             q = &u.s.q;
-            __asm__("" : "+r"(p230) : "r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            u.s.q.f0 = p230;
-            __asm__("" : "+r"(r) : "m"(u.s.q.f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            __asm__("" : "+r"(pA10) : "r"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(q), "=m"(u.s.q.f0) : "m"(u.s.q.fc)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            u.s.q.f0 = obj->s230;
+            __asm__("" : "+r"(r), "+r"(pA10) : "m"(u.s.q.f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             r += 1308;
             pA10 += 0xA10;
             *(volatile int *)&obj->w0D8 = r;
-            ((volatile Param6_09247_2cb8 *)q)->f8 = pA10;
-            __asm__("" : "+r"(q) :  : "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            q->f8 = pA10;
+            __asm__("" : "+r"(q) : "m"(((volatile Param6_09247 *)q)->f8) : "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p9B0 = (u8 *)0x01B00000;
             __asm__("" : "+r"(p9B0), "+r"(q) : "m"(u.s.q.f10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            u.s.q.f10 = p0B0;
+            u.s.q.f10 = obj->s0B0;
             p9B0 += 0x9B0;
-            ((volatile Param6_09247_2cb8 *)q)->f4 = D_01B00C38;
+            q->f4 = D_01B00C38;
             q->f14 = p9B0;
             func_01B0B250(q);
         }
@@ -152,31 +149,17 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
         u.p.f4 = D_01B00C38;
         func_01B0A0C8(&u.p);
 
-        {
-            float f0 = obj->f488;
-            u8 *p9E0 = D_01B009E0;
-            float f1 = 1.5f;
-            float f2 = 0.5f;
-            Param6_09247_2cb8 *pp;
-            f0 *= f1;
-            pp = &u.p;
-            obj->f0A0 = f20;
-            obj->f0A4 = f20;
-            obj->f0A8 = f20;
-            f0 += f2;
-            {
-                void *pC38 = D_01B00C38;
-                __asm__("" : "+r"(pC38), "+r"(p9E0) : "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                *(void * volatile *)&u.p.f4 = pC38;
-            }
-            *(void * volatile *)&u.p.f8 = p230;
-            *(void * volatile *)&u.p.fc = p020;
-            *(volatile float *)&obj->f0AC = f0;
-            *(void * volatile *)&u.p.f14 = p080;
-            *(void * volatile *)&u.p.f0 = obj->s0E0;
-            u.p.f10 = p9E0;
-            func_01B0B250(pp);
-        }
+        obj->f0A0 = f20;
+        obj->f0A4 = f20;
+        obj->f0A8 = f20;
+        obj->f0AC = obj->f488 * 1.5f + 0.5f;
+        u.p.f0 = obj->s0E0;
+        u.p.f4 = D_01B00C38;
+        u.p.f8 = obj->s230;
+        u.p.fc = p020;
+        u.p.f10 = D_01B009E0;
+        u.p.f14 = p080;
+        func_01B0B250(&u.p);
     }
 
     obj->f494 = (f20 - obj->f488) * 3.0f + 3.0f;

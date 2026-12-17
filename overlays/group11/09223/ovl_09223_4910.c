@@ -78,10 +78,10 @@ void func_01B04910(Sub4910 *a0) {
         {
             float f0 = -7.5f;
             u8 *a1 = (u8 *)0x01B00000;
-            register float f1 __asm__("$f1") = -10.0f; /* DEBT(REG): pin to match ee-gcc register allocation */
+            float f1 = -10.0f;
             void *a0_;
             void *a2_;
-            __asm__ volatile("" : "+r"(a1), "+f"(f1) : "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(a1), "+f"(f0) : "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             a0_ = a0->unk850;
             vec[3] = f20;
             a2_ = vec;
