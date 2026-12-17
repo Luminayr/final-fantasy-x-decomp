@@ -1,18 +1,5 @@
 [
   {
-    "src": "ovl_09433_3be0.c",
-    "containers": [
-      9433
-    ],
-    "text_start": "0x01B03BE0",
-    "text_end": "0x01B03C60",
-    "functions": 1,
-    "discovered_code_bytes": 128,
-    "syms": {
-      "D_01B02DE0": "0x01B02DE0"
-    }
-  },
-  {
     "src": "ovl_09433_3f58.c",
     "containers": [
       9433
@@ -33,19 +20,6 @@
     "functions": 1,
     "discovered_code_bytes": 128,
     "syms": {}
-  },
-  {
-    "src": "ovl_09433_3d98.c",
-    "containers": [
-      9433
-    ],
-    "text_start": "0x01B03D98",
-    "text_end": "0x01B03E24",
-    "functions": 1,
-    "discovered_code_bytes": 140,
-    "syms": {
-      "D_01B02E00": "0x01B02E00"
-    }
   },
   {
     "src": "ovl_09433_3e28.c",

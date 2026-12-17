@@ -19,17 +19,6 @@
     }
   },
   {
-    "src": "ovl_09494_1ab0.c",
-    "containers": [
-      9494
-    ],
-    "text_start": "0x01B01AB0",
-    "text_end": "0x01B01ADC",
-    "discovered_code_bytes": 44,
-    "functions": 1,
-    "syms": {}
-  },
-  {
     "src": "ovl_09494_1c18.c",
     "containers": [
       9494
@@ -165,23 +154,6 @@
       "D_01B0A310": "0x01B0A310",
       "func_01B04FD8": "0x01B04FD8"
     }
-  },
-  {
-    "src": "ovl_09494_2b80.c",
-    "containers": [
-      9494
-    ],
-    "text_start": "0x01B02B80",
-    "text_end": "0x01B02B9C",
-    "discovered_code_bytes": 28,
-    "functions": 1,
-    "syms": {
-      "D_01B0A310": "0x01B0A310"
-    },
-    "cflags": [
-      "-O2",
-      "-Btools/cc/ee-as-delay/"
-    ]
   },
   {
     "src": "ovl_09494_24b8.c",

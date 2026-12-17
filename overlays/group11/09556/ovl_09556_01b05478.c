@@ -55,10 +55,8 @@ void ovl_09556_01b05478(Arg5478 *arg)
 
 retry:
     st = o->state;
-    if (st == 1) {
-    } else {
-        if (st == 0) {
-        } else {
+    if (st != 1) {
+        if (st != 0) {
             if (st == 2) {
                 goto state2;
             }

@@ -32,10 +32,8 @@ void ovl_09556_01b04d68(Arg4D68 *arg)
     (void)pad0;
 retry:
     st = o->state;
-    if (st == 1) {
-    } else {
-        if (st == 0) {
-        } else {
+    if (st != 1) {
+        if (st != 0) {
             if (st == 2) {
                 goto state2;
             }

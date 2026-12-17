@@ -129,60 +129,6 @@
     "containers": [
       9563
     ],
-    "discovered_code_bytes": 8,
-    "functions": 1,
-    "src": "ovl_09563_next_small0.c",
-    "syms": {
-      "func_01B00CF0": "0x01B00CF0"
-    },
-    "text_end": "0x01B00CF8",
-    "text_start": "0x01B00CF0"
-  },
-  {
-    "containers": [
-      9563
-    ],
-    "discovered_code_bytes": 8,
-    "functions": 1,
-    "src": "ovl_09563_next_small1.c",
-    "syms": {
-      "func_01B01B00": "0x01B01B00"
-    },
-    "text_end": "0x01B01B08",
-    "text_start": "0x01B01B00"
-  },
-  {
-    "containers": [
-      9563
-    ],
-    "discovered_code_bytes": 16,
-    "functions": 2,
-    "src": "ovl_09563_next_small2.c",
-    "syms": {
-      "func_01B04958": "0x01B04958",
-      "func_01B04960": "0x01B04960"
-    },
-    "text_end": "0x01B04968",
-    "text_start": "0x01B04958"
-  },
-  {
-    "containers": [
-      9563
-    ],
-    "discovered_code_bytes": 16,
-    "functions": 2,
-    "src": "ovl_09563_next_small3.c",
-    "syms": {
-      "func_01B05838": "0x01B05838",
-      "func_01B05840": "0x01B05840"
-    },
-    "text_end": "0x01B05848",
-    "text_start": "0x01B05838"
-  },
-  {
-    "containers": [
-      9563
-    ],
     "discovered_code_bytes": 3780,
     "functions": 6,
     "src": "ovl_09563_01b04968.c",
@@ -231,19 +177,6 @@
     "text_start": "0x01B04968"
   },
   {
-    "src": "ovl_09563_4108.c",
-    "containers": [
-      9563
-    ],
-    "text_start": "0x01B04108",
-    "text_end": "0x01B04174",
-    "functions": 1,
-    "discovered_code_bytes": 108,
-    "syms": {
-      "D_01B01880": "0x01B05EB0"
-    }
-  },
-  {
     "src": "ovl_09563_0f38.c",
     "containers": [
       9563
@@ -255,17 +188,6 @@
     "syms": {
       "func_01B019E0": "0x01B00F70"
     }
-  },
-  {
-    "src": "ovl_09563_0f70.c",
-    "containers": [
-      9563
-    ],
-    "text_start": "0x01B00F70",
-    "text_end": "0x01B00F94",
-    "functions": 1,
-    "discovered_code_bytes": 36,
-    "syms": {}
   },
   {
     "src": "ovl_09563_1b08.c",
@@ -308,17 +230,6 @@
       "func_GET": "0x01B01DA0",
       "func_SET": "0x01B02128"
     }
-  },
-  {
-    "src": "ovl_09563_4350.c",
-    "containers": [
-      9563
-    ],
-    "text_start": "0x01B04350",
-    "text_end": "0x01B0445C",
-    "functions": 1,
-    "discovered_code_bytes": 268,
-    "syms": {}
   },
   {
     "src": "ovl_09563_4460.c",

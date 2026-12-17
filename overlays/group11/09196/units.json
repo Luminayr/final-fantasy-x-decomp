@@ -292,32 +292,6 @@
     }
   },
   {
-    "src": "ovl_09196_01b0adc0.c",
-    "containers": [
-      9196
-    ],
-    "text_start": "0x01B0ADC0",
-    "text_end": "0x01B0AE40",
-    "discovered_code_bytes": 128,
-    "functions": 1,
-    "syms": {
-      "D_01B05D30": "0x01B05D30"
-    }
-  },
-  {
-    "src": "ovl_09196_01b0af78.c",
-    "containers": [
-      9196
-    ],
-    "text_start": "0x01B0AF78",
-    "text_end": "0x01B0B004",
-    "discovered_code_bytes": 140,
-    "functions": 1,
-    "syms": {
-      "D_01B05D50": "0x01B05D50"
-    }
-  },
-  {
     "src": "ovl_09196_01b0b4c8.c",
     "containers": [
       9196
@@ -435,7 +409,12 @@
   {
     "src": "ovl_09196_01b0b008.c",
     "containers": [
-      9196
+      9196,
+      9196,
+      9577,
+      9577,
+      9086,
+      9086
     ],
     "text_start": "0x01B0B008",
     "text_end": "0x01B0B13C",
@@ -443,20 +422,47 @@
     "functions": 1,
     "syms": {
       "func_01B0A8D8": "0x01B0A8D8"
-    }
-  },
-  {
-    "src": "ovl_09196_01b0b390.c",
-    "containers": [
-      9196
-    ],
-    "text_start": "0x01B0B390",
-    "text_end": "0x01B0B4C4",
-    "discovered_code_bytes": 308,
-    "functions": 1,
-    "syms": {
-      "func_01B0A8D8": "0x01B0A8D8"
-    }
+    },
+    "container_layouts": [
+      {
+        "cid": 9196,
+        "text_start": "0x01B0B008",
+        "text_end": "0x01B0B13C",
+        "syms": {
+          "func_01B0A8D8": "0x01B0A8D8"
+        }
+      },
+      {
+        "cid": 9196,
+        "text_start": "0x01B0B390",
+        "text_end": "0x01B0B4C4",
+        "syms": {}
+      },
+      {
+        "cid": 9577,
+        "text_start": "0x01B0A8D8",
+        "text_end": "0x01B0AA0C",
+        "syms": {}
+      },
+      {
+        "cid": 9577,
+        "text_start": "0x01B0AC60",
+        "text_end": "0x01B0AD94",
+        "syms": {}
+      },
+      {
+        "cid": 9086,
+        "text_start": "0x01B09350",
+        "text_end": "0x01B09484",
+        "syms": {}
+      },
+      {
+        "cid": 9086,
+        "text_start": "0x01B096D8",
+        "text_end": "0x01B0980C",
+        "syms": {}
+      }
+    ]
   },
   {
     "src": "ovl_09196_01b064e8.c",

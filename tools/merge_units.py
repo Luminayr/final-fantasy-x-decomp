@@ -74,7 +74,11 @@ def plan():
         t = (ROOT / src).read_text(errors="replace")
         key = (norm_key(t), e.get("cc", ""), tuple(e.get("cflags", ["-O2"])), "rodata_start" in json.dumps(e))
         groups[key].append(src)
-    return man, by_src, [sorted(v) for v in groups.values() if len(v) > 1]
+    def n_layouts(s):
+        e = by_src[s][0][1]
+        return len(e.get("container_layouts") or e["containers"])
+    # tiny stubs placed thousands of times are cheaper to leave than to re-verify on every merge
+    return man, by_src, [sorted(v) for v in groups.values() if len(v) > 1 and sum(map(n_layouts, v)) <= 500]
 
 
 def symbol_map(ref_t, x_t):

@@ -150,32 +150,6 @@
     }
   },
   {
-    "src": "ovl_09247_50c0.c",
-    "containers": [
-      9247,
-      9317
-    ],
-    "text_start": "0x01B050C0",
-    "text_end": "0x01B050E0",
-    "functions": 1,
-    "discovered_code_bytes": 32,
-    "syms": {},
-    "container_layouts": [
-      {
-        "cid": 9247,
-        "text_start": "0x01B050C0",
-        "text_end": "0x01B050E0",
-        "syms": {}
-      },
-      {
-        "cid": 9317,
-        "text_start": "0x01B05498",
-        "text_end": "0x01B054B8",
-        "syms": {}
-      }
-    ]
-  },
-  {
     "src": "ovl_09247_2720.c",
     "containers": [
       9247

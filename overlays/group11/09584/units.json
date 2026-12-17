@@ -81,28 +81,6 @@
     }
   },
   {
-    "src": "ovl_09584_next300_b_returns1.c",
-    "containers": [
-      9584
-    ],
-    "text_start": "0x01B01D20",
-    "text_end": "0x01B01D30",
-    "functions": 2,
-    "discovered_code_bytes": 16,
-    "syms": {}
-  },
-  {
-    "src": "ovl_09584_next300_b_returns2.c",
-    "containers": [
-      9584
-    ],
-    "text_start": "0x01B01F38",
-    "text_end": "0x01B01F48",
-    "functions": 2,
-    "discovered_code_bytes": 16,
-    "syms": {}
-  },
-  {
     "src": "ovl_09584_open_10d8.c",
     "containers": [
       9584

@@ -1,16 +1,5 @@
 [
   {
-    "src": "ovl_09630_17b8.c",
-    "containers": [
-      9630
-    ],
-    "text_start": "0x01B017B8",
-    "text_end": "0x01B0183C",
-    "functions": 1,
-    "discovered_code_bytes": 132,
-    "syms": {}
-  },
-  {
     "src": "ovl_09630_35b8.c",
     "containers": [
       9630

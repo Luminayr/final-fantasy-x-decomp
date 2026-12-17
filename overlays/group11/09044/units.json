@@ -24087,7 +24087,8 @@
   {
     "src": "ovl_09044_0c58.c",
     "containers": [
-      9044
+      9044,
+      9335
     ],
     "text_start": "0x01B00C58",
     "text_end": "0x01B00DD8",
@@ -24096,7 +24097,27 @@
     "syms": {
       "D_01B00260": "0x01B00260",
       "D_01B0BEB0": "0x01B0BEB0"
-    }
+    },
+    "container_layouts": [
+      {
+        "cid": 9044,
+        "text_start": "0x01B00C58",
+        "text_end": "0x01B00DD8",
+        "syms": {
+          "D_01B00260": "0x01B00260",
+          "D_01B0BEB0": "0x01B0BEB0"
+        }
+      },
+      {
+        "cid": 9335,
+        "text_start": "0x01B01038",
+        "text_end": "0x01B011B8",
+        "syms": {
+          "D_01B00260": "0x01B00650",
+          "D_01B0BEB0": "0x01B0A8D0"
+        }
+      }
+    ]
   },
   {
     "src": "ovl_09044_0e60.c",
@@ -24120,13 +24141,28 @@
   {
     "src": "ovl_09044_1a60.c",
     "containers": [
-      9044
+      9044,
+      9335
     ],
     "text_start": "0x01B01A60",
     "text_end": "0x01B01F60",
     "functions": 1,
     "discovered_code_bytes": 1280,
-    "syms": {}
+    "syms": {},
+    "container_layouts": [
+      {
+        "cid": 9044,
+        "text_start": "0x01B01A60",
+        "text_end": "0x01B01F60",
+        "syms": {}
+      },
+      {
+        "cid": 9335,
+        "text_start": "0x01B01E40",
+        "text_end": "0x01B02340",
+        "syms": {}
+      }
+    ]
   },
   {
     "src": "ovl_09044_2280.c",

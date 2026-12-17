@@ -61,27 +61,5 @@
     "cflags": [
       "-O2"
     ]
-  },
-  {
-    "src": "ovl_09732_7270.c",
-    "containers": [
-      9732
-    ],
-    "text_start": "0x01B07270",
-    "text_end": "0x01B07308",
-    "functions": 1,
-    "discovered_code_bytes": 152,
-    "syms": {
-      "g_pool": "0x01B0C9B0",
-      "g_pool_idx": "0x01B0C9B4",
-      "g_pool_max": "0x01B0C9B8",
-      "g_pool_cnt": "0x01B0C9BC",
-      "ovl_3860": "0x01B03860",
-      "ovl_3a28": "0x01B03A28",
-      "ovl_73b8": "0x01B073B8"
-    },
-    "cflags": [
-      "-O2"
-    ]
   }
 ]
