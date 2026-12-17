@@ -319,8 +319,7 @@ void ovl_09633_1a80(void)
     func_00110648(p, 0);
 
     {
-        /* DEBT(REG): Keep tmp in $3 to avoid an extra move. */
-        register s32 tmp __asm__("$3") = f98->w04;
+        s32 tmp = f98->w04;
         f98->w04 = tmp + 3;
     }
 

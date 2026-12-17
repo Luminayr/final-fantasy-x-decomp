@@ -19,7 +19,7 @@ typedef struct {
 
 typedef struct {
     u8 pad00[0x394];
-    volatile u32 field394;
+    u32 field394;
     u8 pad398[0x68];
     float (*output)[4];
     volatile u32 field404;

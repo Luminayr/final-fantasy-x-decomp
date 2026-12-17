@@ -55,7 +55,6 @@ void ovl_09341_29e8(Arg29E8 *a)
     register u16 v0 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     u16 h08;
 
-    __asm__ __volatile__("" : "+r"(v1), "+f"(d)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     f0 = 1.0f;
     v1->fA4 = f0;
     f0 = f0 / d;

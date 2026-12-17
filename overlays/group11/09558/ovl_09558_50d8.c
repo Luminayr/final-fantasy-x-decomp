@@ -97,7 +97,7 @@ loop:
             volatile FadeState *fade;
             u8 *model;
 
-            *(volatile void **)&p[1] = parent;
+            p[1] = parent;
             a10.character.node = character;
             a10.character.id = D_01B007BC;
             a10.character.mode = 0;
@@ -105,7 +105,7 @@ loop:
 
             {
                 struct ActorInit *actor = &a10.actorInit.message;
-                *(volatile void **)&actor->parent = parent;
+                actor->parent = parent;
                 a10.actorInit.message.actor = fp->actor;
                 a10.actorInit.message.id = D_01B007BC;
                 a10.actorInit.message.data = 0;
@@ -114,7 +114,7 @@ loop:
             }
 
             a10.p[0] = origin;
-            *(volatile void **)&p[1] = parent;
+            p[1] = parent;
             func_01B0B2C0(p);
 
             a10.p[0] = character;
@@ -123,7 +123,7 @@ loop:
             fp->origin.v.w = 1.0f;
 
             a10.p[0] = scale;
-            *(volatile void **)&p[1] = parent;
+            p[1] = parent;
             func_01B0B2C0(p);
 
             a10.p[0] = character;
@@ -131,7 +131,7 @@ loop:
             func_01B06F70(p);
 
             a10.p[0] = rotation;
-            *(volatile void **)&p[1] = parent;
+            p[1] = parent;
             func_01B0BE28(p);
 
             a10.p[0] = character;
@@ -148,7 +148,7 @@ loop:
             func_01B0CAE0(p);
 
             a10.p[0] = &fp->targetOrigin;
-            *(volatile void **)&p[1] = parent;
+            p[1] = parent;
             func_01B0B2C0(p);
 
             a10.p[0] = context;
@@ -157,7 +157,7 @@ loop:
             fp->targetOrigin.v.w = 1.0f;
 
             a10.p[0] = &fp->targetScale;
-            *(volatile void **)&p[1] = parent;
+            p[1] = parent;
             func_01B0B2C0(p);
 
             a10.p[0] = context;
@@ -166,14 +166,14 @@ loop:
 
             a10.p[LINK_TRANSFORM] = &fp->target;
             a10.p[LINK_ORIGIN] = &fp->targetOrigin;
-            *(volatile void **)&p[LINK_SOURCE] = root;
+            p[LINK_SOURCE] = root;
             a10.p[LINK_ROTATION] = rotation;
             a10.p[LINK_SCALE] = &fp->targetScale;
-            *(volatile void **)&p[LINK_PARENT] = parent;
+            p[LINK_PARENT] = parent;
             func_01B0CAE0(p);
 
             fade = &D_01B00BE0;
-            *(volatile void **)&p[1] = D_01B00BB8;
+            p[1] = D_01B00BB8;
             a10.p[0] = (void *)fade;
             func_01B0A608(p);
 
@@ -197,9 +197,9 @@ loop:
                 model = D_01B00CA0;
                 /* DEBT(ORDER): Preserve resource loads before the model setup message. */
                 __asm__ volatile("" : : "r"(v7a8), "r"(model));
-                *(volatile void **)&p[1] = parent;
+                p[1] = parent;
                 a0_arg = p;
-                *(volatile void **)&p[3] = D_01B008E0;
+                p[3] = D_01B008E0;
                 a10.p[4] = v7a8;
                 {
                     void *source = &fp->source;

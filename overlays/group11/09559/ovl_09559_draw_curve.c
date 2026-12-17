@@ -53,7 +53,7 @@ void func_01B05780(void) {
     ShapeDraw draw;
     float model[4][4], projected[4][4], point[4];
     int i;
-    float *volatile translation_row;
+    float *translation_row;
     /* DEBT(REG): Keep v in $21 for the assignment from point. */
     register float *v __asm__("$21");
     draw.flags08 = 0;

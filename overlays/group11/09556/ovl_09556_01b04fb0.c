@@ -106,7 +106,7 @@ retry:
                     col[3] = 0.0f;
                 }
                 {
-                    float f2 = *(volatile float *)&col[3];
+                    float f2 = col[3];
                     float c4096;
                     c4096 = 4096.0f;
                     o->h556 = (s16)(f2 * c4096);

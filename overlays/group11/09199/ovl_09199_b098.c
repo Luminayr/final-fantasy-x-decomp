@@ -581,7 +581,7 @@ next_chr:
             f03 = 0.3f;
 
             f38 = f38 - f03;
-            *(void *volatile *)&m70.cameraAngle.object = p53;
+            *(void **)&m70.cameraAngle.object = p53;
             s1->cameraAngle = (s32)((u32)s1->cameraAngle - 0x10U);
             p71d0->translation[2] = f38;
             m70.cameraAngle.angle = s1->cameraAngle;
@@ -599,7 +599,7 @@ next_chr:
             Msg70 *a0;
             float v24;
             vec40[0] = 0.0f;
-            *(const float *volatile *)&m->cameraPosition.position = vec40;
+            *(const float **)&m->cameraPosition.position = vec40;
 
             v24 = s1->f24;
             a0 = m;

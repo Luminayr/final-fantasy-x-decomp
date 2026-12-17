@@ -24,7 +24,7 @@ void func_01B01D68(void)
     o->b15 = 0x20;
     func_00110648(p, 0);
     {
-        register int v __asm__("$3") = 2; /* DEBT(REG): pin to match ee-gcc register allocation */
+        int v = 2;
         o->w04 = v;
     }
     func_01B03748(1, 1);

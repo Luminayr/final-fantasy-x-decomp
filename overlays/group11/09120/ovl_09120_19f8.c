@@ -113,7 +113,7 @@ void ovl_09120_19f8(Ovl9120Task *task) {
             m0[4] = &EFF_OFF336(eff, idx)->c[0];
             e = EFF_OFF48(eff, idx);
             v0 = m0 + 4;
-            *(volatile float *)&e->b[0].f2C = r;
+            e->b[0].f2C = r;
             v0[1] = p768;
             __asm__("" : "+r"(v0), "+r"(p540), "+r"(p510), "+r"(e) : "m"(m0[4]), "m"(v0[1]));
             {
@@ -129,7 +129,7 @@ void ovl_09120_19f8(Ovl9120Task *task) {
                     {
                         void **a0 = v0;
                         __asm__("" : "+r"(v0) : "r"(a0));
-                        *(void *volatile *)&v0[4] = p510;
+                        v0[4] = p510;
                         m0[9] = eb;
                         m16 = a0;
                     }

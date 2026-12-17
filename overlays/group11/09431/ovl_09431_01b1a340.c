@@ -138,9 +138,8 @@ retry:
                 float f1 = 1.0f;
                 void **a0r;
                 a0r = p1;
-                /* DEBT(ORDER): Keep a0r live at this point to preserve instruction scheduling. */
-                *(void * volatile *)&m1[0] = sub720;
-                *(volatile float *)&o->v710[3] = f1;
+                m1[0] = sub720;
+                o->v710[3] = f1;
                 /* DEBT(ORDER): Keep o->v710[3] live through the access to o->v710[3]. */
                 __asm__ volatile("" : "+r"(a0r) : "m"(o->v710[3]));
                 p1[1] = s0b08;

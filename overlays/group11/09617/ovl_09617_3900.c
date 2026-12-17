@@ -158,10 +158,10 @@ retry:
                 u32 v1 = 0x46;
                 void *c = *(void **)(s + 0x128);
                 void *d = (void *)0x11;
-                *(volatile u32 *)(s + 0x530) = v0;
+                *(u32 *)(s + 0x530) = v0;
                 {
                     Args6 *a0p = p;
-                    *(volatile u32 *)(s + 0x534) = v1;
+                    *(u32 *)(s + 0x534) = v1;
                     arg.p.c = c;
                     p->d = d;
                     {
@@ -301,7 +301,7 @@ retry:
                         c8f0 += 0x8F0;
                         *(volatile float *)(s + 0x1F8) = f0;
                         e += 0x8C0;
-                        *(volatile float *)(s + 0x1FC) = f1;
+                        *(float *)(s + 0x1FC) = f1;
                         {
                             Args6 *a0p = p;
                             arg.p.d = s2;
@@ -400,7 +400,7 @@ retry:
                     float f1 = -3.0f;
                     float f0 = 12.0f;
                     __asm__("" : "+f"(f1), "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                    *(volatile float *)(s + 0x19C) = 1.0f;
+                    *(float *)(s + 0x19C) = 1.0f;
                     *(volatile float *)(s + 0x190) = f0;
                     *(volatile float *)(s + 0x198) = f1;
                     *(volatile float *)(s + 0x194) = f1;
@@ -419,7 +419,7 @@ retry:
                         {
                             void *e = D_01B008C0;
                             *(volatile float *)(s + 0x1C0) = 1.0f;
-                            *(volatile float *)(s + 0x1C4) = 1.0f;
+                            *(float *)(s + 0x1C4) = 1.0f;
                             {
                                 Args6 *a0p = p;
                                 *(volatile float *)(s + 0x1CC) = f0;

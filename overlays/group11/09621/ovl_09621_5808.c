@@ -345,7 +345,7 @@ again:
             f9 = 0.1f;
             f10 = 1.0f;
             __asm__("" : "+f"(f9), "+f"(f10) : : "memory");
-            *(Blur *volatile *)&a.fade.object = b;
+            a.fade.object = b;
             *(volatile float *)&p100->fade.colorRate = f9;
             *(volatile float *)&p100->fade.scalarRate = f10;
             b->alpha = 0.0f;

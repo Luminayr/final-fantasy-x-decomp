@@ -76,7 +76,7 @@ state0:
         __asm__("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         next = st + 1;
         __asm__ volatile("" : "+r"(next)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        *(volatile s32 *)&o->timer = 0x23;
+        o->timer = 0x23;
         __asm__ volatile("" : : "m"(o->timer)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         tmr = 0x23;
         __asm__ volatile("" : "+r"(tmr)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
@@ -174,7 +174,7 @@ state1:
                 col[3] = 0.0f;
             }
             {
-                float f2 = *(volatile float *)&col[3];
+                float f2 = col[3];
                 float c4096;
                 c4096 = 4096.0f;
                 o->h596 = (s16)(f2 * c4096);

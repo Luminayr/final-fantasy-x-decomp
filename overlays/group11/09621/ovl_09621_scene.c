@@ -527,8 +527,7 @@ again:
         func_002DD0B0(start, w->tracking.position);
         center = v;
         func_002DD0B0(a.v[2], D_01B00900);
-        /* DEBT(ORDER): Read the actor count before setting the accumulator's W component. */
-        limit = *(volatile int *)&D_01B007C0;
+        limit = D_01B007C0;
         p->v[1][3] = 1.0f;
         a.v[1][0] = 0.0f;
         a.v[1][1] = 0.0f;

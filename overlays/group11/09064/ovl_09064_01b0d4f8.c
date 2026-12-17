@@ -30,7 +30,7 @@ typedef struct PktD4F8 {
 
 extern u128 D_006F2CE0[];
 
-extern void *func_0011A538(volatile s32 *out);
+extern void *func_0011A538(s32 *out);
 extern void func_002B2A80(void *pkt, s32 qwc, s32 a2, s32 a3);
 
 void ovl_09064_01b0d4f8(PktD4F8 *pkt, float u0, float v0, float u1, float v1, float x0, float y0, float x1, float y1)

@@ -42,8 +42,7 @@ void *func_01B03DB0(ParticleAnimation *s4, ShapeDrawParams *s5, void *s6, float 
         frame += sizeof(*anim) / sizeof(*frame);
         offset = frame->offset;
         s4->frame = frame;
-        /* DEBT(ORDER): Read duration after the signed displacement. */
-        s4->timer += ((volatile ShapeFrame *)frame)->duration;
+        s4->timer += ((ShapeFrame *)frame)->duration;
         s4->image = ParticleFrameImage(anim, offset);
     }
     s5->color.channel[0] = s4->r;

@@ -169,7 +169,7 @@ DEF_PIF(func_01B12900)
 DEF_PP(func_01B13FF0)
 DEF_PP_R(func_01B13488)
 DEF_PPP(func_01B13958)
-static inline void call_func_01B13488_01(void *a0, void *a1) { struct { void *a0; void *a1; } m; *(void * volatile *)&m.a0 = a0; m.a1 = a1; func_01B13488(&m); }
+static inline void call_func_01B13488_01(void *a0, void *a1) { struct { void *a0; void *a1; } m; m.a0 = a0; m.a1 = a1; func_01B13488(&m); }
 static inline void call_func_01B13FF0_v(void *a0, void *a1) { struct { void *a0; void *a1; } m; *(void * volatile *)&m.a0 = a0; m.a1 = a1; func_01B13FF0(&m); }
 static inline void call_func_01B13FF0_10(void *a0, void *a1) { struct { void *a0; void *a1; } m; m.a1 = a1; m.a0 = a0; func_01B13FF0(&m); }
 DEF_PPPPPP(func_01B14CA8)
@@ -253,11 +253,11 @@ static inline void call_14ca8_3(RotObj *p51E0, void *a0, void *a1, void *a2, voi
     r3 += 0x51E0;
     r2 = 0x01B00000;
     __asm__ volatile("" : "+r"(r3), "+r"(r2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-    *(volatile s32 *)&((RotObj *)r3)->x = 0;
-    *(volatile s32 *)&((RotObj *)r3)->y = 0;
+    ((RotObj *)r3)->x = 0;
+    ((RotObj *)r3)->y = 0;
     __asm__ volatile("" : "+r"(r2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r2 += 0x5B40;
-    *(volatile s32 *)&((RotObj *)r3)->z = 0;
+    ((RotObj *)r3)->z = 0;
     a0r = &m;
     __asm__ volatile("" : "+r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     m.a0 = (void *)r2;

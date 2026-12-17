@@ -52,8 +52,7 @@ void ovl_09249_1068(void)
     s0->wC4 = id;
     func_00110648(id, 0);
     {
-        /* DEBT(REG): Keep next in $3 while advancing the index. */
-        register s32 next __asm__("$3") = s0->w04;
+        s32 next = s0->w04;
         s1->w3D0 = 0;
         s0->w04 = next + 1;
     }

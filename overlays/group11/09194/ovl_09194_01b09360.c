@@ -153,13 +153,13 @@ void func_01B09360(void *node, void *unused)
     /* DEBT(ORDER): Align the vertices before setting the blend state. */
     asm volatile("" : "+r"(vtx_tmp), "+r"(pkt_t1));
     vertexCount = 17;
-    *((float * volatile *) (&vtx_base)) = vtx_tmp;
+    *((float **) (&vtx_base)) = vtx_tmp;
     vtx = vtx_tmp;
     {
       u8 b16_v = 0x48;
       /* DEBT(ORDER): Materialize alpha before the vertex count. */
       asm volatile("" : "+r"(b16_v));
-      ((volatile TrailHeader *)pkt_t1)->blend.b.alpha = b16_v;
+      ((TrailHeader *)pkt_t1)->blend.b.alpha = b16_v;
     }
     vtx_a2 = vtx_tmp;
     pkt_v0 = header;
@@ -182,7 +182,7 @@ void func_01B09360(void *node, void *unused)
     a0_vtx = *((float * volatile *) (&vtx_base));
     /* DEBT(ORDER): Reload the vertex pointer before clearing the model flags. */
     asm volatile("" : "+r"(a0_vtx));
-    ((volatile TrailHeader *)&D_01B17B90)->flag = 0;
+    ((TrailHeader *)&D_01B17B90)->flag = 0;
     {
       /* DEBT(REG): Reserve t0 during primitive offset calculation. */
       register u32 d8 asm("$8");
@@ -190,9 +190,9 @@ void func_01B09360(void *node, void *unused)
       asm volatile("" : "=r"(d8));
       primitiveOffset = ((u32) prim_v1) - ((u32) pkt_t1);
     }
-    ((volatile TrailHeader *)pkt_v0)->blend.b.alphafix = 0;
+    ((TrailHeader *)pkt_v0)->blend.b.alphafix = 0;
     t1_4 = 4;
-    ((volatile TrailHeader *)pkt_v0)->nc = 0;
+    ((TrailHeader *)pkt_v0)->nc = 0;
     a1_v50 = tipPosition;
     /* DEBT(ORDER): Form the tip argument before writing packet offsets. */
     asm volatile("" : "+r"(a1_v50));
@@ -200,9 +200,9 @@ void func_01B09360(void *node, void *unused)
     strip = (TrailQuad *)(prim_v1 + 1);
     ((volatile TrailHeader *)pkt_v0)->va = vertexOffset;
     ((volatile TrailHeader *)pkt_v0)->na = 0;
-    ((volatile TrailHeader *)pkt_v0)->vna = 0;
+    ((TrailHeader *)pkt_v0)->vna = 0;
     ((volatile TrailPrim *)prim_v1)->ptype = t1_4;
-    ((volatile TrailPrim *)prim_v1)->flag = 0;
+    ((TrailPrim *)prim_v1)->flag = 0;
     ((volatile TrailPrim *)prim_v1)->tex0 = 0;
     f1_255 = 255.0f;
     /* DEBT(ORDER): Keep the blue scale live through color setup. */
@@ -309,7 +309,7 @@ void func_01B09360(void *node, void *unused)
           do
           {
             n = --n_s1;
-            ((volatile TrailQuad *)strip)->colors[1] = prev1;
+            ((TrailQuad *)strip)->colors[1] = prev1;
             strip->colors[0] = prev0;
             prev0 = stripColor(c0, dc0, sample, alpha);
             prev1 = stripColor(c1, dc1, sample, alpha);
@@ -358,7 +358,7 @@ void func_01B09360(void *node, void *unused)
     register u32 a2_2404 asm("$6");
     void *packet;
     u32 a3_48;
-    ((volatile TrailPrim *)strip)->ptype = -1;
+    ((TrailPrim *)strip)->ptype = -1;
     a2_2404 = 0x2404;
     t0_3550 = D_00303550;
     {
@@ -375,12 +375,12 @@ void func_01B09360(void *node, void *unused)
       asm volatile("" : "+r"(packet) : "r"(d4), "r"(d5), "r"(d7));
     }
     a3_48 = 0x48;
-    ((volatile TrailDraw *)&draw)->flags = a2_2404;
+    ((TrailDraw *)&draw)->flags = a2_2404;
     {
       void *a0_pkt = header;
       /* DEBT(ORDER): Set the model argument before storing the draw color. */
       asm volatile("" : "+r"(a0_pkt));
-      ((volatile TrailDraw *)&draw)->color = v1_c;
+      ((TrailDraw *)&draw)->color = v1_c;
       {
         /* DEBT(REG): Keep the shared projection matrix in v1 for repeated stores. */
         register void *v1_m60 asm("$3") = world;
@@ -407,8 +407,8 @@ void func_01B09360(void *node, void *unused)
         ((volatile TrailDraw *)&draw)->zeroC = 0;
         ((volatile TrailDraw *)&draw)->offset = 0;
         ((volatile TrailDraw *)&draw)->zero40 = 0;
-        ((volatile TrailDraw *)&draw)->projection[0] = v1_m60;
-        ((volatile TrailDraw *)&draw)->override = v1_m60;
+        ((TrailDraw *)&draw)->projection[0] = v1_m60;
+        ((TrailDraw *)&draw)->override = v1_m60;
         /* DEBT(ORDER): Complete the override store before the final two matrix stores. */
         asm volatile("" : : "m"(draw.override));
         draw.projection[2] = v1_m60;

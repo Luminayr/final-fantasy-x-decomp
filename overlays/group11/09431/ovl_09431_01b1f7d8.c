@@ -166,7 +166,7 @@ void func_01B1F7D8(TrailEffect *e)
             s32 off = ((s32)(s16)vc) << 4;
             register Prim *g_v0 asm("$2");
             __asm__ volatile("" : "+r"(off));
-            *((volatile s32 *)&((OmdH *)D_01B2E100)->flag) = 0;
+            *((s32 *)&((OmdH *)D_01B2E100)->flag) = 0;
             g_v0 = (Prim *)((u8 *)firstPoint + off);
             f1_0 = 1.0f;
             __asm__ volatile("" : "+r"(g_v0), "+f"(f1_0));
@@ -202,8 +202,8 @@ void func_01B1F7D8(TrailEffect *e)
         h2->nc = 0;
         h2->vna = 0;
         *((volatile s8 *)&g1->ptype) = pt;
-        *((volatile s8 *)&g1->flag) = 0;
-        *((volatile s16 *)&g1->pc) = 0;
+        *((s8 *)&g1->flag) = 0;
+        *((s16 *)&g1->pc) = 0;
         __asm__ volatile("" : : "m"(g1->pc));
         {
             register TrailEffect *e0 asm("$4") = e;
@@ -223,8 +223,8 @@ void func_01B1F7D8(TrailEffect *e)
             }
             *((volatile float *)&edge.w) = f1_0;
             *((volatile int *)&counts[0]) = c0;
-            *((volatile int *)&counts[1]) = c1;
-            *((volatile unsigned long *)&g2->tex0) = 0;
+            *((int *)&counts[1]) = c1;
+            *((unsigned long *)&g2->tex0) = 0;
         }
     }
     {
@@ -296,7 +296,7 @@ void func_01B1F7D8(TrailEffect *e)
                 g3 = group;
                 v1 += 1;
                 __asm__ volatile("" : "+r"(v1));
-                *((volatile u_long128 *)&delta) = z0;
+                *((u_long128 *)&delta) = z0;
                 v2 += 2;
                 CUR = c_inc;
                 g3 = (Prim *)((u8 *)g3 + 64);
@@ -530,7 +530,7 @@ last:
         register Vec *vp asm("$6");
         register void *lp asm("$7");
         Draw *dp;
-        *((volatile s8 *)&((Prim *)faces)->ptype) = m1;
+        *((s8 *)&((Prim *)faces)->ptype) = m1;
         col |= 0x8080;
         fl = 0x404;
         mat = 0x44;
@@ -543,7 +543,7 @@ last:
             *((volatile u32 *)&draw.color) = col;
             hp = h;
             wp = &world;
-            pkt = *(void * volatile *)&D_01B00048;
+            pkt = D_01B00048;
             vp = verts;
             lp = &view;
             dp = drawPtr;
@@ -558,8 +558,8 @@ last:
             *((volatile u32 *)&draw.zeroC) = 0;
             *((volatile unsigned long *)&draw.offset) = 0;
             *((volatile u32 *)&draw.zero40) = 0;
-            *((void * volatile *)&draw.projection[0]) = wp;
-            *((void * volatile *)&draw.override) = 0;
+            *((void **)&draw.projection[0]) = wp;
+            *((void **)&draw.override) = 0;
             __asm__ volatile("" : "+r"(wp) : "m"(draw.override));
             draw.projection[2] = wp;
             draw.projection[1] = wp;

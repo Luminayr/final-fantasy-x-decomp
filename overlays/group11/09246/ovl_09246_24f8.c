@@ -744,8 +744,7 @@ retry:
                                 t0_p = D_01B0CB7C;
                                 /* DEBT(ORDER): Keep t0_p live at this instruction boundary. */
                                 __asm__ volatile("" : "=r"(xf_v0), "+r"(t0_p) : "r"(v1_b), "r"(a1_p), "r"(a2_p), "r"(a3_1), "l"(xf), "r"(a0_b));
-                                /* DEBT(ORDER): Reload the transform pointer from the outgoing message. */
-                                a0_xf = *(P6Obj150 *volatile *)&stk.u.part.transform;
+                                a0_xf = stk.u.part.transform;
                                 v0_1 = 1;
                                 a0_xf->order = v0_1;
                                 stk.u.part.obj = v1_b;

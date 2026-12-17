@@ -24,7 +24,7 @@ int func_01B00DB0(Slot80 *arg)
 {
     sceVu0FMATRIX m0;
     sceVu0FMATRIX m1;
-    volatile sceVu0FVECTOR pad;
+    sceVu0FVECTOR pad;
     (void)pad;
 
     if (D_01B008BC == 0) {

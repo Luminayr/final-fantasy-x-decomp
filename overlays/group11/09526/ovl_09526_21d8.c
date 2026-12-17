@@ -143,9 +143,9 @@ static inline void call_2e78(void *p0, void *p4, void *p8, void *pC, u8 b10)
 {
     Arg2E78 a;
     a.p4 = p4;
-    *(volatile void **)&a.p0 = p0;
-    *(volatile void **)&a.p8 = p8;
-    *(volatile void **)&a.pC = pC;
+    a.p0 = p0;
+    a.p8 = p8;
+    a.pC = pC;
     a.b10 = b10;
     func_01B02E78(&a);
 }

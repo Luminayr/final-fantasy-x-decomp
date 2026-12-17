@@ -462,8 +462,8 @@ retry:
             /* DEBT(ORDER): Complete the u.m1[0] store before preparing the next argument. */
             __asm__ volatile("" : : "m"(u.m1[0]));
             p1 = u.m1;
-            *(volatile float *)&((float *)p1)[2] = f02;
-            *(volatile float *)&((float *)p1)[3] = f1;
+            ((float *)p1)[2] = f02;
+            ((float *)p1)[3] = f1;
             *(volatile float *)&obj->f6C = f1;
             *(volatile float *)&obj->f68 = f1;
             *(volatile float *)&obj->f64 = f1;

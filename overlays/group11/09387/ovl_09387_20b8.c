@@ -167,7 +167,6 @@ static inline void call_7d10_pb(ObjVec *pb, void *a1, ObjVec *pa, float one) {
     Call2 *a0r = p;
     __asm__ __volatile__("" : "+r"(a0r) : "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     f1 = 4.0f;
-    __asm__ __volatile__("" : "+f"(f1) : "r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     two = (void *)2;
     __asm__ __volatile__("" : : "r"(two), "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     pa->f2C = one;
@@ -250,8 +249,6 @@ static inline void call_a788_51(void *a1, void *a2, void *a5) {
     void *r4 = g_668;
     register void *r3 __asm__("$2") = g_790; /* DEBT(REG): pin to match ee-gcc register allocation */
     void *a0;
-    __asm__ __volatile__("" : "+r"(r4)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-    __asm__ __volatile__("" : "+r"(r3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     p->a1 = a1;
     __asm__ __volatile__("" : : "m"(p->a1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     a0 = g_19b0;
@@ -447,7 +444,6 @@ void func_01B020B8(Arg20B8 *arg)
 
             call_7d10_v(pa, pa48);
             one = 1.0f;
-            __asm__ __volatile__("" : "+f"(one)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             call_4130(g_1090, &pa->f20);
 
             pb = &g_11f0[1];

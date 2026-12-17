@@ -96,7 +96,7 @@ loop:
 
             {
                 void **p = a10.p;
-                *(volatile void **)&p[1] = s2;
+                p[1] = s2;
                 a10.m5c48.p08 = D_01B00648;
                 a10.m5c48.p00 = p5a0;
                 a10.m5c48.b0C = 0;
@@ -111,7 +111,7 @@ loop:
                     void *p0C;
                     u8 b10;
                 } *p20m = (void *)&a10.p[4];
-                *(volatile void **)&p20m->p04 = s2;
+                p20m->p04 = s2;
                 a10.p[6] = D_01B00648;
                 a10.p[4] = fp + 0x60;
                 a10.p[7] = 0;
@@ -123,7 +123,7 @@ loop:
                 void **p = a10.p;
                 void *t = p640;
                 a10.p[0] = t;
-                *(volatile void **)&p[1] = s2;
+                p[1] = s2;
                 func_01B096A0(p);
             }
             {
@@ -164,7 +164,7 @@ loop:
                 a10.p[0] = s7;
                 pa40 = ta40;
                 p_arg = p;
-                *(volatile void **)&p[1] = s2;
+                p[1] = s2;
                 func_01B096A0(p_arg);
             }
 
@@ -178,7 +178,7 @@ loop:
                 {
                     void **p = a10.p;
                     a10.p[0] = s3;
-                    *(volatile void **)&p[1] = s2;
+                    p[1] = s2;
                     func_01B0B380(p);
                 }
 
@@ -221,7 +221,7 @@ loop:
                 {
                     void **p = a10.p;
                     a10.p[0] = s4;
-                    *(volatile void **)&p[1] = s2;
+                    p[1] = s2;
                     func_01B096A0(p);
                 }
 
@@ -245,7 +245,7 @@ loop:
             {
                 void **p = a10.p;
                 a10.p[0] = s5;
-                *(volatile void **)&p[1] = s2;
+                p[1] = s2;
                 func_01B096A0(p);
             }
 
@@ -258,10 +258,10 @@ loop:
                 register u8 *d800 __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 a10.p[3] = s4;
                 a10.p[0] = fp + 0x8F0;
-                *(volatile void **)&p[2] = d800;
+                p[2] = d800;
                 a10.p[4] = s3;
                 a10.p[5] = s5;
-                *(volatile void **)&p[1] = s2;
+                p[1] = s2;
                 func_01B0C038(p);
             }
 
@@ -305,7 +305,7 @@ loop:
             {
                 u8 *s0 = D_01B00AB0;
                 void **p = a10.p;
-                *(volatile void **)&p[1] = D_01B00A48;
+                p[1] = D_01B00A48;
                 a10.p[0] = s0;
                 func_01B089E8(p);
 
@@ -342,7 +342,7 @@ loop:
                     __asm__ volatile("" : "+r"(d640), "+r"(d770), "+r"(v1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     a10.p[2] = v1;
                 }
-                *(volatile void **)&p[3] = d770;
+                p[3] = d770;
                 a10.p[4] = d640;
                 a10.p[0] = pa40;
                 a10.p[5] = 0;
@@ -396,7 +396,7 @@ loop:
 
             a10.p[2] = fp + 0x5A0;
             a10.p[0] = s3;
-            *(volatile void **)&p[1] = s1;
+            p[1] = s1;
             func_01B09B70(p);
 
             *(u8 *)(fp + 0xB34) = 3;
@@ -409,10 +409,10 @@ loop:
                 __asm__ volatile("" : "+r"(d640), "+r"(d800), "+r"(k1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p[1] = s1;
                 p_arg = p;
-                *(volatile void **)&p[2] = d800;
+                p[2] = d800;
                 a10.p[3] = s3;
                 a10.p[4] = d640;
-                *(volatile void **)&p[5] = k1;
+                p[5] = k1;
                 a10.p[0] = s2;
                 func_01B0D928(p_arg);
             }
@@ -497,10 +497,10 @@ loop:
                 void *k2;
                 p[1] = v1;
                 k2 = (void *)2;
-                *(volatile void **)&p[2] = v0;
+                p[2] = v0;
                 a10.p[3] = s2;
                 a10.p[4] = d640;
-                *(volatile void **)&p[5] = k2;
+                p[5] = k2;
                 a10.p[0] = s3;
                 func_01B0D928(p);
             }

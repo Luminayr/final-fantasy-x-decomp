@@ -854,8 +854,6 @@ again:
             }
             {
                 float *e0_f20 = &e0->v.x;
-                /* DEBT(ORDER): Keep e0_f20 live during the final effect. */
-                __asm__ volatile("" : "+r"(e0_f20)); /* DEBT(ORDER): Preserve scheduling around p[1].p. */
                 a[4].p = p2ca0;
                 a[5].p = e0_f20;
                 e1 = e0 + 1;

@@ -56,7 +56,7 @@ void func_01B0A900(MsgA900 *a0)
             void *pad_all[12];
         } u;
         void *m2[1];
-        u8 *volatile base;
+        u8 *base;
         int saved_mask;
     } frame;
     register ObjA900 *s5 __asm__("$21") = a0->obj; /* DEBT(REG): pin to match ee-gcc register allocation */

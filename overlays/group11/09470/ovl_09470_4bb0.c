@@ -52,7 +52,7 @@ typedef union {
 
 typedef struct {
     u8 pad00[8];
-    volatile unsigned long q08;
+    unsigned long q08;
     float (*light_colors)[4];
     float (*light_directions)[4];
     u8 pad18[0x18];
@@ -63,7 +63,7 @@ typedef struct {
     Vec *vector4C;
     float f50;
     float f54;
-    volatile unsigned long q58;
+    unsigned long q58;
 } DrawCtx;
 
 extern unsigned long D_006F2D10;

@@ -34,7 +34,7 @@ void ovl_09424_0d10(P8Task *a0)
         p08 = a0->top;
         *(volatile u16 *)&o1->flags = t1 & ~1;
         *(volatile u16 *)&o2->flags = t2 & ~4;
-        *(volatile s32 *)&a0->arg.value = c3;
-        *(volatile P8TaskFn *)&p08->fn = p0a30;
+        a0->arg.value = c3;
+        p08->fn = p0a30;
     }
 }

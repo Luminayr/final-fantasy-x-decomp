@@ -93,7 +93,7 @@ void ovl_09556_01b05708(Obj5708 *s0, void *s3, void *s2, u32 a3)
         s6c0 = g_sym_06c0;
         f *= 0.08400001f;
         *(void * volatile *)&u.m[7] = sub2d0;
-        *(void * volatile *)&u.m[9] = s0->sub300;
+        u.m[9] = s0->sub300;
 
         p1r = u.m + 4;
         *(volatile float *)&s0->v320[3] = f;

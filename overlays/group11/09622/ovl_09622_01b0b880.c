@@ -57,11 +57,11 @@ void func_01B0B880(PairedEffect *s0, P6PairActor *a1, P6PairActor *a2, s32 fp, P
     firstTransform = &s0->transform[0];
     {
         void **p = &args[P6_SECOND];
-        *(volatile void **)&args[P6_SECOND] = root;
-        *(volatile void **)&p[2] = D_01B006C0;
-        *(volatile void **)&p[1] = s1;
-        *(volatile void **)&p[3] = D_01B00720;
-        *(volatile void **)&p[4] = D_01B006F0;
+        *(void **)&args[P6_SECOND] = root;
+        *(void **)&p[2] = D_01B006C0;
+        *(void **)&p[1] = s1;
+        *(void **)&p[3] = D_01B00720;
+        *(void **)&p[4] = D_01B006F0;
         func_01B14E08(p);
     }
 

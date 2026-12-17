@@ -311,7 +311,7 @@ again:
             /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(lb), "+r"(rl) : "r"(bodyPosition), "r"(bodyScale) : "memory");
             target = D_01B008E0;
-            *(u8 *volatile *)&p->link.b = lb;
+            p->link.b = lb;
             lc = D_01B00910;
             *(LinkNode**)&a.link.object = rl;
             /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
@@ -350,7 +350,7 @@ again:
             a0p = p;
             /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(a0p) : : "memory");
-            *(u8 *volatile *)&p->resource.source = componentData;
+            p->resource.source = componentData;
             *(u8**)&p->resource.target = target;
             *(struct Oef2Hdr**)&a.resource.resource = res;
             snd = ACD_V(ResourceNode *, r[SLOT_SOUND]);
@@ -361,8 +361,8 @@ again:
         {
             u32 f = w->sound.flags;
             ResourceNode *so = ACD_V(ResourceNode *, r[SLOT_SOUND]);
-            *(ResourceNode *volatile *)&a.word.object = so;
-            *(volatile u32 *)&w->sound.flags = f | 6;
+            a.word.object = so;
+            w->sound.flags = f | 6;
             a.word.value = 0;
             func_01B15240(p);
         }
@@ -564,7 +564,7 @@ again:
             /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__ volatile("" : "+r"(res), "+r"(re), "+r"(a0p) : "r"(par) : "memory");
             a.effect.object = (AnimationNode *)re;
-            *(u8 *volatile *)&p->effect.parent = par;
+            p->effect.parent = par;
             *(AnimationPrograms *volatile *)&a.effect.resource = res;
             dat = D_01B17E88_g2;
             *(ComponentTransformNode *volatile *)&a.effect.transform = rightTransform;
@@ -1135,8 +1135,6 @@ again:
                     res = *(AnimationPrograms **)(h1 + 32436);
                     par = (u8 *)(h2 + 3056);
                 }
-                /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
-                __asm__ volatile("" : "+r"(res), "+r"(par) : "r"(dat) : "memory");
                 a.effect.object = (AnimationNode *)effect;
                 dat = D_01B17E88;
                 *(u8**)&p->effect.parent = par;

@@ -146,7 +146,7 @@ retry:
             func_002DD0B0(s + 0xB0, s + 0x2C0);
 
             {
-                float y = *(volatile float *)(s + 0xB4);
+                float y = *(float *)(s + 0xB4);
                 arg.p.a = s4;
                 y -= 0.2f;
                 p->b = D_01B00B18;
@@ -165,7 +165,7 @@ retry:
                             register Args6 *q __asm__("$3") = &arg.u.q; /* DEBT(REG): pin to match ee-gcc register allocation */
                             __asm__("" : "+r"(q) : "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             arg.u.q.a = s5;
-                            *(volatile float *)(s + 0xE8) = f0;
+                            *(float *)(s + 0xE8) = f0;
                             __asm__ volatile("" : "+f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             c8f0 = D_01B008F0;
                             *(float *)(s + 0xEC) = f1;

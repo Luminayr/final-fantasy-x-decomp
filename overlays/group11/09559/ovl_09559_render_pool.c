@@ -68,8 +68,7 @@ void func_01B06038(void)
                 draw.color = color;
                 shape = sprite->shape;
                 frame = (Frame *)(shape + (0x10 + index * 8));
-                /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to packet. */
-                packet = *(void *volatile *)&D_006A3BCC;
+                packet = *(void **)&D_006A3BCC;
                 offset = frame->offset;
                 draw.packet = packet;
                 D_006A3BCC = func_002CD590(shape + offset, out);

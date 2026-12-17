@@ -90,13 +90,13 @@ void ovl_09640_1250(void)
         f9 = 9.0f;
         s0 = &s1->sub4D8;
         *(volatile float *)&s2->fC4 = f3;
-        *(volatile BlurFinish *)&s1->sub48C.onFinish = 0;
+        s1->sub48C.onFinish = 0;
         *(volatile float *)&s2->vD0.y = f0;
         *(s32 volatile *)&a48c->start = n40;
         y = s1->v450.y;
-        *(s32 volatile *)&a48c->delay = n50;
+        a48c->delay = n50;
         s1->v440.y = y;
-        *(s32 volatile *)&a48c->end = 0;
+        a48c->end = 0;
         s1->v420.y = y - f9;
         s1->v3C0.y = y - f9;
         func_01B07798(a48c, 1);

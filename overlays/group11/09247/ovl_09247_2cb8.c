@@ -132,7 +132,7 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
             __asm__("" : "+r"(p9B0), "+r"(p0B0), "+r"(q) : "m"(u.s.q.f10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.s.q.f10 = p0B0;
             p9B0 += 0x9B0;
-            ((volatile Param6 *)q)->f4 = D_01B00C38;
+            ((Param6 *)q)->f4 = D_01B00C38;
             q->f14 = p9B0;
             func_01B0B250(q);
         }
@@ -179,7 +179,7 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
             *(void * volatile *)&u.p.fc = p020;
             *(volatile float *)&obj->f0AC = f0;
             *(void * volatile *)&u.p.f14 = p080;
-            *(void * volatile *)&u.p.f0 = obj->s0E0;
+            u.p.f0 = obj->s0E0;
             u.p.f10 = p9E0;
             func_01B0B250(pp);
         }

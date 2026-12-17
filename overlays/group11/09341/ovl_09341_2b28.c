@@ -249,7 +249,7 @@ void func_01B02B28(Visitor *visitor)
         func_002F8660(0);
         func_002DAC50(node->tex_buf, node->clut);
         {
-            register s32 ok __asm__("$3") = (zero_cnt < 256); /* DEBT(REG): pin to match ee-gcc register allocation */
+            s32 ok = (zero_cnt < 256);
             if (!ok) {
                 frame.arg3 = node;
                 func_01B03920(&frame.arg3);

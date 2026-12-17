@@ -162,7 +162,7 @@ void ovl_09645_01b06780(Arg6780 *arg0) {
             func_001B6210(g_sym_0740, 0);
 
             {
-                register u8 *p26e0 __asm__("$3") = g_sym_26e0; /* DEBT(REG): pin to match ee-gcc register allocation */
+                u8 *p26e0 = g_sym_26e0;
                 msg.p[0] = p2830;
                 msg.p[1] = p26e0;
                 fn_01b0a058(&msg);

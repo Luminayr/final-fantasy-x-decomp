@@ -126,8 +126,8 @@ retry:
                 *(volatile float *)(s + 0x6694) = 255.0f;
                 *(volatile float *)(s + 0x669C) = 128.0f;
                 *(volatile float *)(s + 0x66A8) = fz;
-                *(volatile float *)(s + 0x66A4) = fz;
-                *(volatile float *)(s + 0x66A0) = fz;
+                *(float *)(s + 0x66A4) = fz;
+                *(float *)(s + 0x66A0) = fz;
 
                 {
                     register float f2 __asm__("$f2") = 0.025f; /* DEBT(REG): pin to match ee-gcc register allocation */
