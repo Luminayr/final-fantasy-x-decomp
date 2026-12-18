@@ -35,9 +35,8 @@ int func_0010D048(void)
     return 0;
 }
 
-s32 func_0010D0A0(ChrTextureUpload *arg0, int cnt, int base, int idx)
+s32 func_0010D0A0(ChrTextureUpload *tbl, int cnt, int base, int idx)
 {
-    register ChrTextureUpload *tbl __asm__("$16") = arg0; /* DEBT(REG): keep the upload cursor in s0 across base writes. */
     int i;
 
     if (idx == -1) {

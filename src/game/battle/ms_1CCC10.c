@@ -52,22 +52,17 @@ void func_001CCD10(CdReadRequest *req) {
 }
 
 s32 func_001CCD38(s32 a, s32 b) {
-    s32 index;
-    s32 result;
-    u16 *entry;
-    u16 start;
+    s32 result = -1;
 
-    result = -1;
     if (a < 0x400) {
-        u16 *base = D_00317370;
-        index = b + 1;
-        /* DEBT(CAST): integer address arithmetic keeps the halfword loads based on a0. */
-        entry = (u16 *)((u32)a * sizeof(*base) + (u32)base);
+        u16 *entry;
+        u16 start;
+        b++;
+        entry = (u16 *)((u32)a * sizeof(*entry) + (u32)D_00317370);
         start = entry[0];
-        if (index < entry[1] - start) {
-            result = start + index;
+        if (b < entry[1] - start) {
+            result = start + b;
         }
-        __asm__("" :  : "r"(index)); /* DEBT(ORDER): keep the incremented index live through the range check. */
     }
     return result;
 }
