@@ -368,7 +368,7 @@ void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     register u32 t2 __asm__("$10");
     u32 t3;
     u32 t4;
-    register u32 t5 __asm__("$13");
+    u32 t5;
     register u32 t6 __asm__("$14");
     register u32 t7 __asm__("$15");
     register u32 s0 __asm__("$16");
