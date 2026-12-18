@@ -2206,29 +2206,28 @@ void func_00275F00(T6_PObj *o, PtEmitterB *k, T6_PrEnt *ctx)
     T6_PSysB *s = SLOT_WORK(T6_PSysB, o, ctx, 0);
     float mat[4][4];
     int i;
-    register int delay __asm__("$2") = s->delay; /* DEBT(REG): reuse v0 for the delay before and after the burst */
 
-    if (delay == 0) {
-        func_002DCF48(mat, D_006A3970);
-        for (i = 0; i < k->draw.burst; i++) {
-            Particle *p = &s->parts[s->next];
-            Vec4 *position;
-            func_00275DF0(p, k, s);
-            position = &p->position;
-            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
-                             "sqc2     $vf31, 0(%1)"
-                             :
-                             : "r"(mat[3]), "r"(position)
-                             : "memory");
-            func_00270E40(&position->x, k->spread, k->spreadMode);
-            if (++s->next >= (u32)k->count) {
-                s->next = 0;
-            }
-        }
-        delay = k->draw.interval;
+    if (s->delay != 0) {
+        s->delay--;
+        return;
     }
-    s->delay = delay - 1;
-    __asm__(""); /* DEBT(ORDER): store the delay before restoring ra */
+    func_002DCF48(mat, D_006A3970);
+    for (i = 0; i < k->draw.burst; i++) {
+        Particle *p = &s->parts[s->next];
+        Vec4 *position;
+        func_00275DF0(p, k, s);
+        position = &p->position;
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(mat[3]), "r"(position)
+                         : "memory");
+        func_00270E40(&position->x, k->spread, k->spreadMode);
+        if (++s->next >= (u32)k->count) {
+            s->next = 0;
+        }
+    }
+    s->delay = k->draw.interval - 1;
 }
 
 
