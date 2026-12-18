@@ -268,7 +268,6 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                 /* DEBT(REG): Retail clears a0 at triangle entry even though its value is unused. */
                 u32 a0_z = 0;
                 /* DEBT(FAKE): Reproduce the unused zero assigned at each triangle entry. */
-                __asm__("" :  : "r"(a0_z));
 
                 __asm__ volatile("lqc2     $vf24, 0x40(%0)\n"
                                  "vsub.xyz $vf24xyz, $vf24xyz, $vf21xyz\n"

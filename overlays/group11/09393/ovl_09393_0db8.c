@@ -61,13 +61,12 @@ void func_01B00DB8(void *a0)
             __asm__ volatile("lq       $7, 0(%1)\n"
                              "sq       $7, 0(%0)"
                              :
-                             : "r"(dp), "r"(src)
+                             : "r"(dp), "r"(src), "r"(i)
                              : "$7", "memory");
             i++;
             src++;
             dp += 0x40;
             /* DEBT(ORDER): Form both vector addresses before the quadword load. */
-            __asm__("" :  : "r"(i));
         }
     }
     if (1 == r1 && r2 == r1) {

@@ -2180,7 +2180,7 @@ int opus_end_all_sub(int a)
 {
     /* DEBT(REG): the fill loop runs on the registers of the original; `i = 0` sits behind an empty asm statement
      * because the original tests `i < n` before the first pass (DEBT(FAKE)) */
-    register u8 *o __asm__("$5") = *(u8 **)((u8 *)D_0054D5E8 + 4);
+    u8 *o = *(u8 **)((u8 *)D_0054D5E8 + 4);
     OpEffectStatus *e;
     u32 key;
 
@@ -2215,7 +2215,7 @@ int opus_end_all_sub(int a)
                 i++;
                 c = i < n;
                 __asm__ volatile("nop\n"
-                                 "sll      $0, $0, 0");
+                                 "sll      $0, $0, 0" : "+r"(o) : : "memory");
             } while (c);
         }
     }

@@ -620,7 +620,7 @@ loop:
     {
         int cur = lpamng->moveNode;
         int off; /* DEBT(REG): keep the node offset separate from the address */
-        register WorkEnt *e0 __asm__("$4"); /* DEBT(REG): node address before path lookup */
+        WorkEnt *e0; /* DEBT(REG): node address before path lookup */
         register int ex __asm__("$3"); /* DEBT(REG): x coordinate before float conversion */
         off = cur * sizeof(WorkEnt) + offsetof(GlobalWork, ents);
         e0 = (WorkEnt *)((u8 *)lpamng + off);

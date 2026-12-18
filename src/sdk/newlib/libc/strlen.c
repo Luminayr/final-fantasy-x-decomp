@@ -40,9 +40,8 @@ int func_002F0840(const char *string)
                     register u_long128 result __asm__("$4"); /* DEBT(REG): result in $4 holds the masked per-byte terminator flags for the next quadword. */
                     cursor += 16;
                     diff = *(const u_long128 *)cursor;
-                __asm__("" : "+r"(cursor) : "r"(scan)); /* DEBT(ORDER): Keep the saved scan start and advancing cursor distinct on loop entry. */
                     __asm__ volatile("pnor %0, $0, %1" : "=r"(inverse) : "r"(diff));
-                    __asm__ volatile("psubb %0, %1, %2" : "=r"(diff) : "r"(diff), "r"(quadOnes));
+                    __asm__ volatile("psubb %0, %1, %2" : "=r"(diff) : "r"(diff), "r"(quadOnes), "r"(scan), "r"(cursor));
                     __asm__ volatile("pand %0, %1, %2" : "=r"(diff) : "r"(diff), "r"(inverse));
                     __asm__ volatile("pand %0, %1, %2" : "=r"(result) : "r"(diff), "r"(quadSigns));
                     __asm__ volatile("pcpyud %0, %1, %2" : "=r"(high) : "r"(result), "r"(found));

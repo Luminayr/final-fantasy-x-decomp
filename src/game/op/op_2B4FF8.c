@@ -182,13 +182,12 @@ void op_unit_m_scale2(int *m, int *s)
     s2 = s[2];
     s0 = s[0];
     /* DEBT(ORDER): Read all scale components before the first matrix clear. */
-    __asm__("" :  : "r"(s0), "r"(s1), "r"(s2));
     __asm__ volatile("sq       $0, 0x0(%0)\n"
                      "sq       $0, 0x10(%0)\n"
                      "sq       $0, 0x20(%0)\n"
                      "sq       $0, 0x30(%0)"
                      :
-                     : "r"(m)
+                     : "r"(m), "r"(s0), "r"(s1), "r"(s2)
                      : "memory");
     m[5] = s1;
     m[10] = s2;
@@ -744,7 +743,7 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
             }
             return 0;
         } else {
-            register float c __asm__("$f0") = 128.0f; /* DEBT(REG): hold 128.0f in $f0 */
+            float c = 128.0f; /* DEBT(REG): hold 128.0f in $f0 */
             float hi = deg0 + c;
             sx1 = deg0 - c;
             if (op_deg_in_check(deg1, sx1, hi)) {

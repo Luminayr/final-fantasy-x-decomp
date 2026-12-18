@@ -2688,7 +2688,6 @@ void func_0025F898(void)
             float *v = e->v10;
             float f;
 
-            __asm__("" : : "r"(view), "r"(model), "r"(hi16), "r"(w), "r"(w)); /* DEBT(ORDER): keep both matrix bases and the scratch buffer live across projection */
             VU0_ABM_APPLY_POINT(v2, mat, v);
             f = e->radius;
             pp->valid = 0;
@@ -2698,7 +2697,7 @@ void func_0025F898(void)
                     u32 cflag;
                     u64 c;
 
-                    __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(w->projected[0][3]));
+                    __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(w->projected[0][3]), "r"(view), "r"(model), "r"(hi16), "r"(w), "r"(w));
                     VU0_ABM_PERSP_DIV(v2, bits);
                     c = 0x44E0000044D80000ULL;
                     __asm__ volatile("qmtc2.ni %0, $vf4" : : "r"(c));

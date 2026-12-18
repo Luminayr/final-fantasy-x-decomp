@@ -850,7 +850,7 @@ int MsInsertChrCommand(int id, int target, int mode) {
         break;
     case 2: {
         /* DEBT(REG): materialize the mode 2 command byte in v1. */
-        register int v16 __asm__("$3") = 0x16;
+        int v16 = 0x16;
         cmd->action.motionType = v16;
         flag = 0x40;
         if (c->fB9 == 0) {

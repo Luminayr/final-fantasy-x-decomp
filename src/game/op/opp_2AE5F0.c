@@ -468,7 +468,7 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
     register u64 a0 __asm__("$4"); /* DEBT(REG): Keep a0 in $4 for the store to p->clamp.data. */
     register u64 a1 __asm__("$5"); /* DEBT(REG): Keep a1 in $5 for the store to p->clamp.reg. */
     u64 a2;
-    register s32 a3 __asm__("$7"); /* DEBT(REG): a3 in $7 holds the scalar bits transferred into the packet's VU calculation. */
+    s32 a3; /* DEBT(REG): a3 in $7 holds the scalar bits transferred into the packet's VU calculation. */
     register u64 t0 __asm__("$8"); /* DEBT(REG): Keep t0 in $8 for the store to p->test.reg. */
     register u64 t1 __asm__("$9"); /* DEBT(REG): Keep t1 in $9 for the store to p->texa.reg. */
     u32 t2;
@@ -511,7 +511,7 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
                      :
                      : "r"(a3));
     __asm__ volatile("qmfc2.ni %0, $vf31"
-                     : "=r"(a3));
+                     : "=r"(a3) : "r"(a3));
     p->test.data = a2;
     OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing a3. */
     a3 = a3 * k13;
@@ -637,7 +637,7 @@ void func_002AEFB8(ScriptSub *a)
     register u64 a0 __asm__("$4"); /* DEBT(REG): Keep a0 in $4 for the store to p->clamp.data. */
     register u64 a1 __asm__("$5"); /* DEBT(REG): Keep a1 in $5 for the store to p->clamp.reg. */
     u64 a2;
-    register s32 a3 __asm__("$7"); /* DEBT(REG): a3 in $7 holds the scalar bits transferred into the packet's VU calculation. */
+    s32 a3; /* DEBT(REG): a3 in $7 holds the scalar bits transferred into the packet's VU calculation. */
     register u64 t0 __asm__("$8"); /* DEBT(REG): Keep t0 in $8 for the store to p->test.reg. */
     register u64 t1 __asm__("$9"); /* DEBT(REG): Keep t1 in $9 for the store to p->texa.reg. */
     u32 t2;
@@ -678,7 +678,7 @@ void func_002AEFB8(ScriptSub *a)
                      :
                      : "r"(a3));
     __asm__ volatile("qmfc2.ni %0, $vf31"
-                     : "=r"(a3));
+                     : "=r"(a3) : "r"(a3));
     p->test.data = a2;
     a3 = a3 * k13;
     p->test.reg = t0;

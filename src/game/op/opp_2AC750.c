@@ -1305,7 +1305,7 @@ typedef struct {
  * the caller to apply after adding the optional finish position. */
 static inline void oppPolarPosition(ScriptThread *th, AnimWork *e)
 {
-    register u32 a __asm__("$3"); /* DEBT(REG): Pass the angle bits to vf31 and receive the integer index in v1. */
+    u32 a; /* DEBT(REG): Pass the angle bits to vf31 and receive the integer index in v1. */
     u32 k;
     float *tb;
     register u32 ix __asm__("$2"); /* DEBT(REG): Keep the sine and cosine addresses in v0 across the two loads. */
@@ -1320,7 +1320,7 @@ static inline void oppPolarPosition(ScriptThread *th, AnimWork *e)
                      :
                      : "r"(a));
     __asm__ volatile("qmfc2.ni %0, $vf31"
-                     : "=r"(a));
+                     : "=r"(a) : "r"(a));
     tb = eff_sin_t;
     /* DEBT(FAKE): hides the table address so that only its `lui` half is shared with the reload below */
     __asm__("" : "+r"(tb));
@@ -1534,11 +1534,10 @@ dispatch:
         func_00107428(chr, (s32)e->finishArgs[1], 0, (Vec4 *)th->mC0[1]);
         {
             t0 = 0x70000000;
-            __asm__("" :  : "r"(t0)); /* DEBT(FAKE): Preserve the unused constant load before the VU interpolation. */
             __asm__ volatile("qmtc2.ni %0, $vf27\n"
                              "vmulx.xyzw $vf16, $vf16, $vf27x"
                              :
-                             : "r"(0x3D800000));
+                             : "r"(0x3D800000), "r"(t0));
             AMM_LOAD(29, e, finishArgs);
             __asm__ volatile("lqc2     $vf30, 0xC0(%0)\n"
                              "lqc2     $vf31, 0xD0(%0)\n"
