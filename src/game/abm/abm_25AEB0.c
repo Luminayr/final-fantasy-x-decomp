@@ -1104,31 +1104,20 @@ void func_0025CD18(void)
                                  : "r"(modelMatrix)
                                  : "memory");
                 modelMatrix[0] = modelMatrix[5] = modelMatrix[10] = 1.0f;
-                {
-                    /* DEBT(REG): temporaries of the original (x, y, z, 1) packing sequence */
-                    register float *tr __asm__("$2");
-                    register int t3 __asm__("$11");
-                    register int t0 __asm__("$8");
-                    register int t1 __asm__("$9");
-                    register int t2 __asm__("$10");
-
-                    __asm__(""); /* DEBT(ORDER) */
-                    tr = trans;
-                    t3 = 1;
-                    t0 = ent->x;
-                    t1 = ent->y;
-                    __asm__(""); /* DEBT(ORDER) */
-                    t2 = ent->z;
-                    __asm__("pextlw %0, %1, %2" : "=r"(t0) : "r"(t2), "r"(t0));
-                    __asm__("pextlw %0, %1, %2" : "=r"(t2) : "r"(t3), "r"(t1));
-                    __asm__("pextlw %0, %1, %2" : "=r"(t0) : "r"(t2), "r"(t0));
-                    __asm__ volatile("qmtc2.ni %0, $vf4\n"
-                                     "vitof0.xyzw $vf4, $vf4\n"
-                                     "sqc2     $vf4, 0(%1)"
-                                     :
-                                     : "r"(t0), "r"(tr)
-                                     : "memory");
-                }
+                __asm__ volatile(
+                    "addiu    $11, $0, 1\n\t"
+                    "lh       $8, 0(%0)\n\t"
+                    "lh       $9, 2(%0)\n\t"
+                    "lh       $10, 4(%0)\n\t"
+                    "pextlw   $8, $10, $8\n\t"
+                    "pextlw   $10, $11, $9\n\t"
+                    "pextlw   $8, $10, $8\n\t"
+                    "qmtc2.ni $8, $vf4\n\t"
+                    "vitof0.xyzw $vf4, $vf4\n\t"
+                    "sqc2     $vf4, 0(%1)"
+                    :
+                    : "r"(ent), "r"(trans)
+                    : "$8", "$9", "$10", "$11", "memory");
                 mat = (u8 *)lpamng + off;
                 /* view = lpamng matrix (0x113D0) * model */
                 __asm__ volatile("lqc2     $vf28, 0(%0)\n"
@@ -1654,67 +1643,49 @@ void func_0025D7E8(AbmPlainStrip *w, AbmLinkSample *src, int n)
 typedef struct { s64 col; s64 one; s64 xy; int z; int f; s64 xy2; int z2; int f2; } AbmStripVtx;
 typedef struct { s64 tag[2]; AbmStripVtx v[7]; } AbmStripPkt;
 
-/* out = matrix * (x, y, z, 1); the multi-input lqc2/sqc2 forms (DEBT(ORDER)/DEBT(REG)) stand in for the original single inline-asm
- * statements: they keep all operands of one VU operation live together, which sets register priorities as in the original */
 #define XFORM1_25DFD0(src, mat, dst) \
-    VU0_LQC2_IN1(27, src, mat); \
-    VU0_LQC2(28, 0x0, mat); \
-    VU0_LQC2(29, 0x10, mat); \
-    VU0_LQC2(30, 0x20, mat); \
-    VU0_LQC2(31, 0x30, mat); \
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x"); \
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y"); \
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z"); \
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w"); \
-    VU0_SQC2(26, 0x0, dst)
-#define XFORM3_25DFD0(src, mat, dst) \
-    VU0_LQC2_INPUTS(27, src, mat, dst); \
-    VU0_LQC2(28, 0x0, mat); \
-    VU0_LQC2(29, 0x10, mat); \
-    VU0_LQC2(30, 0x20, mat); \
-    VU0_LQC2(31, 0x30, mat); \
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x"); \
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y"); \
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z"); \
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w"); \
-    VU0_SQC2(26, 0x0, dst)
-#define XFORM2_25DFD0(src, mat, dst) \
-    VU0_LQC2_INPUTS(27, src, mat, dst); \
-    VU0_LQC2(28, 0x0, mat); \
-    VU0_LQC2(29, 0x10, mat); \
-    VU0_LQC2(30, 0x20, mat); \
-    VU0_LQC2(31, 0x30, mat); \
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf27x"); \
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf27y"); \
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf27z"); \
-    VU0_OP("vmaddw.xyzw $vf26, $vf31, $vf0w"); \
-    VU0_SQC2_IN1(26, dst, src)
+    __asm__ volatile("lqc2     $vf27, 0(%0)\n" \
+                     "lqc2     $vf28, 0(%1)\n" \
+                     "lqc2     $vf29, 0x10(%1)\n" \
+                     "lqc2     $vf30, 0x20(%1)\n" \
+                     "lqc2     $vf31, 0x30(%1)\n" \
+                     "vmulax.xyzw ACC, $vf28, $vf27x\n" \
+                     "vmadday.xyzw ACC, $vf29, $vf27y\n" \
+                     "vmaddaz.xyzw ACC, $vf30, $vf27z\n" \
+                     "vmaddw.xyzw $vf26, $vf31, $vf0w\n" \
+                     "sqc2     $vf26, 0(%2)" \
+                     : : "r"(src), "r"(mat), "r"(dst) : "memory")
+#define XFORM3_25DFD0(src, mat, dst) XFORM1_25DFD0(src, mat, dst)
+#define XFORM2_25DFD0(src, mat, dst) XFORM1_25DFD0(src, mat, dst)
 #define PDIV_25DFD0(qv, p, R) { \
-    register float q_ __asm__(R) = (qv); /* DEBT(REG): w kept in an FPU register, moved to a GPR for qmtc2 as in the original */ \
-    VU0_LQC2_IN1(4, p, q_); \
-    VU0_QMTC2_NI(5, q_); \
-    VU0_OP("vdiv Q, $vf0w, $vf5x"); \
-    VU0_OP("vwaitq"); \
-    VU0_OP("vmulq.xyz $vf4, $vf4, Q"); \
-    VU0_SQC2(4, 0x0, p); }
+    float q_ = (qv); \
+    __asm__ volatile("lqc2     $vf4, 0(%0)\n" \
+                     "qmtc2.ni %1, $vf5\n" \
+                     "vdiv     Q, $vf0w, $vf5x\n" \
+                     "vwaitq\n" \
+                     "vmulq.xyz $vf4, $vf4, Q\n" \
+                     "sqc2     $vf4, 0(%0)" \
+                     : : "r"(p), "r"(q_) : "memory"); }
 #define CLIP_25DFD0(c, p, flag) \
-    VU0_OP("vsub.xyzw $vf4, $vf0, $vf0"); \
+    __asm__ volatile("vsub.xyzw $vf4, $vf0, $vf0"); \
     c = 0x4580000045800000ULL; \
-    VU0_LQC2(7, 0x0, p); \
-    VU0_QMTC2_NI(6, c); \
-    VU0_CTC2_NI_ZERO(16); \
-    VU0_OP("vsub.xyw $vf5, $vf7, $vf4"); \
-    VU0_OP("vsub.xy $vf5, $vf6, $vf7"); \
-    VU0_OP("vnop"); \
-    VU0_OP("vnop"); \
-    VU0_OP("vnop"); \
-    VU0_OP("vnop"); \
-    VU0_OP("vnop"); \
-    VU0_CFC2_NI(flag, 16)
+    __asm__ volatile("lqc2     $vf7, 0(%1)\n" \
+                     "qmtc2.ni %2, $vf6\n" \
+                     "ctc2.ni  $0, $vi16\n" \
+                     "vsub.xyw $vf5, $vf7, $vf4\n" \
+                     "vsub.xy  $vf5, $vf6, $vf7\n" \
+                     "vnop\n" \
+                     "vnop\n" \
+                     "vnop\n" \
+                     "vnop\n" \
+                     "vnop\n" \
+                     "cfc2.ni  %0, $vi16" \
+                     : "=r"(flag) : "r"(p), "r"(c) : "memory")
 #define FTOI_25DFD0(src, dst) \
-    VU0_LQC2_IN1(8, src, dst); \
-    VU0_OP("vftoi4.xy $vf7, $vf8"); \
-    VU0_SQC2(7, 0x0, dst)
+    __asm__ volatile("lqc2     $vf8, 0(%0)\n" \
+                     "vftoi4.xy $vf7, $vf8\n" \
+                     "sqc2     $vf7, 0(%1)" \
+                     : : "r"(src), "r"(dst) : "memory")
 
 #define STEP_25DFD0(o, d, base) \
     (o)[0] += (o)[0]; (d).pos.x += (base).pos.x; (d).pos.y += (base).pos.y; (o)[1] += (o)[1]
@@ -2352,9 +2323,8 @@ void func_0025F2A0(void)
                 AbmGridVtx *v3 = v + 22;
                 AbmGsQuad2Pkt *p;
                 int qwc;
-                /* DEBT(REG): q is loaded into an FPU register and moved to a GPR for qmtc2 (lwc1 + mfc1), $f1 for the
-                 * first and third vertex of the second quad */
-                register float fa __asm__("$f0");
+                float fa;
+                /* DEBT(REG): q is loaded into $f1 for the first and third vertex of the second quad */
                 register float fb __asm__("$f1");
                 AbmGsVtx *d0, *d1, *d2, *d3, *d4, *d5, *d6, *d7;
 
@@ -2385,53 +2355,74 @@ void func_0025F2A0(void)
                 d0 = &p->a.v[0];
                 __asm__ volatile("lqc2     $vf4, 0(%0)\n"
                                  "qmtc2.ni %1, $vf5\n"
-                                 "vmulx.xyz $vf4, $vf4, $vf5x\n"
-                                 "sqc2     $vf4, 0(%2)"
+                                 "vmulx.xyz $vf4, $vf4, $vf5x"
                                  :
-                                 : "r"(s0), "r"(fa), "r"(d0)
+                                 : "r"(s0), "r"(fa)
                                  : "memory");
+                __asm__ volatile("sqc2     $vf4, 0(%0)" : : "r"(d0) : "memory");
                 fa = v1->q;
                 d1 = &p->a.v[1];
-                __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(s1), "r"(fa) : "memory"); /* DEBT(ORDER) */
-                __asm__ volatile("qmtc2.ni %0, $vf5" : : "r"(fa));
+                __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                                 "qmtc2.ni %1, $vf5"
+                                 :
+                                 : "r"(s1), "r"(fa)
+                                 : "memory");
                 __asm__ volatile("vmulx.xyz $vf4, $vf4, $vf5x");
-                __asm__ volatile("sqc2 $vf4, 0(%0)" : : "r"(d1) : "memory");
+                __asm__ volatile("sqc2     $vf4, 0(%0)" : : "r"(d1) : "memory");
                 fa = v2->q;
                 d2 = &p->a.v[2];
-                __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(s2), "r"(fa) : "memory"); /* DEBT(ORDER) */
-                __asm__ volatile("qmtc2.ni %0, $vf5" : : "r"(fa));
+                __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                                 "qmtc2.ni %1, $vf5"
+                                 :
+                                 : "r"(s2), "r"(fa)
+                                 : "memory");
                 __asm__ volatile("vmulx.xyz $vf4, $vf4, $vf5x");
-                __asm__ volatile("sqc2 $vf4, 0(%0)" : : "r"(d2) : "memory");
+                __asm__ volatile("sqc2     $vf4, 0(%0)" : : "r"(d2) : "memory");
                 fa = v3->q;
                 d3 = &p->a.v[3];
-                __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(s3), "r"(fa) : "memory"); /* DEBT(ORDER) */
-                __asm__ volatile("qmtc2.ni %0, $vf5" : : "r"(fa));
+                __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                                 "qmtc2.ni %1, $vf5"
+                                 :
+                                 : "r"(s3), "r"(fa)
+                                 : "memory");
                 __asm__ volatile("vmulx.xyz $vf4, $vf4, $vf5x");
-                __asm__ volatile("sqc2 $vf4, 0(%0)" : : "r"(d3) : "memory");
+                __asm__ volatile("sqc2     $vf4, 0(%0)" : : "r"(d3) : "memory");
                 fb = v->q;
                 d4 = &p->b.v[0];
-                __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(s4), "r"(fb) : "memory"); /* DEBT(ORDER) */
-                __asm__ volatile("qmtc2.ni %0, $vf5" : : "r"(fb));
+                __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                                 "qmtc2.ni %1, $vf5"
+                                 :
+                                 : "r"(s4), "r"(fb)
+                                 : "memory");
                 __asm__ volatile("vmulx.xyz $vf4, $vf4, $vf5x");
-                __asm__ volatile("sqc2 $vf4, 0(%0)" : : "r"(d4) : "memory");
+                __asm__ volatile("sqc2     $vf4, 0(%0)" : : "r"(d4) : "memory");
                 fa = v1->q;
                 d5 = &p->b.v[1];
-                __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(s5), "r"(fa) : "memory"); /* DEBT(ORDER) */
-                __asm__ volatile("qmtc2.ni %0, $vf5" : : "r"(fa));
+                __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                                 "qmtc2.ni %1, $vf5"
+                                 :
+                                 : "r"(s5), "r"(fa)
+                                 : "memory");
                 __asm__ volatile("vmulx.xyz $vf4, $vf4, $vf5x");
-                __asm__ volatile("sqc2 $vf4, 0(%0)" : : "r"(d5) : "memory");
+                __asm__ volatile("sqc2     $vf4, 0(%0)" : : "r"(d5) : "memory");
                 fb = v2->q;
                 d6 = &p->b.v[2];
-                __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(s6), "r"(fb) : "memory"); /* DEBT(ORDER) */
-                __asm__ volatile("qmtc2.ni %0, $vf5" : : "r"(fb));
+                __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                                 "qmtc2.ni %1, $vf5"
+                                 :
+                                 : "r"(s6), "r"(fb)
+                                 : "memory");
                 __asm__ volatile("vmulx.xyz $vf4, $vf4, $vf5x");
-                __asm__ volatile("sqc2 $vf4, 0(%0)" : : "r"(d6) : "memory");
+                __asm__ volatile("sqc2     $vf4, 0(%0)" : : "r"(d6) : "memory");
                 fa = v3->q;
                 d7 = &p->b.v[3];
-                __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(s7), "r"(fa) : "memory"); /* DEBT(ORDER) */
-                __asm__ volatile("qmtc2.ni %0, $vf5" : : "r"(fa));
+                __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                                 "qmtc2.ni %1, $vf5"
+                                 :
+                                 : "r"(s7), "r"(fa)
+                                 : "memory");
                 __asm__ volatile("vmulx.xyz $vf4, $vf4, $vf5x");
-                __asm__ volatile("sqc2 $vf4, 0(%0)" : : "r"(d7) : "memory");
+                __asm__ volatile("sqc2     $vf4, 0(%0)" : : "r"(d7) : "memory");
 
                 p->a.v[0].rgba.q = p->a.v[1].rgba.q = p->a.v[2].rgba.q = p->a.v[3].rgba.q =
                     p->b.v[0].rgba.q = p->b.v[1].rgba.q = p->b.v[2].rgba.q = p->b.v[3].rgba.q = col.q;
@@ -2445,8 +2436,8 @@ void func_0025F2A0(void)
                     volatile u32 *madr = &DMA_GIF_MADR; /* volatile: DMA D2_MADR (GIF) (HW MMIO) */
                     volatile u32 *cp = &GIF_CHCR; /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
                     volatile u32 *qp = &DMA_GIF_QWC; /* volatile: DMA D2_QWC (GIF) (HW MMIO) */
-                    u32 four = 4;
                     u32 hi = 0x80000000;
+                    u32 four = 4;
 
                     *stat = four;
                     *madr = (u32)p | hi;
@@ -2696,26 +2687,36 @@ void func_0025F898(void)
             pp->valid = 0;
             if (f > 0.0f) {
                 if (w->projected[0][3] > 0.0f) {
-                    register u32 bits __asm__("$3"); /* DEBT(REG): pass the projected W bits to the perspective divide */
                     u32 cflag;
                     u64 c;
 
-                    __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(w->projected[0][3]));
-                    VU0_ABM_PERSP_DIV(v2, bits);
+                    __asm__ volatile("mfc1     $3, %1\n"
+                                     "lqc2     $vf4, 0(%0)\n"
+                                     "qmtc2.ni $3, $vf5\n"
+                                     "vdiv     Q, $vf0w, $vf5x\n"
+                                     "vwaitq\n"
+                                     "vmulq.xyz $vf4, $vf4, Q\n"
+                                     "sqc2     $vf4, 0(%0)"
+                                     :
+                                     : "r"(v2), "f"(w->projected[0][3])
+                                     : "$3", "memory");
                     c = 0x44E0000044D80000ULL;
                     __asm__ volatile("qmtc2.ni %0, $vf4" : : "r"(c));
                     c = 0x4510000045140000ULL;
-                    __asm__ volatile("lqc2 $vf7, 0x0(%0)" : : "r"(v2) : "memory");
-                    __asm__ volatile("qmtc2.ni %0, $vf5" : : "r"(c));
-                    __asm__ volatile("ctc2.ni $0, $vi16");
-                    __asm__ volatile("vsub.xy $vf6, $vf7, $vf4");
-                    __asm__ volatile("vsub.xy $vf6, $vf5, $vf7");
-                    __asm__ volatile("vnop");
-                    __asm__ volatile("vnop");
-                    __asm__ volatile("vnop");
-                    __asm__ volatile("vnop");
-                    __asm__ volatile("vnop");
-                    __asm__ volatile("cfc2.ni %0, $vi16" : "=r"(cflag));
+                    __asm__ volatile("lqc2     $vf7, 0(%1)\n"
+                                     "qmtc2.ni %2, $vf5\n"
+                                     "ctc2.ni  $0, $vi16\n"
+                                     "vsub.xy  $vf6, $vf7, $vf4\n"
+                                     "vsub.xy  $vf6, $vf5, $vf7\n"
+                                     "vnop\n"
+                                     "vnop\n"
+                                     "vnop\n"
+                                     "vnop\n"
+                                     "vnop\n"
+                                     "cfc2.ni  %0, $vi16"
+                                     : "=r"(cflag)
+                                     : "r"(v2), "r"(c)
+                                     : "memory");
                     if ((cflag & 0xC0) == 0) {
                         VU0_ABM_FTOI4XY(w->previous, v2);
                         pp->x = (w->previous[0].x + e->labelOffsetX16) >> 4;
