@@ -213,8 +213,7 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
     RcfxNail *nail;
     float center[4];
     u32 pos;
-    register int i __asm__("$5"); /* DEBT(REG): reuse a1 for the centroid loop index */
-    int j;
+    int i;
     float inv;
     int kinv;
 
@@ -241,8 +240,8 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
     func_001A4F20(nail, count);
     {
         Vec4 *dst = nail->local;
-        for (j = 0; j < count; j++) {
-            u32 p = (indices[j] << 4) + pos;
+        for (i = 0; i < count; i++) {
+            u32 p = (indices[i] << 4) + pos;
             float *c = center;
             __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                              "lqc2     $vf30, 0(%1)\n"
@@ -255,7 +254,7 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
                 __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                                  "sqc2     $vf31, 0(%1)"
                                  :
-                                 : "r"(((indices[j] << 4) + pos)), "r"(&dst[j])
+                                 : "r"(((indices[i] << 4) + pos)), "r"(&dst[i])
                                  : "memory");
             }
         }
