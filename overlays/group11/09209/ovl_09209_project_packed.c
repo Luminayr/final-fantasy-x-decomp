@@ -5,7 +5,7 @@ void func_01B01548(short *src, float *dst, int unused, int count) {
     register int zero __asm__("$0");
     int n = count;
     /* DEBT(REG): Keep one in $10 for the MMI_OP3V operands. */
-    register int one __asm__("$10") = 1;
+    int one = 1;
     do {
         /* DEBT(REG): Keep x in $7 for the assignment from src[0]. */
         register int x __asm__("$7");
@@ -14,7 +14,7 @@ void func_01B01548(short *src, float *dst, int unused, int count) {
         /* DEBT(REG): Keep z in $9 for the assignment from src[2]. */
         register int z __asm__("$9");
         /* DEBT(ORDER): Keep src live across this point. */
-        __asm__("");
+        __asm__ volatile("" :  :  : "memory", "$3", "$6");
         x = src[0];
         y = src[1];
         z = src[2];

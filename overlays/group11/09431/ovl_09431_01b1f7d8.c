@@ -120,7 +120,7 @@ void func_01B1F7D8(TrailEffect_09431 *e)
     /* DEBT(REG): Keep the previous right vertex in s5 until the second face is written. */
     register int prevRight __asm__("$21");
     /* DEBT(REG): Use s1 for the new right vertex of the second face. */
-    register int rightIndex __asm__("$17");
+    int rightIndex;
 
     trail = e->trail;
     if (trail->count < 2)
@@ -151,7 +151,7 @@ void func_01B1F7D8(TrailEffect_09431 *e)
         volatile OmdH *h2;
         h = (OmdH *)D_01B2E100;
         r3 = 0xffff0000u;
-        __asm__("" : "+r"(h0), "+r"(r3) : "r"(cnt) : "$4", "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : "+r"(h0), "+r"(r3) : "r"(cnt) : "$4", "$5", "$23", "$22"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         r5 = cnt << 1;
         __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         r4 = (u32)h0 + offsetof(OmdH, prim) + 15;

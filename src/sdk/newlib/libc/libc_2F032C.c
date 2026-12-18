@@ -18,13 +18,13 @@ char *func_002F0458(const char *string, int c)
         unsigned long ones;
         unsigned long signs;
         register unsigned long half __asm__("$10"); /* DEBT(REG): half in $10 holds the partially replicated search character used to build the doubleword needle. */
-        register unsigned long shifted __asm__("$3") = target << 8; /* DEBT(REG): shifted in $3 holds the partially replicated search character used to build the doubleword needle. */
+        unsigned long shifted = target << 8; /* DEBT(REG): shifted in $3 holds the partially replicated search character used to build the doubleword needle. */
         register unsigned long word __asm__("$2"); /* DEBT(REG): word in $2 holds the partially replicated search character used to build the doubleword needle. */
         register unsigned long pattern __asm__("$7"); /* DEBT(REG): pattern in $7 holds the search byte replicated across the word compared by XOR. */
         unsigned misaligned;
 
         ones = 0x0101010101010101UL;
-        __asm__("" : "+r"(shifted)); /* DEBT(ORDER): Separate the shifted search byte and subtraction mask from the next replication step. */
+        __asm__("" : "+r"(shifted) :  : "$10", "$2"); /* DEBT(ORDER): Separate the shifted search byte and subtraction mask from the next replication step. */
         half = shifted + target;
         misaligned = (u32)p & 15;
         word = half << 16;

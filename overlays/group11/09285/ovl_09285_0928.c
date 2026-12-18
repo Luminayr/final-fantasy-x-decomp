@@ -100,12 +100,12 @@ int ovl_09285_0928(void)
     __asm__ volatile("" : "+r"(pos_p) : "r"(delay));
     {
         /* DEBT(REG): pin quadword copy temporary to a3 ($7) to match lq/sq register. */
-        register u128 _t __asm__("$7");
+        u128 _t;
         _t = *pos_p;
         arc->src = _t;
     }
     /* DEBT(ORDER): keep quadword store before arc->delay/idx/t stores. */
-    __asm__("");
+    __asm__ volatile("" :  :  : "memory", "$2", "$3", "$4", "$5", "$6");
     arc->delay = delay;
     arc->idx = idx;
     arc->t = 0.0f;

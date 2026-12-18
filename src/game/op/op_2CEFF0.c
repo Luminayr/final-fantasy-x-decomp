@@ -530,9 +530,9 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(q));
     __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(one));
     __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
-    __asm__ volatile("sqc2 $vf31, 0xC0(%0)" : : "r"(pkt) : "memory");
+    __asm__ volatile("sqc2 $vf31, 0xC0(%0)" :  : "r"(pkt) : "memory", "$2");
     {
-        register u_long128 t __asm__("$3") = env->frame.quad; /* DEBT(REG): Keep FRAME in v1 while scaling the sprite dimensions. */
+        u_long128 t = env->frame.quad; /* DEBT(REG): Keep FRAME in v1 while scaling the sprite dimensions. */
         bw <<= 8;
         bh <<= 8;
         x += bw;

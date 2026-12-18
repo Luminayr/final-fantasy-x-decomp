@@ -749,12 +749,12 @@ static inline void opParallelLights(OpMdDrawReq *req, ScriptThread *thread, Opus
     i = 3;
     do {
         if (*p != 0) {
-            register ScriptSub *t __asm__("$4") = opus_no_get(lightPool, source, *p); /* DEBT(REG): keep the target in a0 for VU loads */
+            ScriptSub *t = opus_no_get(lightPool, source, *p); /* DEBT(REG): keep the target in a0 for VU loads */
             u32 v0;
             u_long128 q;
             register s32 zero __asm__("$0"); /* DEBT(REG): preserve the unconditional branch before the dead nop */
 
-            __asm__ volatile("lqc2 $vf31, 0x90(%0)" : : "r"(source) : "memory");
+            __asm__ volatile("lqc2 $vf31, 0x90(%0)" :  : "r"(source) : "memory", "$2", "$3");
             __asm__ volatile("lqc2 $vf30, 0x90(%0)" : : "r"(t) : "memory");
             __asm__ volatile("vsub.xyzw $vf29, $vf30, $vf31");
             __asm__ volatile("sqc2 $vf29, 0x0(%0)" : : "r"(positions) : "memory");
@@ -1116,7 +1116,7 @@ int func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Script
     OpMdDrawReq *draw = req;
     ScriptSub *source = sub;
     Vec4 *colors = draw->lightColors;
-    register Vec4 *positions __asm__("$17") = draw->lightPositions; /* DEBT(REG): advance the position vector in s1 */
+    Vec4 *positions = draw->lightPositions; /* DEBT(REG): advance the position vector in s1 */
     u32 scratchAddr;
     u32 fp;
     const s16 *p = args + 1;
@@ -1182,7 +1182,7 @@ int func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Script
         positions++;
         p++;
     } while (--i >= 0);
-    __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
+    __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp) : "r"(positions) : "$16"); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
     opSetLightLevels(draw, source);
 }
 

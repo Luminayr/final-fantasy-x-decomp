@@ -450,7 +450,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     {
         u32 x;
         float s;
-        register float zero __asm__("$f4"); /* DEBT(REG): Keep zero in f4 for the sample step test. */
+        float zero; /* DEBT(REG): Keep zero in f4 for the sample step test. */
 
         x = res->head;
         w = (OppTrailDrawState *)(th->scratch.bytes + 0x40);
@@ -459,7 +459,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         s = sub->params[0].xyz[1];
         x = (x + 1) & 0xFFFF;
         a0 = x % r3;
-        __asm__("" : "+r"(a0), "+r"(w), "+r"(idx)); /* DEBT(ORDER): Keep the division remainder separate from the byte offset. */
+        __asm__("" : "+r"(a0), "+r"(w), "+r"(idx) :  : "$f0", "$f1"); /* DEBT(ORDER): Keep the division remainder separate from the byte offset. */
         dt = s * 0.00390625f;
         zero = 0.0f;
         t = dt * f3;
@@ -1052,7 +1052,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 register float f2 __asm__("$f2"); /* DEBT(REG): Keep the phase step in f2 before conversion. */
                 float f0;
                 float f1;
-                register float f3t __asm__("$f3"); /* DEBT(REG): Transfer the converted phase step through f3. */
+                float f3t; /* DEBT(REG): Transfer the converted phase step through f3. */
                 s32 sh;
                 u32 e;
                 o6 = sp.other;
@@ -1061,7 +1061,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 YOD_SEQ();
                 sp.pkt = rv;
                 __asm__("cvt.w.s %0, %1" : "=f"(f3t) : "f"(f2)); /* DEBT(REG) */
-                __asm__ volatile("mfc1 %0, %1" : "=r"(sh) : "f"(f3t));
+                __asm__ volatile("mfc1 %0, %1" : "=r"(sh) : "f"(f3t) : "$f2", "$f0", "$f1");
                 r2 = sp.n;
                 f0 = w->scale;
                 f1 = w->scaleStep;

@@ -155,10 +155,10 @@ void func_01B05138(P1Chr *chr, Entry *entry, Matrix model, Matrix normalMatrix, 
     st[3] = 0.0f;
     {
         /* DEBT(REG): retail builds I = 255.0f in a3. */
-        register u32 unit __asm__("$7");
+        u32 unit;
 
         /* DEBT(ORDER): keeps the lui after the stores around it. */
-        __asm__ volatile("lui %0, 0x437f" : "=r"(unit));
+        __asm__ volatile("lui %0, 0x437f" : "=r"(unit) :  : "$2", "$3", "$4", "$5", "$6");
         __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
     }
     {

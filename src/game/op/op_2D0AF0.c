@@ -195,8 +195,8 @@ void func_002D0AF0(Vec4 *output, const Vec4 *input, const Vec4 *axes)
     Vec4 *dst;
     register const Vec4 *rows __asm__("$12"); /* DEBT(REG): rows in $12 holds the source row addresses for direction composition. */
     const Vec4 *basis;
-    register u32 scratch __asm__("$10"); /* DEBT(REG): scratch in $10 holds the scratchpad base used by the direction transform. */
-    __asm__ volatile("lui %0, 0x7000" : "=r"(scratch));
+    u32 scratch; /* DEBT(REG): scratch in $10 holds the scratchpad base used by the direction transform. */
+    __asm__ volatile("lui %0, 0x7000" : "=r"(scratch) :  : "$3", "$7", "$8", "$9");
     __asm__ volatile("move     %0, %3\n"
                      "move     %1, %4\n"
                      "move     %2, %5"
@@ -365,7 +365,7 @@ void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     u64 c1;
     u32 mp;
     register u64 a0 __asm__("$4");
-    register u32 t2 __asm__("$10");
+    u32 t2;
     u32 t3;
     u32 t4;
     u32 t5;
@@ -378,7 +378,7 @@ void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     q1 = p1;
     q0 = p0;
     q2 = p2;
-    __asm__("" : "+r"(q0), "+r"(q2) : "r"(q1));
+    __asm__("" : "+r"(q0), "+r"(q2), "+r"(t2) : "r"(q1) : "$4", "$7", "$8", "$9");
     s1 = (u32)q2->normals;
     s0 = s1 + 0xC0;
     func_002B7208((u8 *)(s1 + 0x80), (u8 *)s0, (u32 *)(s1 + 0x100));
@@ -615,7 +615,7 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     register u32 v0 __asm__("$2");
     register u32 v1 __asm__("$3");
     register u64 a2 __asm__("$6");
-    register u64 a3 __asm__("$7");
+    u64 a3;
     register u64 t0 __asm__("$8");
     register u64 t2 __asm__("$10");
     register u64 t3 __asm__("$11");
@@ -703,7 +703,7 @@ L_002D15FC:
     t0 = t0 & t3; OPQ(t0);
     a3 = a3 << 32; /* dsll32 */
     a3 = a3 | t0; 
-    __asm__ volatile("pcpyld %0, %1, %2" : "=r"(a2) : "r"(a2), "r"(a3));
+    __asm__ volatile("pcpyld %0, %1, %2" : "=r"(a2) : "r"(a2), "r"(a3) : "$2", "$3", "$4", "$5");
     __asm__ volatile("qmtc2.ni %0, $vf1" : : "r"(a2));
     __asm__ volatile("vitof0.xyzw $vf1, $vf1");
     __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf1x");

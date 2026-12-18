@@ -1169,7 +1169,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
     s16 n;
     s32 clip;
     u64 tex0;
-    register u8 *packet __asm__("$3"); /* DEBT(REG): packet in $3 holds the debug pointer during debug checks and the output packet cursor for the emitted vertex. */
+    u8 *packet; /* DEBT(REG): packet in $3 holds the debug pointer during debug checks and the output packet cursor for the emitted vertex. */
 
     wk->tag[0] = 0xE02DC00000000001;
     wk->tag[1] = 0x412412412EEEEE;
@@ -1283,7 +1283,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
                 packet = out + 0x10;
                 KE_BMP_EMIT_VERTEX(scratch, packet, wk, z, 0xD0, 0x180, 0x140, 0xE0, 0x1A0, 0x260, 0xC0, 0x180, 0x240, 0x330, 0x300, 0x320, 0x310);
                 KE_BMP_FACE_MARK(scratch, packet, wk);
-                __asm__(""); /* DEBT(ORDER): Keep clip, packet, wk live here before func_002B2AD8. */
+                __asm__ volatile("" : "+r"(packet) :  : "memory", "$2"); /* DEBT(ORDER): Keep clip, packet, wk live here before func_002B2AD8. */
             }
             func_002B2AD8(out, 0x39, wk->tw[2] / 0x3000, 0);
             out += 0x390;

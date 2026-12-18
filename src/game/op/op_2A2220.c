@@ -41,7 +41,7 @@ u16 *func_002A2220(ScriptThread *th, u16 *instruction)
     /* DEBT(REG): Keep the opcode flags in t0 across dispatch. */
     u16 flags = th->flags;
     /* DEBT(REG): Retain the address comparison in t1 until the shared color path. */
-    register u32 is_hi __asm__("$9") = (u32)sub > (u32)r2;
+    u32 is_hi = (u32)sub > (u32)r2;
     /* DEBT(REG): Use a0 for the character table lookup and status entry. */
     register Chr **hd __asm__("$4") = owu_chr_hd;
     Chr *chr = hd[sub->characterId];
@@ -79,7 +79,7 @@ u16 *func_002A2220(ScriptThread *th, u16 *instruction)
             u32 rgba;
             OpCharacterStatus *st;
             /* DEBT(ORDER): Keep is_hi live here to preserve instruction scheduling. */
-            __asm__("" : "+r"(is_hi), "+r"(flags));
+            __asm__("" : "+r"(is_hi), "+r"(flags) :  : "$2");
             r2 = opus_get_chr_status_index(chr, 0, 0);
             hd = (Chr **)owu_chr_status;
             r2 *= sizeof(*st);
@@ -267,7 +267,7 @@ void opus_chara_status_rgb_set(Chr *a0, s32 a1)
     /* DEBT(REG): Keep the first color in v0 for unpacking. */
     register u32 c1 __asm__("$2");
     /* DEBT(REG): Keep the second color in v1 for unpacking. */
-    register u32 c2 __asm__("$3");
+    u32 c2;
     u32 cscale;
 
     idx = opus_get_chr_status_index(a0, 0, 0);
@@ -279,7 +279,7 @@ void opus_chara_status_rgb_set(Chr *a0, s32 a1)
     __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(c1));
     __asm__ volatile("vitof0.xyzw $vf31, $vf31");
     c2 = st->secondaryRgba;
-    __asm__ volatile("pextlb %0, $0, %1" : "=r"(c2) : "r"(c2));
+    __asm__ volatile("pextlb %0, $0, %1" : "=r"(c2) : "r"(c2) : "$2");
     __asm__ volatile("pextlh %0, $0, %1" : "=r"(c2) : "r"(c2));
     __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(c2));
     __asm__ volatile("vitof0.xyzw $vf30, $vf30");
@@ -373,7 +373,7 @@ u16 *opu_ffxlight(ScriptThread *o, u16 *instruction)
             }
             for (i = 0; i < 4; i++) {
                 /* DEBT(REG): Reuse v1 for the scale bits and converted component during vector transfers. */
-                register u32 r3 __asm__("$3");
+                u32 r3;
                 if (sp[1] != 0) {
                     src = (u8 *)opus_no_get(pool, t, sp[1]);
                     __asm__ volatile("lqc2     $vf16, 0x90(%0)\n"
@@ -389,9 +389,9 @@ u16 *opu_ffxlight(ScriptThread *o, u16 *instruction)
                                      "vmulw.xyz $vf31, $vf31, $vf31w\n"
                                      "vmulx.xyz $vf31, $vf31, $vf12x\n"
                                      "sqc2     $vf31, 0x10(%2)"
-                                     :
-                                     : "r"(r3), "r"(src), "r"(dst)
-                                     : "memory");
+                        : 
+                        : "r"(r3), "r"(src), "r"(dst)
+                        : "memory", "$2");
                 } else {
                     SavedLight *dst_light = (SavedLight *)sp;
                     u_long128 qv;

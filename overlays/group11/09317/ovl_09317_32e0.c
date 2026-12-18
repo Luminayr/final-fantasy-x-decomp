@@ -50,7 +50,7 @@ extern u8 D_01B00F20[];
 
 void func_01B032E0(Context *context) {
     register void *a3 __asm__("$7"); /* DEBT(REG): pin to match ee-gcc allocation */
-    register s32 a2 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc allocation */
+    s32 a2; /* DEBT(REG): pin to match ee-gcc allocation */
     register u32 r_5_1 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc allocation */
     register u32 r_2_1 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc allocation */
     register u32 ha0 __asm__("$4"); /* DEBT(REG): pin to match ee-gcc allocation */
@@ -121,7 +121,7 @@ loop_1:
         ((int *)r_2_1)[1] = a2;
         frame[6].p = (void *)a1;
         a0 = (void **)r_2_1;
-        __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__ volatile("" : "+r"(a0), "+r"(a2) :  : "$3"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         ((float *)r_2_1)[3] = f0;
         func_01B068F8((Args *)a0);
         state->state++;

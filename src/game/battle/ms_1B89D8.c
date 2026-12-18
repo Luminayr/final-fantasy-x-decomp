@@ -515,7 +515,7 @@ void func_001B98A8(BtlChr *p) {
 
 void MsSetRamChr(int unused, int id)
 {
-    register int r_6_1 __asm__("$6");
+    int r_6_1;
     register u32 r5 __asm__("$5"); /* DEBT(REG): hold the item array base in the player branch and the item section offset in the monster branch. */
     register u8 *r7 __asm__("$7"); /* DEBT(REG): hold the item pointer in the player branch and the equipment base in the monster branch. */
     BtlChr *c = MsGetChr(id);
@@ -606,7 +606,7 @@ void MsSetRamChr(int unused, int id)
             {
                 u16 w08 = m->h74;
                 c->f08 = w08;
-                __asm__("" : "+r"(m) : "m"(c->f08)); /* DEBT(ORDER): commit the model ID before reading status resistance. */
+                __asm__("" : "+r"(m) : "m"(c->f08) : "$5"); /* DEBT(ORDER): commit the model ID before reading status resistance. */
             }
             m2F = m->statusResist;
             __asm__("" : "+r"(lang) : "r"(m2F)); /* DEBT(ORDER): keep the name lookup after the resistance pointer is formed. */

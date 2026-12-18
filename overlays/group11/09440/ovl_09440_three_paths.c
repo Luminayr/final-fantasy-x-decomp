@@ -127,7 +127,7 @@ void func_01B02D18(void)
     PathSpline *spline;
     CurvedPath *record;
     /* DEBT(REG): Keep pathBase in $21 for the assignment from &path->startCopy. */
-    register Vec *pathBase __asm__("$21");
+    Vec *pathBase;
     float *quarterPoint;
     Vec *middle;
     CurvedPath *middlePath;
@@ -193,7 +193,7 @@ void func_01B02D18(void)
             spline->control[0][1] = work->origin[1] - 18;
             endpoint = end;
             func_01B03890(0, end, 4);
-                __asm__ volatile("" : "+r"(quarter) :  : "memory");
+                __asm__ volatile("" : "+r"(quarter), "+r"(pathBase) :  : "memory", "$30");
             {
                 float y = end[1];
                 /* DEBT(ORDER): Keep y live across this point. */

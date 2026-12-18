@@ -1107,9 +1107,9 @@ void func_0025CD18(void)
                     /* DEBT(REG): temporaries of the original (x, y, z, 1) packing sequence */
                     register float *tr __asm__("$2");
                     register int t3 __asm__("$11");
-                    register int t0 __asm__("$8");
+                    int t0;
                     register int t1 __asm__("$9");
-                    register int t2 __asm__("$10");
+                    int t2;
 
                     __asm__(""); /* DEBT(ORDER) */
                     tr = trans;
@@ -1117,7 +1117,7 @@ void func_0025CD18(void)
                     t0 = ent->x;
                     t1 = ent->y;
                     t2 = ent->z;
-                    __asm__ volatile("pextlw %0, %1, %2" : "=r"(t0) : "r"(t2), "r"(t0) : "memory");
+                    __asm__ volatile("pextlw %0, %1, %2" : "=r"(t0) : "r"(t2), "r"(t0) : "memory", "$3", "$4", "$5", "$6", "$7");
                     __asm__("pextlw %0, %1, %2" : "=r"(t2) : "r"(t3), "r"(t1));
                     __asm__("pextlw %0, %1, %2" : "=r"(t0) : "r"(t2), "r"(t0));
                     __asm__ volatile("qmtc2.ni %0, $vf4\n"

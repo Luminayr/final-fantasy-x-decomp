@@ -59,7 +59,7 @@ void func_00294CD8(int id_, int chr_)
 
     {
         /* DEBT(REG): Reserve the source pointer for the matrix copy. */
-        register u8 *s __asm__("$8");
+        u8 *s;
         u8 *d;
         OpusPool **slot;
         D_0054D5E0 = th;
@@ -67,7 +67,7 @@ void func_00294CD8(int id_, int chr_)
         slot = &((OpusPool **)r2_2_1)[id];
         s = (u8 *)D_004F3FD0;
         /* DEBT(ORDER): Keep the pointer independent of its base at this use. */
-        __asm__ volatile("" : "+r"(pool) :  : "memory", "$20");
+        __asm__ volatile("" : "+r"(pool) :  : "memory", "$20", "$6", "$7");
         res = *slot;
         d = (u8 *)th->localMatrix;
         O4_M_COPY(d, 0, s, 0);
@@ -84,8 +84,8 @@ void func_00294CD8(int id_, int chr_)
     O4_M_COPY(pool, 0xC0, res, 0xC0);
     {
         /* DEBT(REG): Keep the clear address separate from the thread pointer. */
-        register u8 *z __asm__("$6") = &th->yieldTicks;
-        __asm__ volatile("sq $0, 0(%0)" : : "r"(z) : "memory");
+        u8 *z = &th->yieldTicks;
+        __asm__ volatile("sq $0, 0(%0)" :  : "r"(z) : "memory", "$3", "$4", "$5");
     }
     th->listIndex = chr;
     {

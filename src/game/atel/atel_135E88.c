@@ -51,7 +51,7 @@ void func_00135F60(Snd3dWork *work, int b, int c)
     register Snd3dWork *w __asm__("$19") = work; /* DEBT(REG): retain the sound slot in s3 across actor and camera calls. */
     Snd3dParam *param;
     s32 flags;
-    register float t __asm__("$f4"); /* DEBT(REG): gcc otherwise uses f1 for the interpolation factor. */
+    float t; /* DEBT(REG): gcc otherwise uses f1 for the interpolation factor. */
     float dist;
     float angle;
     float s;
@@ -139,7 +139,7 @@ void func_00135F60(Snd3dWork *work, int b, int c)
         __asm__ volatile("vaddx.xyzw $vf25, $vf24, $vf0x");
         t = 0.0f;
     }
-    __asm__ volatile("sqc2 $vf24, 0(%0)" : : "r"(v0) : "memory");
+    __asm__ volatile("sqc2 $vf24, 0(%0)" :  : "r"(v0) : "memory", "$f1", "$f2", "$f3");
     v2[1] = t;
     v2[0] = 1.0f - t;
     __asm__ volatile("lqc2     $vf26, 0(%0)\n"

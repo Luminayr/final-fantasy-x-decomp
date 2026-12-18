@@ -358,14 +358,14 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
                     __asm__ volatile("vitof12.xyzw $vf30, $vf30");
                     __asm__ volatile("sqc2 $vf28, 0x30(%0)" : : "r"(e) : "memory");
                     __asm__ volatile("sqc2 $vf29, 0x40(%0)" : : "r"(e) : "memory");
-                    __asm__ volatile("sqc2 $vf30, 0x50(%0)" : : "r"(e) : "memory");
+                    __asm__ volatile("sqc2 $vf30, 0x50(%0)" :  : "r"(e) : "memory", "$2", "$3", "$4");
                     {
                         float x0, y0, z0;
                         float x1, y1, z1;
                         float x2, y2, z2;
                         float cx, cy, cz;
                         float *p;
-                        register int i0 __asm__("$5") = t->vertex[0]; /* DEBT(REG): load the first vertex index into a1 */
+                        int i0 = t->vertex[0]; /* DEBT(REG): load the first vertex index into a1 */
                         int i1 = t->vertex[1];
                         int i2 = t->vertex[2];
                         p = (float *)(vtx + i0 * 16);
@@ -516,7 +516,7 @@ void func_002B5348(void *dst, void *src, void *rot, void *pos);
 
 void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera, int paused)
 {
-    register MdcBreakScratch *spr __asm__("$19"); /* DEBT(REG): keep spr in $s3 and ctx in $s4 */
+    MdcBreakScratch *spr; /* DEBT(REG): keep spr in $s3 and ctx in $s4 */
     MdcBreakContext *ctx;
     int alive;
     int i;
@@ -594,7 +594,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
             ctx->base = spr;
             ctx->cursor = cursor;
             e = work->pieces;
-            __asm__(""); /* DEBT(ORDER): place addiu $s0, $s5, 0x30 between 0x244 and 0x248 stores */
+            __asm__ volatile("" :  :  : "memory", "$18", "$17"); /* DEBT(ORDER): place addiu $s0, $s5, 0x30 between 0x244 and 0x248 stores */
             ctx->bufferIndex = 0;
         }
 
@@ -1317,7 +1317,7 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     u8 chrid = sub->characterId;
     Chr *chr = owu_chr_hd[chrid];
-    register int a1 __asm__("$5"); /* DEBT(REG): reuse a1 for weapon/status index lookups */
+    int a1; /* DEBT(REG): reuse a1 for weapon/status index lookups */
     int mask;
 
     switch ((s16)(pc[1] - 1)) {
@@ -1389,7 +1389,7 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
             pc += 3;
         } else {
             int level = hp->weaponLevel[a1];
-            __asm__("" : : "r"(a1)); /* DEBT(ORDER): Keep the index live so the level address reuses the pool register. */
+            __asm__("" :  : "r"(a1) : "$4"); /* DEBT(ORDER): Keep the index live so the level address reuses the pool register. */
             if (level >= 0x21) {
                 pc = opusJumpAt(pc, 2);
             } else {

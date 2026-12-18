@@ -188,8 +188,8 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                          : "memory");
     }
     {
-        register u_long64 c_max __asm__("$7") = 0x4580000045800000ULL; /* DEBT(REG): pin to match ee-gcc allocation */
-        __asm__ volatile("qmtc2.ni %0, $vf20" : : "r"(c_max));
+        u_long64 c_max = 0x4580000045800000ULL; /* DEBT(REG): pin to match ee-gcc allocation */
+        __asm__ volatile("qmtc2.ni %0, $vf20" :  : "r"(c_max) : "$3", "$4", "$5", "$6");
     }
     __asm__ volatile("lqc2     $vf5, 0x00(%0)\n"
                      "lqc2     $vf6, 0x10(%0)\n"

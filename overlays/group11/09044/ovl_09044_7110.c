@@ -53,7 +53,7 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
             u_long64 dead_t1;
             u32 vcnt;
             /* DEBT(REG): The VU loop advances its input vector address in t0. */
-            register u8 *src_p __asm__("$8");
+            u8 *src_p;
             float (*dst_p)[4];
 
             __asm__ volatile("vmove.xyzw $vf28, $vf0" : "+r"(dead_a1), "+r"(vb_tmp) : : "$2", "$3", "$4");
@@ -69,7 +69,7 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
             src_p = vsrc;
             dst_p = vb_tmp;
             do {
-                __asm__ volatile("lqc2 $vf28, 0(%0)" : : "r"(src_p) : "memory");
+                __asm__ volatile("lqc2 $vf28, 0(%0)" :  : "r"(src_p) : "memory", "$16");
                 __asm__ volatile("vmulax.xyzw ACC, $vf24, $vf28x");
                 __asm__ volatile("vmadday.xyzw ACC, $vf25, $vf28y");
                 __asm__ volatile("vmaddaz.xyzw ACC, $vf26, $vf28z");

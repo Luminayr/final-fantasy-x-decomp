@@ -31,10 +31,10 @@ typedef struct SgVertexPair {
 
 void func_00123BAC(SgVertexPair *dst, const u16 *indices, int count)
 {
-    register u32 vertices __asm__("$15"); /* DEBT(REG): vertices in $15 holds the base of the indexed vertex attribute array. */
+    u32 vertices; /* DEBT(REG): vertices in $15 holds the base of the indexed vertex attribute array. */
     register u32 normals __asm__("$24"); /* DEBT(REG): normals in $24 holds the base of the indexed vertex attribute array. */
     register u32 index __asm__("$8"); /* DEBT(REG): index in $8 holds the record selector used to address the next vertex. */
-    register const u_long128 *src __asm__("$9"); /* DEBT(REG): src in $9 holds the computed address of the indexed vertex data. */
+    const u_long128 *src; /* DEBT(REG): src in $9 holds the computed address of the indexed vertex data. */
     register u_long128 position __asm__("$11"); /* DEBT(REG): position in $11 holds the fetched attribute quadword retained for output. */
     register u_long128 normal __asm__("$10"); /* DEBT(REG): normal in $10 holds the fetched attribute quadword retained for output. */
     register int zero __asm__("$0"); /* DEBT(REG): zero in $0 holds the architectural zero operand of the loop branch. */
@@ -44,10 +44,10 @@ void func_00123BAC(SgVertexPair *dst, const u16 *indices, int count)
     __asm__("lui %0, %%hi(D_00580E04)" : "=r"(normals)); /* DEBT(FAKE) */
     __asm__ volatile("lw %0, %%lo(D_00580E04)(%0)" : "+r"(normals) : : "memory");
     do {
-        __asm__(""); /* DEBT(ORDER): Keep memory accesses on their original side of the update of index. */
+        __asm__ volatile("" :  :  : "memory", "$2", "$3", "$7", "$12", "$13", "$14"); /* DEBT(ORDER): Keep memory accesses on their original side of the update of index. */
         index = indices[0];
         src = (const u_long128 *)((index << 4) + vertices);
-        __asm__ volatile("lq %0, 0(%1)" : "=r"(position) : "r"(src) : "memory");
+        __asm__ volatile("lq %0, 0(%1)" : "=r"(position) : "r"(src) : "memory", "$8", "$2", "$3", "$7");
         index = indices[1];
         src = (const u_long128 *)((index << 4) + normals);
         __asm__ volatile("lq %0, 0(%1)" : "=r"(normal) : "r"(src) : "memory");

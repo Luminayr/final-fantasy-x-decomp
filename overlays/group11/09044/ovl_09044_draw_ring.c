@@ -84,7 +84,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
     /* DEBT(REG): Keep batch in $14 for the assignment from 0. */
     register int batch __asm__("$14");
     /* DEBT(REG): Keep remaining in $10 for the MIPS_ASM_LWU operands. */
-    register int remaining __asm__("$10");
+    int remaining;
     /* DEBT(REG): Keep setupRegisterList in $3 for the assignment from 0xEEEEEEEEULL. */
     register unsigned long setupRegisterList __asm__("$3");
     unsigned long setupGifTag;
@@ -158,15 +158,15 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
         /* DEBT(REG): Keep out in $11 for the assignment from buffer + 2. */
         register PacketWord *out __asm__("$11");
         /* DEBT(REG): Keep count in $13 for the assignment from 0. */
-        register int count __asm__("$13");
+        int count;
         /* DEBT(REG): Keep offset in $2 for the assignment from batch & 1. */
-        register unsigned long offset __asm__("$2");
+        unsigned long offset;
         batch = 0;
     next_batch:
         offset = batch & 1;
         offset <<= 11;
         /* DEBT(FAKE): MIPS_ADD explicitly selects the instruction for buffer, offset, work. */
-        __asm__ volatile("add %0, %1, %2" : "=r"(buffer) : "r"(offset), "r"(work));
+        __asm__ volatile("add %0, %1, %2" : "=r"(buffer) : "r"(offset), "r"(work) : "$12");
         out = buffer + 2;
         count = 0;
         for (;;) {
@@ -191,7 +191,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
                 if (factor) {
                     factor = 8;
                     /* DEBT(ORDER): Keep factor live across this point. */
-                    __asm__("" : "+r"(factor));
+                    __asm__("" : "+r"(factor) :  : "$8", "$9", "$5");
                     alpha = frame * factor;
                     /* DEBT(FAKE): The following branch executes the first
                      * falling-ramp subtraction in its delay slot. */

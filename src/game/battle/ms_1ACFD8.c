@@ -1030,8 +1030,8 @@ void MsBtlBridgeBtl2Event(void) {
         MsStatusEffectClear(i);
     }
     for (i = 0; i < 0x5D; i++) {
-        register BtlChr *c __asm__("$3") = MsGetChr(i); /* DEBT(REG): move the returned battle record to v1 before loading its model. */
-        __asm__("" : "+r"(c)); /* DEBT(ORDER): finish the record move before reading the model pointer. */
+        BtlChr *c = MsGetChr(i); /* DEBT(REG): move the returned battle record to v1 before loading its model. */
+        __asm__("" : "+r"(c) :  : "$2"); /* DEBT(ORDER): finish the record move before reading the model pointer. */
         handle = c->chr;
         if (handle != 0 && c->f12 == 0) {
             Ch_SetThickness(handle, -1.0f);

@@ -75,8 +75,8 @@ void func_01B02FD8(void)
         func_01B06108(a228, f390, 0.02f, 3, 0, 0, D_01B066A8);
         {
             /* DEBT(REG): Use v1 for the quadword destination. */
-            register float *f460 __asm__("$3") = s2->f390.fD0;
-            __asm__ volatile("lq $7, 0(%0)" : : "r"(s3), "r"(f460) : "$7", "memory");
+            float *f460 = s2->f390.fD0;
+            __asm__ volatile("lq $7, 0(%0)" :  : "r"(s3), "r"(f460) : "$7", "memory", "$2");
             __asm__ volatile("sq $7, 0(%0)" : : "r"(f460) : "memory");
         }
         f390->fC4 = s2->f1F10;

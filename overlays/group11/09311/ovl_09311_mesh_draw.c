@@ -313,8 +313,8 @@ void func_01B00C48(Mesh_09311 *mesh, float *view, float *light, u32 fix, int mod
     __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0");
     {
         /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
-        register u64 guard __asm__("$7") = 0x4580000045800000ULL;
-        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
+        u64 guard = 0x4580000045800000ULL;
+        __asm__ volatile("qmtc2 %0, $vf20" :  : "r"(guard) : "$2", "$3", "$4", "$5", "$6");
     }
     __asm__ volatile("lqc2 $vf5, 0x00(%0)" : : "r"(light) : "memory");
     __asm__ volatile("lqc2 $vf6, 0x10(%0)" : : "r"(light) : "memory");

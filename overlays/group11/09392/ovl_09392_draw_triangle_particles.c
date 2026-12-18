@@ -10,7 +10,7 @@ typedef float Matrix[4][4];
 
 static inline int clip_status(void) {
     /* DEBT(REG): retail reads the clip flags through a3 and masks them into v1 inside the block. */
-    register int status __asm__("$3");
+    int status;
     __asm__ volatile("vnop");
     __asm__ volatile("ctc2 $0, $vi16");
     __asm__ volatile("vsub.xyw $vf30, $vf22, $vf21");
@@ -24,7 +24,7 @@ static inline int clip_status(void) {
     __asm__ volatile("vnop");
     __asm__ volatile("vnop");
     __asm__ volatile("vnop");
-    __asm__ volatile("cfc2 $7, $vi16\n\tandi %0, $7, 0xc0" : "=r"(status) : : "$7");
+    __asm__ volatile("cfc2 $7, $vi16\n\tandi %0, $7, 0xc0" : "=r"(status) :  : "$7", "$2");
     return status;
 }
 
@@ -154,8 +154,8 @@ int func_01B01AD0(Mesh *mesh, Particle *part, Matrix model, int alpha)
     func_002DD128(identity);
     {
         /* DEBT(REG): retail builds I = 255.0f in a3. */
-        register u32 unit __asm__("$7") = 0x437F0000;
-        __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
+        u32 unit = 0x437F0000;
+        __asm__ volatile("ctc2 %0, $vi21" :  : "r"(unit) : "$2", "$3", "$4", "$5", "$6");
     }
     __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0");
     {

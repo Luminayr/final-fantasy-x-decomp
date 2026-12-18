@@ -252,7 +252,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
         /* DEBT(REG): Keep the triangle index in t6 across bank submissions. */
         register u32 ir __asm__("$14") = 0;
         /* DEBT(REG): The VU input loads use t4 as the current triangle address. */
-        register F4bTri *tr __asm__("$12");
+        F4bTri *tr;
         u32 nvert_r;
         F4bTris *tp = tris;
         u32 p10 = (u32)&buf->pkt.setup.gif_lo;
@@ -277,9 +277,9 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                                  "vwaitq\n"
                                  "vaddq.x  $vf24x, $vf0x, Q\n"
                                  "sqc2     $vf24, 0x1280(%1)"
-                                 :
-                                 : "r"(tr), "r"(buf)
-                                 : "memory");
+                    : 
+                    : "r"(tr), "r"(buf)
+                    : "memory", "$10", "$5", "$7");
 
                 __asm__ volatile("lqc2     $vf25, 0x50(%0)\n"
                                  "vsub.xyz $vf25xyz, $vf25xyz, $vf21xyz\n"
@@ -369,7 +369,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                     s32 b1;
                     s32 b2;
                     /* DEBT(REG): Keep the following triangle address in t2 across the bank switch. */
-                    register F4bTri *next_tr __asm__("$10");
+                    F4bTri *next_tr;
                     u32 tri_cnt;
 
                     r9 = buf->pkt_cur;

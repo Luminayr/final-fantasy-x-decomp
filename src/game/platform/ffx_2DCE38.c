@@ -7,7 +7,7 @@
 
 void func_002DCE38(void *dst, const void *left, const void *right)
 {
-    register int columns __asm__("$7"); /* DEBT(REG): columns in $7 holds the number of matrix columns remaining to transform. */
+    int columns; /* DEBT(REG): columns in $7 holds the number of matrix columns remaining to transform. */
     register int zero __asm__("$0"); /* DEBT(REG): zero in $0 holds the architectural zero used by the counted loop branch. */
 
     __asm__ volatile("lqc2     $vf4, 0(%1)\n"
@@ -19,7 +19,7 @@ void func_002DCE38(void *dst, const void *left, const void *right)
                      : "r"(left)
                      : "memory");
     do {
-        __asm__ volatile("lqc2 $vf8, 0(%0)" : : "r"(right) : "memory");
+        __asm__ volatile("lqc2 $vf8, 0(%0)" :  : "r"(right) : "memory", "$2", "$3", "$5");
         __asm__ volatile("vmulax.xyzw ACC, $vf4, $vf8x");
         __asm__ volatile("vmadday.xyzw ACC, $vf5, $vf8y");
         __asm__ volatile("vmaddaz.xyzw ACC, $vf6, $vf8z");
@@ -80,10 +80,10 @@ void func_002DCEC8(void *dst, void *src)
 
 void func_002DCF00(volatile u_long128 *dst, const volatile u_long128 *src)
 {
-    register u_long128 row0 __asm__("$8"); /* DEBT(REG): row0 in $8 holds an input quadword for the packed transpose. */
-    register u_long128 row1 __asm__("$9"); /* DEBT(REG): row1 in $9 holds an input quadword for the packed transpose. */
-    register u_long128 row2 __asm__("$10"); /* DEBT(REG): row2 in $10 holds an input quadword for the packed transpose. */
-    register u_long128 row3 __asm__("$11"); /* DEBT(REG): row3 in $11 holds an input quadword for the packed transpose. */
+    u_long128 row0; /* DEBT(REG): row0 in $8 holds an input quadword for the packed transpose. */
+    u_long128 row1; /* DEBT(REG): row1 in $9 holds an input quadword for the packed transpose. */
+    u_long128 row2; /* DEBT(REG): row2 in $10 holds an input quadword for the packed transpose. */
+    u_long128 row3; /* DEBT(REG): row3 in $11 holds an input quadword for the packed transpose. */
     register u_long128 lo01 __asm__("$12"); /* DEBT(REG): lo01 in $12 holds the interleaved pair of input rows used to assemble the transposed columns. */
     register u_long128 hi01 __asm__("$13"); /* DEBT(REG): hi01 in $13 holds the interleaved pair of input rows used to assemble the transposed columns. */
     register u_long128 lo23 __asm__("$14"); /* DEBT(REG): lo23 in $14 holds the interleaved pair of input rows used to assemble the transposed columns. */
@@ -96,9 +96,7 @@ void func_002DCF00(volatile u_long128 *dst, const volatile u_long128 *src)
     __asm__ volatile("pextlw   %0, %4, %5\n"
                      "pextuw   %1, %4, %5\n"
                      "pextlw   %2, %6, %7\n"
-                     "pextuw   %3, %6, %7"
-                     : "=&r"(lo01), "=&r"(hi01), "=&r"(lo23), "=r"(hi23)
-                     : "r"(row1), "r"(row0), "r"(row3), "r"(row2));
+                     "pextuw   %3, %6, %7" : "=&r"(lo01), "=&r"(hi01), "=&r"(lo23), "=r"(hi23) : "r"(row1), "r"(row0), "r"(row3), "r"(row2) : "$2", "$3", "$6", "$7", "$5");
     __asm__ volatile("pcpyld   %0, %4, %5\n"
                      "pcpyud   %1, %5, %4\n"
                      "pcpyld   %2, %6, %7\n"
@@ -113,9 +111,9 @@ void func_002DCF00(volatile u_long128 *dst, const volatile u_long128 *src)
 
 void func_002DCF48(u_long128 *dst, const u_long128 *src)
 {
-    register u_long128 row0 __asm__("$8"); /* DEBT(REG): row0 in $8 holds an input quadword for the packed transpose. */
-    register u_long128 row1 __asm__("$9"); /* DEBT(REG): row1 in $9 holds an input quadword for the packed transpose. */
-    register u_long128 row2 __asm__("$10"); /* DEBT(REG): row2 in $10 holds an input quadword for the packed transpose. */
+    u_long128 row0; /* DEBT(REG): row0 in $8 holds an input quadword for the packed transpose. */
+    u_long128 row1; /* DEBT(REG): row1 in $9 holds an input quadword for the packed transpose. */
+    u_long128 row2; /* DEBT(REG): row2 in $10 holds an input quadword for the packed transpose. */
     register u_long128 row3 __asm__("$11"); /* DEBT(REG): row3 in $11 holds an input quadword for the packed transpose. */
     register u_long128 lo01 __asm__("$12"); /* DEBT(REG): lo01 in $12 holds the interleaved pair of input rows used to assemble the transposed columns. */
     register u_long128 hi01 __asm__("$13"); /* DEBT(REG): hi01 in $13 holds the interleaved pair of input rows used to assemble the transposed columns. */
@@ -134,9 +132,9 @@ void func_002DCF48(u_long128 *dst, const u_long128 *src)
                      "pextuw   %2, %6, %7\n"
                      "pextlw   %3, %0, %8\n"
                      "pextuw   %4, %0, %8"
-                     : "=&r"(row3), "=&r"(lo01), "=&r"(hi01), "=&r"(lo23), "=r"(hi23)
-                     : "r"(src), "r"(row1), "r"(row0), "r"(row2)
-                     : "memory");
+        : "=&r"(row3), "=&r"(lo01), "=&r"(hi01), "=&r"(lo23), "=r"(hi23)
+        : "r"(src), "r"(row1), "r"(row0), "r"(row2)
+        : "memory", "$2", "$3", "$6", "$7");
     __asm__ volatile("pcpyld   %0, %3, %4\n"
                      "pcpyud   %1, %4, %3\n"
                      "pcpyld   %2, %5, %6\n"
@@ -157,7 +155,7 @@ void func_002DCF48(u_long128 *dst, const u_long128 *src)
 
 void func_002DCFB8(void *dst, const void *src, float divisor)
 {
-    register int divisorBits __asm__("$8"); /* DEBT(REG): divisorBits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
+    int divisorBits; /* DEBT(REG): divisorBits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
 
     __asm__ volatile("lqc2     $vf4, 0(%1)\n"
                      "mfc1     %0, %2\n"
@@ -166,14 +164,14 @@ void func_002DCFB8(void *dst, const void *src, float divisor)
                      "vwaitq\n"
                      "vmulq.xyzw $vf4, $vf4, Q\n"
                      "sqc2     $vf4, 0(%3)"
-                     : "=&r"(divisorBits)
-                     : "r"(src), "f"(divisor), "r"(dst)
-                     : "memory");
+        : "=&r"(divisorBits)
+        : "r"(src), "f"(divisor), "r"(dst)
+        : "memory", "$2", "$3", "$6", "$7");
 }
 
 void func_002DCFD8(void *dst, const void *src, float divisor)
 {
-    register int divisorBits __asm__("$8"); /* DEBT(REG): divisorBits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
+    int divisorBits; /* DEBT(REG): divisorBits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
 
     __asm__ volatile("lqc2     $vf4, 0(%1)\n"
                      "mfc1     %0, %2\n"
@@ -182,14 +180,14 @@ void func_002DCFD8(void *dst, const void *src, float divisor)
                      "vwaitq\n"
                      "vmulq.xyz $vf4, $vf4, Q\n"
                      "sqc2     $vf4, 0(%3)"
-                     : "=&r"(divisorBits)
-                     : "r"(src), "f"(divisor), "r"(dst)
-                     : "memory");
+        : "=&r"(divisorBits)
+        : "r"(src), "f"(divisor), "r"(dst)
+        : "memory", "$2", "$3", "$6", "$7");
 }
 
 void func_002DCFF8(void *dst, const void *lhs, const void *rhs, float weight)
 {
-    register int weightBits __asm__("$8"); /* DEBT(REG): weightBits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
+    int weightBits; /* DEBT(REG): weightBits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
 
     __asm__ volatile("lqc2     $vf4, 0(%1)\n"
                      "lqc2     $vf5, 0(%2)\n"
@@ -200,9 +198,9 @@ void func_002DCFF8(void *dst, const void *lhs, const void *rhs, float weight)
                      "vmulax.xyzw ACC, $vf4, $vf6x\n"
                      "vmaddx.xyzw $vf9, $vf5, $vf8x\n"
                      "sqc2     $vf9, 0(%4)"
-                     : "=&r"(weightBits)
-                     : "r"(lhs), "r"(rhs), "f"(weight), "r"(dst)
-                     : "memory");
+        : "=&r"(weightBits)
+        : "r"(lhs), "r"(rhs), "f"(weight), "r"(dst)
+        : "memory", "$2", "$3", "$7");
 }
 
 void func_002DD020(Vec4 *dst, const Vec4 *lhs, const Vec4 *rhs)
@@ -240,23 +238,23 @@ void func_002DD050(Vec4 *dst, const Vec4 *lhs, const Vec4 *rhs)
 
 void func_002DD068(void *dst, void *src, float scale)
 {
-    register int scaleBits __asm__("$8"); /* DEBT(REG): scaleBits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
+    int scaleBits; /* DEBT(REG): scaleBits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
 
     __asm__ volatile("lqc2     $vf4, 0(%1)\n"
                      "mfc1     %0, %2\n"
                      "qmtc2.ni %0, $vf5\n"
                      "vmulx.xyzw $vf6, $vf4, $vf5x\n"
                      "sqc2     $vf6, 0(%3)"
-                     : "=&r"(scaleBits)
-                     : "r"(src), "f"(scale), "r"(dst)
-                     : "memory");
+        : "=&r"(scaleBits)
+        : "r"(src), "f"(scale), "r"(dst)
+        : "memory", "$2", "$3", "$6", "$7");
 }
 
 void func_002DD080(Blk64 *dst, Blk64 *src, float *offset)
 {
     register u_long128 row0 __asm__("$7"); /* DEBT(REG): row0 in $7 holds the source quadword until its matching destination row is stored. */
     register u_long128 row1 __asm__("$8"); /* DEBT(REG): row1 in $8 holds the source quadword until its matching destination row is stored. */
-    register u_long128 row2 __asm__("$9"); /* DEBT(REG): row2 in $9 holds the source quadword until its matching destination row is stored. */
+    u_long128 row2; /* DEBT(REG): row2 in $9 holds the source quadword until its matching destination row is stored. */
 
     __asm__ volatile("lqc2     $vf4, 0(%0)\n"
                      "lqc2     $vf5, 0x30(%1)"
@@ -270,7 +268,7 @@ void func_002DD080(Blk64 *dst, Blk64 *src, float *offset)
     ((u_long128 *)dst)[0] = row0;
     ((u_long128 *)dst)[1] = row1;
     ((u_long128 *)dst)[2] = row2;
-    __asm__ volatile("sqc2 $vf5, 0x30(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile("sqc2 $vf5, 0x30(%0)" :  : "r"(dst) : "memory", "$2", "$3", "$6");
 }
 
 void func_002DD0B0(void *pa, void *pb)
@@ -285,8 +283,8 @@ void func_002DD0C0(void *pa, void *pb)
     u_long128 *a = pa, *b = pb;
     register u_long128 t0 __asm__("$6");
     register u_long128 t1 __asm__("$7");
-    register u_long128 t2 __asm__("$8");
-    register u_long128 t3 __asm__("$9");
+    u_long128 t2;
+    u_long128 t3;
     t0 = b[0];
     t1 = b[1];
     t2 = b[2];
@@ -294,7 +292,7 @@ void func_002DD0C0(void *pa, void *pb)
     a[0] = t0;
     a[1] = t1;
     a[2] = t2;
-    __asm__("");
+    __asm__ volatile("" :  :  : "memory", "$2", "$3");
     a[3] = t3;
 }
 
@@ -373,7 +371,7 @@ void func_002DD3C0(void *m, void *src, float *v)
 
 void func_002DD410(void *dst, const void *src, float lower, float upper)
 {
-    register int lowerBits __asm__("$8"); /* DEBT(REG): lowerBits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
+    int lowerBits; /* DEBT(REG): lowerBits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
     register int upperBits __asm__("$9"); /* DEBT(REG): upperBits in $9 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
 
     __asm__ volatile("mfc1     %0, %2\n"
@@ -384,9 +382,9 @@ void func_002DD410(void *dst, const void *src, float lower, float upper)
                      "vmaxx.xyzw $vf6, $vf6, $vf4x\n"
                      "vminix.xyzw $vf6, $vf6, $vf5x\n"
                      "sqc2     $vf6, 0(%5)"
-                     : "=&r"(lowerBits), "=&r"(upperBits)
-                     : "f"(lower), "f"(upper), "r"(src), "r"(dst)
-                     : "memory");
+        : "=&r"(lowerBits), "=&r"(upperBits)
+        : "f"(lower), "f"(upper), "r"(src), "r"(dst)
+        : "memory", "$2", "$3", "$6", "$7");
 }
 
 void func_002DD438(s32 arg0, float *arg1, void *arg2, s32 *arg3) {
@@ -572,7 +570,7 @@ void func_002DD948(void *dst, float *src)
 
 void func_002DD968(void *dst, const void *lhs, const void *rhs, float weight)
 {
-    register int weightBits __asm__("$8"); /* DEBT(REG): weightBits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
+    int weightBits; /* DEBT(REG): weightBits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
 
     __asm__ volatile("lqc2     $vf4, 0(%1)\n"
                      "lqc2     $vf5, 0(%2)\n"
@@ -584,23 +582,23 @@ void func_002DD968(void *dst, const void *lhs, const void *rhs, float weight)
                      "vmulax.xyz ACC, $vf4, $vf6x\n"
                      "vmaddx.xyz $vf9, $vf5, $vf8x\n"
                      "sqc2     $vf9, 0(%4)"
-                     : "=&r"(weightBits)
-                     : "r"(lhs), "r"(rhs), "f"(weight), "r"(dst)
-                     : "memory");
+        : "=&r"(weightBits)
+        : "r"(lhs), "r"(rhs), "f"(weight), "r"(dst)
+        : "memory", "$2", "$3", "$7");
 }
 
 void func_002DD998(void *dst, const void *src, float scale)
 {
-    register int scaleBits __asm__("$8"); /* DEBT(REG): scaleBits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
+    int scaleBits; /* DEBT(REG): scaleBits in $8 holds the scalar bit pattern crossing between the host and vector arithmetic registers. */
 
     __asm__ volatile("lqc2     $vf4, 0(%1)\n"
                      "mfc1     %0, %2\n"
                      "qmtc2.ni %0, $vf5\n"
                      "vmulx.xyz $vf4, $vf4, $vf5x\n"
                      "sqc2     $vf4, 0(%3)"
-                     : "=&r"(scaleBits)
-                     : "r"(src), "f"(scale), "r"(dst)
-                     : "memory");
+        : "=&r"(scaleBits)
+        : "r"(src), "f"(scale), "r"(dst)
+        : "memory", "$2", "$3", "$6", "$7");
 }
 
 int func_002DD9B0(void *a)

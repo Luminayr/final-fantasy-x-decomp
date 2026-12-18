@@ -52,7 +52,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
     int count;
 
     /* DEBT(REG): Keep field404 in $12 for the update field404 = state->field404. */
-    register u32 field404 __asm__("$12");
+    u32 field404;
     /* DEBT(REG): Keep field394 in $7 for the MIPS_ASM_LWU operands. */
     unsigned long field394;
     /* DEBT(REG): Keep field428 in $f14 for the update field428 = state->field428. */
@@ -63,9 +63,9 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
     float one;
     float scale;
     /* DEBT(REG): Keep scratch in $13 for the assignment from 0x70003f00. */
-    register unsigned long scratch __asm__("$13");
+    unsigned long scratch;
     /* DEBT(REG): Keep wordMask in $9 for the assignment from 0xffffffffUL. */
-    register unsigned long wordMask __asm__("$9");
+    unsigned long wordMask;
 
     part = partArg;
     state = stateArg;
@@ -84,9 +84,9 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
                      "lqc2     $vf25, 16(%0)\n"
                      "lqc2     $vf26, 32(%0)\n"
                      "lqc2     $vf27, 48(%0)"
-                     :
-                     : "r"(matrix)
-                     : "memory");
+        : 
+        : "r"(matrix)
+        : "memory", "$3", "$4", "$5", "$6", "$7");
     count = mesh->vertexCount;
     /* DEBT(FAKE): MIPS_ASM_LWU explicitly selects the instruction for vertex, 0x38, part. */
     /* DEBT(FAKE): MIPS_ASM_LWU explicitly selects the instruction for field394, 0x394, state. */
@@ -134,10 +134,10 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
                 weight = 0.0f;
             }
             /* DEBT(ORDER): Keep weight live across this point. */
-            __asm__("");
+            __asm__ volatile("" : "+r"(field404) :  : "memory", "$2", "$3", "$4", "$5", "$6");
             scaled = weight * scale;
             /* DEBT(ORDER): Keep scaled live across this point. */
-            __asm__("");
+            __asm__ volatile("" : "+r"(scratch) :  : "memory", "$4");
         } else {
             /* DEBT(ORDER): Keep weight live across this point. */
             __asm__("");

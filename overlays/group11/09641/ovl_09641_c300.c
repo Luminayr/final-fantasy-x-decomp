@@ -414,7 +414,7 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
     u32 r0;
     void *va3;
     u32 r1;
-    register s32 r5 __asm__("$6");
+    s32 r5;
     u32 s2_hi;
     s32 va4;
     void *a0r_95;
@@ -434,7 +434,7 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
         a1v -= 24512;
         r5 = 8;
         s2_hi = 0x01B00000;
-        __asm__ volatile("" : "+r"(s2_hi), "+r"(va3) : "r"(a1v), "r"(r5) : "$4");
+        __asm__ volatile("" : "+r"(s2_hi), "+r"(va3) : "r"(a1v), "r"(r5) : "$4", "$2", "$3");
         s2_pin = s2_hi + 21008;
         s0->a4 = (void *)a1v;
     }

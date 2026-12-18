@@ -423,8 +423,8 @@ enum OpRandomScale { OP_RANDOM_UNIT, OP_RANDOM_FLOAT, OP_RANDOM_INT };
 
 static inline void advanceOpRandom(int signedRange, enum OpRandomScale scale, u32 scaleBits)
 {
-    register u32 unit __asm__("$3") = signedRange ? 0x40000000 : 0x3f800000; /* DEBT(REG): unit in $3 holds the float bit pattern fed to the VU random-number conversion. */
-    register u32 bias __asm__("$4"); /* DEBT(REG): bias in $4 holds the float bit pattern fed to the VU random-number conversion. */
+    u32 unit = signedRange ? 0x40000000 : 0x3f800000; /* DEBT(REG): unit in $3 holds the float bit pattern fed to the VU random-number conversion. */
+    u32 bias; /* DEBT(REG): bias in $4 holds the float bit pattern fed to the VU random-number conversion. */
     register u32 step __asm__("$5"); /* DEBT(REG): step in $5 holds the float bit pattern fed to the VU random-number conversion. */
     if (signedRange) {
         bias = 0x40400000;
@@ -441,7 +441,7 @@ static inline void advanceOpRandom(int signedRange, enum OpRandomScale scale, u3
     } else if (scale == OP_RANDOM_FLOAT) {
         __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(scaleBits));
     }
-    __asm__ volatile("qmtc2.ni %0, $vf29" : : "r"(unit));
+    __asm__ volatile("qmtc2.ni %0, $vf29" :  : "r"(unit) : "$2");
     if (signedRange) {
         __asm__ volatile("qmtc2.ni %0, $vf28" : : "r"(bias));
     }
@@ -458,7 +458,7 @@ static inline void advanceOpRandom(int signedRange, enum OpRandomScale scale, u3
 
 static inline int opRandomInteger(int range, int signedRange)
 {
-    register s32 input __asm__("$6") = range; /* DEBT(REG): input in $6 holds the integer range transferred to the VU before scaling. */
+    s32 input = range; /* DEBT(REG): input in $6 holds the integer range transferred to the VU before scaling. */
     register s64 result __asm__("$7"); /* DEBT(REG): result in $7 holds the vector-unit result before narrowing it to a scalar integer. */
     register s32 integer __asm__("$7"); /* DEBT(REG): integer in $7 holds the low word of the random result returned to the caller. */
     __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(input));
@@ -471,7 +471,7 @@ static inline int opRandomInteger(int range, int signedRange)
     if (signedRange) {
         result = (s32)result;
     }
-    __asm__("" : "=r"(integer) : "r"(result)); /* DEBT(FAKE): Expose integer from result without emitting a move. */
+    __asm__("" : "=r"(integer) : "r"(result), "r"(input) : "$4"); /* DEBT(FAKE): Expose integer from result without emitting a move. */
     return integer;
 }
 

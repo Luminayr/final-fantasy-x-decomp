@@ -226,7 +226,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     register u8 *q1 __asm__("$8"); /* DEBT(REG): advance the second list in t0. */
     register u8 *q2 __asm__("$7"); /* DEBT(REG): advance the third list in a3. */
     u8 *q3;
-    register u32 half __asm__("$9"); /* DEBT(REG): reuse the list stride register for the first cursor. */
+    u32 half; /* DEBT(REG): reuse the list stride register for the first cursor. */
     u32 sh;
     u32 cnt;
     int i;
@@ -290,7 +290,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         u_long128 k;
         obj->slots.count = n;
         k = 0x3F8000003F8000003F8000003F800000;
-        __asm__("" :  : "r"(m), "r"(k)); /* DEBT(ORDER): prepare both initial counters before storing the capacity. */
+        __asm__("" :  : "r"(m), "r"(k), "r"(half) : "$4"); /* DEBT(ORDER): prepare both initial counters before storing the capacity. */
         obj->cur_used = one;
         obj->slots.owner = obj;
         obj->slots.kind = kind;

@@ -296,12 +296,12 @@ void func_002B22F8(s32 x0, s32 n)
             d[0x2000 / 4] = chcr;
             {
                 /* DEBT(REG): n / 32 spelled out, with its -1 in $6 as in the original */
-                register s32 ge __asm__("$6");
+                s32 ge;
                 s32 l;
                 __asm__("");
                 ge = -1;
                 l = n + 31;
-                __asm__ volatile("" : "+r"(l));
+                __asm__ volatile("" : "+r"(l) :  : "$3", "$4", "$5");
                 ge = ge < n;
                 i = next;
                 if (ge) {
@@ -422,12 +422,12 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
             d[0x2000 / 4] = chcr;
             {
                 /* DEBT(REG): n / 32 spelled out, with its -1 in $6 as in the original */
-                register s32 ge __asm__("$6");
+                s32 ge;
                 s32 l;
                 __asm__("");
                 ge = -1;
                 l = n + 31;
-                __asm__ volatile("" : "+r"(l));
+                __asm__ volatile("" : "+r"(l) :  : "$3", "$4", "$5");
                 ge = ge < n;
                 i = next;
                 if (ge) {
