@@ -1271,11 +1271,11 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
     Chr *chr = owu_chr_hd[sub->characterId];
     MdcBreakWork *work;
     int i;
+    s8 bit;
 
     switch ((s16)th->flags & 0xF000) {
     case 0:
         {
-            s8 bit;
             MdcBreakParams *params;
             void *center;
 
@@ -1315,32 +1315,23 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
         sub->flags.mode |= OPUS_GLOBAL_PACKET;
         break;
     case 0x2000:
-        {
-            register s32 bit __asm__("$3"); /* DEBT(REG): keep the release mask in v1 */
-
-            func_002967E8(th, pc);
-            Ch_TextureSetImageBase(chr, -1, -1);
-            Ch_TextureSetClutBase(chr, -1, -1);
-            i = sub->a8.w;
-            i = (i - MDC_BREAK_BASE) / MDC_BREAK_STRIDE;
-            bit = 1;
-            while (i > 0) {
-                register s32 t __asm__("$2") = (s32)((u32)bit << 25); /* DEBT(REG): shift the mask through v0 before sign extension */
-                bit = t >> 24;
-                i--;
-            }
-            {
-                u32 ub = (u8)bit;
-                ub = (~ub) << 24;
-                bit = (s32)ub >> 24;
-                pool->breakSlots = bit & pool->breakSlots;
-            }
-            sub->flags.mode &= ~OPUS_GLOBAL_PACKET;
-            if (pool->breakSlots == 0) {
-                MsEffectWaitFlag(0);
-            }
-            pc += 1;
+        func_002967E8(th, pc);
+        Ch_TextureSetImageBase(chr, -1, -1);
+        Ch_TextureSetClutBase(chr, -1, -1);
+        i = sub->a8.w;
+        i = (i - MDC_BREAK_BASE) / MDC_BREAK_STRIDE;
+        bit = 1;
+        while (i > 0) {
+            bit <<= 1;
+            i--;
         }
+        bit = ~(u8)bit;
+        pool->breakSlots &= bit;
+        sub->flags.mode &= ~OPUS_GLOBAL_PACKET;
+        if (pool->breakSlots == 0) {
+            MsEffectWaitFlag(0);
+        }
+        pc += 1;
         break;
     }
     return pc;
