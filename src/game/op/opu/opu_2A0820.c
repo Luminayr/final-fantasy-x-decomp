@@ -975,21 +975,18 @@ u16 *opu_rgba_map(ScriptThread *th, u16 *pc)
         return pc + 1;
     }
     }
-    {
-        register u32 r2 __asm__("$2"); /* DEBT(REG): feed the VU clamp constant through v0. */
-        __asm__("" : : : "$2", "$3"); /* DEBT(ORDER): keep both VU constants out of the branch delay slot. */
-        r2 = 0x3F800000;
-        __asm__ volatile("ctc2.ni  %0, $vi21\n"
-                         "qmtc2.ni %1, $vf29\n"
-                         "vmulx.xyzw $vf31, $vf31, $vf29x\n"
-                         "vsub.xyzw $vf30, $vf0, $vf0\n"
-                         "vminii.xyzw $vf31, $vf31, I\n"
-                         "vmax.xyzw $vf31, $vf31, $vf30\n"
-                         "sqc2     $vf31, 0(%2)"
-                         :
-                         : "r"(r2), "r"(0x3C000000), "r"(th)
-                         : "memory");
-    }
+    __asm__ volatile("lui      $2, 0x3f80\n\t"
+                     "lui      $3, 0x3c00\n\t"
+                     "ctc2.ni  $2, $vi21\n\t"
+                     "qmtc2.ni $3, $vf29\n\t"
+                     "vmulx.xyzw $vf31, $vf31, $vf29x\n\t"
+                     "vsub.xyzw $vf30, $vf0, $vf0\n\t"
+                     "vminii.xyzw $vf31, $vf31, I\n\t"
+                     "vmax.xyzw $vf31, $vf31, $vf30\n\t"
+                     "sqc2     $vf31, 0(%0)"
+                     :
+                     : "r"(th)
+                     : "$2", "$3", "memory");
     yiRenderEnable(4);
     func_00173720(th->result.values[0]);
     return pc;
