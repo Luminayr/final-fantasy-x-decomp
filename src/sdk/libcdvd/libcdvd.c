@@ -47,7 +47,6 @@ void func_002E0790(volatile void *arg) /* volatile: CDVD SIF RPC async callback 
     if (D_005663D4 != 0 && D_0078D600 != 0) {
         func_002F8410(*(volatile int *)&D_005663E0); /* volatile: CDVD SIF RPC async semaphore/busy state */
     } else {
-        __asm__(""); /* DEBT(ORDER): keep busy flag clear at loop back-edge rather than hoisted into if delay slot */
         D_005663F0 = 0;
     }
     D_00566414 = 0;
@@ -58,8 +57,7 @@ void func_002E0830(void *arg)
     while (1) {
         func_002F8420(D_005663E0);
         if (D_00566414 == -1) {
-            __asm__(""); /* DEBT(ORDER): keep busy flag clear at loop back-edge rather than hoisted into if delay slot */
-        D_005663F0 = 0;
+            D_005663F0 = 0;
             D_00566414 = 0;
             D_005663D4 = 0;
             D_0078D60C = 0;
