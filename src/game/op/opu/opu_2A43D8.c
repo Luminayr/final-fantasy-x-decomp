@@ -273,19 +273,18 @@ extern float D_004F3FD0[];
 
 static inline u64 opuReadTex0(const s16 *words)
 {
-    register s32 lo __asm__("$2"); /* DEBT(REG): lo in $2 holds the halfwords assembled into the texture descriptor. */
-    register s32 hi __asm__("$3"); /* DEBT(REG): hi in $3 holds the halfwords assembled into the texture descriptor. */
     register u64 value __asm__("$16"); /* DEBT(REG): value in $16 holds the packed texture descriptor reconstructed from its fields. */
 
-    __asm__ volatile("lh       %0, 0(%3)\n"
-                     "lh       %1, 4(%3)\n"
-                     "pextlh   %2, %1, %0\n"
-                     "lh       %0, 2(%3)\n"
-                     "lh       %1, 6(%3)\n"
-                     "pextlh   %0, %1, %0\n"
-                     "pextlh   %2, %0, %2"
-                     : "=&r"(lo), "=&r"(hi), "=&r"(value)
-                     : "r"(words));
+    __asm__ volatile("lh       $2, 0(%1)\n\t"
+                     "lh       $3, 4(%1)\n\t"
+                     "pextlh   %0, $3, $2\n\t"
+                     "lh       $2, 2(%1)\n\t"
+                     "lh       $3, 6(%1)\n\t"
+                     "pextlh   $2, $3, $2\n\t"
+                     "pextlh   %0, $2, %0"
+                     : "=&r"(value)
+                     : "r"(words)
+                     : "$2", "$3", "memory");
     return value;
 }
 
