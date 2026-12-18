@@ -1,22 +1,10 @@
 #include "paired_scene.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern Scene9654 *g_state_2f0;
-extern void *g_sym_2f4;
-extern void *g_sym_2f8;
-extern int g_cnt_ee8[2];
 extern void g_sym_7cd8(P8Task *);
 
-extern void g_fn_8d70(int, void *, int);
-extern void g_fn_9798(int, int);
-extern float g_fn_8c48(int);
-extern void g_fn_c3c0(void *, void *, void *);
-extern void *g_fn_8bb8(int);
-extern void *g_fn_13e8(void *, void *, void *, void *, void *, void *, void *, void *, void *);
-extern void g_fn_92c0(int, void *);
-extern void g_fn_9ad8(int, int);
-extern void g_fn_9948(int);
-extern void g_fn_9a38(int, int);
 extern P8Task *g_fn_b330(P8TaskFn);
 extern void g_fn_b4f8(P8Task *);
 

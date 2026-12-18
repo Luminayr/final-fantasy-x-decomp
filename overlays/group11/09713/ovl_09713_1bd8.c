@@ -3,14 +3,9 @@
  * Also covers identical destroy callbacks at 0x01B011E8, 0x01B014E0, 0x01B01808.
  */
 #include "common.h"
+#include "externs.h"
 
-extern void *D_006A3924;
-extern u8 D_01B005F8[];
-extern int D_01B008B0;
-extern char D_01B02B78[];
 
-extern int func_01B020A0(const char *, int);
-extern void func_00267530(void *);
 
 int func_01B01008(void *o)
 {

@@ -3,6 +3,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 static inline void copy_vec(void *dst, void *src)
 {
     __asm__ volatile("lq       $7, 0(%1)\n"
@@ -93,9 +94,7 @@ typedef struct {
 } Work9555_09555_1d08;
 
 extern Obj1258 D_01B01258;
-extern u8 D_01B0AA60[];
 extern Work9555_09555_1d08 *D_01B0ABE8;
-extern u8 D_01B10320[];
 
 extern void func_00173650(void *);
 
@@ -111,15 +110,11 @@ extern void func_01B05A78(s32 *);
 extern void func_01B05AB0(s32);
 extern void func_01B062A0(void);
 extern void func_01B06580(void *, void *, s32, s32, s32, s32, float);
-extern void func_01B069F0(void *, void *);
 extern ShapeAnimation **func_01B06B10(void *, s32);
-extern void func_01B073B8(void *, void *, void *);
 extern void func_01B07530(void *, float);
 extern void func_01B07948(ShapePlayer *, ShapeAnimation *);
 extern void func_01B07BA8(void *, void *, void *);
 extern void func_01B080F8(void);
-extern void func_01B09C30(void *, s32);
-extern void func_01B09DE8(void *, s32, s32, float, float);
 extern AnimatedParticleSlot *func_01B0A0B8(void);
 
 void func_01B01FD0(void);

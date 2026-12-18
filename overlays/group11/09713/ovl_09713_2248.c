@@ -2,6 +2,7 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
+#include "externs.h"
 extern int D_53C;
 extern void *D_544;
 extern void *D_548;
@@ -10,9 +11,7 @@ extern void *D_554;
 extern u8 D_560;
 extern int D_850;
 extern u8 D_878;
-extern char D_STR[];
 
-extern void *D_006A3924;
 extern void *D_006A3BCC;
 
 extern int func_DBG(char *, ...);

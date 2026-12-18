@@ -1,10 +1,8 @@
 /* Shared 09522-family task init (92 B, 8 containers). */
 #include "common.h"
+#include "externs.h"
 
 extern u8 fn_ovl_23f0[];
-extern u8 g_ovl_b20[];
-extern void fn_ovl_bde0(void *);
-extern void fn_ovl_c1e8(void *);
 
 void ovl_09522_27c0(u8 *a0)
 {

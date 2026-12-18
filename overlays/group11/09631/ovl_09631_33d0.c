@@ -2,9 +2,8 @@
 #include "particle_shake.h"
 #include "common.h"
 #include "vu0.h"
+#include "externs.h"
 
-extern u8 *D_01B0A1E0;
-extern u8 D_01B0A0B8[];
 
 void func_00118098(int a0, int a1);
 void func_01B066D8(void *a0, void *a1);

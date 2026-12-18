@@ -2,6 +2,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern s32 MsEffectCheckMotion(s32 a0);
 typedef struct Sub0D0 {
     u8 pad00[0x20];
@@ -93,12 +94,9 @@ typedef struct Msg6018 {
     u8 pad0D[3];
 } Msg6018;
 
-extern void *D_01B00618;
 extern s32 D_01B00664;
 extern u8 D_01B00780[];
 extern u8 D_01B00810[];
-extern u8 D_01B00A38[];
-extern u8 D_01B00A58[];
 extern u8 D_01B0E470[];
 extern void *D_01B0E49C;
 extern u8 D_01B0E4A0[];
@@ -122,10 +120,7 @@ extern void func_01B061C0(void *msg);
 extern void func_01B08DB8(void *msg);
 extern void func_01B09288(void *msg);
 extern void func_01B09F40(void *msg);
-extern void func_01B0B7F8(void *msg);
-extern void func_01B0B830(void *msg);
 extern void func_01B0C0A0(void *msg);
-extern void func_01B0D0F8(void *msg);
 
 static __inline__ void call_6018(void *p0, void *p1, s32 p2, u8 p3)
 {

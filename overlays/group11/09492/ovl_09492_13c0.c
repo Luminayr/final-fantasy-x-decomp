@@ -1,5 +1,6 @@
 #include "scene.h"
 #include "vu0.h"
+#include "externs.h"
 
 #define COPY_VEC4(dst, src) do { \
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory"); \
@@ -16,11 +17,7 @@ extern float D_01B004F0[][4];
 extern float D_01B00520[][4];
 extern float D_01B00530[][4];
 
-extern float func_01B02908(int);
 extern void func_01B02A30(int, float *, int);
-extern void func_01B06080(float *, float *, float *);
-extern void func_01B06188(float *, float *, float *);
-extern float func_01B06358(float, float);
 
 void func_01B013C0(TargetMotion *s2)
 {

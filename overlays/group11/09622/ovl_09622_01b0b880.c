@@ -1,29 +1,15 @@
 #include "paired_effect.h"
 #include "p6_messages.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern s32 D_01B00590[];
-extern u8 D_01B006C0[];
 extern u8 D_01B006F0[];
-extern u8 D_01B00720[];
-extern u8 D_01B00750[];
-extern u8 D_01B00960[];
-extern u8 D_01B00978[];
-extern u8 D_01B00998[];
-extern u8 D_01B18A40[];
-extern void *D_01B18A6C;
 
 extern void func_01B0D3F8(void *);
 extern void func_01B0D6F8(void *);
-extern void func_01B0EF20(void *);
-extern void func_01B11D30(void *);
 extern void func_01B12200(void *);
-extern void func_01B12898(void *);
-extern void func_01B13550(void *);
 extern void func_01B14E08(void *);
-extern void func_01B16528(void *);
-extern void func_01B174D8(void *);
-extern void func_01B178E0(void *);
 
 void func_01B0B880(PairedEffect *s0, P6PairActor *a1, P6PairActor *a2, s32 fp, P6Node30 *t0) {
     P6Messages5 args;

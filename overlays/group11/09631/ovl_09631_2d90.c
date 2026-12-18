@@ -1,12 +1,11 @@
 #include "p8_types.h"
 #include "model_trail.h"
 #include "vu0.h"
+#include "externs.h"
 
 #define MMI_COPY_LQ_A3_M(src, dst) __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory")
 #define MMI_COPY_SQ_A3_M(dst) __asm__ volatile("sq $7, 0($3)" : "=m"(*(dst)) : : "memory")
 
-extern u8 *D_01B0A1E0;
-extern u8 D_01B0A0B8[];
 
 void **func_01B067F8(void *a0, int a1);
 void func_01B01CA8(ModelTrail *trail, TrailRes *resource);

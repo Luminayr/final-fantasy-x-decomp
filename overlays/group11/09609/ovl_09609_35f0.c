@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ffx/oef2.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad0[0x1C];
@@ -33,8 +34,6 @@ extern Oef2Hdr D_01C03DD0;
 extern s32 func_01B024A8(Reel35F0 *);
 extern void func_01B02A10(void);
 extern void func_01B02AA0(void);
-extern void func_01B02B30(s32, s32, s32, s32, s32, s32, s32);
-extern void func_01B02E18(s32, s32, s32, s32, s32, s32, s32);
 extern void func_01B03318(Reel35F0 *, s32, s32);
 
 void func_01B035F0(ReelGroup35F0 *grp, s32 x, s32 y) {

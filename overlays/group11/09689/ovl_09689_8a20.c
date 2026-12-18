@@ -2,6 +2,7 @@
 
 #include "ovl_msg_types.h"
 #include "ovl_resident.h"
+#include "externs.h"
 extern void func_01B0A8C8(void *);
 extern s32 func_00110B78(void *);
 extern void func_00110B80(void *, s32);
@@ -10,27 +11,14 @@ extern void func_01B087E0(void *, void *);
 extern void func_01B08250(void *, void *);
 extern void func_01B09230(void *);
 extern void func_01B09488(void *);
-extern void func_01B0D668(void *);
-extern void func_01B0A708(void *);
 extern void func_01B100E0(void *);
 extern void func_01B100A8(void *);
-extern void func_01B0E7F0(void *);
-extern void func_01B10950(void *);
 extern void func_00117E08(s32);
 extern void func_01B10AA8(void *);
 extern void func_01B109A0(void *);
-extern void func_01B0A350(void *);
 extern void func_01B0AA70(void *);
 extern void func_01B0A968(void *);
-extern void func_01B119A8(void *);
 
-extern u8 D_01B009F8[];
-extern u8 D_01B00A18[];
-extern u8 D_01B007D0[];
-extern u8 D_01B007A0[];
-extern void *D_01B00618;
-extern u8 D_01B12CF8[];
-extern void *D_01B12D24;
 
 typedef struct {
     void *p00;

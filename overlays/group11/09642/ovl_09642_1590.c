@@ -2,13 +2,12 @@
 
 #include "vector_ops.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern P8PppMgr D_01B08FE0;
 extern Scene9642 *D_01B09148;
 
-extern void func_01B031C8(int, int);
 extern void func_01B03348(int, void *);
-extern void func_01B038C8(int, void *, void *);
 extern P8PObj *func_01B049F8(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void func_01B080A8(ColorTrack *, int);
 extern void func_01B08B38(Burst *, int);

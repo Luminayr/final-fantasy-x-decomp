@@ -3,12 +3,10 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern u8 g_9d0[];
 extern u8 g_910[];
-extern u8 g_8c8[];
-extern u8 g_8e8[];
 extern void *g_4f0;
-extern void *g_4f4;
 
 extern void fn_4728(void *msg);
 extern void fn_8a78(void *msg);

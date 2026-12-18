@@ -1,5 +1,6 @@
 #include "model_particle_scene.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("lq       $7, 0(%1)\n"
@@ -11,7 +12,6 @@ static inline void copy_vec(void *dst, void *src) {
 
 extern ParticleScene9649 *D_01B0B1F8;
 extern s32 D_01B008F4;
-extern u8 D_01B0B130[];
 extern P8Motion D_01B0B1D8;
 
 extern void func_01B04098(s32, float *, s32);
@@ -19,7 +19,6 @@ extern void func_01B05888(s32, void *, void *);
 extern s32 func_01B069B8(void *, ParticleModel *, s32, s32, s32, ParticleModelUpdate, float);
 extern void func_01B034F0(ParticleModel *);
 extern void func_01B0A1D8(void *, s32);
-extern void func_01B05308(s32, void *);
 extern void func_01B05DD8(P8Motion *, s32);
 extern void func_01B04EA0(s32);
 

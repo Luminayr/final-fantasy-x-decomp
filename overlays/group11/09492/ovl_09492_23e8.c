@@ -1,6 +1,6 @@
 #include "scene.h"
+#include "externs.h"
 
-extern u8 D_01B0EA20[];
 
 extern void func_01B01B70(TargetMotion *);
 extern int func_01B01C88(TargetMotion *);
@@ -13,7 +13,6 @@ extern void func_01B029C0(int, float);
 extern void func_01B02A30(int, void *, int);
 extern void func_01B04770(P8Motion *, int);
 extern void func_01B04A40(void *, int, void *, int);
-extern float func_01B06358(float, float);
 
 static __inline__ void copy_vec4(void *dst, void *src)
 {

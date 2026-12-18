@@ -1,19 +1,9 @@
 #include "common.h"
 
 #include "ovl_msg_types.h"
+#include "externs.h"
 extern void func_01B02CD8(void *);
-extern void func_01B0E9E0(void *);
-extern void func_01B0EDE8(void *);
-extern void func_01B08CA8(void *);
-extern void func_01B0AA58(void *);
-extern void func_01B0DA30(void *);
 
-extern u8 D_01B00B00[];
-extern u8 D_01B00B18[];
-extern u8 D_01B008C0[];
-extern u8 D_01B00B38[];
-extern void *D_01B0FDFC;
-extern u8 D_01B0FDD0[];
 
 void func_01B02DB0(u8 *a0, void *a1, void *a2) {
     union {

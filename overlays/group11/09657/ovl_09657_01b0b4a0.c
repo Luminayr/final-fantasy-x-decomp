@@ -11,6 +11,7 @@
 #include "controller.h"
 #include "scene_animation_restart.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -37,9 +38,7 @@ extern ParticlePathTiming D_01B008B0;
 extern s32 D_01B00908;
 extern u8 D_01B00918;
 extern u8 D_01B00A30[];
-extern u8 D_01B00A60[];
 extern ComponentTransformNode D_01B00AC0;
-extern u8 D_01B00D00[];
 extern P6Node D_01B00D20;
 extern ParticleNode D_01B00D40;
 struct Pool;
@@ -50,14 +49,12 @@ extern ParticleNode D_01B05190;
 extern LinkedEffectNode D_01B051F0[2];
 extern ParticleTracker D_01B05290[2];
 extern SceneCharacterTransform D_01B06BF0;
-extern u8 D_01B06E10[];
 extern BlurNode D_01B06E50;
 extern ColorTransition D_01B06F50;
 extern P5Chr D_01B07010;
 extern SceneTranslation D_01B07150;
 extern u8 D_01B071A0[];
 extern Node30 D_01B07290[9];
-extern u8 D_01B07770[];
 extern ComponentTransformNode D_01B077D0[6];
 extern AnimationNode D_01B08CD0[6];
 extern ResourceNode D_01B09B40[3];
@@ -125,7 +122,6 @@ extern void func_01B187D0(ResourceNodeInit *);
 extern void func_01B19040(AnimationNodeInit *);
 extern void func_01B19090(AnimationNode **);
 extern void func_01B19198(AnimationNode **);
-extern void func_01B1A098(void *);
 extern u8 D_01B07A70[];
 extern u8 D_01B07410[];
 extern u8 D_01B07E60_a[];

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -68,13 +69,8 @@ typedef struct {
     float w;
 } CamTargetObj_09641_b828;
 
-extern s32 D_01B00B84;
 extern u8 D_01B00B90;
 extern u8 D_01B00CD0[];
-extern u8 D_01B00D30[];
-extern u8 D_01B00F6C;
-extern u8 D_01B00F90[];
-extern u8 D_01B00FD0[];
 extern VecObj_09641_b828 D_01B00FF0;
 extern VecObj_09641_b828 D_01B01020;
 extern RotObj_09641_b828 D_01B01050;
@@ -90,7 +86,6 @@ extern RotObj_09641_b828 D_01B051E0;
 extern NodeObj D_01B05600;
 extern NodeObj D_01B05B40;
 
-extern void func_00110A88(void *, s32);
 extern void func_001AF2E8(float *);
 
 extern void func_01B0D2D8(void *);
@@ -102,24 +97,14 @@ extern void func_01B0D6A8(void *);
 extern void func_01B0D738(void *);
 extern void func_01B0D848(void *);
 extern void func_01B0DE48(void *);
-extern void func_01B0E640(void *);
 extern void func_01B0F0C8(void *);
-extern void func_01B0F138(void *);
-extern void func_01B0F330(void *);
-extern void func_01B0F560(void *);
 extern void func_01B0F8A8(void *);
 extern void func_01B0F988(void *);
 extern void func_01B0F9C0(void *);
-extern void func_01B0FA30(void *);
 extern void func_01B0FB08(void *);
 extern void func_01B127D0(void *);
 extern void func_01B12900(void *);
-extern void func_01B13488(void *);
-extern void func_01B13958(void *);
-extern void func_01B13FF0(void *);
-extern void func_01B14CA8(void *);
 extern void func_01B14D30(void *);
-extern void func_01B18CD8(void *);
 
 #define DEF_P1(fn) static inline void call_##fn(void *a0) { void *m = a0; fn(&m); }
 #define DEF_PP(fn) static inline void call_##fn(void *a0, void *a1) { struct { void *a0; void *a1; } m; m.a0 = a0; m.a1 = a1; fn(&m); }

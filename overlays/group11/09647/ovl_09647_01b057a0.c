@@ -2,6 +2,7 @@
 
 #include "ovl_vec.h"
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x20];
     Vec4 pos;
@@ -42,8 +43,6 @@ typedef struct {
     float fC;
 } MsgF190;
 
-extern u8 g_sym_0830[];
-extern u8 g_sym_0a78[];
 extern u8 g_sym_0a98[];
 extern u8 g_sym_0b80[];
 extern Vec4 g_vec_0cd0;

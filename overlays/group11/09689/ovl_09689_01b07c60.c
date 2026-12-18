@@ -2,6 +2,7 @@
 
 #include "ovl_resident.h"
 #include "../../types/Ovl09432Ctx.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0xE50];
@@ -34,15 +35,9 @@ typedef struct {
     void *p10A0;
 } OvlSubA;
 
-extern void *D_01B00618;
 extern u8 D_01B009E0;
 
 extern void func_01B07788(void *);
-extern void func_01B0A350(void *);
-extern void func_01B11900(void *);
-extern void func_01B11980(void *);
-extern void func_01B119A8(void *);
-extern void func_01B11D08(void *);
 
 void func_01B07C60(OvlEmitter *a0, void *a1) {
     struct {

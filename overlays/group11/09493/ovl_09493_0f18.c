@@ -1,13 +1,11 @@
 #include "common.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x5730];
     int w5730;
 } Ovl09493Work_0f18;
 
-extern int D_01B08D58;
-extern u8 D_01B08D60[];
-extern void *D_01B08DA4;
 extern Ovl09493Work_0f18 *D_01B08E28;
 
 extern void func_001CDDD8(int);

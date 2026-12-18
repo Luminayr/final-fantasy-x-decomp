@@ -1,4 +1,5 @@
 #include "oef_overlay.h"
+#include "externs.h"
 
 typedef unsigned long u64;
 
@@ -36,32 +37,8 @@ typedef struct ResPtr {
 } ResPtr;
 
 extern Part30_09525 D_01B00660[128];
-extern int D_01B057E0;
-extern int D_01B0629C;
-extern void *D_01B062A0;
-extern int D_01B062A4;
-extern int D_01B062A8;
-extern int D_01B062AC;
-extern int D_01B062B0;
-extern int D_01B062B4;
-extern int D_01B062B8;
-extern int D_01B062BC;
-extern int D_01B062C0;
-extern int D_01B062C4;
 extern int D_01B062C8;
-extern int D_01B062CC;
-extern int D_01B062D0;
-extern int D_01B062D4;
-extern int D_01B062D8;
-extern int D_01B062DC;
-extern int D_01B062E0;
-extern int D_01B062E4;
-extern int D_01B062E8;
-extern int D_01B062EC;
-extern int D_01B062F0;
 extern int D_01B062F4;
-extern int D_01B062F8;
-extern int D_01B062FC;
 extern ResPtr *D_01B06378;
 extern u8 D_01B65100[];
 

@@ -5,6 +5,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct { void *p; } PtrArg;
 typedef struct { void *p0; int w1; } Arg2i;
 
@@ -12,8 +13,6 @@ extern void *g_4c;
 extern T6_PrOps g_50;
 extern void *g_4d8;
 extern u8 g_8b0[];
-extern u8 g_8c8[];
-extern u8 g_8e8[];
 extern u8 g_f10[];
 extern HeapMgr g_edb0;
 extern HeapCfg *g_eddc;

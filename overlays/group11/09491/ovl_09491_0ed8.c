@@ -3,6 +3,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0xC4];
     float fc4;
@@ -33,14 +34,10 @@ typedef struct {
 } Work9491_09491;
 
 extern Work9491_09491 *g_work;
-extern u8 g_mgr[];
-extern u8 g_res_data[];
 extern u8 g_698[];
 extern u8 g_6b0[];
 extern u8 g_4508[];
 
-extern void ovl_get_pos(int, void *, int);
-extern float ovl_get_scale(int);
 extern float ovl_get_dist(int);
 extern void ovl_cam_set(void *, void *, void *);
 extern int ovl_get_se(int);

@@ -1,5 +1,6 @@
 #include "particle_part_scene.h"
 #include "vu0.h"
+#include "externs.h"
 
 static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory");
@@ -7,8 +8,6 @@ static inline void copy_vec(void *dst, void *src) {
 }
 
 extern PartScene9612 *D_01B0A568;
-extern u8 D_01B0A3C0[];
-extern u8 D_01C00070[];
 extern u8 D_01B01008[];
 
 P8PObj *fn_01b05cb0(void *, P8PObj *, int, int, int, P8PObjFn, float);

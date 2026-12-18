@@ -1,17 +1,15 @@
 #include "model_particle_scene.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern ParticleScene9649 *D_01B0B1F8;
 extern ParticleObjectConfig D_01B008F0;
 extern void D_01B01D38(P8Task *);
 
 extern void func_01B04098(s32, float *, s32);
-extern float func_01B044E8(s32);
 extern float func_01B07890(float *, float *);
 extern void func_01B076E8(float *, float *, float *);
 extern float func_01B03F70(s32);
-extern void func_01B05308(s32, void *);
-extern void func_01B051B8(s32, s32);
 extern P8Task *func_01B06658(P8TaskFn);
 extern void func_01B06820(P8Task *);
 

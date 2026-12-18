@@ -1,26 +1,17 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct PPool_09521_main3 {
     u8 data[0x70];
 } PPool_09521_main3;
 
 extern void *D_006A3BCC;
 
-extern int D_01B004F0;
-extern void *D_01B004F8;
-extern void *D_01B004FC;
 extern void *D_01B00500;
-extern int D_01B00504;
 extern u8 D_01B009D0[];
 
 extern PPool_09521_main3 D_01B18100[2];
-extern int D_01B181E8;
-extern u8 D_01B181F0[];
-extern u8 D_01B18300[];
-extern u8 D_01B18410[];
-extern u8 D_01B18520[];
-extern u8 D_01B18630[];
 
 extern char D_01B1B108[];
 

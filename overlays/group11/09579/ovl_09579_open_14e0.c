@@ -1,10 +1,9 @@
 #include "rcef_overlay.h"
+#include "externs.h"
 
 #define VEC3_COPY(d, a) \
     __asm__ volatile(".set noreorder\n\tlqc2 $vf31, 0(%1)\n\tsqc2 $vf31, 0(%0)\n\t.set reorder" : : "r"(d), "r"(a) : "memory")
 
-extern int D_01B01AB8;
-extern float D_01B01AC0;
 
 extern void func_01B00A68(W3Task *);
 extern void func_01B015B0(W3Task *);

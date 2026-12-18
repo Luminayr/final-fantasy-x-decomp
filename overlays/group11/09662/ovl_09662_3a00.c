@@ -1,6 +1,7 @@
 #include "effect_character.h"
 #include "ovl_vec.h"
 #include "ovl_resident.h"
+#include "externs.h"
 /* 09662 sub-effect update (708 B, shared with 9455, 9662, 9718). */
 
 typedef struct {
@@ -33,24 +34,15 @@ typedef struct {
 } Task9662;
 
 extern s32 g_ovl_ptr_4f4;
-extern u8 g_ovl_dat_670[];
-extern u8 g_ovl_dat_6a0[];
-extern u8 g_ovl_dat_8c8[];
-extern u8 g_ovl_dat_8e8[];
-extern u8 g_ovl_dat_edb0[];
 extern s32 g_ovl_ptr_eddc;
 
 
-extern void fn_ovl_5a38(void *);
-extern void fn_ovl_9730(void *);
 extern void fn_ovl_9780(void *);
 extern void fn_ovl_9878(void *);
-extern void fn_ovl_a8b8(void *);
 extern void fn_ovl_a908(void *);
 extern void fn_ovl_a9b0(void *);
 extern void fn_ovl_c1f8(void *);
 extern void fn_ovl_c300(void *);
-extern void fn_ovl_ca18(void *);
 extern void fn_ovl_da70(void *);
 
 void ovl_09662_3a00(Task9662 *a0)

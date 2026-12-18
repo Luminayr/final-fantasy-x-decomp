@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "../../types/Ovl09432Ctx.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -13,10 +14,6 @@ extern u8 D_01B009E0;
 
 extern void func_01B0A388(void *);
 extern void func_01B0A468(void *);
-extern void func_01B11900(void *);
-extern void func_01B11980(void *);
-extern void func_01B119A8(void *);
-extern void func_01B11D08(void *);
 
 void func_01B088D8(Ovl09432Ctx *a0) {
     struct {

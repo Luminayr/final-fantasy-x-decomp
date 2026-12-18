@@ -1,6 +1,7 @@
 #include "p8_types.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 static inline void copy_vec(void *src, void *dst)
 {
     /* DEBT(FAKE): Hand-scheduled quadword copy keeps the value in a3 until the paired sq. */
@@ -38,7 +39,6 @@ typedef struct {
     int wE14;
 } Ovl09632State_20a8;
 
-extern u8 D_01B09558[];
 extern Ovl09632State_20a8 *D_01B096A0;
 
 extern s32 func_0010D380(void *, int, int);
@@ -46,13 +46,10 @@ extern s32 func_0010D3A8(void *, int, int);
 extern void func_0010D4D8(void *, int);
 extern void func_00173650(void *);
 
-extern void *func_01B02858(int);
-extern void func_01B03748(int, int);
 extern void func_01B03C80(int, void *);
 extern void func_01B04200(int, void *, void *);
 extern void func_01B04828(void *);
 extern P8Task *func_01B04FD0(P8TaskFn);
-extern void func_01B05050(void *);
 extern void func_01B05198(P8Task *);
 extern int func_01B05330(void *, void *, int, int, int, int, float);
 extern void func_01B057A0(void *, void *);

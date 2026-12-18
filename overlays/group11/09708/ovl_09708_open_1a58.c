@@ -3,15 +3,13 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
-extern int D_01B00C30;
-extern int D_01B00C38;
+#include "externs.h"
 extern float D_01B00638;
 extern HeapCfg *D_01B00670;
 extern HeapMgr D_01B00678;
 extern char D_01B028A0[];
 
 
-extern void func_01B00E68(void *, int, float, float);
 extern int func_01B02430(char *, ...);
 
 int func_01B01A58(Slot80 *p)

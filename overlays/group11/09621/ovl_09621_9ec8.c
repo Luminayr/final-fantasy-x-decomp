@@ -1,22 +1,14 @@
 #include "common.h"
+#include "externs.h"
 
 extern void func_01B05758(void);
-extern void func_01B16F40(void *);
 extern void func_01B12B98(void *);
-extern void func_01B0D000(void *);
 extern void func_001CDDD8(void *);
 
 extern s32 D_01B00044;
 extern void *D_01B00048;
-extern void *D_01B0004C;
 extern void *D_01B007B8;
-extern u8 D_01B00970[];
-extern u8 D_01B00B80[];
 extern u32 D_01B00BA8;
-extern u8 D_01B00BB0[];
-extern u8 D_01B00BF0[];
-extern u8 D_01B00CE0;
-extern u8 D_01B17E88[];
 extern void *D_006A3924;
 
 typedef struct {

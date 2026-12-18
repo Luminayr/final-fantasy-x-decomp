@@ -4,6 +4,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct PObj9685 {
     u8 pad00[0x10];
     float x, y, z, w;
@@ -26,15 +27,11 @@ typedef struct DrawCtx_09685 {
 
 extern u8 *D_01B00460;
 extern u8 *D_01B00464;
-extern void *D_01B00470;
 extern void *D_01B00DB0;
 extern DrawCtx_09685 D_01B00DC0;
 extern void *D_01B00DF0;
 extern u8 D_01B00E00[];
 extern void *D_01B00E78;
-extern s32 D_01B00E80[9];
-extern s32 D_01B00EA8[9];
-extern u8 D_01B00F98[];
 extern char D_01B043A0[];
 extern char D_01B043B0[];
 extern char D_01B043C0[];

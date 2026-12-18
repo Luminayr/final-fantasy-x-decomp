@@ -1,10 +1,8 @@
 #include "common.h"
+#include "externs.h"
 
 extern u8 g_sym_a900[];
-extern u8 g_sym_0ce8[];
 
-extern void g_fn_1a2e8(void *);
-extern void g_fn_1a6f0(void *);
 
 void func_01B0ACA8(u8 *a0, u8 *a1)
 {

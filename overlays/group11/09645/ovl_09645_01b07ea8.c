@@ -1,10 +1,7 @@
 #include "common.h"
+#include "externs.h"
 
-extern s32 D_01B00740;
-extern s32 D_01B00BAC;
 extern u8 D_01B00BC0[];
-extern s32 D_01B02400;
-extern s32 D_01B02640;
 
 void func_00101D08(s32, s32);
 void func_00103208(s32);

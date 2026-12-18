@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct ChrInfo {
     int chr;           /* 0x00 */
     void *hnd;         /* 0x04 */
@@ -19,9 +20,6 @@ typedef struct ChrInfo {
     float mtx90[16];   /* 0x90 */
 } ChrInfo;
 
-extern int D_01B0D280;
-extern int D_01B0D284;
-extern int D_01B0D294;
 
 void *MsGetChrHandle(int);
 struct Chr;

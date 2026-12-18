@@ -3,11 +3,9 @@
 
 #include "ovl_qword.h"
 #include "ovl_resident.h"
+#include "externs.h"
 typedef unsigned long u64;
 
-extern s32 D_01B0E19C;
-extern s32 D_01B0E1A4;
-extern s32 D_01B0E1A8;
 extern u64 D_006F2D40;
 
 extern void func_01B01560(void);

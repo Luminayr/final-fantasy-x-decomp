@@ -1,4 +1,5 @@
 #include "common.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -30,19 +31,9 @@ typedef struct {
     void *p1C;
 } Args20_09557_35e8;
 
-extern u8 D_01B00800[];
-extern u8 D_01B00A10[];
-extern u8 D_01B00A28[];
 extern void func_01B034A0(void);
 
-extern void func_01B0F148(void *);
-extern void func_01B0F550(void *);
-extern void func_01B096A0(void *);
-extern void func_01B05970(void *);
-extern void func_01B0B380(void *);
-extern void func_01B05BD8(void *);
 extern void func_01B05388(void *);
-extern void func_01B0C038(void *);
 
 void func_01B035E8(Ovl09557Work_09557_35e8 *a0, void *a1, void *a2) {
     struct {

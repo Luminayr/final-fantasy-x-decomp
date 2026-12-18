@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -91,12 +92,8 @@ typedef struct {
 
 extern s32 D_01B00960;
 extern s32 D_01B00960_1;
-extern s32 D_01B00B84;
 extern u8 D_01B00CA0[];
 extern u8 D_01B00D00[];
-extern u8 D_01B00D30[];
-extern u8 D_01B00F70[];
-extern u8 D_01B00FB0[];
 extern FadeObj_09641_c300 D_01B04330;
 extern AttachObj D_01B04810;
 extern LightObj_09641_c300 D_01B04970;
@@ -130,35 +127,24 @@ extern u8 D_01B0AC68[];
 extern s32 D_01B0ACC0;
 extern void *D_01B1A06C;
 
-extern void func_00110A88(void *, s32);
 extern void func_00298F38(void *);
 
 extern void func_01B0DF80(void *);
 extern void func_01B0E5D8(void *);
-extern void func_01B0E640(void *);
-extern void func_01B0F138(void *);
 extern void func_01B0F1A8(void *);
 extern void func_01B0F288(void *);
-extern void func_01B0F330(void *);
 extern void func_01B0F528(void *);
-extern void func_01B0F560(void *);
 extern void func_01B0F5D0(void *);
 extern void func_01B0F800(void *);
-extern void func_01B0FA30(void *);
 extern void func_01B0FAD0(void *);
 extern void func_01B0FBD8(void *);
 extern void func_01B129E0(void *);
-extern void func_01B13488(void *);
-extern void func_01B13958(void *);
-extern void func_01B13FF0(void *);
-extern void func_01B14CA8(void *);
 extern void func_01B16560(void *);
 extern void func_01B173D8(void *);
 extern void func_01B17410(void *);
 extern void func_01B17C80(void *);
 extern void func_01B17CD0(void *);
 extern void func_01B17DD8(void *);
-extern void func_01B18CD8(void *);
 
 #define DEF_P1(fn) static inline void call_##fn(void *a0) { void *m = a0; fn(&m); }
 #define DEF_PP(fn) static inline void call_##fn(void *a0, void *a1) { struct { void *a0; void *a1; } m; m.a0 = a0; m.a1 = a1; fn(&m); }

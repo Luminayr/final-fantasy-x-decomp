@@ -7,13 +7,8 @@ extern void func_01B0C310(void *);
 extern void func_01B09178(void *);
 extern void func_01B03168(void *, void *);
 extern void func_01B03740(void *, void *, void *, void *);
-extern void func_01B0D1C0(void *);
-extern void func_01B0D188(void *);
 extern void func_01B05728(void *);
 extern void func_01B09708(void *);
-extern void func_01B08CA8(void *);
-extern void func_01B0AA58(void *);
-extern void func_01B0DA30(void *);
 extern void func_01B02DB0(void *, void *, void *);
 extern void func_01B0D9C0(void *);
 extern void func_01B0DB88(void *);
@@ -21,19 +16,9 @@ extern void func_01B0DA80(void *);
 extern void func_01B04478(void *);
 extern void func_01B060B0(void *);
 extern void func_01B05FA8(void *);
-extern void func_01B0EA88(void *);
 
-extern u8 D_01B00B18[];
-extern u8 D_01B00B38[];
 extern u8 D_01B00860[];
 extern u8 D_01B00890[];
-extern u8 D_01B008C0[];
-extern u8 D_01B008F0[];
-extern void *D_01B00708;
-extern void *D_01B0073C;
-extern u8 D_01B00748;
-extern void *D_01B0FDFC;
-extern u8 D_01B0FDD0[];
 
 typedef struct {
     void *p00;
@@ -42,6 +27,7 @@ typedef struct {
 
 #include "../../types/Args4B.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     void *a;

@@ -1,7 +1,7 @@
 #include "oef_overlay.h"
 #include "vu0.h"
+#include "externs.h"
 
-extern int D_01B00580;
 extern u8 D_01B00040[];
 extern float D_01B00590[];
 extern float D_01B005D0[];
@@ -10,7 +10,6 @@ extern float D_01B00620[];
 extern float D_01B05720[];
 extern float D_01B05760[];
 extern float D_01B057A0[];
-extern int D_01B057E0;
 extern OefPartObj D_01B057F0;
 extern OefPartObj D_01B05870;
 extern OefPartObj D_01B058F0[8];
@@ -26,29 +25,6 @@ extern OefPartObj D_01B060F0;
 extern OefPartObj D_01B06170;
 extern OefPartObj D_01B061F0;
 extern struct HeapMgr D_01B06270;
-extern int D_01B0629C;
-extern void *D_01B062A0;
-extern int D_01B062A4;
-extern int D_01B062A8;
-extern int D_01B062AC;
-extern int D_01B062B0;
-extern int D_01B062B4;
-extern int D_01B062B8;
-extern int D_01B062BC;
-extern int D_01B062C0;
-extern int D_01B062C4;
-extern int D_01B062CC;
-extern int D_01B062D0;
-extern int D_01B062D4;
-extern int D_01B062D8;
-extern int D_01B062DC;
-extern int D_01B062E0;
-extern int D_01B062E4;
-extern int D_01B062E8;
-extern int D_01B062EC;
-extern int D_01B062F0;
-extern int D_01B062F8;
-extern int D_01B062FC;
 /* DEBT(TYPE): this controller still reads the part table as raw words. */
 typedef struct {
     u8 pad00[0x10];

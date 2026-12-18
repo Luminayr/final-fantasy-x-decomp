@@ -1,5 +1,6 @@
 /* 09522 state machine 2 (972 B). */
 #include "common.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -36,23 +37,14 @@ typedef struct {
 } OvlCtx2;
 
 extern int g_ovl_758;
-extern int g_ovl_760;
 extern u8 g_ovl_880[];
-extern u8 g_ovl_910[];
-extern u8 g_ovl_b38[];
-extern u8 g_ovl_b58[];
 extern u8 g_ovl_b80[];
-extern u8 g_ovl_d1d0[];
 extern int g_ovl_d1fc;
 
 extern void fn_ovl_40f0(void *);
 extern void fn_ovl_2b40(void *);
-extern void fn_ovl_7b48(void *);
 extern void fn_ovl_3e50(void *);
-extern void fn_ovl_8018(void *);
-extern void fn_ovl_4080(void *);
 extern float MsGetChrWidth(int);
-extern void fn_ovl_8cd0(void *);
 extern void fn_ovl_ae30(void *);
 extern void fn_ovl_6e90(void *);
 extern void fn_ovl_6fc0(void *);
@@ -64,7 +56,6 @@ extern void fn_ovl_2d20(void *);
 extern void fn_ovl_2c50(void *);
 extern void fn_ovl_4298(void *);
 extern void fn_ovl_4190(void *);
-extern void fn_ovl_be88(void *);
 
 void ovl_09522_23f0(OvlCtx2 *a0)
 {

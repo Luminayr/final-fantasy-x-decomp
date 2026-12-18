@@ -3,6 +3,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct Ovl09493Cfg {
     s32 unk00;
     s32 count;
@@ -70,9 +71,7 @@ extern u8 D_01B00778[];
 extern u8 D_01B00790[];
 extern Ovl09493Cfg D_01B00880;
 extern void D_01B01C90(void);
-extern u8 D_01B08D60[];
 extern Ovl09493Work *D_01B08E28;
-extern u8 D_01B0F3A0[];
 
 struct Chr;
 
@@ -81,7 +80,6 @@ extern float func_01B02A68(s32);
 extern void func_01B02C48(s32, float *);
 extern s32 func_01B030A8(s32, s32);
 extern void func_01B03968(s32, float *);
-extern void func_01B047A0(void *, void *, void *);
 extern u8 *func_01B04CB8(void (*)(void));
 extern void func_01B04E80(u8 *);
 extern void func_01B05018(void *, void *, s32, s32, s32, s32, float);

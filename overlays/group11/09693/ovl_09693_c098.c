@@ -1,4 +1,5 @@
 #include "paired_effect.h"
+#include "externs.h"
 
 typedef struct {
   u8 pad00[0x18];
@@ -31,9 +32,6 @@ extern u32 D_01B004D8;
 extern u32 D_01B0059C;
 extern u8 D_01B005A8;
 extern u8 D_01B006C0[];
-extern u8 D_01B00750[];
-extern u8 D_01B00978[];
-extern u8 D_01B00998[];
 extern u8 D_01B181D0[];
 extern u8 *MsGetBattleList(s32, s32 *);
 extern void func_01B0B430(P6Pair9693 *, P6PairActor *, s32, P6Node30 *, P6Obj150 *);
@@ -41,16 +39,11 @@ extern void func_01B0CB98(void *);
 extern void func_01B0CDF0(void *);
 extern void func_01B0E6D0(void *);
 extern void func_01B0EC10(void *);
-extern void func_01B0EF58(void *);
 extern void func_01B0EFC8(void *);
 extern void func_01B0F068(void *);
 extern void func_01B0F170(void *);
-extern void func_01B11D68(void *);
-extern void func_01B12E90(void *);
-extern void func_01B13B48(void *);
 extern void func_01B15400(void *);
 extern void func_01B15438(void *);
-extern void func_01B16D00(void *);
 /* DEBT(ORDER): Form the argument pointer before the remaining message stores. */
 #define PREPARE_MESSAGE(ptr) asm volatile("" : "+r"(ptr))
 /* DEBT(ORDER): Finish the parent store before loading the next node. */

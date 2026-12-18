@@ -4,6 +4,7 @@
 
 #include "ovl_qword.h"
 #include "ovl_resident.h"
+#include "externs.h"
 typedef unsigned long u64;
 
 typedef struct {
@@ -43,11 +44,9 @@ typedef struct {
     s32 state;
 } SlotMgr;
 
-extern u64 D_006F2CE0[];
 extern s32 D_01B00AF0[];
 extern s32 D_01B0DEA8;
 extern SlotMgr D_01B0DF88;
-extern s32 D_01B0E194;
 extern u8 D_01C03DD0[];
 
 extern void MsSetReelResult(s32, u8 *, float, float);

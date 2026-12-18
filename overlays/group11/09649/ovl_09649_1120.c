@@ -1,15 +1,13 @@
 #include "model_particle_scene.h"
 
 #include "vector_ops.h"
+#include "externs.h"
 extern s32 D_01B0B1EC;
 extern ParticleScene9649 *D_01B0B1F8;
 
 extern void func_01B01318(void);
 extern void func_01B01568(void);
 extern void func_01B04098(s32, void *, s32);
-extern float func_01B044E8(s32);
-extern void func_01B05308(s32, void *);
-extern void func_01B05458(void *);
 extern void func_01B05888(s32, void *, void *);
 extern void func_01B076E8(void *, void *, void *);
 extern void func_01B077F0(void *, void *, void *);

@@ -2,6 +2,7 @@
 #include "p9_vm.h"
 #include "particle_part_scene.h"
 #include "vu0.h"
+#include "externs.h"
 
 typedef unsigned int u128 __attribute__((mode(TI)));
 
@@ -11,7 +12,6 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 } while (0)
 
 extern PartScene9612 *D_01B0A568;
-extern u8 *D_01B0A56C;
 extern u8 *D_01B01874;
 extern P9Vm D_01B0A488;
 extern P9Vm D_01B0A4E8;
@@ -20,7 +20,6 @@ extern P8Motion D_01B0A548;
 extern void func_01B07038(void);
 extern s32 func_01B09260(P9Vm *);
 extern int func_01B04E30(P8Motion *);
-extern void func_01B07860(void);
 extern void func_01B02010(void);
 extern void func_01B059D0(void *);
 

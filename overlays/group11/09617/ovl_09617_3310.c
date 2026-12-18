@@ -5,25 +5,8 @@
 extern void func_01B04698(void *);
 extern void func_01B047E8(void *);
 extern void func_01B05CD8(void *);
-extern void func_01B05A70(void *);
-extern void func_01B08CA8(void *);
-extern void func_01B0AA58(void *);
-extern void func_01B0DA30(void *);
-extern void func_01B0D1C0(void *);
-extern void func_01B0D188(void *);
-extern void func_001CE2F0(void *, s32);
-extern void func_01B0EA88(void *);
 
-extern u8 D_01B008F0[];
 extern u8 D_01B00B14;
-extern u8 D_01B00B18[];
-extern u8 D_01B008C0[];
-extern u8 D_01B00B38[];
-extern void *D_01B0FDFC;
-extern u8 D_01B0FDD0[];
-extern void *D_01B00708;
-extern void *D_01B0073C;
-extern u8 D_01B00748;
 
 typedef struct {
     void *p00;
@@ -37,6 +20,7 @@ typedef struct {
 } Args3F;
 
 #include "../../types/Args2B.h"
+#include "externs.h"
 
 void func_01B03310(Ctx3310 *a0) {
     float vec[4];

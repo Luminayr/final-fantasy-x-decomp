@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     float v00[4];             /* 0x00 (0) */
     float pad10[4];           /* 0x10 */
@@ -20,10 +21,7 @@ typedef struct {
 } Obj3A28;
 
 extern u8 g_fn_36e0[];
-extern u8 g_sym_0a20[];
 
-extern void func_01B0D050(void *msg);
-extern void func_01B0D458(void *msg);
 extern void func_00106700(s32 idx, float *out);
 extern void func_001065A8(s32 idx, float *out);
 

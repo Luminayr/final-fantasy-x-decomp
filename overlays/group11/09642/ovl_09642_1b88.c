@@ -1,12 +1,11 @@
 #include "scene.h"
 
 #include "vector_ops.h"
+#include "externs.h"
 typedef __typeof__(((P8Vec *)0)->v) VecF;
 
 extern Scene9642 *D_01B09148;
 
-extern void func_01B038C8(int, void *, void *);
-extern void func_01B05830(void *, void *, void *);
 extern void func_01B08368(P8Fade *, int, int, float, float);
 
 void func_01B01B88(void)

@@ -32,8 +32,6 @@ extern Slot80 D_01B006C0;
 extern Slot80 D_01B00740;
 extern Slot80 D_01B007C0;
 
-extern int D_01B181E0;
-extern int D_01B181E8;
 extern float D_01B18740[4];
 extern float D_01B18750[4];
 extern float D_01B18760[4];
@@ -118,6 +116,7 @@ void func_01B18968(void *a0, void *a1, float *a2)
 #define SHARED_S5 D_01B0050C
 #include "shared/func_01B18BE0_09521.inc.c"
 #include "ovl_globals.h"
+#include "externs.h"
 #undef SHARED_FN
 #undef SHARED_S1
 #undef SHARED_S2

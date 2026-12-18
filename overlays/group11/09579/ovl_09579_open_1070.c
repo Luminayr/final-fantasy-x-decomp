@@ -1,11 +1,10 @@
 #include "rcef_overlay.h"
+#include "externs.h"
 
 #define VEC3_COPY(d, a) \
     __asm__ volatile("lqc2 $vf31, 0(%1)\n\tsqc2 $vf31, 0(%0)" : : "r"(d), "r"(a) : "memory")
 
 
-extern float D_01B01AA0[3];
-extern int D_01B01AB4;
 
 extern void func_01B00B68(RcefObj *, float, int, int);
 extern void func_01B01400(W3Task *);

@@ -2,6 +2,7 @@
 #include "p8_particle_setup.h"
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -40,9 +41,6 @@ typedef struct {
 } Obj4BE0;
 
 extern u8 g_fn_4470[];
-extern u8 g_sym_06c0[];
-extern u8 g_sym_08d0[];
-extern u8 g_sym_08e8[];
 extern struct Oef2Hdr *g_val_0500;
 
 extern void func_01B108C0(void *msg);

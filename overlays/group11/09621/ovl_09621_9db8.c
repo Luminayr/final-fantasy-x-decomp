@@ -1,16 +1,12 @@
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern int D_01B00044;
 extern int D_01B007B8;
-extern u8 D_01B00CE0;
-extern u8 D_01B00B98[];
-extern u8 D_01B00BD0[];
 
 extern int func_002D0570(int);
 extern void func_001CDC58(int, int);
-extern void func_01B16F40(void *);
-extern void func_01B0D000(void *);
 
 typedef struct {
     void *node;

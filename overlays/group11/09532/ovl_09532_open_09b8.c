@@ -4,17 +4,14 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
+#include "externs.h"
 extern float D_01B004A0[];
 extern int D_01B004F0[];
-extern int D_01B00504;
-extern void *D_01B00508;
-extern void *D_01B00518;
 extern HeapCfg *D_01B00520;
 extern HeapMgr D_01B00528;
 extern Slot80 D_01B00560[];
 extern void *D_01B008F0;
 extern ShapeDrawWork D_01B00900;
-extern void *D_01B00930;
 extern AnimatedParticlePool D_01B00940;
 extern char D_01B01F70[];
 extern char D_01B01F80[];

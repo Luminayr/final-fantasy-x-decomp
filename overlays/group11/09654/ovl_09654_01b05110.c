@@ -1,12 +1,8 @@
 #include "common.h"
+#include "externs.h"
 
-extern u8 *g_state_db20;
-extern u8 g_sym_d9d8[];
 
-extern float g_fn_4a18(void);
-extern int g_fn_8ec0(void *, void *, int, int, int, int, float);
 extern void g_fn_5028(void *);
-extern void g_fn_cad0(void *, int);
 
 void func_01B05110(void)
 {

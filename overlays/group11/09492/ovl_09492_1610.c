@@ -2,6 +2,7 @@
 #include "target_geometry.h"
 #include "vu0.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 #define COPY_VEC4(dst, src) do { \
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory"); \
@@ -48,14 +49,8 @@ typedef struct {
 })
 
 extern void func_01B013C0(TargetMotion *);
-extern float func_01B02908(int);
 extern void func_01B02A30(int, float *, int);
 extern float func_01B02DA0(int);
-extern void func_01B03DF0(float *);
-extern void func_01B06080(float *, float *, float *);
-extern void func_01B06188(float *, float *, float *);
-extern float func_01B06268(float *, float *);
-extern float func_01B06358(float, float);
 
 void func_01B01610(TargetMotion *motion)
 {

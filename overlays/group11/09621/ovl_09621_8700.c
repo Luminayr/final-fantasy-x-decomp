@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef float Vec4[4] __attribute__((aligned(16)));
 
 typedef struct {
@@ -67,9 +68,6 @@ typedef struct Obj9621 {
     int wD88;
 } Obj9621;
 
-extern u8 D_01B00970[];
-extern u8 D_01B00B80[];
-extern u8 D_01B00BB0[];
 extern u8 D_01B00CF0[];
 extern u8 D_01B00D00[];
 extern u8 D_01B07890[];
@@ -78,12 +76,8 @@ extern void func_01B16A98(void *);
 extern void func_01B16EA0(void *);
 extern void func_01B0DE08(void *);
 extern void func_01B0D5A0(void *);
-extern void func_01B0D840(void *);
-extern void func_01B116C0(void *);
 extern void func_01B11C78(void *);
-extern void func_01B10B58(void *);
 extern void func_01B0B280(void *);
-extern void func_01B0D6B8(void *);
 
 void func_01B08700(Obj9621 *s0, int a1, Arg2_09621 *a2, int a3) {
     Vec4 v0;

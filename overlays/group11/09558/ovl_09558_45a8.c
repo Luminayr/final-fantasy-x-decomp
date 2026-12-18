@@ -1,23 +1,11 @@
 #include "scene.h"
 
 #include "ovl_resident.h"
-extern void *D_01B007A8;
+#include "externs.h"
 extern void *D_01B007BC;
 extern u8 D_01B007C8;
-extern u8 D_01B00970[];
-extern u8 D_01B00B80[];
-extern u8 D_01B00B98[];
-extern u8 D_01B00BB8[];
-extern u8 D_01B110D0[];
-extern void *D_01B110FC;
 
 extern float func_001B6410(u32);
-extern void func_01B0FBF0(void *);
-extern void func_01B0FFF8(void *);
-extern void func_01B0B2C0(void *);
-extern void func_01B07590(void *);
-extern void func_01B0CAE0(void *);
-extern void func_01B0EC40(void *);
 
 void func_01B045A8(SecondaryEffect *s6, P6Obj150 *s8, void *s7, P6Node30 *a3, s32 last) {
     P6Vec offset;

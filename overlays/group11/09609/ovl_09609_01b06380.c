@@ -1,24 +1,21 @@
 #include "p8_particle_setup.h"
 #include "scene.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern u8 D_01B00040;
 extern void D_01B064F0(P8Task *);
 extern void D_01B066A8(P8Task *);
 extern s32 D_01B0DEF0;
-extern void *D_01B0DEF4;
 extern void *D_01B0DF7C;
 extern void *D_01B0DF80;
-extern void *D_01B0DF84;
 extern u8 D_01B17DF0;
 extern u8 D_01C03DD0;
 extern u8 D_01C50C80[];
 
 extern void func_01B068A0(void);
 extern void func_01B06920(void);
-extern void func_01B08C70(void *, s32, s32);
 extern void func_01B09428(s32);
-extern void func_01B09538(void *, s32, s32);
 extern void func_01B09E40(P8PppMgr *, void *, void *, s32);
 extern void func_01B0D8B0(void *, s32);
 

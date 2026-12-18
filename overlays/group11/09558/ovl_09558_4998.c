@@ -1,16 +1,8 @@
 #include "model_node.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
-extern void *D_01B007A8;
-extern u8 D_01B00940[];
-extern u8 D_01B00B80[];
-extern u8 D_01B00B98[];
-extern u8 D_01B00BB8[];
 
-extern void func_01B0FBF0(void *);
-extern void func_01B0FFF8(void *);
-extern void func_01B0B2C0(void *);
-extern void func_01B0CAE0(void *);
 
 void func_01B04998(MeshEffect *effect, P6Obj150 *parent, P6Node30 *origin) {
     union {

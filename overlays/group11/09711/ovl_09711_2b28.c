@@ -2,8 +2,8 @@
 
 #include "ovl_vec.h"
 #include "ovl_resident.h"
+#include "externs.h"
 extern int D_01B000E0;
-extern char D_01B0AE20[];
 extern char D_01B0AE60[];
 extern char D_01B0AE88[];
 extern char D_01B0AE98[];
@@ -20,7 +20,6 @@ extern char D_01B0AF58[];
 extern char D_01B0AF70[];
 extern char D_01B0AF80[];
 extern char D_01B0AF90[];
-extern int D_01B0B41C;
 extern Vec3 D_01B0B8E0[];
 extern Vec3 D_01B0BBE0[];
 extern float D_01B0BEE0[];

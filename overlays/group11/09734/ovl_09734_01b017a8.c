@@ -3,13 +3,9 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
+#include "externs.h"
 extern float D_01B009C0[4];
-extern float D_01B00798;
-extern float D_01B007A4;
-extern float D_01B007A0;
 extern float D_01B00A40[4];
-extern void *D_006A3924;
-extern u8 D_01B00800[];
 
 extern void func_01B02518(void *, float);
 extern void func_01B025A8(void *, void *);

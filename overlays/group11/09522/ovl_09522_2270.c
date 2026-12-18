@@ -1,5 +1,6 @@
 /* 09522 unique setup function (380 B). */
 #include "common.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -28,18 +29,9 @@ typedef struct {
 } OvlObj2270;
 
 extern u8 fn_ovl_1f48[];
-extern u8 g_ovl_910[];
-extern u8 g_ovl_b20[];
-extern u8 g_ovl_b38[];
 
-extern void fn_ovl_bde0(void *);
-extern void fn_ovl_c1e8(void *);
-extern void fn_ovl_7b48(void *);
 extern void fn_ovl_3d38(void *);
-extern void fn_ovl_8018(void *);
-extern void fn_ovl_4080(void *);
 extern void fn_ovl_37f8(void *);
-extern void fn_ovl_8cd0(void *);
 extern void fn_ovl_39f0(void *);
 extern float MsGetChrBtlPosHeight(int);
 

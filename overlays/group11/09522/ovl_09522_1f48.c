@@ -2,6 +2,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state;
@@ -24,8 +25,6 @@ typedef struct {
     Ovl09522Obj *obj;
 } Ovl09522Ctx;
 
-extern int g_ovl_760;
-extern void fn_ovl_be88(void *);
 
 void ovl_09522_1f48(Ovl09522Ctx *a0)
 {

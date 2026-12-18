@@ -2,6 +2,7 @@
 #include "ffx/oef2.h"
 #include "oef_overlay.h"
 #include "ffx/op_timed.h"
+#include "externs.h"
 
 typedef struct ChrInfo_09559 {
     int chr;           /* 0x00 */
@@ -83,16 +84,12 @@ extern s16 D_01B0D202;
 
 extern float D_01B0D210[4];
 extern float D_01B0D220[16];
-extern int D_01B0D260;
 extern int D_01B0D264;
 extern int D_01B0D268;
 extern int D_01B0D26C;
-extern int D_01B0D280;
-extern int D_01B0D284;
 extern int D_01B0D288;
 extern int D_01B0D28C;
 extern int D_01B0D290;
-extern int D_01B0D294;
 extern ChrInfo_09559 D_01B0D2A0[3];
 extern ChrInfo_09559 D_01B0D510[];
 extern ChrInfo_09559 D_01B0DB90[];

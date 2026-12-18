@@ -1,11 +1,10 @@
 /* Battle-effect overlay 09705: 0x01B02690..0x01B02774 */
 #include "particle_runtime.h"
+#include "externs.h"
 
 extern float D_01B007D0[][4];
 extern HeapCfg *D_01B01064;
 extern HeapMgr D_01B01068;
-extern int D_01B012A0;
-extern char D_01B03B28[];
 extern char D_01B03B50[];
 
 void func_002DD0B0(float *, float *);

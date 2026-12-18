@@ -1,7 +1,6 @@
 #include "common.h"
+#include "externs.h"
 
-extern void func_01B0DF60(void *);
-extern void func_01B0DE58(void *);
 
 void func_01B0BBD8(u8 **arg) {
     u8 *s3;

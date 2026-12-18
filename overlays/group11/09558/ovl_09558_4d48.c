@@ -1,17 +1,7 @@
 #include "scene.h"
+#include "externs.h"
 
-extern u8 D_01B00940[];
-extern u8 D_01B00B80[];
-extern u8 D_01B00B98[];
-extern u8 D_01B00BB8[];
-extern u8 D_01B110D0[];
-extern void *D_01B110FC;
 
-extern void func_01B0FBF0(void *);
-extern void func_01B0FFF8(void *);
-extern void func_01B0B2C0(void *);
-extern void func_01B0CAE0(void *);
-extern void func_01B0EC40(void *);
 
 void func_01B04D48(EffectBatch *s4, P6Obj150 *s5, P6Obj150 *s8, void *s7, P6Node30 *s6) {
     s32 i;

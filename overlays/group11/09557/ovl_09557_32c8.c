@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -51,23 +52,10 @@ typedef struct {
     void *p0C;
 } ArgsB;
 
-extern u8 D_01B00800[];
-extern u8 D_01B00A10[];
-extern u8 D_01B00A24;
-extern u8 D_01B00A28[];
-extern u8 D_01B00A48[];
-extern u8 D_01B10530[];
 extern s32 D_01B1055C;
 extern void func_01B03250(void);
 
-extern void func_01B0F148(void *);
-extern void func_01B0F550(void *);
-extern void func_01B096A0(void *);
 extern void func_01B09718(void *);
-extern void func_01B0B380(void *);
-extern void func_01B0B408(void *);
-extern void func_01B0C038(void *);
-extern void func_01B0E198(void *);
 
 void func_01B032C8(Ovl09557Work_09557_32c8 *a0, Ovl09557Src *a1, Ovl09557Src *a2) {
     ArgsB a00;

@@ -6,6 +6,7 @@
 #include "ffx/op_timed.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern T6_PrOps D_01B00040[];
 extern u8 D_01B00338[];
 extern u8 D_01B00368[];
@@ -13,14 +14,9 @@ extern u8 *D_01B00458;
 extern u8 *D_01B0045C;
 extern u8 *D_01B00460;
 extern u8 *D_01B00468;
-extern void *D_01B0046C;
-extern void *D_01B00470;
 extern HeapCfg *D_01B00474;
 extern HeapMgr D_01B00478;
 extern u8 *D_01B00DF0;
-extern s32 D_01B00E74;
-extern u8 D_01B00F98[];
-extern u8 D_01B010A8[];
 extern char D_01B044A0[];
 extern char D_01B044B0[];
 extern char D_01B044C0[];

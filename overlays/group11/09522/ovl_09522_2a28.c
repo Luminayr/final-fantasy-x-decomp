@@ -2,16 +2,12 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern int g_ovl_44;
 extern int g_ovl_48;
 extern int g_ovl_4c;
 extern int g_ovl_75c;
-extern u8 g_ovl_910[];
-extern u8 g_ovl_b20[];
 extern u8 g_ovl_b34;
-extern u8 g_ovl_b38[];
-extern u8 g_ovl_b58[];
-extern u8 g_ovl_d1d0[];
 extern void *D_006A3924;
 
 extern void fn_ovl_1e98(void);

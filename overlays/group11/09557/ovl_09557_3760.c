@@ -1,28 +1,19 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     void *task;
     u8 *work;
 } TaskArg3760;
 
-extern void *D_01B00640;
-extern void *D_01B00648;
 extern u8 D_01B00770[];
-extern u8 D_01B00800[];
-extern u8 D_01B00A28[];
-extern u8 D_01B00A48[];
-extern u8 D_01B00A68[];
 extern u8 D_01B00AB0[];
 
 extern void func_01B05C48(void *);
 extern void func_01B04698(void *);
-extern void func_01B096A0(void *);
 extern void func_01B05890(void *);
 extern void func_01B05350(void *);
-extern void func_01B0B380(void *);
-extern void func_01B05BD8(void *);
-extern void func_01B0C038(void *);
 extern void func_01B05548(void *);
 extern void func_01B059A8(void *);
 extern void func_01B0A5E0(void *);
@@ -37,11 +28,8 @@ extern void func_01B02C48(void *, void *, void *, void *);
 extern void func_01B030E0(void *, void *, void *);
 extern void func_01B02D50(void *, void *, void *);
 extern void func_01B09B70(void *);
-extern void func_01B04328(void *);
 extern void func_01B032C8(void *, void *, void *);
-extern void func_01B05970(void *);
 extern void func_01B035E8(void *, void *, void *);
-extern void func_01B0F1F0(void *);
 
 void func_01B03760(TaskArg3760 *a0) {
     register void *r2_2_1 __asm__("$2");

@@ -2,6 +2,7 @@
 
 #include "ovl_msg_types.h"
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x10];
     u32 f10 : 1;
@@ -10,21 +11,12 @@ typedef struct {
     u16 f18;
 } NodeTick_09647_01b071e8;
 
-extern int D_01B00044;
-extern u8 D_01B17448[];
-extern void *D_006A3924;
-extern u8 D_01B00A74;
-extern u8 D_01B00830[];
 extern NodeTick_09647_01b071e8 D_01B00A60;
-extern u8 D_01B00A78[];
 extern NodeTick_09647_01b071e8 D_01B00AB8;
 extern u32 D_01B00A58;
-extern void *D_01B00678;
 
 extern void func_01B04E08(void);
-extern void func_01B16460(void *);
 extern void func_01B120B8(void *);
-extern void func_01B0B428(void *);
 
 int func_01B071E8(void)
 {

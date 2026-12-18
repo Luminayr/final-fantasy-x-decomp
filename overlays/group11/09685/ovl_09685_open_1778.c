@@ -6,6 +6,7 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
+#include "externs.h"
 extern float D_01B00380;
 extern float D_01B00384;
 extern float D_01B00390[9][4];
@@ -13,9 +14,6 @@ extern float D_01B00420;
 extern float D_01B00428[9];
 extern HeapCfg *D_01B00474;
 extern HeapMgr D_01B00478;
-extern int D_01B00E70;
-extern s32 D_01B00E80[9];
-extern s32 D_01B00EA8[9];
 extern s32 D_01B00ED0[9];
 extern s32 D_01B00EF8[9];
 extern float D_01B00F20[9];

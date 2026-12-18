@@ -1,6 +1,7 @@
 #include "scene.h"
 #include "ffx/chr_shade.h"
 #include "vu0.h"
+#include "externs.h"
 
 static inline void copy_vec(void *dst, void *src)
 {
@@ -9,14 +10,9 @@ static inline void copy_vec(void *dst, void *src)
 
 extern void D_01B04400(P8Task *);
 
-extern void func_01B066A0(float *dst);
-extern void func_01B07328(s32 a0, float *a1, s32 a2);
-extern void func_01B0AAF0(float *a0, float *a1, float *a2);
-extern float func_01B0AC98(float *a0, float *a1);
 extern void func_01B04168(SeededTrail *a0);
 extern void func_01B045E0(SceneMotion *a0, s32 a1);
 extern void func_01B066E8(void);
-extern void *func_01B06578(void);
 
 void func_01B04620(void *a0)
 {

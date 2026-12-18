@@ -1,24 +1,13 @@
 #include "paired_effect.h"
 #include "p6_messages.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern s32 D_01B00590[];
-extern u8 D_01B00750[];
-extern u8 D_01B00960[];
-extern u8 D_01B00978[];
-extern u8 D_01B00998[];
-extern u8 D_01B181A0[];
 extern s32 D_01B181CC;
 
-extern void func_01B16C58(void *);
-extern void func_01B17060(void *);
 extern void func_01B12238(void *);
-extern void func_01B12E90(void *);
-extern void func_01B0EF58(void *);
-extern void func_01B11D68(void *);
 extern float func_001B6410(void *);
-extern void func_01B13B48(void *);
-extern void func_01B15CA8(void *);
 extern void func_01B127C8(void *);
 extern void func_01B0D430(void *);
 extern void func_01B0D730(void *);

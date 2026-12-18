@@ -13,6 +13,7 @@
 #include "../../effect_resource_nodes.h"
 #include "../../scene_animation_restart.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -34,10 +35,7 @@ extern struct Oef2Hdr *D_01B00848;
 extern s32 D_01B00850[2];
 extern u8 D_01B00860[];
 extern u8 D_01B008B0[];
-extern s32 D_01B0090C;
-extern u8 D_01B00A30[];
 extern ComponentTransformNode D_01B00AC0;
-extern u8 D_01B00D00[];
 extern ParticleNode D_01B00D40;
 struct Pool;
 extern struct Pool D_01B00D80;
@@ -63,8 +61,6 @@ extern SceneControllerState D_01B09BD8; /* Updated by func_01B0A900. */
 extern SceneControllerState D_01B09DD0; /* Updated by func_01B0A638. */
 extern SceneControllerState D_01B09E08; /* Updated by func_01B0AD20. */
 extern SceneControllerState D_01B09E50; /* Updated by func_01B0B008. */
-extern u8 D_01B1B6F0[];
-extern void *D_01B1B71C;
 
 extern int MsGetSummonerNum(int);
 
@@ -108,7 +104,6 @@ extern void func_01B18AC8(ResourceNodeInit *);
 extern void func_01B19338(AnimationNodeInit *);
 extern void func_01B19388(AnimationNode **);
 extern void func_01B19490(AnimationNode **);
-extern void func_01B1A390(void *);
 extern u8 D_01B07400[];
 
 typedef union {

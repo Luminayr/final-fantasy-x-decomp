@@ -1,14 +1,10 @@
 #include "ffx/model_work.h"
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern void *D_01B006A8;
-extern void *D_01B007B8;
 extern void *D_01B007EC;
-extern s32 D_01B00BC8;
-extern s32 D_01B00BCC;
-extern s32 D_01B00BD0;
-extern s32 D_01B00BD4;
 extern void *D_00303550;
 
 struct Chr;

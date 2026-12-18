@@ -2,6 +2,7 @@
 #include "color_track.h"
 #include "common.h"
 #include "vu0.h"
+#include "externs.h"
 
 static inline void copy_vec(void *dst, void *src)
 {
@@ -51,14 +52,9 @@ typedef struct {
 } Work9555_09555_2fa8;
 
 extern float D_01B007C0[];
-extern u8 D_01B0AA60[];
 extern Work9555_09555_2fa8 *D_01B0ABE8;
 
 extern int func_01B06580(void *, void *, s32, s32, s32, s32, float);
-extern void func_01B069F0(void *, void *);
-extern void func_01B073B8(void *, void *, void *);
-extern void func_01B09C30(void *, s32);
-extern void func_01B09DE8(void *, s32, s32, float, float);
 extern void func_01B0A5B8(void *, s32);
 
 void func_01B02FA8(void)

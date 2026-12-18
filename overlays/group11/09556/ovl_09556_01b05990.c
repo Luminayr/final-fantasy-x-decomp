@@ -3,6 +3,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state; /* 0x0018 */
@@ -90,7 +91,6 @@ typedef struct {
 extern void *D_01B00500;
 extern void *D_01B00508;
 extern u8 D_01B006C0[];
-extern u8 D_01B008E8[];
 extern u8 D_01B00908[];
 extern Obj0930 D_01B00930;
 
@@ -98,19 +98,14 @@ struct AtelRumbleBank;
 extern void func_01B07D58(void *m);
 extern void func_01B067A8(void *m);
 extern void func_01B0B7B0(void *m);
-extern void func_01B079A0(void *m);
 extern void func_01B07460(void *m);
 extern void func_01B0BC80(void *m);
-extern void func_01B07CE8(void *m);
 extern void func_01B0C938(void *m);
 extern void func_01B0E1F0(void *m);
 extern s32 func_01B03B08(s32 a0);
-extern void func_01B07AB8(void *m);
 extern float func_001B6410(s32 a0);
 extern void func_01B0AAF8(void *m);
 extern void func_01B0AC28(void *m);
-extern void func_01B0F0A0(void *m);
-extern void func_01B0F068(void *m);
 extern void func_01B04068(void *a0, void *a1);
 extern void func_01B04300(void *a0, void *a1, s32 a2);
 extern void func_01B04BE0(void *a0, void *a1, s32 a2);
@@ -118,7 +113,6 @@ extern void func_01B04E70(void *a0, void *a1);
 extern void func_01B05200(void *a0, void *a1, void *a2, s32 a3, s32 t0);
 extern void func_01B05708(void *a0, void *a1, void *a2, s32 a3);
 extern void func_01B0AD08(void *m);
-extern void func_01B10968(void *m);
 
 void ovl_09556_01b05990(Arg5990 *arg)
 {

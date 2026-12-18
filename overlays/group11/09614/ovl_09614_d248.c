@@ -11,6 +11,7 @@
 #include "../../character_node_init.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
@@ -92,34 +93,26 @@ extern void func_01B111D8(void *);
 extern void func_01B11260(void *);
 extern void func_01B11830(void *);
 extern void func_01B11898(void *);
-extern void func_01B11920(void *);
 extern void func_01B11B28(ColorTransitionMessage *);
 extern void func_01B11B78(ColorTransitionMessage *);
-extern void func_01B126C0(void *);
 extern void func_01B12730(EffectFlagMessage *);
 extern void func_01B12768(void *);
 extern void func_01B127D8(void *);
 extern void func_01B12810(void *);
-extern void func_01B128B8(void *);
 extern void func_01B12AB0(void *);
-extern void func_01B12AE8(void *);
 extern void func_01B12B58(void *);
 extern void func_01B12C00(void *);
 extern void func_01B12CA8(void *);
 extern void func_01B12D88(void *);
-extern void func_01B12E30(void *);
 extern void func_01B12FB8(CharacterNodeInit *);
 extern void func_01B13058(void *);
 extern void func_01B13160(void *);
 extern void func_01B15D58(ModelLightInit *);
 extern void func_01B15E88(LightFadeSetup *);
 extern void func_01B15F68(LightFadeWithThreshold *);
-extern void func_01B16A10(void *);
 
 extern void func_01B16EE0(SceneTranslationInit *);
-extern void func_01B17578(void *);
 extern void func_01B18230(TransformLinkMessage *);
-extern void func_01B182B8(void *);
 extern void func_01B19AE8(void *);
 extern void func_01B1A960(ResourceCountdown *);
 extern void func_01B1A998(ResourceNodeInit *);
@@ -128,21 +121,17 @@ extern void func_01B1B160(void *);
 extern void func_01B1B208(AnimationNodeInit *);
 extern void func_01B1B258(void *);
 extern void func_01B1B360(void *);
-extern void func_01B1C260(void *);
 
 extern struct Oef2Hdr *D_01B00960;
 extern u8 D_01B009C0[];
 extern s32 D_01B00B78[];
 extern s32 D_01B00B84;
-extern u8 D_01B00B90;
 extern u8 D_01B00CA0[];
 extern u8 D_01B00CC0[];
 extern u8 D_01B00CD0[];
 extern SceneRotationNode D_01B00D00[];
 extern u8 D_01B00D30[];
-extern u8 D_01B00F6C;
 extern P6Node D_01B00F70;
-extern u8 D_01B00FB0[];
 extern Obj42B0 D_01B042B0;
 extern u8 D_01B044F0[];
 extern SceneCharacterTransform D_01B04810;

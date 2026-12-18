@@ -1,4 +1,5 @@
 #include "common.h"
+#include "externs.h"
 
 typedef struct Ovl09645Work1 {
     u8 pad00[0x18];
@@ -6,8 +7,6 @@ typedef struct Ovl09645Work1 {
     float f1C;
 } Ovl09645Work1;
 
-extern u8 D_01B00B00[];
-extern s32 D_01B00B2C;
 
 void func_01B06780(void *);
 void func_01B13CB8(void *);

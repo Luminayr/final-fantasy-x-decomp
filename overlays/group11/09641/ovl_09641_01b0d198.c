@@ -1,4 +1,5 @@
 #include "common.h"
+#include "externs.h"
 
 typedef struct {
     void *p0;
@@ -8,8 +9,6 @@ typedef struct {
 
 extern s32 D_01B00044;
 extern u8 g_sym_1a040[];
-extern void *D_006A3924;
-extern u8 D_01B00F6C;
 extern s32 D_01B1B0C0;
 extern s32 D_01B1B0C4;
 extern s32 D_01B0ACA0;

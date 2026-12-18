@@ -8,6 +8,7 @@
 #include "../../particle_tracker.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state;      /* 0x18 */
@@ -21,9 +22,7 @@ typedef struct {
     ObjB008 *obj;
 } ArgB008;
 
-extern s32 D_01B0090C;
 extern ComponentTransformNode D_01B00AC0;
-extern u8 D_01B00D00[];
 extern P6Node D_01B00D60;
 extern ParticleTracker D_01B052D0;
 extern CameraTargetState D_01B05310;
@@ -58,7 +57,6 @@ extern void func_01B13FB8(LightFadeSetup *);
 extern void func_01B14B40(VectorNodeInit *);
 extern void func_01B15010(SceneTranslationInit *);
 extern void func_01B16360(SceneTransformInit *);
-extern void func_01B1A390(void *);
 
 typedef union {
     struct { P5Chr *character; float *position; } query;

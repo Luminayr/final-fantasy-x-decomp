@@ -1,12 +1,11 @@
 #include "scene.h"
 #include "vu0.h"
+#include "externs.h"
 
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
 
 extern s32 D_01B00B20[];
 
-extern void func_01B066A0(float *dst);
-extern void func_01B04018(s32 a0, float *a1);
 extern void func_002DD128(float (*m)[4]);
 extern void func_01B067B8(SeededTrail *a0, float (*m)[4], float *v);
 extern void func_01B06738(SeededTrail *a0, ShapeAnimation *tex);

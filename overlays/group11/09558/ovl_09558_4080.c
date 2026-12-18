@@ -1,14 +1,9 @@
 #include "model_node.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
-extern void *D_01B007A8;
-extern u8 D_01B00B80[];
-extern u8 D_01B00B98[];
-extern void *D_00303550;
 
 extern void func_01B0B790(void *);
-extern void func_01B0FBF0(void *);
-extern void func_01B0FFF8(void *);
 
 static inline void call_FBF0(void *a, void (*b)(CharacterTask *), CharacterEffect *c)
 {

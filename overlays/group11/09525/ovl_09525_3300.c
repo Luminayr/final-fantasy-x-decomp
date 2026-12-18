@@ -1,11 +1,10 @@
 #include "particle_runtime.h"
 #include "ffx/particle_step.h"
 #include "oef_overlay.h"
+#include "externs.h"
 
 extern int D_01B00578;
 extern int D_01B0057C;
-extern int D_01B00580;
-extern int D_01B057E0;
 extern HeapMgr D_01B06270;
 extern HeapCfg D_01B06360;
 

@@ -1,16 +1,13 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern int D_01B006B8;
-extern u8 D_01B00C80;
 extern void *D_01B00CB4;
 extern int D_01B00DA4;
 extern float D_01B00DC0[2][4];
 
 extern void func_01B01850(void *, void *, float *, float *);
-extern int func_01B02B00(float *);
-extern void func_01B031C8(void *);
-extern int func_01B03360(void *, void *, int, float);
 struct Chr;
 struct Vec4;
 extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);

@@ -1,5 +1,6 @@
 #include "particle_runtime.h"
 #include "oef_overlay.h"
+#include "externs.h"
 
 extern int D_01B00A24;
 extern Slot80 D_01B0C120;
@@ -16,14 +17,7 @@ extern Slot80 D_01B0C820;
 extern Slot80 D_01B0C8A0;
 extern Slot80 D_01B0C920;
 extern HeapMgr D_01B0CA20;
-extern int D_01B0CAD0;
-extern int D_01B0CAD4;
 extern int D_01B0CAD8;
-extern s16 D_01B0CB0C;
-extern s16 D_01B0CB16;
-extern s16 D_01B0CB18;
-extern s16 D_01B0CB1A;
-extern int D_01B0CB88;
 extern void *D_01B1D4AC;
 extern u8 D_01D986F0[];
 

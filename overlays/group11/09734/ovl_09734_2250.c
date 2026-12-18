@@ -1,12 +1,11 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 int func_001CDAF8(int);
 
 extern int D_01B007D4;
 extern int D_01B007D8;
-extern int D_01B007DC;
-extern int D_01B007F0;
 
 int func_01B02250(void)
 {

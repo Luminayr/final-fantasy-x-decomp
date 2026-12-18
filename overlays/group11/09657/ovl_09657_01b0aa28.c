@@ -2,11 +2,10 @@
 
 #include "ovl_resident.h"
 #include "../../types/CallMsg.h"
+#include "externs.h"
 
 extern int D_01B00908;
-extern u8 D_01B00A60[];
 extern u8 D_01B00AC0[];
-extern u8 D_01B00D00[];
 extern u8 D_01B00D60[];
 typedef struct {
     P6Node30 position;
@@ -17,11 +16,9 @@ typedef struct {
 
 extern MotionNode_09657 D_01B052D0;
 extern u8 D_01B05310[];
-extern u8 D_01B06E10[];
 extern SceneTranslation D_01B071F0[2];
 extern u8 D_01B07350[];
 extern P6Node30 D_01B07440;
-extern u8 D_01B07770[];
 extern P6RotNode30 D_01B077A0;
 extern u8 D_01B07FB0[];
 
@@ -65,7 +62,6 @@ extern void func_01B14848(void *);
 extern void func_01B14D18(void *);
 extern void func_01B153B0(void *);
 extern void func_01B16068(void *);
-extern void func_01B1A098(void *);
 
 void func_01B0AA28(ControllerTask *a0)
 {

@@ -2,16 +2,13 @@
 #include "p6_messages.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     void *task;
     u8 *work;
 } TaskArg63B8;
 
 extern void *D_01B00668;
-extern u8 D_01B007A0[];
-extern u8 D_01B00800[];
-extern u8 D_01B00830[];
-extern u8 D_01B00A78[];
 extern u8 D_01B00B00[];
 extern u8 D_01B00CB0[];
 extern u8 D_01B00F80[];

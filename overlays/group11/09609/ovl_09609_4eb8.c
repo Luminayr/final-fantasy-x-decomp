@@ -3,6 +3,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern s32 D_01B00DF0[];
 extern float D_01B00E08[];
 extern const P8MotCmd D_01B00FF8[];
@@ -12,16 +13,11 @@ extern u8 D_01B17DF0[];
 extern u8 D_01C03DD0[];
 
 extern s32 func_001C00A0(s32);
-extern void func_01B06A18(void);
 extern void func_01B06FA8(void *, void *, s32);
-extern s32 func_01B073A8(s32);
 extern void func_01B07AF8(s32, s32, void *);
 extern void func_01B08FE0(int, P8Motion *, const P8MotCmd *);
-extern void func_01B09608(void *, s32, void *, s32);
-extern void func_01B098A8(void *, s32, s32);
 extern float func_01B0AB78(float, float, float, float);
 extern void func_01B0ADC0(void *, void *, void *);
-extern void func_01B0AEC8(void *, void *, void *);
 extern void func_01B0D740(void *, s32);
 
 void func_01B04EB8(void) {

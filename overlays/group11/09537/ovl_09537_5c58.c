@@ -1,4 +1,5 @@
 #include "ovl_resident.h"
+#include "externs.h"
 typedef unsigned char u8;
 
 typedef struct {
@@ -69,22 +70,17 @@ typedef struct {
 
 extern int g_370;
 extern int g_388;
-extern int g_38c;
-extern u8 g_540[];
 extern u8 g_750[];
-extern u8 g_768[];
 extern OvlG7B0 g_7b0;
 
 extern void fn_57d8(void);
 extern void func_01B0EA80(void *);
 extern void func_01B0EE88(void *);
-extern void func_01B0A7E8(void *);
 extern void func_01B07770(void *);
 extern void func_01B0D260(void *);
 extern void func_01B0D228(void *);
 extern void func_01B06498(void *);
 extern void func_001CE2F0(int, int);
-extern void func_01B0EB28(void *);
 
 void ovl_09537_5c58(OvlSlot_09537_5c58 *st, OvlItem_09537_5c58 *item, float scale)
 {

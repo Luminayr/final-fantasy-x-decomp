@@ -1,9 +1,7 @@
 #include "model_node.h"
 
 #include "ovl_resident.h"
-extern void *D_00303550;
-extern u8 *D_01B00048;
-extern u8 D_01B00B40[];
+#include "externs.h"
 extern u8 *func_002B7BE8(MdcHdr *, OpMdDrawReq *, void *, void *, void *);
 
 extern void func_0010D4D8(struct Chr *, s32);

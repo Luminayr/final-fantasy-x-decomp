@@ -1,10 +1,8 @@
 #include "common.h"
+#include "externs.h"
 
 typedef unsigned long u64;
 
-extern void func_01B02570(void);
-extern void func_01B025B0(void);
-extern void func_01B025D0(u32, u32, u32, u32, u64);
 
 void func_01B026D8(u32 x0, u32 y0, u32 x1, u32 y1, u64 rgba)
 {

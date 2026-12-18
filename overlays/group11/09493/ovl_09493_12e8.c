@@ -1,5 +1,6 @@
 #include "p8_types.h"
 #include "common.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x4C0];
@@ -12,11 +13,8 @@ typedef struct {
 
 extern u8 D_01B00760[];
 extern void D_01B01218(P8PObj *);
-extern u8 D_01B08D60[];
 extern Ovl09493Work_12e8 *D_01B08E28;
-extern u8 D_01B0F3A0[];
 
-extern void func_01B047A0(void *, void *, void *);
 extern void func_01B05018(void *, void *, int, int, float, int, int);
 extern void func_01B08B18(void *, int, int, float, float);
 

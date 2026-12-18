@@ -2,13 +2,10 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
+#include "externs.h"
 extern int D_01B0065C;
-extern void *D_01B00664;
-extern void *D_01B00668;
 extern u8 D_01B00678;
-extern int D_01B00C30;
 extern u8 D_01B00C40;
-extern u8 D_01B00D50;
 extern char D_01B028F8[];
 
 extern void *D_006A3924;

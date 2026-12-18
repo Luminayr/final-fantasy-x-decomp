@@ -1,24 +1,9 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern u8 D_01B02CD8[];
-extern u8 D_01B00A10[];
-extern u8 D_01B00A28[];
-extern u8 D_01B00A24;
-extern u8 D_01B00800[];
-extern u8 D_01B00A48[];
 extern void *D_01B1055C;
-extern u8 D_01B10530[];
-extern u8 D_01B00A68[];
-extern void *D_01B00640;
-extern void func_01B0F148(void *);
-extern void func_01B0F550(void *);
-extern void func_01B096A0(void *);
-extern void func_01B0B380(void *);
-extern void func_01B0B408(void *);
-extern void func_01B0C038(void *);
-extern void func_01B0E198(void *);
-extern void func_01B04328(void *);
 
 static __inline__ void call_f148(void *a, void *b, void *c) { void *m[3]; m[0] = a; m[1] = b; m[2] = c; func_01B0F148(m); }
 static __inline__ void call_f550(void *a, void *b) { void *m[2]; m[0] = a; m[1] = b; func_01B0F550(m); }

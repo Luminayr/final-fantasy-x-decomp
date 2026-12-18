@@ -2,6 +2,7 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
+#include "externs.h"
 typedef struct {
     u8 f00;
     u8 pad01[3];
@@ -31,24 +32,10 @@ extern int D_01B009A4;
 extern int D_01B009A8;
 extern int D_01B009AC;
 extern u8 D_01B00A30;
-extern int D_01B06060;
 extern u8 D_01B06068;
 extern OvlGroup D_01B060A0[2];
 extern u8 D_01B06830;
-extern void *D_01B06FC0;
-extern int D_01B06FC4;
-extern int D_01B06FC8;
-extern int D_01B06FCC;
-extern int D_01B06FD0;
-extern int D_01B06FD4;
-extern int D_01B06FD8;
-extern int D_01B06FDC;
-extern int D_01B06FE0;
-extern int D_01B06FE4;
-extern int D_01B06FE8;
 extern u8 D_01B06FF0;
-extern int D_01B07014;
-extern int D_01B07CD4;
 extern u8 D_01B07CF0;
 extern u8 D_01D07390;
 extern u8 D_01D87790;
@@ -73,7 +60,6 @@ extern void func_01B04090(void);
 extern void func_01B040A0(void);
 extern void func_01B04178(int);
 extern void func_01B04350(int, int, int, int, int, int, int, int);
-extern void func_01B04498(void *, int);
 extern void func_01B04500(void *);
 extern void func_01B047C8(void);
 extern void func_01B04820(void);

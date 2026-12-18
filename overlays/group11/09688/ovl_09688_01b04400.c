@@ -1,5 +1,6 @@
 #include "scene.h"
 #include "vu0.h"
+#include "externs.h"
 
 static inline void copy_vec(void *dst, void *src)
 {
@@ -7,8 +8,6 @@ static inline void copy_vec(void *dst, void *src)
 }
 #define COPY_VEC(dst, src) copy_vec((dst), (src))
 
-extern void func_01B04018(s32 a0, float *a1);
-extern void func_01B06CD8(float *a0, float *a1, s32 a2);
 extern void func_01B04308(SceneMotion *a0, float *a1, s32 a2);
 extern void func_002DD128(float (*m)[4]);
 extern void func_01B067B8(SeededTrail *a0, float (*m)[4], float *v);

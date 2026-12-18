@@ -1,8 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-extern void g_fn_7c70(void *, void *);
-extern float g_fn_4a18(void);
+#include "externs.h"
 
 void func_01B05028(u8 *a0)
 {

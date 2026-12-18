@@ -1,10 +1,8 @@
 #include "rcef_overlay.h"
+#include "externs.h"
 
 
 extern float D_01B01AA4;
-extern int D_01B01AB4;
-extern int D_01B01AB8;
-extern float D_01B01AC0;
 
 extern void func_01B00B68(RcefObj *, float, int, int);
 extern void func_01B014D8(W3Task *);

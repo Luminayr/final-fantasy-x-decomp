@@ -1,8 +1,7 @@
 #include "particle_part_scene.h"
+#include "externs.h"
 
 
-extern int D_01B0A3B8;
-extern u8 D_01B0A3C0[];
 extern void *D_01B0A404;
 extern u8 D_01B0A408[];
 extern u8 D_01B0A448[];

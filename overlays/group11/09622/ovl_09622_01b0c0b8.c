@@ -3,6 +3,7 @@
 #include "p6_fade_model.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     void *task;
     struct WorkC0B8 *work;
@@ -39,20 +40,10 @@ typedef struct WorkC0B8 {
 
 extern Arr3 D_01B18A20;
 extern Arr3 D_01B18A30;
-extern u8 D_01B00978[];
-extern u8 D_01B00750[];
-extern u8 D_01B006C0[];
-extern void *D_01B004D8;
-extern u8 D_01B00998[];
 extern u8 D_01B18A70[];
 
 extern void func_01B0EF90(void *);
-extern void func_01B11D30(void *);
-extern void func_01B0EBD8(void *);
-extern void func_01B12898(void *);
-extern void func_01B0EF20(void *);
 extern void func_01B0E698(void *);
-extern void func_01B13550(void *);
 extern void func_01B0B1F0(P6Pair9622 *, P6PairActor *, s32, P6Node30 *);
 extern void func_01B15CB8(void *);
 extern void func_01B15C80(void *);
@@ -61,7 +52,6 @@ extern void func_01B0CB60(void *);
 extern void func_01B0CDB8(void *);
 extern int func_001D3A70(void *);
 extern void func_01B0BF88(P6FadeModel *, P6PairActor *, P6Obj150 *, void *, s32);
-extern void func_001CE2F0(void *, s32);
 extern void func_01B0F138(void *);
 extern void func_01B0F030(void *);
 extern void func_01B17580(void *);

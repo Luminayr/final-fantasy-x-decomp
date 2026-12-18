@@ -3,6 +3,7 @@
 #include "p8_motion.h"
 #include "p9_vm.h"
 #include "common.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0xB00];
@@ -31,11 +32,9 @@ extern P9Vm D_01B089F0;
 extern P8Motion D_01B08A50;
 extern P8Motion D_01B08A70;
 extern Ovl09644Work *D_01B08A90;
-extern void *D_01B08A94;
 
 extern void func_01B01478(void);
 extern int func_01B038A0(P8Motion *);
-extern void func_01B04440(void *);
 extern void func_01B05AA8(void);
 extern void func_01B062D0(void);
 extern int func_01B07CD0(P9Vm *);

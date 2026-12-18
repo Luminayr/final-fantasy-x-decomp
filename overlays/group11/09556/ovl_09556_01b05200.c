@@ -2,6 +2,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct 
 {
   u8 pad00[0xA0];
@@ -37,8 +38,6 @@ typedef struct
   float v370[4];
 } Obj5200;
 extern u8 D_01B04FB0[];
-extern u8 D_01B008D0[];
-extern u8 D_01B008E8[];
 extern void func_01B108C0(void *m);
 extern void func_01B10CC8(void *m);
 extern void func_01B0B7B0(void *m);

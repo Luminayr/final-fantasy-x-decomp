@@ -1,4 +1,5 @@
 #include "ovl_resident.h"
+#include "externs.h"
 typedef unsigned char u8;
 
 typedef struct {
@@ -59,15 +60,11 @@ typedef struct {
 } OvlArgs1;
 
 extern float g_378[];
-extern int g_38c;
 extern u8 g_510[];
-extern u8 g_540[];
-extern u8 g_768[];
 extern u8 g_788[];
 extern u8 g_fe70[];
 extern void *g_fe9c;
 
-extern void func_01B0A7E8(void *);
 extern void func_01B0A838(void *);
 extern void func_01B0A930(void *);
 extern void func_01B0B970(void *);
@@ -76,7 +73,6 @@ extern void func_01B0BA68(void *);
 extern void func_01B0D2B0(void *);
 extern void func_01B0D3B8(void *);
 extern void func_01B0DAD0(void *);
-extern void func_01B0EB28(void *);
 
 static inline void call_a930(void *p) { void *a = p; func_01B0A930(&a); }
 static inline void call_a838(void *p) { void *a = p; func_01B0A838(&a); }

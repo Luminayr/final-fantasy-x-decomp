@@ -1,12 +1,10 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef unsigned int u128 __attribute__((mode(TI)));
 
-extern u16 D_01B00568;
 extern u16 D_01B0056A;
-extern u16 D_01B0056C;
-extern u8 D_01B0056E;
 extern char D_01B04668[];
 extern char D_01B04678[];
 extern char D_01B04688[];

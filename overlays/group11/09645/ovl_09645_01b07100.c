@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x20];
     float f20;
@@ -43,15 +44,8 @@ typedef struct {
 
 extern void *D_01B00730;
 extern void *D_01B00734;
-extern s32 D_01B00740;
 extern u8 D_01B00860[];
-extern u8 D_01B00890[];
-extern u8 D_01B008C0[];
-extern u8 D_01B008F0[];
-extern s32 D_01B00B2C;
 extern u8 D_01B00B30[];
-extern u8 D_01B00B70[];
-extern s32 D_01B00BAC;
 extern u8 D_01B00BB0[];
 extern u8 D_01B01220[];
 extern void *D_01B01F74;
@@ -59,13 +53,10 @@ extern VecObj7100 D_01B01F80;
 extern s32 D_01B02004;
 extern u8 D_01B020B0[];
 extern void *D_01B0213C;
-extern s32 D_01B02400;
 extern VecObj7100 D_01B02410;
 extern u8 D_01B02470[];
 extern u8 D_01B024C0[];
-extern u8 D_01B025F0[];
 extern VecObj7100 D_01B02680;
-extern u8 D_01B02830[];
 extern SeObj7100 D_01B02AF0[];
 extern u8 D_01B150A0[];
 extern void *D_01B150CC;

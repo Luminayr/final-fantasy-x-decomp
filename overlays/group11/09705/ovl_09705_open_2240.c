@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct SlotPair {
     int a;
     int b;
@@ -17,7 +18,6 @@ extern float D_01B00990[][4];
 extern HeapCfg *D_01B01064;
 extern HeapMgr D_01B01068;
 extern Slot80 D_01B011A0[];
-extern int D_01B012A0;
 extern int D_01B012A8[28];
 extern int D_01B01318[14];
 extern int D_01B01350;
@@ -25,7 +25,6 @@ extern TtTask_09705_open_2240 D_01B01358[14];
 extern char D_01B03AE0[];
 extern char D_01B03AF8[];
 extern char D_01B03B10[];
-extern char D_01B03B28[];
 
 void func_00117D78(int, int, int, int);
 int func_01B03748(char *, ...);

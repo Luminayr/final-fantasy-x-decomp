@@ -4,6 +4,7 @@
 
 #include "ovl_vec.h"
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x20];
     u8 sub20[0x200];
@@ -25,19 +26,10 @@ typedef struct {
 extern void fn_ovl_38b8(void);
 extern void fn_ovl_d9c8(void *);
 extern void fn_ovl_ddd0(void *);
-extern void fn_ovl_9730(void *);
-extern void fn_ovl_5a38(void *);
-extern void fn_ovl_a8b8(void *);
-extern void fn_ovl_ca18(void *);
 extern void fn_ovl_c1a8(void *);
 extern void fn_ovl_c170(void *);
 
-extern u8 g_ovl_dat_670[];
-extern u8 g_ovl_dat_6a0[];
 extern u8 g_ovl_dat_8b0[];
-extern u8 g_ovl_dat_8c8[];
-extern u8 g_ovl_dat_8e8[];
-extern u8 g_ovl_dat_edb0[];
 extern void *g_ovl_ptr_4d8;
 extern void *g_ovl_ptr_eddc;
 

@@ -1,18 +1,14 @@
 #include "../../ribbon.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
-extern u8 *g_state_db20;
-extern u8 g_sym_d9d8[];
 extern u32 g_tbl_0770[];
 
-extern void g_fn_6aa0(int, int, void *);
-extern void g_fn_8be0(void *);
 extern void g_fn_43c0(Ribbon *, RibbonVector *, RibbonVector *);
 extern void g_fn_4398(DelayedRibbon *);
 extern void *g_fn_8b60(void *);
 extern void g_fn_8d28(void *);
 extern u8 *g_fn_d4a8(void);
-extern int g_fn_8ec0(void *, void *, int, int, int, int, float);
 extern void g_fn_6a40(int, u32, int, void *);
 extern float g_fn_69f0(int);
 extern void *g_fn_63e8(int);

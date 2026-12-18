@@ -1,6 +1,7 @@
 #include "particle_runtime.h"
 #include "oef_overlay.h"
 #include "ffx/op_timed.h"
+#include "externs.h"
 
 typedef struct BattleActorSlot {
     int id;            /* 0x00 */
@@ -38,8 +39,6 @@ extern Slot80 D_01B0C820;
 extern Slot80 D_01B0C8A0;
 extern Slot80 D_01B0C920;
 extern Slot80 D_01B0C9A0;
-extern int D_01B0CAD0;
-extern int D_01B0CAD4;
 extern s16 D_01B0CADC;
 extern s16 D_01B0CADE;
 extern s16 D_01B0CAE0;
@@ -64,14 +63,10 @@ extern s16 D_01B0CB04;
 extern s16 D_01B0CB06;
 extern s16 D_01B0CB08;
 extern s16 D_01B0CB0A;
-extern s16 D_01B0CB0C;
 extern s16 D_01B0CB0E;
 extern s16 D_01B0CB10;
 extern s16 D_01B0CB12;
 extern s16 D_01B0CB14;
-extern s16 D_01B0CB16;
-extern s16 D_01B0CB18;
-extern s16 D_01B0CB1A;
 extern s16 D_01B0CB1C;
 extern s16 D_01B0CB1E;
 extern s16 D_01B0CB20;
@@ -80,7 +75,6 @@ extern float D_01B0CB30[4];
 extern float D_01B0CB40[16];
 extern int D_01B0CB80;
 extern int D_01B0CB84;
-extern int D_01B0CB88;
 extern s32 D_01B0CB8C;
 extern BattleActorSlot D_01B0CBA0[3];
 extern BattleActorSlot D_01B0CE10[8];

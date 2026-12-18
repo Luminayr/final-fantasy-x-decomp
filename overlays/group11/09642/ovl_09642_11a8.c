@@ -1,4 +1,5 @@
 #include "scene.h"
+#include "externs.h"
 
 static __inline__ void copy_vec4_a3(void *dst, void *src)
 {
@@ -14,12 +15,8 @@ extern Scene9642 *D_01B09148;
 
 extern float func_01B01FB0(int);
 extern void func_01B020D8(int, void *, int);
-extern void func_01B02D18(int, int);
-extern void func_01B02DA0(int, int);
 extern void func_01B02E40(int, int);
 extern void func_01B03348(int, void *);
-extern void func_01B038C8(int, void *, void *);
-extern void func_01B05830(void *, void *, void *);
 
 void func_01B011A8(void)
 {

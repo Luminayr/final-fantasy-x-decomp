@@ -1,6 +1,7 @@
 #include "p8_motion.h"
 #include "p9_vm.h"
 #include "common.h"
+#include "externs.h"
 
 static inline void copy_vec(void *dst, void *src)
 {
@@ -21,20 +22,15 @@ typedef struct {
 } Ovl09632State;
 
 extern void *D_01B00D74;
-extern int D_01B09550;
-extern u8 D_01B09558[];
-extern void *D_01B0959C;
 extern P9Vm D_01B095A0;
 extern P9Vm D_01B09600;
 extern P8Motion D_01B09660;
 extern P8Motion D_01B09680;
 extern Ovl09632State *D_01B096A0;
-extern void *D_01B096A4;
 
 extern void func_001CDDD8(int);
 extern void func_01B01CC0(void);
 extern int func_01B044B0(P8Motion *);
-extern void func_01B05050(void *);
 extern int func_01B05410(void *, void *);
 extern void func_01B066B8(void);
 extern void func_01B06EE0(void);

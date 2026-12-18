@@ -8,6 +8,7 @@
 #include "../../color_and_scalar_fade.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 #ifndef NULL
 #define NULL ((void *)0)
 #endif
@@ -61,32 +62,20 @@ extern void func_01B110A0(void *);
 extern void func_01B111D8(BlurNodeInit *);
 extern void func_01B11830(BlurNode **);
 extern void func_01B11898(ColorAndScalarFade *);
-extern void func_01B11920(void *);
 extern void func_01B11B78(ColorTransitionMessage *);
 extern void func_01B12650(void *);
-extern void func_01B126C0(void *);
-extern void func_01B128B8(void *);
-extern void func_01B12AE8(void *);
-extern void func_01B12E30(void *);
 extern void func_01B12F10(void *);
 extern void func_01B12F48(void *);
 extern void func_01B12FB8(CharacterNodeInit *);
 extern void func_01B13090(void *);
-extern void func_01B16A10(void *);
 extern void func_01B16EE0(SceneTranslationInit *);
-extern void func_01B17578(void *);
 extern void func_01B18230(ComponentTransformInit *);
-extern void func_01B182B8(void *);
-extern void func_01B1C260(void *);
 
 extern s32 D_01B00B84;
-extern u8 D_01B00B90;
 extern P6Node30 D_01B00CA0;
 extern SceneVectorNode D_01B00CD0;
 extern ComponentTransformNode D_01B00D30;
-extern u8 D_01B00F6C;
 extern P6Node D_01B00F90;
-extern u8 D_01B00FB0[];
 extern SceneVectorNode D_01B00FF0;
 extern SceneVectorNode D_01B01020;
 extern SceneRotationNode D_01B01050;

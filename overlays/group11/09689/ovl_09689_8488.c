@@ -1,11 +1,10 @@
 #include "common.h"
+#include "externs.h"
 
 extern void func_01B0D7B0(void *);
 extern void func_01B0D6B8(void *);
 extern void func_01B0E8E8(void *);
 extern void func_01B0E840(void *);
-extern void func_01B119A8(void *);
-extern void func_01B11980(void *);
 
 typedef struct {
     void *unk00;

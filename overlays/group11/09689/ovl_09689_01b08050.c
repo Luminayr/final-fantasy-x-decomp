@@ -2,6 +2,7 @@
 
 #include "../../types/Ovl09432Ctx.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -25,9 +26,6 @@ typedef struct {
     void *p1070;
 } OvlSubB;
 
-extern void func_01B0A350(void *);
-extern void func_01B11980(void *);
-extern void func_01B119A8(void *);
 
 void func_01B08050(Ovl09432Ctx *a0) {
     struct {

@@ -1,10 +1,8 @@
 /* Overlay 09559: rank 321 control array initializer (0x01B02478..0x01B02570). */
 #include "scene_camera.h"
+#include "externs.h"
 
-extern int D_01B0BAFC;
-extern int D_01B0BB00;
 extern SceneCamera D_01B0BB10[3];
-extern int D_01B0C7C0;
 
 int func_001CEA70(int, int, int);
 void func_001D9F08(int);

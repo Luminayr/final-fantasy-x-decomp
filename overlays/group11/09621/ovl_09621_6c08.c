@@ -1,21 +1,11 @@
 #include "common.h"
 
 #include "ovl_msg_types.h"
+#include "externs.h"
 extern void func_01B069D8(void *);
 extern void func_01B16A98(void *);
 extern void func_01B16EA0(void *);
-extern void func_01B10B58(void *);
-extern void func_01B12B10(void *);
-extern void func_01B15AE8(void *);
-extern void func_01B0A6C8(void *);
 
-extern u8 D_01B00B80[];
-extern u8 D_01B00BB0[];
-extern u8 D_01B00BF0[];
-extern u8 D_01B00C60[];
-extern u8 D_01B008E0[];
-extern void *D_01B17EB4;
-extern u8 D_01B17E88[];
 
 typedef struct {
     void *a;

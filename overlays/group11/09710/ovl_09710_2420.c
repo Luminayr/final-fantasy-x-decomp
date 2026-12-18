@@ -1,13 +1,12 @@
 #include "particle_runtime.h"
+#include "externs.h"
 
 extern HeapCfg *D_01B00800;
 extern HeapMgr D_01B00808;
 extern Slot80 D_01B00CC0[];
-extern int D_01B012C0;
 extern int D_01B013E0;
 extern u8 D_01B04CA0[];
 
-extern void func_01B03970(void *, int);
 
 int func_01B02420(Slot80 *p)
 {

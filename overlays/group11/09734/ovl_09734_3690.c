@@ -2,9 +2,7 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
-extern u16 D_01B00BE0;
-extern u16 D_01B00BE4;
-extern u8 D_01B00BE6;
+#include "externs.h"
 extern s32 D_01B00BEC;
 extern float D_01B00BF0[4];
 extern u8 D_01B03A00[];

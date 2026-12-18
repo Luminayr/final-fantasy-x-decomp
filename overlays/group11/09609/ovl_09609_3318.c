@@ -3,6 +3,7 @@
 
 #include "ovl_qword.h"
 #include "ovl_resident.h"
+#include "externs.h"
 typedef unsigned long u64;
 
 typedef struct {
@@ -20,9 +21,7 @@ typedef struct {
     s32 state;
 } Reel3318;
 
-extern u64 D_006F2CE0[];
 
-extern void func_01B02B30(s32, s32, s32, s32, s32, s32, s32);
 extern void func_01B03068(s32, s32);
 
 void func_01B03318(Reel3318 *r, s32 x, s32 y) {

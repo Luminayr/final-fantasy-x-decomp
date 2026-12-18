@@ -4,6 +4,7 @@
 #include "sprite_batch.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     SpriteBatch batch;
     int alpha;
@@ -20,9 +21,6 @@ extern void *D_01B00048;
 extern float D_01B00920[];
 extern float D_01B00960[];
 
-extern void func_01B0A708(void *);
-extern void func_01B119A8(void *);
-extern void func_01B11980(void *);
 
 void func_01B07788(Ovl9689Ctx *a0)
 {

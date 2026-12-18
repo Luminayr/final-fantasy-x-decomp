@@ -2,22 +2,18 @@
 #include "ffx/chr_shade.h"
 #include "vu0.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern u8 D_01B17DF0[];
 extern u8 D_01C03DD0[];
 
 extern void *func_01B06880(void);
 extern void func_01B069A8(void *);
-extern void func_01B069F0(void);
 extern void func_01B06FA8(void *, void *, s32);
-extern s32 func_01B073A8(s32);
 extern float func_01B07A48(s32);
 extern void func_01B07C40(void *);
 extern void func_01B08958(s32, s32);
-extern void func_01B09608(void *, s32, void *, s32);
-extern void func_01B098A8(void *, s32, s32);
 extern void func_01B0ADC0(void *, void *, void *);
-extern void func_01B0AEC8(void *, void *, void *);
 extern float func_01B0AF68(void *, void *);
 
 void func_01B05E50(P8Task *arg0) {

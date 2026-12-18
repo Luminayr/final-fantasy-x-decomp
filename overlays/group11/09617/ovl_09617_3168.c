@@ -1,4 +1,5 @@
 #include "effect_character.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -38,20 +39,9 @@ typedef struct {
     void *p1C;
 } Args20_09617_3168;
 
-extern u8 D_01B008F0[];
-extern u8 D_01B00B00[];
-extern u8 D_01B00B18[];
 extern void func_01B02EE0(void);
 
-extern void func_01B0E9E0(void *);
-extern void func_01B0EDE8(void *);
-extern void func_01B08CA8(void *);
 extern void func_01B05B50(void *);
-extern void func_01B09DA0(void *);
-extern void func_01B05E98(void *);
-extern void func_01B05610(void *);
-extern void func_01B0AA58(void *);
-extern void func_01B05808(void *);
 extern int func_001D3A70(s32);
 
 void func_01B03168(Ovl09617Work *a0, P5Chr *a1) {

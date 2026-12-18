@@ -1,14 +1,9 @@
 #include "rcef_overlay.h"
 #include "target_spread.h"
+#include "externs.h"
 
-extern float D_01B01AA0[3];
 extern float D_01B01AAC;
 extern float D_01B01AB0;
-extern int D_01B01AB4;
-extern int D_01B01AB8;
-extern int D_01B01ABC;
-extern float D_01B01AC0;
-extern int D_01B01AC4;
 extern float D_01B01AD0[16][4];
 extern int D_01B01BD0[16];
 

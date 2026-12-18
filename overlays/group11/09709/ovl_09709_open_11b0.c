@@ -4,13 +4,12 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
+#include "externs.h"
 extern float D_01B00620;
 extern float D_01B00628;
 extern HeapCfg *D_01B00654;
 extern HeapMgr D_01B00658;
 extern Slot80 D_01B00790[];
-extern int D_01B00A90;
-extern int D_01B00A94;
 extern int D_01B00A98;
 extern char D_01B02598[];
 

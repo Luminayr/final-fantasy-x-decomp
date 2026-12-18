@@ -1,20 +1,10 @@
 #include "p6_pair.h"
 #include "p6_messages.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern P6PairModes D_01B004E0[];
-extern u8 D_01B00720[];
-extern u8 D_01B00750[];
-extern u8 D_01B00978[];
-extern u8 D_01B00998[];
-extern u8 D_01B18A40[];
-extern void *D_01B18A6C;
 
-extern void func_001CE2F0(void *, s32);
-extern void func_01B0EBD8(void *);
-extern void func_01B11D30(void *);
-extern void func_01B13550(void *);
-extern void func_01B16528(void *);
 extern void func_01B17580(void *);
 
 void func_01B0AE48(P6PairTask9622 *s0) {

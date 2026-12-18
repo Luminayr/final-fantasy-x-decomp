@@ -1,5 +1,6 @@
 #include "transform_node_init.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad0[0x54];
@@ -36,15 +37,7 @@ typedef struct {
 } Ovl9726Eff_09726_3bd8;
 
 extern void *g_ovl_ptr_814;
-extern u8 g_ovl_dat_0990[];
-extern u8 g_ovl_dat_09c0[];
-extern u8 g_ovl_dat_0be8[];
-extern u8 g_ovl_dat_0c08[];
-extern u8 g_ovl_mgr[];
-extern void *g_ovl_res;
 
-extern int fn_ovl_3888(int);
-extern void fn_ovl_9a08(void *);
 extern void fn_ovl_9a58(void *);
 extern void fn_ovl_9b50(void *);
 extern void fn_ovl_ab90(ComponentTransformInit *msg);
@@ -52,7 +45,6 @@ extern void fn_ovl_abe0(void *);
 extern void fn_ovl_ac88(void *);
 extern void fn_ovl_c4d0(void *);
 extern void fn_ovl_c5d8(void *);
-extern void fn_ovl_ccf0(void *);
 extern void fn_ovl_dd48(void *);
 
 void ovl_09726_3bd8(void **arg) {

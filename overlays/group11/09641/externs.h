@@ -1,0 +1,26 @@
+#ifndef OVL_09641_EXTERNS_H
+#define OVL_09641_EXTERNS_H
+
+/* Shared extern declarations for overlay container 09641. */
+extern void *D_006A3924;
+extern int D_01B00B84;
+extern unsigned char D_01B00D30[];
+extern unsigned char D_01B00F40[];
+extern unsigned char D_01B00F6C;
+extern unsigned char D_01B00F70[];
+extern unsigned char D_01B00F90[];
+extern unsigned char D_01B00FB0[];
+extern unsigned char D_01B00FD0[];
+extern void func_00110A88(void *, int);
+extern void func_01B0E640(void *);
+extern void func_01B0F138(void *);
+extern void func_01B0F330(void *);
+extern void func_01B0F560(void *);
+extern void func_01B0FA30(void *);
+extern void func_01B13488(void *);
+extern void func_01B13958(void *);
+extern void func_01B13FF0(void *);
+extern void func_01B14CA8(void *);
+extern void func_01B18CD8(void *);
+
+#endif /* OVL_09641_EXTERNS_H */

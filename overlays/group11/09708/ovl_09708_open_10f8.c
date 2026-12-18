@@ -3,9 +3,7 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
-extern int D_01B00C30;
-extern int D_01B00C34;
-extern int D_01B00C38;
+#include "externs.h"
 extern int D_01B00C40;
 extern float D_01B00644;
 extern float D_01B00648;
@@ -15,7 +13,6 @@ extern Slot80 D_01B00A30[];
 extern char D_01B027F0[];
 
 
-extern void func_01B00E68(void *, int, float, float);
 extern int func_01B02430(char *, ...);
 
 int func_01B010F8(Slot80 *p)

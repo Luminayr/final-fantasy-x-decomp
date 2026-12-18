@@ -3,6 +3,7 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
+#include "externs.h"
 typedef struct SceneVector_09521_main1 {
     float x, y, z, w;
 } __attribute__((aligned(8))) SceneVector_09521_main1;
@@ -12,10 +13,8 @@ extern HeapCfg *D_01B0050C;
 extern HeapMgr D_01B00510;
 extern Slot80 D_01B00840;
 extern Slot80 D_01B00940;
-extern void *D_01B009C0;
 
 extern u8 D_01B18100[];
-extern int D_01B181E0;
 extern float D_01B187A0[4];
 
 extern char D_01B1B060[];

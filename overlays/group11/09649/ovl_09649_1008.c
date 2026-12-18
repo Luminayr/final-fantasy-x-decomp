@@ -1,14 +1,13 @@
 #include "p8_motion.h"
 #include "p9_vm.h"
 #include "model_particle_scene.h"
+#include "externs.h"
 
 extern u8 *D_01B00B04;
-extern u8 *D_01B0B174;
 extern P9Vm D_01B0B178;
 extern P8Motion D_01B0B1D8;
 extern ParticleScene9649 *D_01B0B1F8;
 extern u8 *D_01B0B200;
-extern u8 *D_01B0B204;
 
 extern void func_01B01CE0(void);
 extern int func_01B05B38(P8Motion *);
