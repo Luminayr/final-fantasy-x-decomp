@@ -42,12 +42,12 @@ void func_0011BFE0(s32 a);
 
 void *func_0011D678(s32 size)
 {
-    register void *v1 __asm__("$3") = &D_0058091C; /* DEBT(REG): pin to match ee-gcc allocation */
+    void *v1 = &D_0058091C; /* DEBT(REG): pin to match ee-gcc allocation */
     register void *t7 __asm__("$15"); /* DEBT(REG): pin to match ee-gcc allocation */
 
     __asm__("" :  : "r"(v1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     t7 = v1;
-    __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
+    __asm__ volatile("sw $31, 0(%1)" : "+r"(v1) : "r"(t7) : "memory");
     func_0011BFE0(D_0058091C);
     return Sg_MemGet(0, 0, 0xE, size, 0);
 }

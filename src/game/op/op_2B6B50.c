@@ -1393,8 +1393,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
         OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
     }
     reqPtr = (u8 *)reqBuf;
-    __asm__("" : "+r"(reqBuf)); /* DEBT(ORDER): keep reqBuf in $s6 for 0x34/0x38 accesses */
-    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
+    __asm__ volatile("sq $0, 0x1E0(%1)" : "+r"(reqBuf) : "r"(spr2) : "memory");
     {
         u32 mask = 0x0FFFFFC0;
         void *points = reqBuf->geometry.tables.points;
@@ -1950,7 +1949,7 @@ next_prim:
 u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
 {
     u32 stackPad[40]; /* DEBT(PADDING): preserve original 0x130 leaf stack frame */
-    register u8 *reqPtr __asm__("$14");
+    u8 *reqPtr;
     OmdH *omd;
     register u32 keepS0 __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register u32 keepS1 __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -1996,7 +1995,7 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, (u8 *)r5);
     }
     reqPtr = (u8 *)reqBuf;
-    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
+    __asm__ volatile("sq $0, 0x1E0(%1)" : "+r"(reqPtr) : "r"(spr2) : "memory");
 
     {
         void *vp0 = (void *)reqBuf->geometry.tables.points;
@@ -2838,8 +2837,7 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
         OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
     }
     reqPtr = (u8 *)reqBuf;
-    __asm__("" : "+r"(reqBuf)); /* DEBT(ORDER): keep reqBuf in $s6 */
-    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
+    __asm__ volatile("sq $0, 0x1E0(%1)" : "+r"(reqBuf) : "r"(spr2) : "memory");
     {
         u32 mask = 0x0FFFFFC0;
         void *points = reqBuf->geometry.tables.points;

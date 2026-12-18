@@ -662,14 +662,14 @@ int func_0018C9D0(void *dst_p, void *src_p, int n, float scale)
     u8 pad[0x10];
     YiConst16 c = D_0056D290;
     u32 *dst;
-    register volatile u32 *src __asm__("$8");
+    volatile u32 *src;
     int i;
     int j;
 
     {
         void *cp = &c;
         *(float *)&c = scale;
-        __asm__ volatile("lqc2 $vf12, 0(%0)" : : "r"(cp) : "memory");
+        __asm__ volatile("lqc2 $vf12, 0(%1)" : "+r"(src) : "r"(cp) : "memory");
     }
     {
         register int cnt __asm__("$2") = n / 4;
