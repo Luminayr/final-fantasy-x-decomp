@@ -508,14 +508,13 @@ retry:
                 a0p = &msg;
                 __asm__ volatile("" : "+r"(a0p));
                 msg.w[1] = 0;
-                msg.f[2] = f21;
                 __asm__("");
+                msg.f[2] = f21;
                 func_01B082D8(a0p);
             }
 
             s3 = &s0[2];
             f20 = 1.0f;
-            __asm__("");
             s2 = &D_01B00958;
             msg.w[0] = s3;
             msg.w[1] = s2;

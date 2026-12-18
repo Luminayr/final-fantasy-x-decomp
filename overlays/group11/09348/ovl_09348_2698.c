@@ -27,29 +27,21 @@ void func_01B02698(void) {
     height = base + f;
     second = first;
     /* DEBT(ORDER): Copy the second height after computing the shared one. */
-    __asm__("" : "+f"(second) : "f"(height) : "$f2");
+    __asm__ volatile("" : "+f"(second), "+f"(first) : "f"(height) : "$f2", "memory");
     first = first + step;
-    /* DEBT(ORDER): Preserve the unadjusted second height before shifting the first. */
-    __asm__("" : "+f"(first) : "f"(second));
     phase = s->phase;
     second = second + step;
     base = base + offset;
     step = 0.1f;
-    /* DEBT(ORDER): Reuse the step register after computing the center. */
-    __asm__("" : "+f"(first) : "f"(phase), "f"(base), "f"(step));
     first = first + f;
     /* DEBT(ORDER): Load the phase increment before adjusting the first height. */
     /* DEBT(ORDER): Finish the first adjustment before storing the shared height. */
-    __asm__("" : "+f"(height) : "f"(first));
+    __asm__("" : "+f"(first) : "f"(phase), "f"(base), "f"(step) : "memory");
     s->vec14E0[1] = height;
-    /* DEBT(ORDER): Store the first shared height before advancing phase. */
-    __asm__("" : "+f"(phase) : "m"(s->vec14E0[1]));
     phase = phase + step;
-    /* DEBT(ORDER): Advance phase before the second shared height store. */
-    __asm__("" : "+f"(height) : "f"(phase) : "$f6");
     s->vec1540[1] = height;
     /* DEBT(ORDER): Finish the second height store before adjusting the center. */
-    __asm__("" : "+f"(base) : "m"(s->vec1540[1]));
+    __asm__("" : "+f"(phase), "+f"(height), "+f"(base) : "m"(s->vec14E0[1]), "m"(s->vec1540[1]) : "$f6");
     base = base + f;
     /* DEBT(ORDER): Adjust the center before the second side. */
     __asm__("" : "+f"(second) : "f"(base));

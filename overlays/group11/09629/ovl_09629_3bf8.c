@@ -354,9 +354,8 @@ retry:
                 fp->sub160.f28 = f20;
                 fp->sub160.f20 = f20;
                 fp->sub160.f24 = f20;
-                __asm__("" : "+f"(f20), "+f"(f0));
+                __asm__("" : "+f"(f20), "+f"(f0) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 fp->sub160.f2C = f0;
-                __asm__("" : "+r"(v1p) : "m"(fp->sub160.f2C)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 s0[3] = v1p;
                 st.a.m10.w[4] = r_5_1;
                 st.a.m10.w[0] = &fp->sub590;

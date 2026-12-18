@@ -57,10 +57,9 @@ retry:
             *(void * volatile *)&m0[3] = ptr;
             c5 = (void *)5;
             a0r = p0;
-            __asm__ volatile("" : "+r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            p0[4] = s1cb0;
-            __asm__("" : "+r"(c5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(a0r), "+r"(c5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p0[5] = c5;
+            p0[4] = s1cb0;
             func_01B0F910(a0r);
             o->state++;
         }

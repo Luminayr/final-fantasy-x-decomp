@@ -125,9 +125,8 @@ again:
             *(void * volatile *)&v1->p0C = D_01B00840;
             *(volatile float *)&st->fA8 = f0;
             *(volatile float *)&st->fAC = f1;
-            __asm__("" : "+r"(v1) : "m"(st->fAC));
             a0r = v1;
-            __asm__("" : "+r"(p500) : "r"(a0r));
+            __asm__("" : "+r"(p500) : "r"(a0r) : "memory");
             v1->p10 = p500;
             args.s10.a10.p14 = st->s80;
             st->fA4 = f0;

@@ -533,13 +533,12 @@ void func_01B0AA28(ControllerTask *a0)
         frame.u.m0.p[1] = 0;
         {
             CallMsg *m_first = &frame.u.m0;
-            __asm__ volatile("" : "+r"(m_first));
             func_01B0DDB0(m_first);
+            __asm__("" : "+r"(m_first) :  : "memory");
         }
 
         translation = second->translation;
         f50 = 50.0f;
-        __asm__("");
         {
             r2_6_1 = D_01B06E10;
             func_002DD0B0(translation, r2_6_1 + 0x20);

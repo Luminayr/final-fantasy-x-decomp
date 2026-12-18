@@ -221,11 +221,9 @@ static inline void call_aff8_51(void *a0, void *a1, ObjFlag14C *a2, void *a4, vo
     __asm__("" : "+r"(r3) : "m"(c.a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r1 = a1;
     one_b = 1;
-    __asm__("" : "+r"(one_b) : "r"(r3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-    __asm__("" : "+r"(r1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     a2->b14C = one_b;
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r4 = a4;
-    __asm__("" : "+r"(r1) : "m"(a2->b14C)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     *(void * volatile *)&p->a1 = r1;
     c.a3 = r3;
     {

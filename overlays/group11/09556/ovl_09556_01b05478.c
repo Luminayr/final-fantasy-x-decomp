@@ -65,8 +65,7 @@ retry:
         }
         {
             s32 next;
-            __asm__("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(st) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             o->timer = 0x23;
             tmr = 0x23;
             next = st + 1;

@@ -52,12 +52,10 @@ void func_01B20968(Arg20968 *arg)
         u32 w0C;
         col = 0x80800000;
         w08 = arg->w08;
-        __asm__("" : "+r"(arg) : "r"(col)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         vt = (u8 *)0x01B20000;
+        __asm__ volatile("" : "+r"(vt), "+r"(col)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         w0C = arg->w0C;
-        __asm__("" : "+r"(vt) : "r"(w0C)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         vt -= 0x65C0;
-        __asm__ volatile("" : "+r"(col) : "r"(vt) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         col |= 0x8080;
         *(void * volatile *)&n->p00 = vt;
         node->w1C = w08;

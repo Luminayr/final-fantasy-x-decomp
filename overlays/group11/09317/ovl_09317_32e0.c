@@ -246,7 +246,6 @@ loop_1:
                 a2 = 3;
                 ((int *)p8)[5] = a2;
                 r_5_1 = ha0 - 0x1190;
-                __asm__("" :  : "r"(r_5_1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 ((void **)p8)[4] = (void *)r_5_1;
                 a0 = p8;
                 r_5_1 = (u32)p1E00;
@@ -254,7 +253,7 @@ loop_1:
                 frame[8].p = (void *)r_5_1;
                 p16C0 += 0x150;
                 r_5_1 += 0x100;
-                __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(a0) : "r"(r_5_1) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p1E00 = (u8 *)r_5_1;
                 func_01B0CAD0((Args *)a0);
             }

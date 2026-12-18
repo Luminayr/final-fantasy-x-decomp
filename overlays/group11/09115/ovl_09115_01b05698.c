@@ -82,10 +82,9 @@ again:
         p2f40 = (P6Node30 *)0x01B00000;
         __asm__("" : "+r"(p2f40)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         pA88 = D_01B00A88;
-        __asm__("" : "+r"(pA88)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p2f40 = (P6Node30 *)((u8 *)p2f40 + 0x2F40);
-        __asm__("" : "+r"(p2f40)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         r2_b = 0x01B00000;
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         __asm__("" : "+r"(r2_b)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p4c40 = (OrbitFollower *)(r2_b + 0x4C40);
         s4_p = D_01B03520;
@@ -509,12 +508,11 @@ again:
                     a1_v = *(s32 *)(r6_b + 0x3B5C);
                     v0_i = work->pairIndex;
                     r6_b = (u8 *)oE7;
+                    __asm__("" : "+r"(v0_i) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     a[0].p = o100;
-                    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     v0_i = v0_i << 2;
                     a[1].p = pAA8;
                     v0_i = v0_i + (u32)v1_tab;
-                    __asm__("" : "+r"(v0_i)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     a[2].p = r6_b;
                     v1_v = *(s32 *)v0_i;
                     a[3].i = a1_v;

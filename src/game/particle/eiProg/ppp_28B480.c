@@ -942,17 +942,13 @@ void func_0028D2F0(ScriptWork *base, ParticleClutKey *key, T6_PrEnt *ctx)
         buf->steps.quad[0] = q;
         col1 = key->startColor;
         /* DEBT(ORDER): Load the second stride quadword after the color and texture offset. */
-        __asm__("" : "+r"(src) : "f"(f0), "r"(col1));
+        __asm__("" : "+r"(src), "+f"(f0) : "r"(col1));
         q = src->quad[1];
-        /* DEBT(ORDER): Convert the gradient position after the second stride load. */
-        __asm__("" : "+f"(f0));
         pos = (s32)f0;
         /* DEBT(ORDER): Read the first color after converting the position. */
-        __asm__("" : "+r"(key) : "r"(pos));
+        __asm__("" : "+r"(key) : "r"(pos) : "memory");
         col0 = key->endColor;
         buf->steps.quad[1] = q;
-        /* DEBT(ORDER): Store both stride quadwords before loading texture metadata. */
-        __asm__("" : "+r"(col0) :  : "memory");
         e = &D_006A3924->res[idx];
         {
             u64 packed = ((u64)e->tex0Hi << 32) | (u64)e->tex0Lo;

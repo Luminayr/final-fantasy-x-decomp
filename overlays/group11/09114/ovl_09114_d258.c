@@ -784,11 +784,9 @@ retry:
                     r_2 = (s32)D_01B1EB7C_c62b;
                     f025 = 0.025f;
                     /* DEBT(ORDER): Load the scale and program table before setting the transform position. */
-                    asm("" : "+r"(r_2) :  : "$3");
+                    __asm__("" : "+f"(f025) : "r"(r_3), "r"(particle) : "memory");
                     *(void *volatile *)&transform->position = target;
                     r_3 = 2;
-                    /* DEBT(ORDER): Keep the index load before the scale store. */
-                    asm("" : "+f"(f025) : "r"(r_3), "r"(particle));
                     *(volatile float *)&scale->v.w = f025;
                     ((volatile AnimationNodeInit *)&m60.particle)->object = particle;
                     ((volatile AnimationNodeInit *)&m->particle)->parent = &D_01B00FB0;

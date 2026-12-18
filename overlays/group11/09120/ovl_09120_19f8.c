@@ -110,13 +110,12 @@ void ovl_09120_19f8(Ovl9120Task *task) {
             e = EFF_OFF48(eff, idx);
             v0 = m0 + 4;
             e->b[0].f2C = r;
+            __asm__("");
             v0[1] = p768;
-            __asm__("" :  : "m"(v0[1]));
             {
                 register void *ea __asm__("$7") = &e->a[0];
                 register void *eb __asm__("$8");
                 void **a0;
-                __asm__("" :  : "m"(v0[2]));
                 v0[2] = p540;
                 eb = &e->b[0];
                 m0[7] = ea;

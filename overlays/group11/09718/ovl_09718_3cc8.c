@@ -97,12 +97,10 @@ void ovl_09718_3cc8(Work9718 *w, P5Chr *target, float scale)
                 /* DEBT(ORDER): Keep p6a0, v0 live at this point to preserve instruction scheduling. */
                 __asm__("" : "+r"(p670) : "r"(v0), "f"(f1) : "memory");
                 w->scale2A0.w = scale;
-                /* DEBT(ORDER): Keep v0, p6a0 live at this point to preserve instruction scheduling. */
-                __asm__("" : "+r"(v0));
                 {
                     void **a0_ = v0;
                     /* DEBT(ORDER): Keep a0_, f1 live at this point to preserve instruction scheduling. */
-                    __asm__("" : "+f"(f1) : "r"(a0_));
+                    __asm__("" : "+f"(f1) : "r"(a0_) : "memory");
                     *(volatile float *)&w->scale2A0.z = f1;
                     *(void *volatile *)&v0[1] = p8c8;
                     *(void *volatile *)&v0[2] = p6a0;

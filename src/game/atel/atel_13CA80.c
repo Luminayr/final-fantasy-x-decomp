@@ -1681,8 +1681,7 @@ int func_00140038(Actor *a, ActorBind *op, Actor *a2)
         register int stAA __asm__("$3") = a->bindingType; /* DEBT(REG): hold actor state in v1 across the coordinate loads */
         int one = 1;
         __asm__("" : "+r"(stAA)); /* DEBT(ORDER): read actor state before the collision inputs */
-        __asm__("" : "+r"(stAA)); /* DEBT(ORDER): keep actor state live across the second scheduling boundary */
-        __asm__("" : "+r"(one)); /* DEBT(ORDER): delay the constant until actor state is available */
+        __asm__("" : "+r"(one) : "r"(stAA)); /* DEBT(ORDER): keep actor state live across the second scheduling boundary */
         flags = a->flags34.w;
         halfHeight = st->halfHeight;
         px = st->x;

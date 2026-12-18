@@ -101,10 +101,9 @@ retry:
             c1 = (void *)1;
             {
                 void **a0r = p1;
-                __asm__ volatile("" : "+r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                p1[4] = s2e0a8;
-                __asm__("" : "+r"(c1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__ volatile("" : "+r"(a0r), "+r"(c1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p1[5] = c1;
+                p1[4] = s2e0a8;
                 func_01B2BC98(a0r);
             }
             o->state = 0x10;
