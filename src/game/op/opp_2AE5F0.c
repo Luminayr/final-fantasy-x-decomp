@@ -551,7 +551,6 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
         f2 = 16.0f;
         w <<= 4;
         p->alpha.ui32[0] = w0;
-        OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing t2. */
         t2 = 0xF;
         t0 = 0x602B400000008001ULL;
         t1 = 0xE42412;

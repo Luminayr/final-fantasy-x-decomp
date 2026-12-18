@@ -784,7 +784,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         f2 = 0.0625f;
         YOD_SEQ();
         f0 = sub->params[1].w;
-        o6 = YOD_V(ScriptSub *, sp.other);
+        o6 = sp.other;
         s3 = &res->points[2 * c - 1];
         f0 /= f1;
         idx = res->head;
@@ -820,7 +820,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     t = dt + t;
     if (i < (s32)a2) {
         {
-            ScriptSub *o = YOD_V(ScriptSub *, sp.other);
+            ScriptSub *o = sp.other;
             events = &sub->flags.events;
             a1 = res->capacity;
             f3 = o->params[0].xyz[0];
@@ -870,7 +870,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             __asm__ volatile("addiu %0, %0, -0x10" : "+r"(s3));
         } while (i < (s32)a2);
     } else {
-        r3 = (u32)YOD_V(ScriptSub *, sp.other);
+        r3 = (u32)sp.other;
         events = &sub->flags.events;
         a1 = res->capacity;
         f3 = ((ScriptSub *)r3)->params[0].xyz[0];
@@ -940,7 +940,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         sp.l = l;
         YOD_SEQ();
         {
-            u8 *m40 = YOD_V(u8 *, sp.m40);
+            u8 *m40 = sp.m40;
             sp.j = 0;
             op_m_copy(m40, l);
         }
@@ -957,7 +957,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         c4 -= 1;
         s3 = TRAIL_POINT_AT(base, r2);
         idx = c4 & 0xFFFF;
-        r2 = (u32)YOD_V(u8 *, sp.b);
+        r2 = (u32)sp.b;
         r2 = (u32)((OpusPool *)r2)->packetCursor;
         sp.pkt = (u8 *)r2;
     }
@@ -1034,7 +1034,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             m100 = th->scratch.bytes;
             n0 = (s32)th->m2C0;
             op_unit_m_scale(m100, w->scale * 0.000244140625f);
-            func_002B5880((Vec4 *)th->scratch.matrix[3], YOD_V(void *, sp.l), (Vec4 *)th->mC0[3]);
+            func_002B5880((Vec4 *)th->scratch.matrix[3], sp.l, (Vec4 *)th->mC0[3]);
             {
                 u8 *m80a = (u8 *)th;
                 m80a += 0x80;
@@ -1061,14 +1061,14 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 register float f3t __asm__("$f3"); /* DEBT(REG): Transfer the converted phase step through f3. */
                 s32 sh;
                 u32 e;
-                o6 = YOD_V(ScriptSub *, sp.other);
+                o6 = sp.other;
                 t += dt;
                 f2 = o6->params[0].xyz[2];
                 YOD_SEQ();
                 sp.pkt = rv;
                 __asm__("cvt.w.s %0, %1" : "=f"(f3t) : "f"(f2)); /* DEBT(REG) */
                 __asm__ volatile("mfc1 %0, %1" : "=r"(sh) : "f"(f3t));
-                r2 = YOD_V(s32, sp.n);
+                r2 = sp.n;
                 f0 = w->scale;
                 f1 = w->scaleStep;
                 p4 = (u8 *)(i < (s32)r2);
@@ -1103,12 +1103,12 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
 done:
     sub->data.draw.flags &= 0x4000;
     if (sub->data.draw.flags == 0) {
-        ScriptSub *o = YOD_V(ScriptSub *, sp.other);
+        ScriptSub *o = sp.other;
         o->data.draw.playback.yodare.phase += 0x200;
     }
     {
-        o6 = (ScriptSub *)YOD_V(u8 *, sp.pkt);
-        p4 = YOD_V(u8 *, sp.b);
+        o6 = (ScriptSub *)sp.pkt;
+        p4 = sp.b;
         ((OpusPool *)p4)->packetCursor = (u8 *)o6;
     }
 }
@@ -1417,7 +1417,7 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
         AMM_SEQ(); /* DEBT(ORDER): Write the secondary matrix pointer first. */
         *(u8 **)&draw->matrix = m80;
         th->result.words[3] = h4;
-        h4 = (u32)AMM_V(OpusPool *, sp.b);
+        h4 = (u32)sp.b;
         cnt = hd->count;
         h4 = (u32)((OpusPool *)h4)->packetCursor;
         sp.pkt = (u8 *)h4;
@@ -1729,7 +1729,7 @@ dispatch:
             u8 *pk;
             offset = (e->control.state.frame + an->frames)->offset;
             __asm__(""); /* DEBT(ORDER): Load the frame offset before reloading the packet cursor. */
-            pk = AMM_V(u8 *, sp.pkt);
+            pk = sp.pkt;
             packet = (OpShapePacket *)(offset + (s32)an);
             th->result.shape.packet = pk;
             sp.pkt = func_002CD590(packet, (ShapeDrawParams *)a1);
@@ -1744,14 +1744,14 @@ empty:
 cont_reload:
     cnt = hd->count;
 cont:
-    n = AMM_V(s32, sp.n);
+    n = sp.n;
     e = next;
     if (n < (s32)cnt) {
         goto top;
     }
 out:
     {
-        h4 = (u32)AMM_V(u8 *, sp.pkt);
+        h4 = (u32)sp.pkt;
         bb = AMM_V(OpusPool *, sp.b);
         bb->packetCursor = (u8 *)h4;
     }

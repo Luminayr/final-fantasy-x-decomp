@@ -685,7 +685,7 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      "vmulx.xyzw $vf15, $vf15, $vf1x"
                      :
                      : "r"(v0), "r"(v1));
-    t3 = (s32)0xFFFF0000; OPQ(t3);
+    t3 = (s32)0xFFFF0000;
     t3 = t3 >> 32; /* dsrl32 */
     t2 = 0x1; OPQ(t2);
     t2 = t2 << 32; OPQ(t2); /* dsll32 */
@@ -882,7 +882,7 @@ void func_002D17F0(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      "vmulx.xyzw $vf15, $vf15, $vf1x"
                      :
                      : "r"(v0), "r"(v1));
-    t3 = (s32)0xFFFF0000; OPQ(t3);
+    t3 = (s32)0xFFFF0000;
     t3 = t3 >> 32; OPQ(t3); /* dsrl32 */
     t2 = 0x1; OPQ(t2);
     t2 = t2 << 32; OPQ(t2); /* dsll32 */

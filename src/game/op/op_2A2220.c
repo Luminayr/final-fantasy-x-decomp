@@ -1114,7 +1114,6 @@ void func_002A38A0(ScriptThread *p, u8 *t, int flag)
     __asm__ volatile("sq $2, 0xD0(%0)" : : "r"(p) : "memory");
     t3 = g->frame.quad;
     q2 = 0x5000000000008001UL;
-    A38_B(q2);
     A38_Q(0x110) = q2;
     A38_S();
     r6 = 0x70000016;
@@ -1134,7 +1133,6 @@ void func_002A38A0(ScriptThread *p, u8 *t, int flag)
         A38_S();
         A38_Q(0) = r6;
         t2 = g->tex1.quad;
-        A38_B(t2);
         A38_T(0x140) = t2;
         t3 = g->scissor.quad;
         A38_T(0x150) = t3;
