@@ -57,9 +57,8 @@ void ovl_09493_1120(void)
         int n = 60;
         u_long128 *dst;
         register u_long128 _t __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         dst = &s0->vFA0;
-        __asm__("" : "+r"(dst)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__ volatile("" : "+r"(dst) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         _t = s.sp00;
         *(u_long128 *)dst = _t;
         __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */

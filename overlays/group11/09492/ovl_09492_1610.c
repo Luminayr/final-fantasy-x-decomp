@@ -290,11 +290,9 @@ void func_01B01610(TargetMotion_09492 *motion)
                                 __asm__("" :  : "f"(f1));
                                 a1 = destination;
                                 ten = 10.0f;
-                                /* DEBT(ORDER): Load the forward offset before preparing the third argument. */
-                                __asm__("" :  : "f"(ten));
                                 a2 = offset;
                                 /* DEBT(ORDER): Prepare the offset pointer before storing projected coordinates. */
-                                __asm__ volatile("" : "+r"(a2));
+                                __asm__ volatile("" : "+r"(a2) : "f"(ten));
                                 motion->destination[0] = f2;
                                 motion->destination[2] = f1;
                                 vectors.offset[2] = ten;

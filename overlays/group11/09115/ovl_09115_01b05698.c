@@ -234,9 +234,8 @@ again:
             r6_b = (u8 *)0x01B10000;
             p46f0 = (void *)0x01B00000;
             r2_b = *(s32 *)(r6_b + 0x3B5C);
-            __asm__ volatile("" : "+r"(p46f0) : "r"(r6_b)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(p46f0) : "r"(r6_b) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p3a60 = &D_01B03A60_1;
-            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p46f0 = (u8 *)p46f0 + 0x46F0;
             r6_b = (u8 *)1;
             a[0].p = p46f0;

@@ -225,7 +225,6 @@ void func_002AF648(ScriptThread *o, OpusPool *b)
     register void *v1p __asm__("$3"); /* DEBT(REG): hold translation and pool pointers in v1 */
     void *loc;
 
-    __asm__("" : "+r"(p90)); /* DEBT(ORDER): prepare scratch addresses before the character lookup */
     b_slot = b;
     {
         u32 idx = t->characterId;
@@ -242,7 +241,7 @@ void func_002AF648(ScriptThread *o, OpusPool *b)
     opus_get_bone_matrix(p40, chr, bone);
     func_002B56D8(arg0, arg0, p40);
     v1p = arg0->translation;
-    __asm__("" : "+r"(v1p)); /* DEBT(ORDER): finish the translation address before copying it */
+    __asm__("" : "+r"(p90), "+r"(v1p)); /* DEBT(ORDER): prepare scratch addresses before the character lookup */
     *p80 = *(u_long128 *)v1p;
     __asm__(""); /* DEBT(ORDER): copy translation before computing the second endpoint */
     func_002B5880(p90, arg0, pC0);
@@ -600,10 +599,9 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
     work = b->slots.workBuffer;
     a1 = (u8 *)req;
     req->specular = 0;
-    __asm__("" : "+r"(a1)); /* DEBT(ORDER): Load the work buffer before clearing the specular color. */
     req->workBuffer = work;
     params = sub->data.draw.params.word;
-    __asm__("" : "+r"(params) : : "memory"); /* DEBT(ORDER): Read the draw parameters before the packet cursor. */
+    __asm__("" : "+r"(a1), "+r"(params) :  : "memory"); /* DEBT(ORDER): Load the work buffer before clearing the specular color. */
     {
         /* DEBT(ORDER): fetch the cursor before publishing the draw parameters. */
         volatile OpusPool *source = b;

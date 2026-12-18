@@ -555,11 +555,9 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
                 base = base + idx;
                 {
                     int off0_c = off0;
-                    /* DEBT(ORDER): Keep base, off0_c live here to preserve instruction scheduling. */
-                    __asm__("" : "+r"(off0_c));
                     *(s8 *)(base + offsetof(HandlePool, textureMask.used)) = bit;
                     /* DEBT(ORDER): Store the used mask before clearing either pair. */
-                    __asm__("");
+                    __asm__ volatile("" : "+r"(off0_c) :  : "memory");
                     {
                         r4 = off0 | sizeof(Oef2Texture *);
                         {

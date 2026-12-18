@@ -365,8 +365,7 @@ retry:
             }
 
             p13B0->v20[3] = f1;
-            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            __asm__("" : "+r"(p1380)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(p1380) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             st.s10.u10.p[0] = p1380;
             cmd[1] = pA48;
             func_01B08CE8(cmd);

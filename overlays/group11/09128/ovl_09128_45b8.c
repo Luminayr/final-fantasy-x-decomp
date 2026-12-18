@@ -238,7 +238,6 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         stride6 = 6;
                         s2 += 0x10;
                         s5 = 0;
-                        __asm__("" : "+r"(stride6), "+r"(s5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         *(u_long64 *)(s2 + 0) = tex_mode;
                         s2 += 0x10;
                         *(u_long64 *)(s2 + 0) = ((u_long64)*(u32 *)(s3 + 0xC) << 32) | *(u32 *)(s3 + 0x8);
@@ -254,7 +253,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         t3 += 0x10;
                         *(u_long64 *)(t3 + 0) = arg2;
                         t3 += 0x10;
-                        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__ volatile("" : "+r"(stride6), "+r"(s5) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 
                         /* Vertex 0 */
                         LOAD_VTX_POS0(*(u16 *)(s0 + 0x0C), 22, p_v0);

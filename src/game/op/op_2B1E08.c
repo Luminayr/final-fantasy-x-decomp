@@ -394,10 +394,9 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
             *(u_long128 *)(q + 0x40) = *(u_long128 *)(buf + 0x50);
             __asm__ volatile("sq $0, 0x50(%0)" : : "r"(q) : "memory");
             k = 0x30000030;
-            __asm__("");
             *(u32 *)(q + 0x50) = k;
-            *(u32 *)(q + 0x54) = (u32)tex;
             __asm__(""); /* DEBT(ORDER) */
+            *(u32 *)(q + 0x54) = (u32)tex;
             x += 4;
             q += 0x60;
         }

@@ -866,9 +866,8 @@ int func_0015DE90(void *arg)
         u32 b9;
         register u32 v6 __asm__("$6"); /* DEBT(REG): stage the initial IPU control write in a2 */
         register u32 v3 __asm__("$3"); /* DEBT(REG): combine control flags in v1 before the IPU store */
-        __asm__("" : "+r"(hdr) : "r"(ctrl_flags)); /* DEBT(ORDER): finish control flags before loading command9 */
+        __asm__("" : "+r"(hdr), "+r"(ctrl_flags)); /* DEBT(ORDER): finish control flags before loading command9 */
         b9 = hdr->command9;
-        __asm__("" : "+r"(ctrl_flags)); /* DEBT(ORDER): load command9 before adding the IPU mode */
         v6 = ctrl_flags + 0x01200000;
         *p5 = v6;
         p9 = b9 << 16;

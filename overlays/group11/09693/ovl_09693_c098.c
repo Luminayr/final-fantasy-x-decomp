@@ -136,9 +136,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
           mp = msg.w;
           *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
           /* DEBT(ORDER): Keep the parent store and a1 live through actor selection. */
-          asm("" :  : "r"(r_5_1));
-          /* DEBT(ORDER): Form the actor address before filling the next message field. */
-          asm("" : : "r"(&obj->actors[1]));
+          __asm__("" :  : "r"(r_5_1), "r"(&obj->actors[1]));
           r_5_1 = 0x10AD;
           *((volatile u32 *) (&msg.w[2])) = id;
           r_4_1 = mp;

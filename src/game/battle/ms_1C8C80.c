@@ -1643,13 +1643,11 @@ int MsSetChrMimic(int id, BtlChr *c, BattleCommand *ent) {
             int actionCount;
             __asm__("" : "+r"(one) : "m"(*ent)); /* DEBT(ORDER): finish copying the command before setting the failure code */
             ret = one;
-            __asm__("" : "+r"(ret) : : "memory"); /* DEBT(ORDER): initialize the return value before reading the copied count */
+            __asm__ volatile("" : "+r"(ret) :  : "memory"); /* DEBT(ORDER): initialize the return value before reading the copied count */
             actionCount = ent->actionCount;
-            __asm__(""); /* DEBT(ORDER): read the action count before preparing the caster argument */
             a0_id = id;
             ent->id = id;
             a1_ent = ent;
-            __asm__("" : : "r"(a1_ent)); /* DEBT(ORDER): prepare a1 before testing the copied count */
             if (actionCount != 0) {
                 ret = 0;
             }

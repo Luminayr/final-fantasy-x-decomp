@@ -492,10 +492,9 @@ retry:
                 hs1 = 0x01B00000;
                 p9a0->f6C = f0;
                 r_16_1 = 0x01B00000;
-                __asm__ volatile("" : "+r"(hs4), "+r"(hs1), "+r"(r_16_1));
                 p9a0->f68 = f0;
                 hs5 = 0x01B00000;
-                __asm__ volatile("" : "+r"(hs5));
+                __asm__ volatile("" : "+r"(hs4), "+r"(hs1), "+r"(r_16_1), "+r"(hs5));
                 p9a0->f64 = f0;
                 s0 = (P6Node30 *)(r_16_1 + 0x1290);
                 p9a0->f60 = f0;

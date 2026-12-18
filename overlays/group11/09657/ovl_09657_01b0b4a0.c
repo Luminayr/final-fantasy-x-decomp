@@ -517,9 +517,8 @@ retry:
                 asm("" : "+r"(r_a3) : "r"(r_v0));
                 *(volatile float *)(r_a3 + 0x20) = 1.0f;
                 *(volatile float *)(r_a3 + 0x2C) = f048;
-                asm("" : "+r"(r_v0));
+                __asm__("" : "+r"(r_v0), "+r"(r_v1) :  : "$4");
                 r_v0 += 0x7150;
-                asm("" : "+r"(r_v1) :  : "$4");
                 *(volatile float *)(r_a3 + 0x24) = 1.0f;
                 r_v1 += 0x7770;
                 *(volatile float *)(r_a3 + 0x28) = 1.0f;
@@ -588,12 +587,11 @@ retry:
                 f012 = 0.12f;
                 __asm__("" : "+m"(m50), "+r"(r_v0) : "f"(f1) : "$2", "$3");
                 r_v1 = (u8 *)0x01B00000;
-                asm("" : "+r"(r_v1) : "m"(m50), "r"(r_v0));
+                __asm__("" : "+r"(r_v1), "+m"(m50) : "m"(m50), "r"(r_v0), "r"(p73e0) : "$4");
                 *(volatile float *)(r_a3 + 0x28) = f1;
                 r_v0 += 0x6E10;
                 *(volatile float *)(r_a3 + 0x2C) = f012;
                 r_v1 += 0x7770;
-                asm("" : "+m"(m50) : "r"(p73e0) : "$4");
                 m->transform.parent = D_01B00D00;
                 *(volatile float *)(r_a3 + 0x20) = f1;
                 *(volatile float *)(r_a3 + 0x24) = f1;

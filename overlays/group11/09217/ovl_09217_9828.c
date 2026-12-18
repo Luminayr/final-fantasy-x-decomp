@@ -379,10 +379,9 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                             a0p = p2;
                             *(float *)(s0 + 0x20) = f20;
                             hv1_a = 0x01B00000;
-                            __asm__ volatile("" : "+r"(a0p), "+r"(hv1_a));
                             *(float *)(s0 + 0x24) = f20;
+                            __asm__ volatile("" : "+r"(a0p), "+r"(hv1_a));
                             hv1_a = hv1_a + 0x0880;
-                            __asm__("" :  : "r"(hv1_a));
                             *(float *)(s0 + 0x28) = f20;
                             p2[2] = k160;
                             __asm__("" :  : "m"(s1[0x14C]));

@@ -258,7 +258,7 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
     *(volatile float *)&s4->w = f1;
     __asm__("");
     f20 = f0;
-    __asm__("" : "+f"(f20));
+    __asm__ volatile("" : "+f"(f20) :  : "memory");
     *(volatile float *)&s4->y = f0;
     s6 = (s32 *)(a0hi + 2936);
     *(volatile float *)&s4->x = f0;
@@ -266,16 +266,14 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
     s1 = (SmallNodeObj *)(v1r + 23696);
     s3 = (float *)((u8 *)s4 + 224);
     s2 = (VecObj_09641_c300 *)((u8 *)s4 + 192);
-    __asm__("");
 
     do {
         s32 idv;
         void *v1p;
 
         v1r = 0x01B00000;
-        __asm__("" : "+r"(v1r));
         u.m60i.a0 = s2;
-        __asm__("");
+        __asm__ volatile("" : "+r"(v1r) :  : "memory");
         v1r += 3952;
         a0r = s0;
         s0->a1 = (void *)v1r;
@@ -295,9 +293,8 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
 
         s3[3] = f20;
         v1r = 0x01B00000;
-        __asm__("" : "+r"(v1r));
         u.m60i.a0 = s1;
-        __asm__("");
+        __asm__ volatile("" : "+r"(v1r) :  : "memory");
         v1r += 3952;
         u.m60i.a3 = s2;
         v0r = 0x01B00000;
@@ -546,9 +543,8 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
     v0m = &u.s.m80;
     u.s.m80.a4 = s4;
     u.s.m80.a2 = (void *)v1r;
-    __asm__("");
     a0r = v0m;
-    __asm__("" : "+r"(v0m));
+    __asm__("" : "+r"(v0m) :  : "memory");
     u.s.m80.a5 = s6;
     u.s.m80.a0 = s5;
     v0m->a1 = (void *)s3;
@@ -605,13 +601,12 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
 
     s2_pin = (u32)&D_01B04810;
     s4 = (RotObj_09641_c300 *)0x01B00000;
-    __asm__("" : "+r"(s4));
     s2a = (AttachObj *)s2_pin;
     v0r = 0x01B00000;
     v1r = 0x01B00000;
     s0 = &u.m60;
     u.m60.a0 = s2a;
-    __asm__ volatile("" : "+r"(s2a), "+r"(v0r), "+r"(v1r), "+r"(s0));
+    __asm__ volatile("" : "+r"(s4), "+r"(s2a), "+r"(v0r), "+r"(v1r), "+r"(s0));
     s4p = (void *)((u32)s4 + 3232);
     v0r += 3328;
     v1r += 3280;

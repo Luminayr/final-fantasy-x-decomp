@@ -115,11 +115,10 @@ void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
     asm(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     s0->v340[1] = f1;
     a0p = v1;
-    asm("" : "+r"(a0p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     s0->v340[2] = f2;
     f20 = f20 - f0;
     msg[6] = s0->sub2F0;
-    asm(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__("" : "+r"(a0p) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     msg[4] = v0;
     v1[1] = D_01B008E8;
     asm("" : : "m"(v1[1])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */

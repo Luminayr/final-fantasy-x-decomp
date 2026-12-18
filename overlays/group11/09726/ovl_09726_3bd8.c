@@ -88,19 +88,17 @@ void ovl_09726_3bd8(void **arg) {
                 register float f1 __asm__("$f1");
                 /* DEBT(REG): Hold the rotation node in a1 across the vector stores. */
                 register void *p990 __asm__("$5");
-                __asm__("" : "+f"(f0));
                 p9c0 = g_ovl_dat_09c0;
                 init = &message.setup.transform;
                 f3 = 0.8f;
                 __asm__("" : "+f"(f3) : "f"(f2), "r"(init));
-                __asm__("" :  : "f"(f2));
                 f0 = f0 * f2;
                 f1 = 1.0f;
                 message.setup.transform.object = (ComponentTransformNode *)p1072;
-                __asm__("");
+                __asm__ volatile("" :  : "f"(f2) : "memory");
                 p990 = g_ovl_dat_0990;
                 eff->f2D8 = f1;
-                __asm__("");
+                __asm__ volatile("" : "+f"(f0) :  : "memory");
                 f0 = f0 * f3;
                 init->parent = g_ovl_dat_0be8;
                 init->componentData = p9c0;

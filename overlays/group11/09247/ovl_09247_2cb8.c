@@ -105,9 +105,8 @@ void func_01B02CB8(Obj9247 *obj, void *a1, int a2, int a3, int a4)
             __asm__("" : "+r"(pA10) : "r"(r) : "$3", "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.s.q.fc = p050;
             q = &u.s.q;
-            __asm__("" : "+r"(q), "=m"(u.s.q.f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(q), "=m"(u.s.q.f0), "+r"(pA10) : "m"(u.s.q.f0), "r"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.s.q.f0 = obj->s230;
-            __asm__("" : "+r"(pA10) : "m"(u.s.q.f0), "r"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             r += 1308;
             pA10 += 0xA10;
             *(volatile int *)&obj->w0D8 = r;

@@ -71,13 +71,12 @@ void ovl_09470_4aa8(Arg4AA8 *a)
         register u16 r3 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
         void *r6;
         Call5C58_09470_4aa8 *ca0;
-        __asm__("" :  : "r"(r2), "r"(r5), "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         r3 = 1;
         __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         r6 = a->p08;
         a3->hB4 = r2;
         ca0 = &c;
-        __asm__ __volatile__("" : "+r"(ca0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__ volatile("" : "+r"(ca0) : "r"(r2), "r"(r5), "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         a3->p8C = r5;
         a3->hBA = r3;
         a3->f94 = f0;

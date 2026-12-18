@@ -175,9 +175,8 @@ void func_01B1F7D8(TrailEffect_09431 *e)
             OmdH *h1_loc = (OmdH *)D_01B2E100;
             volatile OmdH *ha;
             r4 = (u32)group;
-            __asm__("" : "+r"(h1_loc), "+r"(r4) : : "$3", "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(h1_loc), "+r"(r4) :  : "$3", "$6", "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             va = (u32)firstPoint - (u32)h1_loc;
-            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             ha = (OmdH *)D_01B2E100;
             __asm__("" :  : "r"(ha)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             r3 = (s32)(r4 - (u32)h1_loc);

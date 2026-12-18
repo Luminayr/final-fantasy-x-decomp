@@ -2065,9 +2065,8 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         float *ps;
         po = i << 10;
         t = a8 + 0x400;
-        __asm__("" : "+r"(t));
+        __asm__("" : "+r"(t) :  : "memory");
         f9 = 0.0f;
-        __asm__("");
         a4 = t & 0xFFF;
         f8 = A->params[0].xyz[0];
         a4 <<= 2;
@@ -2294,9 +2293,8 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 /* DEBT(ORDER): empty asm statements keep the statement order of the original */
                 po = i << 10;
                 t = a8 + 0x400;
-                __asm__("" : "+r"(t));
                 n = i * ringStride;
-                __asm__("" :  : "r"(n));
+                __asm__ volatile("" : "+r"(t) : "r"(n));
                 a4 = t & 0xFFF;
                 ib = a8 + 0x100;
                 ic = a4 + 0x100;

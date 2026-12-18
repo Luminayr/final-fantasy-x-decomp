@@ -18,12 +18,10 @@ void func_01B05DE0(Arg5DE0 *a0)
     o->progress = one;
     flags |= 8;
     /* DEBT(ORDER): Finish setting bit 3 before loading the message value. */
-    __asm__("" : "+r"(flags));
+    __asm__("" : "+r"(flags) :  : "memory");
     one = one / cnt;
     val = a0->val;
     o->flags = flags;
-    /* DEBT(ORDER): Store the flags before writing the new value and step. */
-    __asm__("");
     o->hA8 = val;
     o->step = one;
 }
