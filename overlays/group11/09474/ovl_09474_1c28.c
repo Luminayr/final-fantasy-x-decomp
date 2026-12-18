@@ -42,7 +42,6 @@ extern void func_01B01DB8(void);
 
 s32 func_01B01C28(void) {
     u8 *base = D_01C028C0;
-    u8 *ea8 = D_01B00EA8;
     P8PppMgr *t;
     u8 *p;
 
@@ -51,15 +50,14 @@ s32 func_01B01C28(void) {
     D_01B0A484 = base + 0x140000;
     {
         u8 *p18 = base + 0x180000;
-        /* DEBT(REG): Keep p1d in $5 to avoid an extra move. */
-        register u8 *p1d __asm__("$5") = base + 0x1D1400;
+        u8 *p1d = base + 0x1D1400;
         D_01B0A488 = p18;
         D_01B0A480 = p1d;
     }
 
-    ea8[0x15] = 0x1E;
-    *(void **)(ea8 + 0xBC) = func_001B4E58(0x1E);
-    *(s32 *)(ea8 + 0x4) = 2;
+    D_01B00EA8[0x15] = 0x1E;
+    *(void **)(D_01B00EA8 + 0xBC) = func_001B4E58(0x1E);
+    *(s32 *)(D_01B00EA8 + 0x4) = 2;
 
     t = (P8PppMgr *)D_01B0A2F8;
     t->cfg = P8ParticleConfig(D_01B0FA30, 0);

@@ -13,14 +13,14 @@ void func_01B05DE0(Arg5DE0 *a0)
     float one = 1.0f;
     u32 flags;
     u16 val;
+    s16 msgVal;
 
     flags = o->flags;
     o->progress = one;
     flags |= 8;
-    /* DEBT(ORDER): Finish setting bit 3 before loading the message value. */
-    __asm__("" : "+r"(flags) :  : "memory");
+    msgVal = a0->val;
     one = one / cnt;
-    val = a0->val;
+    val = msgVal;
     o->flags = flags;
     o->hA8 = val;
     o->step = one;

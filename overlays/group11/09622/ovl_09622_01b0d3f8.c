@@ -51,11 +51,8 @@ void ovl_09622_d3f8(InitArgsD3F8 *args)
     }
 
     {
-        void *p44 = args->p44;
-        void *p40;
-        p40 = args->p40;
-        node->p44 = p44;
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        node->p40 = p40;
+        void *p40 = args->p40;
+        node->p44 = (u32)args->p44;
+        node->p40 = (u32)p40;
     }
 }

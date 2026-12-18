@@ -2,10 +2,9 @@
 
 void func_01B04398(DelayedRibbon *trail)
 {
-    u32 c0 = 0x80800040;
     u32 c80 = 0x80;
-    /* DEBT(REG): Preserve the register carrying this initializer into the ribbon stores. */
-    register u32 c1e __asm__("$3") = 0x1E;
+    u32 c0 = 0x80800040;
+    u32 c1e = 0x1E;
     trail->ribbon.colors[0].packed = c80;
     trail->fadeDelay = c1e;
     trail->ribbon.colors[1].packed = c0;
