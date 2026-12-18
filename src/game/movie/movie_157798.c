@@ -961,11 +961,9 @@ int func_00159368(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     if (j != 0) {
         j--;
         if (j > 0 && (u8)buf1[j] != '/' && (u8)buf1[j] != '.') {
-            u8 *bp = (u8 *)buf1;
-            __asm__("" : "+r"(bp)); /* DEBT(ORDER): materialize the path base before the reverse scan. */
             do {
                 j--;
-            } while (j > 0 && bp[j] != '/' && bp[j] != '.');
+            } while (j > 0 && ((u8 *)buf1)[j] != '/' && ((u8 *)buf1)[j] != '.');
         }
         if ((u8)buf1[j] != '.') {
             buf1[i] = '.';

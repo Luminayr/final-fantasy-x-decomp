@@ -1243,8 +1243,7 @@ int func_00168090(int fd)
 
         func_002EF0D0(buf, 0, len);
         {
-            register int one __asm__("$2") = 1;
-            if (i == one) {
+            if (i == 1) {
                 goto case1; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (i < 2) {
@@ -1276,7 +1275,7 @@ int func_00168090(int fd)
             return ret;
         }
         ret = func_002FCD90(fd, buf, len);
-        if (ret < 0) {
+        if (ret <= -1) {
             return ret;
         }
     }
