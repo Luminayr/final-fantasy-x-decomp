@@ -1396,12 +1396,10 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
     }
     {
         ShapeDrawParams *draw = &th->result.shape;
-        u32 c80;
         u8 *m80;
         th->result.words[2] = 0;
         AMM_SEQ(); /* DEBT(ORDER): Clear the draw parameters before setting the flags. */
-        c80 = 0x80;
-        draw->flags = c80;
+        draw->flags = 0x80;
         AMM_SEQ(); /* DEBT(ORDER): Set the flags before computing the matrix address. */
         m80 = (u8 *)th->m80;
         h4 = hd->drawParams.word;
@@ -1433,12 +1431,9 @@ top:
         {
             u32 h = e->subIndex;
             ScriptSub *slots = bb->slots.subs;
-            s32 f212;
-            f212 = th->updatesPaused;
             r = &slots[h];
-            if (f212 != 0) {
-                u32 c = e->position.parts.color.word;
-                th->result.shape.color.word = c;
+            if (th->updatesPaused != 0) {
+                th->result.shape.color.word = e->position.parts.color.word;
                 AMM_LOAD(16, e, position);
                 n += 1;
                 next = e + 1;
@@ -1448,12 +1443,7 @@ top:
         }
     }
     {
-        u32 c = e->control.state.commandDelay;
-        u32 c8;
-        c = c - (1);
-        e->control.state.commandDelay = c;
-        c8 = c & 0xFF;
-        if (c8 == 0) {
+        if (--e->control.state.commandDelay == 0) {
             /* DEBT(FAKE): Split the callback table address so its high half is loaded before saving the iteration count. */
             u8 *tblhi;
             n += 1;
@@ -1477,17 +1467,14 @@ top:
                 bb = AMM_V(OpusPool *, sp.b);
                 pc = (*slot)(a0v, bb, pc, e);
             }
-            {
-                u32 fl = th->yieldTicks;
-                if (fl == 0) {
-                    goto again;
-                }
-                e->control.state.commandDelay = fl;
-                e->pc = pc;
-                th->yieldTicks = 0;
-                if (pc == 0) {
-                    goto cont_reload;
-                }
+            if (th->yieldTicks == 0) {
+                goto again; /* do-while emits .p2align 3 nop before the loop header */
+            }
+            e->control.state.commandDelay = th->yieldTicks;
+            e->pc = pc;
+            th->yieldTicks = 0;
+            if (pc == 0) {
+                goto cont_reload;
             }
         } else {
             n += 1;
@@ -1531,19 +1518,16 @@ dispatch:
                              :
                              : "r"(k));
         }
-        sin3 = eff_sin_t;
         break;
     case 2:
         oppPolarPosition(th, e);
         AMM_LOAD(30, e, finishArgs);
         __asm__ volatile("vadd.xyz $vf16, $vf16, $vf30\n"
                          "vmulx.xyzw $vf16, $vf16, $vf31x");
-        sin3 = eff_sin_t;
         break;
     case 3:
         oppPolarPosition(th, e);
         __asm__ volatile("vmulx.xyzw $vf16, $vf16, $vf31x");
-        sin3 = eff_sin_t;
         break;
     case 4:
         chr = owu_chr_hd[r->characterId];
@@ -1567,7 +1551,6 @@ dispatch:
                              : "r"(th)
                              : "memory");
         }
-        sin3 = eff_sin_t;
         break;
     case 5:
         {
@@ -1586,12 +1569,11 @@ dispatch:
             func_002B5880(mC0, m100, mC0);
             __asm__ volatile("lqc2 $vf16, 0xC0(%0)" : : "r"(th) : "memory");
         }
-        sin3 = eff_sin_t;
         break;
     default:
-        sin3 = eff_sin_t;
         break;
     }
+    sin3 = eff_sin_t;
     {
         u32 v0;
         u32 v1;
@@ -1690,7 +1672,7 @@ dispatch:
                 kb = e->control.state.frame;
                 if ((s32)kb >= an->frameCount) {
                     kb = (u8)(an->frameCount - 1);
-                    q = (ShapeFrame *)(kb * sizeof(ShapeFrame) + (u32)an->frames);
+                    q = &an->frames[kb];
                     if (q->flags & 0x80) {
                         e->control.state.frame = 0;
                     zero:
@@ -1706,7 +1688,7 @@ dispatch:
                         goto cont_reload;
                     }
                 }
-                q = kb + an->frames;
+                q = &an->frames[kb];
                 e->control.state.frameDelay = q->duration / 512;
             }
         }
