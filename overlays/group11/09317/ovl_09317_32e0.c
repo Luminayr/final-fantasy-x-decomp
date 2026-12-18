@@ -160,8 +160,8 @@ loop_1:
                 p8 = &frame[8];
                 p09A8 = D_01B009A8;
                 p1E00 = (u8 *)ha0;
+                __asm__ volatile("" : "+r"(ha0), "+f"(f20)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 frame[8].p = p12A0;
-                __asm__ volatile("" : "+r"(ha0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 hv1 = (u32)D_01B016C0;
                 r_2_1 = (u32)D_01B00FE0;
                 p0FE0 = (u8 *)r_2_1;
@@ -170,7 +170,6 @@ loop_1:
             }
             ((void **)p8)[1] = p09A8;
             f20 = 1.0f;
-            __asm__("" : "+f"(f20)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             func_01B097E8((Args *)p8);
             sc = p12A0 + 0x30;
             __asm__ volatile("" : "+r"(p12A0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */

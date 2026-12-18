@@ -193,11 +193,10 @@ static inline void call_8e98_51(void *a0, void *a1, void *a3, ObjVec *pb, float 
     __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r4 = g_7f0;
     p->a2 = r2;
-    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__ volatile("" :  :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     c.a3 = a3;
     {
         Call6_09387_20b8 *a0r = p;
-        __asm__("" : "+r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p->a4 = r4;
         pb->f24 = one;
         pb->f20 = one;

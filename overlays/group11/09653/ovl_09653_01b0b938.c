@@ -613,7 +613,6 @@ retry:
         case 51: {
             func_0014D3F0(7, 1, (s32)op_oef2_a_get(D_01B00848, 5, 0));
             /* DEBT(FAKE): Reserve s1 for the resource node so the header base stays in s2. */
-            asm("" ::: "$17");
             p7280->v.x = 1.0f;
             p7280->v.y = 1.0f;
             p7280->v.z = 1.0f;
@@ -632,7 +631,7 @@ retry:
                 }
                 {
                     /* DEBT(ORDER): Two independent empty memory asms after the animation call fill the post-call scheduling slots without polluting the call's LOG_LINKS. */
-                    asm("" : "=r"(r2_4_2) :: "memory");
+                    __asm__("" : "=r"(r2_4_2) :  : "$17", "memory");
                     asm("" : "+m"(m50.animation.index));
                     restartNode = &D_01B09B30[0];
                     header = *(struct Oef2Hdr *volatile *)&D_01B00848;

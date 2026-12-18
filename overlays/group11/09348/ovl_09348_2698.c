@@ -41,10 +41,8 @@ void func_01B02698(void) {
     phase = phase + step;
     s->vec1540[1] = height;
     /* DEBT(ORDER): Finish the second height store before adjusting the center. */
-    __asm__("" : "+f"(phase), "+f"(height), "+f"(base) : "m"(s->vec14E0[1]), "m"(s->vec1540[1]) : "$f6");
+    __asm__("" : "+f"(phase), "+f"(height), "+f"(second) : "m"(s->vec14E0[1]), "m"(s->vec1540[1]) : "$f6");
     base = base + f;
-    /* DEBT(ORDER): Adjust the center before the second side. */
-    __asm__("" : "+f"(second) : "f"(base));
     second = second + f;
     /* DEBT(ORDER): Finish both side heights before writing positions. */
     __asm__("" : "+f"(first) : "f"(second));

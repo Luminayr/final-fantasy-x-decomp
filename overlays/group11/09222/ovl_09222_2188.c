@@ -66,7 +66,6 @@ void func_01B02188(u8 *s1)
         p320 = s1 + 0x320;
         p130 = s1 + 0x130;
         p350 = s1 + 0x350;
-        __asm__("" : "+r"(r2_4_1) : "r"(p160), "r"(p2f0), "r"(p320), "r"(p130), "r"(p350) : "lo");
         p->p[1] = D_01B007F8;
         u.s10.u10.p[0] = part_ptr;
         func_01B06D88(r2_4_1);
@@ -87,7 +86,7 @@ void func_01B02188(u8 *s1)
         u.v0[3] = f20;
         __asm__("" : "+r"(ha1), "+r"(p320) : "f"(f0), "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         a1p = (void *)(ha1 + 0x09B0);
-        __asm__("" :  : "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" :  : "r"(p160), "r"(p2f0), "r"(p320), "r"(p130), "r"(p350), "f"(f0) : "lo"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         u.v0[1] = f0;
         a2p = u.v0;
         u.v0[2] = f1;

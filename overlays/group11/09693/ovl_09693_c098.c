@@ -234,8 +234,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         asm("");
         leadScale = &obj->leadScale;
         mp2 = msg.s.link;
-        /* DEBT(ORDER): Compute the scale and link message addresses together. */
-        asm("" :  : "r"(mp2));
         st.slots[FIRST_ORIGIN] = r5;
         st.slots[SECOND_ORIGIN] = (void *)scratch;
         st.slots[FIRST_SEQUENCE] = r3;
@@ -257,7 +255,7 @@ void func_01B0C098(OvlCtxC098 *ctx)
       {
         u32 id;
         /* DEBT(FAKE): Dummy a1 output delays the actor setup stores. */
-        asm volatile("" : "=r"(r_5_1));
+        __asm__ volatile("" : "=r"(r_5_1) : "r"(mp2));
         id = *p;
         *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
         /* DEBT(ORDER): Keep the parent store and a1 live through actor selection. */

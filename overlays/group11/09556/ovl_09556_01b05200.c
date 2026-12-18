@@ -74,13 +74,12 @@ void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
     float *a1p;
     a0p = p370;
     va1 = a1;
-    asm("" : "+r"(va1) : "r"(a0p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     a2p = tmp;
     *(float *)&tmp[3] = f20;
     f0 = f0 * f2;
     *(float *)&tmp[1] = 0.0f;
     tmp[2] = f1;
-    asm("" : "+f"(f20), "+f"(f1) : "r"(va1), "m"(tmp[1]), "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__("" : "+f"(f20), "+f"(f1) : "r"(a0p), "m"(tmp[1]), "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     a1p = (float *) (va1 + 0xA0);
     tmp[0] = f0;
     func_002DCE08(a0p, a1p, a2p);

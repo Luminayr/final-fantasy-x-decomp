@@ -750,11 +750,10 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         a1v = sub;
         sp.other = opus_no_get((OpusPool *)sp.b, a1v, id); /* DEBT(CAST): a typed pool spill moves the store ahead of the s5 save. */
     }
+    __asm__(""); /* DEBT(ORDER): Load the height before the threshold constant. */
     {
         s32 h = (s16)sub->a8.operands[1];
-        __asm__(""); /* DEBT(ORDER): Load the height before the threshold constant. */
         big = 10000.0f;
-        __asm__(""); /* DEBT(ORDER): Materialize the threshold before converting the height. */
         lim = (float)h;
     }
     res = sub->work.fifo;

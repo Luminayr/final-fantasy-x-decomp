@@ -282,20 +282,18 @@ again:
         __asm__ volatile("" : "+r"(pS2), "+r"(pBB0), "+r"(pBE0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         pB00 = (SubB00 *)0x01B00000;
         pBB0 = (VecObj1B78 *)((u32)pBB0 + 0xBB0);
-        __asm__("" : "+r"(pB00), "+r"(p1), "+r"(pBB0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__ volatile("" : "+r"(pB00), "+r"(pBB0) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         pBE0 += 0xBE0;
         pS2 += 0xA60;
         pB00 = (SubB00 *)((u32)pB00 + 0xB00);
-        __asm__("");
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         p1[1] = r_19;
         func_01B08D00(p1);
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 
         pE80 = pBE0 + 0x2A0;
         {
             float *pf20 = &p1210->f20;
             msg.s1.w1[0] = (u32)pS2;
-            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             msg.s1.w1[1] = (u32)pf20;
             func_01B04FB0(p1);
         }

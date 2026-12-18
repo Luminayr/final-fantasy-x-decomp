@@ -3455,11 +3455,10 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
                          : "=r"(v));
         ((ScriptSub *)r7p)->data.draw.color.word = v;
     }
+    __asm__(""); /* DEBT(ORDER): read the MDC address before preparing the root matrix */
     {
         u8 *md = w->mdcBuf;
-        __asm__(""); /* DEBT(ORDER): read the MDC address before preparing the root matrix */
         r3p = root;
-        __asm__(""); /* DEBT(ORDER): finish the root address before saving it */
         rootp = r3p;
         k = 15;
         mdc = md;

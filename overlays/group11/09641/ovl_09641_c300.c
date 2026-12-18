@@ -634,11 +634,10 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
 
     v0r = (u32)D_01B00960_1;
     a0r = &D_01B04CD0_1;
+    __asm__ volatile("" :  :  : "memory");
     f0 = 0.5f;
-    __asm__("" :  : "f"(f0));
     ((CamTargetObj_09641_c300 *)a0r)->y = f21;
     v1r = (u32)&D_01B04CD0_2;
-    __asm__("");
     ((CamTargetObj_09641_c300 *)v1r)->x = f0;
     *(s32 *)&((CamTargetObj_09641_c300 *)v1r)->z = 0;
     s1_pin = D_01B0AB50;

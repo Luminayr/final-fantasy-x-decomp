@@ -404,12 +404,11 @@ again:
                 p->init.parent = s2_reg;
                 leftEffect = &w->leftEffect;
                 {
+                    __asm__("" : "+r"(r2_3_1), "=r"(rightTransform), "+r"(rightTransform), "+r"(r_5_1) :  : "memory");
                     r2_3_1 = (void *)act->source;
                     /* DEBT(FAKE): Reserve output registers before the following assignments. */
-                    __asm__("" : "+r"(r2_3_1), "=r"(rightTransform));
                     rightTransform = &w->rightTransform;
                     /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
-                    __asm__("" : "+r"(rightTransform), "+r"(r_5_1) : : "memory");
                     w->leftLink.mode = (s32)r_5_1;
                     w->leftLink.source = (s32)r2_3_1;
                 }

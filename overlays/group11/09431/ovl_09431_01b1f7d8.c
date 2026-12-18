@@ -133,13 +133,12 @@ void func_01B1F7D8(TrailEffect_09431 *e)
          * while the original pointer stays live across the first call. */
         {
             void *a2 = m980;
-            __asm__("" : "+r"(a2), "+r"(vi)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             func_002DCE38(world, D_01B00AB0, a2);
         }
         {
             void *a1 = D_01B00A30;
             void *a2 = m980;
-            __asm__("" : "+r"(a2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(a2), "+r"(vi)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             func_002DCE38(view, a1, a2);
         }
     }
@@ -160,16 +159,14 @@ void func_01B1F7D8(TrailEffect_09431 *e)
         firstPoint = (Vec *)(r4 & (u32)r3);
         r5 += cnt;
         verts = firstPoint;
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             s32 off = ((s32)(s16)r5) << 4;
-            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *((volatile s32 *)&((OmdH *)D_01B2E100)->flag) = 0;
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             r2 = (Prim *)((u8 *)firstPoint + off);
             f1_0 = 1.0f;
-            __asm__("" :  : "r"(r2), "f"(f1_0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             group = (Prim *)r2;
-            __asm__("" : : : "$2"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" :  : "r"(r2), "f"(f1_0) : "$2"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         }
         {
             OmdH *h1_loc = (OmdH *)D_01B2E100;

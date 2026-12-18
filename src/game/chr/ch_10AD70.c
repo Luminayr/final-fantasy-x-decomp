@@ -633,13 +633,12 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     __asm__("" : "+r"(neg1)); /* DEBT(ORDER): load the block count before testing the first allocation. */
                     cond = first ^ neg1;
                     tbp = D_0057EAC0;
-                    __asm__("" : "+r"(tbp)); /* DEBT(ORDER): compute the sentinel comparison before copying the base. */
                     sz2 = sz;
+                    __asm__ volatile("" : "+r"(tbp) : "r"(cond), "r"(neg1)); /* DEBT(ORDER): compute the sentinel comparison before copying the base. */
                     nxt = cur + sz;
                     if (cond == 0) {
                         first = cur;
                     }
-                    __asm__("" :  : "r"(cond), "r"(neg1)); /* DEBT(ORDER): finish the first-address selection before writing the base. */
                     t->tbp = tbp;
                     __asm__("" :  : "r"(sz2)); /* DEBT(ORDER): keep the second block count live across the base store. */
                     le = cur + sz2;

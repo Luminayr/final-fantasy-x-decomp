@@ -1141,9 +1141,7 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
                 void *_a1 = th;
                 void *_a2 = pool; /* DEBT(REG): keep pool argument in a2 */
                 void *_a0 = m100;
-                __asm__("" : "+r"(_a1) : "r"(_t0)); /* DEBT(ORDER): prepare operands before thread argument */
-                __asm__("" : "+r"(_a2) : "r"(_a1)); /* DEBT(ORDER): prepare thread before pool */
-                __asm__("" : "+r"(_a0), "+r"(_a2)); /* DEBT(ORDER): prepare pool before draw request */
+                __asm__("" : "+r"(_a1), "+r"(_a2) : "r"(_t0)); /* DEBT(ORDER): prepare operands before thread argument */
                 func_002B0DC8(_a0, _a1, _a2, sub, _t0);
             }
             {

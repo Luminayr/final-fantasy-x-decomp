@@ -426,11 +426,10 @@ static inline void advanceOpRandom(int signedRange, enum OpRandomScale scale, u3
     register u32 unit __asm__("$3") = signedRange ? 0x40000000 : 0x3f800000; /* DEBT(REG): unit in $3 holds the float bit pattern fed to the VU random-number conversion. */
     register u32 bias __asm__("$4"); /* DEBT(REG): bias in $4 holds the float bit pattern fed to the VU random-number conversion. */
     register u32 step __asm__("$5"); /* DEBT(REG): step in $5 holds the float bit pattern fed to the VU random-number conversion. */
-    __asm__(""); /* DEBT(ORDER): Keep unit live here before the signedRange test. */
     if (signedRange) {
         bias = 0x40400000;
-        __asm__(""); /* DEBT(ORDER): Keep bias live here before the update of step. */
     }
+    __asm__(""); /* DEBT(ORDER): Keep unit live here before the signedRange test. */
     step = 0x3ff19120;
     __asm__ volatile("vrnext.xyzw $vf31, R");
     if (scale == OP_RANDOM_INT) {
