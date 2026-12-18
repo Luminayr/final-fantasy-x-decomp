@@ -544,12 +544,11 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
 
     v1r = (u32)D_01B05600;
     v0m = &u.s.m80;
-    __asm__("" : "+r"(v0m));
     u.s.m80.a4 = s4;
     u.s.m80.a2 = (void *)v1r;
     __asm__("");
     a0r = v0m;
-    __asm__ volatile("" : "+r"(a0r));
+    __asm__("" : "+r"(v0m));
     u.s.m80.a5 = s6;
     u.s.m80.a0 = s5;
     v0m->a1 = (void *)s3;

@@ -741,12 +741,11 @@ void func_01B0CE38(EffectUpdate *update)
             p9590->w24 = 0;
             p9030->f30 = 0.0f;
             obj->f3C = r_2_1;
+            __asm__(""); /* DEBT(ORDER): Preserve scheduling after `p9230->f20 = 0.0f`. */
             f4 = 200.0f;
-            __asm__ volatile("" : "+f"(f4)); /* DEBT(ORDER): Preserve scheduling after `obj->f3C = r_2_1`. */
             p9230->f20 = 0.0f;
             pv0 = D_01B07100;
             f5 = 80.0f;
-            __asm__(""); /* DEBT(ORDER): Preserve scheduling after `p9230->f20 = 0.0f`. */
             f20 = 100.0f;
             obj->f1C = f4;
             obj->f20 = f5;

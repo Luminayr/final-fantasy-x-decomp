@@ -1671,11 +1671,10 @@ u16 *opu_encount(ScriptThread *th, u16 *instruction)
         __asm__ volatile("" : "+r"(p0)); /* DEBT(ORDER): keep the allocation and grid size live before publishing the pointer */
         sub->work.grid = p0;
         a0 = res;
-        p->depth = c12;
         a1 = 4;
         p->width = c12;
-        __asm__ volatile("" : "+r"(a1)); /* DEBT(ORDER): prepare the model type before storing grid width */
         p->height = c12;
+        p->depth = c12;
         p->model = op_oef2_a_get(a0, a1, pc[2]);
         pc += 3;
         func_002A9960(p);

@@ -2029,9 +2029,8 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         vc = omd->vc;
         fb = vb + (vc << 4);
         MODEL_RENDER(spr)->fog = fb;
-        vbTmp = vb;
         OP_MD_TRANSFORM_VERTS_S16_FOG(omd, reqPtr, spr2, fogTab);
-        __asm__("" :  : "r"(fb));
+        vbTmp = vb;
         fbTmp = fb;
 
         {
@@ -2039,16 +2038,15 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
             register u64 d0 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
             register u64 r118 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
             register u64 r128 __asm__("$6"); /* DEBT(REG): hold the TEX0 register ID in a2 through packet setup. */
+            __asm__("" :  : "r"(vtxBuf), "r"(fogBuf)); /* DEBT(ORDER): env1 lo after sd 0x100, before sd 0x118 */
             env0 = &D_006F2CE0;
             g0 = 0x4000000000008001ULL;
             d0 = 0x70000005ULL;
             MODEL_DRAW(spr)->gif[0] = g0;
-            __asm__("" :  : "r"(g0), "r"(d0)); /* DEBT(ORDER): build d0 before sd 0x110 */
             env1 = &D_006F2D90;
             r118 = 0xEEEEULL;
             r128 = 6ULL;
             MODEL_DRAW(spr)->dma[0] = d0;
-            __asm__("" :  : "r"(vtxBuf), "r"(fogBuf)); /* DEBT(ORDER): env1 lo after sd 0x100, before sd 0x118 */
             MODEL_DRAW(spr)->gif[1] = r118;
             vtxBuf = vbTmp;
             MODEL_DRAW(spr)->tex0.reg = r128;
