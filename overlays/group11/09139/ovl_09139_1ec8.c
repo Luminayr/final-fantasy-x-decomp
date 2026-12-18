@@ -238,15 +238,15 @@ void ovl_09139_2230(Work9139 *w)
 
     {
         float f0 = 1.0f;
-        void *p990 = D_01B00990;
         register float f1 __asm__("$f1") = 0.8f; /* DEBT(REG): pin to match ee-gcc allocation */
         register void **v0 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc allocation */
+        void *p990 = D_01B00990;
         __asm__("" : "+f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         v0 = &p[4];
         *(void *volatile *)&p[4] = w->sub440;
         *(volatile float *)&w->scale3D0.z = f0;
         {
-            register void *pc40 __asm__("$5") = D_01B00C40; /* DEBT(REG): pin to match ee-gcc allocation */
+            void *pc40 = D_01B00C40;
             __asm__("" : "+r"(p990), "+f"(f1) : "r"(v0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(volatile float *)&w->scale3D0.w = f1;
             v0[2] = p990;
