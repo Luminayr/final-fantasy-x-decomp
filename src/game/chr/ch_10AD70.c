@@ -83,8 +83,6 @@ void func_0010AEC8(void)
 
 extern float D_0057EA50[];
 extern float D_0057EA88[];
-extern float func_002E8648(float);
-extern float func_002E89C0(float);
 
 void func_0010AEE0(void)
 {
@@ -873,8 +871,6 @@ float Ch_DrawGetModelAlpha(Chr *chr, s32 i)
     return chr->ents[i].f14 * chr->tweens[CHR_TWEEN_ALPHA].cur;
 }
 
-extern s32 D_0057EAF0;
-extern s32 D_0057EAF4;
 extern float D_00303720[4][4];
 extern float D_00303760[4][4];
 extern float D_003037A0[4][4];

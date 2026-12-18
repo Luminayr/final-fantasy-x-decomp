@@ -10,7 +10,6 @@ int func_001C7D60(int id);
 void func_00117D58(Chr *chr, int value);
 
 extern s8 D_003193F0;
-extern s8 D_00319403;
 int func_001C6050(int a, int b, int id, int *out, int z);
 int func_001C6878(int a, int b, int id);
 int MsDamageCheckDeath(int a, int b, int c, int d);
@@ -56,9 +55,6 @@ int func_001C5E90(int a, int v, int z) {
 }
 
 extern void MsMenuCloseTitleWindow(int);
-extern int func_001CF6A8(int, int);
-extern int MsPayGIL(int);
-extern int func_001CF6D0(int, int);
 extern int MsLimitTypeDamageCheck(int, BtlChr *, int, BtlChr *, int, int, int);
 extern void MsSubMP(int, BtlChr *, int, int, int, int, int);
 extern void MsSubCTB(int, BtlChr *, int, int, int, int);
@@ -69,7 +65,6 @@ extern int func_001C88D8(int, BtlChr *, int, int, int, int, int);
 extern int func_001C87D8(int, BtlChr *, int);
 extern int func_001C3758(int, BtlChr *, int, BtlChr *);
 extern int func_001CF278(int, int, int);
-extern void MsDamageSetMotion(int, int, int);
 
 int func_001C6050(int sourceId, int actionIndex, int id, int *out, int flags)
 {

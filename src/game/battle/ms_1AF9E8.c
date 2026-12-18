@@ -269,7 +269,6 @@ void MsSetRamChrData(void);
 void MsBtlBridgeEvent2Btl(void);
 void AtelEventRemoveForBattle(int v);
 extern char D_0056E230[];
-extern char D_0056E248[];
 void func_001B0460(CdReadRequest *req);
 
 int MsBtlReadSetScene(void) {
@@ -586,9 +585,6 @@ void MsBtlReadPlayerModelProcess(int id) {
     MsStatusEffectCheck(id);
 }
 
-extern int D_0065FF78;
-extern int D_0065FF7C;
-extern int D_0065FF80;
 
 void MsBtlReadPlayerProcess(int id, int mode) {
     float pos[4];

@@ -1,4 +1,5 @@
 #include "vu0.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 *obj;
@@ -57,7 +58,6 @@ typedef struct {
 
 extern u8 g_vtable_1168[];
 extern int func_001CEA70(int, int, int);
-extern float func_001AA038(void);
 extern void func_001D9F08(int);
 extern int func_001A9DB8(void *, int);
 

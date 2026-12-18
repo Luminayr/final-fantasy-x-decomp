@@ -675,12 +675,7 @@ void AtelUpdateWaterStatus(void) {
     AtelSetCurrentCtrl(old);
 }
 
-extern int func_00145188(int);
-extern float func_002D4278(float, float, float);
-extern float func_002D4290(float);
 extern void MsWalkAbilityProcess(float);
-extern int func_002D6768(void);
-extern int func_0013A278(void);
 extern int MsBattleEncountExe(int, int, float);
 void AtelUpdateBattleStatus(void)
 {

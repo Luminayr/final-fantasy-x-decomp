@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 #define copy_vec_m(dst, src) do { \
     MMI_COPY_LQ_A3(dst, src); \
@@ -26,7 +27,6 @@ extern void func_01B04A20(s32, void *);
 extern void func_01B04FA0(s32, void *, void *);
 extern void func_01B04518(s32, s32);
 extern void func_01B04478(s32, s32);
-extern void func_0029A878(void);
 
 void func_01B01F98(void) {
     float v0[4];

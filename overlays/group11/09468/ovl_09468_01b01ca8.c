@@ -62,7 +62,6 @@ extern void *D_01B00730, *D_01B0C60C;
 extern float D_01B00880[], D_01B01160[], D_01B01180[];
 extern FadeTarget_09468_01b01ca8 D_01B00B60;
 extern void func_002B2C50(int), func_00118058(int);
-extern void func_002DD0B0(void *, void *), func_001E4C30(int, float);
 extern s8 MsEffectGetTargetFlag(unsigned char);
 extern int MsGetChrBtlPos(int, float *);
 extern u8 *MsGetBattleList(int, int *);

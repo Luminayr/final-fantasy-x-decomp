@@ -62,7 +62,6 @@ extern u8 D_01B0A228[];
 extern Ovl09494Work_09494_2790 *D_01B0A310;
 extern int D_01B0A328;
 
-extern void func_001072C0(int, int, int);
 extern void func_00110310(int, float);
 
 extern int func_01B03630(int);

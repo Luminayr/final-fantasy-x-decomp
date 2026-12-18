@@ -141,7 +141,6 @@ extern s16 D_00324290;
 extern s16 D_00324292;
 extern s16 D_00324294;
 extern s16 D_00324296;
-extern char D_005712E0[];
 void func_002002D0(int, int, int, int);
 void func_0020DF10(int, void *, int, int);
 

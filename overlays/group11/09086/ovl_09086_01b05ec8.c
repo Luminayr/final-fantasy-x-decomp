@@ -119,8 +119,6 @@ extern void fn_01b14778(void *);
 extern void fn_01b16040(void *);
 
 extern void func_001A8128(s32, float);
-extern u32 func_00173708(void);
-extern void func_001736F0(u32);
 extern void func_001AAC18(float, float);
 
 void ovl_09086_01b05ec8(Arg5EC8 *arg0) {

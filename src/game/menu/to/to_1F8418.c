@@ -23,7 +23,6 @@ void *func_001F9548(void *list, int x, int y, int idx);
 void *TOAddPktMenuIconRGBA(void *list, int x, int y, u8 icon, u8 r, u8 g, u8 b, u8 a);
 void *func_001F9B48(void *list, int a, int b, int c, u8 d, u8 e, u8 f, u8 g);
 void *func_001F9D78(void *list, int a, int b, int c, u8 d, u8 e, u8 f, u8 g);
-extern void *InvokedFromSelectCursor;
 
 
 

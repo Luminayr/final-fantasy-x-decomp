@@ -270,7 +270,6 @@ typedef struct DbgVec4 {
     float w;
 } DbgVec4;
 extern DbgAng4 D_0056D7B0;
-extern float eff_sin_t[];
 
 void func_001914C0(R2Pkt *pkt, void *item)
 {

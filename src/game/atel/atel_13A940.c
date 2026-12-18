@@ -858,14 +858,9 @@ void func_0013C330(void) {
     D_0058E3D8->interactionActive = 0;
 }
 
-extern int func_0013AB18(void);
-extern int func_0013AAD8(void);
 extern int func_0013AAE8(void);
-extern void func_001AEC30(int);
 extern int func_00144CD0(void);
 extern void func_001395A8(int, int);
-extern int func_0014B720(int, int, int);
-extern int D_0058E3DC;
 extern int D_0058E3E0;
 
 void func_0013C340(EvGameState *w, int flag, int clear_flag)
@@ -972,8 +967,6 @@ extern char D_0056A810[];
 extern char D_0056A828[];
 extern char D_0056A838[];
 extern char D_0056A848[];
-extern int D_0058E3DC;
-extern int D_0058E3E0;
 void op_event_effect_init(void);
 void AtelClearPauseFlag(void);
 

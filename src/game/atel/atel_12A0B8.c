@@ -44,8 +44,6 @@ extern void func_00209760(int, u8, u8, u8, u8);
 extern void _w238_func_0020AEB8(int, int, u32) __asm__("func_0020AEB8");
 extern void func_0020B478(int, int, int, int);
 extern void TOSetMessageWindowPositionRect(int, int, int, int, int, int);
-extern void TOSetMessageWindowPosition(int, int, int, int);
-extern void TOSetMessageWindowPriority(int, int);
 extern int _w238_func_0020B6A8(int) __asm__("func_0020B6A8");
 extern void TOSetSelectMessageWindow(int, int, int, int);
 extern int _w238_TOOpenMessageWindow(int) __asm__("TOOpenMessageWindow");
@@ -292,8 +290,6 @@ int func_0012AAC8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     return AtelPopStackInteger(a, ctx);
 }
 
-extern float func_002D4278(float, float, float);
-extern float func_002D4290(float);
 
 int func_0012AAE8(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     ActorState *pos = AtelGetPosWorkAdrs(a);

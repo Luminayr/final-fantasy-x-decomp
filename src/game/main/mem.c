@@ -997,11 +997,6 @@ void func_0011D228(void) {
 }
 
 void func_0011BB08(void *h, u8 *s, s32 v);
-extern char D_00569CE8[];
-extern char D_00569D18[];
-extern char D_00569D28[];
-extern char D_00569D30[];
-extern char D_00569D38[];
 
 void *func_0011D230(s32 size, u32 align, s32 heap, u8 *name, s32 line)
 {

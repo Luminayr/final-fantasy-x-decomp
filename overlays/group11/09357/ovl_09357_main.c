@@ -4,7 +4,6 @@
 #include "rcef_overlay.h"
 
 extern float func_001A3620(int, float, float, float);
-extern void func_001A2348(W3Task *t);
 extern void func_01B00558(W3Task *t);
 
 extern int D_01B00518[];

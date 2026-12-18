@@ -23,7 +23,6 @@ extern void func_01B04498(void *, int);
 extern void func_01B00CB8(void *);
 extern void func_01B01A08(int);
 extern void func_01B01D10(int);
-extern void func_001CE9A8(int);
 
 int func_01B04878(int a0) {
     u8 *p = D_01B060A0;

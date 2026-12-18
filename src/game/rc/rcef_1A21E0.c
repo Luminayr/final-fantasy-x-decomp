@@ -665,7 +665,6 @@ float func_001A3348(float a)
     return 4.712389f - a;
 }
 
-extern int func_002EC198(double, double);
 
 float func_001A3360(float a, float b)
 {

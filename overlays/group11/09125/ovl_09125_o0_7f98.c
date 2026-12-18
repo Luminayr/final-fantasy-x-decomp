@@ -1,8 +1,7 @@
 /* Shared P6 -O0 helper (137 instances): VU0 4x4 matrix multiply with lock/unlock. */
 #include "p6_overlay.h"
+#include "ovl_resident.h"
 
-extern int func_00300280(void);
-extern void func_003002C8(void);
 
 void func_01B07F98(register void *out, register void *m0, register void *m1)
 {

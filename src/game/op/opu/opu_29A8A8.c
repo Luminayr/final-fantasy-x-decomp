@@ -593,8 +593,6 @@ u16 *func_0029B9B0(ScriptThread *th, u16 *pc) {
 }
 
 extern u8 D_00703FFA;
-extern u32 D_00551CBC;
-extern u8 owu_chr_drawoff_back[];
 int func_002B3D68(int a);
 int func_001CE8E0(void);
 int func_001B8548(int id);

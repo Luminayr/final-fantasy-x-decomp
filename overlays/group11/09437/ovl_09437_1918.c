@@ -10,7 +10,6 @@ extern s32 D_01B0A604;
 extern s32 D_01B0A608;
 extern s32 D_01B0A60C;
 
-extern int func_001BBCF8(s32, s32);
 extern void func_001E33E0(s32, s32);
 extern int func_001E34E0(s32);
 extern void func_01B014C0(void *arg0, void *arg1);

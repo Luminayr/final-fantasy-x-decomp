@@ -7,7 +7,6 @@
 #include "ffx/particle_tables.h"
 #include "ffx/tk_sprite.h"
 
-extern char D_005723C0[];
 extern void func_001FA548(int x, int y, int w, int h);
 extern void func_001F3910(int a, void *b, int c, int d);
 /* DEBT(TYPE): this caller reserves v0 after drawing text. */

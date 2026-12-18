@@ -1179,7 +1179,6 @@ int func_00206958(int r, int c)
     return D_0066AB00[r][c]->value;
 }
 
-extern void *D_0066AF40;
 
 void func_00206980(void)
 {

@@ -43,7 +43,6 @@ extern u8 D_01B06E10_a[];
 extern u8 D_01B08100_d[];
 extern float D_01B1B3F8;
 
-extern int func_001B4E18(int);
 
 extern void func_01B0CF90(void *);
 extern void func_01B0D438(void *);

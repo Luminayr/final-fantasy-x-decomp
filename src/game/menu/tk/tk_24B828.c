@@ -899,7 +899,6 @@ int func_0024D598(int a0, int a1, int a2)
     return r;
 }
 
-extern u16 D_0069BE6A;
 extern u8 D_0069BE6D;
 
 int func_0024D6A0(int id)
@@ -2738,9 +2737,6 @@ void func_00250A18(void) {
     TOSeqGetRect(1, D_00573670, &D_0069BEE8[0], &D_0069BEE8[1], &D_0069BEE8[2], &D_0069BEE8[3]);
 }
 
-extern s16 D_0069BE78[];
-extern s16 D_0069BE88[];
-extern s16 D_0069BE98[];
 
 void func_00250A60(Task *t)
 {

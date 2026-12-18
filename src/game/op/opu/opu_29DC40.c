@@ -780,7 +780,6 @@ float func_00296640(int id, int in_battle);
 void op_unit_m(float *m);
 extern void op_rt_m_6(void *, void *, void *, void *, s32);
 void func_002B5880(Vec4 *dst, const Vec4 *matrix, const Vec4 *src);
-extern float Sg_GetSuimen(void);
 
 /* opu_v_etc mode 3 rotates an immediate displacement and adds it to
  * three destination fields. Both triples use signed byte offsets. */

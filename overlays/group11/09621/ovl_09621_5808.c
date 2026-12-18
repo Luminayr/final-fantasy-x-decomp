@@ -128,7 +128,6 @@ extern int D_01B007C0;
 extern Vec D_01B00900, D_01B00CF0, D_01B00D10;
 
 extern void func_00118058(int);
-extern int func_001CE920(int);
 extern void func_00293F10(int);
 extern void func_01B0A6C8(void *);
 extern void func_01B0B758(PulseArgs_09621_5808 *);

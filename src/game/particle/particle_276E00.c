@@ -133,7 +133,6 @@ void func_00277188(Particle *p, PtEmitterB *k, T6_PSysB *s)
     op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);
 }
 
-extern u8 D_006A3970[];
 void func_002DCF48(void *, void *);
 
 void func_00277298(struct T6_PObj *o, struct PtEmitterB *k, T6_PrEnt *ctx)

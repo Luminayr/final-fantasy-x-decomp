@@ -175,8 +175,6 @@ void func_00106810(SgLight106810 *p)
     );
 }
 
-extern float func_002E8648(float);
-extern float func_002E89C0(float);
 void func_20271A0(s32, s32, s32, s32, s32, s32);
 
 static inline float sg_106440_deg2rad(float deg)

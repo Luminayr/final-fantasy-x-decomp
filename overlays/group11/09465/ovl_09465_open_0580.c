@@ -14,14 +14,11 @@ extern int D_01B01C00[16];
 
 extern void func_01B007E8(W3Task *);
 
-extern int func_001AF358(void);
-extern void func_001A2698(int, int, int, int);
 extern float func_001A2A08(int);
 extern float func_001A2A28(void);
 extern float func_001A2A58(int);
 extern void func_001A2F50(int, int, float *, float *);
 extern void func_001A3040(int, int, float *);
-extern void *func_002EF0D0(void *, int, int);
 
 void func_01B00580(W3Task *t)
 {

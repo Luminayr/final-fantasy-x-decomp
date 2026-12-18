@@ -104,8 +104,6 @@ void func_0027A150(ScriptWork *base, T6_PrEnt *ctx) {
     w->x = 0;
 }
 
-extern u8 *D_006A3BCC;
-extern void *D_00303550;
 
 
 void func_0027A178(ScriptWork *base, ParticleModelKey *k, T6_PrEnt *ctx)
@@ -241,8 +239,6 @@ void func_0027A5D8(ScriptWork *base, T6_PrEnt *ctx) {
     w->elapsed = 0;
 }
 
-extern u8 *D_006A3BCC;
-extern s32 D_006A3BC4;
 
 
 void func_0027A600(ScriptWork *base, ParticleShapeKey *k, T6_PrEnt *ctx)
@@ -406,7 +402,6 @@ void func_0027A9D0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
     }
 }
 
-#include "vu0.h"
 extern void op_rot_m_z(void *, void *, float);
 
 void func_0027ABB0(Particle *p, PtEmitter *k, T6_PSysW *s)

@@ -31,8 +31,6 @@ void func_00278C88(ScriptWork *base, T6_PrEnt *ctx) {
 void func_00278CB0(void) {
 }
 
-extern u8 *D_006A3BCC;
-extern void *D_00303550;
 
 
 void func_00278CB8(ScriptWork *base, const ParticleScrollKey *k, T6_PrEnt *ctx)
@@ -354,9 +352,6 @@ void func_00279768(void) {
 }
 
 extern void func_002DCF48(void *, void *);
-extern void func_002DD0C0(void *, void *);
-extern u8 D_006A3970[];
-extern u8 D_006A3A70[];
 
 void func_00279770(ScriptWork *base, const TextureMotionKey *k, T6_PrEnt *ctx)
 {

@@ -927,9 +927,6 @@ SqsStreamStatus *func_002531B0(void)
     return stream;
 }
 
-extern int D_00327004;
-extern int D_0069BF70;
-extern int D_0069BF90;
 extern int D_0069C8C8;
 extern s16 D_0069CD80[];
 extern char D_005737D0[];
@@ -1073,7 +1070,6 @@ void func_00253600(int a, int b)
     func_00251360(0x3F, a, b & 0x7F, 0, 0, 0, 0, 0);
 }
 
-extern int D_0069BFC4;
 
 void func_00253628(int a, int b)
 {

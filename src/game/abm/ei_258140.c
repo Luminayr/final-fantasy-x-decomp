@@ -762,7 +762,6 @@ AbmGridPoint *func_00259708(int i, int idx, float f, int a2, int a3, int a4)
     return p;
 }
 
-extern float eff_sin_t[];
 extern s32 D_0032792C;
 extern s32 D_00327930;
 extern s32 D_00327934;
@@ -776,9 +775,6 @@ extern s32 D_00327950;
 extern s32 D_00327954;
 extern s32 D_00327958;
 
-extern s32 D_0032792C;
-extern s32 D_00327930;
-extern s32 D_00327934;
 
 void func_002598C8(AbmGridPoint *h)
 {
@@ -852,10 +848,7 @@ AbmGridPoint *func_002599C0(int i)
     return p;
 }
 
-#include "vu0.h"
 
-extern s32 D_00327934;
-extern s32 D_00327938;
 
 void func_00259BA8(AbmGridPoint *obj, float *out)
 {

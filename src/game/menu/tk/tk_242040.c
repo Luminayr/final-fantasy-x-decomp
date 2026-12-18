@@ -926,7 +926,6 @@ void func_00243EA8(void)
 extern int _tk_D_0069A870 __asm__("D_0069a870");
 extern u8 D_003241FC, D_003241FD, D_003241FE, D_003241FF;
 extern u8 D_00324200, D_00324201, D_00324202, D_00324203;
-extern void TkMenuDrawScissorClear(void);
 
 void func_00243F90(void)
 {
@@ -1230,38 +1229,18 @@ void func_002449E0(SgDBuffDc *env, int i)
     func_002DA610(0, 0);
 }
 
-extern int _tk_D_0069A87C __asm__("D_0069a87c");
-extern int _tk_D_00326494 __asm__("D_00326494");
-extern int _tk_D_00326498 __asm__("D_00326498");
-extern int _tk_D_0032649C __asm__("D_0032649c");
-extern int _tk_D_0069BCD4 __asm__("D_0069bcd4");
-extern int _tk_D_0069BCD0 __asm__("D_0069bcd0");
-extern int _tk_D_0069BBF8_a __asm__("D_0069Bbf8");
-extern u8 _tk_D_0069A804_a __asm__("D_0069a804");
-extern u8 _tk_D_00326438 __asm__("D_00326438");
-extern int _tk_D_0069A870_a __asm__("D_0069A870");
-extern int _tk_D_0069A7FC __asm__("D_0069a7fc");
-extern int _tk_D_0069A800 __asm__("D_0069a800");
-extern int _tk_D_0069A86C __asm__("D_0069a86c");
 
 extern void func_0021FF58(void);
 int AtelEnterMenuCallback(int mode);
 extern void func_0014E5E0(int);
-extern void func_00265B50(void);
 extern void TOMenuGetPadStatus(void);
 extern void func_001656D8(void);
 extern void AtelExecMenuCtrl(void);
 extern void func_00243EA8(void);
 extern void func_0020AC10(void);
-extern void func_00241630(void);
 extern void func_0020CA38(void);
-extern void func_00241698(void);
-extern void TOMenuOpenPktBuffTmp(void);
-extern void TODrawScissorXYWH(int, int, int, int);
 extern int TkMenuGetDrawShadeRatio(void);
-extern void TOMenuDrawKickTmp(void);
 extern void TODrawMessageWindowForMenu(void);
-extern void func_0020EC88(void);
 extern void TOMenuAtelFree(void);
 extern void func_001486D0(void);
 

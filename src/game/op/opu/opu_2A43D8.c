@@ -446,7 +446,6 @@ u16 *opu_part_init(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-#include "vu0.h"
 
 extern int D_003F3950;
 void pppSetMatrix_p(void *) __asm__("pppSetMatrix");
@@ -1347,7 +1346,6 @@ u16 *opu_mdc_break(ScriptThread *th, u16 *pc)
     return pc;
 }
 
-#include "vu0.h"
 
 void opus_get_bone_matrix(void *dst, Chr *chr, int bone)
 {

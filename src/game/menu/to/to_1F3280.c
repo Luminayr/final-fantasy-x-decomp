@@ -379,8 +379,6 @@ void *func_001F46A0(void *list, u8 *a, int b, int c, int d, int e)
     return func_001F46D0(list, a, b, c, d, 0x80, 0x80, 0x80, 0x80, e);
 }
 
-extern R4CharInfo D_00323930;
-extern TextItem D_00323918;
 u8 *TOGetFontInfoInterMode(u8 *s, void *out, int mode);
 
 void *func_001F46D0(void *list, u8 *str, int x, int y, int clut, int r, int g, int b, int a, int inter)

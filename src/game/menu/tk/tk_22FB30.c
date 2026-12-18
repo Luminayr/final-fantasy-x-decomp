@@ -323,7 +323,6 @@ void func_00230300(Task *o) {
     }
 }
 
-extern s16 D_00325878[2];
 
 typedef struct LearnEntry {
     u16 id;
@@ -556,7 +555,6 @@ void func_00230998(int a)
     D_00693C54 = t;
 }
 
-extern Task *D_00326030;
 extern s32 D_00693C58[16];
 extern s32 D_00693C98[16];
 extern char D_00571E10[];
@@ -802,8 +800,6 @@ void func_002312C8(void)
 
 void func_00231340(void) { func_0022FB30(); }
 
-extern s32 D_00693C58[16];
-extern s32 D_00693C98[16];
 int TkMenuGetCurrentPlayerPos(void);
 int TkMenuGetPlayerListMax2(void);
 void func_00242930(int);

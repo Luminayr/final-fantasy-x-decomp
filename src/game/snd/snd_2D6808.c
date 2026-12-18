@@ -236,7 +236,6 @@ s32 func_002D6E10(u32 idx) {
 
 extern int func_00135F50(void);
 extern void func_00135F60(Snd3dWork *a, int b, int c);
-extern void SndSepPlaySimple(s32 sep);
 
 void func_002D6E48(s32 kind, s32 ch, s32 pan, s32 var)
 {

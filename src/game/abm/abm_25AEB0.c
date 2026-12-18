@@ -273,7 +273,6 @@ void func_0025B558(s16 x, s16 y, s16 h, int pos, int count, int view)
     func_002568C8(x + 1, y_start, x1, y_end, 0x3F80000080FFFFFFL);
 }
 
-extern s32 D_006A3600;
 int FFXGetLang(void);
 int func_001BD360(void);
 void func_00256B78(int x0, int y0, int x1, int y1);
@@ -1193,7 +1192,6 @@ extern u8 D_0033A3F0[];
 extern u32 D_003278B0[];
 extern u32 D_003278D0[];
 extern s32 D_00573A24;
-extern float eff_sin_t[];
 
 void func_0025D050(void)
 {

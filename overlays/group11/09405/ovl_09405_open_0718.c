@@ -8,7 +8,6 @@ extern int D_01B01D14;
 /* DEBT(TYPE): funcs.h declares func_001B6620(u8)->u8, overlay calls it as int->int */
 extern int func_001B6620_i(int chr_id) __asm__("func_001B6620");
 extern void func_001A2B78(int chr_id, int a1, int a2, int a3, int t0, int t1, float f0, float f1, float f2, float f3, float f4);
-extern void func_001A2198(W3Task *t);
 extern void func_01B00848(W3Task *t);
 
 void func_01B00718(W3Task *t)

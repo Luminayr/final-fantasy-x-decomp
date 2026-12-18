@@ -1174,9 +1174,6 @@ u8 *func_002A88F8(OpWeaponTrail *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
     return cur;
 }
 
-extern void op_oef2_sep_free_all(int);
-extern int op_oef2_sound_cue_check(int);
-extern int SndGetNowPlayMusic(void);
 
 /* Short forms end after the opcode or first operand. The interpreter
  * prefetches the cue index even when the opcode consumes no operands. */
@@ -2643,7 +2640,6 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
     }
 }
 
-extern float eff_sin_t[];
 
 int opus_encount4_calc(EncModels *p_arg, ScriptThread *th, OpusPool *obj300, ScriptSub *sub, ScriptSub *no_arg, s16 *pc)
 {
@@ -3257,7 +3253,6 @@ typedef struct OpuMimicWork {
 
 ScriptSub *opus_get_osu_by_draw(OpusPool *pool, ScriptSub *sub, u8 type, int any);
 
-extern s8 D_007649A0;
 extern char D_005759F8[];
 extern char D_00575A28[];
 

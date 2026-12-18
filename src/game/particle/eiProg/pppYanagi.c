@@ -669,8 +669,6 @@ void func_002729C0(ScriptWork *base, T6_PrEnt *ctx)
 }
 
 extern double func_002E8D40(double, double);
-extern u8 *D_006A3BCC;
-extern void *D_00303550;
 extern float eff_sin_t[];
 
 
@@ -979,9 +977,6 @@ void func_002734D8(ScriptWork *base, T6_PrEnt *ctx)
         : : "r"(tmp), "r"(src) : "$2", "memory")
 
 extern void op_rt_m_yxz(void *, void *, void *, void *);
-extern u8 D_006A3970[];
-extern u8 D_006A3A70[];
-extern void func_002DD0C0(void *, void *);
 
 void func_002735F8(ScriptWork *base_, YanagiGridKey *k_, T6_PrEnt *ctx_)
 {
@@ -1905,9 +1900,6 @@ void func_002754D0(ScriptWork *base, T6_PrEnt *ctx)
 void func_002754F8(void) {
 }
 
-extern void op_rt_m_yxz(void *, void *, void *, void *);
-extern u8 D_006A3970[];
-extern u8 D_006A3A70[];
 
 #define MUL_COL_275500(dst_p, src_p, mng_p) { \
         void *_s = (src_p); \

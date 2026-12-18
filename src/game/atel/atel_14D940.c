@@ -354,8 +354,6 @@ void func_0014E1C8(void)
     D_0058F948 = 1;
 }
 
-extern int func_0013AB18(void);
-extern int func_0013AAD8(void);
 extern int func_0015A550(void);
 extern int AtelGetTotalActorNumber2(void);
 extern int get_hdd_err(void);
@@ -687,7 +685,6 @@ extern void AtelMapLoadNoCache(int);
 extern void func_00139748(int);
 extern void func_00139588(void);
 extern char *func_00139048(ScrBlobQ *p);
-extern void func_002D6C08(void);
 extern void AtelEventPlayMusic(ScrBlobQ *script);
 extern void func_00138A48(void);
 

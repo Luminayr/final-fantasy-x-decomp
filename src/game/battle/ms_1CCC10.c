@@ -75,7 +75,6 @@ s32 func_001CCD38(s32 a, s32 b) {
 void op_ovl_effect_init(void);
 extern char D_0056E8A0[];
 extern char D_0056E8F0[];
-extern s8 D_00576479;
 int MsStoneEffectCheck(void);
 void *func_204E8D0(int a);
 

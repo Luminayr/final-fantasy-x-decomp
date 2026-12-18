@@ -5,7 +5,6 @@ extern int D_01B01394, D_01B01398, D_01B0139C;
 extern float D_01B013A0, D_01B013A4, D_01B013F0, D_01B013F4;
 extern float D_01B013B0[4], D_01B013C0[4], D_01B013D0[4], D_01B013E0[4];
 extern float D_01B01400[4], D_01B01420[4];
-extern float rcVec3fLength(Vec4 *);
 extern void func_001A3000(int, int, float *);
 extern void func_01B00B10(W3Task *);
 extern void func_01B008E8(W3Task *);

@@ -1,4 +1,5 @@
 #include "paired_scene.h"
+#include "ovl_resident.h"
 
 extern Scene9478 *D_01B102F0;
 extern u8 D_01B102B0[];
@@ -9,7 +10,6 @@ extern void func_01B0AAB0(void *, int);
 extern void func_01B09A38(int, int);
 extern void func_01B09B78(int);
 extern void func_01B09C30(int);
-extern void func_001CE9A8(int);
 extern void func_01B0D768(void);
 
 void func_01B08840(void)

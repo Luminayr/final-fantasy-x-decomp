@@ -12,14 +12,9 @@ int MsInsertChrCommand(int id, int target, int mode);
 void MsExchangeParty(void);
 float func_001AC348(float *a, float *b);
 extern u64 _u64_D_00317320 __asm__("D_00317320");
-extern s64 _d_D_0056EA98 __asm__("D_0056EA98");
 
-extern int MsCheckRange(int, int, int);
 extern int func_001D0D48(u16 *);
 extern void func_001B7498(int, int);
-extern int MsGetRamChrMonster(int);
-extern int MsGetRamChrSummon(int);
-extern void MsMusicVolume(int, int);
 extern int MsSetSaveCommandUse(int, int, int);
 extern int MsLimitCommandProcess(int, BtlChr *, BattleCommand *, int);
 extern void func_001D0D98(int, BtlChr *);
@@ -31,10 +26,7 @@ extern int MsCalcEscape(int, BtlChr *);
 extern float MsGetEscapeDir(int);
 extern void MsEscapeAll(void);
 extern void MsExchangeSummon(int, int);
-extern void msSetEndDir(BtlChr *);
-extern int MsCheckMegas(int);
 extern s32 func_001D1458(int, int, int);
-extern void MsPopBtlPos(BtlChr *);
 
 int MsParseCommand(BattleCommand *ent)
 {
@@ -586,9 +578,6 @@ int MsCheckMegas(int x) {
 
 extern void MsThreatOff(int, BtlChr *);
 extern int MsCleanInputCue(int, int);
-extern void func_001B7498(int, int);
-extern void MsEffectWeaponFree(int);
-extern void MsStatusEffectCheck(int);
 extern void func_001B1490(int, int);
 
 int MsExchangeChr(int a, int b, int mode, int arg3)

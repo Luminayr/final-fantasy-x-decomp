@@ -492,7 +492,6 @@ extern char D_00569270[];
 extern char D_00569280[];
 extern ChrDbEnt *D_0057CD48[];
 extern s32 D_0057CD68[];
-extern s8 ffx_debugmode;
 
 void Chb_AttachMotionTBL_OLD(ChrParam *r);
 char *ch_create_name(s32 id);
@@ -1298,10 +1297,7 @@ void func_00103358(Chr *chr, int d)
     }
 }
 
-extern s8 D_0057CE88;
 extern char D_00569390[];
-extern s32 D_00300668;
-extern Chr *D_00300664;
 extern void Ch_Check(s32 a, s32 b);
 extern int func_0011CDE8(void *, int *);
 extern void Ch_MotionRemappingFcurve(Chr *, int);

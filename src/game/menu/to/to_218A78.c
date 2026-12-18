@@ -110,12 +110,6 @@ void func_00218A78(int id, int x, int y)
     }
 }
 
-extern s16 D_006925B2;
-extern s16 D_006925B4;
-extern s16 D_006925B6;
-extern s16 D_006925B8;
-extern s16 D_006925BA;
-extern s16 D_006925BC;
 
 void TOBtlInitInfoWinMes(void)
 {
@@ -222,7 +216,6 @@ void TOBtlDrawInfoWinMes(void)
     }
 }
 
-extern s16 D_006925B0;
 
 void TOBtlSetInfoWinParam(int id)
 {
@@ -439,7 +432,6 @@ extern char D_00570EF0[];
 extern char D_00570EF8[];
 extern char D_00570F00[];
 extern char D_00570F08[];
-extern s16 D_0069261C;
 extern s16 D_0069261E __asm__("D_0069261C+2");
 extern s16 D_00692620;
 extern s16 D_00692622;
@@ -467,7 +459,6 @@ extern s16 D_0069264C;
 extern s16 D_0069264E;
 extern s16 D_00692650;
 extern s16 D_00692652;
-extern s16 D_00692654;
 
 void TOBtlInitLibraWindow(void)
 {
@@ -552,11 +543,6 @@ void func_0021A2A0(void)
     D_006925C0.phase = 6;
 }
 
-extern s16 D_00692622, D_00692624, D_00692626, D_0069262A, D_0069262C;
-extern s16 D_0069262E, D_00692630, D_00692632, D_00692634, D_00692636, D_00692638;
-extern s16 D_0069263A, D_0069263C, D_0069263E, D_00692640, D_00692642, D_00692644;
-extern s16 D_00692646, D_00692648, D_0069264A;
-extern char D_00570E30[];
 
 void _TOBtlDrawLibraLeft(s32 x, s32 y)
 {
@@ -1513,7 +1499,6 @@ extern s16 D_00324348;
 extern s16 D_0032434A;
 extern s16 D_00324350;
 extern s16 D_00324352;
-extern s16 D_00324354;
 extern s16 D_00324356;
 
 void ToMakeBtlEasyEdgeFontChrName(int x0, int y0, int x1, int y1, u32 c0, u32 c1);

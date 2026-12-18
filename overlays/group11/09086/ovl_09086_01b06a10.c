@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad0[0x18];
@@ -49,8 +50,6 @@ extern void fn_01b08a08(void *);
 extern void fn_01b0e8e8(void *);
 
 extern void func_001A9FE8(s32, float *);
-extern u32 func_00173708(void);
-extern void func_001736F0(u32);
 
 #define DEF_CALL2(name) static __inline__ void call_##name(void *a, void *b) { void *m[2]; m[0] = a; m[1] = b; name(m); }
 #define DEF_CALL3(name) static __inline__ void call_##name(void *a, void *b, void *c) { void *m[3]; m[0] = a; m[1] = b; m[2] = c; name(m); }

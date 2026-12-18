@@ -174,7 +174,6 @@ void func_00122D50(void) {
 }
 
 extern char D_00308100[];
-extern s32 D_00308910;
 extern char *D_00580DD8;
 extern char *D_00580DDC;
 extern char D_00569FD0[];

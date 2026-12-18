@@ -776,7 +776,6 @@ float MsGetEscapeDir(int id) {
     return dir;
 }
 
-extern s8 D_00319408;
 
 float MsGetSummonDir(int id) {
     float pos1[4];

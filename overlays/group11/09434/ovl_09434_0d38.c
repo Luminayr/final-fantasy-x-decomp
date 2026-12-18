@@ -41,7 +41,6 @@ extern int ovl_mgr_step(void *, void *);
 extern void ovl_get_pos(int, void *, int);
 extern float ovl_get_scale(int);
 extern int ovl_get_chr(int);
-extern int func_001BBCF8(int, int);
 extern void ovl_init_bf0(void *, void *, void *, int);
 
 void ovl_09434_0d38(void *task)

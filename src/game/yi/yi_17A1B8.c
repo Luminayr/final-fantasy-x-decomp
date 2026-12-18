@@ -9,10 +9,6 @@ int func_002F4680(const char *fmt, void *ap);
 char *func_002F0458(char *s, int c);
 char *func_002F0DD0(char *s, int c);
 
-extern char D_0056C3F8[];
-extern char D_0056C408[];
-extern char D_0056C410[];
-extern char D_0056C418[];
 
 void func_0017A1B8(void)
 {

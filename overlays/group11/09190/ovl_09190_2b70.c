@@ -29,7 +29,6 @@ extern void func_01B01D60(void);
 extern void func_01B02B18(void *);
 extern void func_01B03C88(PairArg *);
 extern void func_01B0D1C8(void **);
-extern void func_0029A878(void);
 
 int func_01B02B70(void)
 {

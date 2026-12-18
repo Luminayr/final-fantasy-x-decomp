@@ -193,9 +193,6 @@ int func_0015B918(int n, u8 *buf, int *out, S58FE54 *s)
 }
 
 extern u8 D_0030DCE8[];
-extern s32 D_00591EA0;
-extern s32 D_00591EA8;
-extern s32 D_00591EB4;
 
 int func_0015B9E8(int a0, S58FE54 *s)
 {

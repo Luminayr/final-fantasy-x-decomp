@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct Task3238 {
     u8 pad00[0x18];       /* 0x00 */
@@ -13,7 +14,6 @@ typedef struct Ctx3238 {
 } Ctx3238;
 
 extern void g_fn_d0f8(void *);
-extern void func_002698C0(u32);
 
 void ovl_09629_01b03238(Ctx3238 *ctx)
 {

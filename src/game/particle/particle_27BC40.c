@@ -31,8 +31,6 @@ void func_0027BC88(ScriptWork *base, T6_PrEnt *ctx) {
 void func_0027BCB0(void) {
 }
 
-extern u8 *D_006A3BCC;
-extern void *D_00303550;
 
 
 void func_0027BCB8(ScriptWork *base, const ParticleScrollKey *k, T6_PrEnt *ctx)
@@ -332,7 +330,6 @@ void func_0027C618(T6_PObj *o, T6_PrEnt *ctx)
     }
 }
 
-extern s32 D_006A3BC4;
 void func_0027C9C8(T6_PObj *, ParticleTrackKey *, T6_PrEnt *);
 void func_0027CAB0(T6_PObj *, ParticleTrackKey *, T6_PrEnt *, ParticleTrackWork *);
 void func_0027D6E0(ParticleTrackKey *, ParticleTrackWork *);
@@ -791,7 +788,6 @@ void func_0027DE20(ParticleExt *p, ParticleAccelKey *k, ParticleAccelWork *s)
     op_rot_m_z(p->transform, p->transform, p->rotation.z * 4096.0f / 360.0f);
 }
 
-extern u8 D_006A3960[];
 
 void func_0027DF48(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
 {

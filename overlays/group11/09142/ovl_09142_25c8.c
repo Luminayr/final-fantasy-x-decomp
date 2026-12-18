@@ -19,8 +19,6 @@ extern void *D_01B00B30, *D_01B00A9C;
 extern float D_01B00B70[4];
 extern u8 D_01B00C48[], D_01B00660[];
 extern int op_oef2_sound_cue_multi(void *, u16, u16, int);
-extern int func_001134A8(int);
-extern void func_00105018(int, int);
 extern int MsGetEff2Chr(int);
 extern void *MsGetChrHandle(int);
 extern void func_01B03300(void *, void *, int);
@@ -36,7 +34,6 @@ extern void func_01B01280(void *, void *);
 extern void func_01B013F8(void *, void *);
 extern void func_01B015A0(void *, void *);
 extern void func_01B01040(void *);
-extern void func_001E4C30(int, float);
 static __inline__ void load_se(void **dst, void *res, int idx)
 {
     *dst = op_oef2_a_get(res, 6, idx);

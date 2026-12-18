@@ -9,7 +9,6 @@ struct Chr;
 extern u16 func_00117580(struct Chr *chr);
 extern u8 *func_00117BF8(int, int);
 extern void *func_001175D8(struct Chr *chr, int i, s32 *out);
-extern void func_001178E0(int);
 extern void func_01B03380(int, int);
 
 void func_01B01778(void)

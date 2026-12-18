@@ -280,7 +280,6 @@ extern char D_0056C370[];
 extern char D_0056C388[];
 extern char D_0056C3A0[];
 extern char D_0056C3B0[];
-extern R2Qw D_0065B550[];
 
 extern const YiColor D_0056C3C0;
 extern const YiColor D_0056C3C8;
@@ -578,8 +577,6 @@ void func_00179A10(R2Qw *buf, u32 v1, u32 v2, u32 v3, int flag)
     func_002DBB00(func_002DB6D8(2), buf, n);
 }
 
-extern char D_0056C3E8[];
-extern char D_0056C3F0[];
 
 void func_0017A110(float (*m)[4])
 {

@@ -178,7 +178,6 @@ int MsSetChrVisibleCamera(int a, int b) {
     return func_001B5860(a, 3, b);
 }
 
-extern void op_et_bindeff(Chr *);
 
 int func_001B5860(int id, int idx, int v) {
     int r = 0;

@@ -815,11 +815,6 @@ int func_00159120(Actor *a, AtelOpState *op) {
 extern s8 _mov_D_0030D3E8 __asm__("D_0030D3E8");
 extern char D_0056B7B0[];
 extern u8 D_0056B778[];
-extern s8 D_0030D404;
-extern s8 D_0030D405;
-extern s8 D_0030D406;
-extern s8 D_0030D407;
-extern s32 D_0030D40C;
 void func_0015FCA8(MovieWork *work);
 void func_001596C8(int id, int flags);
 int func_0015C5B8(char *a, char *b, int e, int f);

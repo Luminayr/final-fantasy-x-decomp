@@ -14,7 +14,6 @@ int get_hdd_inst_info(void);
 void TkRefreshHDDMode(void);
 void SndMusicStop(int id);
 void SndMusicClear(int id);
-extern s8 D_005661F4;
 
 void TkRefreshHDD(void)
 {

@@ -368,9 +368,7 @@ u16 *func_002A0FF0(ScriptThread *th, u16 *pc)
 }
 
 extern void op_free(void *, void *);
-extern void *op_malloc(void *, int);
 extern int func_002B6358(void *, void *, void *);
-extern void func_002B56D8(void *, void *, void *);
 
 typedef struct {
     u16 opcode;
@@ -638,7 +636,6 @@ void func_002A1778(void *slot, void *command)
     func_002B2FF0(color, params[2], arg);
 }
 
-extern u8 owu_chr_drawoff_back[];
 
 u16 *ope_anm_sippo(ScriptThread *th, u16 *pc)
 {

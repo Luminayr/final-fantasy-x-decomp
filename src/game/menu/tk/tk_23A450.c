@@ -479,9 +479,6 @@ void func_0023B488(Task *t, int x, int y) {
     func_002270F8(x + D_003261D8.x, y + D_003261D8.y + ((t->selection - t->firstRow) << 5), 0);
 }
 
-extern s32 D_00694110;
-extern s16 D_00694148[];
-extern Task *D_00326030;
 void func_002274A0(int, int, int, int);
 void func_00225E88(int, int, int, int, int, int, int);
 

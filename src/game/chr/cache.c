@@ -300,7 +300,6 @@ void func_00111500(s32 a, s32 b)
     }
 }
 
-extern char D_00569658[], D_005696C8[], D_005696F0[], D_005696F8[], D_00569700[];
 
 void Cache_Entry_NotYet(int a, int b, int c)
 {

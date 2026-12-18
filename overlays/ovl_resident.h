@@ -111,4 +111,28 @@ extern void func_002B4630(void *, void *);
 extern void func_002B5C18(void *, void *, int);
 
 
+extern void func_00105018(int, int);
+extern void func_001072C0(int, int, int);
+extern int func_001134A8(int);
+extern void func_001178E0(int);
+extern void func_001736F0(unsigned int);
+extern unsigned int func_00173708(void);
+extern void func_001A2698(int a, int b, int c, int d);
+extern float func_001A2A08(int);
+extern float func_001A2A28(void);
+extern float func_001A2A58(int);
+extern void func_001A2B78(int chr_id, int a1, int a2, int a3, int t0, int t1, float f12, float f13, float f14, float f15, float f16);
+extern void func_001A3040(int, int, float *);
+extern float func_001AA038(void);
+extern int func_001BBCF8(int, int);
+extern void func_001CDD38(int);
+extern int func_001CE920(int);
+extern void func_001CE9A8(int);
+extern void func_001E4C30(int, float);
+extern void func_002698C0(unsigned int);
+extern void func_0029A878(void);
+extern void func_002D0698(int);
+extern void func_002D0750(int);
+extern int func_00300280(void);
+extern void func_003002C8(void);
 #endif /* OVL_RESIDENT_H */

@@ -26,11 +26,6 @@ u8 *func_0012F788(Actor *a, AtelOpState *op, ScriptCtx *ctx)
     return (u8 *)t + t[k];
 }
 
-extern char D_0056A3E0[];
-extern char D_0056A3E8[];
-extern char D_0056A3F0[];
-extern char D_0056A3F8[];
-extern char D_0056A400[];
 
 int func_0012F808(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {

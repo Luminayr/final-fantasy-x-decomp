@@ -31,29 +31,22 @@ int MsGetChrDist(int id);
 
 extern const s8 _d_00576479 __asm__("D_00576479");
 extern void MsBtlReadManage(void);
-extern int func_0020D540(void);
 extern int MsSEP3Dprocess(void);
 extern void MsMenuCloseTitleWindow(int);
 extern int MsResetNormalCalc(void);
 extern int func_001E5FF8(void);
-extern int MsCheckChrHitMotionAll(void);
 extern void TOControlBtlWindow(void);
 extern void MsLimitTypeProcess(void);
 extern int MsMessageCueProcess(void);
 extern void MsNumberCalcProcess(void);
 extern void func_001D25E0(void);
-extern void MsMotionPosCheckAll(void);
 extern void MsEffectStart(void);
 extern int TkCheckSoftWareReset(void);
 extern void opd_exit_from_ovl(void);
-extern void MsNowMusicStop(void);
 extern void MsCameraInit(void);
 extern void MsBattleAllFree(void);
-extern void MsEtEffectFree(void);
-extern void MsBattleMemInit(void);
 extern void MsEnvInit(void);
 extern void MsBattleInit(void);
-extern void func_001AD9C0(void);
 extern void MsBattleExe(int, int, int, int);
 extern void func_001540C0(int);
 extern void func_002D8778(int);
@@ -369,17 +362,9 @@ extern int MsDeathYoujinbou(int);
 extern int MsInsertChrCommand(int, int, int);
 extern void MsReturnSummon(int);
 extern void MsCommandReturnChrStatusAll(int);
-extern int func_002D6730(void);
-extern int SndGetStreamState(void);
-extern int SndIsReadShoutVoiceStatus(void);
 extern s32 MsAtelRequestSystemCheckExe(int, int, Actor *, int *);
-extern void TOAllCloseMessageWindow(void);
 extern int AtelGetPlayStatusFanfare(void);
 extern int AtelGetPlayStatusGameOver(void);
-extern int SndGetNowPlayMusic(void);
-extern void MsMusicReadStart(int);
-extern int MsMusicSync(int);
-extern void MsEffectSepClearAll(void);
 extern int AtelGetStatusWinFadeOut(void);
 extern s32 MsLimitTypeWinCheck(void);
 extern int op_et_battle_genko_counter_get(void);
@@ -747,19 +732,11 @@ int func_001CA438(BtlChr *c) {
     return r;
 }
 
-extern int func_001C5E90(int, int, int);
 extern void MsPoisonProcess(int, BtlChr *);
 extern void MsEffectFree(int);
-extern void MsScreenFocusResetAll(void);
 extern void MsSetChrPosAfterSummon(int, int, int);
-extern void MsReturnSummon(int);
-extern void MsSetEscapeFlag(int, BtlChr *, int);
 extern void MsSetEscapeFlagAll(int);
-extern void MsMusicVolume(int, int);
 extern int func_001CFBC8(int);
-extern void MsCommandReturnChrStatusAll(int);
-extern void MsBattleSpecialCameraFree(void);
-extern void MsResetAfterImage(BtlChr *);
 extern void func_001B7498(int, int);
 
 
@@ -922,7 +899,6 @@ void func_001CA998(void) {
 extern char D_0056E780[];
 extern int func_001DB3B8(BtlChr *);
 extern int MsCheckStatusBeforeAction(int, BtlChr *);
-extern int MsGetRamChrSummon(int);
 extern void TOSetBtlActiveChr(int);
 
 
@@ -1036,23 +1012,19 @@ int func_001CACF8(int kind, BtlChr *c) {
 
 extern char D_0056E790[];
 extern int MsDefenseProcess(void);
-extern int func_001DBB50(BtlChr *);
 extern int MsSetRikkuLimit(int, BtlChr *, BattleCommand *);
 extern int MsCheckRikkuLimit(int, BtlChr *, BattleCommand *);
 extern void func_001D9E70(int);
-extern void func_001B8728(void);
 extern int MsCalcMagic(BattleCommand *, int);
 extern int MsActionTarget(int mask, int v, int unused2, int unused3, int w, int mode);
 extern void MsDefenseStartProcess(void);
 extern int func_001D9DF0(int);
 extern int func_001D9D68(int, int);
-extern void func_001DBB30(BtlChr *);
 extern int MsParseCommand(BattleCommand *);
 extern int func_001CB4E0(int);
 extern int func_001CB560(int, BattleCommand *, int, int *);
 extern int MsSetChrMimic(int, BtlChr *, BattleCommand *);
 int func_001CB888(int id, BtlChr *chr, BattleCommand *command);
-extern int SndGetStreamState(void);
 extern s32 msResetHeadTarget(BtlChr *);
 
 int func_001CAD60(void)
@@ -1267,7 +1239,6 @@ int func_001CB4E0(int mask) {
     return n;
 }
 
-extern s32 msResetHeadTarget(BtlChr *);
 
 int func_001CB560(int id, BattleCommand *e, int idx, int *out_far)
 {
@@ -1382,16 +1353,6 @@ void func_001CB8A8(int v) {
     }
 }
 
-extern char D_0056E7B8[];
-extern char D_0056E7D8[];
-extern char D_0056E7F0[];
-extern char D_0056E800[];
-extern char D_0056E818[];
-extern char D_0056E830[];
-extern char D_0056E848[];
-extern char D_0056E858[];
-extern char D_0056E870[];
-extern char D_0056E890[];
 int MsGetYoujinbouCom(void);
 int MsGetSummonEnergy(int id);
 int MsCheckStartEffect(int a, int b);

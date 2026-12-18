@@ -87,7 +87,6 @@ typedef struct {
 
 extern EffectPolyHdr *D_0057F608;
 extern ChrTextureInfo *D_0057F630;
-extern ChrTextureInfo *D_003036A8;
 extern s32 D_0057F614;
 extern s32 D_0057F618;
 extern s32 D_0057F61C;

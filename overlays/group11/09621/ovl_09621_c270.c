@@ -1,8 +1,8 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 extern u8 D_01B05170[];
 extern int func_001CEA70(s32, s32, s32);
-extern float func_001AA038(void);
 extern int func_001A9DB8(s32, s32);
 
 typedef struct Node_09621_c270 {

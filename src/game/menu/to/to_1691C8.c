@@ -929,7 +929,6 @@ done:
     return dst;
 }
 
-extern s32 D_0030E094;
 int func_002DA928(void *, s16, s16, s16, s16, s16, s16, s16);
 int func_002DAC50(void *, void *);
 
@@ -1035,7 +1034,6 @@ typedef struct {
 
 extern To78E498 _to_D_0078E498 __asm__("D_0078E498");
 extern s32 D_0030E0D0, D_0030E0D4, D_0030E0DC, D_0030E0E0;
-extern s32 D_005979F8, D_005979FC, D_00597A00;
 extern void func_00168968(void);
 extern void func_001689C8(void);
 extern void func_0016C328(u8 *, To16AC00Ent *, int, int);
@@ -1046,7 +1044,6 @@ extern u8 *func_001F3DE8(u8 *, int, int, int, int);
 extern u8 *func_001F4350(u8 *, int, u8 *, int, int, int, int, int, int, int);
 extern u8 *func_001F5F50(u8 *, int, int, int, int);
 extern u8 *func_001F6400(u8 *, int, int, int, int);
-extern void func_002F8660(int);
 
 typedef union {
     u_long128 q;

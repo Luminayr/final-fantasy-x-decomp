@@ -56,7 +56,6 @@ int FFXGetLang(void)
     return func_002D97B0();
 }
 
-extern char D_00576468[];
 
 void FFXSetVideoMode(int a)
 {

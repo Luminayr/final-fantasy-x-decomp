@@ -1109,8 +1109,6 @@ void func_00222D30(void)
     func_002243C0(10, 0x94, 0x2D);
 }
 
-extern s32 D_00693320;
-extern s32 D_00693324;
 /* DEBT(TYPE): both are void (menu_1F4818 / to_1F5060); this unit was compiled against int-returning declarations */
 int func_001F4EB0(int x, int y, int sel);
 int func_001F5580(int a, int x, int y, int d);
@@ -1177,7 +1175,6 @@ void func_00222F90(int y)
 
 void func_00223078(void)
 {
-    extern s16 D_00693304, D_00693306;
     int v;
     int y;
 
@@ -1222,7 +1219,6 @@ void func_00223140(s32 idx, s32 x, s32 y, s32 fixed)
     }
 }
 
-extern s32 D_0069332C;
 
 void func_00223228(int y)
 {
@@ -1267,11 +1263,6 @@ void func_00223228(int y)
     TOMenuDrawKickTmp();
 }
 
-extern s32 D_00693334;
-extern s32 D_00693340;
-extern s32 D_0069333C;
-extern u16 *D_003257B4;
-extern s32 D_00693328;
 void func_001F5610(int, int, int, int);
 int func_00242040(void);
 void func_001FE7F8(int, int, int);
@@ -1365,7 +1356,6 @@ void func_00223620(int x)
 
 void func_002237B0(void)
 {
-    extern s16 D_00693308, D_0069330A;
     int v;
     int y;
 
@@ -1418,7 +1408,6 @@ void func_002238D8(void)
     TOMenuDrawKickTmp();
 }
 
-extern s16 D_0069330C;
 void func_001F3910(int font, u8 *text, int x, int y);
 
 void func_002239A8(void)
@@ -1456,7 +1445,6 @@ void func_00223B00(void)
     TOMenuDrawKickTmp();
 }
 
-extern s16 D_00693300;
 
 void TkBtlEndDraw(void)
 {
@@ -1528,7 +1516,6 @@ int func_00223E70(int a0, int a1) {
     return ((308 - a1 * 44) >> 1) + (a0 * 44 + 76);
 }
 
-extern u8 D_006930B1;
 void func_00223E98(void)
 {
     int total = 0;

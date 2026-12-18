@@ -19,7 +19,6 @@ extern P8PppMgr D_01B0BF48;
 extern u8 D_01B0C050[];
 extern MeshEffect09630 *D_01B0C0B0;
 
-extern void func_001CE9A8(int);
 
 extern void func_01B03688(void);
 extern int func_01B04BF0(int);

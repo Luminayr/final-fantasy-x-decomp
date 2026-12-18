@@ -241,7 +241,6 @@ typedef struct OpPadState {
 } OpPadState;
 
 
-extern s8 D_007649A0;
 extern OpPadState D_00551CA8[];
 
 void op_pad_set(int pad, int unused_arg, u16 in)

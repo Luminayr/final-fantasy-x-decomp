@@ -23,7 +23,6 @@ u8 *MsGetTargetRandomList(int id, int *cnt, int mode);
 u8 *MsGetTargetList(int id, int *cnt);
 
 extern s8 D_00373550;
-extern void *D_00303550;
 extern u16 D_00373560[];
 extern char D_00704130[];
 extern char D_00574AD0[];
@@ -44,7 +43,6 @@ void func_0029A1F8(void);
 void opus_free_eff_status(int key);
 void func_002EA328(int);
 
-extern s8 D_007649A0;
 extern char D_005746E0[];
 extern char D_00574700[];
 extern char D_00574718[];
@@ -805,8 +803,6 @@ void op_et_battle_effect_free(void)
 void func_00297DA8(void) {
 }
 
-extern s32 opus_clip_off_all_in_battle(void);
-extern s32 func_00299AD8(void);
 
 void op_ovl_effect_init(void)
 {
@@ -2177,7 +2173,6 @@ u16 *func_0029A3D8(ScriptThread *h, u16 *pc)
     return 0;
 }
 
-#include "vu0.h"
 extern char _oeas_D_005752E0[] __asm__("D_005752E0");
 extern char _oeas_D_00575300[] __asm__("D_00575300");
 

@@ -181,8 +181,6 @@ void func_0022D3D8(void)
 
 int func_0022D4C0(void) { return 1; }
 
-extern char D_00571B68[];
-extern char D_00571B70[];
 void TkMenuFlushSummonCommand(int);
 
 void func_0022D4C8(void)
@@ -513,7 +511,6 @@ int func_0022DF88(PartySlot *player, AeonStat *d, int current)
     }
 }
 
-extern s16 D_00325878[2];
 extern s32 D_00693BF0;
 
 void func_0022DFD0(Task *t, int x, int y, int idx, int flg)

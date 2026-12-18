@@ -144,13 +144,7 @@ void func_00209760(s32 i, u8 a, u8 b, u8 c, u8 d)
     D_0066B508[i]->color.a = d;
 }
 
-extern u8 D_00324140[];
-extern u8 D_00323960[];
-extern u8 D_00670DA0[];
-extern u8 D_0066B5A0[];
-extern u8 D_0066BDA0[];
 extern u8 D_00323910[];
-extern s8 D_00323958;
 void func_0020B710(void);
 
 void TOInit(void)

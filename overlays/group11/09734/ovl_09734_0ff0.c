@@ -13,7 +13,6 @@ extern float D_01B00A70[4];
 extern s32 func_01B00F48(s32);
 extern float func_01B00E10(s32);
 extern void func_001AF2E8(void *);
-extern void func_001E4C30(s32, float);
 extern void func_01B026A0(void *, void *, void *);
 
 #define SHARED_FN func_01B00FF0

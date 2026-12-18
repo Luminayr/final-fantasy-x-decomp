@@ -137,9 +137,6 @@ int func_002292B8(int x, int dir) {
     return x;
 }
 
-extern s32 D_003258C8, D_003258CC, D_003258D0, D_003258D4;
-extern char D_005717D0[];
-extern void TkMenuMainSleepMenu(int);
 
 void TkMenuCtrlStatus(Task *t)
 {
@@ -592,7 +589,6 @@ void func_00229F98(int chr, int x)
     }
 }
 
-extern s16 _s16_D_006938B8[2] __asm__("D_006938B8");
 extern s16 _s16_D_00693960[2] __asm__("D_00693960");
 
 void func_0022A3F8(int x, int y, int idx)
@@ -705,8 +701,6 @@ void func_0022A768(int x, int y, int chr, int mode, int *p4, int *p5, int *p6, i
 typedef struct { s32 a; s32 b; } StatEntry;
 extern StatEntry D_00325808[];
 extern void func_002271B0(int, int, int, int, int, int, int);
-extern int func_00224950(int, int);
-extern void graphicUiRemapY2(void);
 
 void func_0022A9A0(int unused, int y, int chr, int t52)
 {

@@ -4,6 +4,7 @@
 #include "vu0.h"
 
 #include "ovl_vec.h"
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0xC4];
     float fC4;
@@ -37,7 +38,6 @@ extern u8 D_01B0A2D0[];
 extern u8 D_01B8F400[];
 
 extern void func_00117A68(void *);
-extern void func_001178E0(void *);
 extern void func_002A3BD8(void *, void *);
 
 extern void func_01B010C0(int);

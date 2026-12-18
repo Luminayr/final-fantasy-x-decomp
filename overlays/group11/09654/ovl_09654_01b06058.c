@@ -1,4 +1,5 @@
 #include "paired_scene.h"
+#include "ovl_resident.h"
 
 extern Scene9654 *g_state_db20;
 extern u8 g_sym_dae0[];
@@ -9,7 +10,6 @@ extern void g_fn_82e0(void *, int);
 extern void g_fn_7268(int, int);
 extern void g_fn_73a8(int);
 extern void g_fn_7460(int);
-extern void func_001CE9A8(int);
 extern void g_fn_af98(void);
 
 int func_01B06058(void)

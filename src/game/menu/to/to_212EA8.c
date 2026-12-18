@@ -494,15 +494,10 @@ void func_002140F0(void) {
 
 extern s16 D_00324358;
 extern s16 D_0032435A;
-extern s16 D_0032435C;
-extern s16 D_0032435E;
 extern s16 D_00324360;
 extern s16 D_00324362;
-extern s16 D_00324364;
 extern s16 D_00324366;
 extern s16 D_00324368;
-extern s16 D_0032436A;
-extern s16 D_0032436C;
 
 void func_002140F8(int id, int x, int y)
 {

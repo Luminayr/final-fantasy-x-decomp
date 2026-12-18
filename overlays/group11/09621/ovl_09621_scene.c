@@ -106,7 +106,6 @@ extern AnimationPrograms *D_01B17EB4;
 extern struct Oef2Hdr *D_01B0070C;
 extern int D_01B007C0;
 extern Vec D_01B00900, D_01B00CF0;
-extern int func_001CE920(int);
 extern void func_01B0B260(void *);
 extern void func_01B0B3A8(void *);
 extern void func_01B0B3B0(void *);

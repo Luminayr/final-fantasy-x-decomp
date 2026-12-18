@@ -319,10 +319,8 @@ BtlChr *MsGetWeaponSpecial(int kind, int flag) {
     return r;
 }
 
-extern int MsGetSaveWeaponModel(int);
 extern int MsSetChrPosReset(int, float *);
 extern int MsSetChrDirF(int, float);
-extern void func_001B4D48(Chr *, BtlChr *);
 extern int MsSetWeaponEffectAttribute(int, void *);
 
 void *MsBtlWeaponRegist(int chr_id, int a1, int slot)

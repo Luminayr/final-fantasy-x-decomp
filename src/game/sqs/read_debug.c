@@ -246,10 +246,7 @@ extern volatile u8 D_0030DE34;
 extern s32 func_00162D68(void);
 extern void func_00162E00(int);
 extern PcFileEntry *func_00165D20(int, int);
-extern void func_0017135C(int);
-extern void func_002F8660(int);
 extern int Sa_CdRead_task(int, int, void *, void *, int);
-extern void TkSignalSemaBGThread(void);
 
 void func_00255238(void)
 {

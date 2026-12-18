@@ -164,7 +164,6 @@ extern int D_01B007C0;
 extern u32 D_01B00D38;
 extern Vec D_01B00900, D_01B00D10;
 
-extern int func_001CE920(int);
 extern void func_00293F10(int);
 extern int func_002D0570(int);
 extern void func_01B06C08(void *, void *, void *);

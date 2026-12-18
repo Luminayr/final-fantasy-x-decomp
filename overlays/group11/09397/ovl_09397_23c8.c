@@ -51,7 +51,6 @@ extern float func_01B035A8(int);
 extern void func_01B036D0(int, void *, int);
 extern void func_01B098F8(void *);
 extern int func_01B03518(int);
-extern void func_001178E0(int);
 extern void func_01B047C0(int, int);
 extern void func_01B04768(int, int);
 struct Chr;

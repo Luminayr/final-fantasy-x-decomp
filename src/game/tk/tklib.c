@@ -722,7 +722,6 @@ typedef struct {
 } DiscInfo125638;
 
 extern DiscInfo125638 D_0056A118;
-extern s8 D_00576479;
 extern const char D_0056A128[];
 extern const char D_0056A138[];
 extern const char D_0056A148[];
@@ -807,7 +806,6 @@ void func_00125878(void)
     func_00125558(D_0056A1E8);
 }
 
-extern s8 D_00576479;
 extern const char D_0056A200[];
 extern const char D_0056A220[];
 extern const char D_0056A238[];

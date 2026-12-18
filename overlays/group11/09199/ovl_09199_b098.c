@@ -70,7 +70,6 @@ extern u8 D_01B09BC8[];
 extern u8 D_01B09DC0[];
 extern float D_01B1C128;
 
-extern int func_001B4E18(s32);
 
 extern void func_01B0A898(void *, void *);
 extern void func_01B0AD98(void *, void *);

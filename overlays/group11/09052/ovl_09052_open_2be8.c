@@ -19,7 +19,6 @@ extern P6MotionSlot D_01B023C0[8];
 extern struct HeapMgr D_01B0CE20;
 extern void *D_01B0CE4C;
 
-extern int func_001B4E18(int);
 extern void func_01B03448(P6ChrGroupArg *);
 extern void func_01B04138(void *);
 extern void func_01B04720(void *);

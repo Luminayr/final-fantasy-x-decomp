@@ -26,8 +26,6 @@ extern void g_fn_bfa0(void *);
 
 extern void func_002678E0(P8PppCfg *, void *);
 extern void func_00267A68(struct HeapMgr *, P8PppCfg *, void *, int);
-extern u32 func_00173708(void);
-extern void func_001736F0(u32);
 
 int func_01B0D7F0(void)
 {

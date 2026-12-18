@@ -896,7 +896,6 @@ void func_0023EA48(void) {
     }
 }
 
-extern s32 D_0069A670;
 
 void func_0023EA68(int a0, int a1)
 {
@@ -1030,7 +1029,6 @@ extern s32 D_0069A7C4;
 extern s32 D_0069A66C;
 extern s32 D_0069A668;
 extern s32 D_0069A674;
-extern s32 D_0069A65C;
 int func_002D8FA0(int);
 
 int func_0023ED88(int port)

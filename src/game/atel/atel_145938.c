@@ -16,11 +16,9 @@ void func_00145938(void) {
 typedef struct Str5 {
     char b[5];
 } Str5;
-extern s8 D_00576479;
 extern Str5 D_0056AD38;
 extern Str5 D_0056AD40;
 extern char D_0056AD48[];
-extern s32 D_0058E994;
 extern void func_00138260(void);
 extern void func_00138AA8(void);
 extern AtelOperation D_003089C8[];
@@ -428,17 +426,9 @@ void func_001463F0(int unused)
     func_001394E0();
 }
 
-extern s32 D_0058E418;
-extern s32 D_0058E428;
-extern void SndSepLock(int);
-extern int MsBattleGetChrDisposeFlag(void);
-extern void Yn_BattleBegin(void);
 extern int yiGetDrawMask(void);
 extern void func_001382F0(void);
 extern int Yn_GuideMapGetMapNo(void);
-extern int func_00145188(int);
-extern void SndStopStream(void);
-extern int ChN_ExistSystemMGRP(int, int);
 
 void AtelEventRemoveForBattle(int v)
 {
@@ -772,7 +762,6 @@ void func_00146FB8(int a)
     }
 }
 
-extern u8 D_0058E431;
 
 void func_00147048(Actor *a, s32 arg1) {
     u32 w38 = a->flags38.raw;
@@ -828,9 +817,7 @@ extern s32 D_0058D434;
 extern s32 D_0058D438;
 extern int Ch_DataReadSync(int);
 extern void func_0014B0B0(Actor *, int);
-extern int ChN_ReadSystemMGRPsync(int, int);
 extern Chr *TkCh_Allocate2(int, int);
-extern void op_et_bindeff(Chr *);
 extern Chr *TkCh_Allocate(int);
 extern void TkCh_BindToElem(int, Chr *, Chr *, int, int);
 

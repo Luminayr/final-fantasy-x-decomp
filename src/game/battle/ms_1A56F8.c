@@ -18,7 +18,6 @@ void func_001A56F8(int a, int b) {
 
 extern float D_0065FDC0;
 extern s32 D_003142E0;
-extern s32 D_0031712C;
 void func_2037E98(void);
 void MsEffectCameraInit(void);
 void MsSplineInit(void);
@@ -1858,8 +1857,6 @@ ScriptSpline *func_001AA048(int side)
     return ((MsCameraArea *)(area + offsetof(MsCameraTrack, area)))->obj;
 }
 
-extern s32 D_003142E0;
-extern float D_0065FDC0;
 /* DEBT(CAST) */
 void MsSetCameraMatrix(float f, s32 a, s32 b, s32 c, s32 d, s32 e) {
     s32 temp_4;

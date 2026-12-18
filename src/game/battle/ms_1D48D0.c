@@ -49,8 +49,6 @@ void MsActionInit(void) {
     ZanmatoSep = -1;
 }
 
-extern int MsGetRamChrMonster(int);
-extern void MsAtelRequestInit(void);
 extern void MsAtelRequestAdd(int, int, int, int);
 extern int MsAtelRequestExe(int, int, int, int, Actor *, int *);
 extern int MsAtelParseSysTag(int, int, int);
@@ -410,17 +408,8 @@ float func_001D57A8(BtlChr *c) {
 
 extern s8 D_00317327;
 extern s8 D_0031732C;
-extern s32 D_003188B0;
-extern int MsGetYoujinbouCom(void);
 extern int msCheckSameTarget(int, BtlChr *, int);
 extern int MsGetChrVigor(int);
-extern int MsCheckBtlPos(int, BtlChr *, int);
-extern int MsGetRamChrHP(int);
-extern int MsGetRamChrMP(int);
-extern int MsGetRamChrHPmax(int);
-extern int MsGetRamChrMPmax(int);
-extern int MsGetChrStatDeath(int);
-extern int MsGetRamChrMonster(int);
 
 int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
     int sum = 0;
@@ -1466,21 +1455,13 @@ int MsGetChrStatInfo(int a0, int stat, int a2, int *out) {
     return cnt;
 }
 
-extern int MsCheckRange(int, int, int);
 extern int func_001C7718(int, BtlChr *, int);
-extern void Ch_EffectSetEffectLevel(Chr *, int);
-extern int func_001B8198(int, int, int, int);
 extern int MsBlowProcess(int, BtlChr *);
 extern void func_00110958(Chr *, float);
 extern void func_00110988(Chr *, float);
 extern void func_001109B8(Chr *, float);
-extern void MsAddYoujinbouCom(int);
-extern void func_001D34A0(BtlChr *);
 extern int MsSetChrImageDamageAttack(BtlChr *);
-extern void MsStatusEffectCheck(int);
 extern int MsDamageCheckDeath(int, int, int, int);
-extern void MsResetAutoStatus(BtlChr *);
-extern void MsSetAutoStatus(BtlChr *);
 
 typedef struct { u16 b0:1, b1:1, b2:1, b3:1, rest:12; } Bf2C6;
 typedef struct { u8 b0:1, b1:1, b2:1, rest:5; } Bf250;

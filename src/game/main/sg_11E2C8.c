@@ -147,8 +147,6 @@ void func_00122CC8(char *, int);
 void Sg_MapInit(void);
 void Sg_GsXYZF2L(int arg0, int arg1, int arg2);
 
-extern float func_002E8648(float);
-extern float func_002E89C0(float);
 
 void func_0011E618(void)
 {

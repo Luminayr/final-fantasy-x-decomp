@@ -9,8 +9,6 @@ extern void func_01B0CF88(void *);
 extern void func_01B0DDB8(void *);
 extern void func_01B0B7D8(void *);
 extern void func_01B0A008(void *);
-extern void func_00105018(s32, s32);
-extern int func_001134A8(s32);
 extern void func_01B06960(void *, void *, void *);
 extern void func_01B09A60(void *, void *, void *);
 

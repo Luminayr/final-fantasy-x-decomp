@@ -134,8 +134,6 @@ void func_001BADD8(int id, int a1, s32 *a2, u8 *a3, u8 *a4) {
     }
 }
 
-extern void MsOrderInit(void);
-extern void MsOrderRegist(int);
 extern u8 *MsOrderCalc(s32 *);
 extern BattleCommand D_00318810; /* D_003172F0.previewCommand */
 extern CtbListEntry D_00317420[32]; /* D_003172F0.turnOrder */

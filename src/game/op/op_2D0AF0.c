@@ -245,7 +245,6 @@ void func_002D0F10(W10MultiplierCount *info, int unused, W10MultiplierTable *tab
 void func_002D0F50(void) {
 }
 
-#include "vu0.h"
 
 /* DEBT(ORDER): empty asm statement that keeps the original statement order */
 #define ORD_0F58(x) __asm__("" : : "r"(x))
@@ -343,7 +342,6 @@ void func_002D0F58(OmdH *a0, OpMdDrawReq *a1, OpRenderScratch *a2)
 #undef ORD_0F58
 
 
-#include "vu0.h"
 
 extern u_long128 _func_002D10D8_env[] __asm__("D_00703FA0");
 
@@ -605,7 +603,6 @@ L_002D14B4:
 #undef OPQ
 
 
-#include "vu0.h"
 
 /* DEBT(ORDER): empty asm statements that keep the original instruction order (ORD) and hide a register's value from
  * the optimizer (OPQ); they emit no code */
@@ -806,7 +803,6 @@ L_002D17D8:
 #undef OPQ
 
 
-#include "vu0.h"
 
 /* DEBT(ORDER): empty asm statements that keep the original instruction order (ORD) and hide a register's value from
  * the optimizer (OPQ); they emit no code */
@@ -991,7 +987,6 @@ L_002D1AA4:
 #undef OPQ
 
 
-#include "vu0.h"
 
 void func_002DCEC8(void *a, void *b);
 void op_unit_m_scale(void *m, float a);

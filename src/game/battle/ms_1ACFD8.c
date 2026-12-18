@@ -118,34 +118,21 @@ void MsEnvInit(void)
 
 
 extern char D_0056E0B0[], D_0056E0C0[], D_0056E0D0[], D_0056E0D8[], D_0056E0E8[], D_0056E0F8[], D_0056E100[], D_0056E108[];
-extern int func_001BD360(void);
-extern void MsInitParamData(void);
-extern void func_001AFA80(void);
-extern void func_001B8B20(void);
 extern void func_001DF1C0(void);
 extern void func_001DBB90(void);
 extern void MsNumberInit(void);
-extern void func_001CEC58(void);
-extern void func_001D9F58(int);
 extern void func_001E1AC0(void);
-extern void MsEventEffectInit(void);
 extern void MsImportantInit(void);
 extern void func_001DDA30(void);
-extern void func_001CCC30(void);
 extern void MsBtlGetInit(void);
 extern void MsMemCheckInit(void);
-extern int MsGetCheckEnglish(void);
-extern int func_001AF948(int);
 extern void MsFieldItemRead(void);
 extern void MsSetSaveStartGame(void);
-extern void func_001BE348(void);
 extern void func_20512F0(void);
 extern void MsBattleInitAtEvent(int);
 extern void func_204B058(int, int, int, int, int);
 extern void MsMemCheckSum(int);
 extern void MsDebugFullCommand(void);
-extern void func_001BCBA8(void);
-extern void MsDebugFullGill(void);
 
 
 void MsBattleInit(void)
@@ -473,25 +460,15 @@ extern char D_0056E140[];
 extern int MsEventEffectFree(void);
 extern int func_001B34B8(int, int *, int *);
 extern int func_001AE4A8(int, int);
-extern int Sg_Blur(int);
-extern void MsScreenFocusResetAll(void);
 extern void func_00117E38(int);
 extern void func_00116030(int);
 extern void MsSEP3Dinit(void);
-extern void func_001AD9C8(int);
-extern void func_001E1528(void);
-extern void func_001CE970(void);
 extern void func_001A6C78(int);
-extern void func_001CC798(void);
 extern void MsComBufInit(void);
-extern void MsStoneInit(void);
-extern int Sg_SetKeepFps(int);
 extern void MsBtlGetItemMem(void);
 extern void MsNumberGetMem(void);
-extern void func_001DC850(void);
 extern void MsSetItemWindow(void);
 extern void func_00214790(void);
-extern void MsEtEffectSet(void);
 extern int func_001AE530(int, int *);
 extern u32 MsEtEffectEncount(int, int);
 extern void func_001463F0(int);
@@ -777,7 +754,6 @@ s8 MsBattleGetMapCircleOn(void) {
     return D_0031733B;
 }
 
-extern int brnd(int);
 extern s32 func_00117E28(int);
 
 

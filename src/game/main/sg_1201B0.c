@@ -7,8 +7,6 @@
 #include "ffx/chr_gs_packet.h"
 #undef func_00120958
 
-extern float func_002E8648(float);
-extern float func_002E89C0(float);
 
 static inline float sg_1201B0_deg2rad(float deg)
 {

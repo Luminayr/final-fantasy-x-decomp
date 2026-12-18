@@ -1702,20 +1702,13 @@ void func_00264988(void)
     lpamng->f1156A = lpamng->f1156B = 1;
 }
 
-extern s32 D_00327910;
-extern s32 D_006A3600;
-extern int FFXGetLang(void);
-extern int func_001BD360(void);
 extern void func_0025AD00(void);
 extern void func_0025A4B0(void);
-extern void func_001FFDC0(void);
-extern int MsGetSavePlyJoined(int);
 extern void func_0025A730(void);
 extern void func_00260F60(void);
 extern void func_00259678(void);
 extern void func_00256478(void);
 extern void func_002622D0(void);
-extern void func_0025AFA0(int);
 
 void func_00264B20(void) __attribute__((register_precision(s3, 128)));
 void func_00264B20(void)
@@ -1836,13 +1829,8 @@ void func_00264B20(void)
 void func_002653D8(void) {
 }
 
-extern s32 D_00327910;
-extern void func_0025AFA0(int);
 extern void func_00260DD8(void);
-extern void func_00264108(void);
-extern void func_00261288(void);
 extern void func_0025B160(void);
-extern void func_0025B108(void);
 extern void func_00262258(void);
 extern void func_00259E98(void);
 

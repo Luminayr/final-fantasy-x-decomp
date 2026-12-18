@@ -35,7 +35,6 @@ void func_002AF1D0(ScriptThread *o, OpusPool *b)
     }
 }
 
-extern HwRegs2008250 D_2008250;
 extern char D_00575AA8[];
 void func_002B41B0(const char *fmt, ...);
 struct ScriptSub;
@@ -70,7 +69,6 @@ void opp_dbg_draw_spl(ScriptThread *o, OpusPool *b)
     op_spline_draw_path3(spl->path.values, spl->table, spl->count, o, b->slots.workBuffer);
 }
 
-extern void func_002B2A80(OpChain10 *, s32, s32, s32);
 
 typedef struct OppTextureHeader {
     OpChain10 dma;
@@ -158,7 +156,6 @@ void func_002AF4B8(u16 *src)
     func_002DA610(0, 0);
 }
 
-#include "vu0.h"
 
 typedef union OppPacketWord {
     u64 q;
@@ -537,9 +534,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
 }
 
 
-#include "vu0.h"
 
-extern u8 owu_chr_drawoff_back[];
 void func_002B5348(void *, void *, void *, void *);
 
 void func_002AFDC0(ScriptThread *o, OpusPool *b)
@@ -625,7 +620,6 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
 }
 
 
-#include "vu0.h"
 
 void func_002B5348(void *, void *, void *, void *);
 void func_002B58B0(void *, void *, void *);
@@ -1194,7 +1188,6 @@ int func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Script
     opSetLightLevels(draw, source);
 }
 
-#include "vu0.h"
 
 void opp_weapon_shadow(ScriptThread *o, OpusPool *b)
 {

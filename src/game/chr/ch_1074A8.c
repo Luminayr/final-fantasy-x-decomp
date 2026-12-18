@@ -1006,7 +1006,6 @@ void func_001095C8(Chr *chr, float *out)
     out[2] = chr->lastDrawPosition.value.z - chr->position.value.z;
 }
 
-extern float D_00307F3C;
 void func_00107600(Chr *chr);
 void func_001078C0(Chr *chr);
 float func_002E8648(float);

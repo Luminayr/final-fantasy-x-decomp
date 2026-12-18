@@ -1139,7 +1139,6 @@ int func_00164918(int a, int b)
     return 0;
 }
 
-extern char D_0056BC18[];
 int TkSndIsStandbyVoice(void);
 void func_00164840(void);
 

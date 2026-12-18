@@ -40,9 +40,6 @@ void func_00135F50(void) {
 
 extern float func_002D5AE8(void *p0, void *p1, void *p2);
 extern s32 func_00148A38(s32 id);
-extern void SndSepVolumeDirect(s32 id, s32 vol);
-extern void SndSepPanDirect(s32 id, s32 pan);
-extern void SndSepPlay(s32 id, s32 pan, s32 vol);
 
 extern u_long128 D_0058D150;
 
@@ -305,7 +302,6 @@ void AtelClearSnd3dWorkAll(void) {
     D_0058D1E8 = 0;
 }
 
-extern u_long128 D_0058D150;
 
 void AtelInitCalcSound(void)
 {

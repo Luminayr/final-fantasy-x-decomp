@@ -207,7 +207,6 @@ void func_00198318(void *a) {
     }
 }
 
-#include "vu0.h"
 
 void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
 {

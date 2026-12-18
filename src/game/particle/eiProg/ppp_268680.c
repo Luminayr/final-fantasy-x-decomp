@@ -90,13 +90,9 @@ void pppSetFpTex2(char *src, int n)
     }
 }
 
-extern s32 D_003708B8;
-extern s32 D_003708D8;
-extern s32 D_003708DC;
 extern void *D_003708E8;
 extern HBlk *D_003708EC;
 extern s32 D_006EA400;
-extern T6_PrOps D_0036F210[];
 extern u8 D_006A3BD0[];
 extern char D_00574000[];
 extern char D_00574008[];
@@ -627,8 +623,6 @@ void pppFpLoop(void)
     }
 }
 
-extern void *D_003708E8;
-extern HBlk *D_003708EC;
 
 void func_002697B8(void) {
     s32 i;

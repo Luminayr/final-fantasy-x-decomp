@@ -120,9 +120,6 @@ void TOBtlSetCallback(BattleMenuWindow *o)
 }
 
 extern int D_00307F2C;
-extern s16 D_00324300;
-extern s16 D_00324302;
-extern s16 D_00325022;
 typedef struct {
     u8 pad0[0x14];
     u16 h14;

@@ -2064,8 +2064,6 @@ void func_001603E0(ChrParamSub *a, int b) {
     }
 }
 
-extern s8 D_00591F48;
-extern s8 D_00591F49;
 extern char D_0056B918[];
 extern char D_0056B930[];
 extern char D_0056B938[];

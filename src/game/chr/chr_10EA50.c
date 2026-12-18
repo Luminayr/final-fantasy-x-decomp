@@ -641,8 +641,6 @@ extern float D_00303760[4][4];
 extern QwVec4 D_0057EC20[4];
 extern QwVec4 D_0057EC60;
 extern QwVec4 D_0057EC70;
-extern float D_0057EB4C;
-extern float D_0057EB50;
 float *func_00119548(float *out);
 void func_002DCF00(void *, void *);
 

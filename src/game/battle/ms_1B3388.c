@@ -434,7 +434,6 @@ void MsGetSummonerPos(BtlChr *chr, int id, int mode, float *out)
     }
 }
 
-extern u8 D_003192B5[];
 int MsSetChrDirF(int id, float dir);
 
 void MsSetChrPosAfterSummon(int summoner, int unusedId, int unusedFlag)

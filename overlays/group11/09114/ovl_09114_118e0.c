@@ -1,8 +1,7 @@
 #include "common.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
-extern int func_00300280(void);
-extern void func_003002C8(void);
 
 void func_01B118E0(void *dst, void *m1, void *m2) {
     void *r_dst = dst;

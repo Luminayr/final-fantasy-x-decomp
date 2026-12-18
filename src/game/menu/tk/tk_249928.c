@@ -702,7 +702,6 @@ void TOMakePktBoxXYWHRGBA(int x, int y, int w, int h, int r, int g, int b, int a
 void func_001FF398(int x, int y, int w, int h, u32 c0, u32 c1);
 void func_001F3850(void *a, int b, int c, int d, int e);
 
-extern s16 D_00324238;
 
 static inline int tk_lerp_4096(int a, int b, int t)
 {

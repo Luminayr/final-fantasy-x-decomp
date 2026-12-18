@@ -317,8 +317,6 @@ int func_002F9A38(void *buf, int n)
 extern int D_00568DE4;
 extern char D_00792240[];
 
-extern u8 D_00791FC0[];
-extern u8 D_00792100[];
 
 int func_002F9B08(void)
 {

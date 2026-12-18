@@ -21,9 +21,7 @@ extern u8 D_0056E508[];
 extern u8 D_0056E518[];
 extern u8 D_0056E528[];
 extern u8 D_0056E538[];
-extern u8 D_0031B6BC[];
 extern void func_001ACE18(s32);
-extern u16 *func_001BFEB8(void);
 extern void MsInitSaveWeaponEquipFlag(void);
 extern void TkInitSaveWork(void);
 extern void func_00265B58(void *);
@@ -164,7 +162,6 @@ void func_001BCC50(void) {
     }
 }
 
-extern u8 D_0056E528[];
 
 void MsDebugFullCommand(void) {
     int i, j;

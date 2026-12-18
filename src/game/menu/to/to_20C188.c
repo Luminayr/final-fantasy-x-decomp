@@ -52,13 +52,6 @@ typedef struct {
     u32 w30;
 } FtcHdr;
 
-extern u8 D_0067A5A0[];
-extern u8 D_0068A5A0[];
-extern u8 D_0068E5A0[];
-extern u8 D_0068EA60[];
-extern u8 D_0068EBE0[];
-extern u8 D_0068ED60[];
-extern u8 D_0068E990[];
 
 int TOFTCTransfer(FtcHdr *p)
 {

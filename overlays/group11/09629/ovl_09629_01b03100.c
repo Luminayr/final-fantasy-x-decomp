@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct TblEntry0620 {
     u16 h00;
@@ -23,7 +24,6 @@ typedef struct Ctx3100 {
 
 extern TblEntry0620 g_tbl_0620[];
 extern void g_fn_d0f8(void *);
-extern void func_002698C0(u32);
 
 void ovl_09629_01b03100(Ctx3100 *ctx)
 {

@@ -505,7 +505,6 @@ int func_00166AB0(char *path, int *cnt, HddInstallEntry *out)
     return ret;
 }
 
-extern char D_0056BE08[];
 extern char D_0056BE28[];
 extern char D_0056BE40[];
 extern char D_0056BE58[];
@@ -569,7 +568,6 @@ int func_00166FC0(void)
     return r;
 }
 
-extern char D_0056BD70[];
 extern char D_0056BEE0[];
 extern char D_0056BEF8[];
 extern char D_0030DE60[];
@@ -1202,7 +1200,6 @@ extern char D_0056C010[];
 extern s32 D_0030E05C;
 extern char D_0030DEB8[];
 extern s32 D_0057CB90;
-extern void *dvd_hdd_copy_system_cnf_buff;
 extern HddPatch31 D_0030DE98;
 extern void *D_0030E0D8;
 int func_002FCD90(int, void *, int);
@@ -1288,11 +1285,6 @@ int func_00168090(int fd)
     return 0;
 }
 
-extern s8 D_0030DE51;
-extern s32 D_0030DE58;
-extern u8 *D_0030DE88;
-extern s8 D_0030DE94;
-extern char D_0056BEE0[];
 
 void func_00168328(void)
 {
@@ -1349,8 +1341,6 @@ void func_00168328(void)
     D_0030DE58 = 0;
 }
 
-extern char D_0056BE08[];
-extern u8 *D_0030DE88;
 extern void func_00167358(void);
 extern void func_00168328(void);
 

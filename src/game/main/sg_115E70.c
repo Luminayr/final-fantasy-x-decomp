@@ -128,7 +128,6 @@ extern u8 D_003038FD;
 extern u8 D_003038FE;
 extern u8 D_003038FF;
 extern s32 D_00303900;
-extern s8 ffx_debugmode;
 
 void Sg_ControlMain(void)
 {

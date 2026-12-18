@@ -70,7 +70,6 @@ extern float D_00307EF0[];
 extern s32 D_00307F00;
 extern s32 D_00307F04;
 extern s32 D_003038F4;
-extern s32 D_003038F8;
 extern u8 D_003038FC;
 extern u8 D_003038FD;
 void Sg_CaptureEnable(void);

@@ -291,8 +291,6 @@ int func_002E0C98(CdFileInfo *fp, const u8 *name)
     return ret;
 }
 
-extern int D_005663DC;
-extern int D_005663F8;
 extern char D_00576C60[];
 extern char D_00576C88[];
 void func_002FAC88(int mode);

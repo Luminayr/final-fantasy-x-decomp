@@ -138,8 +138,6 @@ void TOControlBtlWindow(void)
     }
 }
 
-extern s8 D_003249AA;
-extern s16 D_003252A4;
 extern s16 D_0032436E;
 extern s16 D_00324370;
 
@@ -343,7 +341,6 @@ int TOBtlSetNextAction(int id, int cmd_arg)
     return 1;
 }
 
-extern s16 D_00692040[];
 
 int TOBtlSetPrevAction(void)
 {
@@ -484,7 +481,6 @@ void func_002156C0(s8 v)
     D_003249AA = v;
 }
 
-extern u16 D_00692046;
 int MsGetCommandUse(int, int);
 int MsCheckUseCommand(int, BattleActionData *, int);
 int TOCheckBtlCommandUse(int owner, int item)
@@ -574,8 +570,6 @@ u16 *TOGetSaveWindow(int id, int mode, s32 *out)
     return buf;
 }
 
-extern s8 D_00325020;
-extern s32 D_003249A4;
 
 void func_002159A8(int idx, int a1, int cmd)
 {

@@ -7,7 +7,6 @@ extern int D_01B00AE0;
 extern int D_01B032F0;
 extern int D_01B032F4;
 
-extern void func_001CDD38(int);
 
 int func_01B037A8(void)
 {

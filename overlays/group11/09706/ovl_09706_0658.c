@@ -9,8 +9,6 @@ extern void *D_006A3BCC;
 extern int func_002DAB10(void *, short, short, short, short, short, short, short);
 extern int func_002DADD0(void *, void *);
 extern void func_002D05F0(int);
-extern void func_002D0698(int);
-extern void func_002D0750(int);
 extern void func_01B01440(void *);
 extern int func_002DA928(void *, short, short, short, short, short, short, short);
 extern int func_002DAC50(void *, void *);

@@ -47,8 +47,6 @@ extern int func_01B01460(void *);
 
 extern void func_001CDDD8(void *);
 extern void func_002D05F0(int);
-extern void func_002D0698(int);
-extern void func_002D0750(int);
 extern int func_002D28E8(int, int, int);
 extern int func_002DA928(void *, short, short, short, short, short, short, short);
 extern int func_002DAB10(void *, short, short, short, short, short, short, short);

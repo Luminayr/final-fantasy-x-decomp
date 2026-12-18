@@ -30,7 +30,6 @@ extern void func_01B035F0(Arg35F0 *);
 extern void _pppInitData(void *, void *);
 extern void pppInitEnv(void *, void *, void *, int);
 extern void func_01B02788(void *);
-extern void func_0029A878(void);
 
 int ovl_09150_27e0(void)
 {

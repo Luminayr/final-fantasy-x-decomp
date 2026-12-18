@@ -60,7 +60,6 @@ extern void func_00173650(void *);
 extern int func_001CDAF8(int);
 extern void func_001CDC58(int, int);
 extern void func_001CDDD8(int);
-extern void func_001CE9A8(int);
 extern int func_001CEA70(int, int, int);
 extern void func_00267530(void *);
 extern void func_002678E0(void *, void *);

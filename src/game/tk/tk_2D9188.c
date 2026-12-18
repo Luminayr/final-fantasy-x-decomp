@@ -126,7 +126,6 @@ extern s8 D_005661F1;
 extern s8 D_005661F2;
 extern s8 D_005661F3;
 extern s8 D_005661F5;
-extern s8 ffx_debugmode;
 extern IopModEntry D_00566188[];
 extern IopModEntry D_005660C8[];
 extern void func_002FAC88(int);
@@ -135,7 +134,6 @@ extern int func_00300170(char *);
 extern int func_00300138(void);
 extern int func_002E18F8(int);
 extern int func_002FC4A8(void);
-extern void func_001660B8(void);
 extern s32 func_00164A70(int);
 extern void func_2031988(void);
 
