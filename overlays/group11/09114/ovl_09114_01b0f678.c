@@ -1,19 +1,16 @@
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern int g_state_0044;
 extern int g_sym_0048;
 extern int g_sym_004c;
 extern u8 g_tick_0964;
 extern int g_sym_0b80;
-extern u8 g_sym_0f40[];
-extern u8 g_sym_0f90[];
-extern u8 g_sym_0fd0[];
 extern u8 g_sym_eb50[];
 extern int g_sym_fbd0;
 extern int g_sym_fbd4;
 extern int g_sym_aca0;
-extern void *D_006A3924;
 
 extern int func_002D0570(int);
 extern void func_001CDC58(int, int);

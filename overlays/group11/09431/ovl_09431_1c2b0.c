@@ -3,12 +3,8 @@
 #include "ovl_resident.h"
 extern u8 D_01B00B08[], D_01B008E0[], D_01B00850[];
 
-extern void func_01B2B428(void *);
-extern void func_01B2B3F0(void *);
 extern void func_01B268E8(void *);
 extern void func_01B26778(void *);
-extern void func_01B27968(void *);
-extern void func_01B278C0(void *);
 extern void func_01B28DB8(void *);
 extern void func_01B28D10(void *);
 extern void func_01B2CCF0(void *);
@@ -16,6 +12,7 @@ extern void func_01B2CCC8(void *);
 extern void func_01B1BFD0(void *, void *, void *, int, int, void *, void *, void *, float);
 
 #include "../../types/Targets.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad[0x18];

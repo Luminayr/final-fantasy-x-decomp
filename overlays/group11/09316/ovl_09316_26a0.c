@@ -2,6 +2,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x54];
     s32 actor;
@@ -37,10 +38,7 @@ typedef struct {
 extern int D_01B00530;
 extern u8 D_01B00540[];
 extern u8 D_01B006B0[];
-extern u8 D_01B006E0[];
 extern u8 D_01B00904[];
-extern u8 D_01B00908[];
-extern u8 D_01B00928[];
 extern Obj0950 D_01B00950;
 extern u8 D_01B00E80[];
 extern u8 D_01B00EA8[];
@@ -62,15 +60,12 @@ extern void func_01B03200(void *);
 extern void func_01B034B0(void *);
 extern void func_01B034C8(void *);
 extern void func_01B04258(void *);
-extern void func_01B077D8(void *);
 extern void func_01B07CA8(void *);
 extern void func_01B07D30(void *);
 extern void func_01B08CD0(void *);
-extern void func_01B09C38(void *);
 extern void func_01B0B4F0(void *);
 extern void func_01B0B528(void *);
 extern void func_01B0BD98(void *);
-extern void func_01B0CDF0(void *);
 
 extern void func_001D41D8(int, int, int, int, int, int, float, float, float, float, float);
 extern void func_001CE2F0(int, int);

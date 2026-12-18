@@ -1,6 +1,7 @@
 /* WIP for PAL overlay 09307 at 0x01B02F58. */
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 typedef union {
     void *ptr;
     s32 i;
@@ -23,21 +24,11 @@ extern u8 D_01B00690[];
 extern u8 D_01B00690_b[];
 extern u8 D_01B0069C[];
 extern u8 D_01B0069C_b[];
-extern u8 D_01B007C0[];
 extern u8 D_01B007E0[];
 extern u8 D_01B007F0[];
-extern u8 D_01B00820[];
-extern u8 D_01B00850[];
-extern u8 D_01B00A78[];
-extern u8 D_01B00A98[];
-extern u8 D_01B00AC0[];
-extern u8 D_01B01000[];
 extern u8 D_01B010A0[];
-extern u8 D_01B012D0[];
-extern u8 D_01B01360[];
 typedef struct { u8 pad00[0x20]; float f20, f24, f28, f2C; } Vec30;
 extern Vec30 D_01B013A0[6];
-extern u8 D_01B01520[];
 extern u8 D_01B01820[];
 extern u8 D_01B01970[];
 extern u8 D_01B01D10[];
@@ -46,8 +37,6 @@ extern u8 D_01B02010[2][0x38];
 extern u8 D_01B02080[];
 extern u8 D_01B1059C[];
 extern void func_01B0CAB8(void *);
-extern void func_01B0E1D8(void *);
-extern void func_01B08360(void *);
 extern void func_01B08830(void *);
 extern void func_01B08DE0(void *);
 extern void func_01B0A2C8(void *);
@@ -56,9 +45,6 @@ extern void func_01B04F68(void *);
 extern void func_01B055C0(void *);
 extern void func_01B02E58(void *);
 extern void func_01B09A60(void *);
-extern void func_01B0B200(void *);
-extern void func_01B03EE0(void *);
-extern void func_01B0F230(void *);
 extern void func_01B0D930(void *);
 extern void func_01B0D968(void *);
 extern void func_01B08ED8(void *);

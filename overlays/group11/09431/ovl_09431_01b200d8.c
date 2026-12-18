@@ -2,6 +2,7 @@
 #include "sprite_animation.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct Node200D8 Node200D8;
 
 typedef struct {
@@ -46,8 +47,6 @@ typedef struct {
     u32 pad0C;
 } SampleRequest_09431_01b200d8;
 
-extern int D_01B00040;
-extern void *D_01B00048;
 extern float D_01B00A30[16];
 extern float D_01B00A70[16];
 

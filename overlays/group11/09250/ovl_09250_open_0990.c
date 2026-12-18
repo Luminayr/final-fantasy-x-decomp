@@ -2,6 +2,7 @@
 #include "animated_particle.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern float D_01B00518;
 extern float D_01B0051C;
 extern float D_01B00520;
@@ -9,17 +10,12 @@ extern float D_01B00524;
 extern float D_01B00528;
 extern float D_01B0052C;
 extern float D_01B00530;
-extern void *D_01B00548;
-extern void *D_01B0054C;
-extern void *D_01B00558;
 extern HeapCfg *D_01B0055C;
 extern HeapMgr D_01B00560;
 extern void *D_01B00790;
 extern void *D_01B00794;
 extern ShapeDrawWork D_01B007A0;
-extern void *D_01B007D0;
 extern u8 D_01B007E0;
-extern int D_01B00850;
 extern int D_01B00854;
 extern int D_01B00870;
 extern int D_01B00878;

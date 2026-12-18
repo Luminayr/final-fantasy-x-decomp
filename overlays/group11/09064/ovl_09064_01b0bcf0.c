@@ -2,26 +2,19 @@
 #include "ffx/op_timed.h"
 
 #include "ovl_resident.h"
-extern s32 D_01B00404;
-extern s32 D_01B00340;
+#include "externs.h"
 extern void *D_01B00338[2];
-extern void *D_01B00454;
-extern s32 D_01B0045C;
 extern void *D_01B00460;
 extern s32 D_01B00468;
 extern void *D_01B00470[];
 extern void *D_01B004F0;
-extern u8 D_01B004F8[];
 extern s32 D_01B0A770;
 extern s32 D_01B0A7B8;
 extern u8 D_01B0A7C0[];
 extern u8 D_01B0A8D0[];
 extern u8 D_01B0A9E0[];
-extern u8 D_01B0AAF0[];
-extern void *D_006A3924;
 extern float D_006A3970[4][4];
 extern float D_006A3A70[4][4];
-extern void *D_006A3BCC;
 
 extern s32 func_01B0CBB8(void *);
 extern void func_01B0ACA0(s32);

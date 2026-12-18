@@ -1,11 +1,10 @@
 #include "common.h"
+#include "externs.h"
 
 extern void func_01B09E80(void *);
 extern void func_01B09D88(void *);
 extern void func_01B0B650(void *);
 extern void func_01B0B5A8(void *);
-extern void func_01B0E710(void *);
-extern void func_01B0E6E8(void *);
 
 void func_01B04350(void **s4)
 {

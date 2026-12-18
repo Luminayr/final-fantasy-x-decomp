@@ -1,10 +1,9 @@
 #include "common.h"
+#include "externs.h"
 
 extern u8 g_sym_1538[];
 extern u8 g_sym_58f0[];
-extern u8 g_sym_0a48[];
 extern u8 g_sym_1550[];
-extern u8 g_sym_0ab8[];
 extern u8 g_sym_1220[];
 extern int g_word_1574;
 extern int g_word_157c;

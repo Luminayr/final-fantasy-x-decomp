@@ -1,5 +1,6 @@
 #include "p8_motion.h"
 #include "common.h"
+#include "externs.h"
 
 typedef struct {
     int w00;
@@ -9,15 +10,12 @@ typedef struct {
 extern Info510_09310_1740 D_01B00510;
 extern int D_01B06C40;
 extern P8Motion D_01B06C48;
-extern u8 D_01B07110[];
 extern u8 D_01B07170[];
 extern void *D_01B072E4;
 
 extern void func_001CDDD8(int);
 extern int func_01B01858(void);
 extern void func_01B01DE8(void);
-extern void func_01B02378(int, float *, int);
-extern void func_01B03468(int, int);
 extern void func_01B035E8(int, int);
 extern int func_01B03E18(P8Motion *);
 extern int func_01B04478(void *);

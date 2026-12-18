@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad0[0x18];
@@ -24,17 +25,9 @@ typedef struct {
     u8 f3AC;                /* 0x3AC */
 } Obj6A10;
 
-extern u8 g_sym_0860[];
-extern u8 g_sym_0890[];
-extern u8 g_sym_08f0[];
 extern u8 g_sym_0b00[];
-extern s32 g_sym_0b18;
-extern u8 g_sym_0b20[];
 extern u8 g_sym_0b40[];
 extern u8 g_sym_0b70[];
-extern u8 g_sym_0de0[];
-extern u8 g_sym_1fc0[];
-extern u8 g_sym_22f0[];
 extern u8 g_sym_2580[];
 extern u8 g_sym_2640[];
 
@@ -42,7 +35,6 @@ extern void fn_01b05ec8(void);
 extern void fn_01b15f98(void *);
 extern void fn_01b163a0(void *);
 extern void fn_01b11310(void *);
-extern void fn_01b12760(void *);
 extern void fn_01b0f5a0(void *);
 extern void fn_01b0a180(void *);
 extern void fn_01b08538(void *);

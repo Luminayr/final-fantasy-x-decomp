@@ -1,5 +1,6 @@
 #include "position_trail.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern void func_01B2CC48(void *a0);
 extern void func_01B2D050(void *a0);
@@ -8,12 +9,7 @@ extern void func_01B27870(void *a0);
 extern void func_01B28CC0(void *a0);
 extern void func_01B2BC98(void *a0);
 
-extern u8 D_01B00AF0[];
-extern u8 D_01B00B08[];
 extern u8 D_01B008E0[];
-extern u8 D_01B00B28[];
-extern void *D_01B2E0D4;
-extern u8 D_01B2E0A8[];
 extern void *D_01B00640;
 
 void func_01B1B880(PositionTrail *trail, P6Obj150 *source)

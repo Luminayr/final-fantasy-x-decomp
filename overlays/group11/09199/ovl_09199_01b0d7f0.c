@@ -2,11 +2,10 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern void *g_sym_004c;
 extern u8 g_sym_0050[];
 extern struct Oef2Hdr *g_sym_0848;
-extern u8 g_sym_0cc0[];
-extern u8 g_sym_0cd8[];
 extern u8 g_node_0cf0[];
 extern u8 g_node_0d10[];
 extern u8 g_node_0d30[];

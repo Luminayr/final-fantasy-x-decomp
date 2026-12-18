@@ -2,10 +2,8 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-extern u16 D_01B00F10;
+#include "externs.h"
 extern u16 D_01B00F12;
-extern u16 D_01B00F14;
-extern u8 D_01B00F16;
 extern char D_01B04720[];
 extern char D_01B04730[];
 extern char D_01B04740[];

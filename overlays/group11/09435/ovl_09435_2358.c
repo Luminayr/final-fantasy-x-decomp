@@ -2,6 +2,7 @@
 #include "p8_types.h"
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 static __inline__ void copy_vec4_a3(void *dst, void *src)
 {
@@ -35,7 +36,6 @@ extern const P8MotCmd D_01B006A8[];
 extern u8 D_01B05AB8[];
 extern u8 D_01B09180[];
 extern P8Motion D_01B09228;
-extern u8 D_01B0ED00[];
 
 extern void func_01B01790(Sub2358 *);
 extern int func_01B02988(int);
@@ -44,7 +44,6 @@ extern void func_01B045C0(int, P8Motion *, const P8MotCmd *);
 extern void func_01B04C80(void *, void *, void *);
 extern void func_01B04E88(void *, int, int);
 extern void func_01B054F8(void *, void *, int, int, int, void *, float);
-extern float func_01B06500(float, float);
 
 void func_01B02358(Sub2358 *s)
 {

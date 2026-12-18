@@ -1,4 +1,5 @@
 #include "effect_character.h"
+#include "externs.h"
 
 typedef struct Ovl09245Entry {
     u8 data[0xA0];
@@ -54,16 +55,11 @@ typedef struct Ovl09245A30 {
     u8 f18[0x20];
 } Ovl09245A30;
 
-extern u8 D_01B00790[];
-extern u8 D_01B007C0[];
-extern u8 D_01B00820[];
 extern Ovl09245A30 D_01B00A30;
-extern u8 D_01B00A68[];
 extern Ovl09245Sub1000 D_01B01000;
 extern Ovl09245Sub1260 D_01B01260;
 extern Ovl09245Node_09245_01b03308 D_01B015C0;
 extern u8 D_01B01710[];
-extern u8 D_01B02050[];
 
 float func_001B63B8(s32);
 float func_001B73C8(s32);

@@ -2,6 +2,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     void *p0;
     void *p4;
@@ -62,9 +63,7 @@ typedef struct {
 
 extern float D_01B00670[];
 extern void *D_01B00680;
-extern float D_01B00688;
 extern u8 D_01B00690;
-extern u8 D_01B00830[];
 extern u8 D_01B00A98[];
 extern u8 D_01B00B00[];
 extern u8 D_01B00B80[];
@@ -76,11 +75,8 @@ extern u8 D_01B00FC0[];
 extern u8 D_01B00FD0[];
 extern u8 D_01B00FE0[];
 extern void *D_01B00FF0;
-extern s32 D_01B011E0;
-extern s32 D_01B011E4;
 extern float D_01B0121C;
 extern FogObj58F0 D_01B01220;
-extern u8 D_01B012E0[];
 extern FadeObj58F0 D_01B01550;
 extern s32 D_01B01574;
 extern s32 D_01B01578;
@@ -98,7 +94,6 @@ extern void func_001A8128(void *, float);
 extern void func_001AAC18(float, float);
 extern float func_001B5400(s32);
 extern int func_001B6FB8(int);
-extern s32 func_001CE940(void *);
 
 extern void func_01B07E50(void *);
 extern void func_01B08390(void *);
@@ -108,8 +103,6 @@ extern void func_01B0C420(void *);
 extern void func_01B0C6C0(void *);
 extern void func_01B0F7C0(void *);
 extern void func_01B0F8A0(void *);
-extern void func_01B10348(void *);
-extern void func_01B16770(void *);
 
 void func_01B058F0(void **arg0)
 {

@@ -2,6 +2,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x2C];
     float f2C;
@@ -84,7 +85,6 @@ extern float func_002DCEA0(void *a, void *b);
 extern void func_002DCFF8(void *dst, void *a, void *b, float t);
 
 extern void func_01B1B880(void *trail, void *source);
-extern void func_01B224C0(void *);
 extern void func_01B20B60(void *);
 extern void func_01B209E8(void *);
 extern void func_01B26DB8(void *);
@@ -92,11 +92,8 @@ extern void func_01B26CC0(void *);
 extern void func_01B27F20(void *);
 extern void func_01B27E78(void *);
 extern void func_01B2BC98(void *);
-extern void func_01B1EC60(void *);
 extern void func_01B28DB8(void *);
 extern void func_01B28D10(void *);
-extern void func_01B27968(void *);
-extern void func_01B278C0(void *);
 extern void func_01B26338(void *);
 extern void func_01B26240(void *);
 extern void func_01B20900(void *);
@@ -104,9 +101,6 @@ extern void func_01B20738(void *);
 extern void func_01B2CCF0(void *);
 extern void func_01B2CCC8(void *);
 
-extern u8 D_01B00B28[];
-extern void *D_01B2E0D4;
-extern u8 D_01B2E0A8[];
 
 static inline float vec_length(float *v)
 {

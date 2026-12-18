@@ -1,4 +1,5 @@
 #include "common.h"
+#include "externs.h"
 
 typedef struct Node8390 {
     void *vtbl;
@@ -43,11 +44,9 @@ typedef struct {
     Node8390 *parent;
 } Arg8390;
 
-extern u8 g_sym_0830[];
 extern u8 g_vtbl_8390[];
 extern void fn_01b10348(void *);
 extern void fn_01b10eb0(void *);
-extern void fn_01b12740(void *);
 extern void fn_001d9f08(s32);
 extern void *fn_001cea70(s32, s32, s32);
 extern void fn_001a9db8(void *, s32);

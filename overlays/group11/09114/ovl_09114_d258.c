@@ -11,6 +11,7 @@
 #include "../../scene_translation.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 struct Chr;
 struct Oef2Hdr;
 
@@ -143,12 +144,10 @@ typedef union {
 
 extern s32 D_01B00044;
 extern struct Oef2Hdr *D_01B00960;
-extern u8 D_01B00964;
 extern u8 D_01B00970[];
 extern u8 D_01B009C0[];
 extern s32 D_01B00B78[];
 extern s32 D_01B00B84;
-extern u8 D_01B00B90;
 extern u8 D_01B00CA0[];
 extern u8 D_01B00CC0[];
 extern u8 D_01B00CD0[];
@@ -211,7 +210,6 @@ extern DirectionalSpriteEmitter D_01B06AD0;
 extern ResourceNode D_01B0AB50[6];
 
 extern SceneControllerState D_01B0ACA8; /* Updated by func_01B0B778. */
-extern u8 D_01B1EB50[];
 extern AnimationPrograms *D_01B1EB7C;
 extern AnimationPrograms *D_01B1EB7C_c62b __asm__("D_01B1EB7C");
 
@@ -233,17 +231,13 @@ extern void func_01B11F30(void *);
 extern void func_01B121B0(void *);
 extern void func_01B121D0(BlurNodeInit *);
 extern void func_01B12258(void *);
-extern void func_01B12828(void *);
 extern void func_01B12890(ColorAndScalarFade *);
-extern void func_01B12918(void *);
 extern void func_01B12B20(ColorTransitionMessage *);
 extern void func_01B12B70(ColorTransitionMessage *);
-extern void func_01B13648(void *);
 extern void func_01B136B8(void *);
 extern void func_01B13728(void *);
 extern void func_01B137D0(void *);
 extern void func_01B13808(void *);
-extern void func_01B138B0(void *);
 extern void func_01B13AA8(void *);
 extern void func_01B13AE0(P5Args *);
 extern void func_01B13B50(void *);
@@ -257,12 +251,9 @@ extern void func_01B14158(void *);
 extern void func_01B16D50(ModelLightInit *);
 extern void func_01B16E80(LightFadeSetup *);
 extern void func_01B16F60(LightFadeWithThreshold *);
-extern void func_01B17A08(void *);
 extern void func_01B17ED8(void *);
 extern void func_01B18468(SceneTranslationInit *);
-extern void func_01B18B00(void *);
 extern void func_01B197B8(ComponentTransformInit *);
-extern void func_01B19840(void *);
 extern void func_01B1B070(TransformNodeInit *);
 extern void func_01B1BEE8(ResourceCountdown *);
 extern void func_01B1BF20(ResourceNodeInit *);
@@ -271,7 +262,6 @@ extern void func_01B1C6E8(void *);
 extern void func_01B1C790(AnimationNodeInit *);
 extern void func_01B1C7E0(void *);
 extern void func_01B1C8E8(void *);
-extern void func_01B1D7E8(void *);
 
 /* DEBT(ORDER): Alias D_01B05210 for state 62 transform 11 so GCC does not fold it from p5600 + 8. */
 extern ComponentTransformNode D_01B05210_c62[] __asm__("D_01B05210");

@@ -1,8 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-extern void *D_01B012C4;
-extern void *D_01B012C8;
+#include "externs.h"
 
 void ovl_09227_0648(void *a0)
 {

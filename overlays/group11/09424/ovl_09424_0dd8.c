@@ -3,6 +3,7 @@
 
 #include "ovl_vec.h"
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0xC0];
     float fC0;
@@ -42,14 +43,10 @@ typedef struct {
     Work4E0 *p14;
 } TaskDD8;
 
-extern u8 D_01B08300[];
 extern u8 D_01B012E8[];
 
 extern void func_01B040E8(void *, void *, s32, s32, s32, void *, float);
-extern void func_01B01350(void *);
-extern void func_01B017C8(s32, void *, s32);
 extern float func_01B04FC0(void *, void *);
-extern void func_01B01C68(s32, s32, void *, void *);
 extern float func_01B01C18(s32);
 extern void func_01B05B20(void *, s32, float);
 extern void func_01B03E08(void *);

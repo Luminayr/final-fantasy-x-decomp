@@ -1,14 +1,10 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-extern float D_01B00F70[4];
-extern float D_01B00F80[4];
-extern float D_01B00F90[4];
+#include "externs.h"
 extern float D_01B00FA0[16];
 extern float D_01B01010[4];
-extern float D_01B00950;
 extern void *D_01B00788;
-extern u8 D_01B01308[];
 extern int D_01B01004;
 
 extern void func_01B04890(void *, void *, int);

@@ -3,15 +3,13 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
+#include "externs.h"
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 
 typedef struct Vec4_09142_01b042b0 {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4_09142_01b042b0;
 
-extern u16 D_01B00F10;
-extern u16 D_01B00F14;
-extern u8 D_01B00F16;
 extern s32 D_01B00F1C;
 extern u_long128 D_01B00F20;
 extern char D_01B047D0[];

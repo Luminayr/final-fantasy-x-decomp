@@ -5,15 +5,12 @@ extern u32 D_01B00848;
 extern u8 D_01B009B0[];
 extern u8 D_01B00A10[];
 extern u8 D_01B00C34;
-extern u8 D_01B00C38[];
-extern void *D_01B0F780;
 
-extern void func_01B0A0C8(void *);
-extern void func_01B0B250(void *);
 extern void func_01B0B2D8(void *);
 extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 
 #include "../../types/Param1.h"
+#include "externs.h"
 
 typedef struct {
     void *f0;

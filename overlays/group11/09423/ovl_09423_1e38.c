@@ -1,3 +1,4 @@
+#include "externs.h"
 typedef unsigned char u8;
 typedef struct {
     u8 pad00[24];
@@ -32,16 +33,11 @@ extern void fn_ovl_da10(void *);
 extern int fn_sys_1ce050(void *, int);
 extern int fn_sys_1ce1a8(void *);
 
-extern void *g_ovl_ptr_668;
 extern void *g_ovl_ptr_66c;
 extern u8 g_ovl_b_670;
-extern void *g_ovl_ptr_ed7c;
-extern u8 g_ovl_dat_ed50[];
 extern u8 g_ovl_dat_790[];
 extern u8 g_ovl_dat_7f0[];
 extern u8 g_ovl_dat_820[];
-extern u8 g_ovl_dat_a48[];
-extern u8 g_ovl_dat_a68[];
 extern u8 g_ovl_dat_a90[];
 extern u8 g_ovl_dat_b50[];
 extern u8 g_ovl_dat_1090[];

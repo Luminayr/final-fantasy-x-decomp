@@ -2,19 +2,12 @@
 
 #include "ovl_msg_types.h"
 #include "ovl_resident.h"
+#include "externs.h"
 extern void func_01B04768(void *);
-extern void func_01B0BDC0(void *);
-extern void func_01B0C1C8(void *);
-extern void func_01B05C60(void *);
-extern void func_01B08CB0(void *);
 extern void func_01B0A5A0(void *);
 extern void func_01B0A568(void *);
 
-extern u8 D_01B008B0[];
-extern u8 D_01B008C8[];
-extern u8 D_01B00950[];
 extern u8 D_01B00E18[];
-extern u8 D_01B00C00[];
 extern u8 D_01B00610[];
 extern u8 D_01B00B50[];
 extern void *D_01B004D8;

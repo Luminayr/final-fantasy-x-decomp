@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 #define F32(p, i) (*(float *)((u8 *)(p) + (i)))
 #define S32(p, i) (*(s32 *)((u8 *)(p) + (i)))
 #define VF32(p, i) (*(volatile float *)((u8 *)(p) + (i)))
@@ -16,22 +17,12 @@ typedef struct {
 } Task_09307_01b027f8;
 extern void *D_01B00694;
 extern s32 D_01B0069C;
-extern u8 D_01B007C0[];
-extern u8 D_01B00820[];
-extern u8 D_01B00850[];
-extern u8 D_01B00A78[];
-extern u8 D_01B00A98[];
-extern u8 D_01B00AC0[];
-extern u8 D_01B01000[];
 extern u8 D_01B010E0[];
 extern u8 D_01B01130[];
-extern u8 D_01B012D0[];
 extern u8 D_01B01320[];
-extern u8 D_01B01360[];
 extern u8 D_01B013D0[];
 extern u8 D_01B01460[];
 extern u8 D_01B014C0[];
-extern u8 D_01B01520[];
 extern u8 D_01B016D0[];
 extern u8 D_01B01AC0[];
 extern u8 D_01B01F10[];
@@ -41,7 +32,6 @@ extern void func_001B6D20(s32, s32, s32);
 extern void func_01B03A10(void *);
 extern void func_01B03C38(void *);
 extern void func_01B03C60(void *);
-extern void func_01B03EE0(void *);
 extern void func_01B04120(void *);
 extern void func_01B04EC0(void *);
 extern void func_01B05128(void *);
@@ -49,10 +39,6 @@ extern void func_01B05198(void *);
 extern void func_01B05278(void *);
 extern void func_01B05660(void *);
 extern void func_01B05768(void *);
-extern void func_01B08360(void *);
-extern void func_01B0B200(void *);
-extern void func_01B0E1D8(void *);
-extern void func_01B0F230(void *);
 
 void func_01B027F8(Task_09307_01b027f8 *task)
 {

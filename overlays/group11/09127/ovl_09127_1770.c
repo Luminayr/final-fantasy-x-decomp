@@ -3,6 +3,7 @@
  * .text: 0x01B01770..0x01B019E4 (1 function, 628B).
  */
 #include "p6_overlay.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -33,15 +34,9 @@ typedef struct {
     float f60, f64, f68, f6C;
 } Ovl9127ObjC30;
 
-extern void *D_01B004D8;
-extern u8 D_01B004F0;
 extern u8 D_01B00600[];
-extern u8 D_01B00690[];
-extern u8 D_01B008A0[];
 extern u8 D_01B008B8[];
-extern u8 D_01B008D8[];
 extern u8 D_01B00940[];
-extern u8 D_01B009D0[];
 extern u8 D_01B00B20[];
 extern u8 D_01B00B90[];
 extern Ovl9127ObjC30 D_01B00C30;

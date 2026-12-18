@@ -1,4 +1,5 @@
 #include "common.h"
+#include "externs.h"
 
 typedef struct Ovl09245Actor {
     u8 pad00[0x54];
@@ -45,14 +46,9 @@ typedef struct Ovl09245Node {
 } Ovl09245Node;
 
 extern void *D_01B00668;
-extern void *D_01B00670;
 extern u8 D_01B00680;
-extern u8 D_01B00820[];
 extern u8 D_01B00820_2[];
-extern u8 D_01B00A48[];
-extern u8 D_01B00A68[];
 extern Ovl09245Table D_01B00A90;
-extern u8 D_01B00FC0[];
 extern Ovl09245VecObj D_01B01090;
 extern Ovl09245VecObj D_01B010F0;
 extern u8 D_01B01120[];
@@ -67,8 +63,6 @@ extern u8 D_01B01C50[];
 extern u8 D_01B01D50[];
 extern u8 D_01B02078[];
 extern u8 D_01B020E8[];
-extern u8 D_01B0E390[];
-extern void *D_01B0E3BC;
 
 void func_001B6210(u8, s32);
 int func_001B85B0(s32);

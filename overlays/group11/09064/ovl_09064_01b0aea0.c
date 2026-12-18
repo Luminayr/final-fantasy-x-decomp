@@ -1,10 +1,8 @@
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
-extern int D_01B00350;
 extern int D_01B0A9E0;
-extern float D_01B00348;
-extern int D_01B0A7B0;
 extern int D_01B00468;
 extern int D_01B00470[];
 extern int D_01B00338[];

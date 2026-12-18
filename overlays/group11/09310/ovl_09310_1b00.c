@@ -3,9 +3,8 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-extern int D_01B07164;
+#include "externs.h"
 extern P8PppMgr D_01B07170;
-extern u8 D_01B0CBD0[];
 
 extern ShapeParticle *func_01B06768(void);
 extern void func_01B02818(int, int, float *, float *);

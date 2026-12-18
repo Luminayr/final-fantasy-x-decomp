@@ -3,18 +3,17 @@
 
 #include "ovl_qword.h"
 #include "ovl_resident.h"
+#include "externs.h"
 typedef unsigned long u64;
 
 typedef struct {
     u8 pad0[0x70];
 } GsLoadImage;
 
-extern u64 D_006F2CE0[];
 extern void *D_01B0A5F4;
 
 extern int func_002DAB10(GsLoadImage *, short, short, short, short, short, short, short);
 extern int func_002DADD0(GsLoadImage *, void *);
-extern void func_002F8660(s32);
 
 void func_01B00FE0(void) {
     GsLoadImage img;

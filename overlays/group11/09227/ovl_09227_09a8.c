@@ -1,25 +1,16 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern int func_001CDAF8(int);
 extern int D_01B00630;
 extern int D_01B00634;
-extern int D_01B00638;
-extern int D_01B012C0;
 
-extern int D_01D01400;
-extern int D_01D01404;
-extern int D_01D01408;
 extern int D_01D01410;
-extern int D_01D0141C;
 extern s16 D_01D01420;
 extern s16 D_01D01422;
-extern float D_01D01440[4];
 extern float D_01D01490[4][4];
 extern float D_01D014D0[4][4];
-extern float D_01D01510;
-extern float D_01D01514;
-extern float D_01D01530[4];
 
 extern void func_0026BEB0(float (*)[4], int);
 extern void func_01B00938(float *, float);

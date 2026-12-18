@@ -1,12 +1,10 @@
 #include "model_particle_scene.h"
+#include "externs.h"
 
 extern ParticleScene9351 *D_01B0E828;
-extern u8 D_01BE9C10[];
 
-extern void *func_01B05FA8(int);
 extern void func_01B07558(void *, int);
 extern void func_01B07468(int, int);
-extern void func_01B07588(int, int);
 extern void func_01B07318(int, int);
 extern void func_01B08208(void *, int, void *, int);
 

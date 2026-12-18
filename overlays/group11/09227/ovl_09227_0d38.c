@@ -5,25 +5,13 @@
  */
 #include "oef_overlay.h"
 #include "vu0.h"
+#include "externs.h"
 
-extern int D_01B00638;
-extern int D_01B012C0;
-extern void *D_01B012C4;
-extern void *D_01B012C8;
 extern Slot80 D_01B012D0;
 extern Slot80 D_01B01350;
 extern HeapMgr D_01B013D0;
 extern u8 D_01C01400[];
-extern int D_01D01400;
-extern int D_01D01404;
-extern int D_01D01408;
-extern void *D_01D0140C;
 extern void *D_01D01410;
-extern int D_01D0141C;
-extern float D_01D01440[4];
-extern float D_01D01514;
-extern float D_01D01520[4];
-extern float D_01D01530[4];
 extern HeapCfg D_01D01550;
 
 void func_002B4980(void *res);

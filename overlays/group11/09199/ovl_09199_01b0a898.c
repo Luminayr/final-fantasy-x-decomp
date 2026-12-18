@@ -1,9 +1,6 @@
 #include "common.h"
+#include "externs.h"
 
-extern u8 g_fn_cb[];
-extern u8 g_sym_0cd8[];
-extern void g_fn_reg1(void *);
-extern void g_fn_reg2(void *);
 
 void func_01B0A898(u8 *a0, int a1)
 {

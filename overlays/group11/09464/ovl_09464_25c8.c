@@ -1,17 +1,16 @@
 #include "effect.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     void *task;
 } TaskArg_09464;
 
-extern s32 D_01B00418;
 extern u16 D_01B016D8;
 extern float D_01B016DC;
 
 extern void func_001CE2F0(s32, s32);
 extern s32 func_001DC7C0(s32);
-extern void func_01B0E418(void *);
 
 void ovl_09464_25c8(TaskArg_09464 *ctx)
 {

@@ -2,6 +2,7 @@
 
 #include "ovl_vec.h"
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     s32 w00;
     s32 count;
@@ -19,9 +20,7 @@ extern Item81F0 D_01B081F0[];
 extern s32 func_01B01578(s32);
 extern void func_01B02B28(s32, s32);
 extern void func_01B01398(void *);
-extern void func_01B01350(void *);
 extern void func_01B04E18(void *, void *, void *);
-extern void func_01B017C8(s32, void *, s32);
 
 s32 ovl_09424_11a0(s32 a0);
 

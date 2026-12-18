@@ -3,6 +3,7 @@
 #include "ffx/op_timed.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x22];
     u8 b22;
@@ -12,12 +13,9 @@ typedef struct {
 extern u8 g_sym_1d1c6d0[];
 extern void *g_ptr_1b2fbd0;
 extern void *g_ptr_004c;
-extern u8 g_sym_0f40[];
 extern u8 g_sym_0f58[];
 extern u8 g_sym_0f70[];
-extern u8 g_sym_0f90[];
 extern u8 g_sym_0fb0[];
-extern u8 g_sym_0fd0[];
 extern struct Oef2Hdr *g_word_0960;
 extern P8PppCfg *g_word_1b2eb7c;
 extern u8 g_sym_0050[];

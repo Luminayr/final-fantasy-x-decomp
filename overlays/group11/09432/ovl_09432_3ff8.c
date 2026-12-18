@@ -1,4 +1,5 @@
 #include "p6_overlay.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -15,8 +16,6 @@ typedef struct {
     State3FF8 *st;
 } Ctx3FF8;
 
-extern void func_01B0E710(void *);
-extern void func_01B0E6E8(void *);
 
 void func_01B03FF8(Ctx3FF8 *a0)
 {

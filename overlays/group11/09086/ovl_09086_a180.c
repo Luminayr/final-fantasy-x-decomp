@@ -1,9 +1,8 @@
 #include "p6_overlay.h"
 #include "vu0.h"
+#include "externs.h"
 
 extern P6NodeVt D_01B057B0;
-extern void func_01B11310(void *);
-extern void func_01B0F5A0(void *);
 extern void func_01B0A740(void *);
 extern void func_001D9F08(int);
 extern int func_001A6738(int);

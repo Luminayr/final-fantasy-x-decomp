@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern float D_01B00820;
 extern float D_01B00824;
 extern int D_01B00AB8;
@@ -18,8 +19,6 @@ extern double dpadd(double, double);
 
 extern float func_01B00F38(int);
 extern void func_01B00FE8(void *, void *);
-extern void func_01B04148(void *, float);
-extern void func_01B04150(void *, float);
 
 extern int abs(int);
 

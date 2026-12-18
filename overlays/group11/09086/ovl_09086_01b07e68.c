@@ -3,6 +3,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct Ovl09086FlagObj {
     u8 pad00[0x1B];
     u8 b1B;
@@ -39,22 +40,15 @@ extern void *D_01B0004C;
 extern T6_PrOps D_01B00050;
 extern struct Oef2Hdr *D_01B00730;
 extern struct Oef2Hdr *D_01B00734;
-extern u8 D_01B00890[];
-extern u8 D_01B008C0[];
-extern u8 D_01B008F0[];
-extern u8 D_01B00B00[];
 extern Ovl09086FlagObj D_01B00B20;
-extern u8 D_01B00B40[];
 extern union {
     float f[4];
     u_long128 q;
 } D_01B00B60;
 extern Ovl09086VecObj D_01B00D80;
 extern Ovl09086VecObj D_01B00DB0;
-extern u8 D_01B00DE0[];
 extern Ovl09086VecObj D_01B01C70;
 extern u8 D_01B01D00[];
-extern u8 D_01B01EF0[];
 extern Ovl09086VecObj D_01B01F30;
 extern Ovl09086VecObj D_01B01F60;
 extern Ovl09086VecObj D_01B01F90;
@@ -63,7 +57,6 @@ extern Ovl09086VecObj D_01B02110;
 extern Ovl09086VecObj D_01B02140;
 extern Ovl09086VecObj D_01B02170;
 extern Ovl09086Node_09086_01b07e68 D_01B021A0;
-extern u8 D_01B022F0[];
 extern Ovl09086Actor D_01B02440;
 extern u8 D_01B027A0[];
 extern u8 D_01B05330[];

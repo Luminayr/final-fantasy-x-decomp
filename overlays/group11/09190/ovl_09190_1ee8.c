@@ -1,4 +1,5 @@
 #include "ovl_resident.h"
+#include "externs.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 
@@ -36,27 +37,14 @@ extern u8 D_01B00600[];
 extern u8 D_01B00650[];
 extern int D_01B006A0;
 extern int D_01B006A8[4];
-extern int D_01B006B8;
-extern u8 D_01B006C8;
-extern u8 D_01B00840[];
-extern u8 D_01B00870[];
-extern u8 D_01B00A98[];
 extern u8 D_01B00AB8[];
-extern u8 D_01B01020[];
-extern u8 D_01B01180[];
-extern u8 D_01B0E280[];
-extern void *D_01B0E2AC;
 
 extern void func_01B090B0(void *);
 extern void func_01B03518(void *);
 extern void func_01B031A8(void *);
 extern void func_01B03148(void *);
-extern void func_01B08510(void *);
 extern void func_00282798(void *, void *);
-extern void func_01B09D68(void *);
-extern void func_01B0BEC8(void *);
 extern void func_001CE2F0(int, int);
-extern void func_01B0CF20(void *);
 
 void ovl_09190_1ee8(OvlTask_09190_1ee8 *task)
 {

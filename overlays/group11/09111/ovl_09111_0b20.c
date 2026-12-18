@@ -1,9 +1,8 @@
 #include "p8_motion.h"
 #include "task_transition.h"
+#include "externs.h"
 
-extern int g_57d4;
 extern int g_57d8;
-extern int g_57e0;
 extern int g_67c;
 extern P8Motion g_55c8;
 extern P8Motion g_55e8;
@@ -13,18 +12,13 @@ extern int g_440[];
 extern P8PppMgr g_57e8;
 extern P8PObj g_5830;
 extern u8 g_5730[];
-extern u8 g_res_data[];
 extern u8 g_460[];
-extern void *g_5bc4;
 
 extern void ovl_2e68(int, P8Motion *, const P8MotCmd *);
-extern int ovl_0d20(void);
 extern P8PObj *ovl_3da0(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
-extern float ovl_1358(int);
 extern void ovl_0d68(P8PObj *);
 extern void ovl_3528(void *, void *, void *);
 extern void ovl_0da0(void);
-extern void ovl_27e0(int, int);
 extern int ovl_2f20(P8Motion *);
 extern int ovl_3e80(void *, void *);
 extern void ovl_0938(P8Task *);

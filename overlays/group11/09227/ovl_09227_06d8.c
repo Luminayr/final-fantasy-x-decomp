@@ -4,26 +4,19 @@
  */
 #include "oef_overlay.h"
 #include "vu0.h"
+#include "externs.h"
 
 extern T6_PrOps D_01B00040[];
-extern int D_01B012C0;
 extern Slot80 D_01B012D0;
 extern Slot80 D_01B01350;
 extern HeapMgr D_01B013D0;
 extern u8 D_01B01400[];
-extern int D_01D01400;
-extern int D_01D01404;
-extern int D_01D01408;
-extern void *D_01D0140C;
 extern void *D_01D01410;
 extern void *D_01D01414;
 extern void *D_01D01418;
-extern int D_01D0141C;
 extern u16 D_01D01420;
 extern u16 D_01D01422;
-extern float D_01D01440[4];
 extern float D_01D014D0[16];
-extern float D_01D01510;
 extern HeapCfg D_01D01550;
 extern u8 D_01D15500[];
 

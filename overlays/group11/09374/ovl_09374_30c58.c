@@ -1,22 +1,15 @@
 #include "transform_node_init.h"
+#include "externs.h"
 
 extern int fn_sys_1c5e90(void *a0, void *a1, int a2);
-extern void fn_ovl_358d0(void *msg);
 extern void fn_sys_2dd0b0(void *a0, void *a1);
 extern float fn_sys_1aced8(void);
 extern void fn_ovl_36a58(ComponentTransformInit *msg);
 extern void fn_ovl_38bb8(void *msg);
-extern void fn_ovl_39c10(void *msg);
 
 extern float g_ovl_times_378[];
-extern u8 g_ovl_dat_7b0[];
 extern void *g_ovl_ptr_38c;
-extern u8 g_ovl_dat_768[];
-extern u8 g_ovl_dat_540[];
 extern u8 g_ovl_dat_510[];
-extern void *g_ovl_ptr_3af7c;
-extern u8 g_ovl_dat_788[];
-extern u8 g_ovl_dat_3af50[];
 
 void ovl_09374_30c58(void **arg) {
     u8 *ctx = (u8 *)arg[1];

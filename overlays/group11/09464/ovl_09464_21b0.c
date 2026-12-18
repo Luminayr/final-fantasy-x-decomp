@@ -3,32 +3,19 @@
 
 #include "ovl_resident.h"
 #include "../../types/Param.h"
+#include "externs.h"
 
 extern void *D_01B00410;
-extern u8 D_01B00428;
-extern u8 D_01B007E0[];
-extern u8 D_01B007F8[];
 extern u8 D_01B007F8_c[];
 extern u8 D_01B007F8_d[];
-extern u8 D_01B00818[];
-extern u8 D_01B00CA0[];
 extern void func_01B03B70(void *);
 extern u8 D_01B00A80[];
-extern u8 D_01B00B20[];
-extern u8 D_01B0F778[];
-extern void *D_01B0F7A4;
 
 extern float func_00110180(void *);
 
-extern void func_01B06E18(void *);
 extern void func_01B08370(void *);
-extern void func_01B08E80(void *);
 extern void func_01B09CA0(void *);
-extern void func_01B0AB38(void *);
 extern void func_01B0C3F0(void *);
-extern void func_01B0CB18(void *);
-extern void func_01B0CB50(void *);
-extern void func_01B0D3C0(void *);
 extern void func_01B0E370(void *);
 extern void func_01B0E778(void *);
 

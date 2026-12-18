@@ -1,13 +1,9 @@
 #include "common.h"
 
 #include "vector_ops.h"
-extern u8 D_01B0A508[];
-extern u8 *D_01B0A5F0;
+#include "externs.h"
 
-extern void func_01B04D38(s32, void *);
-extern void func_01B052B8(s32, void *, void *);
 extern s32 func_01B063E8(void *, void *, s32, s32, s32, s32, float);
-extern void func_01B09C50(void *, s32, s32, float, float);
 
 void func_01B02088(void)
 {

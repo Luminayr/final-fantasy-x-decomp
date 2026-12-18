@@ -1,10 +1,8 @@
 #include "common.h"
 
 #include "vector_ops.h"
-extern u8 *D_01B0A5F0;
+#include "externs.h"
 
-extern void func_01B04D38(s32, void *);
-extern void func_01B052B8(s32, void *, void *);
 extern void func_01B07220(void *, void *, void *);
 
 static inline void copy_vec_m(void *dst, void *src) {

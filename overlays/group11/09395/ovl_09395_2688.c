@@ -1,25 +1,18 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 raw[0x80];
 } Slot2688;
 
-extern void *D_006A3924;
 extern void *D_01B00788;
 extern u8 D_01B00910[];
-extern float D_01B00950;
 extern u8 D_01B009D8[];
 extern Slot2688 D_01B00B10[];
-extern s32 D_01B00F58;
-extern s32 D_01B00F60[];
-extern float D_01B00F70[4];
-extern float D_01B00F80[4];
-extern float D_01B00F90[4];
 extern s32 D_01B01004;
 extern float D_01B01010[4];
 extern void *D_01B011F4;
-extern u8 D_01B01308[];
 
 extern void func_00110550(void *, s32);
 extern void func_00110558(void *, s32);

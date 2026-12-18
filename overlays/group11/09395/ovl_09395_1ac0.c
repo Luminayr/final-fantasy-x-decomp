@@ -1,15 +1,13 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     s16 f00;
     s16 f02;
     u8 pad04[0x2C];
 } SubEA0;
 
-extern void *D_01B009C0;
-extern void *D_01B00E90;
-extern u8 D_01B00EA0[];
 extern void *D_01B00ED0;
 extern u8 D_01B00EE0[];
 

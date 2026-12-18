@@ -4,6 +4,7 @@
  */
 #include "p6_overlay.h"
 #include "ovl_9141_types.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -27,13 +28,8 @@ typedef struct {
     u8 b3;
 } Ovl9141Msg3138;
 
-extern void *D_01B004D8;
-extern u8 D_01B004F0;
 extern u8 D_01B00600[];
-extern u8 D_01B00690[];
-extern u8 D_01B008A0[];
 extern u8 D_01B008B8[];
-extern u8 D_01B008D8[];
 extern u8 D_01B00940[];
 extern u8 D_01B00B20[];
 extern u8 D_01B00B90[];

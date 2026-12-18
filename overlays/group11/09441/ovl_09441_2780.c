@@ -1,16 +1,12 @@
 #include "scene.h"
 
 #include "ovl_resident.h"
-extern s32 D_01B007C4;
-extern u8 D_01B10250[];
+#include "externs.h"
 extern u8 D_01B00598[];
 extern s32 D_01B093BC;
 
-extern s32 func_01B03D00(s32);
-extern s32 func_01B030D8(s32);
 extern void func_01B053D0(void *, void *, void *);
 extern void func_01B08DB8(TargetTrack *, s32);
-extern void func_01B04390(s32, s32);
 
 void func_01B02780(void) {
     float v[4];

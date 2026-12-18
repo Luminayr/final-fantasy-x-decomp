@@ -6,6 +6,7 @@
 #include "p6_overlay.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x1B];
     u8 b1B;             /* 0x1B */
@@ -28,12 +29,7 @@ typedef struct {
 
 extern void *D_01B0004C;
 extern T6_PrOps D_01B00050;
-extern void *D_01B004D8;
-extern u8 D_01B004F0;
-extern u8 D_01B00690[];
-extern u8 D_01B008A0[];
 extern Ovl9141S0_09141_19e8 D_01B008B8;
-extern u8 D_01B008D8[];
 extern Ovl9141S3_09141_19e8 D_01B00900;
 extern Ovl9141S2_09141_19e8 D_01B00940;
 extern Ovl9141S1_09141_19e8 D_01B00980;

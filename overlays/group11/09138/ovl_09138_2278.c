@@ -3,6 +3,7 @@
 #include "common.h"
 
 #include "ovl_vec.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x20];
     u8 sub20[0x360];
@@ -30,30 +31,21 @@ typedef struct {
 } ObjF80_09138_2278;
 
 extern void *D_01B00820;
-extern u8 D_01B00838;
 extern u8 D_01B00950[];
-extern u8 D_01B009E0[];
 extern u8 D_01B00BF0[];
-extern u8 D_01B00C08[];
-extern u8 D_01B00C28[];
-extern u8 D_01B00C90[];
 extern u8 D_01B00E70[];
 extern u8 D_01B00EE0[];
 extern ObjF80_09138_2278 D_01B00F80;
-extern u8 D_01B0E3D0[];
 extern void *D_01B0E3FC;
 
 extern void func_01B01F18(void);
 extern void func_01B0CFE0(void *);
 extern void func_01B0D3E8(void *);
 extern void func_01B03D08(void *);
-extern void func_01B07760(void *);
-extern void func_01B09ED0(void *);
 extern void func_01B0B7C0(void *);
 extern void func_01B0B788(void *);
 extern s32 func_01B01BC8(u32);
 extern void func_01B03A68(void *);
-extern void func_01B0C030(void *);
 extern void func_01B06AA8(void *);
 extern void func_01B06BD8(void *);
 

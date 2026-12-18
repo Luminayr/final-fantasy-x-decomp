@@ -1,24 +1,18 @@
 #include "p8_motion.h"
 #include "p8_effects.h"
+#include "externs.h"
 
-extern int D_01B001E8;
-extern int D_01B00040[];
 extern int D_01B00060[];
 extern const P8MotCmd D_01B00088[];
 extern P8Motion D_01B053E8;
 extern u8 D_01B05410[];
 extern P8SoundFollower D_01B05420;
 extern void *D_01B05480;
-extern int D_01B05484;
-extern int D_01B05488;
-extern int D_01B0548C;
 extern u8 D_01B0B510[];
 extern u8 D_01B0B6C0[];
 
-extern int func_01B015F0(void);
 extern void func_01B01C98(int, void *, int);
 extern void func_01B01610(void);
-extern void func_01B02D30(int, int);
 extern void func_01B05278(P8SoundFollower *, void *, int *, int);
 extern void func_01B03680(int, P8Motion *, const P8MotCmd *);
 extern P8Task *func_01B04258(P8TaskFn);

@@ -1,15 +1,12 @@
 #include "common.h"
 
 #include "vector_ops.h"
+#include "externs.h"
 extern u8 D_01B06988[];
-extern u8 D_01B0A508[];
-extern u8 *D_01B0A5F0;
 
 extern void func_01B02F78(void);
-extern s32 func_01B04408(s32);
 extern void func_01B04790(s32, s32);
 extern s32 func_01B063E8(void *, void *, s32, s32, s32, void *, float);
-extern void func_01B06858(void *, void *);
 extern void func_01B09A98(void *, s32);
 
 static inline void lerp_vec(void *dst, float *a, float *b, float t) {

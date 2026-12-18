@@ -2,17 +2,13 @@
 #include "animated_particle.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern float D_01B004F0[];
-extern int D_01B00588[];
-extern int D_01B00594;
-extern void *D_01B00598;
-extern void *D_01B005A8;
 extern HeapCfg *D_01B005B0;
 extern HeapMgr D_01B005B8;
 extern Slot80 D_01B00770[];
 extern void *D_01B00C00;
 extern u8 D_01B00C10;
-extern void *D_01B00C40;
 extern AnimatedParticlePool D_01B00C50;
 extern char D_01B028C8[];
 extern char D_01B028E0[];

@@ -1,5 +1,6 @@
 #include "p8_particle_setup.h"
 #include "ovl_resident.h"
+#include "externs.h"
 /* Shared 09176/09178/09177/09179 effect init (476 B). */
 
 typedef struct {
@@ -17,7 +18,6 @@ typedef struct {
 } OvlTaskObj_09176_0948;
 
 extern u8 g_ovl_buf[];
-extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
 extern int g_ovl_6320;
 extern int g_ovl_6328[4];
@@ -25,12 +25,10 @@ extern u8 g_ovl_6350[];
 extern void *g_ovl_ptr_63d0;
 extern P8PppMgr g_ovl_mgr;
 extern void *g_ovl_ptr_6418;
-extern void *g_ovl_ptr_641c;
 
 extern void fn_ovl_0b28(void);
 extern void fn_ovl_0b58(void);
 extern void fn_ovl_1180(void);
-extern int fn_ovl_1550(int);
 extern void fn_ovl_35d0(int);
 extern OvlTaskObj_09176_0948 *fn_ovl_3d60(void *);
 extern void fn_ovl_3f28(OvlTaskObj_09176_0948 *);

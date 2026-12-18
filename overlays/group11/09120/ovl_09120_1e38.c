@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern void fn_ovl_1870(void);
 extern void fn_ovl_a868(void *msg);
 extern void fn_ovl_26b0(void *msg);
@@ -9,10 +10,6 @@ extern void fn_ovl_1cc8(void *);
 
 extern void *g_ovl_ptr_004c;
 extern u8 g_ovl_buf_end[];
-extern u8 g_ovl_dat_0750[];
-extern u8 g_ovl_dat_0768[];
-extern u8 g_ovl_dat_0788[];
-extern void *g_ovl_p370;
 extern HeapCfg *g_ovl_res;
 extern T6_PrOps g_ovl_dat_0050;
 extern HeapMgr g_ovl_mgr;

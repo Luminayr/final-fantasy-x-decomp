@@ -3,6 +3,7 @@
 #include "p8_particle_setup.h"
 #include "ffx/op_timed.h"
 #include "vu0.h"
+#include "externs.h"
 
 #define VEC_COPY(dst, src) \
     __asm__ volatile("lq       $7, 0(%1)\n"   \
@@ -27,7 +28,6 @@ typedef struct {
 } OvlWork65C0;
 
 extern u8 D_01B9D100[];
-extern u8 D_01B0BD20[];
 extern u8 D_01B00040[];
 extern u8 D_01B00770[];
 extern const P8MotCmd D_01B007A0[];
@@ -36,23 +36,17 @@ extern int D_01B06590;
 extern P8Motion D_01B06598;
 extern OvlWork65C0 D_01B065C0;
 extern ColorTrack D_01B06630;
-extern u8 D_01B066D0[];
-extern float D_01B06710;
 extern int D_01B06714;
 extern int D_01B06718;
-extern int D_01B0671C;
 extern s32 D_01B06720;
 extern P8PppMgr D_01B06728;
 extern P8PObj D_01B06770[];
 extern void *D_01B069D0;
-extern void *D_01B069D4;
 
 extern void func_01B02420(int);
 extern void func_01B04FB8(void *, void *, void *, int);
 extern void func_01B05090(void *, void *, int, float, int, int, void *);
-extern void func_01B02770(int, void *, int);
 extern float func_01B02648(int);
-extern void func_01B039E0(int, void *);
 extern void func_01B06418(void *, int);
 extern void func_01B04818(void *, void *, void *);
 extern void func_01B04158(int, P8Motion *, const P8MotCmd *);

@@ -5,12 +5,10 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern P8Motion g_68a8;
 extern P8PppMgr g_68e0;
 extern u8 *g_6924;
-extern int g_68c8;
-extern int g_68cc;
-extern int g_68d0;
 extern BlurTrack *g_68d4;
 extern ParticleShake *g_68d8;
 extern int g_0688[];

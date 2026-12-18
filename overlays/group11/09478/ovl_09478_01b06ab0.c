@@ -1,8 +1,7 @@
 #include "vu0.h"
 #include "common.h"
+#include "externs.h"
 
-extern u8 *D_01B102F0;
-extern u8 D_01B101A8[];
 
 extern void func_01B0BB00(void *, void *);
 extern void func_01B0B690(void *, void *, int, int, int, int, float);

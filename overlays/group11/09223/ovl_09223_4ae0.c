@@ -1,14 +1,13 @@
 #include "common.h"
+#include "externs.h"
 
 extern int func_001DC7A0(s32, s32);
 extern s32 func_001DC7C0(s32);
 extern void func_01B04910(void *);
 extern void func_001CE2F0(s32, s32);
-extern void func_01B0BE68(void *);
 
 extern u16 D_01B03D58;
 extern float D_01B03D5C;
-extern s32 D_01B004EC;
 extern u8 D_01B00E50[];
 
 void func_01B04AE0(void **a0) {

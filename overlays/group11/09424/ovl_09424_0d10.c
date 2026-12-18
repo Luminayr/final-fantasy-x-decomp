@@ -3,11 +3,10 @@
 #include "particle_shake.h"
 #include "p8_types.h"
 #include "common.h"
+#include "externs.h"
 
 extern P8Motion D_01B06358;
 extern P8Motion D_01B06378;
-extern u8 D_01B08300[];
-extern u8 *D_01B08804;
 extern BlurTrack D_01B08250;
 extern ParticleShake D_01B08270;
 extern void D_01B00A30(P8Task *);

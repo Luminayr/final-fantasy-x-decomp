@@ -1,5 +1,6 @@
 #include "p8_motion.h"
 #include "p8_particle_setup.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x14];
@@ -10,25 +11,18 @@ typedef struct {
 
 extern u8 g_heap_buf[];
 extern void *g_5bc0;
-extern void *g_5bc4;
 extern P8PppMgr g_57e8;
-extern u8 g_res_data[];
 extern u8 g_hdr_40[];
 extern int g_400[];
 extern Sub5610 g_5610;
-extern int g_57d4;
 extern int g_55fc;
-extern int g_57e0;
 extern P8Motion g_55c8;
 extern const P8MotCmd g_508[];
 
 extern void ovl_3cc8(void *, void *, void *, int);
-extern void ovl_1480(int, void *, int);
-extern void ovl_4ad0(void *, void *, void *);
 extern float ovl_17f0(int);
 extern void ovl_4bd8(void *, void *, void *);
 extern float ovl_4c78(void *, void *);
-extern int ovl_0d20(void);
 extern void ovl_5128(void *, int, void *, int, float, float, float);
 extern void ovl_2e68(int, P8Motion *, const P8MotCmd *);
 extern P8Task *ovl_3a40(P8TaskFn);

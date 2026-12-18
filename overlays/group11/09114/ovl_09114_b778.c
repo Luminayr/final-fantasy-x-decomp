@@ -9,6 +9,7 @@
 #include "../../color_and_scalar_fade.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state;      /* 0x18 */
@@ -117,9 +118,7 @@ typedef union {
     float f[4];
 } SceneCommand;
 
-extern u8 D_01B00964;
 extern s32 D_01B00B84;
-extern u8 D_01B00B90;
 extern P6Node30 D_01B00CA0;
 extern SceneVectorNode D_01B00CD0;
 extern ComponentTransformNode D_01B00D30;
@@ -165,25 +164,17 @@ extern void func_01B11278(void *);
 extern void func_01B11280(void *);
 extern void func_01B11878(void *);
 extern void func_01B121D0(BlurNodeInit *);
-extern void func_01B12828(void *);
 extern void func_01B12890(ColorAndScalarFade *);
-extern void func_01B12918(void *);
 extern void func_01B12B70(ColorTransitionMessage *);
-extern void func_01B13648(void *);
 extern void func_01B136B8(CharacterVectorOutput *);
-extern void func_01B138B0(void *);
 extern void func_01B13AE0(CharacterPositionInput *);
 extern void func_01B13E28(CharacterVectorOutput *);
 extern void func_01B13F08(CharacterScalar *);
 extern void func_01B13F40(CharacterAnglesOutput *);
 extern void func_01B13FB0(CharacterNodeInit *);
 extern void func_01B14088(void *);
-extern void func_01B17A08(void *);
 extern void func_01B18468(SceneTranslationInit *);
-extern void func_01B18B00(void *);
 extern void func_01B197B8(ComponentTransformInit *);
-extern void func_01B19840(void *);
-extern void func_01B1D7E8(void *);
 
 typedef struct { void *obj; } PtrMsg_09114_b778;
 

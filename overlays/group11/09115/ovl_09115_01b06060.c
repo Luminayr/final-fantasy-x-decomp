@@ -4,6 +4,7 @@
 #include "sprite_emitter.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     P6TaskObj task;
     u32 state;
@@ -63,13 +64,7 @@ typedef struct {
     s32 w154;
 } Obj158;
 
-extern void *D_01B00690;
-extern s32 D_01B006A8;
 extern u8 D_01B006B8;
-extern u8 D_01B007D0[];
-extern u8 D_01B00830[];
-extern u8 D_01B00860[];
-extern u8 D_01B00A88[];
 extern P6Node D_01B00AA8;
 extern Fade_09115 D_01B00AD0;
 extern SpriteEmitter D_01B00B90;
@@ -83,25 +78,16 @@ extern P6Obj150 D_01B03280[2];
 extern u8 D_01B040F0[];
 extern u8 D_01B041F0[];
 extern u8 D_01B04E40[];
-extern u8 D_01B13B30[];
-extern s32 D_01B13B5C;
 
 extern void func_01B0C2E8(void *);
 extern void func_01B0C418(void *);
-extern void func_01B127F0(void *);
 extern void func_01B0D470(void *);
 extern void func_01B0C4F8(void *);
-extern void func_01B09270(void *);
-extern void func_01B0CFA0(void *);
 extern void func_01B09040(void *);
 extern void func_01B09548(void *);
 extern void func_01B10078(void *);
 extern void func_01B07C08(void *);
-extern void func_01B10F28(void *);
-extern void func_01B10EF0(void *);
-extern void func_01B11798(void *);
 extern void func_01B095E8(void *);
-extern void func_01B0E7C0(void *);
 extern void func_01B096F0(void *);
 extern void func_01B079B0(void *);
 extern s32 MsEffectCheckMotion(s32);

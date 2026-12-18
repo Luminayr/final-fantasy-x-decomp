@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct RingNode_09431_1f340 RingNode_09431_1f340;
 typedef struct {
     RingNode_09431_1f340 *node;
@@ -34,9 +35,7 @@ typedef struct {
     u8 pad06[6];
     float (*samples)[4];
 } SampleRequest_09431;
-extern int D_01B00040;
 extern void (*D_01B19C80)(void *, void *);
-extern float D_01B00738;
 extern void func_01B28D48(Visit_09431 *);
 extern void func_01B1F680(SampleRequest_09431 *);
 

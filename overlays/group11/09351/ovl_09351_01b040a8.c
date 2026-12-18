@@ -2,13 +2,12 @@
 #include "animated_particle_slot.h"
 #include "vu0.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 #define COPY_VEC(dst, src) { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); }
 
 extern ParticleScene9351 *D_01B0E828;
-extern u8 D_01B0D6B8[];
 extern ParticleModel D_01B0DA90[];
-extern s32 D_01B011F4;
 extern void D_01B03EA8(ParticleImpactModel *);
 
 extern void func_01B08B18(void *a0, void *a1, s32 a2, s32 a3, s32 a4, s32 a5, float f0);
@@ -16,7 +15,6 @@ extern void func_01B0C1C8(ParticleImpactModel *a0, s32 a1, float f0);
 extern void func_01B08F88(void *a0, void *a1);
 extern void func_01B08838(P8Task *a0);
 extern void func_01B06698(s32 a0, s32 a1, s32 a2, float *a3);
-extern float func_01B06648(s32 a0);
 extern AnimatedParticleSlot *func_01B0CD08(void);
 extern ShapeAnimation **func_01B090A8(void *a0, s32 a1);
 extern void func_01B09EE0(ShapePlayer *, ShapeAnimation *);

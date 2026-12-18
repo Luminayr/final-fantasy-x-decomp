@@ -1,14 +1,11 @@
 #include "ffx/model_work.h"
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern int D_01B006A8;
 extern int D_01B007B8;
 extern int D_01B007EC;
-extern int D_01B00BD8;
-extern int D_01B00BDC;
-extern int D_01B00BE0;
-extern int D_01B00BE4;
 
 extern void *D_00303550;
 

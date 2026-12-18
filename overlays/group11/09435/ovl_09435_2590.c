@@ -1,5 +1,6 @@
 #include "p9_vm.h"
 #include "common.h"
+#include "externs.h"
 
 static __inline__ void copy_vec4_a3(void *dst, void *src)
 {
@@ -27,7 +28,6 @@ typedef struct {
 
 extern Work2590 *D_01B09248;
 extern u8 D_01B09228[];
-extern u8 D_01B0ED00[];
 
 extern void func_01B01CD8(Sub2590 *);
 extern int func_01B01E48(Sub2590 *);
@@ -40,7 +40,6 @@ extern void func_01B02B68(int, float);
 extern void func_01B02BD8(int, void *, int);
 extern void func_01B04918(void *, int);
 extern void func_01B04BE8(void *, int, void *, int);
-extern float func_01B06500(float, float);
 
 void func_01B02590(P9Vm *a0)
 {

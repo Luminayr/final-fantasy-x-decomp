@@ -2,9 +2,8 @@
 #include "ffx/types.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern AttachedParticle *g_b5fc;
-extern int g_b604;
-extern int g_b608;
 extern ShapeDrawParams g_0930;
 
 extern void func_01B02F20(void *, void *);

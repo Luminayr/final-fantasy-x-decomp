@@ -3,6 +3,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     float f[4];
 } VecF_09086_effect_sequence;
@@ -105,15 +106,10 @@ extern s32 D_01B00730;
 extern void *D_01B00734;
 extern Obj6C38 D_01B00860;
 extern u8 D_01B008B0[];
-extern u8 D_01B008C0[];
-extern u8 D_01B008F0[];
-extern u8 D_01B00890[];
 extern s32 D_01B00B18;
 extern u8 D_01B00B20[];
-extern u8 D_01B00B40[];
 extern u8 D_01B00B60[];
 extern u8 D_01B00DA0[];
-extern u8 D_01B00DE0[];
 extern u8 D_01B011D0[];
 extern u8 D_01B01320[][36];
 extern u8 D_01B01370[][1024];
@@ -121,7 +117,6 @@ extern u8 D_01B01B70[][60];
 extern u8 D_01B01BF0[][64];
 extern Obj6C38 D_01B01CA0[];
 extern u8 D_01B01E50[][64];
-extern u8 D_01B01EF0[];
 extern void *D_01B01F24;
 extern Obj6C38 D_01B01F30;
 extern Obj6C38 D_01B01F90;
@@ -131,7 +126,6 @@ extern u8 D_01B02090[];
 extern Obj6C38 D_01B02110;
 extern Obj6C38 D_01B02140;
 extern u8 D_01B02170[];
-extern u8 D_01B022F0[];
 extern Actor6C38 D_01B02440[2];
 extern u8 D_01B026C0[];
 extern struct { u8 pad[0x2C]; u32 f2C; } D_01B026F8, D_01B02730;
@@ -151,11 +145,9 @@ extern void func_01B099B8(void *);
 extern void func_01B09640(void *);
 extern void func_01B09A20(void *);
 extern void func_01B0A118(void *);
-extern void func_01B0B330(void *);
 extern void func_01B0B448(void *);
 extern void func_01B0B6E8(void *);
 extern void func_01B0BB48(void *);
-extern void func_01B0F5A0(void *);
 extern void func_01B0F6E8(void *);
 extern void func_01B10020(void *);
 extern void func_01B10168(void *);
@@ -163,7 +155,6 @@ extern void func_01B10588(void *);
 extern void func_01B10680(void *);
 extern void func_01B10C48(void *);
 extern void func_01B10D40(void *);
-extern void func_01B11310(void *);
 extern void func_01B118C8(void *);
 extern void func_01B119C0(void *);
 extern void func_01B12760(void *);

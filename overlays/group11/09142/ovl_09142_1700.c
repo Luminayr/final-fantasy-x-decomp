@@ -3,13 +3,8 @@
 #include "ovl_resident.h"
 extern float D_01B04680[4][4], D_01B046C0[4][4];
 #include "../../types/OvlDraw70.h"
+#include "externs.h"
 extern OvlDraw70 D_01B00E90;
-extern void *D_01B00860;
-extern u8 D_01B00AF0[];
-extern int D_01B00F00;
-extern int D_01B00F04;
-extern int D_01B00F08;
-extern int D_01B00F0C;
 extern void *D_01B00854;
 extern void *D_01B00828;
 

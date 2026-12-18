@@ -1,5 +1,6 @@
 #include "p8_motion.h"
 #include "p8_particle_setup.h"
+#include "externs.h"
 /* 09332 effect initializer (280 B). */
 
 
@@ -10,15 +11,10 @@ extern u8 g_ovl_dat_0400[];
 extern const P8MotCmd g_ovl_dat_0430[];
 extern const P8MotCmd g_ovl_dat_0440[];
 extern P8Motion g_ovl_snd[];
-extern u8 g_ovl_dat_4420[];
-extern int g_ovl_w4460;
-extern int g_ovl_w4464;
-extern int g_ovl_w4468;
 extern int g_ovl_w446c;
 extern int g_ovl_w4470;
 extern P8PppMgr g_ovl_mgr;
 extern void *g_ovl_ptr_4720;
-extern void *g_ovl_ptr_4724;
 
 extern void fn_ovl_3808(void *, void *, void *, int);
 extern void fn_ovl_3068(void *, void *, void *);

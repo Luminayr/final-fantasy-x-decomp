@@ -1,4 +1,5 @@
 #include "common.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -38,10 +39,6 @@ extern void func_01B28DB8(void *);
 extern void func_01B28D10(void *);
 extern void func_01B26338(void *);
 extern void func_01B26240(void *);
-extern void func_01B27968(void *);
-extern void func_01B278C0(void *);
-extern void func_01B20D88(void *);
-extern void func_01B20C38(void *);
 extern void func_01B2CCF0(void *);
 extern void func_01B2CCC8(void *);
 

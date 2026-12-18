@@ -1,6 +1,7 @@
 #include "effect_character.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x18];
     u32 state;
@@ -63,29 +64,18 @@ typedef struct {
 } Cmd44D0;
 
 extern void *D_01B00668;
-extern void *D_01B00670;
-extern u8 D_01B00790[];
-extern u8 D_01B00820[];
-extern u8 D_01B00A48[];
-extern u8 D_01B00A68[];
-extern u8 D_01B00FC0[];
 extern Obj1000 D_01B01000;
 extern Obj1260 D_01B01260;
 extern u8 D_01B01470[];
 extern u8 D_01B01B00[];
 extern u8 D_01B01E50[];
 extern u8 D_01B01F50[];
-extern u8 D_01B02050[];
 extern u8 D_01B020B0[];
-extern u8 D_01B0E390[];
-extern void *D_01B0E3BC;
 
 extern void func_001CE428(int, int);
 extern void func_01B042B0(void *);
 extern void func_01B044D0(void *);
-extern void func_01B08CE8(void *);
 extern void func_01B091B8(void *);
-extern void func_01B09E70(void *);
 extern void func_01B0B728(void *);
 extern void func_01B0B760(void *);
 extern void func_01B0BFD0(void *);

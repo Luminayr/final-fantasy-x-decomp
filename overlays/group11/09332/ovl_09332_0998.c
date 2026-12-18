@@ -1,18 +1,14 @@
 #include "p8_motion.h"
 #include "p8_types.h"
+#include "externs.h"
 /* 09332 task update & completion check (616 B). */
 
 
 extern P8Motion g_ovl_snd[];
-extern u8 g_ovl_dat_4420[];
-extern int g_ovl_w4460;
-extern int g_ovl_w4464;
-extern int g_ovl_w4468;
 extern float g_ovl_f446c;
 extern float g_ovl_f4470;
 extern u8 g_ovl_mgr[];
 extern P8PObj g_ovl_ctx[];
-extern void *g_ovl_ptr_4724;
 
 extern void fn_ovl_38e0(void *, void *, int, int, float, int, void *);
 extern void fn_ovl_0fc0(int, void *, int);

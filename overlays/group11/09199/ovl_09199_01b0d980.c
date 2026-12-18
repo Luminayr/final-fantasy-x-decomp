@@ -1,9 +1,8 @@
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern u8 g_sym_7090[];
-extern void g_fn_1cc8(void *);
-extern void g_fn_1bc0(void *);
 
 int func_01B0D980(void)
 {

@@ -1,6 +1,7 @@
 #include "particle_shake.h"
 #include "p8_types.h"
 #include "vu0.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad000[0x250];
@@ -31,12 +32,9 @@ typedef struct {
     int wEB8;
 } Obj9394_2;
 
-extern u8 D_01B096E0[];
 extern Obj9394_2 *D_01B097A8;
 extern void func_01B01928(P8Task *);
 
-extern void func_01B04F98(void *, void *, int, int, int, int, float);
-extern void func_01B08928(void *, int, int, float, float);
 extern void func_01B08648(ParticleShake *, int);
 extern void func_01B09330(void *, int, float *, int);
 extern void func_01B09360(void *, int, float *, int);

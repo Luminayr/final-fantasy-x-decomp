@@ -1,6 +1,7 @@
 #include "effect.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     void *task;
     Work09464 *work;
@@ -14,26 +15,12 @@ typedef struct {
 } Data880_09464_1f00;
 
 extern s32 D_01B00410;
-extern s32 D_01B00418;
 extern u8 D_01B00540[];
-extern u8 D_01B005D0[];
-extern u8 D_01B007F8[];
-extern u8 D_01B00818[];
 extern Data880_09464_1f00 D_01B00880;
 extern u_long128 D_01B00A80;
-extern u8 D_01B00B20[];
 extern u8 D_01B00E50[];
-extern u8 D_01B0F778[];
-extern void *D_01B0F7A4;
 
-extern void func_01B06E18(void *);
-extern void func_01B08E80(void *);
-extern void func_01B0AB38(void *);
 extern void func_01B0C4E8(void *);
-extern void func_01B0CB18(void *);
-extern void func_01B0CB50(void *);
-extern void func_01B0D3C0(void *);
-extern void func_01B0E418(void *);
 
 void ovl_09464_1f00(EffectContext *ctx)
 {

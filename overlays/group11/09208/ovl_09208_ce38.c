@@ -25,6 +25,7 @@ typedef struct {
 } EffectUpdate;
 
 #include "../../types/CallMsg.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x30];
@@ -106,20 +107,15 @@ extern void func_01B11FF0(void *);
 extern void func_01B125C0(void *);
 extern void func_01B12628(void *);
 extern void func_01B138D8(void *);
-extern void func_01B13BB0(void *);
 extern void func_01B13CC8(void *);
 extern void func_01B13D38(void *);
 extern int func_01B17790(void *);
 extern void func_01B17C60(void *);
 extern void func_01B182F8(void *);
-extern void func_01B18FB0(void *);
 extern void func_01B1CFE0(void *);
 
-extern u8 D_01B00A20[];
 extern u8 D_01B00A50[];
-extern u8 D_01B00AB0[];
 extern u8 D_01B00D10_b[];
-extern u8 D_01B00D30[];
 extern u8 D_01B070C0[];
 extern u8 D_01B07100[];
 extern u8 D_01B07100_b[];

@@ -1,8 +1,7 @@
 #include "attached_particle.h"
+#include "externs.h"
 extern AttachedParticle *g_b5fc;
 extern int g_b600;
-extern int g_b604;
-extern int g_b608;
 extern void fn_6290(P8Task *);
 
 extern P8Task *func_01B03E10(P8TaskFn);

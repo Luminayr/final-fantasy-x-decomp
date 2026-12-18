@@ -4,13 +4,9 @@
 
 #include "ovl_vec.h"
 #include "ovl_resident.h"
-extern u8 D_01B0E110[];
+#include "externs.h"
 
-extern void func_01B04218(void *);
-extern void func_01B01BD8(s32, void *, s32);
 extern ShapeParticle *func_01B07C40(void);
-extern void func_01B058C0(void *, void *);
-extern void func_01B05330(void *, void *, void *);
 
 void ovl_09314_1578(P8Task *a0)
 {

@@ -1,13 +1,9 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-extern void func_01B0AE10(void *);
+#include "externs.h"
 extern void func_01B04628(void *, void *, void *, s32);
-extern void func_01B0BE68(void *);
 
-extern u8 D_01B008E8[];
-extern u8 D_01B0D1C8[];
-extern void *D_01B0D1F4;
 
 typedef struct {
     u8 pad00[0x18];

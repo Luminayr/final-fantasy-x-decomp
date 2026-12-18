@@ -2,6 +2,7 @@
 
 #include "ovl_vec.h"
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x30];
     float f30;
@@ -44,22 +45,8 @@ typedef struct {
     void *p0C;
 } Args16;
 
-extern s32 D_01B004E0;
-extern u8 D_01B00690[];
-extern u8 D_01B008B8[];
-extern u8 D_01B008D8[];
-extern u8 D_01B00940[];
-extern u8 D_01B00B90[];
 extern ObjC30_09126_1a20 D_01B00C30;
-extern u8 D_01B0DDF0[];
-extern s32 D_01B0DE1C;
 
-extern void func_01B03490(void *);
-extern void func_01B066E0(void *);
-extern void func_01B07188(void *);
-extern void func_01B098F8(void *);
-extern void func_01B0BA58(void *);
-extern void func_01B0CAB0(void *);
 
 void ovl_09126_1a20(Task9126_09126_1a20 *a0)
 {

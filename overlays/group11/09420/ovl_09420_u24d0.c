@@ -1,6 +1,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct SpawnParticle_09420_u24d0 {
     int active;         /* 0x00 */
     u8 pad04[0xC];
@@ -27,8 +28,6 @@ typedef struct PPool_09420 {
 } PPool_09420;
 
 extern float D_01B007D0[];
-extern void *D_01B00868;
-extern void *D_01B00874;
 extern HeapCfg *D_01B00878;
 extern HeapMgr D_01B00880;
 extern u8 D_01B01130[];
@@ -38,8 +37,6 @@ extern void *D_01B0116C;
 extern PPool_09420 D_01B01170;
 extern PPool_09420 D_01B011E0;
 extern int D_01B01250;
-extern int D_01B01254;
-extern int D_01B01258;
 extern int D_01B01260;
 extern int D_01B01590;
 

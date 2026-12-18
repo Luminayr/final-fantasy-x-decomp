@@ -2,13 +2,11 @@
 
 #include "vector_ops.h"
 #include "ovl_resident.h"
-extern u8 D_01B0A508[];
-extern u8 *D_01B0A5F0;
+#include "externs.h"
 
 extern int func_00110718(s32, s32);
 extern void func_01B02A60(void);
 extern s32 func_01B03910(s32);
-extern s32 func_01B03948(s32, s32);
 extern void func_01B063E8(void *, void *, s32, s32, s32, s32, float);
 
 void func_01B02B90(void)

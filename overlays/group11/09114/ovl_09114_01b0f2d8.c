@@ -2,6 +2,7 @@
 #include "ffx/op_timed.h"
 
 #include "ovl_msg_types.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x10];
     u32 f10 : 1;
@@ -11,9 +12,6 @@ typedef struct {
 } NodeTick_09114_01b0f2d8;
 
 extern int D_01B00044;
-extern u8 D_01B1EB50[];
-extern void *D_006A3924;
-extern u8 D_01B00964;
 extern u8 D_01B00D30[];
 extern NodeTick_09114_01b0f2d8 D_01B00F58;
 extern u8 D_01B00F70[];
@@ -23,7 +21,6 @@ extern void *D_01B1FBD8;
 extern void *D_01B00B80;
 
 extern void func_01B0B488(void);
-extern void func_01B19840(void *);
 extern void func_01B1DBE8(void *);
 extern void func_01B131F8(void *);
 extern void func_001CDDD8(void *);

@@ -1,11 +1,8 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-extern int D_01B07168;
-extern int D_01B0716C;
-extern float D_01B07158;
+#include "externs.h"
 extern u8 *D_01B07154;
-extern u8 D_01B0CBD0[];
 
 extern void func_01B028C8(int, float *);
 extern void func_01B03BC8(int, float *);

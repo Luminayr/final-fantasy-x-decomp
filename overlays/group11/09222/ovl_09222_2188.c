@@ -5,35 +5,22 @@
 typedef int int128 __attribute__((mode(TI)));
 
 #include "../../types/Param.h"
+#include "externs.h"
 
 extern void *D_01B00410_c;
-extern u8 D_01B00428;
-extern u8 D_01B00540[];
-extern u8 D_01B007E0[];
-extern u8 D_01B007F8[];
 extern u8 D_01B007F8_b[];
 extern u8 D_01B007F8_d[];
 extern u8 D_01B007F8_e[];
 extern u8 D_01B007F8_i[];
-extern u8 D_01B00818[];
 extern u8 D_01B009B0[];
 extern u8 D_01B00A80[];
-extern u8 D_01B00B20[];
 extern u8 D_01B00E18[];
-extern u8 D_01B0F6D0[];
-extern void *D_01B0F6FC;
 
 extern float func_00110180(void *);
 
-extern void func_01B06D88(void *);
 extern void func_01B082E0(void *);
-extern void func_01B08DF0(void *);
 extern void func_01B09C10(void *);
-extern void func_01B0AAA8(void *);
 extern void func_01B0C360(void *);
-extern void func_01B0CA88(void *);
-extern void func_01B0CAC0(void *);
-extern void func_01B0D330(void *);
 extern void func_01B0E2E0(void *);
 extern void func_01B0E6E8(void *);
 

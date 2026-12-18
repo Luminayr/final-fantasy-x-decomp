@@ -2,17 +2,13 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern T6_PrOps D_01B00040;
 extern u8 D_01B004A0;
 extern void *D_01B00540;
-extern void *D_01B00544;
-extern void *D_01B00548;
 extern void *D_01B00550;
-extern void *D_01B00554;
-extern void *D_01B00558;
 extern HeapCfg *D_01B0055C;
 extern HeapMgr D_01B00560;
-extern void *D_01B007D0;
 extern struct Chr *D_01B00854;
 extern u8 D_01B00878;
 extern char D_01B02B30[];

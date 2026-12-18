@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern s32 D_01B00658;
 extern const s32 D_01B00AB4;
 extern s32 D_01B00BA4;
@@ -8,8 +9,6 @@ extern float D_01B00AD0[4];
 extern float D_01B00AE0[4];
 extern u8 D_01B007B0[];
 extern u8 D_01B007F0[];
-extern u8 D_01B00E68[];
-extern u8 D_01B00E78[];
 
 struct Chr;
 extern void func_00110550(s32, s32);

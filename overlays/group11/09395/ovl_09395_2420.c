@@ -1,14 +1,12 @@
 #include "common.h"
+#include "externs.h"
 
 typedef struct {
     u8 raw[0x80];
 } Slot2420;
 
-extern void *D_006A3924;
 extern u8 D_01B009D8[];
 extern Slot2420 D_01B00C90[];
-extern s32 D_01B00F58;
-extern s32 D_01B00F60[];
 
 extern void func_00267530(void *);
 

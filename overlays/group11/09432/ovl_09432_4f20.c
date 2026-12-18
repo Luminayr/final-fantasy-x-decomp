@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -76,11 +77,6 @@ typedef struct {
     State4F20 *st;
 } Ctx4F20;
 
-extern u8 D_01B00910[];
-extern u8 D_01B00940[];
-extern u8 D_01B00B68[];
-extern u8 D_01B00B88[];
-extern u8 D_01B0FA50[];
 extern int D_01B0FA7C;
 
 struct Chr;
@@ -89,8 +85,6 @@ extern void func_00110B80(int, int);
 extern void func_01B042E8(void *, void *);
 extern void func_01B04D28(void *, void *);
 extern void func_01B04EA0(void *, void *);
-extern void func_01B05900(void *);
-extern void func_01B05B58(void *);
 extern void func_01B066A0(void *);
 extern void func_01B06898(void *);
 extern void func_01B06A20(void *);
@@ -99,12 +93,8 @@ extern void func_01B06F28(void *);
 extern void func_01B06F98(void *);
 extern void func_01B07038(void *);
 extern void func_01B07140(void *);
-extern void func_01B09D38(void *);
 extern void func_01B0A208(void *);
 extern void func_01B0A8A0(void *);
-extern void func_01B0B558(void *);
-extern void func_01B0D6B8(void *);
-extern void func_01B0E710(void *);
 
 void func_01B04F20(Ctx4F20 *a0)
 {

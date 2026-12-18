@@ -1,4 +1,5 @@
 #include "transform_node_init.h"
+#include "externs.h"
 
 extern void fn_ovl_1668(void);
 extern void fn_ovl_c418(void *msg);
@@ -13,16 +14,11 @@ extern void fn_ovl_abc0(void *msg);
 extern void fn_ovl_5ee0(void *msg);
 extern void fn_ovl_6010(void *msg);
 
-extern u8 g_ovl_dat_08a0[];
 extern u8 g_ovl_dat_0b90[];
-extern u8 g_ovl_b4f0;
 extern u8 g_ovl_dat_08b8[];
-extern u8 g_ovl_dat_0690[];
 extern u8 g_ovl_dat_0940[];
 extern void *g_ovl_res;
-extern u8 g_ovl_dat_08d8[];
 extern u8 g_ovl_mgr[];
-extern void *g_ovl_p4d8;
 extern u8 g_ovl_dat_0b20[];
 extern u8 g_ovl_light[];
 

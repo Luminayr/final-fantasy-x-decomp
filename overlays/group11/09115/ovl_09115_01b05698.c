@@ -4,14 +4,9 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
-extern void *D_01B00690;
+#include "externs.h"
 extern void *D_01B00690_1;
-extern s32 D_01B006A8;
-extern u8 D_01B007D0[];
-extern u8 D_01B00830[];
-extern u8 D_01B00860[];
 extern u8 D_01B00860_1[];
-extern u8 D_01B00A88[];
 extern u8 D_01B00A88_1[];
 extern u8 D_01B00A88_2[];
 extern u8 D_01B00A88_3[];
@@ -44,20 +39,11 @@ extern OrbitFollower D_01B04C40_10a;
 extern OrbitFollower D_01B04D40_0;
 extern OrbitFollower D_01B04D40_1;
 extern u8 D_01B04E78[];
-extern u8 D_01B13B30[];
-extern s32 D_01B13B5C;
 
-extern void func_01B0CFA0(void *);
 extern void func_01B0DB08(void *);
 extern void func_01B094D8(void *);
-extern void func_01B0E7C0(void *);
-extern void func_01B11798(void *);
-extern void func_01B09270(void *);
-extern void func_01B10F28(void *);
-extern void func_01B10EF0(void *);
 extern void func_01B118F0(void *);
 extern void func_01B117E8(void *);
-extern void func_01B127F0(void *);
 
 /* DEBT(FAKE): This C reconstruction still reproduces split overlay addresses,
  * explicit multiply scheduling and register pressure from the original routine. */

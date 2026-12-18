@@ -2,18 +2,13 @@
 
 #include "ovl_resident.h"
 extern u32 D_01B00668;
-extern u8 D_01B007C0[];
-extern u8 D_01B00820[];
 extern u8 D_01B00A44;
-extern u8 D_01B00A48[];
-extern void *D_01B0E3C0;
 
-extern void func_01B08CE8(void *);
-extern void func_01B09E70(void *);
 extern void func_01B09EF8(void *);
 extern int func_00173CD8(void *mesh, float *min, float *max, int height, unsigned long frame, unsigned long scissor, float scale);
 
 #include "../../types/Param1.h"
+#include "externs.h"
 
 typedef struct {
     void *f0;

@@ -1,13 +1,11 @@
 #include "paired_scene.h"
+#include "externs.h"
 
 extern Scene9478 *g_state_ptr;
-extern u8 g_sym_1a8[];
 extern void g_sym_6908(P8PObj *);
 
-extern float g_fn_67d0(void);
 extern int g_fn_b690(void *, void *, s32, s32, s32, s32, float);
 extern void g_fn_9210(s32, s32, s32, void *);
-extern void g_fn_fd00(void *, s32);
 
 void ovl_09478_01b06998(void)
 {

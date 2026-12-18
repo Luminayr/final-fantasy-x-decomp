@@ -1,9 +1,6 @@
 #include "common.h"
+#include "externs.h"
 
-extern u8 *D_01B0BC74;
-extern u8 *D_01B0BD58;
-extern u8 D_01B0BC30[];
-extern int D_01B0BC28;
 
 extern int func_01B07728(void *, void *);
 extern void func_001CDDD8(int);

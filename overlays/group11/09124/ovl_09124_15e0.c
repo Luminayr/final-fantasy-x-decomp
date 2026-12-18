@@ -1,3 +1,4 @@
+#include "externs.h"
 typedef unsigned char u8;
 extern void fn_ovl_1130(void);
 extern void fn_ovl_a010(void *);
@@ -13,13 +14,7 @@ extern void fn_ovl_1338(void *);
 
 extern void *g_ovl_ptr_4c;
 extern u8 g_ovl_dat_50[];
-extern void *g_ovl_ptr_488;
-extern u8 g_ovl_dat_850[];
-extern u8 g_ovl_dat_868[];
-extern u8 g_ovl_dat_888[];
 extern u8 g_ovl_dat_9c0[];
-extern u8 g_ovl_dat_b0b0[];
-extern void *g_ovl_ptr_b0dc;
 extern u8 g_ovl_dat_1b90bb0[];
 extern u8 g_ovl_dat_1d90bb0[];
 

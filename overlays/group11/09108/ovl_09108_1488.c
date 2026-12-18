@@ -1,10 +1,8 @@
 #include "p8_motion.h"
 #include "task_transition.h"
+#include "externs.h"
 
 extern P8Motion D_01B053E8;
-extern int D_01B05484;
-extern int D_01B05488;
-extern int D_01B0548C;
 
 extern int func_01B03738(P8Motion *);
 extern void func_01B026C0(int, int);
@@ -12,7 +10,6 @@ extern void func_01B017D8(void);
 extern void func_01B02FF8(int, int);
 extern void func_01B016B8(void);
 extern void func_01B01670(void);
-extern void func_01B02D30(int, int);
 extern void func_01B004B0(P8Task *);
 
 void ovl_09108_1488(P8Task *t)

@@ -3,6 +3,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("lq       $7, 0(%1)\n"
                      "sq       $7, 0(%0)"
@@ -16,26 +17,19 @@ typedef struct {
     s32 count;
 } Cnt24C8;
 
-extern u8 *D_01B09358;
-extern u8 D_01B09290[];
-extern u8 D_01B10360[];
 extern u8 D_01B00770[];
 extern u8 D_01B00788[];
 extern Cnt24C8 D_01B008F8;
 
-extern void func_01B05548(void *, void *, s32, s32, s32, s32, float);
-extern void func_01B04CD0(void *, void *, void *);
 extern void func_01B08BF8(void *, s32);
 extern void func_01B08D68(ParticleShake *, s32);
 extern void func_01B03178(s32, void *);
 extern void func_01B03E98(s32, void *);
 extern s32 func_01B03600(s32);
-extern float func_01B02F98(s32);
 extern float func_01B02F50(s32);
 extern u8 *func_01B051E8(void *);
 extern void func_01B053B0(void *);
 extern void func_01B02258(void);
-extern void func_01B09048(void *, s32, s32, float, float);
 struct Chr;
 
 typedef struct {

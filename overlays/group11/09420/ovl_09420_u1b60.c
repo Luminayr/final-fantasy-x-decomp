@@ -1,12 +1,11 @@
 #include "particle_step.h"
 #include "particle_runtime.h"
 #include "ovl_globals.h"
+#include "externs.h"
 
 
 extern HeapCfg *D_01B00878;
 extern HeapMgr D_01B00880;
-extern int D_01B01254;
-extern int D_01B01258;
 extern int D_01B01590;
 extern char D_01B044A8[];
 extern char D_01B044C0[];

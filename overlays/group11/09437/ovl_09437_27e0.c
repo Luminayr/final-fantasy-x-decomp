@@ -1,9 +1,8 @@
 #include "common.h"
 
 #include "vector_ops.h"
-extern u8 *D_01B0A5F0;
+#include "externs.h"
 
-extern void func_01B052B8(s32, void *, void *);
 
 static inline void wrap_angle(float *p, float d) {
     float a = *p + d;

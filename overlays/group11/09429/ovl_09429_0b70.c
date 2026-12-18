@@ -7,6 +7,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 static inline void copy_vec(void *dst, void *src)
 {
     __asm__ volatile("lq       $7, 0(%1)\n"
@@ -41,9 +42,6 @@ extern u8 g_0630[];
 extern u8 g_0658[];
 extern const P8MotCmd g_06e0[];
 extern P8Motion g_68a8;
-extern int g_68c8;
-extern int g_68cc;
-extern int g_68d0;
 extern BlurTrack *g_68d4;
 extern ParticleShake *g_68d8;
 extern u8 fn_10f0[];

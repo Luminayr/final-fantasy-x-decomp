@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     s16 s00;
     s16 s02;
@@ -17,8 +18,6 @@ extern u8 *D_01B007C4;
 extern u8 *D_01B007C8;
 extern u8 *D_01B007CC;
 extern u8 *D_01B007D4;
-extern int D_01B007D8;
-extern void *D_01B007DC;
 extern HeapCfg *D_01B007E0;
 extern HeapMgr D_01B007E8;
 extern PtHeader D_01B00FA0;
@@ -34,7 +33,6 @@ extern u8 D_01B043E0;
 extern u8 D_01B5FB10;
 
 extern int func_01B03408(char *, ...);
-extern void func_01B03438(char *);
 extern void func_01B03D28(void *, void *, int);
 extern void *func_0013B150(int);
 

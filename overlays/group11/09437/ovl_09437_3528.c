@@ -2,16 +2,12 @@
 #include "common.h"
 
 #include "vector_ops.h"
+#include "externs.h"
 extern const P8MotCmd D_01B00A90[];
-extern u8 D_01B0A508[];
 extern P8Motion D_01B0A5B0;
-extern u8 *D_01B0A5F0;
 
-extern void func_01B04D38(s32, void *);
-extern void func_01B052B8(s32, void *, void *);
 extern void func_01B054B0(int, P8Motion *, const P8MotCmd *);
 extern s32 func_01B063E8(void *, void *, s32, s32, s32, s32, float);
-extern void func_01B09C50(void *, s32, s32, float, float);
 
 static inline void wrap_angle(float *p, float d) {
     float a = *p + d;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -64,8 +65,6 @@ typedef struct {
 } Arg6I_09418_3c58;
 
 extern u8 (*D_01B005E4)[0x100];
-extern u8 D_01B00900[];
-extern u8 D_01B00930[];
 extern u8 D_01B00B58[];
 extern u8 D_01B00B78[];
 extern u8 D_01B00CA0[];
@@ -74,18 +73,10 @@ extern Obj15A0 D_01B015A0;
 extern Mat30 D_01B016F0[6];
 extern u8 D_01B01BD0[];
 extern u8 D_01B01D20[2][0x150];
-extern u8 D_01B0F4D0[];
 extern void *D_01B0F4FC;
 
-extern float Sg_GetSuimen(void);
 extern void func_01B05D18(void *);
-extern void func_01B08AB8(void *);
 extern void func_01B08F88(void *);
-extern void func_01B0A6B0(void *);
-extern void func_01B0C048(void *);
-extern void func_01B0C098(void *);
-extern void func_01B0C1A0(void *);
-extern void func_01B0D0A0(void *);
 
 void func_01B03C58(TaskArg3C58 *a0)
 {

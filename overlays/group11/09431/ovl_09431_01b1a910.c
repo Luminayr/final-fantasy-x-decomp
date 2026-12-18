@@ -1,24 +1,18 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-extern u8 D_01B00B08[];
 
 extern void func_01B1A6C8(void *, float, void *, void *, int, int, void *, int, void *);
-extern void func_01B20BC8(void *);
-extern void func_01B20C38(void *);
-extern void func_01B20D88(void *);
-extern void func_01B224C0(void *);
 extern void func_01B261F0(void *);
 extern void func_01B26240(void *);
 extern void func_01B26338(void *);
-extern void func_01B278C0(void *);
-extern void func_01B27968(void *);
 extern void func_01B28D10(void *);
 extern void func_01B28DB8(void *);
 extern void func_01B2CCC8(void *);
 extern void func_01B2CCF0(void *);
 
 #include "../../types/Targets.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad[0x18];

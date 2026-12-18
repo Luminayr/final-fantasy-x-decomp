@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct Node20610 {
     void **vtbl;              /* 0x000 */
     struct Node20610 *prev;   /* 0x004 */
@@ -35,9 +36,6 @@ typedef struct InitMsg20610 {
     Node20610 *p0C;
 } InitMsg20610;
 
-extern u8 g_sym_0880[];
-extern u8 g_sym_08b0[];
-extern u8 g_sym_08e0[];
 extern void *g_vtbl_9a20[];
 
 static inline void link_node(Node20610 *n, Node20610 *parent)

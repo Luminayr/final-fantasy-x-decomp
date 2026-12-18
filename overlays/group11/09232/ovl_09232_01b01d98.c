@@ -1,10 +1,7 @@
 #include "common.h"
+#include "externs.h"
 
-extern float D_01B00798;
-extern float D_01B009F0[4];
-extern u8 D_01B00A00[];
 extern void *D_01B006A8;
-extern u8 D_01B00BC8[];
 extern u8 D_01B00A50[];
 extern u8 D_01B00A80[];
 extern int D_01B00AB4;

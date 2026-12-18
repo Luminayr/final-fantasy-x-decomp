@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     int w00;
     int count;
@@ -20,10 +21,7 @@ typedef struct {
 
 extern Info510_09310_1858 D_01B00510;
 extern Elem90_09310_1858 D_01B06C70[];
-extern int D_01B0715C;
-extern int D_01B07160;
 
-extern void func_01B03B68(int, void *, float *);
 
 static inline void wrap_angle(float *p, float d)
 {

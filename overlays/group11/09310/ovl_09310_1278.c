@@ -4,6 +4,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     int w00;
     int count;
@@ -28,20 +29,12 @@ extern const P8MotCmd D_01B004B8[];
 extern P8Motion D_01B06C48;
 extern Elem90_09310_1278 D_01B06C70[];
 extern BlurTrack D_01B070F0;
-extern u8 D_01B07110[];
 extern u8 *D_01B07150;
 extern u8 *D_01B07154;
-extern float D_01B07158;
-extern int D_01B0715C;
-extern int D_01B07160;
-extern int D_01B07164;
-extern int D_01B07168;
-extern int D_01B0716C;
 extern P8PppMgr D_01B07170;
 extern P8PObj D_01B071B0;
 extern u8 *D_01B072E0;
 extern u8 *D_01B072E4;
-extern u8 D_01B0CBD0[];
 extern u8 D_01B7A3C0[];
 
 extern void func_01B01710(P8Task *);
@@ -49,10 +42,7 @@ extern void func_01B01740(P8Task *);
 extern void func_01B01B00(P8Task *);
 extern void func_01B01D88(void);
 extern float func_01B02250(int);
-extern void func_01B02378(int, float *, int);
-extern void func_01B03468(int, int);
 extern void func_01B035E8(int, void *);
-extern void func_01B03B68(int, void *, float *);
 extern void func_01B03D60(int, P8Motion *, const P8MotCmd *);
 extern void func_01B04420(void *, void *, void *);
 extern P8Task *func_01B04938(P8TaskFn);

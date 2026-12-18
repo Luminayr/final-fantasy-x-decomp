@@ -1,11 +1,10 @@
 #include "common.h"
+#include "externs.h"
 
 typedef struct {
     u8 *obj;
 } ArgE9A0;
 
-extern void g_fn_1cc8(void *);
-extern void g_fn_6e90(void *);
 
 void func_01B0E9A0(ArgE9A0 *a)
 {

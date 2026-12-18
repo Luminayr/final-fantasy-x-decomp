@@ -1,6 +1,7 @@
 typedef unsigned char u8;
 #include "../../types/Msg1_09386.h"
 #include "../../types/Msg2_09386.h"
+#include "externs.h"
 extern void fn_ovl_1cb0(void);
 extern void fn_ovl_dcb8(void *);
 extern void fn_ovl_2ed8(void *);
@@ -13,13 +14,8 @@ extern void fn_sys_2d02e8(void *, int, int, int);
 extern void fn_sys_2944b0(void *, int, int, int);
 
 extern void *g_ovl_ptr_4c;
-extern void *g_ovl_ptr_668;
-extern void *g_ovl_ptr_ed7c;
 extern u8 g_ovl_dat_a30[];
-extern u8 g_ovl_dat_a48[];
-extern u8 g_ovl_dat_a68[];
 extern u8 g_ovl_dat_50[];
-extern u8 g_ovl_dat_ed50[];
 extern u8 g_ovl_dat_1730[];
 extern u8 g_ovl_buf_db23f0[];
 extern u8 g_ovl_buf_bb23f0[];

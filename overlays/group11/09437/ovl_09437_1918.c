@@ -2,9 +2,8 @@
 #include "common.h"
 #include "ffx/op_timed.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
-extern s32 D_01B0A500;
-extern s32 D_01B0A5FC;
 extern s32 D_01B0A600;
 extern s32 D_01B0A604;
 extern s32 D_01B0A608;

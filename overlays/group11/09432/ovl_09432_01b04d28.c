@@ -3,6 +3,7 @@
 #include "../../types/Ovl09432Ctx.h"
 
 #include "../../types/OvlSub2D0.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -26,10 +27,6 @@ extern u8 D_01B00B50;
 extern void func_01B045A8(void *);
 extern void func_01B06A58(void *);
 extern void func_01B06B38(void *);
-extern void func_01B0E668(void *);
-extern void func_01B0E6E8(void *);
-extern void func_01B0E710(void *);
-extern void func_01B0EA70(void *);
 
 void func_01B04D28(Ovl09432A *a0, void *a1) {
     struct {

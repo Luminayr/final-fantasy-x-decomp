@@ -1,8 +1,6 @@
 #include "ovl_resident.h"
+#include "externs.h"
 /* Scale the effect direction and translate it to the target position. */
-extern float D_01D01510;
-extern float D_01D01520[4];
-extern float D_01D01530[4];
 
 void func_01B00938(float *p, float scale)
 {

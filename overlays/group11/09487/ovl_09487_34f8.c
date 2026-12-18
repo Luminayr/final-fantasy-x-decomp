@@ -5,8 +5,8 @@ typedef float Vec4[4] __attribute__((aligned(16)));
 typedef Vec4 Mat4[4] __attribute__((aligned(16)));
 
 #include "../../types/OvlDraw70.h"
+#include "externs.h"
 
-extern float D_01B00760;
 extern void *D_01B00784;
 extern void *D_01B007B8;
 extern void *D_01B007C4;
@@ -16,7 +16,6 @@ extern int D_01B0341C;
 extern int D_01B03420;
 extern int D_01B03424;
 
-extern void func_01B04E38(void *, float);
 int func_002B7CE8(void *mdc, void *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
 
 static __inline__ void set_draw(OvlDraw70 *d, void **tex, int *frame, int intensity, int blend)

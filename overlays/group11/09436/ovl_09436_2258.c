@@ -2,6 +2,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory");
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory");
@@ -12,11 +13,9 @@ typedef struct {
     s32 count;
 } Cnt2258_09436_2258;
 
-extern u8 *D_01B09358;
 extern Cnt2258_09436_2258 D_01B008F8;
 
 extern void func_01B03E98(s32, s32);
-extern s32 func_01B029D8(s32);
 extern void func_01B03F88(s32, s32);
 
 typedef struct {

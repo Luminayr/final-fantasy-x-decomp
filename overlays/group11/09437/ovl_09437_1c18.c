@@ -4,12 +4,11 @@
 
 #include "vector_ops.h"
 #include "ovl_resident.h"
+#include "externs.h"
 extern u8 *D_01B00CF4;
 extern P9Vm D_01B0A550;
 extern P8Motion D_01B0A5B0;
 extern P8Motion D_01B0A5D0;
-extern u8 *D_01B0A5F0;
-extern u8 *D_01B0A5F8;
 
 extern void func_01B01E58(void);
 extern int func_01B05568(P8Motion *);

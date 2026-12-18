@@ -1,6 +1,7 @@
 #include "effect_character.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x520];
     s32 count;              /* 0x520 */
@@ -38,11 +39,8 @@ typedef struct {
     ObjA340 *obj;           /* 0x04 */
 } ArgA340;
 
-extern u8 g_sym_08b0[];
 extern u8 g_sym_0b28[];
-extern void *g_ptr_2e0d4;
 extern s32 g_tbl_06a0[];
-extern void *g_ptr_0730;
 
 extern void func_01B20DF0(void *m);
 extern void func_01B261F0(void *m);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -58,24 +59,14 @@ extern u_long128 D_01B00630[];
 extern u_long128 D_01B006A0[];
 extern u_long128 D_01B00710[];
 extern u8 D_01B008A0[];
-extern u8 D_01B00900[];
-extern u8 D_01B00930[];
 extern u8 D_01B00B58[];
 extern u8 D_01B00B78[];
 extern u8 D_01B00BA0[];
 extern Obj30 D_01B016F0;
 extern u8 D_01B01A80[];
-extern u8 D_01B0F4D0[];
 extern int D_01B0F4FC;
 
-extern float Sg_GetSuimen(void);
-extern void func_01B08AB8(void *);
 extern void func_01B099F8(void *);
-extern void func_01B0A6B0(void *);
-extern void func_01B0C048(void *);
-extern void func_01B0C098(void *);
-extern void func_01B0C1A0(void *);
-extern void func_01B0D0A0(void *);
 
 void func_01B04120(Arg4120 *a0)
 {

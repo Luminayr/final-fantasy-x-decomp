@@ -4,6 +4,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef unsigned int u128 __attribute__((mode(TI)));
 
 typedef union QWord_09351 {
@@ -12,8 +13,6 @@ typedef union QWord_09351 {
 } QWord_09351;
 
 extern ParticleScene9351 *D_01B0E828;
-extern s32 D_01B011F4;
-extern u8 D_01B0D6B8[];
 extern void D_01B05658(ParticleModel *);
 extern P8Motion D_01B0E808;
 

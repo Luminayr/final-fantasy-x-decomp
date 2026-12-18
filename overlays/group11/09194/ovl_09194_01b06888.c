@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     void *task;
     u8 *work;
@@ -8,36 +9,25 @@ typedef struct {
 
 extern void *D_01B00668;
 extern void *D_01B00680;
-extern u8 D_01B007A0[];
-extern u8 D_01B00800[];
-extern u8 D_01B00830[];
-extern u8 D_01B00A78[];
-extern u8 D_01B00AB8[];
 extern u8 D_01B00B20[];
 extern u8 D_01B00CB0[];
 extern u8 D_01B00F80[];
 extern u8 D_01B01000[];
-extern s32 D_01B011E0;
-extern s32 D_01B011E4;
-extern u8 D_01B012E0[];
 extern u8 D_01B01420[];
 extern u8 D_01B01458[];
 extern u8 D_01B01490[];
 extern u8 D_01B17B58[];
-extern void *D_01B17B84;
 
 extern void func_001CE2F0(void *, s32);
 extern void func_01B055F0(void *, void *);
 extern void func_01B08738(void *);
 extern void func_01B0C990(void *);
 extern void func_01B0CA98(void *);
-extern void func_01B10348(void *);
 extern void func_01B10EB0(void *);
 extern void func_01B12740(void *);
 extern void func_01B14E70(void *);
 extern void func_01B14EA8(void *);
 extern void func_01B15718(void *);
-extern void func_01B16770(void *);
 
 void func_01B06888(TaskArg6888 *s2)
 {

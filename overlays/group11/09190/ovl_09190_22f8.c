@@ -1,4 +1,5 @@
 #include "ovl_resident.h"
+#include "externs.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 
@@ -73,18 +74,11 @@ typedef struct {
 } OvlStack;
 
 extern int D_01B005F0;
-extern int D_01B006B8;
-extern u8 D_01B006C8;
-extern u8 D_01B00840[];
-extern u8 D_01B00870[];
-extern u8 D_01B00A98[];
 extern u8 D_01B00AB8[];
 extern OvlNode2eb0 D_01B00AE0;
-extern u8 D_01B01020[];
 extern Ovl1060 D_01B01060;
 extern u8 D_01B01120[];
 extern u8 D_01B01150[];
-extern u8 D_01B01180[];
 extern u8 D_01B011B0[];
 extern u8 D_01B01300[];
 extern u8 D_01B01450[];
@@ -92,8 +86,6 @@ extern u8 D_01B01550[];
 extern u8 D_01B01650[];
 extern u8 D_01B01750[];
 extern u8 D_01B01788[];
-extern u8 D_01B0E280[];
-extern void *D_01B0E2AC;
 extern u8 D_01B0E2B0[];
 
 extern int func_001B4E18(int);
@@ -105,13 +97,9 @@ extern void func_01B047E0(void *);
 extern void func_01B07858(void *);
 extern void func_01B07988(void *);
 extern void func_01B07A68(void *);
-extern void func_01B08510(void *);
 extern void func_01B089E0(void *);
-extern void func_01B09D68(void *);
 extern void func_01B0B620(void *);
 extern void func_01B0B658(void *);
-extern void func_01B0BEC8(void *);
-extern void func_01B0CF20(void *);
 
 void ovl_09190_22f8(OvlTask_09190_22f8 *task)
 {
