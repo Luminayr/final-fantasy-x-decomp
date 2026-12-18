@@ -324,7 +324,7 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
             term = -1;
             c = (u8)h->type;
             if (b == term) {
-                goto next_ent; /* DEBT(GOTO): preserve ee-gcc CFG */
+                continue;
             }
         }
     top: {
@@ -471,7 +471,6 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
                 }
             }
         }
-    next_ent:;
     }
 }
 

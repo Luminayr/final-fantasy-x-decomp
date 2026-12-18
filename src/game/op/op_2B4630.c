@@ -232,13 +232,13 @@ s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
     switch (kind) {
     case 2:
         ret = 0;
-        goto ret0; /* DEBT(GOTO): preserve ee-gcc CFG */
+        break;
     case 3:
         ret = 0;
-        goto ret0; /* DEBT(GOTO): preserve ee-gcc CFG */
+        break;
     case 6:
         ret = 0;
-        goto ret0; /* DEBT(GOTO): preserve ee-gcc CFG */
+        break;
     default: {
         off = kind << 1;
         p = (u8 *)base + off;
@@ -254,7 +254,6 @@ s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
         break;
     }
     }
-ret0:
     return ret;
 set: {
     u32 ioff = idx * sizeof(void *);

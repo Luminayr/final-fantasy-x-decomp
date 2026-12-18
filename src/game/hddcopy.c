@@ -779,18 +779,18 @@ int func_00167488(void)
                 s32 neg_c2 = -chunk2;
                 ret = func_002FC8E8(fd, neg_c2, 1);
                 if (ret < 0) {
-                    goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
+                    continue;
                 }
                 ret = func_002FCB20(fd, buf2, chunk2);
                 if (ret != rem) {
-                    goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
+                    break;
                 }
                 if (func_002EEE88(buf1, buf2, chunk2) == 0) {
-                    goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
+                    break;
                 }
                 ret = func_002FC8E8(fd, neg_c2, 1);
                 if (ret < 0) {
-                    goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
+                    continue;
                 }
             }
             {
@@ -821,20 +821,20 @@ int func_00167488(void)
         big_chunk_write:
             ret = func_002FCD90(fd, buf1, 0x100000);
             if (ret < 0) {
-                goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
+                continue;
             }
             ret = func_002FC8E8(fd, -0x100000, 1);
             if (ret < 0) {
-                goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
+                continue;
             }
             ret = func_002FCB20(fd, buf2, 0x100000);
             if (ret != max_chunk) {
-                goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
+                break;
             }
             if (func_002EEE88(buf1, buf2, 0x100000) != 0) {
                 ret = func_002FC8E8(fd, -0x100000, 1);
                 if (ret < 0) {
-                    goto close_and_check;
+                    continue;
                 }
                 {
                     register int wr __asm__("$2") = write_retry;
@@ -852,7 +852,7 @@ int func_00167488(void)
             rem -= 0x100000;
             lba += 0x200;
             if (rem <= 0) {
-                goto close_and_check; /* DEBT(GOTO): preserve ee-gcc CFG */
+                break;
             }
             lba32 = (s32)lba;
 
@@ -878,7 +878,6 @@ int func_00167488(void)
             ret = func_002FCD90(fd, buf1, chunk);
         } while (ret >= 0);
 
-    close_and_check:
         func_002FC768(fd);
         func_002FE638(path, 0);
         if (ret == 0) {

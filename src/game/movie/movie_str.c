@@ -482,7 +482,7 @@ void func_0015CB00(void)
                 func_001577A8(D_0056B8A8, (char *)D_0056B848, 0x2C5);
             }
             if ((_movm_D_0030DDF0->w505C0 & 8) != 0) {
-                goto end_outer; /* DEBT(GOTO): preserve ee-gcc CFG */
+                break;
             }
         }
     end_outer:

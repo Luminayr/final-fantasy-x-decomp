@@ -738,9 +738,8 @@ s32 func_002E1C70(void) {
             __asm__("" : : : "$3");
             D_005663F0 = 0;
             func_002F8400(D_005663E8);
-            goto block_6; /* DEBT(GOTO): preserve ee-gcc CFG */
+            return 0;
         }
-block_6:
         return 0;
     }
     return 0;
@@ -768,9 +767,8 @@ s32 func_002E1D20(void) {
             __asm__("" : : : "$3");
             D_005663F0 = 0;
             func_002F8400(D_005663E8);
-            goto block_6; /* DEBT(GOTO): preserve ee-gcc CFG */
+            return 0;
         }
-block_6:
         return 0;
     }
     return 0;

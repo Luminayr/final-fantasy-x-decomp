@@ -110,7 +110,7 @@ retry:
             o->state = 0x10;
             goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        goto done_load; /* DEBT(GOTO): preserve ee-gcc CFG */
+        break;
     case 0x10:
         o->timer = 8;
         o->state = 0x11;
@@ -122,7 +122,7 @@ retry:
             o->state = 0x40;
             goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        goto done_w20; /* DEBT(GOTO): preserve ee-gcc CFG */
+        break;
     case 0x40:
         o->state = 0x41;
         o->w20 = 4;
@@ -170,10 +170,10 @@ retry:
             o->state = 0x1000;
             goto retry; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        goto done_w20; /* DEBT(GOTO): preserve ee-gcc CFG */
+        break;
     case 0x1000:
         if ((o->uBF8 & 0x2000) == 0) {
-            goto done_load; /* DEBT(GOTO): preserve ee-gcc CFG */
+            break;
         }
         if (o->w6A8 & 4) {
             c0[0] = o->sub470;
@@ -205,12 +205,10 @@ retry:
             tmr = o->timer;
             goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        goto done_load; /* DEBT(GOTO): preserve ee-gcc CFG */
+        break;
     }
 
-done_load:
     tmr = o->timer;
-done_w20:
     w20 = o->w20;
 done:
     {

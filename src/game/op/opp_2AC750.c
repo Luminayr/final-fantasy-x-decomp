@@ -1079,7 +1079,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 w->phase = e;
                 w->scale = f0;
                 if (p4) {
-                    goto next;
+                    continue;
                 }
             }
             goto done;

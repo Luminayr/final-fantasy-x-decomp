@@ -1465,7 +1465,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
     next_prim:
         switch ((s8)ptByte) {
         case OMD_G3:
-            goto case_0;
+            break;
         case OMD_GT3:
             goto case_2;
         case OMD_G4:
@@ -1475,7 +1475,6 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
         default:
             goto done_prim;
         }
-        case_0:
             MODEL_DRAW(spr)->dma[0] = 0x20000009ULL;
             MODEL_RENDER(spr)->primitiveTag.control = 0x8035C00000008001ULL;
             MODEL_RENDER(spr)->primitiveTag.registers = 0x414141EEULL;

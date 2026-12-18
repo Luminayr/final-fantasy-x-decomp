@@ -423,7 +423,7 @@ void *op_malloc(void *a, int size)
                 func_00120108(D_00574590);
                 *(int *)0 = 0;
             }
-            goto alloc; /* DEBT(GOTO): preserve ee-gcc CFG */
+            break;
         }
     } while (1);
 alloc:

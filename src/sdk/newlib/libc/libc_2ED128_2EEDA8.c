@@ -91,13 +91,12 @@ int func_002EEE88(const void *src1, const void *src2, int size)
             n -= 16;
             if (!last)
                 continue;
-            goto tail; /* DEBT(GOTO): preserve ee-gcc CFG */
+            break;
         mismatch:
             a -= 16;
             break;
         } while (1);
     }
-tail:
     while (n--) {
         if (*a != *b)
             return *a - *b;

@@ -56,7 +56,7 @@ char *func_002F0458(const char *string, int c)
                 __asm__("" : "=r"(low) : "0"(diff)); /* DEBT(FAKE): Expose low from diff without emitting a move. */
                 high = low | high;
                 if (high)
-                    goto bytes; /* DEBT(GOTO): preserve ee-gcc CFG */
+                    break;
                 MMI_OP3V("pxor", diff, block, needles);
                 MMI_OP3V("psubb", inverse, diff, quadOnes);
                 MMI_OP2Z("pnor", diff, diff);
@@ -95,7 +95,7 @@ char *func_002F0458(const char *string, int c)
                         {
                             unsigned long hasZero = delta & inverse & signs;
                             if (hasZero)
-                                goto bytes; /* DEBT(GOTO): preserve ee-gcc CFG */
+                                break;
                             delta = value ^ pattern;
                         }
                         inverse = ~delta;
@@ -105,7 +105,6 @@ char *func_002F0458(const char *string, int c)
             }
         }
     }
-bytes:
     {
         unsigned long byte;
         unsigned long found;
