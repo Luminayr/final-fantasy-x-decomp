@@ -1,18 +1,9 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-typedef struct {
-    u8 pad0[0x20];
-    float vec20[4];
-} VecNode5008;
-
-typedef struct {
-    u8 pad0[0x150];
-} MtxNode5008;
-
-typedef struct {
-    u8 pad0[0x100];
-} DrawNode5008;
+#include "../../types/VecNode5008.h"
+#include "../../types/MtxNode5008.h"
+#include "../../types/DrawNode5008.h"
 
 typedef struct {
     u8 pad0[0x460];
@@ -30,7 +21,8 @@ typedef struct {
     s32 f2C94;                  /* 0x2C94 */
     float f2C98;                /* 0x2C98 */
     float f2C9C;                /* 0x2C9C */
-} Obj5008;
+} Obj5008_09647;
+typedef Obj5008_09647 Obj5008;
 
 typedef struct {
     void *task;

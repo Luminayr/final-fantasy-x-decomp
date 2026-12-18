@@ -23,7 +23,7 @@ extern P8Motion g_ovl_55f8;
 extern BlurTrack g_ovl_5618;
 extern ParticleShake g_ovl_5638;
 extern void *g_ovl_ptr_5668;
-extern TargetMotion g_ovl_5670[];
+extern TargetMotion_09342 g_ovl_5670[];
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_59b0;
 extern void *g_ovl_ptr_5ae0;
@@ -67,7 +67,7 @@ int ovl_09342_0990(void)
     u8 *res;
     P8PppMgr *mgr;
     P8PObj *ctx;
-    TargetMotion *work;
+    TargetMotion_09342 *work;
     ParticleShake *shk;
     BlurTrack *f;
     P8Task *t;

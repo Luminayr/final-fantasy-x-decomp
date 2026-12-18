@@ -28,14 +28,6 @@ typedef struct {
     ObjD1F0 *obj;       /* 0x04 */
 } ArgD1F0;
 
-typedef struct {
-    void *p00;
-    void *p04;
-    void *p08;
-    void *p0C;
-    void *p10;
-    void *p14;
-} MsgBC98;
 
 typedef struct {
     void *p00;

@@ -20,10 +20,6 @@ typedef struct {
     void *p8;
 } Msg3_09557_2c48;
 
-typedef struct {
-    void *p0;
-    void *p4;
-} Msg2_09557_2c48;
 
 typedef struct {
     void *p0;

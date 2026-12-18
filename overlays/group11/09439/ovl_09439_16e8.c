@@ -43,7 +43,7 @@ void func_01B01848(void);
 
 void func_01B016E8(P8Task *a0)
 {
-    SceneWork *w = D_01B081A0;
+    SceneWork_09439 *w = D_01B081A0;
     int r = func_01B07940(&D_01B08120);
 
     if (func_0011ABB8() == 0) {
@@ -58,7 +58,7 @@ void func_01B016E8(P8Task *a0)
 
 void func_01B01780(P8Task *task)
 {
-    SceneWork *w = D_01B081A0;
+    SceneWork_09439 *w = D_01B081A0;
     int r;
 
     if (func_0011ABB8() == 0) {
@@ -73,7 +73,7 @@ void func_01B01780(P8Task *task)
 
 void func_01B017F0(void)
 {
-    SceneWork *w = D_01B081A0;
+    SceneWork_09439 *w = D_01B081A0;
 
     func_01B02120(-1, w->origin, 0);
     w->yaw = func_01B01FF8(-1);
@@ -90,14 +90,14 @@ void func_01B01848(void)
 
 void func_01B01850(void)
 {
-    SceneWork *w = D_01B081A0;
+    SceneWork_09439 *w = D_01B081A0;
 
     w->characterKey = func_00297C28(func_01B01F68(-1), 0, 0, 0, 0, 0, 0);
 }
 
 void func_01B018A0(void)
 {
-    SceneWork *w = D_01B081A0;
+    SceneWork_09439 *w = D_01B081A0;
     P8PObj *p = &w->objects[4];
     u8 *attachment;
     ColorTrack *color;
@@ -153,7 +153,7 @@ void func_01B01A70(void)
 {
     u8 buf[16];
     u8 *tbl;
-    SceneWork *w = D_01B081A0;
+    SceneWork_09439 *w = D_01B081A0;
     P8PObj *object = &w->objects[6];
     TargetTrack *track = w->targets;
     int delay = 0;
@@ -215,7 +215,7 @@ void func_01B01A70(void)
 
 void func_01B01D28(void)
 {
-    SceneWork *w = D_01B081A0;
+    SceneWork_09439 *w = D_01B081A0;
 
     func_00297CE8((struct Chr *)w->characterKey);
     w->characterKey = -1;

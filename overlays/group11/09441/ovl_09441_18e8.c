@@ -8,7 +8,7 @@ int func_01B05D28(void *a0, void *a1);
 
 void func_01B018E8(P8Task *task)
 {
-    SceneWork *s0 = D_01B093A8;
+    SceneWork_09441 *s0 = D_01B093A8;
     int v1;
 
     if (func_0011ABB8() == 0) {

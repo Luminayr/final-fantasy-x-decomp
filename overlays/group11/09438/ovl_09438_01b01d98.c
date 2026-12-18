@@ -7,7 +7,7 @@ extern void func_01B034B0(s32, s32);
 
 void ovl_09438_01b01d98(P8Task *a0)
 {
-    SceneWork *work = D_01B09058;
+    SceneWork_09438 *work = D_01B09058;
     float *vel;
     float *pos;
     float *m;

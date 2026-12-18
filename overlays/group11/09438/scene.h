@@ -22,9 +22,9 @@ typedef struct {
     u8 attachment[0x40];
     float yaw;
     int moveFrames, characterKey, flightFrames, ready;
-} SceneWork;
+} SceneWork_09438;
 
-extern SceneWork *D_01B09058;
+extern SceneWork_09438 *D_01B09058;
 extern P8PppMgr D_01B08F90;
 extern u8 *D_01B08FD4;
 

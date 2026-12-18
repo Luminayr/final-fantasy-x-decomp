@@ -30,13 +30,6 @@ typedef struct {
     s32 w4D0;
 } Work4E0;
 
-typedef struct {
-    u8 pad00[0xC0];
-    float fC0;
-    float fC4;
-    u8 padC8[0x8];
-    Vec4 vecD0;
-} Obj3A0;
 
 typedef struct {
     u8 pad00[0x14];

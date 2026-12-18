@@ -19,7 +19,7 @@ extern float D_01B00530[][4];
 
 extern void func_01B02A30(int, float *, int);
 
-void func_01B013C0(TargetMotion *s2)
+void func_01B013C0(TargetMotion_09492 *s2)
 {
     float v0[4];
     float v1[4];

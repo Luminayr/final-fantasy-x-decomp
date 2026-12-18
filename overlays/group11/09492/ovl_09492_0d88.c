@@ -12,7 +12,7 @@ extern void func_01B00EE0(int);
 void func_01B00D88(void)
 {
     TargetScene *s2 = D_01B09098;
-    TargetMotion *s1 = &s2->motion;
+    TargetMotion_09492 *s1 = &s2->motion;
     int res;
 
     func_01B02A30(-1, s2->origin, 0);

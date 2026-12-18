@@ -3,7 +3,6 @@
 #include "p8_particle_setup.h"
 /* 09425 effect initializer (580 B). */
 
-typedef struct { u8 pad00[0x20]; } OvlSnd_09425_0aa0;
 typedef struct {
     int w0;
     int w4;

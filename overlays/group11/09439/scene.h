@@ -17,9 +17,10 @@ typedef struct {
     float yaw;
     u8 pad15A4[4];
     int characterKey, ready;
-} SceneWork;
+} SceneWork_09439;
+typedef SceneWork_09439 SceneWork;
 
-extern SceneWork *D_01B081A0;
+extern SceneWork_09439 *D_01B081A0;
 extern P8PppMgr D_01B080D8;
 extern u8 *D_01B0811C;
 

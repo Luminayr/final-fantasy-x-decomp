@@ -10,9 +10,9 @@ extern void func_01B08DB8(TargetTrack *, s32);
 
 void func_01B02780(void) {
     float v[4];
-    SceneWork *base = D_01B093A8;
+    SceneWork_09441 *base = D_01B093A8;
     TargetTrack *track = base->tracks;
-    TargetMotion *motion = base->motion;
+    TargetMotion_09441 *motion = base->motion;
     s32 count;
     s32 i;
     P8Task *t;

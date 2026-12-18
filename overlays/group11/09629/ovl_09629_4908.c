@@ -27,11 +27,6 @@ typedef struct {
     Src4908_09629_4908 *src;
 } Arg4908_09629_4908;
 
-typedef struct {
-    Obj4908_09629_4908 *dst;
-    int w04;
-    u16 h08;
-} Arg4938_09629_4908;
 
 void func_01B04908(Arg4908_09629_4908 *a)
 {

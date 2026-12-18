@@ -34,10 +34,6 @@ typedef struct {
     int w28;
 } Obj15A0;
 
-typedef struct {
-    void *p00;
-    void *p04;
-} Arg2_09418_3c58;
 
 typedef struct {
     void *p00;

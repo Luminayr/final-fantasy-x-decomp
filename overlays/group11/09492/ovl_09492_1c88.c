@@ -17,7 +17,7 @@ extern float func_01B06228(float *, float *);
 extern void func_01B06718(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *func_01B08A98(void);
 
-int func_01B01C88(TargetMotion *sub)
+int func_01B01C88(TargetMotion_09492 *sub)
 {
     float pos[4];
 
@@ -25,7 +25,7 @@ int func_01B01C88(TargetMotion *sub)
     return func_01B06228(pos, sub->waypoint) < 30.0f;
 }
 
-int func_01B01CE0(TargetMotion *sub)
+int func_01B01CE0(TargetMotion_09492 *sub)
 {
     float pos[4];
 
@@ -36,7 +36,7 @@ int func_01B01CE0(TargetMotion *sub)
 void func_01B01D38(void)
 {
     TargetScene *w = D_01B09098;
-    TargetMotion *sub = &w->motion;
+    TargetMotion_09492 *sub = &w->motion;
 
     sub->count = func_01B03E20(sub->targets);
     sub->next = 0;
@@ -65,7 +65,7 @@ void func_01B01DA8(float *pos)
     func_01B02B60(-1, pos);
 }
 
-int func_01B01E18(TargetMotion *sub)
+int func_01B01E18(TargetMotion_09492 *sub)
 {
     float pos[4];
     float rot[4];
@@ -120,7 +120,7 @@ void func_01B01ED0(void)
     }
 }
 
-int func_01B02078(TargetMotion *sub)
+int func_01B02078(TargetMotion_09492 *sub)
 {
     float pos[4];
     float t;

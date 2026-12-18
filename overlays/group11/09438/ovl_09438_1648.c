@@ -40,7 +40,7 @@ void func_01B01828(void);
 
 void func_01B01648(P8Task *a0)
 {
-    SceneWork *w = D_01B09058;
+    SceneWork_09438 *w = D_01B09058;
     int r;
 
     func_01B063F0();
@@ -58,7 +58,7 @@ void func_01B01648(P8Task *a0)
 
 void func_01B016F0(P8Task *task)
 {
-    SceneWork *w = D_01B09058;
+    SceneWork_09438 *w = D_01B09058;
     int r;
 
     if (func_0011ABB8() == 0) {
@@ -75,7 +75,7 @@ void func_01B01760(void)
 {
     float rot[4];
     float ofs[4];
-    SceneWork *w = D_01B09058;
+    SceneWork_09438 *w = D_01B09058;
     float *p;
 
     func_01B02748(-1, w->origin, 0);
@@ -104,14 +104,14 @@ void func_01B01828(void)
 
 void func_01B01830(void)
 {
-    SceneWork *w = D_01B09058;
+    SceneWork_09438 *w = D_01B09058;
 
     w->characterKey = func_00297C28(func_01B02590(-1), 0, 0, 0, 0, 0, 0);
 }
 
 void func_01B01880(void)
 {
-    SceneWork *w = D_01B09058;
+    SceneWork_09438 *w = D_01B09058;
 
     func_00297CE8((struct Chr *)w->characterKey);
     w->characterKey = -1;
@@ -122,7 +122,7 @@ void func_01B018B8(P9Vm *command)
     float pos[4];
     float rot[4];
     float ofs[4];
-    SceneWork *w = D_01B09058;
+    SceneWork_09438 *w = D_01B09058;
 
     func_01B02748(-1, pos, 0);
     rot[0] = 0.0f;
@@ -211,7 +211,7 @@ void func_01B019B8(void)
 void func_01B01C60(P9Vm *command)
 {
     float pos[4];
-    SceneWork *w = D_01B09058;
+    SceneWork_09438 *w = D_01B09058;
     float *p1;
     float *p0;
     float t;

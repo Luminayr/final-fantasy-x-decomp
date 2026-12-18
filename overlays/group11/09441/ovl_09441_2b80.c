@@ -11,7 +11,7 @@ static inline void copy_vec(void *dst, void *src) {
 extern void func_01B061E8(P8PObj *);
 
 void func_01B02B80(void) {
-    SceneWork *s = D_01B093A8;
+    SceneWork_09441 *s = D_01B093A8;
     P8PObj *obj;
     ColorTrack *p;
     float c04;

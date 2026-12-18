@@ -17,15 +17,6 @@ typedef struct {
     u8 pad[3];
 } Msg31580;
 
-typedef struct {
-    u8 pad00[24];
-    unsigned int state;
-    float t1;
-    float t2;
-    int idx;
-    int frame;
-    int sub;
-} Ovl9374Ctx;
 
 void ovl_09374_31080(void **arg) {
     u8 *ctx = (u8 *)arg[1];

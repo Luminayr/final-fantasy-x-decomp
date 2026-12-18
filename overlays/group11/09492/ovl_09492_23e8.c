@@ -2,13 +2,13 @@
 #include "externs.h"
 
 
-extern void func_01B01B70(TargetMotion *);
-extern int func_01B01C88(TargetMotion *);
-extern int func_01B01CE0(TargetMotion *);
-extern int func_01B01E18(TargetMotion *);
-extern int func_01B02078(TargetMotion *);
-extern void func_01B021B0(TargetMotion *);
-extern void func_01B02358(TargetMotion *);
+extern void func_01B01B70(TargetMotion_09492 *);
+extern int func_01B01C88(TargetMotion_09492 *);
+extern int func_01B01CE0(TargetMotion_09492 *);
+extern int func_01B01E18(TargetMotion_09492 *);
+extern int func_01B02078(TargetMotion_09492 *);
+extern void func_01B021B0(TargetMotion_09492 *);
+extern void func_01B02358(TargetMotion_09492 *);
 extern void func_01B029C0(int, float);
 extern void func_01B02A30(int, void *, int);
 extern void func_01B04770(P8Motion *, int);
@@ -22,7 +22,7 @@ static __inline__ void copy_vec4(void *dst, void *src)
 void func_01B023E8(P9Vm *a0)
 {
     float pos[4];
-    TargetMotion *s = &D_01B09098->motion;
+    TargetMotion_09492 *s = &D_01B09098->motion;
 
     switch (s->phase) {
     case 0:

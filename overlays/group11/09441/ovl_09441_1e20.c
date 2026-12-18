@@ -4,7 +4,7 @@ extern float func_01B067C0(float, float, float, float, float, float);
 
 void func_01B01E20(void) {
     float tmp[4];
-    SceneWork *s = D_01B093A8;
+    SceneWork_09441 *s = D_01B093A8;
     s32 rem;
     float t;
     float *p0;

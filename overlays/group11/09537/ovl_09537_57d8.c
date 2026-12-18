@@ -55,9 +55,6 @@ typedef struct {
     void *p14;
 } OvlArgs6_09537_57d8;
 
-typedef struct {
-    void *p00;
-} OvlArgs1;
 
 extern float g_378[];
 extern u8 g_510[];

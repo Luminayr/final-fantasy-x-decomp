@@ -32,7 +32,6 @@ typedef struct {
 typedef struct { void *a; void *b; void *c; } Args3_09140_1818;
 typedef struct { void *a; void *b; } Args2_09140_1818;
 typedef struct { void *a; void *b; int c; u8 d; } Args3B;
-typedef struct { void *a; void *b; void *c; void *d; void *e; void *f; } Args6P_09140_1818;
 typedef struct { void *a; void *b; int c; } Args2I;
 typedef struct { void *a; void *b; void *c; int d; void *e; int f; } ArgsB590;
 typedef struct { void *a; void *b; void *c; void *d; int e; int f; } ArgsAD20;

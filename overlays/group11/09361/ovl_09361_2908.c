@@ -39,9 +39,6 @@ typedef struct {
     float f6C;
 } Ovl9361Fade;
 
-typedef struct {
-    void *a0;
-} Msg1_09361_2908;
 
 typedef struct {
     void *a0;

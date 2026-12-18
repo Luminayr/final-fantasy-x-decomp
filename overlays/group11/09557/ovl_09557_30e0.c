@@ -11,11 +11,6 @@ typedef struct {
     void *p14;
 } Msg30E0;
 
-typedef struct {
-    void *p0;
-    u8 pad4;
-    u8 b5;
-} Msg30E0B;
 
 
 extern void func_01B02F60(void *);

@@ -6,7 +6,7 @@
 extern s32 D_01B0058C;
 extern void D_01B00970(P8Task *);
 extern P8Motion D_01B055F8;
-extern TargetMotion D_01B05670[];
+extern TargetMotion_09342 D_01B05670[];
 extern u8 D_01B05970[];
 extern u8 *D_01B05AE4;
 
@@ -48,7 +48,7 @@ void ovl_09342_0ed0(P8Task *a0)
 void ovl_09342_0fb0(P8Task *a0)
 {
     MotionVector v00;
-    TargetMotion *e = a0->arg.work;
+    TargetMotion_09342 *e = a0->arg.work;
 
     if (e->delay > 0) {
         e->delay--;

@@ -48,11 +48,11 @@ typedef struct {
     frame->field; \
 })
 
-extern void func_01B013C0(TargetMotion *);
+extern void func_01B013C0(TargetMotion_09492 *);
 extern void func_01B02A30(int, float *, int);
 extern float func_01B02DA0(int);
 
-void func_01B01610(TargetMotion *motion)
+void func_01B01610(TargetMotion_09492 *motion)
 {
     MotionVectors vectors;
     /* DEBT(REG): Keep the selected target in s2 across position queries. */

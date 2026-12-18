@@ -1,7 +1,7 @@
 #include "scene.h"
 
 void func_01B02CC8(void) {
-    SceneWork *s = D_01B093A8;
+    SceneWork_09441 *s = D_01B093A8;
     ColorTrack *p = &s->colors[1];
 
     p->end[2] = 0xFF;

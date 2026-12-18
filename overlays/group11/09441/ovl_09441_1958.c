@@ -9,7 +9,7 @@ extern void func_01B00C70(P8Motion *);
 
 void func_01B01958(void) {
     float v[4];
-    SceneWork *s = D_01B093A8;
+    SceneWork_09441 *s = D_01B093A8;
     s32 id;
     s32 *p;
     s32 res;
@@ -40,7 +40,7 @@ void func_01B01958(void) {
         /* DEBT(ORDER): Read yaw before initializing the scene counters. */
         float y = *(volatile float *)&v[1];
         /* DEBT(ORDER): Preserve the three state stores before the yaw update. */
-        volatile SceneWork *state = s;
+        volatile SceneWork_09441 *state = s;
         state->turnFrames = 0x10;
         state->characterKey = -1;
         state->ready = 0;

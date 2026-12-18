@@ -25,22 +25,6 @@ typedef struct {
     u8 pad7C[0x824];
 } ElemC758;                 /* size 0x8A0 */
 
-typedef struct {
-    u8 pad00[0x18];
-    s32 w18;                /* 0x0018 */
-    s32 w1C;                /* 0x001C */
-    u32 pad20;
-    s32 w24;                /* 0x0024 */
-    s32 w28;                /* 0x0028 */
-    s32 w2C[3];             /* 0x002C */
-    float f38[3];           /* 0x0038 */
-    void *p44;              /* 0x0044 */
-    void *p48;              /* 0x0048 */
-    void *p4C;              /* 0x004C */
-    float v50[4];           /* 0x0050 */
-    u8 pad60[0x18];
-    ElemC758 arr[16];       /* 0x0078..0x8A77 (Wait: arr[0].w78 is at 0x78, so arr starts at 0x00!) */
-} ObjC758_Dummy;
 
 typedef struct {
     u8 pad00[0x18];

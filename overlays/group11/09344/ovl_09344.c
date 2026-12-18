@@ -7,9 +7,6 @@
 
 extern void func_001A2F50(int chr, int a1, float out1[4], float out2[4]);
 
-typedef struct {
-    float v[4];
-} KickVec;
 
 extern void func_001A3000(int chr, int a1, float out[4]);
 extern u8 D_01B00608[8];

@@ -16,8 +16,8 @@ void func_01B01F40(P8Task *task) {
     float mat[4][4];
     float v0[4];
     float v1[4];
-    SceneWork *base;
-    TargetMotion *p;
+    SceneWork_09441 *base;
+    TargetMotion_09441 *p;
     s32 i;
 
     if (func_0011ABB8() != 0) {

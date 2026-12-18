@@ -23,7 +23,8 @@ typedef struct {
     s32 f2C94;                  /* 0x2C94 */
     float f2C98;                /* 0x2C98 */
     float f2C9C;                /* 0x2C9C */
-} Obj5008;
+} Obj5008_09194;
+typedef Obj5008_09194 Obj5008;
 
 #include "../../types/TaskCtx5008.h"
 

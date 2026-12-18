@@ -27,7 +27,7 @@ void func_01B02878(int a0, void *a1);
 
 void func_01B01F80(void)
 {
-    SceneWork *w = D_01B09058;
+    SceneWork_09438 *w = D_01B09058;
     float ang;
     u8 *attachment;
     ColorTrack *color;
@@ -119,7 +119,7 @@ void func_01B01F80(void)
 void func_01B02258(P9Vm *command)
 {
     float pos[4];
-    SceneWork *w = D_01B09058;
+    SceneWork_09438 *w = D_01B09058;
     float *p1;
     float *p0;
     float t;

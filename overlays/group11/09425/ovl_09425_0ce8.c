@@ -2,7 +2,6 @@
 #include "p8_types.h"
 /* 09425 task completion check (156 B). */
 
-typedef struct { char pad[0x20]; } Ovl09425Snd;
 
 extern P8Motion g_ovl_snd0;
 extern P8Motion g_ovl_snd1;

@@ -9,9 +9,9 @@ extern float func_01B06B20(float *, void *);
 void func_01B02240(void) {
     float v0[4];
     float v1[4];
-    SceneWork *base = D_01B093A8;
+    SceneWork_09441 *base = D_01B093A8;
     s32 count = D_01B007C4;
-    TargetMotion *p = base->motion;
+    TargetMotion_09441 *p = base->motion;
     s32 i;
     P8Task *t;
 

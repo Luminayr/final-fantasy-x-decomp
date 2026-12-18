@@ -17,7 +17,7 @@ void func_01B02460(P8Task *task) {
     float mat[4][4];
     float v0[4];
     float v1[4];
-    TargetMotion *p = D_01B093A8->motion;
+    TargetMotion_09441 *p = D_01B093A8->motion;
     s32 i;
 
     v0[0] = 0.0f;

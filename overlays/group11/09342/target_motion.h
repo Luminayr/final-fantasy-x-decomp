@@ -12,6 +12,6 @@ typedef struct {
     MotionVector velocity, acceleration;
     int delay, remaining, target, savedState, done;
     u8 pad54[0x0C];
-} TargetMotion;
+} TargetMotion_09342;
 
 #endif

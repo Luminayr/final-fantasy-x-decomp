@@ -15,13 +15,13 @@ typedef struct {
     int remaining, duration, turnFrames, phase;
     int preset, alternate, limitRadius, alternateSide, unk97C;
     u8 targets[16];
-} TargetMotion;
+} TargetMotion_09492;
 
 typedef struct {
     u8 pad00[0x260];
     float origin[4];
     u8 pad270[0x10];
-    TargetMotion motion; /* 0x280 */
+    TargetMotion_09492 motion; /* 0x280 */
     u8 padC10[0x120];
     float yaw;
     int character, done;

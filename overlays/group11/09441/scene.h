@@ -13,7 +13,7 @@ typedef struct {
     float startRadius, endRadius;
     int frames, delay;
     u8 padAC[4];
-} TargetMotion;
+} TargetMotion_09441;
 
 typedef struct {
     P8PObj objects[5];
@@ -23,14 +23,15 @@ typedef struct {
     TargetTrack tracks[8];
     P8EffectTrack effects[2];
     u8 attachments[8][0x40];
-    TargetMotion motion[8];
+    TargetMotion_09441 motion[8];
     P8Task *motionTask;
     float initialYaw, targetYaw;
     int turnFrames, moveFrames, characterKey, ready;
-} SceneWork;
+} SceneWork_09441;
+typedef SceneWork_09441 SceneWork;
 
 extern P8Motion D_01B09388;
-extern SceneWork *D_01B093A8;
+extern SceneWork_09441 *D_01B093A8;
 extern P8PppMgr D_01B092E0;
 extern P8Targets D_01B007C0;
 

@@ -43,20 +43,7 @@ typedef struct {
     u16 stride;
 } ArgFA50;
 
-typedef struct {
-    NodeFA50 *obj;
-    u16 req;
-    u16 len0;
-    u16 len1;
-    u16 pad0A;
-    u8 *ptr0;
-    u8 *ptr1;
-} ArgFC10;
 
-typedef struct {
-    NodeFA50 *obj;
-    u16 skip;
-} ArgFD40;
 
 extern VtblFA50 g_vtbl_fa50;
 

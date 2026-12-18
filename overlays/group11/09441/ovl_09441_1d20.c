@@ -20,7 +20,7 @@ void func_01B01D20(void) {
     float v0[4];
     float v1[4];
     float v2[4];
-    SceneWork *s = D_01B093A8;
+    SceneWork_09441 *s = D_01B093A8;
     /* DEBT(REG): Keep the center address across both vector copies. */
     register float *center __asm__("$20") = s->center;
 

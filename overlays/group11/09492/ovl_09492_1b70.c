@@ -8,11 +8,11 @@ static __inline__ void copy_vec4(void *dst, void *src)
 extern const P8MotCmd D_01B00590[];
 
 extern void func_01B02A30(int, void *, int);
-extern void func_01B01610(TargetMotion *);
+extern void func_01B01610(TargetMotion_09492 *);
 extern void func_01B04418(int, P8Motion *, const P8MotCmd *);
 extern float func_01B06228(void *, void *);
 
-void func_01B01B70(TargetMotion *s)
+void func_01B01B70(TargetMotion_09492 *s)
 {
     float tmp[4];
     int frames;

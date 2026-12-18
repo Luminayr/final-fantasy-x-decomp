@@ -6,7 +6,7 @@ void func_01B037C8(int a0, int a1, int a2, void *a3);
 
 void func_01B01B10(void)
 {
-    SceneWork *s0 = D_01B093A8;
+    SceneWork_09441 *s0 = D_01B093A8;
     float f0;
     float t;
     float ang;
@@ -30,7 +30,7 @@ void func_01B01BE0(P8PObj *a0)
     float v0[4];
     float v1[4];
     float v2[4];
-    SceneWork *v = D_01B093A8;
+    SceneWork_09441 *v = D_01B093A8;
 
     if (a0->frame < 0xC0) {
         func_01B037C8(-1, 1, 0, v0);
@@ -51,7 +51,7 @@ void func_01B01BE0(P8PObj *a0)
 
 void func_01B01C80(void)
 {
-    SceneWork *s0 = D_01B093A8;
+    SceneWork_09441 *s0 = D_01B093A8;
 
     func_01B05C48(&D_01B092E0, &s0->objects[0], 0.04f, 0, 0, 0, 0);
     {

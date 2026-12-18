@@ -12,7 +12,7 @@ extern P8PppMgr g_env_8fd0;
 extern P8Motion g_state_9078;
 extern u8 g_buf_ea20[];
 
-extern void func_ovl_1610(TargetMotion *);
+extern void func_ovl_1610(TargetMotion_09492 *);
 extern int func_ovl_27e0(int);
 extern void func_ovl_4418(int, P8Motion *, const P8MotCmd *);
 extern void func_ovl_4ad8(void *, void *, void *);
@@ -24,7 +24,7 @@ static __inline__ void copy_vec4(void *dst, void *src)
     __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
-void func_01B021B0(TargetMotion *s)
+void func_01B021B0(TargetMotion_09492 *s)
 {
     int flag = s->side;
     float ang;

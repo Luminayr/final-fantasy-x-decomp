@@ -44,20 +44,7 @@ typedef struct {
     int w08;
 } Arg4148;
 
-typedef struct {
-    Node_09230 *n;
-    Node_09230 *p;
-    int w08;
-    int w0C;
-    int w10;
-    int w14;
-    int w18;
-    int w1C;
-} Arg4178_09230_4148;
 
-typedef struct {
-    Node_09230 *n;
-} Arg42B8;
 
 struct Chr;
 
