@@ -12,20 +12,17 @@
 u16 *func_002B0FC0(ScriptThread *thread, u16 *pc)
 {
     float *base;
-    register u32 scaleBits __asm__("$3"); /* DEBT(REG): scaleBits in $3 holds the 1/16 scalar transferred to the vector unit. */
     u16 *ret;
     base = thread->sub->params[0].xyz;
-    __asm__(""); /* DEBT(ORDER): Form the parameter address before the VU scale. */
-    scaleBits = 0x3D800000;
-    /* DEBT(ORDER): Place the PC copy in the return delay slot. */
-    __asm__ volatile("qmtc2.ni %1, $vf26\n"
-                     "lqc2     $vf21, 0x10(%2)\n"
-                     "vmulx.xyzw $vf21, $vf21, $vf26x\n"
-                     "sqc2     $vf21, 0x60(%2)\n"
-                     "move     %0, %3"
+    __asm__ volatile("lui      $3, 0x3d80\n\t"
+                     "qmtc2.ni $3, $vf26\n\t"
+                     "lqc2     $vf21, 0x10(%1)\n\t"
+                     "vmulx.xyzw $vf21, $vf21, $vf26x\n\t"
+                     "sqc2     $vf21, 0x60(%1)\n\t"
+                     "move     %0, %2"
                      : "=&r"(ret)
-                     : "r"(scaleBits), "r"(base), "r"(pc)
-                     : "memory");
+                     : "r"(base), "r"(pc)
+                     : "$3", "memory");
     return ret;
 }
 
@@ -58,9 +55,10 @@ static inline u16 *opfOrbit(ScriptThread *th, u16 *pc, int relativeHeight)
     u32 quarterTurn;
 
     ang = opfAngleBits(sub);
-    __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(ang));
-    __asm__ volatile("vftoi0.xyzw $vf31, $vf31");
-    __asm__ volatile("qmfc2.ni %0, $vf31" : "=r"(ang));
+    __asm__ volatile("qmtc2.ni %0, $vf31\n\t"
+                     "vftoi0.xyzw $vf31, $vf31\n\t"
+                     "qmfc2.ni %0, $vf31"
+                     : "+r"(ang));
     sineTable = eff_sin_t;
     ang &= 0xFFF;
     {
