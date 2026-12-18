@@ -69,23 +69,7 @@ void func_01B04328(Arg4328_09557_4328 *a)
 
 static inline void init_node(Node_09557_4328 *n, Node_09557_4328 *p, void *vtbl)
 {
-    n->vtbl = vtbl;
-    n->b1A = 0xFF;
-    n->tail = n;
-    n->head = n;
-    n->parent = p;
-    n->b1B = 0;
-    if (p != 0) {
-        n->prev = p;
-        n->next = p->tail;
-        if (p->tail == p) {
-            p->head = n;
-        } else {
-            p->tail->prev = n;
-        }
-        p->tail = n;
-        p->count++;
-    }
+#include "shared/init_node_09230_body.inc.c"
 }
 
 void func_01B043A8(Arg43A8_09557_4328 *a)

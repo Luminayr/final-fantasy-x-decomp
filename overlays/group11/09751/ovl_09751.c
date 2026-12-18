@@ -79,18 +79,7 @@ P51Part *func_01B00698(P51Part *p, int n)
 
 void func_01B006C0(float *out, float len, int angle)
 {
-    float m[16];
-    float z;
-    float one;
-
-    func_0026BE48(m, -angle);
-    one = 1.0f;
-    z = 0.0f;
-    out[0] = len;
-    out[2] = z;
-    out[1] = z;
-    out[3] = one;
-    func_002DCE08(out, m, out);
+#include "shared/vec_polar_09559_body.inc.c"
 }
 
 void func_01B00728(void *res)

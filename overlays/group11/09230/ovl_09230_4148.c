@@ -50,23 +50,7 @@ struct Chr;
 
 static inline void init_node(Node_09230 *n, Node_09230 *p, void *vtbl)
 {
-    n->vtbl = vtbl;
-    n->b1A = 0xFF;
-    n->tail = n;
-    n->head = n;
-    n->parent = p;
-    n->b1B = 0;
-    if (p != 0) {
-        n->prev = p;
-        n->next = p->tail;
-        if (p->tail == p) {
-            p->head = n;
-        } else {
-            p->tail->prev = n;
-        }
-        p->tail = n;
-        p->count++;
-    }
+#include "shared/init_node_09230_body.inc.c"
 }
 
 void func_01B04148(Arg4148 *a)

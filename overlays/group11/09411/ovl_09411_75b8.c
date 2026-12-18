@@ -22,19 +22,7 @@ extern void fn_ovl_5718(P8Task *);
 
 void *ovl_09411_75b8(OvlPoolPart_09411_75b8 *buf, int count)
 {
-    int i;
-    P8Task *task;
-
-    g_part_buf = buf;
-    for (i = 0; i < count; i++, buf++) {
-        buf->active = 0;
-    }
-    g_part_cur = 0;
-    g_part_max = count;
-    g_part_unk = 0;
-    task = fn_ovl_3850(fn_ovl_5718);
-    fn_ovl_3a18(task);
-    return task;
+#include "shared/pool_part_09286_body.inc.c"
 }
 
 OvlPoolPart_09411_75b8 *ovl_09411_7650(void)

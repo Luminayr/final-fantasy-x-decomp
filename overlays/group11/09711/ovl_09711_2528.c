@@ -14,15 +14,5 @@ static inline SceneCamera *get_slot(int i)
 
 int func_01B02528(int id)
 {
-    int old;
-
-    if (id >= 4) {
-        func_002EF240(D_01B0AE30, id);
-        func_01B01510(15, D_01B0AE10, 384);
-    }
-    old = D_01B0B420;
-    D_01B0B420 = id;
-    get_slot(old)->active = 0;
-    get_slot(id)->active = 1;
-    return old;
+#include "shared/func_01B02528_09563_body.inc.c"
 }
