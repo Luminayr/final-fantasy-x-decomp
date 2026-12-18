@@ -154,40 +154,32 @@ u16 *func_002A2220(ScriptThread *th, u16 *instruction)
 void func_002A2558(Chr *a0, int a1, s32 a2)
 {
     float vec[0x100];
-    /* DEBT(REG): Keep the vector in s0 across status calls. */
-    register float *vp __asm__("$16") = vec;
+    float *vp = vec;
     int idx;
     OpCharacterStatus *st;
     int h0e;
-    /* DEBT(REG): Use v0 for the packed color component. */
-    register u32 t __asm__("$2");
 
     idx = opus_get_chr_status_index(a0, 0, 0);
     st = &owu_chr_status[idx];
     h0e = st->characterIndex;
-    __asm__ volatile("pextlb %0, $0, %1" : "=r"(t) : "r"(a1));
-    __asm__ volatile("pextlh %0, $0, %1" : "=r"(t) : "r"(t));
-    __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(t));
-    __asm__ volatile("vitof0.xyzw $vf31, $vf31");
-    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(vp) : "memory");
-    {
-        u32 cscale;
-        t = 0x437F0000U;
-        cscale = 0x3C000000U;
-        __asm__ volatile("ctc2.ni  %0, $vi21\n"
-                         "qmtc2.ni %1, $vf29"
-                         :
-                         : "r"(t), "r"(cscale));
-    }
-    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+    __asm__ volatile("pextlb   $2, $0, %1\n"
+                     "pextlh   $2, $0, $2\n"
+                     "qmtc2.ni $2, $vf31\n"
+                     "vitof0.xyzw $vf31, $vf31\n"
+                     "sqc2     $vf31, 0(%0)\n"
+                     "lui      $2, 0x437f\n"
+                     "lui      $3, 0x3c00\n"
+                     "ctc2.ni  $2, $vi21\n"
+                     "qmtc2.ni $3, $vf29\n"
+                     "lqc2     $vf31, 0(%0)\n"
                      "vmulx.xyzw $vf31, $vf31, $vf29x\n"
                      "vsub.xyzw $vf30, $vf0, $vf0\n"
                      "vminii.xyzw $vf31, $vf31, I\n"
                      "vmax.xyzw $vf31, $vf31, $vf30\n"
                      "sqc2     $vf31, 0(%0)"
                      :
-                     : "r"(vp)
-                     : "memory");
+                     : "r"(vp), "r"(a1)
+                     : "$2", "$3", "memory");
     Ch_SetShadeCol(a0, vec[0], vec[1], vec[2], 0);
     func_00110540(a0, vec[3], 0);
     if (a2 != 0 && h0e < 0x20) {
@@ -207,41 +199,33 @@ void func_002A2558(Chr *a0, int a1, s32 a2)
 void func_002A26B0(Chr *a0, int a1, s32 a2)
 {
     float vec[0x100];
-    /* DEBT(REG): Keep the vector in s0 across status calls. */
-    register float *vp __asm__("$16") = vec;
+    float *vp = vec;
     int idx;
     OpCharacterStatus *st;
     int h0e;
-    /* DEBT(REG): Use v0 for the packed color component. */
-    register u32 t __asm__("$2");
     Chr *h;
 
     idx = opus_get_chr_status_index(a0, 0, 0);
     st = &owu_chr_status[idx];
     h0e = st->characterIndex;
-    __asm__ volatile("pextlb %0, $0, %1" : "=r"(t) : "r"(a1));
-    __asm__ volatile("pextlh %0, $0, %1" : "=r"(t) : "r"(t));
-    __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(t));
-    __asm__ volatile("vitof0.xyzw $vf31, $vf31");
-    __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(vp) : "memory");
-    {
-        u32 cscale;
-        t = 0x437F0000U;
-        cscale = 0x3C000000U;
-        __asm__ volatile("ctc2.ni  %0, $vi21\n"
-                         "qmtc2.ni %1, $vf29"
-                         :
-                         : "r"(t), "r"(cscale));
-    }
-    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+    __asm__ volatile("pextlb   $2, $0, %1\n"
+                     "pextlh   $2, $0, $2\n"
+                     "qmtc2.ni $2, $vf31\n"
+                     "vitof0.xyzw $vf31, $vf31\n"
+                     "sqc2     $vf31, 0(%0)\n"
+                     "lui      $2, 0x437f\n"
+                     "lui      $3, 0x3c00\n"
+                     "ctc2.ni  $2, $vi21\n"
+                     "qmtc2.ni $3, $vf29\n"
+                     "lqc2     $vf31, 0(%0)\n"
                      "vmulx.xyzw $vf31, $vf31, $vf29x\n"
                      "vsub.xyzw $vf30, $vf0, $vf0\n"
                      "vminii.xyzw $vf31, $vf31, I\n"
                      "vmax.xyzw $vf31, $vf31, $vf30\n"
                      "sqc2     $vf31, 0(%0)"
                      :
-                     : "r"(vp)
-                     : "memory");
+                     : "r"(vp), "r"(a1)
+                     : "$2", "$3", "memory");
     if (a2 != 0 && h0e < 0x20) {
         h = MsGetWeaponHandle(h0e, 0);
         if (h != 0) {
@@ -259,38 +243,32 @@ void func_002A26B0(Chr *a0, int a1, s32 a2)
 void opus_chara_status_rgb_set(Chr *a0, s32 a1)
 {
     float vec[0x100];
-    /* DEBT(REG): Keep the vector in s0 across status calls. */
-    register float *vp __asm__("$16") = vec;
+    float *vp = vec;
     int idx;
     OpCharacterStatus *st;
     u16 h0e;
-    /* DEBT(REG): Keep the first color in v0 for unpacking. */
-    register u32 c1 __asm__("$2");
-    /* DEBT(REG): Keep the second color in v1 for unpacking. */
-    register u32 c2 __asm__("$3");
-    u32 cscale;
 
     idx = opus_get_chr_status_index(a0, 0, 0);
     st = &owu_chr_status[idx];
     h0e = st->characterIndex;
-    c1 = st->primaryRgba;
-    __asm__ volatile("pextlb %0, $0, %1" : "=r"(c1) : "r"(c1));
-    __asm__ volatile("pextlh %0, $0, %1" : "=r"(c1) : "r"(c1));
-    __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(c1));
-    __asm__ volatile("vitof0.xyzw $vf31, $vf31");
-    c2 = st->secondaryRgba;
-    __asm__ volatile("pextlb %0, $0, %1" : "=r"(c2) : "r"(c2));
-    __asm__ volatile("pextlh %0, $0, %1" : "=r"(c2) : "r"(c2));
-    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(c2));
-    __asm__ volatile("vitof0.xyzw $vf30, $vf30");
-    cscale = 0x38800000U;
-    __asm__ volatile("qmtc2.ni %0, $vf29\n"
+    __asm__ volatile("lw       $2, 0x10(%1)\n"
+                     "pextlb   $2, $0, $2\n"
+                     "pextlh   $2, $0, $2\n"
+                     "qmtc2.ni $2, $vf31\n"
+                     "vitof0.xyzw $vf31, $vf31\n"
+                     "lw       $3, 0x18(%1)\n"
+                     "pextlb   $3, $0, $3\n"
+                     "pextlh   $3, $0, $3\n"
+                     "qmtc2.ni $3, $vf30\n"
+                     "vitof0.xyzw $vf30, $vf30\n"
+                     "lui      $2, 0x3880\n"
+                     "qmtc2.ni $2, $vf29\n"
                      "vmul.xyz $vf31, $vf30, $vf31\n"
                      "vmulx.xyz $vf31, $vf31, $vf29x\n"
-                     "sqc2     $vf31, 0(%1)"
+                     "sqc2     $vf31, 0(%0)"
                      :
-                     : "r"(cscale), "r"(vp)
-                     : "memory");
+                     : "r"(vp), "r"(st)
+                     : "$2", "$3", "memory");
     func_00110530(a0, vec[0], vec[1], vec[2]);
     if (a1 != 0) {
         a0 = MsGetWeaponHandle(h0e, 0);
@@ -372,26 +350,21 @@ u16 *opu_ffxlight(ScriptThread *o, u16 *instruction)
                 v = (u8 *)o + 0x70; lp[1] = v;
             }
             for (i = 0; i < 4; i++) {
-                /* DEBT(REG): Reuse v1 for the scale bits and converted component during vector transfers. */
-                register u32 r3 __asm__("$3");
                 if (sp[1] != 0) {
                     src = (u8 *)opus_no_get(pool, t, sp[1]);
                     __asm__ volatile("lqc2     $vf16, 0x90(%0)\n"
                                      "lqc2     $vf17, 0x90(%1)\n"
                                      "vsub.xyzw $vf31, $vf16, $vf17\n"
-                                     "sqc2     $vf31, 0x0(%2)"
-                                     :
-                                     : "r"(t), "r"(src), "r"(dst)
-                                     : "memory");
-                    r3 = 0x38000000U;
-                    __asm__ volatile("qmtc2.ni %0, $vf12\n"
+                                     "sqc2     $vf31, 0x0(%2)\n"
+                                     "lui      $3, 0x3800\n"
+                                     "qmtc2.ni $3, $vf12\n"
                                      "lqc2     $vf31, 0x30(%1)\n"
                                      "vmulw.xyz $vf31, $vf31, $vf31w\n"
                                      "vmulx.xyz $vf31, $vf31, $vf12x\n"
                                      "sqc2     $vf31, 0x10(%2)"
                                      :
-                                     : "r"(r3), "r"(src), "r"(dst)
-                                     : "memory");
+                                     : "r"(t), "r"(src), "r"(dst)
+                                     : "$3", "memory");
                 } else {
                     SavedLight *dst_light = (SavedLight *)sp;
                     u_long128 qv;
@@ -405,20 +378,20 @@ u16 *opu_ffxlight(ScriptThread *o, u16 *instruction)
                     float f = *(float *)(src + 0x4C);
                     u32 sc1 = 0x3B800000U;
                     u32 c1;
-                    __asm__ volatile("qmtc2.ni %1, $vf12\n"
-                                     "mfc1     %0, %2\n"
-                                     "qmtc2.ni %0, $vf13\n"
-                                     "lqc2     $vf16, 0x0(%3)\n"
-                                     "lqc2     $vf17, 0x0(%4)\n"
+                    __asm__ volatile("qmtc2.ni %0, $vf12\n"
+                                     "mfc1     $3, %1\n"
+                                     "qmtc2.ni $3, $vf13\n"
+                                     "lqc2     $vf16, 0x0(%2)\n"
+                                     "lqc2     $vf17, 0x0(%3)\n"
                                      "vsub.xyzw $vf31, $vf16, $vf17\n"
                                      "vmulx.xyz $vf31, $vf31, $vf13x\n"
                                      "vmulx.xyz $vf31, $vf31, $vf12x\n"
                                      "vadd.xyz $vf31, $vf31, $vf17\n"
                                      "vmove.w  $vf31, $vf0\n"
-                                     "sqc2     $vf31, 0x0(%3)"
-                                     : "=&r"(r3)
+                                     "sqc2     $vf31, 0x0(%2)"
+                                     :
                                      : "r"(sc1), "f"(f), "r"(dst), "r"(buf)
-                                     : "memory");
+                                     : "$3", "memory");
                     c1 = 0x3F800000U;
                     __asm__ volatile("ctc2.ni  %0, $vi21\n"
                                      "vsub.xyzw $vf30, $vf0, $vf0\n"
