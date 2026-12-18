@@ -277,7 +277,7 @@ void DRAW_FAN(P6Iter *it)
             FAN_PROJECT(&p);
             /* DEBT(FAKE): Extra uses keep the depth buffer in s5 and the count offset in s6
              * while preserving the point cursor, index and next group across the packet call. */
-            __asm__ volatile("" : : "r"(depth), "r"(group + 1), "r"(local[3]), "r"(point), "r"(i));
+            __asm__("" : : "r"(depth), "r"(group + 1), "r"(local[3]), "r"(point), "r"(i));
             __asm__ volatile("cfc2 %0, $vi16" : "=r"(flags));
             /* DEBT(FAKE): the address of depth is taken before the branch and copied inside it; the original
              * block computed it unconditionally, which is what lets it be hoisted out of the loop. */

@@ -242,7 +242,7 @@ s32 op_oef2_a_set(Oef2Hdr *base_, s32 kind_, s32 idx, void *val)
     default: {
         off = kind << 1;
         p = (u8 *)base + off;
-        __asm__("" : "+r"(p));
+        __asm__("" :  : "r"(p));
         off = *(s16 *)(p + offsetof(Oef2Hdr, cnt));
         if ((s32)off != 0) {
             register s32 ok __asm__("$3") = idx < (((s32)off + 3) & 0xFC);
@@ -261,7 +261,7 @@ set: {
     s32 one;
     off = kind * sizeof(base->off[0]);
     p = (u8 *)base->off + off;
-    __asm__ volatile("" : "+r"(p));
+    __asm__("" :  : "r"(p));
     p = (u8 *)(*(u32 *)p + (u32)base);
     one = 1;
     p += ioff;

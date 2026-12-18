@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -77,7 +78,6 @@ extern u8 D_01B0F4D0[];
 extern void *D_01B0F4FC;
 
 extern float Sg_GetSuimen(void);
-extern void func_002DD0B0(void *, void *);
 extern void func_01B05D18(void *);
 extern void func_01B08AB8(void *);
 extern void func_01B08F88(void *);

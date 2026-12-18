@@ -486,7 +486,7 @@ int func_01B01770(void)
     int alive;
 
     if (D_01B00548 == 0 || D_01D02B00 < 0) {
-        __asm__ volatile(""); /* DEBT(ORDER): prevent early-return block merge */
+        __asm__(""); /* DEBT(ORDER): prevent early-return block merge */
         return 0;
     }
     D_006A3BCC = D_01C02B00;

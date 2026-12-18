@@ -67,7 +67,7 @@ static inline void build_strip(Strip *s) {
     primitive = (TrailPrim *)p;
     quad = (TrailQuad *)(primitive + 1);
     /* DEBT(ORDER): Keep the strip pointer and quad cursor live before writing blend alpha. */
-    __asm__("" : "+r"(sv), "+r"(quad));
+    __asm__("" : "+r"(sv) : "r"(quad));
     header->blend.b.alpha = 72;
     header->flag = 0;
     header->pa = p - (u8 *)header;

@@ -1,7 +1,7 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 extern s32 func_001B4E18(s32);
-extern void *func_001B4E58(s32);
 extern float func_001109E0(void *);
 
 float func_01B00F38(s32 a0)

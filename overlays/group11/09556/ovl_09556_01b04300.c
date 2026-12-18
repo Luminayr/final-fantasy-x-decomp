@@ -30,7 +30,7 @@ extern void func_01B0C938(void *msg);
 void ovl_09556_01b04300(Obj4300 *o, void *a1, s32 a2)
 {
     void *m[10];        /* sp+0x00, sp+0x10 */
-    register u8 *psub1B0 = o->sub1B0;
+    u8 *psub1B0 = o->sub1B0;
     register void *fn __asm__("$2") = g_fn_40d0; /* DEBT(REG): pin to match ee-gcc register allocation */
 
     m[0] = o;
@@ -62,12 +62,12 @@ void ovl_09556_01b04300(Obj4300 *o, void *a1, s32 a2)
     func_01B0B7B0(m);
 
     {
-        register float scale = (float)a2;
-        register float alpha = 0.2f;
-        register void *sub30;
-        register void **msg;
-        register void **arg;
-        register float fade;
+        float scale = (float)a2;
+        float alpha = 0.2f;
+        void *sub30;
+        void **msg;
+        void **arg;
+        float fade;
         o->v1D0[0] = 1.0f;
         sub30 = o->sub30;
         o->v1D0[1] = 1.0f;

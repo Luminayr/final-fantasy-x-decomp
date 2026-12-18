@@ -79,6 +79,6 @@ void func_01B0B280(ArgB280 *a0) {
         func_002DD0C0(s1 + 0xE0, s0);
         func_002DD0C0(s1 + 0x20, s0);
         func_002DD0B0(s1 + 0x130, D_01B00930);
-        __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     }
 }

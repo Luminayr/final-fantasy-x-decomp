@@ -1,6 +1,6 @@
 #include "triangle_selection.h"
+#include "ovl_resident.h"
 
-extern void func_002DCE38(void *, void *, void *);
 extern void func_01B019C0(float *matrix, float *src, float *dst, int n);
 
 static __inline__ void extendBounds(float *low, float *high, Vec *projected, u16 index)

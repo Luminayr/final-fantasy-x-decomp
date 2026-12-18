@@ -23,9 +23,7 @@ extern void func_01B07648(void *, void *, int, int, int, int, float);
 static inline void copy_vec(void *dst, void *src)
 {
     u_long128 *d = (u_long128 *)dst;
-    /* DEBT(REG): Keep s in $2 to avoid an extra move. */
     u_long128 *s = (u_long128 *)src;
-    /* DEBT(REG): Keep v in $7 to avoid an extra move. */
     /* DEBT(ORDER): Keep d, s live across this instruction boundary. */
     MMI_COPY_LQ_A3(d, s);
     MMI_COPY_SQ_A3(d);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct SCC08Item {
     u8 pad00[0x74];
@@ -25,7 +26,6 @@ typedef struct SCC08Obj {
 extern void func_01B1C9B8(void);
 extern void func_01B2CC48(void *a0);
 extern void func_01B2D050(void *a0);
-extern int func_001BB3F0(void *a0, s32 a1, void *a2, void *a3, void *a4);
 extern u8 D_01B00AF0[];
 extern void *D_01B00730;
 

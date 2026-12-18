@@ -1,4 +1,3 @@
-/* DEBT(REG): Select $2 for SCALE_REGISTER in this overlay’s shared implementation. */
 #define SCALE_REGISTER "$2"
 #define RENDER_OFFSET 0x170
 #define TRACK_OFFSET 0x11A0

@@ -356,21 +356,21 @@ void func_01B0AA28(ControllerTask *a0)
             }
 
             {
-                r2_4_1 = m; /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
+                r2_4_1 = m;
                 frame.u.m0.p[0] = camera;
                 frame.u.m0.p[1] = 0;
                 func_01B0DD98(r2_4_1);
             }
 
             {
-                r2_4_1 = m; /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
+                r2_4_1 = m;
                 frame.u.m0.p[0] = camera;
                 frame.u.m0.p[1] = second;
                 func_01B0DCF8(r2_4_1);
             }
 
             {
-                r2_4_1 = m; /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
+                r2_4_1 = m;
                 frame.u.m0.p[0] = camera;
                 frame.u.m0.p[1] = first;
                 func_01B0DD18(r2_4_1);

@@ -75,14 +75,14 @@ void OVL_9458_FUNC(Ovl9458Eff *eff, P5Chr *tgt, float scale)
         {
             void *componentData = g_ovl_dat_6d0;
             /* DEBT(ORDER): Keep rotation live through the access to message.setup.transform.object. */
-            __asm__("" : "+r"(rotation), "+r"(componentData), "+f"(unitScale), "+f"(scale) : "r"(init), "m"(message.setup.transform.object));
+            __asm__("" : "+r"(rotation) : "r"(init), "m"(message.setup.transform.object), "f"(unitScale));
             eff->scale.vector[3] = scale;
             /* DEBT(ORDER): Keep init live through the access to eff->scale.vector[3]. */
-            __asm__("" : "+r"(init) : "m"(eff->scale.vector[3]));
+            __asm__("" : "+r"(init));
             {
                 ComponentTransformInit *argument = init;
                 /* DEBT(ORDER): Keep unitScale, argument, init live at this point to preserve instruction scheduling. */
-                __asm__("" : "+f"(unitScale), "+r"(argument), "+r"(init));
+                __asm__("" : "+f"(unitScale), "+r"(init));
                 *(volatile float *)&eff->scale.vector[2] = unitScale;
                 command = argument;
             }
@@ -109,14 +109,14 @@ void OVL_9458_FUNC(Ovl9458Eff *eff, P5Chr *tgt, float scale)
         {
             void *componentData = g_ovl_dat_6d0;
             /* DEBT(ORDER): Keep rotation live through the access to message.setup.transform.object. */
-            __asm__("" : "+r"(rotation), "+r"(componentData), "+f"(unitScale) : "r"(init), "m"(message.setup.transform.object));
+            __asm__("" : "+r"(rotation) : "r"(init), "m"(message.setup.transform.object), "f"(unitScale));
             eff->scale.vector[2] = unitScale;
             /* DEBT(ORDER): Keep init live through the access to eff->scale.vector[2]. */
-            __asm__("" : "+r"(init) : "m"(eff->scale.vector[2]));
+            __asm__("" : "+r"(init));
             {
                 ComponentTransformInit *argument = init;
                 /* DEBT(ORDER): Keep adjustedScale, argument live at this point to preserve instruction scheduling. */
-                __asm__("" : "+f"(adjustedScale), "+r"(argument), "+r"(init));
+                __asm__("" : "+f"(adjustedScale), "+r"(init));
                 *(volatile float *)&eff->scale.vector[3] = adjustedScale;
                 command = argument;
             }

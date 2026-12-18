@@ -375,7 +375,7 @@ void func_0028E4A0(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     Vec4 mat[4];
     Vec4 v;
-    s32 slot0 = ctx->slot[0]; /* DEBT(REG): form the work address from v0 before the VU0 transform */
+    s32 slot0 = ctx->slot[0];
     u8 *b10 = base + 0x10;
     u8 *mng60 = (u8 *)ppvMng + 0x60;
     u8 *dst = base + (slot0 + 0xA0);

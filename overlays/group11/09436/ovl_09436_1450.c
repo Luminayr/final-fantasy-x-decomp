@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory");
@@ -13,7 +14,6 @@ extern float func_01B02F98(s32);
 extern void func_01B06380(float *, float *, float *);
 extern float func_01B06420(void *, float *);
 extern void func_01B03270(void *);
-extern int func_001AF358(void);
 extern float func_01B03078(s32);
 extern void func_01B06278(void *, float *, void *);
 

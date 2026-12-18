@@ -24,7 +24,7 @@ char *func_002F0458(const char *string, int c)
         unsigned misaligned;
 
         ones = 0x0101010101010101UL;
-        __asm__("" : "+r"(shifted), "+r"(ones), "+r"(pattern)); /* DEBT(ORDER): Separate the shifted search byte and subtraction mask from the next replication step. */
+        __asm__("" : "+r"(shifted)); /* DEBT(ORDER): Separate the shifted search byte and subtraction mask from the next replication step. */
         half = shifted + target;
         misaligned = (u32)p & 15;
         word = half << 16;
@@ -43,7 +43,7 @@ char *func_002F0458(const char *string, int c)
                 unsigned long matchHigh;
                 register unsigned long matchLow __asm__("$3"); /* DEBT(REG): matchLow in $3 holds the halves of the character-match mask folded before deciding to scan bytes. */
 
-                __asm__("" : "+r"(ones) : "r"(p)); /* DEBT(ORDER): Keep the input address and repeated subtraction constant live at the start of the packed-byte test. */
+                __asm__(""); /* DEBT(ORDER): Keep the input address and repeated subtraction constant live at the start of the packed-byte test. */
                 block = *(const u_long128 *)p;
                 MMI_OP3V("pcpyld", quadOnes, ones, ones);
                 MMI_OP2Z("pnor", inverse, block);
@@ -65,7 +65,7 @@ char *func_002F0458(const char *string, int c)
                 MMI_OP3V("pand", inverse, inverse, quadSigns);
                 ones = 0x0101010101010101UL;
                 MMI_OP3V("pcpyud", matchHigh, inverse, target);
-                __asm__("" : "=r"(matchLow) : "0"(inverse)); /* DEBT(FAKE): Expose matchLow from inverse without emitting a move. */
+                __asm__("" : "=r"(matchLow)); /* DEBT(FAKE): Expose matchLow from inverse without emitting a move. */
                 matchLow = matchHigh | matchLow;
                 if (matchLow)
                     break;

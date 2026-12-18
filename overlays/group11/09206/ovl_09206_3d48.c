@@ -1,9 +1,9 @@
 #include "three_pass_mesh_state.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 extern P8PppMgr D_01B0C700;
 extern MeshEffect09206 *D_01B0C888;
-extern void func_00118098(int, int);
 extern P8PObj *func_01B07E80(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void func_01B0B6A0(BlurTrack *, int);
 extern void func_01B0BA88(P8Fade *, int, int, float, float);

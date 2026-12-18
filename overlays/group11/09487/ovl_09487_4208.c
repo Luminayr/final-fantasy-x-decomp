@@ -1,7 +1,7 @@
+#include "ovl_resident.h"
 extern float D_01B00A80;
 
 extern void func_01B036A0(void);
-extern void func_00173A70(int);
 
 int func_01B04120(void)
 {

@@ -20,5 +20,5 @@ void ovl_09341_2ae0(Arg4_09341 *a)
 
     func_0010D380(s0, -1, -1);
     func_0010D3A8(s0, -1, -1);
-    __asm__("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 }

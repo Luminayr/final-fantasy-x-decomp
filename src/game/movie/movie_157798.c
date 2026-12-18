@@ -1264,7 +1264,7 @@ int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
     }
     {
         int keep5;
-        r_3_1 = D_0058FE60; /* DEBT(REG): reload the work pointer in v1 for the ownership flag. */
+        r_3_1 = D_0058FE60;
         r_3_1->ownsBuffers = one;
         D_0058FE60->group = v0;
     }

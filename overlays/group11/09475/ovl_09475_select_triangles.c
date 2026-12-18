@@ -75,7 +75,7 @@ s32 func_01B01D80(Hit *out, float *reference, float *low, float *high, Vec *proj
                         float *direction_ptr = direction;
                         float *normal_ptr = normal;
                         /* DEBT(ORDER): Require normal_ptr, direction_ptr at this point to constrain instruction scheduling. */
-                        __asm__("" : : "r"(normal_ptr), "r"(direction_ptr));
+                        __asm__("" :  : "r"(direction_ptr));
                         do {
                             float *a = projected[tri->vertex[0]], *b = projected[tri->vertex[1]],
                                   *c = projected[tri->vertex[2]];

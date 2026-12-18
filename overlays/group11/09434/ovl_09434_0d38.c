@@ -1,6 +1,7 @@
 #include "p8_motion.h"
 #include "p9_vm.h"
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0x54];
@@ -37,7 +38,6 @@ extern int ovl_check_77e8(P8Motion *);
 extern void ovl_0ed0(void);
 extern void ovl_kill_task(void *);
 extern int ovl_mgr_step(void *, void *);
-extern void MsEffectTerminate(int);
 extern void ovl_get_pos(int, void *, int);
 extern float ovl_get_scale(int);
 extern int ovl_get_chr(int);

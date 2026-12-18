@@ -71,7 +71,7 @@ static inline void flush(ArcBuffer *buf, int vertex_count, int swap_buffers)
     start = buf->last;
     *(u32 *)start |= 0x8000;
     /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-    __asm__ volatile("" : : : "memory");
+    __asm__("" : : : "memory");
     start = buf->start;
     cur = buf->cur;
     diff = cur - start;
@@ -81,12 +81,9 @@ static inline void flush(ArcBuffer *buf, int vertex_count, int swap_buffers)
     {
         s32 neg1;
         s32 qwc;
-        /* DEBT(REG): Keep hi in $4 for the assignment from 0x70000000. */
         u32 hi;
-        /* DEBT(REG): Keep tag in $6 for the assignment from (qwc >> 4) + hi. */
         /* DEBT(REG): only the mid-buffer path holds the comparison value in v0. */
         if (swap_buffers) {
-            /* DEBT(REG): Keep loop_neg1 in $2 for the assignment to neg1. */
             s32 loop_neg1 = -1;
             /* DEBT(ORDER): Keep loop_neg1 live across this point. */
             neg1 = loop_neg1;
@@ -110,12 +107,12 @@ static inline void flush(ArcBuffer *buf, int vertex_count, int swap_buffers)
         register u32 tadr __asm__("$5") = (u8 *)start - (u8 *)0x80000000;
         u32 dummy;
         u32 chcr;
-        __asm__ volatile("" : "+r"(tadr));
+        __asm__("");
         cur = (u8 *)0x10008000;
-        __asm__ volatile("" : "+r"(cur));
+        __asm__("");
         dummy = 4;
         chcr = 0x105;
-        __asm__ volatile("" : "+r"(dummy), "+r"(chcr));
+        __asm__("" :  : "r"(chcr), "r"(dummy));
         ((DmaRegisterMap *)cur)->gif.qwc = 0;
         ((DmaRegisterMap *)cur)->gif.tadr = tadr;
         ((DmaRegisterMap *)cur)->gif.chcr.word = chcr;
@@ -169,23 +166,20 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
     func_002DBA28(D_003F395C, DMA_SCRATCHPAD_CHAIN(buf));
     func_002DA610(0, 0);
     {
-        /* DEBT(REG): Keep point in $3 for the value 0x2024400000000001UL. */
         u_long64 point = 0x2024400000000001UL;
-        /* DEBT(REG): Keep line in $2 for the assignment from 0x2025400000000001UL. */
         u_long64 line;
-        /* DEBT(REG): Keep reglist in $4 for the assignment from 0x41. */
         u_long64 reglist;
         r7 = (s32)&buf->point_tag;
         /* DEBT(ORDER): Keep point, tags live across this point. */
         *(u_long64 *)&buf->point_tag = point;
         reglist = 0x41;
         /* DEBT(ORDER): Keep reglist live across this point. */
-        __asm__ volatile("" : "+r"(point), "+r"(r7), "+r"(reglist));
+        __asm__ volatile("" : "+r"(r7), "+r"(reglist) : "r"(point));
         line = 0x2025400000000001UL;
         /* DEBT(ORDER): Keep line live across this point. */
-        __asm__ volatile("" : "+r"(line));
+        __asm__("" : "+r"(line));
         /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile u_long64 *)r7)[3]. */
-        ((volatile u_long64 *)r7)[3] = reglist;
+        ((u_long64 *)r7)[3] = reglist;
         /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile u_long64 *)r7)[2]. */
         ((volatile u_long64 *)r7)[2] = line;
         /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile u_long64 *)r7)[1]. */
@@ -200,7 +194,7 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
     arc = list->arcs;
     arc_index = 0;
     /* DEBT(ORDER): Keep arc, arc_index live across this point. */
-    __asm__ volatile("" : "+r"(arc), "+r"(arc_index));
+    __asm__("");
     vertex_count = 0;
     if (list->count) {
         do {
@@ -246,7 +240,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                 sweep = arc->sweep;
                 /* DEBT(ORDER): Keep negative live across this point. */
                 {
-                    /* DEBT(REG): Keep nonnegative in $2 for the test (nonnegative). */
                     int nonnegative = sweep > negative;
                     rounded = sweep + 15;
                     /* DEBT(ORDER): Keep rounded live across this point with nonnegative available. */
@@ -266,7 +259,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                 if (subdivision >= 64)
                     subdivision = 32;
                 {
-                    /* DEBT(REG): Keep step in $2 for the assignment from sweep / subdivision. */
                     int step;
                     int delta;
                     buf->segments = subdivision;
@@ -280,7 +272,7 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
             }
             sines = D_004F4610;
             /* DEBT(ORDER): Keep sines live across this point. The memory clobber also constrains loads and stores. */
-            __asm__ volatile("" : "+r"(sines) : : "memory");
+            __asm__("" :  : "r"(sines));
 #ifdef ARC_MARKERS
             /* The empty retail marker preserves the sine table in a0. */
             __asm__ volatile(".set noreorder\n\tnop\n\t.set reorder");
@@ -289,7 +281,7 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
             out = buf->cur;
             buf->last = out;
             /* DEBT(ORDER): Keep out live across this point. The memory clobber also constrains loads and stores. */
-            __asm__ volatile("" : "+r"(out) : : "memory");
+            __asm__("");
             segments = buf->segments;
             angle = arc->phase;
 
@@ -304,7 +296,7 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                     do {
                         int alpha;
                         /* DEBT(ORDER): Keep angle live across this point with angle_step available. */
-                        __asm__ volatile("" : "+r"(angle) : "r"(r7));
+                        __asm__("");
                         {
                             s32 z;
                             u_long128 packed;
@@ -346,12 +338,11 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                         }
                         out += 32;
                         /* DEBT(ORDER): Keep out live across this point. */
-                        __asm__ volatile("" : "+r"(out));
+                        __asm__("");
                         vertex_count++;
                         /* DEBT(FAKE): MIPS_ADD explicitly selects the instruction for angle, angle, angle_step. */
                         __asm__ volatile("add %0, %1, %2" : "=r"(angle) : "r"(angle), "r"(r7));
                         {
-                            /* DEBT(REG): Keep strength in $2 for the MIPS_ADD operands. */
                             int delta;
                             x = buf->alpha;
                             delta = buf->alpha_step;
@@ -360,19 +351,19 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                         if (alpha < 0) {
                             alpha = 0;
                             /* DEBT(ORDER): Keep alpha live across this point. */
-                            __asm__("" : "+r"(alpha));
+                            __asm__("");
                         }
                         /* DEBT(ORDER): Keep alpha live across this point. */
-                        __asm__ volatile("" : "+r"(alpha));
+                        __asm__("");
                         buf->alpha = alpha;
                         /* DEBT(ORDER): Keep segments live across this point. The memory clobber also constrains loads and stores. */
-                        __asm__ volatile("" : "+r"(segments) : : "memory");
+                        __asm__("");
                     } while (--segments);
                 }
                 /* DEBT(ORDER): Keep out live across this point. */
             } else {
                 /* DEBT(ORDER): Keep segments, angle live across this point. */
-                __asm__ volatile("" : "+r"(segments), "+r"(angle));
+                __asm__("" : "+r"(segments));
                 __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(arc) : "memory");
                 {
                             s32 z;
@@ -390,7 +381,7 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                 scale_arc();
                 *(u_long128 *)out = buf->point_tag;
                 /* DEBT(ORDER): Keep out live across this point. */
-                __asm__ volatile("" : "+r"(out));
+                __asm__("");
                 out += 16;
                 {
                     __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf31x\n"
@@ -418,11 +409,11 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                 }
                 out += 32;
                 /* DEBT(ORDER): Keep out live across this point. */
-                __asm__ volatile("" : "+r"(out));
+                __asm__("");
                 vertex_count++;
             }
             /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-            __asm__ volatile("" : : : "memory");
+            __asm__("");
             /* DEBT(ORDER): Keep arc_index and arc live across this point. */
             __asm__("" : "+r"(arc_index), "+r"(arc));
             buf->cur = out;
@@ -450,7 +441,7 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
 
                 next_index = arc_index + 1;
                 /* DEBT(ORDER): Keep next_arc, next_index live across this point. */
-                __asm__ volatile("" : "+r"(next_arc), "+r"(next_index));
+                __asm__("" :  : "r"(next_index));
                 arc_index = next_index;
                 arc = next_arc;
             }

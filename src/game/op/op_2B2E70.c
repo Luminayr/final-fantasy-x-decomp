@@ -52,7 +52,7 @@ void func_002B2F28(u32 id) {
 }
 
 #define MAKE_XYZ2_7000(dst) do { \
-    register u_long128 _q; \
+    u_long128 _q; \
     __asm__ volatile("ori %0, $0, 0xFFFF\n\t" \
                      "dsll %0, %0, 16\n\t" \
                      "ori %0, %0, 0xFFFE\n\t" \
@@ -64,7 +64,7 @@ void func_002B2F28(u32 id) {
 } while (0)
 
 #define MAKE_XYZ2_9000(dst) do { \
-    register u_long128 _q; \
+    u_long128 _q; \
     __asm__ volatile("ori %0, $0, 0xFFFF\n\t" \
                      "dsll %0, %0, 16\n\t" \
                      "ori %0, %0, 0xFFFE\n\t" \

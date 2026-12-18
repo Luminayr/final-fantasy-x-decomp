@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct Ctx4A80 Ctx4A80;
 
@@ -63,7 +64,6 @@ extern s32 D_01B00048;
 extern u8 D_01B009E0[];
 
 int func_002B7CE8(void *mdc, void *req, void *m2, void *m3, void *m4, void *a5, float scale, void *m6);
-extern void func_002DCE38(void *a0, void *a1, void *a2);
 extern void func_01B04A78(void *msg);
 extern void func_01B04C48(void *msg);
 

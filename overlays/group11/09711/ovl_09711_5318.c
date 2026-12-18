@@ -1,6 +1,6 @@
 #include "common.h"
+#include "ovl_resident.h"
 
-extern void func_002B5C18(void *, void *, int);
 
 typedef struct {
     u_long128 pts[4];

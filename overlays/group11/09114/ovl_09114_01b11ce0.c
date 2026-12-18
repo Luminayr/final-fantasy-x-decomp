@@ -51,7 +51,6 @@ void func_01B11CE0(Arg1CE0_09114_01b11ce0 *a)
         void *p08 = a->p08;
         void *p0C = a->p0C;
         n->p44 = p0C;
-        __asm__("" : : "m"(n->p44)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         n->p40 = p08;
     }
 }

@@ -62,7 +62,6 @@ int ovl_09342_0990(void)
     float vec[4];
     float rot[4];
     float tmp[4];
-    /* DEBT(REG): Keep pos0p in $23 to avoid an extra move. */
     float *pos0p;
     u8 *p = g_ovl_buf;
     u8 *res;

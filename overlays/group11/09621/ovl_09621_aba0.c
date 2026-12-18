@@ -33,13 +33,10 @@ void func_01B0ABA0(P6AttachArg *arg) {
     {
         char *one50 = base + 0x50;
         char *back = base + 0x80;
-        /* DEBT(REG): Keep one60 in $6 for the VU0_SQC2 operands. */
         char *one60 = base + 0x60;
-        /* DEBT(REG): Keep zero70 in $5 for the VU0_SQC2 operands. */
         char *zero70 = base + 0x70;
         char *one20 = base + 0x20;
         {
-            /* DEBT(REG): Keep one30 in $3 for the VU0_SQC2 operands. */
             char *one30 = base + 0x30;
             char *zero40 = base + 0x40;
             /* DEBT(ORDER): Require one50, back, one60, zero70, one20, one30, zero40 at this point to constrain instruction scheduling. */

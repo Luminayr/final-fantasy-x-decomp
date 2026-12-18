@@ -1,6 +1,7 @@
 #include "p8_motion.h"
 #include "impact_particle.h"
 #include "p8_particle_setup.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0x40];
@@ -29,7 +30,6 @@ extern P8PObj D_01B06DC0;
 extern void *D_01B07020;
 extern void *D_01B07024;
 
-extern int func_002EFD78(void);
 extern void func_01B04580(void *, void *, void *, int);
 extern void func_01B04658(void *, void *, int, float, int, int, void *);
 extern void func_01B01D38(int, void *, int);

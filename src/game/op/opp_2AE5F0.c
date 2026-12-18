@@ -271,7 +271,7 @@ u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
     register int cnt __asm__("$6"); /* DEBT(REG): cnt in $6 holds the range used to choose the random index offset. */
     register int base __asm__("$9"); /* DEBT(REG): base in $9 holds the first allowed index from the command. */
     int r2;
-    u32 r3; /* DEBT(REG): Reuse v1 for VU constant and selected frame index. */
+    u32 r3;
     ShapeAnimation *animation;
 
     cnt = t0->count;
@@ -459,7 +459,6 @@ void func_002B2A80(OpChain10 *, int, int, int);
 
 void func_002AEDC0(ScriptThread *o, OpusPool *b)
 {
-    /* DEBT(REG): the packet is built with every temporary in the register the original code used */
     ScriptSub *t;
     GsEnvPacket *g = &D_006F2CE0;
     OppSpritePacket *p;
@@ -630,7 +629,6 @@ void func_002B39C0(int n);
 
 void func_002AEFB8(ScriptSub *a)
 {
-    /* DEBT(REG): the packet is built with every temporary in the register the original code used */
     ScriptSub *t = a;
     OppSpritePacket *p = (OppSpritePacket *)func_002B3888(sizeof(OppSpritePacket));
     GsEnvPacket *g;

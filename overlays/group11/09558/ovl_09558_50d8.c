@@ -1,5 +1,6 @@
 #include "p8_particle_setup.h"
 #include "scene.h"
+#include "ovl_resident.h"
 
 typedef struct {
     void *task;
@@ -24,7 +25,6 @@ extern u8 D_01B00CA0[];
 extern u8 D_01B11100[];
 
 struct AtelRumbleBank;
-extern void func_0014D3F0(int, int, struct AtelRumbleBank *);
 extern void func_01B07868(void *);
 extern void func_01B062B8(void *);
 extern void func_01B0B2C0(void *);

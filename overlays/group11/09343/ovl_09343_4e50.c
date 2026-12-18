@@ -1,7 +1,7 @@
 #include "blur_track.h"
 #include "p8_types.h"
+#include "ovl_resident.h"
 
-extern void func_00117E58(int);
 extern void fn_ovl_37a0(P8Task *);
 
 void ovl_09343_4e50(P8Task *t) {

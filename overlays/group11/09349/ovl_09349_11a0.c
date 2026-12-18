@@ -2,6 +2,7 @@
 /* 09349 particle spawner callback (400 B). */
 
 #include "vu0.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0xD0];
@@ -10,7 +11,6 @@ typedef struct {
 
 extern u8 g_ovl_mgr[];
 
-extern float func_002B3DB0(float);
 extern ShapeAnimation **fn_ovl_45a0(void *, int);
 extern void fn_ovl_53d8(ShapePlayer *, ShapeAnimation *);
 extern AnimatedParticleSlot *fn_ovl_6078(void);

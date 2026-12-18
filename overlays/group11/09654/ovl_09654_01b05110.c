@@ -18,7 +18,7 @@ void func_01B05110(void)
     g_fn_8ec0(g_sym_d9d8, sub, 6, 0, 0, 0, s);
     {
         u32 two = 2;
-        register void *fn __asm__("$3") = g_fn_5028; /* DEBT(REG): pin to match ee-gcc register allocation */
+        void *fn = g_fn_5028;
         sub[0x126] = two;
         *(void **)(sub + 0x104) = fn;
     }

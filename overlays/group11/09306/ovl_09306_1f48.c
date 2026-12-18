@@ -185,7 +185,6 @@ void func_01B01F48(Arg1F48 *a0)
             func_01B02D90(msg0);
 
             {
-                /* DEBT(REG): Keep p in $3 to match the original register allocation. */
                 r_3_1 = &D_01B009F0;
                 msg0[1] = s1->sub30;
                 msg0[0] = r_3_1;
@@ -203,7 +202,6 @@ void func_01B01F48(Arg1F48 *a0)
                 void *d760;
                 /* DEBT(REG): Keep f1 in $f1 to match the original register allocation. */
                 register float f1 __asm__("$f1");
-                /* DEBT(REG): Keep q in $2 to match the original register allocation. */
                 void **q;
                 f1 = 1.0f;
                 q = msg1;
@@ -243,7 +241,6 @@ void func_01B01F48(Arg1F48 *a0)
             }
 
             {
-                /* DEBT(REG): Keep p in $3 to match the original register allocation. */
                 r_3_1 = &D_01B009F0_c;
                 msg0[1] = (void *)0x51;
                 msg0[0] = r_3_1;
@@ -387,7 +384,6 @@ void func_01B01F48(Arg1F48 *a0)
 
     case_22:
         if (fp->timer >= 50) {
-            /* DEBT(REG): Keep v in $3 to match the original register allocation. */
             r_3_1 = &D_01B009F0;
             msg30 = r_3_1;
             func_01B04410(&msg30);

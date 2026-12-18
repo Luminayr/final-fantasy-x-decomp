@@ -1,6 +1,7 @@
 /* Shared 09427-cluster script ops 6308..6430 (296 B span / 288 B code, 6 funcs). */
 
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     s16 op;
@@ -37,7 +38,6 @@ extern void fn_op_1fc8(int, int);
 extern void fn_op_2ef8(int, int, int, int);
 extern void fn_op_2e80(int, int, int);
 extern void fn_op_2eb8(void);
-extern void func_00117E58(int);
 extern void fn_op_1f98(int, int);
 
 void *ovl_09427_6308(void *ctx, Cmd2_09427_6308 *cmd)

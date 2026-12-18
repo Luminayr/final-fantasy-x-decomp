@@ -799,11 +799,11 @@ void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
         int k;
         int idx;
         u_long128 *dst;
-        int i; /* DEBT(REG): retain the spline step across interpolation calls. */
+        int i;
         float t, dt;
         u8 *out;
         u32 u2;
-        u32 u0; /* DEBT(REG): keep the unsigned sample count live in t1. */
+        u32 u0;
         u32 w0;
         u16 u4, u6;
         int c0, c2, c6;
@@ -817,9 +817,9 @@ void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
         c6 = ((s16)s->segmentCapacity);
         n = c0 + 1;
         {
-            int sh = c2 << 4; /* DEBT(REG): form the table offset in v1 before testing capacity. */
-            int lt2 = c0 < c2; /* DEBT(REG): test the history limit in a0. */
-            int lt6; /* DEBT(REG): keep the segment limit test in a1 through the wrap branch. */
+            int sh = c2 << 4;
+            int lt2 = c0 < c2;
+            int lt6;
             u2 = s->historyCapacity;
             lt6 = c0 < c6;
             u0 = s->sampleCount;
@@ -837,8 +837,8 @@ void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
         }
         {
             u32 cnt = u2;
-            int tt; /* DEBT(REG): sign extend the starting sample in v0. */
-            int et; /* DEBT(REG): test the shifted history size in a1. */
+            int tt;
+            int et;
             rem = ((s16)s->subdivisions);
             tt = u0 - cnt;
             r3 = -1;
@@ -981,7 +981,7 @@ void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
                     }
                 }
                 {
-                    pr = w4 << 16; /* DEBT(REG): form the final visible pair count in v0. */
+                    pr = w4 << 16;
                     pr >>= 16;
                     pr = kk * pr;
                     s->visiblePairs = pr;
@@ -1853,7 +1853,7 @@ void func_002A9A70(ScriptThread *th_arg, ScriptSub *sub_arg, EncGrid *p_arg)
         *(volatile u32 *)&ctx->flags = sub->data.draw.flags;
         rz = sub->velocity[0].xyz[2];
         {
-            u32 offsets; /* DEBT(REG): keep the draw parameter in v0 across the pool lookup */
+            u32 offsets;
             p4 = *(void *volatile *)&pool->slots.workBuffer; /* DEBT(ORDER): load the work buffer after the draw flags. */
             offsets = sub->data.draw.textureOffsets.packed;
             *(volatile u32 *)&ctx->specular = 0;
@@ -2351,7 +2351,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                     fade = j << 7;
                     fade = fade / ENC_SEGMENTS;
                     {
-                        idx = 0x80 - fade; /* DEBT(REG): prepare the alpha byte in a2. */
+                        idx = 0x80 - fade;
                         /* DEBT(FAKE): tex0 is named as an output of this empty statement (no instruction writes
                          * it, and it is not read afterwards); see the header copy at the top */
                         __asm__ volatile("" : "=r"(tex0)); /* DEBT(ORDER) */
@@ -2447,7 +2447,7 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
     idx = w->first;
     i = 0;
     if (w->count != 0) {
-        s32 r2; /* DEBT(REG): reuse v0 for loop bound and signed counts */
+        s32 r2;
         register s32 tmp __asm__("$5"); /* DEBT(REG): reuse a1 for vertex and normal coordinates */
         register float f0 __asm__("$f0"); /* DEBT(REG): reuse f0 for W and Z scaling */
         do {
@@ -2455,7 +2455,7 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
         u32 nv1_u;
         T6_LtPt *vp;
         register float sx __asm__("$f2"); /* DEBT(REG): accumulate X in f2 */
-        float sy; /* DEBT(REG): accumulate Y in f5 */
+        float sy;
         register float sz __asm__("$f3"); /* DEBT(REG): accumulate Z in f3 */
         float cx, cy, cz;
         int j;
@@ -3591,7 +3591,7 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
                 }
             }
             {
-                int c = w->numParts; /* DEBT(REG): reload the part count into v1 for the loop test */
+                int c = w->numParts;
                 c = i < c;
                 if (!c) break;
             }

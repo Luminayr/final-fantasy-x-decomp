@@ -718,7 +718,7 @@ QwPkt *cv_func_001238C8(QwPkt *, const u8 *) __asm__("func_001238C8");
 QwPkt *cv_func_001239CC(QwPkt *, u8 *, s32) __asm__("func_001239CC");
 
 /* Builds the VU1 draw packet for one model: VIF/GIF setup, then one giftag + vertex run per part.
-   The tag's low word is edited through a register copy (Vu1Lo) the way the original did;
+   The tag's low word is edited through a copy (Vu1Lo) the way the original did;
    D_00569640 has to be const so its reads do not order against the packet stores. */
 QwPkt *Ch_CreateVu1Packet(ChrEnt *arg)
 {

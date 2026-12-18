@@ -721,7 +721,7 @@ void func_002341E8(Task *unused)
 
     info = (u16 *)func_00232C88();
     box = D_00693F48;
-    __asm__("" : "+m"(box), "+r"(off));
+    __asm__("" : "+m"(box) : "r"(off));
     func_00226FE0(&box);
     off = ((10 - info[1]) * D_00693EEC) / 2;
     x = off + (D_00693EE8[0] + box.rect[0]);
@@ -743,7 +743,6 @@ void func_002341E8(Task *unused)
             func_00225C70(1, x, y2, D_00693ED8[2]);
         }
         x += D_00693EEC;
-        __asm__("" : "+r"(y));
     }
 }
 

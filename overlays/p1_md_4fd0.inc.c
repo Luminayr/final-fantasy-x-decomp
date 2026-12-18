@@ -28,10 +28,10 @@ void P1_MD_4FD0_FUNC(void *omdArg, void *reqArg, void *arg2Arg, void *arg3, void
     (void)arg3;
     __asm__("" : "=r"(arg4), "=r"(req), "=r"(arg2), "=r"(omd)
             : "0"(arg4Arg), "1"(reqArg), "2"(arg2Arg), "3"(omdArg));
-    __asm__ volatile(""); /* DEBT(ORDER): place sd ra after move s0, a0 and before sd s8..s2 */
+    __asm__(""); /* DEBT(ORDER): place sd ra after move s0, a0 and before sd s8..s2 */
 
     spr = func_002B3888(0x1800);
-    __asm__("" : "+r"(spr), "=r"(keep_s2)); /* DEBT(CSE): keep spr in $s4 and save $s2 */
+    __asm__("" : "+r"(spr)); /* DEBT(ORDER): keep spr in $s4 and save $s2 */
     {
         register u32 f __asm__("$2") = omd->flags;
         omd->flags = f | 4;

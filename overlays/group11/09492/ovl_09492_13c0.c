@@ -67,7 +67,7 @@ void func_01B013C0(TargetMotion *s2)
         float *a2 = pv1;
         float *a1 = v0;
         /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
-        __asm__("" : "+f"(one), "+r"(a0), "+r"(a2), "+r"(a1));
+        __asm__("" : "+f"(one) : "r"(a0));
         v1[3] = one;
         func_01B06080(a0, a1, a2);
         v3[0] = 0.0f;
@@ -75,7 +75,7 @@ void func_01B013C0(TargetMotion *s2)
             float *p760 = s2->approach;
             float *pv2 = v2;
             /* DEBT(ORDER): Form the approach address before the temporary vector. */
-            __asm__("" : "+r"(p760), "+r"(pv2) : "r"(pv2) : "$2");
+            __asm__("" : "+r"(pv2) : "r"(pv2), "r"(p760) : "$2");
             v3[2] = 0.0f;
             v2[0] = p3[0] + (p4[0] - p3[0]) * 0.5f;
             v2[1] = p3[1] + (p4[1] - p3[1]) * 0.5f;

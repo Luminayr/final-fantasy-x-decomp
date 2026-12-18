@@ -20,7 +20,6 @@ extern char D_01B04028[];
 
 extern int func_01B03408(char *, ...);
 extern PtObj_09419 *func_01B03B48(void *, void *);
-extern float func_002D56C0(float);
 
 PtObj_09419 *func_01B01658(void *pool, void *tex, float *pos)
 {

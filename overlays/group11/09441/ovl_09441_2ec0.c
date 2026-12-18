@@ -1,7 +1,7 @@
 #include "p9_vm.h"
 #include "scene.h"
+#include "ovl_resident.h"
 
-extern u8 *func_001E4F58(s32, s32 *);
 extern s32 func_01B030D8(s32);
 extern s32 func_001E4E08(unsigned char);
 

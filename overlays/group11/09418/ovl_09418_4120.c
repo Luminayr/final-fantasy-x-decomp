@@ -157,7 +157,7 @@ void func_01B04120(Arg4120 *a0)
                 int idx = s7->w24;
                 register u_long128 q __asm__("$3") = D_01B006A0[idx]; /* DEBT(REG): pin to match ee-gcc register allocation */
                 void *p930 = D_01B00930;
-                __asm__("" : "+r"(q), "+r"(p930)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(q) : "r"(p930)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 u.p.p04 = D_01B00B58;
                 *(u_long128 *)(idx * 0x30 + D_01B005E0 + 0x20) = q;
                 u.p.p08 = p930;

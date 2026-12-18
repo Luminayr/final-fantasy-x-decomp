@@ -1,4 +1,4 @@
-extern void func_00173A90(int);
+#include "ovl_resident.h"
 
 int func_01B01A40(void)
 {

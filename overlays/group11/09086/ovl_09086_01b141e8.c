@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u32 flags;      /* 0x00 */
@@ -47,7 +48,6 @@ extern void *D_01B00048;
 extern u8 D_01B00AC0[];
 extern u32 D_00303550;
 extern void func_01B14520(Msg141E8 *);
-extern void func_002DCE38(void *, void *, void *);
 struct OpMdDrawReq;
 extern int op1_md_draw(int a, struct OpMdDrawReq *req);
 

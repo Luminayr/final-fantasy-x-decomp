@@ -208,7 +208,7 @@ int func_01B00A98(void)
             D_01B00688 += 1;
         } else {
             /* DEBT(ORDER): keep this early return separate from the common exit. */
-            __asm__ volatile("");
+            __asm__("");
             return 0;
         }
     }
@@ -273,7 +273,7 @@ int func_01B00D80(void)
 
     if (D_01B00688 == 0 || D_01D01780 < 0) {
         /* DEBT(ORDER): keep this early return separate from the common exit. */
-        __asm__ volatile("");
+        __asm__("");
         return 0;
     }
     D_006A3BCC = D_01C00F80;

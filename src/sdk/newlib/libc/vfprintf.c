@@ -127,12 +127,12 @@ int func_002F0840(const char *s);
 
 int func_002F22C8(W11Reent *data, W11File *fp, const char *fmt0, void *ap)
 {
-    register char *fmt;
-    register int ch;
-    register int n, m;
-    register char *cp;
-    register V7Iov *iovp;
-    register int flags;
+    char *fmt;
+    int ch;
+    int n, m;
+    char *cp;
+    V7Iov *iovp;
+    int flags;
     int ret;
     int width;
     int prec;

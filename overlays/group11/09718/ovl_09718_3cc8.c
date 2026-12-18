@@ -1,5 +1,6 @@
 #include "effect_character.h"
 #include "ovl_vec.h"
+#include "ovl_resident.h"
 /* 09718 sub-effect init (900 B, shared by 9455 and 9718). */
 
 typedef struct {
@@ -31,7 +32,6 @@ extern void fn_ovl_a8b8(void *);
 extern void fn_ovl_ca18(void *);
 extern void fn_ovl_c1a8(void *);
 extern void fn_ovl_c170(void *);
-extern float func_001ACED8(void);
 
 extern u8 g_ovl_dat_670[];
 extern u8 g_ovl_dat_6a0[];
@@ -93,7 +93,6 @@ void ovl_09718_3cc8(Work9718 *w, P5Chr *target, float scale)
             v0 = &p[4];
             /* DEBT(ORDER): Keep f1, v0 live at this point to preserve instruction scheduling. */
             {
-                /* DEBT(REG): Keep p6a0 in $5 to match the original register allocation. */
                 void *p6a0 = g_ovl_dat_6a0;
                 /* DEBT(ORDER): Keep p670 live at this point to preserve instruction scheduling. */
                 /* DEBT(ORDER): Keep p6a0, v0 live at this point to preserve instruction scheduling. */

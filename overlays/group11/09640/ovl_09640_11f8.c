@@ -80,7 +80,7 @@ void ovl_09640_1250(void)
         float f9;
         a48c = &s1->sub48C;
         /* DEBT(ORDER): Form the blur address before the transform constants. */
-        __asm__ volatile("");
+        __asm__("");
         f2 = 2.0f;
         n40 = 40;
         f3 = s1->f740;

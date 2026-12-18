@@ -1,4 +1,5 @@
 #include "p6_overlay.h"
+#include "ovl_resident.h"
 
 typedef struct {
     P6Node node;
@@ -14,7 +15,6 @@ typedef struct {
     u8 mark;
 } Arg4E48_09247_4e40;
 
-extern void func_00103788(int mode);
 extern void func_01B04C08(void **);
 extern void func_01B04D48(void **);
 extern void func_01B04F90(void **);

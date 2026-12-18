@@ -299,7 +299,7 @@ void func_01B1BA30(MsgBA30 *a0)
 
     jitter_base = 0.99f;
     /* DEBT(FAKE): an empty clobber of $7 and $8 gives the pinned transform and count registers a second
-       set, so the first scheduling pass no longer treats their model-message loads as register births and
+       set, so the first scheduling pass no longer treats their model-message loads as births and
        hoists them; li t0,5 then follows the table address as in retail. */
     __asm__("" : : : "$7", "$8");
 loop:

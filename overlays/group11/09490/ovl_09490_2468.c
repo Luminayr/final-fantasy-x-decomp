@@ -1,11 +1,11 @@
 #include "trail_scene.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 extern s32 D_01B00A40[];
 extern float D_01B00A50[];
 extern void D_01B07978(P8PObj *);
 
-extern int func_00116068(void);
 
 static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("lq       $7, 0(%1)\n"

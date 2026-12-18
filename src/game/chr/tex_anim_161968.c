@@ -37,7 +37,7 @@ void func_00161968(int slot, int channel, int value)
 
             end = work->flags + 64;
             /* DEBT(ORDER): keep the end pointer in a register before setting up the two cursors. */
-            __asm__("" : "+r"(end));
+            __asm__("");
             current = work->ent;
             active = 1;
             flag = work->flags;

@@ -48,7 +48,7 @@ void func_01B100E8(CenterCommand *cmd)
     float inverseCount;
 
     /* DEBT(ORDER): Keep command live across this point. */
-    __asm__("" : "+r"(command));
+    __asm__("" :  : "r"(command));
     if (group->flags & 8) {
         func_002DD038(command->result, group->origin, command->origin);
         result = command->result;
@@ -62,7 +62,6 @@ void func_01B100E8(CenterCommand *cmd)
         buffers.sum[2] = 0.0f;
         buffers.sum[3] = 1.0f;
         for (; i < group->count; i++) {
-            /* DEBT(REG): Keep current in $29 for the func_01B13A60 operands. */
             frame = &buffers;
             {
                 /* DEBT(REG): retain the EE query setup and target stride scheduling. */

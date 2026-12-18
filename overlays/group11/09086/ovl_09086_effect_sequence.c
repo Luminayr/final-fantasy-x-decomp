@@ -402,7 +402,7 @@ again:
             }
             for (i = 0; i < 2; i++) {
                 /* DEBT(FAKE): Extra uses of i keep the loop counting up and let the D_01B01320 base hoist out of it. */
-                __asm__("" : : "r"(i));
+                __asm__("");
                 __asm__("" : : "r"(i));
                 m36[0] = &D_01B01CA0[i];
                 func_01B0F6E8(m36);

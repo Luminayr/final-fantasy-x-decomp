@@ -1,6 +1,7 @@
 #include "p8_motion.h"
 #include "p8_particle_setup.h"
 #include "p8_hit_effect.h"
+#include "ovl_resident.h"
 /* 09538 effect initializer (472 B). */
 
 extern u8 g_ovl_buf[];
@@ -19,7 +20,6 @@ extern P8PObj g_ovl_ctx[];
 extern void fn_ovl_3620(P8PppMgr *, void *, void *, int);
 extern int fn_ovl_21c8(signed char *);
 extern void fn_ovl_0cb0(int);
-extern float func_002B3DF8(float);
 extern P8PObj *fn_ovl_36f8(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void fn_ovl_0dd8(int, void *, int);
 extern int fn_ovl_0b88(int);

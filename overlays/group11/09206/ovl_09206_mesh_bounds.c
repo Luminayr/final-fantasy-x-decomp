@@ -1,8 +1,8 @@
 /* Mesh_09206_mesh_bounds bounds, vertex centroid and face normals, shared by 9206 and 9630. */
 #include "vu0.h"
+#include "ovl_resident.h"
 
 extern void func_01B01A08(float *, float *, float *, float *);
-extern void func_002DCEC8(float *, float *);
 extern void func_002DCFD8(float *, float *, float);
 
 typedef struct {

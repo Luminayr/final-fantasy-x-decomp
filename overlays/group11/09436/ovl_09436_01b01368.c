@@ -22,7 +22,7 @@ void ovl_09436_01b01368(void)
     float *s2 = s0->vF80;
     float *s1 = s0->vF90;
     float *a1;
-    register s32 n __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    s32 n;
     float inv;
 
     func_01B03128(s0->i54A4, 1, s1);

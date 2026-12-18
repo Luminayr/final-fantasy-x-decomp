@@ -1,4 +1,5 @@
 #include "particle_runtime.h"
+#include "ovl_resident.h"
 
 extern const float D_01B00970;
 extern HeapCfg *D_01B009D0;
@@ -6,7 +7,6 @@ extern HeapMgr D_01B009D8;
 extern u8 D_01B01010[];
 extern int D_01B011F0;
 
-extern void func_002DD0B0(void *, void *);
 
 int func_01B01CB8(Slot80 *a0)
 {
@@ -27,7 +27,7 @@ int func_01B01CB8(Slot80 *a0)
     ((volatile Slot80 *)a0)->pose.scale[2] = f;
     ((volatile Slot80 *)a0)->pose.scale[0] = f;
     /* DEBT(ORDER): Keep f, a0->pose.scale[0] live across the preceding stores. */
-    __asm__("" : "+f"(f) : "m"(a0->pose.scale[0]));
+    __asm__("" : "+f"(f));
     a0->pose.scale[1] = f;
     D_01B011F0 = 0x80;
     return 1;

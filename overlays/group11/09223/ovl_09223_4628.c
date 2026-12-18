@@ -54,7 +54,7 @@ void func_01B04628(u8 *a0, void *a1, void *a2, s32 a3) {
     func_002DD0B0(a0 + 0x70, a1);
 
     {
-        register void *t __asm__("$4") = a0 + 0x80; /* DEBT(REG): pin to match ee-gcc register allocation */
+        void *t = a0 + 0x80;
         Args6 *q = &arg.u.q;
         arg.u.q.a = a0 + 0x80;
         arg.u.q.d = s2;

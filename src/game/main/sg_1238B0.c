@@ -44,7 +44,7 @@ void func_00123BAC(SgVertexPair *dst, const u16 *indices, int count)
     __asm__("lui %0, %%hi(D_00580E04)" : "=r"(normals)); /* DEBT(FAKE) */
     __asm__ volatile("lw %0, %%lo(D_00580E04)(%0)" : "+r"(normals) : : "memory");
     do {
-        __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): Keep memory accesses on their original side of the update of index. */
+        __asm__(""); /* DEBT(ORDER): Keep memory accesses on their original side of the update of index. */
         index = indices[0];
         src = (const u_long128 *)((index << 4) + vertices);
         __asm__ volatile("lq %0, 0(%1)" : "=r"(position) : "r"(src) : "memory");

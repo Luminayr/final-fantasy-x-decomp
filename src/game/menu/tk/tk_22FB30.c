@@ -492,7 +492,7 @@ void func_002308B8(int player)
 {
     Task *task;
     int windowId;
-    /* DEBT(CODEGEN): retain the active flag in s2 across both setup calls. */
+    /* DEBT(REG): retain the active flag in s2 across both setup calls. */
     register int active __asm__("$18") = 1;
 
     task = func_00243400();

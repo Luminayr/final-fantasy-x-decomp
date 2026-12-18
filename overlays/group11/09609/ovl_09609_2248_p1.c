@@ -3,6 +3,7 @@
 #include "ffx/op_timed.h"
 
 #include "ovl_qword.h"
+#include "ovl_resident.h"
 typedef unsigned long u64;
 
 typedef struct {
@@ -60,7 +61,6 @@ extern void TOBtlClearLimitTimer(void);
 extern float func_0021AA78(void);
 extern void TOBtlStartWakkaSuccessAnm(void);
 extern s32 func_0021BC98(void);
-extern int func_002DA610(s32, s32);
 extern void func_01B02168(SlotMgr *);
 extern void func_01B095C0(void *, s32, s32, s32);
 extern s32 func_01B0AB60(s32);

@@ -41,7 +41,7 @@ void func_0026BDE0(void *dst, u32 rot) {
 void func_0026BE48(void *dst, u32 rot) {
     float (*m)[4] = dst;
     float cosine;
-    float sine = EFF_SIN(rot); /* DEBT(REG): retain sine in f0 for both off-diagonal elements */
+    float sine = EFF_SIN(rot);
 
     cosine = EFF_COS(rot);
     __asm__ volatile("sq       $0, 0(%0)\n"
@@ -163,7 +163,7 @@ void func_0026C5A8(void *dst, s32 *angles)
     (scale) = (Vec4 *)((char *)(o) + scaleOffset); \
     (position) = (ScriptTranslation *)((char *)(o) + positionOffset); \
     /* DEBT(ORDER): finish resolving the scale and position before the angle address. */ \
-    __asm__("" : "+r"(scale), "+r"(position), "+r"(angles)); \
+    __asm__("" : "+r"(angles) : "r"(scale), "r"(position)); \
 }
 
 #define SCALE_SCRIPT_BASIS(basis, scale) { \

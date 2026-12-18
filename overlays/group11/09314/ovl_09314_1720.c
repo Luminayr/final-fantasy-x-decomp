@@ -53,7 +53,7 @@ void ovl_09314_1788(Arg2C *s2)
 
     func_01B02F38(func_01B01988(s1), 0);
     {
-        register Pair8_09314_1720 *tbl __asm__("$3") = D_01B085B0; /* DEBT(REG): pin to match ee-gcc register allocation */
+        Pair8_09314_1720 *tbl = D_01B085B0;
         s0 = &tbl[s1];
     }
     s0->w00 = s1;

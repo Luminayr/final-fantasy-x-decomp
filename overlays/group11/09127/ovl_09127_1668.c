@@ -3,11 +3,11 @@
  */
 #include "p6_overlay.h"
 #include "ovl_9141_types.h"
+#include "ovl_resident.h"
 
 extern void *D_01B004E0;
 extern Ovl9141ObjC30 D_01B00C30;
 
-extern int func_001C5E90(int a, int v, int z);
 extern void func_01B060E8(void *);
 extern void func_01B0C4B8(void *);
 

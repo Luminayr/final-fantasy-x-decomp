@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_msg_types.h"
+#include "ovl_resident.h"
 extern int D_01B00044;
 extern void *D_01B00048;
 extern void *D_01B0004C;
@@ -12,9 +13,7 @@ extern u8 D_01B00A48[];
 extern u8 D_01B00A98[];
 extern u8 D_01B00AD8[];
 
-extern int func_0029B830(int);
 extern int func_002D0570(int);
-extern int func_00294578(int);
 extern void func_001CDC58(void *, int);
 extern void func_01B16460(void *);
 extern void func_01B0B428(void *);

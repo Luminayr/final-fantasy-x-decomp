@@ -5,8 +5,8 @@ extern HeapCfg *D_01B007B0;
 extern HeapMgr D_01B007B8;
 extern u8 D_01B00A00[];
 
-extern void func_002DD0B0(void *, void *);
 
 #define SHARED_FN func_01B042D0
 #include "shared/func_01B042D0_09487.inc.c"
+#include "ovl_resident.h"
 #undef SHARED_FN

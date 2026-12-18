@@ -1,10 +1,10 @@
 #include "scene.h"
 #include "animated_particle_slot.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 extern void func_001B60A8(int);
 extern void func_001CE540(int);
-extern float func_002B3DB0(float);
 
 extern void func_01B02A30(int, float *, int);
 extern void func_01B02B60(int, float *);

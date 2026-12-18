@@ -1,6 +1,7 @@
 #include "effect_vector_copy.h"
 #include "p8_particle_setup.h"
 #include "animated_particle_slot.h"
+#include "ovl_resident.h"
 
 typedef struct {
     float x, y, z, w;
@@ -11,7 +12,6 @@ extern void g_fn_8d70(int, void *, int);
 extern AnimatedParticleSlot *g_fn_f728(void);
 extern void g_fn_cfb8(ShapePlayer *, ShapeAnimation *);
 
-extern float func_002B3DB0(float);
 
 void func_01B05238(int a0, int a1, float f12)
 {
@@ -29,7 +29,7 @@ void func_01B05238(int a0, int a1, float f12)
         g_fn_cfb8(&p->animation, func_002B49A0(g_sym_67a0, 9, 1));
         copyEffectVector((u_long128 *)&p->pos, (const u_long128 *)&pos);
         /* DEBT(ORDER): Keep the vector copy ahead of the following updates. */
-        __asm__ volatile("");
+        __asm__("");
         {
             float f20 = -0.01f;
             float f23 = 0.01f;
@@ -57,7 +57,7 @@ void func_01B05238(int a0, int a1, float f12)
             g_fn_cfb8(&p->animation, func_002B49A0(g_sym_67a0, 9, 2));
             copyEffectVector((u_long128 *)&p->pos, (const u_long128 *)&pos);
             /* DEBT(ORDER): Keep the vector copy ahead of the following updates. */
-            __asm__ volatile("");
+            __asm__("");
             i++;
             p->pos[0] += func_002B3DB0(2.0f);
             p->pos[1] += func_002B3DB0(2.0f);

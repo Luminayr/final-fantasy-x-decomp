@@ -1602,7 +1602,7 @@ void func_00264748(AbmMenuWindow *menu, AbmMenuEntry *entry, int index, int x, i
 #endif
 void ATTR_REG_PREC_S3 func_00264780(AbmMenuWindow *menu, AbmMenuEntry *entry, s32 index, s32 x, s32 rowY) {
     PartySlot *player;
-    s32 y; /* DEBT(REG): keeps row Y in s3 across the label and number draws. */
+    s32 y;
     s32 value;
     u32 stat;
 

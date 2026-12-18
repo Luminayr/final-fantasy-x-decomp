@@ -1,5 +1,6 @@
 #include "p8_character_path.h"
 #include "animated_particle_slot.h"
+#include "ovl_resident.h"
 
 typedef unsigned int qword __attribute__((mode(TI)));
 
@@ -8,7 +9,7 @@ typedef unsigned int qword __attribute__((mode(TI)));
     register qword a3 __asm__("$7") = *(qword *)(src); \
     *(qword *)(dst) = a3; \
     /* DEBT(ORDER): Keep the vector copy ahead of the following updates. */ \
-    __asm__ volatile(""); \
+    __asm__(""); \
 }
 
 typedef struct {
@@ -17,7 +18,6 @@ typedef struct {
 
 extern u8 D_01B06490[];
 
-extern float func_002B3DB0(float);
 extern void func_01B015A8(int, Vec4 *, int);
 extern ShapeAnimation **func_01B04458(void *, int);
 extern void func_01B05290(ShapePlayer *, ShapeAnimation *);

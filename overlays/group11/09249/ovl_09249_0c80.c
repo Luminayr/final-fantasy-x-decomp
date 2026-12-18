@@ -3,6 +3,7 @@
 #include "common.h"
 #include "ffx/chr_shade.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 typedef struct {
     P8PObj objs[3];     /* 0x000..0x38F */
@@ -45,7 +46,6 @@ extern void func_01B016F8(s32, void *, s32);
 extern float func_01B04B38(float, float, float, float, float);
 extern struct Chr *func_01B01540(s32);
 extern void func_01B03438(P8Motion *, s32);
-extern void func_00103208(struct Chr *);
 extern void func_01B02D40(s32);
 extern void func_01B011B8(void);
 extern int func_01B03198(P8Motion *);

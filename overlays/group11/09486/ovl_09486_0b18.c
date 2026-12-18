@@ -46,7 +46,6 @@ s32 ovl_09486_0b18(void)
     P8Vec v1;
     u8 *p = D_01B96640;
     P8PppMgr *mgr = &D_01B04A00;
-    /* DEBT(REG): Keep ctx in $17 to avoid an extra move. */
     P8PObj *ctx;
     P8Fade *fade;
     s32 id;

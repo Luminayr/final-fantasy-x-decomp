@@ -73,7 +73,6 @@ void INIT_SPLINES(void) {
     float *origin;
 #endif
     u8 *effect;
-    /* DEBT(REG): Keep body in $16 for the update body = &s->body. */
     SplineBody *body;
 #ifdef SPLINE_HEIGHT_JITTER
     float *bendPtr;

@@ -1,3 +1,4 @@
+#include "ovl_resident.h"
 typedef unsigned char u8;
 
 typedef struct {
@@ -50,10 +51,7 @@ extern u8 g_ovl_dat_0788[];
 extern void *g_ovl_res;
 extern u8 g_ovl_mgr[];
 
-extern int func_001C5E90(int a, int v, int z);
 extern void fn_ovl_6280(void *msg);
-extern void func_002DD0B0(void *, void *);
-extern float func_001ACED8(void);
 extern void fn_ovl_7408(void *msg);
 extern void fn_ovl_9568(void *msg);
 extern void fn_ovl_a5c0(void *msg);
@@ -116,12 +114,12 @@ void ovl_09120_19f8(Ovl9120Task *task) {
             v0 = m0 + 4;
             e->b[0].f2C = r;
             v0[1] = p768;
-            __asm__("" : "+r"(v0), "+r"(p540), "+r"(p510), "+r"(e) : "m"(m0[4]), "m"(v0[1]));
+            __asm__("" :  : "m"(v0[1]));
             {
                 register void *ea __asm__("$7") = &e->a[0];
                 register void *eb __asm__("$8");
                 void **a0;
-                __asm__("" : "+r"(ea), "+r"(v0), "+r"(e) : "m"(v0[2]));
+                __asm__("" :  : "m"(v0[2]));
                 v0[2] = p540;
                 eb = &e->b[0];
                 m0[7] = ea;

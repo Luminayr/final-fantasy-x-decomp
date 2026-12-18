@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 extern int g_state_0044;
 extern int g_sym_0048;
@@ -14,12 +15,9 @@ extern int g_sym_fbd4;
 extern int g_sym_aca0;
 extern void *D_006A3924;
 
-extern int func_0029B830(int);
 extern int func_002D0570(int);
-extern int func_00294578(int);
 extern void func_001CDC58(int, int);
 extern int func_001CDAF8(int);
-extern void func_002B37A0(void);
 extern void g_fn_dbe8(void *);
 extern void g_fn_31f8(void *);
 

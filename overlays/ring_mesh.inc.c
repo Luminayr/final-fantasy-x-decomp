@@ -162,7 +162,7 @@ void *RING_MESH_FUNCTION(const P2Wave *wv, const P2Ring *rg, const P2Texture *te
             c_f0_0 = cs * cs;
             VU0_SQRT(root, c_f0_0);
             /* DEBT(ORDER): The retail VU square root transfers its unused result back to the FPU. */
-            __asm__ volatile("" : : "f"(root));
+            __asm__("" : : "f"(root));
         }
         for (j = 32; j >= 0; j--) {
             vp->z = r_f1;
@@ -186,7 +186,7 @@ void *RING_MESH_FUNCTION(const P2Wave *wv, const P2Ring *rg, const P2Texture *te
         } else {
             if (i == 32) {
                 /* DEBT(ORDER): the closing sector keeps its own block so it jumps into the shared angle conversion. */
-                __asm__ volatile("");
+                __asm__("");
             } else {
                 vp = (Vec4 *)((u8 *)mesh + mesh->vertexOffset) + i;
                 ang = op_deg_get(0, vp[1].x, vp[1].z, vp[0].x, vp[0].z);
@@ -306,13 +306,13 @@ void *RING_MESH_FUNCTION(const P2Wave *wv, const P2Ring *rg, const P2Texture *te
                 al = (u8)q;
                 al <<= 24;
                 /* DEBT(ORDER): the alpha shift precedes the grey constant. */
-                __asm__ volatile("");
+                __asm__("");
                 cc = 0x808080;
                 /* DEBT(FAKE): keeps the grey constant from folding into the OR. */
                 __asm__("" : "+r"(cc));
                 cc |= al;
                 /* DEBT(FAKE): keeps the discarded alpha color alive; the retail code computes it without a use. */
-                __asm__ volatile("" : : "r"(cc));
+                __asm__("" : : "r"(cc));
             }
             n1 = (int)0x80808080;
             pr->rgba[1] = (u32)n1;
@@ -320,7 +320,7 @@ void *RING_MESH_FUNCTION(const P2Wave *wv, const P2Ring *rg, const P2Texture *te
             pr->rgba[3] = (u32)n1;
             pr->rgba[0] = (u32)n1;
             /* DEBT(ORDER): the texture coordinates are computed after the color stores. */
-            __asm__ volatile("");
+            __asm__("");
             x = eff_sin_t[c] * t;
             y = eff_sin_t[a] * t;
             r += dr;

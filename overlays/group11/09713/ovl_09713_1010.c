@@ -13,7 +13,6 @@ extern char D_01B04990[];
 extern void func_01B027D8(char *, ...);
 extern void func_01B033E8(void *, int, int, float, int, float);
 extern void func_01B04678(void *, float);
-extern void func_002B5C18(void *, void *, int);
 extern void func_002B5FE8(void *, void *, void *, int, float);
 
 int func_01B00E08(void)
@@ -26,4 +25,5 @@ int func_01B00E08(void)
 
 #define SHARED_FN func_01B00E58
 #include "shared/func_01B00E58_09713.inc.c"
+#include "ovl_resident.h"
 #undef SHARED_FN

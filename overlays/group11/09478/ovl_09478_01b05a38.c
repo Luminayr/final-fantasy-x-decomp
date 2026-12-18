@@ -1,4 +1,5 @@
 #include "paired_scene.h"
+#include "ovl_resident.h"
 
 typedef struct Tbl0EE8_5A38 {
     s32 w00;
@@ -12,7 +13,6 @@ extern Scene9478 *g_ptr_102f0;
 extern s32 func_01B091E8(s32 a0);
 extern void func_01B0A308(s32 a0);
 extern s32 func_01B08110(s32 a0);
-extern void func_001E4C80(s32 a0, s32 a1);
 
 void ovl_09478_01b05a38(void)
 {

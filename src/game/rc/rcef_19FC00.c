@@ -691,7 +691,7 @@ void rcefObjCalcLocalMatrix(RcefObj *o)
 
     {
         float *rot_vel = o->rot_vel;
-        rot_acc = o->rot_acc; /* DEBT(REG): preserve the VU load base across vector updates. */
+        rot_acc = o->rot_acc;
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "lqc2     $vf30, 0(%1)\n"
                          "vadd.xyz $vf31, $vf31, $vf30\n"
@@ -728,7 +728,7 @@ void rcefObjCalcLocalMatrix(RcefObj *o)
     }
     {
         float *rgba_vel = o->rgba_vel;
-        rot_acc = o->rgba_acc; /* DEBT(REG): preserve the VU load base across vector updates. */
+        rot_acc = o->rgba_acc;
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "lqc2     $vf30, 0(%1)\n"
                          "vadd.xyzw $vf31, $vf31, $vf30\n"

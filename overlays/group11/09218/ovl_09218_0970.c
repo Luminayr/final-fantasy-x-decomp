@@ -230,7 +230,6 @@ void ovl_09218_0f28(OvlCtxSmall *a0)
     func_01B01AA0(-1, 21, a0->mat80);
     func_002DCE38(a0->mat80, a0->mat80, mat);
     {
-        /* DEBT(REG): Keep dst in $4 to avoid an extra move. */
         Vec4 *dst = &a0->pos;
         Vec4 *src = (Vec4 *)a0->mat80[3];
         /* DEBT(REG): Keep two in $3 to avoid an extra move. */

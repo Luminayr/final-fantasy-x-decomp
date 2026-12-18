@@ -24,7 +24,7 @@ static inline int apply_hsv_fade(int rem, int dur, int ds, int dv)
     actor = -1;
     durationAtCall = dur;
     /* DEBT(ORDER): Require durationAtCall and actor at this point to constrain instruction scheduling. */
-    __asm__ volatile("" : : "r"(durationAtCall), "r"(actor));
+    __asm__("" : : "r"(durationAtCall), "r"(actor));
     op_chara_hsv(func_01B03518(actor), D_01B09E08, 0, s, v, 0);
     return 0;
 }

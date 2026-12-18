@@ -29,7 +29,7 @@ void ovl_09650_1ed0(void)
     float max_z;
     float span_z;
     float ang;
-    register u8 *s0 __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    u8 *s0;
 
     s2 = (u8 *)func_002B49A0(D_01B0FB90, 4, 0);
     min_z = 50000.0f;

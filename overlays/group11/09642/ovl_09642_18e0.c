@@ -1,9 +1,9 @@
 #include "scene.h"
+#include "ovl_resident.h"
 
 extern P8PppMgr D_01B08FE0;
 extern Scene9642 *D_01B09148;
 
-extern void func_00118098(int, int);
 extern void func_01B04E68(void *, void *);
 
 void func_01B018E0(void)

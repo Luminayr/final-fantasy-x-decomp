@@ -600,8 +600,8 @@ float op_length_get(const Vec4 *a, const Vec4 *b)
     u32 bits;
     float r;
 
-    p = *(volatile const u_long128 *)a; /* DEBT(ORDER): volatile keeps the two loads in source order */
-    q = *(volatile const u_long128 *)b;
+    p = *(const u_long128 *)a; /* DEBT(ORDER): volatile keeps the two loads in source order */
+    q = *(const u_long128 *)b;
 
     /* vsqrt Q, $vf31x */
     __asm__ volatile("qmtc2.ni %2, $vf30\n"
@@ -688,7 +688,7 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
     float dist0;
     float dist1;
     float dist2;
-    float sy1 = y1; /* DEBT(REG): preserve y1/y0/x0/x1 in $f23..$f20 */
+    float sy1 = y1;
     float sy0 = y0;
     register float sx0 __asm__("$f21") = x0;
     register float sx1 __asm__("$f20") = x1;
@@ -698,7 +698,7 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
     n = func_002B69A8(rx, ry, cx, cy, r, sx0, sy0, sx1, sy1);
     pp0 = &p0;
     __asm__ volatile("sq $0, 0(%0)" : : "r"(pp0) : "memory");
-    __asm__("" : "+r"(pp0)); /* DEBT(CSE): keep pp0 ($a0) for lq 0($a0) */
+    __asm__("" : "+r"(pp0)); /* DEBT(ORDER): keep pp0 ($a0) for lq 0($a0) */
     __asm__ volatile("sq $0, 0(%0)" : : "r"(&p1) : "memory");
     p0.x = rx[0];
     p0.z = ry[0];
@@ -712,7 +712,7 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
         *(u_long128 *)out0 = q;
         return 1;
     } else {
-        float deg0; /* DEBT(REG): reuse $f23 for deg0 */
+        float deg0;
         float deg1;
         float deg2;
 

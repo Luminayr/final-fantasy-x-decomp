@@ -178,7 +178,6 @@ void ovl_09216_0db8(OvlCtx_09216_0970 *a0)
     func_01B017E0(-1, 21, a0->mat80);
     func_002DCE38(a0->mat80, a0->mat80, mat);
     {
-        /* DEBT(REG): match a0/v0/v1 register allocation for trailing copy + byte store */
         Vec4 *dst = &a0->pos;
         Vec4 *src = (Vec4 *)a0->mat80[3];
         /* DEBT(REG): Keep two in $3 to avoid an extra move. */

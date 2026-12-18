@@ -1,6 +1,6 @@
 #include "common.h"
+#include "ovl_resident.h"
 
-extern void func_00118098(int, int);
 
 void ovl_09612_2018(void)
 {

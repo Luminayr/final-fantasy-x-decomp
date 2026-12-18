@@ -1,4 +1,5 @@
 #include "particle_runtime.h"
+#include "ovl_resident.h"
 
 extern Slot80 D_01B00C90[];
 extern s32 D_01B00F58;
@@ -17,7 +18,6 @@ extern HeapCfg *D_01B009D0;
 
 extern float D_01B01020[][4], D_01B01010[4], D_01B01110[][4][4], D_01B01050[][4][4];
 extern float D_01B011D0[], D_01B011E0[];
-extern void func_002DD0B0(void *, void *);
 extern void func_01B015D0(float *, float *, float *, int);
 extern void op_spline_xyz_table(float *, float *, int);
 extern void op_spline_xyz(float *, float, float *, float *, int);
@@ -46,12 +46,12 @@ int func_01B01F50(Slot80 *obj)
 
     {
         float scale;
-        ((volatile Slot80 *)obj)->pose.angles[0] = 0;
+        ((Slot80 *)obj)->pose.angles[0] = 0;
         scale = D_01B00958;
         obj->pose.angles[3] = 1;
         *(volatile float *)&obj->pose.scale[2] = scale;
         *(volatile float *)&obj->pose.scale[0] = scale;
-        *(volatile float *)&obj->pose.scale[1] = scale;
+        obj->pose.scale[1] = scale;
         obj->pose.scale[3] = 1.0f;
         obj->pose.angles[2] = 0;
         *(volatile int *)&obj->pose.angles[1] = 0;

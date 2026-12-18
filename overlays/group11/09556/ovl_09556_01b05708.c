@@ -36,7 +36,7 @@ extern void func_01B0C938(void *m);
 void ovl_09556_01b05708(Obj5708 *s0, void *s3, void *s2, u32 a3)
 {
     u8 *s6c0;
-    register u8 *sub2d0 = s0->sub2D0;
+    u8 *sub2d0 = s0->sub2D0;
     union {
         void *m[10];
         float f[10];
@@ -56,8 +56,8 @@ void ovl_09556_01b05708(Obj5708 *s0, void *s3, void *s2, u32 a3)
     func_01B0B7B0(u.m);
 
     {
-        register u32 ta3 = a3;
-        register u32 cmp __asm__("$3") = (ta3 < 1); /* DEBT(REG): pin to match ee-gcc register allocation */
+        u32 ta3 = a3;
+        u32 cmp = (ta3 < 1);
         u.m[0] = s3;
         u.m[1] = s0->v2F0;
         u.m[2] = (void *)cmp;
@@ -86,7 +86,7 @@ void ovl_09556_01b05708(Obj5708 *s0, void *s3, void *s2, u32 a3)
     func_01B07498(u.m);
 
     {
-        register float f = s0->v320[3];
+        float f = s0->v320[3];
         void **p1r;
         *(void **)&u.m[4] = s0->sub30;
 
@@ -98,7 +98,7 @@ void ovl_09556_01b05708(Obj5708 *s0, void *s3, void *s2, u32 a3)
         p1r = u.m + 4;
         *(volatile float *)&s0->v320[3] = f;
         {
-            register void **a0r = p1r;
+            void **a0r = p1r;
             p1r[1] = g_sym_08e8;
             *(void * volatile *)&p1r[2] = s6c0;
             u.m[8] = s0->sub390;

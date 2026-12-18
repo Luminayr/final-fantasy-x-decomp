@@ -1,6 +1,7 @@
 /* Shared 09128-family VU0 triangle/env-map renderer (1932 B, 10 containers). */
 #include "common.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 typedef unsigned long u_long64;
 
@@ -12,7 +13,6 @@ typedef union {
 extern u32 g_pkt_cur;
 extern float g_rot_vec[4];
 
-extern void func_002DD128(float *mtx);
 extern void func_002DD3C0(float *dst, float *src, float *rot);
 extern u32 func_002ECF38(float z);
 extern void func_002B2AD8(void *pkt, s32 qwc, u32 z, s32 flag);
@@ -24,7 +24,7 @@ static inline s32 div_alpha(s32 x, s32 d)
 
 #define LOAD_VTX_POS0(idx, vf_out, dst_out) { \
     register float *_d __asm__("$4") = (dst_out); /* DEBT(REG): pin to match ee-gcc allocation */ \
-    register u32 _off; \
+    u32 _off; \
     s16 *_p; \
     __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
     _off = (idx) * stride6; \

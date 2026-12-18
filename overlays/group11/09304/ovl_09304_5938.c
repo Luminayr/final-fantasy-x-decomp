@@ -1,6 +1,6 @@
 #include "particle_projectile.h"
+#include "ovl_resident.h"
 
-extern void func_002DD128(float *);
 extern void func_01B05298(AnimatedTrail *, float *, float *);
 extern void func_01B03990(P8Task *);
 

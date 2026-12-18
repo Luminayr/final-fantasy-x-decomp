@@ -195,7 +195,7 @@ int func_01B00CE0(void)
             D_01B00728 += 1;
         } else {
             /* DEBT(ORDER): keep this early return separate from the common exit. */
-            __asm__ volatile("");
+            __asm__("");
             return 0;
         }
     }

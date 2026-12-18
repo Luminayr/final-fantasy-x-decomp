@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "p8_types.h"
+#include "ovl_resident.h"
 
 typedef struct {
     int pad0[121];
@@ -51,7 +52,6 @@ extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_objs[];
 extern unsigned char g_ovl_dat_c870[];
 
-extern float func_002B3DF8(float);
 extern int fn_ovl_0be0(void);
 extern int fn_ovl_0df0(int);
 extern float fn_ovl_0f18(int);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     void *p0;
@@ -37,7 +38,6 @@ extern void func_01B0A578(void);
 extern void func_01B16E20(MsgDB18 *);
 extern void func_01B1B1C8(MsgDB18B *);
 extern void func_01B10D68(MsgDB18 *);
-extern void MsEffectTerminate(int);
 
 int func_01B0DB18(void)
 {

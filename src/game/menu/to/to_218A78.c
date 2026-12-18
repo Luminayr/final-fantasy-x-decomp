@@ -71,7 +71,7 @@ void func_00218A78(int id, int x, int y)
         func_001F64A0(D_00570E30, x1 + 0x5A, y2);
         func_001F63B8(MsGetRamChrHPmax(id), x1 + 0xA0, y2, 0);
         {
-            int tmp = y1 + 0x10; /* DEBT(REG): compute the lower edge in v0 before drawing */
+            int tmp = y1 + 0x10;
             y1 = tmp;
         }
         if (f0 != 0) {
@@ -679,7 +679,7 @@ void func_0021A8F0(void)
     if (D_00692658.state != 0) {
         if (D_00692658.displayed < 1.0) {
             func_001FCB88(D_00692658.displayed, D_00692658.x, D_00692658.y, 0x80008080);
-            __asm__ volatile(""); /* DEBT(ORDER): prevent a sibling jump. */
+            __asm__(""); /* DEBT(ORDER): prevent a sibling jump. */
             return;
         } else {
             func_001FCB88(D_00692658.displayed, D_00692658.x, D_00692658.y, 0x80808080);

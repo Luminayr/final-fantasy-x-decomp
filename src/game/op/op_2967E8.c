@@ -311,7 +311,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         u8 *base;
         u32 ff;
         OpEffectStatus *st; /* DEBT(REG): reuse v1 for the scaled status address. */
-        u32 b; /* DEBT(REG): select the target or source byte in v0. */
+        u32 b;
         D_00551F00 = sub;
         w = obj->slots.entryPc;
         sub->serial = 0;

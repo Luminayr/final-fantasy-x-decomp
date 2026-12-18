@@ -208,7 +208,7 @@ void func_01B03138(void)
         register u_long128 t __asm__("$7") = *(const volatile u_long128 *)vp;
         p->q00 = t;
         /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
-        __asm__ volatile("" : "+r"(i) : "r"(vp), "r"(one) : "memory");
+        __asm__("");
         p->w28 = one;
         p->f20 = 0.0f;
         p->w30 = 0;

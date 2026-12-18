@@ -1,7 +1,7 @@
 #include "ffx/model_work.h"
 #include "model_node.h"
+#include "ovl_resident.h"
 
-extern int func_002A7120(struct Chr *, int, int);
 
 void func_01B05C78(ModelBuild *arg)
 {

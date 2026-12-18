@@ -5,6 +5,7 @@
 #include "p9_vm.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 extern u8 g_heap_buf[];
 extern void *g_7cf0;
@@ -40,7 +41,6 @@ extern void ovl_0b48(P8Task *);
 extern P8PObj *ovl_3e68(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void ovl_1548(int, void *, int);
 extern float ovl_1420(int);
-extern int func_001B6790(int, void *);
 extern void ovl_2040(int, int);
 extern int ovl_1390(int);
 extern void func_00110570(int, int);

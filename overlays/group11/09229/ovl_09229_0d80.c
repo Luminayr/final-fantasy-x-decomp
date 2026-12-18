@@ -33,7 +33,7 @@ void func_01B00D80(float *base)
         PARTICLE_RANDOM_FLOAT(r);
         odd = c & 1;
         /* DEBT(ORDER): Compute parity before converting the random angle. */
-        __asm__ volatile("");
+        __asm__("");
         a = (int)(r * 8192.0f);
         if (odd) {
             a = -a;
@@ -52,7 +52,7 @@ void func_01B00D80(float *base)
         PARTICLE_RANDOM_FLOAT(r);
         c--;
         /* DEBT(ORDER): Decrement before calculating the scale. */
-        __asm__ volatile("");
+        __asm__("");
         d = func_002EBBB0(func_002ED038(r * 3.0f), 1.0);
         p->scale = func_002EC440(func_002EBC70(d, func_002ED038(0.3f)));
         p->timer = 0;

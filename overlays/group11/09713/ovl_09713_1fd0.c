@@ -24,8 +24,6 @@ extern u8 D_01B05E30[];
 extern u8 D_01B75560[];
 
 extern int func_01B027D8(char *, ...);
-extern void func_002B4980(void *);
-extern int func_002D02E8(void *, unsigned short, unsigned short, int);
 extern void func_01B03110(void *, void *, int);
 
 int func_01B01FD0(void *a0)

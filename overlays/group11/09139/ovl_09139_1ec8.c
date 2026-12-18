@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_vec.h"
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x30];
     float f30;
@@ -57,7 +58,6 @@ extern ObjF30 D_01B00F30;
 extern u8 D_01B0E2C0[];
 extern s32 D_01B0E2EC;
 
-extern int func_001C5E90(s32, s32, s32);
 
 extern void func_01B03960(void *);
 extern void func_01B03C00(void *);

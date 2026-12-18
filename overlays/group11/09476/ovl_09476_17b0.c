@@ -2,6 +2,7 @@
 #include "common.h"
 
 #include "../../types/QVec.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0xC4];
@@ -44,7 +45,6 @@ extern void func_01B016C8(void);
 extern void func_01B083A0(void *, int, float);
 extern float func_01B05668(QVec *, QVec *);
 extern int func_01B027B0(int);
-extern float func_002B3DB0(float);
 extern void func_01B04D50(void);
 extern int func_01B04790(void *, void *, int, int, int, void *, float);
 extern void func_01B01778(P8PObj *);

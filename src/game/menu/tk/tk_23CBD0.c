@@ -840,7 +840,7 @@ void func_0023E798(Task *o)
         {
             int d = (o->transition * 0xEC) / 4096;
             int c;
-            __asm__ volatile("" : "+r"(d)); /* DEBT(ORDER): finish the scroll offset before subtracting it. */
+            __asm__(""); /* DEBT(ORDER): finish the scroll offset before subtracting it. */
             c = 0x5A;
             y = c - d;
         }

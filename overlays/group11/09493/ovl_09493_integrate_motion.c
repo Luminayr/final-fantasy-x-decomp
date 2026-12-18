@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 /* Integrate acceleration into the velocity vector. */
 #define ADD_VELOCITY(velocity, acceleration)                                                       \
@@ -25,11 +26,6 @@ typedef struct {
 extern u8 *D_01B08E28;
 extern Cnt2258 D_01B00880;
 
-extern void func_002DD128(float *);
-extern void func_002DD1C8(float *, float *, float);
-extern void func_002DD270(float *, float *, float);
-extern void func_002DD318(float *, float *, float);
-extern void func_002DCE38(void *, void *, float *);
 extern void func_01B03968(s32, s32);
 extern s32 func_01B024A8(s32);
 extern void func_01B03A58(s32, s32);

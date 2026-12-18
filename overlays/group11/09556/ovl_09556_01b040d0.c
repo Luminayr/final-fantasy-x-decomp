@@ -76,10 +76,10 @@ retry:
             register void *s0908 __asm__("$4");
             register void *sub30 __asm__("$6");
             register void *s1cb0 __asm__("$5");
-            __asm__ volatile("" : "+r"(ptr), "+r"(sub210));
+            __asm__("");
             s0908 = g_sym_0908;
             p0 = u.m0;
-            __asm__ volatile("" : "+r"(s0908), "+r"(p0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             u.m0[0] = sub210;
             sub30 = o->sub30;
             p0[1] = s0908;

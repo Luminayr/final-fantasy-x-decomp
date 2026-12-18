@@ -1,10 +1,10 @@
 #include "model_particle_scene.h"
+#include "ovl_resident.h"
 
 extern u8 D_01B0D6B8[];
 extern ParticleModel D_01B0DF50;
 extern ParticleScene9351 *D_01B0E828;
 
-extern void func_00118098(int, int);
 extern void func_01B08B18(void *, void *, int, int, int, int, float);
 extern void func_01B0A690(void);
 extern void func_01B0CA38(ParticleTransition *, int, int, float, float);

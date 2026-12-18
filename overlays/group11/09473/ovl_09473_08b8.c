@@ -36,19 +36,15 @@ int ovl_09473_08b8(Slot80 *a0) {
         /* DEBT(REG): hold the rotation flag in v0 until the last angle store. */
         register int one __asm__("$2");
         /* DEBT(REG): stage the position in a1 for the sound call. */
-        register float *pa1 __asm__("$5");
+        float *pa1;
         /* DEBT(ORDER): materialize unit scale before loading the rotation flag. */
         __asm__("" : "+f"(f1) : : "$2");
         one = 1;
-        /* DEBT(ORDER): keep the flag live before staging the position. */
-        __asm__("" : "+f"(f0) : "r"(one) : "$5");
         ordered->pose.scale[2] = f0;
         pa1 = &a0->pose.position.x;
         /* DEBT(ORDER): form the position pointer before storing unit scale. */
-        __asm__("" : "+f"(f1) : "r"(pa1));
+        __asm__("" : "+f"(f1));
         ordered->pose.scale[3] = f1;
-        /* DEBT(ORDER): keep both scale operands live through the W store. */
-        __asm__("" : "+f"(f0) : "f"(f1) : "$6");
         ordered->pose.scale[0] = f0;
         ordered->pose.scale[1] = f0;
         ordered->pose.angles[0] = 0;

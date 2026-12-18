@@ -37,7 +37,7 @@ static inline void copy_vec(void *dst, void *src)
 
 static inline void copy_vec_v1(void *dst, void *src)
 {
-    register void *d __asm__("$3") = dst; /* DEBT(REG): pin to match ee-gcc register allocation */
+    void *d = dst;
     MMI_COPY_LQ_A3(d, src);
     MMI_COPY_SQ_A3(d);
 }

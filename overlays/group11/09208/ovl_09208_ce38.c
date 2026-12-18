@@ -208,7 +208,7 @@ void func_01B0CE38(EffectUpdate *update)
         {
             u8 *tv1;
             int w;
-            r_2_1 = (int)0x01B00000; /* DEBT(REG): Keep tv0 in $2 to reproduce the original temporary-register allocation. */
+            r_2_1 = (int)0x01B00000;
             tv1 = (u8 *)0x01B00000;
             __asm__("" : "+r"(r_2_1), "+r"(tv1)); /* DEBT(ORDER): Keep r_2_1 live in a register at this instruction boundary. */
             d10 = (u8 *)(r_2_1 + 0xD10);
@@ -239,7 +239,7 @@ void func_01B0CE38(EffectUpdate *update)
         }
 
         {
-            r_2_1 = (int)p9230 - 0xD0; /* DEBT(REG): Keep tv0 in $2 to reproduce the original temporary-register allocation. */
+            r_2_1 = (int)p9230 - 0xD0;
             frame.u.m0.p[0] = p8ea0;
             frame.u.m0.p[1] = (void *)r_2_1;
             __asm__(""); /* DEBT(ORDER): Preserve scheduling after `frame.u.m0.p[1] = r_2_1`. */
@@ -320,7 +320,7 @@ void func_01B0CE38(EffectUpdate *update)
                 if (id != *(int *)(r_5_1 + 0x904)) {
                     n = p7240->count;
                     for (j = 0; j < n; j++) {
-                        r_2_1 = 0x290; /* DEBT(REG): Keep step in $2 to reproduce the original temporary-register allocation. */
+                        r_2_1 = 0x290;
                         if (id == ((Entry7240 *)((u8 *)p7240 + j * r_2_1))->id) {
                             goto next_i;
                         }
@@ -400,7 +400,7 @@ void func_01B0CE38(EffectUpdate *update)
         }
 
         {
-            r_3_1 = (int)0x01B10000; /* DEBT(REG): Keep tv1 in $3 to reproduce the original temporary-register allocation. */
+            r_3_1 = (int)0x01B10000;
             __asm__ volatile("" : "+r"(r_3_1)); /* DEBT(ORDER): Keep r_3_1 live in a register at this instruction boundary. */
             m0_101->p[1] = d10;
             r_3_1 -= 0x6260;
@@ -413,7 +413,7 @@ void func_01B0CE38(EffectUpdate *update)
 
         {
             float x;
-            r_f2_1 = p9230->f28; /* DEBT(REG): Keep z in $f2 to reproduce the original temporary-register allocation. */
+            r_f2_1 = p9230->f28;
             r_5_1 = (u8 *)0x01B10000; /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
             __asm__("" : "+r"(r_5_1) : "f"(r_f2_1)); /* DEBT(ORDER): Keep r_f2_1 live in a register at this instruction boundary. */
             x = p9230->f20;
@@ -450,7 +450,7 @@ void func_01B0CE38(EffectUpdate *update)
 
         {
             void *arg0;
-            r_3_1 = (int)0x01B00000; /* DEBT(REG): Keep tv1 in $3 to reproduce the original temporary-register allocation. */
+            r_3_1 = (int)0x01B00000;
             arg0 = m0_101;
             __asm__ volatile("" : "+r"(r_3_1), "+r"(arg0)); /* DEBT(ORDER): Keep r_3_1 live in a register at this instruction boundary. */
             r_3_1 += 0x7100;
@@ -729,7 +729,7 @@ void func_01B0CE38(EffectUpdate *update)
             u8 *pv0;
             register float f5 __asm__("$f5"); /* DEBT(REG): Keep f5 in $f5 to reproduce the original temporary-register allocation. */
             float f20;
-            r_f1_1 = -25.0f; /* DEBT(REG): Keep f1 in $f1 to reproduce the original temporary-register allocation. */
+            r_f1_1 = -25.0f;
             r_2_1 = 1000;
             r_f2_1 = -4.0f;
             m0 = &frame.u.m0;
@@ -772,7 +772,7 @@ void func_01B0CE38(EffectUpdate *update)
 
             {
                 int w = obj->f3C;
-                r_3_1 = (int)D_01B07100_c; /* DEBT(REG): Keep tv1b in $3 to reproduce the original temporary-register allocation. */
+                r_3_1 = (int)D_01B07100_c;
                 frame.u.m0.p[0] = (void *)r_3_1;
                 frame.u.m0.w[1] = w;
                 func_01B10EA0(m0);
@@ -780,7 +780,7 @@ void func_01B0CE38(EffectUpdate *update)
 
             {
                 float f0b;
-                r_5_1 = D_01B07100_b; /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
+                r_5_1 = D_01B07100_b;
                 f0b = 786.0f;
                 frame.u.m0.p[0] = r_5_1;
                 m0->f[1] = f0b;
@@ -848,8 +848,8 @@ void func_01B0CE38(EffectUpdate *update)
         }
 
         {
-            float f0; /* DEBT(REG): Keep f0 in $f0 to reproduce the original temporary-register allocation. */
-            float f1; /* DEBT(REG): Keep f1 in $f1 to reproduce the original temporary-register allocation. */
+            float f0;
+            float f1;
             u8 *pa1;
             f0 = -40.0f;
             m0 = &frame.u.m0;
@@ -886,7 +886,7 @@ void func_01B0CE38(EffectUpdate *update)
         func_01B11080(m0);
 
         {
-            r_3_1 = (int)D_01B07100_c; /* DEBT(REG): Keep tv1 in $3 to reproduce the original temporary-register allocation. */
+            r_3_1 = (int)D_01B07100_c;
             frame.u.m0.p[1] = NULL;
             frame.u.m0.p[0] = (void *)r_3_1;
             func_01B10EA0(m0);
@@ -983,7 +983,7 @@ void func_01B0CE38(EffectUpdate *update)
         }
 
         {
-            r_4_2 = D_01B07100; /* DEBT(REG): Keep ta0 in $4 to reproduce the original argument-register allocation. */
+            r_4_2 = D_01B07100;
             frame.u.m0.p[1] = NULL;
             frame.u.m0.p[0] = r_4_2;
             func_01B10EA0(m0);
@@ -1005,7 +1005,7 @@ void func_01B0CE38(EffectUpdate *update)
     }
     case 401: {
         CallMsg *m0 = &frame.u.m0;
-        r_3_1 = (int)D_01B07100; /* DEBT(REG): Keep tv1 in $3 to reproduce the original temporary-register allocation. */
+        r_3_1 = (int)D_01B07100;
         frame.u.m0.p[0] = (void *)r_3_1;
         m0->f[1] = 0.9f;
         func_01B10CF8(m0);
@@ -1065,7 +1065,7 @@ void func_01B0CE38(EffectUpdate *update)
         }
 
         {
-            r_3_1 = (int)D_01B09EF0_b; /* DEBT(REG): Keep tv1 in $3 to reproduce the original temporary-register allocation. */
+            r_3_1 = (int)D_01B09EF0_b;
             p9030->f34 = frame.vec[1] - 20.0f;
             func_002DCF48(frame.mtx, (void *)(r_3_1 - 0xB0));
         }
@@ -1111,13 +1111,13 @@ void func_01B0CE38(EffectUpdate *update)
         }
         if (func_001AF358() == 0x02380000) {
             int tv0;
-            r_5_1 = D_01B07100; /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
+            r_5_1 = D_01B07100;
             tv0 = 0x800;
             frame.u.m0.p[0] = r_5_1;
             m0->w[1] = tv0;
             func_01B10EA0(m0);
         } else {
-            r_2_1 = 0x200; /* DEBT(REG): Keep tv0 in $2 to reproduce the original temporary-register allocation. */
+            r_2_1 = 0x200;
             frame.u.m0.p[0] = D_01B07100_b;
             m0->w[1] = r_2_1;
             func_01B10EA0(m0);
@@ -1133,12 +1133,12 @@ void func_01B0CE38(EffectUpdate *update)
         m3 = p8cc0;
         func_01B11FF0(&m3);
         {
-            r_4_2 = D_01B07100; /* DEBT(REG): Keep ta0 in $4 to reproduce the original argument-register allocation. */
+            r_4_2 = D_01B07100;
             m4 = r_4_2;
             func_01B11820(&m4);
         }
         {
-            r_5_1 = D_01B07100_b; /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
+            r_5_1 = D_01B07100_b;
             m5 = r_5_1;
             func_01B11220(&m5);
         }

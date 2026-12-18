@@ -215,9 +215,7 @@ void func_00254730(float *a0, int a1, int a2, S58FE54 *a3)
     {
         /* DEBT(REG): load the angle into the argument register. */
         float fov = a0[9];
-        /* DEBT(REG): reuse the pi register for the product. */
         float prod = fov * pi;
-        /* DEBT(REG): divide into the tanf argument register. */
         fov = prod / d180;
         t = fov * 0.5f;
     }

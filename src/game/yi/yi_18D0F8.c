@@ -61,7 +61,7 @@ s32 func_0018D288(Actor *arg0, AtelOpState *arg1, ScriptCtx *arg2) {
 }
 
 void func_0018D2B0(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
-    int wait = AtelPopStackInteger(a, ctx); /* DEBT(REG): preserve the wait flag in s1 across the effect ID pop. */
+    int wait = AtelPopStackInteger(a, ctx);
     int effect = AtelPopStackInteger(a, ctx);
 
     op->particle.effect.value = effect;

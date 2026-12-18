@@ -2,6 +2,7 @@
  * Recovered the state machine and argument blocks. Stack layout and scheduling need further comparison.
  */
 #include "common.h"
+#include "ovl_resident.h"
 typedef struct {
     char pad00[0x18];
     u32 state;
@@ -51,8 +52,6 @@ void func_01B0DB28(Args *);
 void func_01B032E0(Context *context);
 
 extern u8 D_01B00F20[];
-extern int func_001C5E90(int, int, int);
-extern void func_001C69C8(int, int, int);
 
 void func_01B032E0(Context *context) {
     register void *a3 __asm__("$7"); /* DEBT(REG): pin to match ee-gcc allocation */
@@ -91,8 +90,8 @@ loop_1:
         }
         break;
     case 0x3D: {
-        register u8 *p1140 = D_01B01140;
-        register u8 *p1270 = D_01B01270;
+        u8 *p1140 = D_01B01140;
+        u8 *p1270 = D_01B01270;
         frame[1].p = (void *)0x68;
         frame[0].p = p1140;
         func_01B065E8((Args *)&frame[0]);
@@ -151,14 +150,14 @@ loop_1:
         break;
     case 0x15:
         if (state->counter2C >= 5) {
-            register u8 *p12A0;
-            register u8 *p09A8;
-            register void *p8;
-            register u8 *p0FE0;
-            register u8 *p16C0;
-            register u8 *p1140;
-            register s32 idx;
-            register u8 *sc;
+            u8 *p12A0;
+            u8 *p09A8;
+            void *p8;
+            u8 *p0FE0;
+            u8 *p16C0;
+            u8 *p1140;
+            s32 idx;
+            u8 *sc;
             float f20;
             {
                 p12A0 = D_01B012A0;

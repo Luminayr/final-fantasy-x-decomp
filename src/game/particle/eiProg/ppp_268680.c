@@ -245,7 +245,7 @@ void func_00268CA8(void) {
 }
 
 void pppFpSetRotMatrix(Slot80 *slot, int order) {
-    s32 v4; /* DEBT(REG): pass the y scale to VU0 through a0 */
+    s32 v4;
     float f0;
     ParticleModelMatrix *m;
     s32 v3;

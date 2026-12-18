@@ -140,8 +140,7 @@ void ovl_09640_1008(void)
     Vec4 v1;
     Vec4 v2;
     Work09640_09640_0db0 *s1 = D_01B08940;
-    /* DEBT(REG): Keep pv1 in $18 to avoid an extra move. */
-    register Vec4 *pv1 __asm__("$18");
+    Vec4 *pv1;
     Vec4 *p420;
     Vec4 *p440;
 
@@ -149,7 +148,7 @@ void ovl_09640_1008(void)
         int z = 0;
         Vec4 *p0 = &v0;
         /* DEBT(ORDER): Keep z live at this point to preserve instruction scheduling. */
-        __asm__("" : "+r"(z), "+r"(p0), "+r"(s1));
+        __asm__("" : "+r"(z) : "r"(s1));
         /* DEBT(ORDER): Keep p0, s1 live at this point to preserve instruction scheduling. */
         func_01B017C8(z, p0, 0);
     }
@@ -179,7 +178,7 @@ void ovl_09640_1008(void)
         float fy = s1->v440.y;
         u8 *sub2 = s1->sub3D0;
         /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
-        __asm__ volatile("" : "+r"(sub2) : "r"(pv1), "r"(p420));
+        __asm__("" :  : "r"(sub2));
         s1->v440.y = fy + 47.0f;
         func_01B02A38(-1, sub2);
         func_01B02FB8(-1, sub2, pv1);
@@ -192,7 +191,7 @@ void ovl_09640_1008(void)
         s1->f740 = v1.y;
         VEC_COPY(p460, p420);
         /* DEBT(ORDER): Keep pv1 live at this point to preserve instruction scheduling. */
-        __asm__("" : "+r"(pv1), "=m"(v2.x) : "r"(p440));
+        __asm__("" : "+r"(pv1), "=m"(v2.x));
         v2.x = 0.0f;
         v2.y = 0.0f;
         v2.z = -5.0f;

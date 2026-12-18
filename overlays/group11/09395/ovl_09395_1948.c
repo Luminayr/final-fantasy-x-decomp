@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ffx/chr_shade.h"
+#include "ovl_resident.h"
 
 extern void *D_01B00788;
 extern float D_01B00974;
@@ -10,7 +11,6 @@ extern s32 D_01B011EC;
 extern s32 D_01B011F8;
 
 extern void func_01B01358(void);
-extern int func_00116068(void);
 extern void func_01B01410(float);
 
 int func_01B01948(void)
@@ -30,7 +30,7 @@ int func_01B01978(void)
         {
             void *p = D_01B00788;
             float v = D_01B01000;
-            __asm__("" : : "r"(p), "f"(v) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" :  :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             func_00110540(p, v, 0);
         }
         func_01B01410(D_01B01000);

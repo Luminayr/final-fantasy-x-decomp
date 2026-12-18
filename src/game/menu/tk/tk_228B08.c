@@ -567,7 +567,7 @@ void func_00229F98(int chr, int x)
         msg = func_00220A78(5);
         {
             int a0_arg = px;
-            __asm__("" : "+r"(a0_arg) : "r"(msg));
+            __asm__("" : "+r"(a0_arg));
             func_00226350(a0_arg, py, msg, 0);
         }
         cy = _fr_D_006939A8.rect[1];

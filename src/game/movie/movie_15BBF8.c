@@ -96,7 +96,7 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
                     func_0015BF50(p2 + 0x30, 0, 0, 2, 0, 0, eop, qwc);
                     {
                         register int t2_q __asm__("$10");
-                        register u64 *a0_p2 __asm__("$4");
+                        u64 *a0_p2;
                         u32 a1_z;
                         register u32 a3_z __asm__("$7");
                         register u32 t1_z __asm__("$9");
@@ -112,7 +112,7 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
                         func_0015BF00(a0_p2, a1_z, r6, a3_z, r8, t1_z, t2_q);
                         data += stride;
                     }
-                    __asm__("" :  : "r"(p2));
+                    __asm__("");
                     p2 += 0x60;
                 }
                 if (step_y != 0) {

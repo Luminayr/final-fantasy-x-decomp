@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ffx/chr_shade.h"
+#include "ovl_resident.h"
 
 extern void *D_01B006A8;
 extern float D_01B007B0;
@@ -9,7 +10,6 @@ extern s32 D_01B00AA4;
 extern s32 D_01B00AA8;
 
 extern void func_01B00C08(void);
-extern int func_00116068(void);
 extern void func_01B00C98(float);
 
 int func_01B01400(void)

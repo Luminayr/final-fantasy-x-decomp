@@ -1,7 +1,7 @@
 #include "model_node.h"
+#include "ovl_resident.h"
 
 extern u8 D_01B03670[];
-extern void func_002DD128(void *);
 
 void func_01B05E38(CharacterInit *arg)
 {
@@ -20,22 +20,22 @@ void func_01B05E38(CharacterInit *arg)
         u8 baseLevel;
         float f84;
         u16 flags;
-        register CharacterNode *source __asm__("$9"); /* DEBT(REG): pin to match ee-gcc allocation */
+        CharacterNode *source;
         u16 delay;
         CharacterMessage *request;
-        __asm__("" : : "r"(light)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         col = 0x80808080;
         resource = arg->resource;
         transform = arg->transform;
         baseLevel = 0x80;
         f84 = 20000.0f;
         flags = 2;
-        __asm__ volatile("" : : "r"(col), "r"(resource), "r"(transform), "r"(baseLevel), "f"(f84), "r"(flags)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" :  : "r"(resource), "r"(transform), "r"(baseLevel), "f"(f84), "r"(flags)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         source = arg->source;
         delay = 1;
         ordered->baseLevel = baseLevel;
         request = &message;
-        __asm__ volatile("" : "+r"(request) : "r"(source), "r"(delay)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : "+r"(request) : "r"(delay)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         ordered->color = col;
         ordered->lightLevel = 0;
         ordered->model = 0;

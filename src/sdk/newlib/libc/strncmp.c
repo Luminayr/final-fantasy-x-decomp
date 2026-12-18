@@ -28,7 +28,7 @@ compare:
         goto scalar; /* DEBT(GOTO): preserve ee-gcc CFG */
     {
         unsigned mod16 = alignment & 15;
-        tooShort = count < 16; /* DEBT(REG): tooShort in $7 holds the count check that selects scalar handling when a full block would overrun the bound. */
+        tooShort = count < 16;
         ones = 0x0101010101010101UL;
         __asm__("" : "+r"(mod16), "+r"(tooShort), "+r"(ones)); /* DEBT(ORDER): Complete both bulk-path predicates and materialize the subtraction mask before the first block load. */
         {

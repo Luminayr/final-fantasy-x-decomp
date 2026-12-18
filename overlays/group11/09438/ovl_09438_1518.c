@@ -21,7 +21,6 @@ extern void func_01B08888(void *, int);
 
 int ovl_09438_1518(void)
 {
-    /* DEBT(REG): Without $16 for the manager, gcc swaps it with the arena base in $17. */
     P8PppMgr *mgr;
     u8 *p = D_01B84980;
     P8Task *t;

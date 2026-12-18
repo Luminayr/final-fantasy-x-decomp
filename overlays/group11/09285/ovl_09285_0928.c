@@ -105,7 +105,7 @@ int ovl_09285_0928(void)
         arc->src = _t;
     }
     /* DEBT(ORDER): keep quadword store before arc->delay/idx/t stores. */
-    __asm__ volatile("");
+    __asm__("");
     arc->delay = delay;
     arc->idx = idx;
     arc->t = 0.0f;

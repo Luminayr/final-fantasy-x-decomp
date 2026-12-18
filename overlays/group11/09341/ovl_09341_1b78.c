@@ -1,5 +1,6 @@
 /* PAL 0x01B01B78, container 09341. Effect state dispatcher. */
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -57,7 +58,6 @@ extern u8 D_01B01300[];
 extern u8 D_01B0DEC0[];
 extern u32 D_01B0DEEC;
 
-extern void *func_002B49A0(u32, s32, s32);
 
 extern void func_01B02580(void *);
 extern void func_01B02878(void *);

@@ -3,6 +3,7 @@
 #include "ffx/op_timed.h"
 
 #include "vector_ops.h"
+#include "ovl_resident.h"
 typedef struct {
     u8 pad0[0x60];
     float f60;
@@ -45,7 +46,6 @@ extern Ovl09474State *D_01B0A480;
 extern int D_01B0A48C;
 extern u8 D_01B0FA30;
 
-extern float func_002B3DB0(float);
 extern void func_01B016B0(float, int);
 extern void func_01B022D8(void *);
 extern void func_01B060D0(void *, void *, int, int, int, int, float);

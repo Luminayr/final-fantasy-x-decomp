@@ -1,5 +1,6 @@
 #include "common.h"
 #include "oef_texture.h"
+#include "ovl_resident.h"
 
 typedef unsigned long u64;
 
@@ -18,7 +19,6 @@ extern Oef2Hdr D_01B0F2B0;
 extern void func_01B04CB8(void *);
 extern void func_01B00C88(void);
 extern s32 func_01B024C0(s32);
-extern void func_002DD128(float *);
 extern void func_01B02BC8(s32, float *);
 extern void func_01B00E58(s32, void *, float *, float *, u64, float, s32, float);
 extern void func_01B00D68(void);

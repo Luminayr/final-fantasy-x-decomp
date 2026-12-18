@@ -12,5 +12,5 @@ void func_01B03BA8(u8 **s1)
     func_002DD0C0(s0 + 0xA0, s1[1] + 0xA0);
     func_002DD0C0(s0 + 0xE0, s1[1] + 0xE0);
     func_002DD0B0(s0 + 0x130, s1[1] + 0x130);
-    __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 }

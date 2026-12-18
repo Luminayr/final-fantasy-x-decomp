@@ -182,7 +182,7 @@ static inline void call_8e98_51(void *a0, void *a1, void *a3, ObjVec *pb, float 
     void *r2;
     register void *r4 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
     float w = f2C;
-    __asm__ __volatile__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r2 = g_820;
     p = &c;
     c.a0 = a0;

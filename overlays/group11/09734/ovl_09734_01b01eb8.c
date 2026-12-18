@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 extern float D_01B00A90[4];
 extern float D_01B009C0[4];
@@ -6,7 +7,6 @@ extern float D_01B007C0[4];
 extern int D_01B007D0;
 extern int D_01B00AA4;
 
-extern void func_002DD020(void *, void *, void *);
 void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
 
 int func_01B01EB8(void)

@@ -462,7 +462,6 @@ void func_01B02C48(void)
     {
         d = s->pos;
         /* DEBT(ORDER): Form the destination in v1 before loading the vector. */
-        __asm__ volatile("" : "+r"(d) : : "$2");
         copy_vec(d, w->q1A40[0]);
     }
     s->fC4 = w->f2270;
@@ -473,7 +472,7 @@ void func_01B02C48(void)
     {
         d = s->pos;
         /* DEBT(ORDER): Form the destination in v1 before loading the vector. */
-        __asm__ volatile("" : "+r"(d) : : "$2");
+        __asm__("" :  :  : "$2");
         copy_vec(d, w->q1A40[1]);
     }
     s->fC4 = w->f2270;

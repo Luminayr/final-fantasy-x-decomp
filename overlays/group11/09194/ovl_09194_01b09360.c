@@ -70,7 +70,6 @@ void func_01B09360(void *node, void *unused)
     }
     {
       TrailRing *ring = &effect->trail->ring;
-      /* DEBT(REG): Clamp the sample count in the segment register. */
       query.ring = ring;
       func_01B0B508(&query);
       n_s1 = ring->count;
@@ -84,7 +83,6 @@ void func_01B09360(void *node, void *unused)
       }
       {
         TrailTransform *tip = effect->tip;
-        /* DEBT(REG): Reuse the count register for the number of segments. */
         /* DEBT(REG): Stage the tip destination in the first copy argument. */
         float *a1_d0;
         /* DEBT(ORDER): Load the tip before converting the sample count. */
@@ -160,9 +158,9 @@ void func_01B09360(void *node, void *unused)
       asm volatile("" : "=r"(d8));
       n_a2 = ((u32) prim_v1) - ((u32) pkt_t1);
     }
-    ((volatile TrailHeader *)pkt_v0)->blend.b.alphafix = 0;
+    ((TrailHeader *)pkt_v0)->blend.b.alphafix = 0;
     r2_9_1 = 4;
-    ((volatile TrailHeader *)pkt_v0)->nc = 0;
+    ((TrailHeader *)pkt_v0)->nc = 0;
     r2_5_1 = (u32)tipPosition;
     /* DEBT(ORDER): Form the tip argument before writing packet offsets. */
     asm("" :  : "r"(r2_5_1));
@@ -170,9 +168,9 @@ void func_01B09360(void *node, void *unused)
     strip = (TrailQuad *)(prim_v1 + 1);
     ((volatile TrailHeader *)pkt_v0)->va = vertexOffset;
     ((volatile TrailHeader *)pkt_v0)->na = 0;
-    ((volatile TrailHeader *)pkt_v0)->vna = 0;
-    ((volatile TrailPrim *)prim_v1)->ptype = (u8)r2_9_1;
-    ((volatile TrailPrim *)prim_v1)->flag = 0;
+    ((TrailHeader *)pkt_v0)->vna = 0;
+    ((TrailPrim *)prim_v1)->ptype = (u8)r2_9_1;
+    ((TrailPrim *)prim_v1)->flag = 0;
     ((volatile TrailPrim *)prim_v1)->tex0 = 0;
     f1_255 = 255.0f;
     /* DEBT(ORDER): Keep the blue scale live through color setup. */
@@ -311,7 +309,7 @@ void func_01B09360(void *node, void *unused)
     /* DEBT(REG): Keep the draw flags in a2 until the request store. */
     void *packet;
     u32 a3_48;
-    ((volatile TrailPrim *)strip)->ptype = -1;
+    ((TrailPrim *)strip)->ptype = -1;
     n_a2 = 0x2404;
     t0_3550 = D_00303550;
     {
@@ -324,7 +322,7 @@ void func_01B09360(void *node, void *unused)
       asm volatile("" : "+r"(packet) : "r"(r2_4_1), "r"(r2_5_1), "r"(d7));
     }
     a3_48 = 0x48;
-    ((volatile TrailDraw *)&draw)->flags = n_a2;
+    ((TrailDraw *)&draw)->flags = n_a2;
     {
       void *a0_pkt = header;
       /* DEBT(ORDER): Set the model argument before storing the draw color. */

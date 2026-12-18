@@ -14,7 +14,7 @@ void func_01B02F68(MdcHdr *model, void *view, float *min, float *max)
     float m[4][4];
     register OmdH *mesh __asm__("$16"); /* DEBT(REG): hold the OMD base while resolving the vertex table. */
     register Vec4 *v __asm__("$17"); /* DEBT(REG): preserve the vertex cursor across the matrix call. */
-    int k; /* DEBT(REG): count down vertices in the VU loop delay slot. */
+    int k;
     register MdcModelEntry *part __asm__("$19"); /* DEBT(REG): retain the entry across matrix calls. */
     int n;
 

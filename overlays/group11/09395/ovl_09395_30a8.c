@@ -1,10 +1,10 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 extern u8 *D_01B00F54;
 extern s32 D_01B00F58;
 extern s32 D_01B00F60[];
 
-extern void func_001C69C8(u32, s32, s32);
 
 s32 func_01B030A8(s32 a0) {
     if (a0 > D_01B00F58 - 1) {

@@ -1,5 +1,6 @@
 #include "animated_particle_slot.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0xC0];
@@ -20,7 +21,6 @@ typedef struct {
 extern Work2D40_09437_2f78 *D_01B0A310;
 extern u8 D_01B0A228[];
 
-extern float func_002B3DB0(float);
 extern void func_01B063E8(void *, void *, float, int, int, int, void *);
 extern ShapeAnimation **func_01B06978(void *, int);
 extern void func_01B077B0(ShapePlayer *, ShapeAnimation *);

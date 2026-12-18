@@ -64,7 +64,7 @@ void func_01B01B00(void)
     {
         void *cbd = D_01B0CBD0;
         /* DEBT(ORDER): Form the resource address before loading the animation arguments. */
-        __asm__ volatile("" : "+r"(cbd));
+        __asm__("");
         func_01B06060(&p->animation, func_002B49A0(cbd, 9, 0));
     }
     p->position[0] = v1[0] + func_002B3DB0(5.0f);

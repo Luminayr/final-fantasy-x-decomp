@@ -102,7 +102,6 @@ retry:
         if (m0[1] != 0) {
             u8 *m0_0 = (u8 *)m0[0];
             u8 *sub6f0;
-            /* DEBT(REG): Keep s0b08 in $17 to match the original register allocation. */
             u8 *s0b08;
             void **p1;
             u8 *s2;
@@ -186,7 +185,6 @@ retry:
                 u8 *s2e0a8;
                 /* DEBT(REG): Keep c3 in $6 to match the original register allocation. */
                 register void *c3 __asm__("$6");
-                /* DEBT(REG): Keep a0r in $4 to match the original register allocation. */
                 /* DEBT(ORDER): Keep ptr, s0b28 live at this point to preserve instruction scheduling. */
                 subb20 = o->subB20;
                 /* DEBT(ORDER): Keep subb20, s0b28 live at this point to preserve instruction scheduling. */

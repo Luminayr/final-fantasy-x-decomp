@@ -1,8 +1,8 @@
 #include "scene.h"
+#include "ovl_resident.h"
 
 extern Scene9642 *D_01B09148;
 
-extern void func_00118098(int, int);
 extern void func_01B08218(BlurTrack *, int);
 extern void func_01B08368(P8Fade *, int, int, float, float);
 

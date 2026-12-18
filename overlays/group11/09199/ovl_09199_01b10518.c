@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 typedef struct Node10518 {
     void **vtbl;              /* 0x00 */
@@ -27,7 +28,6 @@ typedef struct VisitCtx10518 {
 } VisitCtx10518;
 
 extern void *g_ptr_0048;
-extern void func_002DD0B0(float *dst, float *src);
 extern void *func_002B2F30(void *a0, u32 a1, unsigned char a2, unsigned char a3);
 extern void g_fn_10750(void *msg);
 

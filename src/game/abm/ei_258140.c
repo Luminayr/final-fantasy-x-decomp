@@ -907,8 +907,8 @@ void func_00259BA8(AbmGridPoint *obj, float *out)
         float h = (float)D_00327938;
         float w = (float)D_00327934;
         float t1;
-        ((volatile float *)out)[0] = x;
-        ((volatile float *)out)[3] = y;
+        ((float *)out)[0] = x;
+        ((float *)out)[3] = y;
         __asm__(""); /* DEBT(ORDER): preserve the order of projected label bounds calculations */
         t1 = y - h;
         __asm__("" :  : "f"(w)); /* DEBT(ORDER): preserve the order of projected label bounds calculations */
@@ -937,8 +937,8 @@ void func_00259BA8(AbmGridPoint *obj, float *out)
     case 3: {
         float w = (float)D_00327934;
         register float h __asm__("$f0") = (float)D_00327938; /* DEBT(REG): keep label height live across the output stores */
-        ((volatile float *)out)[0] = x;
-        ((volatile float *)out)[1] = y;
+        ((float *)out)[0] = x;
+        ((float *)out)[1] = y;
         __asm__(""); /* DEBT(ORDER): preserve the order of projected label bounds calculations */
         out[2] = x + w;
         out[3] = y + h;

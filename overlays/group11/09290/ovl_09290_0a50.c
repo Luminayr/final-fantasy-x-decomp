@@ -57,7 +57,6 @@ int ovl_09290_0a50(void)
     P8PppMgr *mgr;
     P8PObj *ctx;
     Ovl09290Arc *arc;
-    /* DEBT(REG): Keep arc_p1 in $22 to avoid an extra move. */
     float *arc_p1;
     u8 *sub;
 
@@ -95,7 +94,6 @@ int ovl_09290_0a50(void)
     ctx++;
     fn_ovl_1428(0, arc->p0, 2);
     {
-        /* DEBT(REG): Keep pos2 in $19 to avoid an extra move. */
         float *pos2;
         pos2 = ctx->trans.f;
         arc->p0[1] += 4.0f;

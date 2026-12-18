@@ -137,8 +137,8 @@ void rcfxParticleCalcForce(R2Obj1A44 *o)
     Vec4 *force = o->force;
     Vec4 *pos = o->positions;
     Vec4 *vel = o->velocity;
-    float mass = o->mass; /* DEBT(REG): divide by the mass in f0 before dispatch */
-    float dt_mass; /* DEBT(REG): preserve the step to mass ratio across force callbacks */
+    float mass = o->mass;
+    float dt_mass;
     float dt = o->step;
     float tmp[4];
 

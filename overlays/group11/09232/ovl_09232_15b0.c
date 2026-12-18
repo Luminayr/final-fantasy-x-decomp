@@ -1,11 +1,11 @@
 #include "particle_runtime.h"
+#include "ovl_resident.h"
 
 extern float D_01B007AC;
 extern HeapCfg *D_01B00800;
 extern HeapMgr D_01B00808;
 extern int D_01B00A4C;
 
-extern void func_00108910(int, int, void *);
 
 int func_01B015B0(Slot80 *a0)
 {

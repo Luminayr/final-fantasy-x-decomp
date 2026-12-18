@@ -1,9 +1,9 @@
 #include "particle_node.h"
 #include "particle_runtime.h"
 #include "particle_node_config.h"
+#include "ovl_resident.h"
 
 extern Vtable D_01B01FC0;
-extern void func_002DD0B0(void *, void *);
 
 typedef struct {
     EffectNode *node;
@@ -101,6 +101,6 @@ void func_01B04240(Arg4240 *arg) {
         D_006A3924 = o->mgr;
         func_00267530(&o->particle);
         /* DEBT(ORDER): retain the cleanup return path after freeing the slot. */
-        __asm__ volatile("");
+        __asm__("");
     }
 }

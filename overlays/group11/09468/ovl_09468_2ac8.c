@@ -1,9 +1,9 @@
 #include "particle_runtime.h"
 #include "ovl_09468_node.h"
+#include "ovl_resident.h"
 
 extern u8 g_ovl_dat_1650[];
 extern void fn_ovl_2728(void *arg0, void *arg1);
-extern void func_002DD0B0(void *, void *);
 
 void ovl_09468_2ac8(Msg2AC8 *m) {
     Ovl9468Node *o = m->obj;

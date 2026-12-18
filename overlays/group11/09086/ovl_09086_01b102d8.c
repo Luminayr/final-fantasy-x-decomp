@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct Node102D8 Node102D8;
 struct Node102D8 {
@@ -14,7 +15,6 @@ typedef struct {
 } Msg102D8;
 
 extern void func_01B10470(Msg102D8 *);
-extern void func_002DD020(void *, void *, void *);
 
 void func_01B102D8(register Msg102D8 *s0)
 {

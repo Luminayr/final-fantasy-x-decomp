@@ -1,5 +1,6 @@
 #include "p6_pair.h"
 #include "p6_messages.h"
+#include "ovl_resident.h"
 
 extern P6PairModes D_01B004E0[];
 extern u8 D_01B00720[];
@@ -8,8 +9,6 @@ extern u8 D_01B00998[];
 extern u8 D_01B181A0[];
 extern void *D_01B181CC;
 
-extern int func_001CE050(int id, int b);
-extern s32 func_001CE1A8(void *);
 extern void func_001CE2F0(void *, s32);
 extern void func_01B11D68(void *);
 extern void func_01B13B48(void *);

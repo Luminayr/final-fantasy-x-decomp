@@ -1089,7 +1089,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
 
     switch (((s16)th->flags & 0xF000) >> 12) {
     case 0: {
-        v = e->targets[0]; /* DEBT(REG): pass the resolved character byte through a1. */
+        v = e->targets[0];
         if (v == 0xFF) {
             v = e->sources[0];
         }
@@ -1099,7 +1099,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
     }
     case 1:
         if (th->inBattle != 0) {
-            v = (u8)pc[1]; /* DEBT(REG): keep the immediate character index in a1. */
+            v = (u8)pc[1];
             sub->characterId = v;
         } else {
             func_00120108(D_005753E0);
@@ -1111,7 +1111,7 @@ u16 *opu_en_lock(ScriptThread *th, u16 *pc)
             u8 cid = (u8)pc[1];
             if (owu_chr_hd[cid] == 0) {
                 int i = opus_get_chr_status_index(opd_target_handle_by_index(0), 0, 0);
-                v = owu_chr_status[i].characterIndex; /* DEBT(REG): keep the fallback character index in a1. */
+                v = owu_chr_status[i].characterIndex;
                 sub->characterId = v;
             } else {
                 sub->characterId = cid;

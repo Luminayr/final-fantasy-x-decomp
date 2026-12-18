@@ -124,6 +124,6 @@ void func_01B11168(CameraInit *a)
         func_001A9DB8(n->p134, 0);
         r = func_001A9DB8(n->p134, 1);
         /* DEBT(ORDER): Keep the second channel setup call before the function epilogue. */
-        __asm__("" : : "r"(r));
+        __asm__("");
     }
 }

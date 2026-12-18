@@ -93,10 +93,10 @@ void ovl_09644_1170(void *s2)
             /* DEBT(REG): Keep the vector source in a0 through the quadword copy. */
             register u_long128 *src __asm__("$4") = &s1->vCC0;
             /* DEBT(ORDER): Materialize both vector addresses before the vector load. */
-            __asm__("" : "+r"(src), "+r"(dst) : : "memory");
+            __asm__("" : "+r"(src), "+r"(dst));
             copyEffectVector(dst, src);
             /* DEBT(ORDER): Finish this vector copy before the next memory access. */
-            __asm__("" : : : "memory");
+            __asm__("");
         }
         func_01B038A0(&D_01B08A50);
         func_01B038A0(&D_01B08A70);

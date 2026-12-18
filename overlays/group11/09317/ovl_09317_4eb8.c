@@ -1,5 +1,6 @@
 #include "common.h"
 #include "blur_pkt.h"
+#include "ovl_resident.h"
 
 typedef struct Node4EB8 {
     void **vtable;
@@ -29,7 +30,6 @@ typedef struct Ctx4EB8 {
 
 extern u8 *D_01B00048;
 
-extern void *func_0011A538(s32 *p);
 extern void func_002B2AD8(void *pkt, u32 qwc, s32 pri, s32 flag);
 extern void func_01B04EB0(void *p);
 extern void func_01B05368(void *p);

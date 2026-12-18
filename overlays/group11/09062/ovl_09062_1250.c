@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0x76];
@@ -32,7 +33,6 @@ extern Coin50 *D_01B0612C;
 extern u8 D_01B06540[];
 
 extern void func_01B04810(void *, void *);
-extern float func_002B3DB0(float);
 
 static inline double my_fabs(double x)
 {

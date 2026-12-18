@@ -712,7 +712,7 @@ int func_001DE468(SaveEquipment *r)
     if (func_001DDB18(r, 0x8072) || func_001DDB18(r, 0x8073)) {
         return 0x509B;
     }
-    __asm__ volatile("" : : "r"(auto_buf2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__("" : : "r"(auto_buf2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     if (((u8 *)r)[0xB] >= 2) {
         return 0x509C;
     }

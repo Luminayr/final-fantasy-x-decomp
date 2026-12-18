@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     void *node;
@@ -18,11 +19,8 @@ extern u8 g_sym_0b90[];
 extern u8 g_sym_96f0[];
 extern void *D_006A3924;
 
-extern s32 func_0029B830(s32);
 extern s32 func_002D0570(s32);
-extern s32 func_00294578(s32);
 extern void func_001CDC58(void *, s32);
-extern void func_002B37A0(void);
 extern void fn_01b187a8(void *);
 extern void fn_01b0ca60(Ctx9FA8 *);
 

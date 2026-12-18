@@ -1,4 +1,5 @@
 #include "scene.h"
+#include "ovl_resident.h"
 
 extern u8 g_data_540[];
 extern const P8MotCmd g_data_5a0[];
@@ -10,7 +11,6 @@ extern P8PppMgr g_env_8fd0;
 extern P8Motion g_state_9078;
 extern u8 g_buf_ea20[];
 
-extern float func_002B3DB0(float);
 extern void func_ovl_1610(TargetMotion *);
 extern int func_ovl_27e0(int);
 extern void func_ovl_2a30(int, void *, int);

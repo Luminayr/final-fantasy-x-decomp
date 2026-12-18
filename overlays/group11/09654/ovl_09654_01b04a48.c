@@ -32,7 +32,7 @@ void func_01B04A48(void)
                      : "r"(dst), "r"(src)
                      : "$7", "memory");
     {
-        register u8 *src2 __asm__("$3") = st + 0xC70; /* DEBT(REG): pin to match ee-gcc register allocation */
+        u8 *src2 = st + 0xC70;
         st = st + 0xC90;
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"

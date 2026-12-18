@@ -1153,7 +1153,7 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
     float one;
     float k;
     float fx, fy;
-    u32 c; /* DEBT(REG): Expand packed color in v0 before the VU transfer. */
+    u32 c;
     s32 fl;
     u_long128 q;
 
@@ -1453,8 +1453,8 @@ top:
         }
     }
     {
-        u32 c = e->control.state.commandDelay; /* DEBT(REG): decrement the command delay in v0 before masking. */
-        u32 c8; /* DEBT(REG): test the low byte in v1. */
+        u32 c = e->control.state.commandDelay;
+        u32 c8;
         c = c - (1);
         e->control.state.commandDelay = c;
         c8 = c & 0xFF;

@@ -1,5 +1,6 @@
 #include "scene.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 static inline void copy_vec(void *dst, void *src)
 {
@@ -11,12 +12,10 @@ extern void D_01B05230(P8Task *);
 extern void D_01B05608(P8PObj *);
 
 extern void func_01B066A0(float *dst);
-extern float func_002B3DB0(float a0);
 extern void func_01B0ABF8(float *dst, float *a1, float *a2);
 extern void func_01B07328(s32 a0, float *a1, s32 a2);
 extern void func_01B0AAF0(float *a0, float *a1, float *a2);
 extern float func_01B0AC98(float *a0, float *a1);
-extern s32 func_001ACEA0(void);
 
 void func_01B05650(P9Vm *a0)
 {

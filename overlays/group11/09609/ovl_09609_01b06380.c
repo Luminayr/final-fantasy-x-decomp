@@ -1,5 +1,6 @@
 #include "p8_particle_setup.h"
 #include "scene.h"
+#include "ovl_resident.h"
 
 extern u8 D_01B00040;
 extern void D_01B064F0(P8Task *);
@@ -13,7 +14,6 @@ extern u8 D_01B17DF0;
 extern u8 D_01C03DD0;
 extern u8 D_01C50C80[];
 
-extern void func_002B4980(void *);
 extern void func_01B068A0(void);
 extern void func_01B06920(void);
 extern void func_01B08C70(void *, s32, s32);

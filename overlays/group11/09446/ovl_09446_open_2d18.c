@@ -2,6 +2,7 @@
  * .text: 0x01B02D18..0x01B0315C (1 function).
  */
 #include "p6_character_group.h"
+#include "ovl_resident.h"
 
 extern void *D_01B00528;
 extern int D_01B0052C;
@@ -20,7 +21,6 @@ extern P6FadeObj D_01B025D0;
 extern struct HeapMgr D_01B0DB70;
 extern void *D_01B0DB9C;
 
-extern int func_001C5E90(int, int, int);
 extern void func_01B034E8(P6ChrGroupArg *);
 extern void func_01B047C0(void *);
 extern void func_01B07838(void *);

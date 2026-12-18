@@ -108,7 +108,6 @@ void func_01B021B0(Work09464 *work)
 
     {
         /* DEBT(REG): Build the node table address in the same register as its low half. */
-        /* DEBT(REG): Reuse the base register when passing the node table. */
         Param *a0m;
         work->position.value.f[3] = f20;
         r_3 = (u8 *)0x01B00000;
@@ -197,7 +196,6 @@ void func_01B021B0(Work09464 *work)
     {
         u_long128 q = work->position.value.quad;
         /* DEBT(REG): Build the node table address in the same register as its low half. */
-        /* DEBT(REG): Reuse the base register when passing the node table. */
         Param *a0m;
         r_3 = (u8 *)0x01B00000;
         /* DEBT(ORDER): Keep r_3 separate from the following address calculation. */
@@ -253,7 +251,6 @@ void func_01B021B0(Work09464 *work)
         Param *a0m;
         s32 v0c;
         /* DEBT(REG): Build the node table address in the same register as its low half. */
-        /* DEBT(REG): Reuse the high half register for the model table address. */
         v1c = 0x1000;
         a0m = p;
         u.s10.u10.p[0] = v0e;
@@ -346,7 +343,6 @@ void func_01B021B0(Work09464 *work)
     }
 
     {
-        /* DEBT(REG): Reload the link in the second argument register for registration. */
         void *v0p;
         Param *a0m;
         r_5 = link;
@@ -370,7 +366,6 @@ void func_01B021B0(Work09464 *work)
         /* DEBT(REG): Preserve the base for the paired effect descriptors. */
         register u32 hs2 __asm__("$18");
         void *v1p;
-        /* DEBT(REG): Reuse the base register for the resolved effect address. */
         /* DEBT(REG): Retain the shared resource table across the two setup calls. */
         u32 hs3;
         Param *a0m;
@@ -411,7 +406,6 @@ void func_01B021B0(Work09464 *work)
         func_01B0CB18(p);
 
         {
-            /* DEBT(REG): Load the resource pointer through the first argument register. */
             void *a1f;
             s32 v1c;
             r_4 = (u8 *)0x01B00000;

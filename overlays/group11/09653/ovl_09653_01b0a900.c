@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ffx/oef2.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -36,7 +37,6 @@ extern void func_01B10F60(void *);
 extern float MsGetChrWidth(int);
 extern void func_01B16360(void *);
 extern void func_01B19338(void *);
-extern void func_0014D3F0(int, int, int);
 extern void func_01B18AC8(void *);
 extern void func_01B18A90(void *);
 extern void func_01B1A390(void *);
@@ -65,8 +65,8 @@ void func_01B0A900(MsgA900 *a0)
     register ObjA900 *s5 __asm__("$21") = a0->obj; /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *base;
     u8 *p16E0;
-    register u32 state;
-    register u32 k21 = 21;
+    u32 state;
+    u32 k21 = 21;
 
     base = s5->f1C;
 
@@ -116,7 +116,7 @@ case_10:
 
 case_20:
     {
-        register void **a0_c20 = frame.u.m0;
+        void **a0_c20 = frame.u.m0;
 
         *(float *)&frame.u.m0[2] = 0.5f;
         b = frame.base;
@@ -184,7 +184,7 @@ case_21:
 
                 {
                     register u8 *d6f0 __asm__("$5");
-                    register void **a0_0;
+                    void **a0_0;
                     walk = D_01B1B71C;
                     b = D_01B00D40;
                     frame.u.m0[1] = b;
@@ -208,17 +208,17 @@ case_21:
                 }
 
                 {
-                    register void *v848;
+                    void *v848;
                     __asm__("" : : : "$2", "$3", "$5", "$7", "$8"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     v848 = D_01B00848;
                     func_0014D3F0(7, 2, (int)op_oef2_a_get(v848, 5, 0));
                 }
 
                 {
-                    register void *four = (void *)4;
-                    register void **a0_1 = frame.u.m0;
-                    register u8 *p0 = (u8 *)s5 + i * stride;
-                    register void *v848;
+                    void *four = (void *)4;
+                    void **a0_1 = frame.u.m0;
+                    u8 *p0 = (u8 *)s5 + i * stride;
+                    void *v848;
                     frame.u.m0[1] = D_01B00D00;
                     frame.u.m0[2] = s2;
                     frame.u.m0[5] = four;
@@ -248,7 +248,7 @@ case_21:
                         s5->f34 = bits;
                         __asm__("" : "+m"(frame.base) : "m"(s5->f34)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         {
-                            register u8 *reload = frame.base;
+                            u8 *reload = frame.base;
                             limit = *(int *)(reload + 0x1710);
                         }
                     }

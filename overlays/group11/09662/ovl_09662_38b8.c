@@ -1,4 +1,5 @@
 #include "effect_character.h"
+#include "ovl_resident.h"
 /* Shared 09662/09455/09718 state machine A (328 B, 09662 @ 0x01B038B8). */
 
 typedef struct {
@@ -16,7 +17,6 @@ typedef struct {
 } Ovl09662Obj;
 
 extern void *g_4f4;
-extern int func_001C5E90(int a, int v, int z);
 extern void fn_9878(void *);
 extern void fn_9780(void *);
 extern void fn_a9b0(void *);

@@ -1,7 +1,7 @@
 #include "model_particle_scene.h"
+#include "ovl_resident.h"
 
 extern ParticleScene9351 *D_01B0E828;
-extern void func_002DD068(float *, float *, float);
 extern void func_01B0C650(BlurTrack *, int);
 extern void func_01B03778(float *);
 

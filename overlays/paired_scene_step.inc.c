@@ -33,7 +33,7 @@ void PAIRED_STEP(void *a0)
             c_7_0 = *src;
             *dst = c_7_0;
         }
-        __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             u_long128 *dst = &st->scene.transforms[1].r[3].q;
             register u_long128 *src __asm__("$4") = &st->scene.poses[1].position.q; /* DEBT(REG): pin to match ee-gcc allocation */
@@ -41,7 +41,7 @@ void PAIRED_STEP(void *a0)
             c_7_0 = *src;
             *dst = c_7_0;
         }
-        __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         g_fn_8040(g_sym_dae0);
         g_fn_8040(g_sym_db00);
         g_fn_afd0();

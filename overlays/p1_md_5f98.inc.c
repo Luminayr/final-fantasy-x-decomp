@@ -23,7 +23,7 @@ u16 P1_MD_5F98_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg)
     s32 fog;
 
     (void)arg2;
-    __asm__ volatile(""); /* DEBT(ORDER): place sd ra after move s0, a0 and before sd s5..s3 */
+    __asm__(""); /* DEBT(ORDER): place sd ra after move s0, a0 and before sd s5..s3 */
 
     spr = func_002B3888(0x1800);
     {
@@ -31,7 +31,7 @@ u16 P1_MD_5F98_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3Arg)
         omd->flags = f | 4;
     }
     req = func_002B73D8(omd, req, spr);
-    __asm__("" : "+r"(req)); /* DEBT(CSE): keep req in $s2 */
+    __asm__("" : "+r"(req)); /* DEBT(ORDER): keep req in $s2 */
     {
         register u32 col __asm__("$6") = req->color;
         P1_MD_UNPACK_COLOR(col);

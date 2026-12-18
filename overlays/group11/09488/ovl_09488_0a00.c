@@ -1,6 +1,7 @@
 #include "p8_motion.h"
 #include "p8_particle_setup.h"
 #include "p8_hit_effect.h"
+#include "ovl_resident.h"
 
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
@@ -17,7 +18,6 @@ extern P8PObj g_ovl_48f0[];
 extern void *g_ovl_ptr_5bf0;
 extern void *g_ovl_ptr_5bf4;
 
-extern float func_002B3DF8(float);
 extern void fn_ovl_0d20(P8Task *);
 extern int fn_ovl_0f20(int);
 extern float fn_ovl_1048(int);

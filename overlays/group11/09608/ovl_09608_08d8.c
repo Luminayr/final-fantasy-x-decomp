@@ -1,5 +1,6 @@
 #include "p8_motion.h"
 #include "p8_particle_setup.h"
+#include "ovl_resident.h"
 /* Battle-effect overlay 09608: 0x01B008D8..0x01B00C60 */
 
 typedef struct {
@@ -30,7 +31,6 @@ extern u8 *g_ptr_4ae4;
 extern u8 g_buf_a130[];
 extern u8 g_buf_01B39900[];
 
-extern void *func_001B4E58(s32);
 extern s32 func_001B6508(s32);
 
 extern s32 func_01B00F00(s32);

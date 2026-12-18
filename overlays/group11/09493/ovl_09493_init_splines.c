@@ -1,5 +1,4 @@
 #define SPLINE_HEIGHT_JITTER
-/* DEBT(REG): Select $4 for SCALE_REGISTER in this overlay’s shared implementation. */
 #define SCALE_REGISTER "$4"
 #define RENDER_OFFSET 0x190
 #define TRACK_OFFSET 0x11D0

@@ -288,7 +288,7 @@ int yiKeyFrame_attachDObj(void *arg0, int id, int animIdx, int loop)
     for (i = 0; i < 0x40; i++) {
         if ((s->anim.entries[i].flags & one) == 0) {
             /* DEBT(FAKE): no-op self-stores (emit no code); they keep s + 0x68000 and its constant live in v1/a0
-               from the id check up to here, which shapes the register choice of the hoisted loop invariants */
+               from the id check up to here, which shapes the choice of the hoisted loop invariants */
             s->dobj[id].h86 = s->dobj[id].h86;
             s->dobj[id].f98 = s->dobj[id].f98;
             if (key) {

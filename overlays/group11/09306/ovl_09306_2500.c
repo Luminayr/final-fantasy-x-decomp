@@ -1,5 +1,6 @@
 /* PAL 0x01B02500, container 09306 (1,292 B). */
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct Obj2500 {
     u8 pad00[0x18];
@@ -92,7 +93,6 @@ extern void *D_01B0FE1C;
 
 struct Chr;
 extern struct Chr *MsGetChrHandle(int arg);
-extern int func_001CE050(s32, s32);
 extern s32 MsEffectCheckMotion(s32);
 extern void MsEffectEndMotion(s32, s32);
 

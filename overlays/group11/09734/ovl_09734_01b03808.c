@@ -1,6 +1,6 @@
 #include "common.h"
+#include "ovl_resident.h"
 
-extern void *func_002EF0D0(void *dst, int value, int count);
 
 void func_01B03808(void **a0, void *a1, void *a2)
 {

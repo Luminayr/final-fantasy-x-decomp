@@ -7,11 +7,8 @@ void func_01B00660(float *base, int n, float k0, float k1)
 {
     int c = n - 1;
     FrameParticle *p;
-    /* DEBT(REG): Keep the VU random result in $f2 for the X/Y/Z coordinates. */
     float r;
-    /* DEBT(REG): Keep the scaled offset in $f1 for the X/Y coordinates. */
     float t1;
-    /* DEBT(REG): Keep the scaled offset in $f0 for the Z coordinate. */
     float t0;
     float r3;
 

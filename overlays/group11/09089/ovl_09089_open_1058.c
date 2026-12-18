@@ -3,6 +3,7 @@
  * .text: 0x01B01058..0x01B011E4 (2 functions).
  */
 #include "particle_runtime.h"
+#include "ovl_resident.h"
 
 extern u8 D_006A3930[];
 extern u8 D_006A3970[];
@@ -16,7 +17,6 @@ extern char D_01B02B90[];
 
 extern void func_01B020A0(const char *, int);
 extern void func_01B02430(float *, int, float *, int, float, float);
-extern void func_002DCE38(void *, void *, void *);
 
 int func_01B01058(Slot80 *o)
 {

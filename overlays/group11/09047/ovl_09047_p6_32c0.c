@@ -1,9 +1,9 @@
 /* Shared P6 -O2 helper: character group node init (hash a3c1ad, 272B). */
 #include "p6_character_group.h"
+#include "ovl_resident.h"
 
 extern P6NodeVt D_01B025B0;
 extern void func_01B04870(P6ChrSlotArg *);
-extern u8 *func_001E53D0(int, int *);
 
 void func_01B032C0(P6ChrGroupArg *arg)
 {

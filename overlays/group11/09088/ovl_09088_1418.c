@@ -1,7 +1,7 @@
 #include "scene.h"
+#include "ovl_resident.h"
 
 extern TargetDamage D_01B006D4[];
-extern int func_001ACEA0(void);
 
 s32 ovl_09088_1418(s8 *out)
 {

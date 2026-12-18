@@ -2,6 +2,7 @@
  * .text: 0x01B005E8..0x01B008C4 (4 functions).
  */
 #include "particle_runtime.h"
+#include "ovl_resident.h"
 
 extern float D_01B003B8;
 extern HeapCfg *D_01B003D8;
@@ -17,10 +18,8 @@ extern void func_01B010B8(const char *, int);
 extern void func_01B01438(float *, int, int);
 extern void func_01B01FA0(float *, float);
 extern int func_00107BE8(void *, int);
-extern void func_0010D720(void);
 extern void func_0010D728(int);
 extern void func_0010DB58(int, int, int, int, int, float, float, float, float);
-extern void func_0010DC38(void *, int);
 
 int func_01B005E8(void)
 {

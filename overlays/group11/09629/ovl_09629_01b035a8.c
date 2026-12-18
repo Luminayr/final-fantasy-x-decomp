@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct Obj35A8 {
     u8 pad00[0x18];
@@ -21,7 +22,6 @@ extern u8 g_sym_0a58[];
 extern u8 g_sym_33b8[];
 extern s32 D_00303550;
 
-extern void *func_002B49A0(void *a0, s32 a1, s32 a2);
 extern void func_01B04798(void *msg);
 extern void func_01B04990(void *msg);
 extern void func_01B0D050(void *msg);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -19,7 +20,6 @@ typedef struct {
     float s1;
 } PartObj_09532;
 
-extern void func_002DD020(void *, void *, void *);
 
 int func_01B01728(PartObj_09532 *p)
 {

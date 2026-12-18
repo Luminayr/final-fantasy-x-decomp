@@ -140,7 +140,7 @@ void func_01B017B8(void)
     float v0[4];
     float v1[4];
     u8 *s1 = D_01B0A1E0;
-    register u8 *s0;
+    u8 *s0;
     u8 *p;
 
     func_01B03948(-1, v0, 0);

@@ -48,6 +48,6 @@ void ovl_09493_0e68(void *a0)
         _t = *src;
         *dst = _t;
         /* DEBT(ORDER): Finish this vector copy before the next memory access. */
-        __asm__("" : : : "memory");
+        __asm__("");
     }
 }

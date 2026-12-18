@@ -1,5 +1,6 @@
 #include "sequence.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0xC0];
@@ -51,7 +52,6 @@ extern void func_01B04508(Effect_09215 *);
 extern void **func_01B044D8(void *, int);
 extern void func_01B054F0(void *, void *, float *);
 extern void func_01B05980(Burst_09215 *, int, float);
-extern void func_002DD038(float *, float *, float *);
 
 void ovl_09215_sequence(void)
 {

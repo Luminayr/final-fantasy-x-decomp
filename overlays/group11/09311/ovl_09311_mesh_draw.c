@@ -2,6 +2,7 @@
 #include "vu0.h"
 
 #include "ovl_qword.h"
+#include "ovl_resident.h"
 typedef unsigned long u64;
 
 typedef struct {
@@ -32,7 +33,6 @@ typedef struct {
 
 extern u64 D_006F2CE0[];
 
-extern int func_002DA610(s32, s32);
 extern void *func_002DB6D8(s32);
 extern void func_002DBA28(void *, u32);
 extern void *Sg_GetDBuffDC(s32 *p);

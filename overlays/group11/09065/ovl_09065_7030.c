@@ -58,6 +58,6 @@ void func_01B070C8(Ovl7030Pool *pool, float *src, u_long128 *vel)
     c = pool->cursor;
     it->v.s.h0C = 0;
     /* DEBT(ORDER): prevent ee-gcc from hoisting epilogue ld ra/s2/s0 above sq/sh */
-    __asm__ volatile("");
+    __asm__("");
     pool->cursor = c + 1;
 }

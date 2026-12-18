@@ -9,7 +9,6 @@ extern u8 D_01B00998[];
 extern void func_01B0BD88(P6FadeTask *);
 extern void func_01B16C58(void *);
 extern void func_01B17060(void *);
-extern void *func_002B49A0(void *, s32, s32);
 extern void func_01B0D110(void *);
 extern void func_01B0CF18(void *);
 
@@ -20,6 +19,7 @@ extern void func_01B0CF18(void *);
 #define SHARED_S4 func_01B0D110
 #define SHARED_S5 func_01B0CF18
 #include "shared/func_01B0BF88_09622.inc.c"
+#include "ovl_resident.h"
 #undef SHARED_FN
 #undef SHARED_S1
 #undef SHARED_S2

@@ -169,7 +169,7 @@ MsAtelTarget *func_001B1BD8(MsAtelRequestTable *p, int idx, int *out) {
         __asm__("" : "+r"(base), "+r"(tbl), "+r"(ent_p) : "r"(val)); /* DEBT(ORDER): read the requested entry before indexing the map. */
         ent_idx = *ent_p;
         {
-            u32 ff; /* DEBT(REG): reuse v0 for the missing-slot sentinel. */
+            u32 ff;
             register u32 cnt __asm__("$4"); /* DEBT(REG): load the count into a0 in the sentinel branch delay slot. */
             ff = 0xFF;
             cnt = ((MsAtelRequestTable *)base)->count;

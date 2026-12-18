@@ -59,7 +59,6 @@ static __inline__ void submit(PacketWord *buffer, int count)
     }
     {
         int end;
-        /* DEBT(REG): Keep address in $4 for the update address = (u32)buffer | address. */
         words = 0x80000000;
         words = (u32)buffer | words;
         /* DEBT(FAKE): MIPS_ADDIU0 explicitly selects the instruction for end, -1. */
@@ -99,7 +98,6 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
     /* DEBT(REG): Keep work in $17 for the assignment from func_002B3888(0x1100). */
     register PacketWord *work __asm__("$17");
     RingParticle *particle;
-    /* DEBT(REG): Keep alphaRegister in $6 for the assignment from 0x42. */
 
     transform = matrix;
     work = func_002B3888(0x1100);

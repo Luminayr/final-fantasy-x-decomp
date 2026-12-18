@@ -96,10 +96,10 @@ void func_01B04178(Arg4178_09230 *a0)
             float one = 1.0f;
             int z;
             int fC;
-            register int f10 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            int f10;
             z = arg->f1C;
             fC = arg->fC;
-            __asm__("" : "+r"(z), "+r"(fC)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" :  : "r"(z), "r"(fC)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             f10 = arg->f10;
             n->f1E8 = one;
             n->f148 = fC;

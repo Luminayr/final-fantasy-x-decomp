@@ -61,8 +61,7 @@ s32 ovl_09314_0dd8(void)
     u8 *s2;
     P8PppMgr *s1;
     Obj130_09314 *s6;
-    /* DEBT(REG): Keep s0 in $16 to avoid an extra move. */
-    register u8 *s0 __asm__("$16");
+    u8 *s0;
     Obj8490 *v0;
     P8Task *n;
 

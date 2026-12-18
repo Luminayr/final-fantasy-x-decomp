@@ -1,6 +1,7 @@
 #include "p9_vm.h"
 #include "common.h"
 #include "ffx/op_timed.h"
+#include "ovl_resident.h"
 
 extern s32 D_01B0A500;
 extern s32 D_01B0A5FC;
@@ -9,7 +10,6 @@ extern s32 D_01B0A604;
 extern s32 D_01B0A608;
 extern s32 D_01B0A60C;
 
-extern void func_0011ABA8(signed char);
 extern int func_001BBCF8(s32, s32);
 extern void func_001E33E0(s32, s32);
 extern int func_001E34E0(s32);

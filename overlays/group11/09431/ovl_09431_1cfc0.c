@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 extern u8 D_01B00AF0[], D_01B00B08[], D_01B008E0[], D_01B00B28[], D_01B2E0A8[], D_01B006C0[];
 extern void *D_01B2E0D4;
@@ -12,7 +13,6 @@ extern void func_01B261F0(void *);
 extern void func_01B28CC0(void *);
 extern void func_01B2BC98(void *);
 extern void func_01B20EC8(void *);
-extern void func_00282060(void *, unsigned char, unsigned char);
 
 void ovl_09431_1cfc0(u8 *obj, void *source, void *target)
 {

@@ -38,7 +38,7 @@ Ovl09733Ctx *ovl_09733_0d80(int idx)
     SpawnTbl *e = &g_ovl_tbl[idx];
     Ovl09733Ctx *ctx = &g_ovl_work[idx];
     /* DEBT(FAKE): pin dst to v1 to match register allocation */
-    register Vec4 *dst __asm__("$3");
+    Vec4 *dst;
 
     fn_ovl_3b88(g_ovl_mgr, ctx, e->w18, 0, e->f10, 0, 0);
     dst = &ctx->vD0;

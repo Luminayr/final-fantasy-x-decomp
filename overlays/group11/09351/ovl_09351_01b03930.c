@@ -1,4 +1,5 @@
 #include "model_particle_scene.h"
+#include "ovl_resident.h"
 
 extern u8 D_01B0D6B8[];
 extern ParticleModel D_01B0E080[];
@@ -7,7 +8,6 @@ extern void D_01B037E0(ParticleModel *);
 extern void D_01B03800(ParticleModel *);
 
 extern void func_01B08B18(void *, ParticleModel *, s32, s32, s32, s32, float);
-extern void func_002DCE08(void *, void *, void *);
 extern void func_01B0C650(BlurTrack *, s32);
 
 void func_01B03930(void)

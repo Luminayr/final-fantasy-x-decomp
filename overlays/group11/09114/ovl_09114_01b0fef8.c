@@ -1,7 +1,7 @@
 #include "directional_sprite_emitter.h"
+#include "ovl_resident.h"
 
 extern P6NodeVt g_vt_fef8;
-extern void func_002DD0B0(void *, void *);
 
 void func_01B0FEF8(DirectionalSpriteEmitterInit *init)
 {

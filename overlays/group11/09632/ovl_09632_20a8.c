@@ -43,7 +43,6 @@ extern Ovl09632State_20a8 *D_01B096A0;
 
 extern s32 func_0010D380(void *, int, int);
 extern s32 func_0010D3A8(void *, int, int);
-extern void func_0010D4A0(void *, int);
 extern void func_0010D4D8(void *, int);
 extern void func_00173650(void *);
 

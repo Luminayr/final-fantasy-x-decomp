@@ -275,7 +275,7 @@ void func_00190230(R2Pkt *pkt, float *verts, int n, float *col, float *mat)
         flag |= func_002DD9B0(v);
         flag &= 3;
         if (flag == 0) {
-            register s32 *ip = itmp;
+            s32 *ip = itmp;
             __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                              "vftoi4.xyzw $vf31, $vf31\n"
                              "sqc2     $vf31, 0(%1)"

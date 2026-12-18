@@ -1,5 +1,6 @@
 #include "p8_particle_setup.h"
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     void *p0;
@@ -46,7 +47,6 @@ extern P8PppCfg *D_01B1055C;
 extern void func_01B04328(void *);
 extern void func_01B0E198(void *);
 struct AtelRumbleBank;
-extern void func_0014D3F0(int, int, struct AtelRumbleBank *);
 extern void func_01B0F1F0(void *);
 
 void func_01B02F60(Msg2F60 *a0) {

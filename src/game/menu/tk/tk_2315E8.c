@@ -493,7 +493,7 @@ void func_00232560(Task *task, int x, int y, int index, int page)
                 mode = 0;
                 if (type != 11) {
                     mode = 1;
-                    __asm__("" : : "r"(mode));
+                    __asm__("");
                 }
             }
             func_00226800(entry->h0, x, y, mode);

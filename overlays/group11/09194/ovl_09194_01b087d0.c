@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 typedef struct Ovl09194Node87D0 Ovl09194Node87D0;
 typedef struct Ovl09194Ctx87D0 Ovl09194Ctx87D0;
@@ -33,7 +34,6 @@ struct Ovl09194Ctx87D0 {
     u8 pad6[10];
 };
 
-extern void func_002DD038(float *dst, float *a, float *b);
 extern float fn_01b17470(float *v);
 extern float fn_01b16f08(float *v);
 
@@ -82,11 +82,11 @@ void ovl_09194_01b087d0(Ovl09194Ctx87D0 *ctx) {
         VU0_OP("vaddq.x $vf31, $vf0, Q");
         VU0_QMFC2(len, 31);
         {
-            register float f32k __asm__("$f21") = 32768.0f; /* DEBT(REG): pin to match ee-gcc register allocation */
-            __asm__ volatile("" : : "f"(len), "f"(f32k)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            float f32k = 32768.0f;
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
                 register float *p __asm__("$4") = vec; /* DEBT(REG): pin to match ee-gcc register allocation */
-                __asm__ volatile("" : : "r"(p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 vec[3] = len;
                 ang[0] = (s32)(fn_01b17470(p) * f32k / 3.1415927410125732421875f);
             }

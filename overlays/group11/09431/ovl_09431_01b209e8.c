@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef unsigned long u64;
 
@@ -49,7 +50,6 @@ extern void *g_ptr_0048;
 extern float g_mtx_0ab0[16];
 extern void *D_00303550;
 
-extern void func_002DCE38(void *, void *, void *);
 extern u8 *func_002B7B20(void *, DrawCtx209F0 *);
 
 void ovl_09431_01b209e8(void)

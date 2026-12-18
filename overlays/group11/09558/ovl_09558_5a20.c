@@ -1,11 +1,11 @@
 #include "model_node.h"
+#include "ovl_resident.h"
 
 extern void *D_00303550;
 extern u8 *D_01B00048;
 extern u8 D_01B00B40[];
 extern u8 *func_002B7B20(MeshData *, OpMdDrawReq *);
 
-extern void func_002DCE38(void *, void *, void *);
 
 void func_01B05A20(P6Iter *visit) {
     float mat[16];

@@ -268,9 +268,7 @@ void ovl_09646_1668(void)
 {
     float v00[4];
     float v10[4];
-    /* DEBT(REG): Keep w in $16 to avoid an extra move. */
     Work9646 *w;
-    /* DEBT(REG): Keep p10 in $18 to avoid an extra move. */
     float *p10;
 
     w = D_01B098A0;
@@ -398,7 +396,6 @@ void ovl_09646_1940(void)
     func_01B03B88(3, w->m18C0);
     copy_vec(w->v1A00, w->v19A0);
     {
-        /* DEBT(REG): Keep d in $3 to avoid an extra move. */
         float *d = w->v1A10;
         /* DEBT(ORDER): Keep d live across this instruction boundary. */
         copy_vec(d, w->v19B0);
@@ -411,7 +408,6 @@ void ovl_09646_1940(void)
     func_01B03B88(4, w->m1900);
     copy_vec(w->v1A20, w->v19C0);
     {
-        /* DEBT(REG): Keep d in $3 to avoid an extra move. */
         float *d = w->v1A30;
         /* DEBT(ORDER): Keep d live across this instruction boundary. */
         copy_vec(d, w->v19D0);
@@ -424,7 +420,6 @@ void ovl_09646_1940(void)
     func_01B03B88(5, w->m1940);
     copy_vec(w->v1A40, w->v19E0);
     {
-        /* DEBT(REG): Keep d in $3 to avoid an extra move. */
         float *d = w->v1A50;
         /* DEBT(ORDER): Keep d live across this instruction boundary. */
         copy_vec(d, w->v19F0);

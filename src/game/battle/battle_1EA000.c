@@ -1362,7 +1362,7 @@ int func_001ED948(void)
 
 s32 func_001ED968(void) {
     if (MsVoiceStatus() == 0) {
-        __asm__ volatile("");
+        __asm__("");
         return 1;
     }
     return 0;

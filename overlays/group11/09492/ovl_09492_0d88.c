@@ -1,11 +1,11 @@
 #include "scene.h"
+#include "ovl_resident.h"
 
 extern int D_01B004A0[];
 extern int D_01B004B0[];
 
 extern void func_01B02A30(int, void *, int);
 extern float func_01B02908(int);
-extern int func_001AF358(void);
 extern int func_01B02EA8(int);
 extern void func_01B00EE0(int);
 

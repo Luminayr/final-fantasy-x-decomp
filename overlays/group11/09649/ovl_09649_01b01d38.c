@@ -71,7 +71,6 @@ void func_01B01D38(P8Task *task) {
         func_002DD128(mat);
         func_002DD318(mat, mat, elem->angle);
         {
-            /* DEBT(REG): Keep the transformed vector address in $18 across matrix calls. */
             func_002DCE08(v1, mat, v0);
             func_01B05888(i, elem->matrix, elem->rotation);
             func_002DD998(&elem->matrix[0], &elem->matrix[0], elem->scale[0]);

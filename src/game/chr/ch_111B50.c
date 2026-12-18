@@ -42,7 +42,7 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
         s32 sh3 = arg3 >> 8;
         u32 h0a = chr->hdr->h0A;
         sh3 <<= 1;
-        __asm__ volatile("" : "+r"(sh3), "+r"(base), "+r"(h0a) : "r"(bones)); /* DEBT(ORDER): finish stride and base calculations before clamping the bone count */
+        __asm__ volatile("" : "+r"(sh3), "+r"(base) : "r"(bones)); /* DEBT(ORDER): finish stride and base calculations before clamping the bone count */
         {
             s32 sh2 = arg2 >> 8;
             stride = arg1[0];
@@ -56,7 +56,7 @@ void func_00111B58(Chr *chr, s16 *arg1, s32 arg2, s32 arg3)
             bones = h0a;
         }
     }
-    __asm__ volatile(""); /* DEBT(ORDER): separate frame setup from the interpolation loop */
+    __asm__(""); /* DEBT(ORDER): separate frame setup from the interpolation loop */
     for (i = 0; i < bones; i++) {
         s32 si = stride * i;
         ChrSlot *bone;

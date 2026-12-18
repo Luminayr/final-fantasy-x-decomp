@@ -9,6 +9,6 @@ void func_01B05F48(CharacterDraw **arg)
     {
         s32 result = func_00107BE8(h, 0);
         /* DEBT(ORDER): Keep a normal call and return instead of a tail jump. */
-        __asm__("" : : "r"(result));
+        __asm__("");
     }
 }

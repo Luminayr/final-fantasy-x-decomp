@@ -51,7 +51,6 @@ int ovl_09286_0960(void)
     u8 *p = g_ovl_buf;
     P8PppMgr *mgr;
     Ovl09286State *state;
-    /* DEBT(REG): Keep ctx in $17 to avoid an extra move. */
     P8PObj *ctx;
     P8Task *t;
     int idx;

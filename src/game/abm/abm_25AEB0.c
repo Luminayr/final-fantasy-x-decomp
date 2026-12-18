@@ -1298,7 +1298,7 @@ void func_0025D050(void)
                         if (d > 0xFFFF) {
                             goto skip; /* DEBT(GOTO): preserve ee-gcc CFG */
                         }
-                        __asm__("" : : "r"(k14)); /* DEBT(REG): no instruction; keeps $2 occupied across the compare */
+                        __asm__("" : : "r"(k14));
                     }
                     {
                         int e;
@@ -2548,7 +2548,7 @@ void func_0025F898(void)
     u32 ang;
     u32 ang0;
     register int flags __asm__("$6"); /* DEBT(REG): materialize the work buffer address before packet setup */
-    int k = sizeof(AbmGridPoint); /* DEBT(REG): keep the point stride in the current player lookup */
+    int k = sizeof(AbmGridPoint);
     int i, n;
     float z;
     float z4;

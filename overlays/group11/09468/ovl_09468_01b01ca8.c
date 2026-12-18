@@ -3,6 +3,7 @@
  * is not a target, runs the second effect wave and fades back out.
  */
 #include "vector_ops.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -66,7 +67,6 @@ extern s8 MsEffectGetTargetFlag(unsigned char);
 extern int MsGetChrBtlPos(int, float *);
 extern u8 *MsGetBattleList(int, int *);
 extern int MsSetChrTransparent(int id, float f, int b);
-extern int func_001C5E90(int, int, int);
 extern void func_01B02D68(void *), func_01B07D70(void *), func_01B070B8(void *),
     func_01B0A7E8(void *), func_01B0A7B0(void *), func_01B08EF8(void *),
     func_01B02AC8(void *), func_01B071E8(void *), func_01B072C8(void *), func_01B0B2A0(void *);
@@ -169,7 +169,7 @@ dispatch:
     switch (scene->state) {
     case 0: {
         /* The camera's address is taken before the group setup, so it stays in a saved
-           register across func_01B02D68. */
+           across func_01B02D68. */
         float *camera;
 
         func_002B2C50(1);
@@ -197,7 +197,7 @@ dispatch:
     }
     case 70: {
         /* The chain effect's address is taken before the trail setup, so it stays in a
-           saved register across func_01B08EF8. */
+           saved across func_01B08EF8. */
         u8 *chain = D_01B01470;
 
         call_func_01B07D70(D_01B01160 + 12, D_01B00B18);

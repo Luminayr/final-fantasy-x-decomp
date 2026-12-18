@@ -48,11 +48,9 @@ void ovl_09341_28b0(Arg28B0 *s0)
 
     v1->w90 = a0;
     s1 = v0->p58;
-    __asm__ __volatile__("" : "+r"(s1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     {
         u32 w10 = s0->w10;
         u32 w18 = s0->w18;
-        __asm__ __volatile__("" : "+r"(w18)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         s0->w1C = func_002A7120((int)s1, w10, w18);
     }
     func_0010D380(s1, -1, s0->w08 >> 6);

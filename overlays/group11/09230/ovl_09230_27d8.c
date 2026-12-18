@@ -428,7 +428,7 @@ void func_01B027D8(Ctx27D8 *ctx)
       }
       {
         float f20_1;
-        register s32 id;
+        s32 id;
         s32 r;
         v1_hi = OVL_HI;
         p_ac0 = OVL_HI;

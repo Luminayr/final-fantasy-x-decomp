@@ -70,7 +70,6 @@ void func_00289B68(ScriptWork *base, TailKey *ev, T6_PrEnt *ctx)
     if (ev->animation == 0xFFFF) {
         return;
     }
-    /* DEBT(REG): acc doubles as the colour scale here so that the constant lands in $f23 */
     acc = 1.0f / 524288.0f;
     w = SLOT_WORK(TailWork, base, ctx, 0);
     buf = func_002B3888(sizeof(*buf));
@@ -135,7 +134,6 @@ void func_00289B68(ScriptWork *base, TailKey *ev, T6_PrEnt *ctx)
         r = (float)seed / 65535.0f;
         shape = shapePacketAt(anm, anm->frames[((time + seed) / div) % frames].offset);
         VU0_KE_FTOI0_SB4(&wk.shape.draw.color.channel[0], &wk.color);
-        /* DEBT(REG): r reused for the factor keeps the original's $f0/$f1/$f2 assignment */
         r = 1.0f - r * ev->scaleVariation;
         wk.tmp.x = t * r;
         VU0_TAIL_AXES_POS(&wk.tmp);

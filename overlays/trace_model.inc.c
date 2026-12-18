@@ -170,7 +170,7 @@ int TRACE_MODEL(MdcHdr *model, const Vector direction, const Vector origin, Vect
                                      : "memory");
                     sign = negative_x();
                     /* DEBT(ORDER): Keep sign live across this point. */
-                    __asm__("" : "+r"(sign));
+                    __asm__("");
                     if (mode != 0)
                         goto select_maximum;
                     if (!sign)
@@ -202,7 +202,7 @@ select_maximum:
                                      : "memory");
 next:
                     /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-                    __asm__ volatile("" ::: "memory");
+                    __asm__("");
                     triangle++;
                     left = trace->triangles;
                     trace->triangles = --left;

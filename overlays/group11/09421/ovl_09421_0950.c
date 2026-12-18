@@ -3,6 +3,7 @@
 /* 09421 effect init (744 B). */
 
 #include "vu0.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0xC4];
@@ -43,7 +44,6 @@ extern OvlCtx_09421_0950 g_ovl_6070;
 extern void *g_ovl_ptr_62d0;
 extern void *g_ovl_ptr_62d4;
 
-extern int func_002EFD78(void);
 extern void fn_ovl_0c38(P8Task *);
 extern void fn_ovl_0c68(P8Task *);
 extern void fn_ovl_0d00(void);

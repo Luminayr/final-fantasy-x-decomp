@@ -79,7 +79,7 @@ void func_01B05460(Arg5460 *a0)
             s1->f2CA0 = 0.0f;
             s1->state = 2;
             s1->h522 = 0;
-            __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             s1->fE74 = 0.0f;
         }
         break;

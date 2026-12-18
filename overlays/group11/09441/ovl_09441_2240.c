@@ -1,9 +1,9 @@
 #include "scene.h"
+#include "ovl_resident.h"
 
 extern s32 D_01B007C4;
 
 extern float func_01B03778(s32);
-extern float func_002B3DB0(float);
 extern float func_01B06B20(float *, void *);
 extern float func_01B03200(s32);
 extern s32 func_01B03D00(s32);

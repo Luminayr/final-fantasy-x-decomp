@@ -1,7 +1,7 @@
 #include "sprite_emitter.h"
+#include "ovl_resident.h"
 
 extern P6NodeVt D_01B04FA8;
-extern void func_002DD0B0(void *, void *);
 
 void func_01B07048(SpriteEmitterInit *a0)
 {

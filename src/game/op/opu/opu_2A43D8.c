@@ -824,7 +824,7 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         break;
     }
     case 4: {
-        r2_2_1 = sub->params[0].xyz; /* DEBT(REG): address the operand vector through v0 */
+        r2_2_1 = sub->params[0].xyz;
         __asm__("" :  : "r"(r2_2_1)); /* DEBT(ORDER): materialize the vector base before indexing by bone */
         p30 = r2_2_1;
         f = p30[bone];

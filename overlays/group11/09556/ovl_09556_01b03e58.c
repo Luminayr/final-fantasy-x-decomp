@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0x54];
@@ -25,8 +26,6 @@ extern u8 g_sym_08e8[];
 extern u8 g_sym_06c0[];
 extern void *g_ptr_0500;
 
-extern int func_001CE050(int id, int b);
-extern s32 func_001CE1A8(void *a0);
 extern void func_001CE2F0(void *a0, s32 a1);
 extern void func_01B0B7B0(void *m);
 extern void func_01B079A0(void *m);
@@ -79,12 +78,12 @@ void ovl_09556_01b03e58(Arg3E58 *arg)
                 float f1 = 1.0f;
                 u8 *s6c0 = (u8 *)0x01B00000;
                 register void **p1 __asm__("$2") = m1;
-                __asm__ volatile("" : "+r"(ptr500), "+f"(f1), "+r"(s6c0), "+r"(p1));
+                __asm__ volatile("" : "+r"(s6c0), "+r"(p1));
                 s6c0 += 0x6C0;
                 o->v50[3] = f1;
                 {
                     void **a0r = p1;
-                    __asm__ volatile("" : "+r"(a0r) : "m"(o->v50[3])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__ volatile("" : "+r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     p1[1] = g_sym_08e8;
                     p1[2] = s6c0;
                     m1[3] = sub30;

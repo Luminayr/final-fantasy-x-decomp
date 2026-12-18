@@ -98,11 +98,10 @@ void func_01B0C270(ArgC270 *arg) {
         int r;
         f = arg->f8;
         s0->uEC = 0;
-        s0->fCC = f;
-        __asm__("" : "+r"(a1), "+r"(a0), "+f"(f) : "m"(s0->uEC), "m"(s0->fCC) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         s0->f68 = f;
+        s0->fCC = f;
         func_001A9DB8(a0, a1);
         r = func_001A9DB8(s0->s134, 1);
-        __asm__("" : : "r"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     }
 }

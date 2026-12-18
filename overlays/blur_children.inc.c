@@ -88,7 +88,7 @@ void BLUR_DRAW(P6Iter *arg0) {
 
         float (*transform)[4] = mat;
         float (*camera)[4] = BLUR_CAMERA;
-        __asm__("" : "+r"(camera), "+r"(transform));
+        __asm__("" : "+r"(transform) : "r"(camera));
         {
             float (*local)[4] = s2->transform->matrix;
             __asm__("" : "+r"(local));
@@ -218,7 +218,6 @@ void BLUR_DRAW(P6Iter *arg0) {
         f64 = s2->fade.targetScalar;
         s2->fade.currentScalar = f60 + (f64 - f60) * s2->fade.scalarRate;
     } else {
-        /* DEBT(REG): Keep t in $f0 for the test (t >= 1.0f). */
         float t = s2->fade.colorPhase;
         if (t >= 1.0f) {
         set_v30:

@@ -275,7 +275,7 @@ extern void func_01B1C7E0(void *);
 extern void func_01B1C8E8(void *);
 extern void func_01B1D7E8(void *);
 
-/* DEBT(CSE): Alias D_01B05210 for state 62 transform 11 so GCC does not fold it from p5600 + 8. */
+/* DEBT(ORDER): Alias D_01B05210 for state 62 transform 11 so GCC does not fold it from p5600 + 8. */
 extern ComponentTransformNode D_01B05210_c62[] __asm__("D_01B05210");
 extern ComponentTransformNode D_01B05210_g05[] __asm__("D_01B05210");
 /* DEBT(FAKE): Separate aliases for D_01B05120 in case 52 so ee-gcc rematerializes all three loads. */

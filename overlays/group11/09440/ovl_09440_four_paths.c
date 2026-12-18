@@ -105,15 +105,15 @@ void func_01B02280(void)
     /* DEBT(REG): Retain the EE register assignments for path and mode operands. */
     /* DEBT(REG): Keep pathBase in $22 for the assignment from &path->startCopy. */
     register Vec *pathBase __asm__("$22");
-    register PathSpline *spline;
-    register float *rotation;
-    register float *offset;
+    PathSpline *spline;
+    float *rotation;
+    float *offset;
     /* DEBT(REG): Keep quarter in $17 for the assignment from path->spline.control[1]. */
     register float *quarter __asm__("$17");
     Vec *middle;
     unsigned int middleOffset;
-    register float *threeQuarter;
-    register float *end;
+    float *threeQuarter;
+    float *end;
     int delay, i;
     float *endpoint, *originAddress;
     CurvedPath *record;
@@ -146,7 +146,6 @@ void func_01B02280(void)
         int mode;
         register int r3 __asm__("$3");
         int currentMode;
-        /* DEBT(REG): Keep expectedMode in $3 for the assignment from 2. */
         int expectedMode;
         PathTask *task;
         middle = (Vec *)((u8 *)work + middleOffset);
@@ -165,10 +164,8 @@ void func_01B02280(void)
         case 0:
             /* DEBT(REG): MAKE_PATH selects $2 for register operand 1 at this call. */
             /* DEBT(REG): MAKE_PATH selects $3 for register operand 2 at this call. */
-            /* DEBT(REG): MAKE_PATH selects $2 for register operand 3 at this call. */
             MAKE_PATH(1, 1, 1, "$2", "$3", "$2");
             {
-                /* DEBT(REG): Keep flag in $3 for the assignment to spline->center. */
                 r3 = 1;
                 spline->mode = 0;
                 /* DEBT(ORDER): Require spline->mode at this point to constrain instruction scheduling. */
@@ -179,17 +176,14 @@ void func_01B02280(void)
         case 1:
             /* DEBT(REG): MAKE_PATH selects $3 for register operand 1 at this call. */
             /* DEBT(REG): MAKE_PATH selects $2 for register operand 2 at this call. */
-            /* DEBT(REG): MAKE_PATH selects $3 for register operand 3 at this call. */
             MAKE_PATH(2, -1, 1, "$3", "$2", "$3");
             mode = i;
             goto writeMode; /* DEBT(GOTO): preserve ee-gcc CFG */
         case 2:
             /* DEBT(REG): MAKE_PATH selects $2 for register operand 1 at this call. */
             /* DEBT(REG): MAKE_PATH selects $3 for register operand 2 at this call. */
-            /* DEBT(REG): MAKE_PATH selects $2 for register operand 3 at this call. */
             MAKE_PATH(0, 1, 0, "$2", "$3", "$2");
             {
-                /* DEBT(REG): Keep mode in $3 for the update spline->mode = mode. */
                 r3 = i;
                 spline->center = 0;
                 /* DEBT(ORDER): Require spline->center at this point to constrain instruction scheduling. */
@@ -200,7 +194,6 @@ void func_01B02280(void)
         default:
             /* DEBT(REG): MAKE_PATH selects $3 for register operand 1 at this call. */
             /* DEBT(REG): MAKE_PATH selects $2 for register operand 2 at this call. */
-            /* DEBT(REG): MAKE_PATH selects $3 for register operand 3 at this call. */
             MAKE_PATH(0, -1, 0, "$3", "$2", "$3");
             mode = 2;
         writeMode:

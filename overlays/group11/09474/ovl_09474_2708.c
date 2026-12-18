@@ -22,7 +22,7 @@ void func_01B02708(void)
     func_01B060D0(D_01B0A2F8, s2, 6, 0, 0, 0, 0.0075f);
     s1 = s0 + 0x7F0;
     {
-        register u8 *src __asm__("$3") = s0 + 0xCD0; /* DEBT(REG): pin to match ee-gcc register allocation */
+        u8 *src = s0 + 0xCD0;
         MMI_COPY_LQ_A3_V0(src, s1);
         MMI_COPY_SQ_A3_V1(s1);
     }

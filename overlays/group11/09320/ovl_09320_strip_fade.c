@@ -171,10 +171,8 @@ void func_01B00E58(int horizontalJitter, int verticalJitter, int maxHeight,
         int rawHeight;
         int spread;
         int row, height;
-        /* DEBT(REG): Keep the middle screen Y in $9 until both center vertices are written. */
         int v0;
         int v2;
-        /* DEBT(REG): Keep halfHeight in $2 while computing the middle screen and texture coordinates. */
         int halfHeight;
         int upperDisplacement, lowerBase, middleBase;
 

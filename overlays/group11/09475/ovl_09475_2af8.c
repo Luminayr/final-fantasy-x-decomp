@@ -1,9 +1,9 @@
 #include "ffx/model_work.h"
 #include "triangle_scene.h"
 #include "mdc_draw.h"
+#include "ovl_resident.h"
 
 extern void func_01B05078(void *, void *);
-extern void func_002DCE38(void *, void *, void *);
 extern void func_01B05258(void *);
 extern void func_01B05228(void *);
 

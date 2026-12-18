@@ -2,6 +2,7 @@
 /* 09304 hit-impact spawner (280 B, 09304 @ 0x01B00E78). */
 
 #include "common.h"
+#include "ovl_resident.h"
 
 extern P8PObj g_slots_6c20[];
 extern void g_data_4210(P8PObj *);
@@ -11,7 +12,6 @@ extern u8 g_buf_c960[];
 extern u8 g_data_0570[];
 
 extern P8PObj *func_01B03C70(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
-extern void func_002DD0B0(void *, void *);
 extern void func_01B033F8(void *, void *, void *);
 
 void ovl_09304_0e78(ParticleProjectile *o)

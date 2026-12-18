@@ -50,7 +50,7 @@ void func_01B02470(Effect_09306 *effect)
         data = D_01B005A4;
         set_parent(&message, &D_01B00988);
         node = &D_01B009D0;
-        __asm__ volatile("" : : "r"(node), "m"(message.parent) : "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" :  : "r"(node) : "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         active = 1;
         message.node = node;
         message.data = data;

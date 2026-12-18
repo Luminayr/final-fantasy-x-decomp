@@ -70,7 +70,7 @@ void func_01B00DB8(void *a0)
             src++;
             dp += 0x40;
             /* DEBT(ORDER): Form both vector addresses before the quadword load. */
-            __asm__("" : "+r"(i), "+r"(dp) : "r"(src));
+            __asm__("" :  : "r"(i));
         }
     }
     /* DEBT(ORDER): Finish the copy loop before testing the script result. */

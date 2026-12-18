@@ -35,7 +35,7 @@ void func_01B02090(void *a0)
             copyEffectVector(dst, src);
         }
         /* DEBT(ORDER): Finish this vector copy before the next memory access. */
-        __asm__ volatile("");
+        __asm__("");
         func_01B067C8(&D_01B0BD38);
         func_01B091F8();
     } else {

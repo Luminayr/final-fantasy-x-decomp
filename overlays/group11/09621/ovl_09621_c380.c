@@ -145,7 +145,7 @@ static inline void make_rot_zxy(void *dst, s32 *rot) {
     m0[2][3] = 0.0f;
 
     {
-        register void *r_s1 __asm__("$17") = m0; /* DEBT(REG): pin to match ee-gcc register allocation */
+        void *r_s1 = m0;
         func_01B118E0(dst, r_s1, m1);
     }
 }
@@ -173,7 +173,7 @@ void func_01B0C380(Ovl09114Ctx1280_09621_c380 *ctx) {
     }
 
     if (ctx->dirty & 1) {
-        register float *base __asm__("$19"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        float *base;
         s32 i;
 
         node = (Ovl09114CamNode1280_09621_c380 *)ctx->node;

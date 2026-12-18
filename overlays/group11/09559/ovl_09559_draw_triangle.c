@@ -95,7 +95,7 @@ void func_01B03800(void) {
             p->w[3] = a;
             p++;
             /* DEBT(ORDER): Require src, i at this point to keep the loop up-counting. */
-            __asm__ volatile("" :  : "r"(src), "r"(i));
+            __asm__("" :  : "r"(src), "r"(i));
             PROJECT_POINT(dst, m, src);
             PACK_XYZ(p, dst);
             /* DEBT(ORDER): Require i at this point to constrain instruction scheduling. */

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -105,7 +106,6 @@ extern void func_1B05E38(void *);
 extern void func_1B0ABA0(void *);
 extern void func_1B0C538(void *);
 extern void func_1B04110(void *);
-extern void *func_002B49A0(void *, int, int);
 extern void func_1B08F70(void *);
 extern void func_1B05A80(void *);
 extern void func_1B06060(void *);
@@ -169,24 +169,24 @@ static inline void call_aba0(void *a0, void *a1, void *a3, Obj2A40 *pb, float f2
     register void *r2 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
     void *r4;
     float half = f2C;
-    __asm__ __volatile__("" : "+f"(half)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r2 = g_6c0;
     c.a0 = a0;
     p = &c;
     pb->f28 = 1.0f;
-    __asm__ __volatile__("" : "+f"(half) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     pb->f2C = half;
-    __asm__ __volatile__("" : "+r"(r2) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__("" :  : "r"(r2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r4 = g_690;
     p->a1 = a1;
     p->a2 = r2;
     {
         Call6_09433_3458 *a0r = p;
-        __asm__ __volatile__("" : "+r"(a0r) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__ __volatile__("" : "+r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         c.a3 = a3;
         p->a4 = r4;
         c.a5 = pb;
-        __asm__ __volatile__("" : : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         pb->f24 = 1.0f;
         pb->f20 = 1.0f;
         func_1B0ABA0(a0r);

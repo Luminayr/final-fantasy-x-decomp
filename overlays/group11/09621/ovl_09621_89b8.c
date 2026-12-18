@@ -1,5 +1,5 @@
 /*
- * DEBT(ovl_09621_89b8): Uses register-pinned locals, empty __asm__ barriers,
+ * DEBT(REG): Uses register-pinned locals, empty __asm__ barriers,
  * stores, strict-aliasing casts, and symbol aliases to match ee-gcc
  * 2.9 register allocation and scheduling for func_01B089B8 (4264 B).
  */
@@ -7,6 +7,7 @@
 #include "effect_resource_nodes.h"
 #include "transform_node_init.h"
 #include "vector_ops.h"
+#include "ovl_resident.h"
 
 typedef float Vec[4] __attribute__((aligned(16)));
 
@@ -163,13 +164,9 @@ extern int D_01B007C0;
 extern u32 D_01B00D38;
 extern Vec D_01B00900, D_01B00D10;
 
-extern void func_001B5810(int, int);
-extern void func_001B72F0(int, void *);
 extern int func_001CE920(int);
 extern void func_00293F10(int);
-extern int func_002D02E8(struct Oef2Hdr *, unsigned short, unsigned short, int);
 extern int func_002D0570(int);
-extern void func_002DD0B0(void *, void *);
 extern void func_01B06C08(void *, void *, void *);
 extern void func_01B06F40(void *, void *);
 extern void func_01B07438(void *, void *, void *);
@@ -244,7 +241,6 @@ again:
         VectorNode_09621_89b8 *bodyScale;
         /* DEBT(REG): Keep s4_reg in a saved register across the call sequence. */
         u8 *componentData;
-        /* DEBT(REG): Keep s2_reg in a saved register across the call sequence. */
         void *source;
         u32 stage;
 
@@ -371,7 +367,6 @@ again:
         VectorNode_09621_89b8 *glowScale;
         EffectNode_09621_89b8 *leftEffect;
         /* DEBT(REG): Keep s2_reg in a saved register across the call sequence. */
-        /* DEBT(REG): Keep s3_reg in a saved register across the call sequence. */
 
         {
             u8 *la = D_01B008E0;
@@ -566,7 +561,6 @@ again:
             Args *p = &a;
             VectorNode_09621_89b8 *sc;
             /* DEBT(REG): Keep exf in a saved register across the call sequence. */
-            /* DEBT(REG): Keep pBF0 in a saved register across the call sequence. */
             u8 *pBF0;
             EffectNode_09621_89b8 *be;
             float f1_0;
@@ -825,7 +819,6 @@ again:
             r[1] = &w->bodyEffect;
             func_01B15B38(&r[1]);
             {
-                /* DEBT(REG): Keep exf in a saved register across the call sequence. */
                 AnimationPrograms *res;
                 /* DEBT(REG): Keep par available for the parent store. */
                 /* DEBT(REG): Keep dat available for the data store. */
@@ -839,7 +832,6 @@ again:
                 __asm__("" : "+r"(res) : "r"(r2_2_1) : "memory");
                 r2_2_1 = D_01B00BF0;
                 {
-                    /* DEBT(REG): Keep be in a saved register across the call sequence. */
                     s4_reg = &w->bodyEffect;
                     *(AnimationNode *volatile *)&a.effect.object = (AnimationNode *)s4_reg;
                 }
@@ -1101,11 +1093,9 @@ again:
         if (w->delay <= 0) {
             if (func_002D0570(2) == 0) {
                 Args *p;
-                /* DEBT(REG): Keep s4_reg in a saved register across the call sequence. */
                 ResourceNode *chime;
 
                 {
-                    /* DEBT(REG): Keep m1 in $3 for the mode store. */
                     float f1 = 1.0f;
                     r2_3_1 = (void *)1;
                     p = &a;
@@ -1186,7 +1176,6 @@ again:
         break;
     case 64:
         if (w->delay <= 0) {
-            /* DEBT(REG): Keep s7_effect in a saved register across the call sequence. */
 
             if (!(w->leftEffect.flags & 4)) {
                 s7_effect = &w->leftEffect;
@@ -1208,7 +1197,6 @@ again:
         if (func_002D0570(2) == 0) {
             {
                 register AnimationPrograms *res __asm__("$8") = D_01B17EB4;
-                /* DEBT(REG): Keep par in $3 for the parent store. */
                 Args *p;
                 w->glowScale.value[3] = 0.05f;
                 a2_reg = &w->leftEffect;

@@ -69,6 +69,6 @@ void func_01B20038(Arg20038 *a0)
     a2->f3E8 = 1.0f;
     a2->f3F4 = 0;
     a2->f3F8 = 0;
-    __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     a2->f3FC = 0;
 }

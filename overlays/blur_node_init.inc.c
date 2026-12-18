@@ -21,7 +21,7 @@ void BLUR_NODE_INIT_FUNC(BlurNodeInit *a)
     {
         BlurNode *o2 = ap->object;
         /* DEBT(ORDER): Keep the second object pointer live through the position store. */
-        __asm__ volatile("" : : "r"(o2));
+        __asm__("" : : "r"(o2));
         o->position = position;
         o2->fade.flags = two;
     }

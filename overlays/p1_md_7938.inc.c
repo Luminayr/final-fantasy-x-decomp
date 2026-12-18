@@ -25,7 +25,7 @@ s32 P1_MD_7938_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3, void *ar
 
     (void)arg2;
     (void)arg3;
-    __asm__ volatile(""); /* DEBT(ORDER): place sd ra after move s0, a0 and before sd s6..s3 */
+    __asm__(""); /* DEBT(ORDER): place sd ra after move s0, a0 and before sd s6..s3 */
 
     spr = func_002B3888(0x1800);
     req = func_002B73D8(omd, req, spr);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad0[0x720];
@@ -46,7 +47,6 @@ extern void func_01B06228(float *, float *, float *);
 extern void func_01B06330(float *, float *, float *);
 extern float func_01B06410(float *, float *);
 extern float func_01B06500(float, float);
-extern int func_001ACEA0(void);
 
 void func_01B01790(State9435_1790 *s1)
 {

@@ -514,7 +514,7 @@ void func_00121D20(Chr *chr)
         chr->mapPosition[0] = x;
         chr->mapPosition[1] = y;
         /* DEBT(ORDER): keep the three scaled coordinates live before storing Z. */
-        __asm__ volatile("" : : "f"(x), "f"(y), "f"(pos[2]));
+        __asm__("" : : "f"(x), "f"(y), "f"(pos[2]));
         chr->mapPosition[2] = pos[2];
     }
     if (func_001160B0() != 0 && chr->flags.collision.b9 != 0) {

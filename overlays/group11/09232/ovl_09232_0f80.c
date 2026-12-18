@@ -1,6 +1,6 @@
 #include "common.h"
+#include "ovl_resident.h"
 
-extern u8 *func_001E4F58(s32, s32 *);
 
 s32 func_01B00F80(s32 a0) {
     s32 cnt1;

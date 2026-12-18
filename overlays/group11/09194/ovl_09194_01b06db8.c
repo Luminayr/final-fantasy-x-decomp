@@ -86,7 +86,7 @@ void ovl_09194_01b06db8(Obj6DB8 *s0) {
         s0->f58 = cm2000;
 
         if (func_001CE940(arg680) == 0xFF) {
-            register s32 one __asm__("$3") = 1; /* DEBT(REG): pin to match ee-gcc register allocation */
+            s32 one = 1;
             msg.c.f00 = p12e0;
             msg.c.f04 = g_sym_0a78;
             msg.c.f08 = 1;

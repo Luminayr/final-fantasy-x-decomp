@@ -28,12 +28,10 @@ extern void fn_ovl_0918(P8Task *);
 int OVL_9076_FUNC(void)
 {
     u8 *p = g_ovl_buf;
-    /* DEBT(REG): pin s1 for &g_ovl_mgr to match original s1/s2 allocation */
     P8PppMgr *mgr;
 
     g_ovl_ptr_43d0 = p;
     {
-        /* DEBT(REG): pin v0 for p + 0x40000 to match original v0/v1 allocation */
         u8 *q;
         q = p + 0x40000;
         g_ovl_ptr_43d4 = q;

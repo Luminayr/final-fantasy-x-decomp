@@ -2,11 +2,11 @@
 #include "ffx/dma_channel.h"
 
 #include "ovl_qword.h"
+#include "ovl_resident.h"
 typedef unsigned long u64;
 
 extern u64 D_006F2CE0[];
 
-extern int func_002DA610(s32, s32);
 
 void ovl_09475_0c00(void) {
     DmaChannel *ch;

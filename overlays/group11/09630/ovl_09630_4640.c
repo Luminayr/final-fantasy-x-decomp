@@ -1,5 +1,6 @@
 #include "three_pass_mesh_state.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 extern P8PppMgr D_01B0BF48;
 extern MeshEffect09630 *D_01B0C0B0;
@@ -10,7 +11,6 @@ extern void func_01B06018(s32, void *);
 extern void func_01B05E98(s32, s32);
 extern void func_01B0AD78(ColorTrack *, s32);
 extern void func_01B0BAA0(Burst *, s32);
-extern void func_00118098(s32, s32);
 
 static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("lq       $7, 0(%1)\n"

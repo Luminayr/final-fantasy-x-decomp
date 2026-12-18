@@ -7,5 +7,5 @@ void func_01B042B8(u8 **a0)
 {
     u8 *v0 = *a0;
     func_00110C30(*(void **)(v0 + 0x1EC), (s32)(*(void **)(v0 + 0x1F8)), 1.0f);
-    __asm__ volatile(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 }

@@ -44,7 +44,6 @@ void EMIT_JOINT(void)
     ShapeAnimation *animation;
     float heightLimit;
     float (*point)[4];
-    /* DEBT(REG): Keep i in $21 across particle allocation calls. */
     s32 i;
 
     GET_JOINT(-1, 0x11, 0, joint11);

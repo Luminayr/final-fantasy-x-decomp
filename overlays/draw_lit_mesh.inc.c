@@ -80,8 +80,6 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     Vec stq __attribute__((aligned(16))), fog_params;
     int fog_color[4];
     Word back_color;
-    /* DEBT(REG): Keep the active light bank in $19 across the mesh loop. */
-    /* DEBT(REG): Hold the draw output pointer in $16 while writing the packet. */
     Word *bank, *out;
     Vec normal __attribute__((aligned(16)));
     DmaChannel *channel;
@@ -92,7 +90,6 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     register u32 first_base __asm__("$6");
     Word *base_bank;
     Word *back_addr;
-    /* DEBT(REG): Keep i in $21 for the assignment to next. */
     Packet *packet;
     float uv_scale;
     /* DEBT(REG): Keep the active packet bank index in s7 across both flush paths. */
@@ -111,19 +108,16 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     {
         Mesh *model = mesh;
         /* DEBT(ORDER): Keep model live across this point. */
-        __asm__("" : "+r"(model), "+r"(i));
+        __asm__("" : "+r"(i) : "r"(model));
         mesh = model;
     }
     /* DEBT(ORDER): Keep i live across this point. */
     func_002DA610(0, 0);
     {
-        /* DEBT(REG): Keep setup in $16 for the assignment from empty. */
-        /* DEBT(REG): Keep empty in $3 for the assignment from 0. */
         u_long128 empty;
         u32 endTag;
         /* DEBT(REG): Keep gifTag in $4 for the assignment from 0x1000000000008002ULL. */
         register unsigned long gifTag __asm__("$4");
-        /* DEBT(REG): Keep emptyGif in $9 for the assignment from 0. */
         setup = SETUP;
         endTag = 0x70000000;
         /* DEBT(ORDER): Keep endTag live across this point. */
@@ -138,7 +132,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
         /* DEBT(ORDER): Keep emptyGif live across this point. */
         __asm__("" : "+r"(emptyGif));
         /* DEBT(ORDER): Prepare the GIF tag as the setup pointer advances. */
-        __asm__("" : "+r"(gifTag) : "r"(setup));
+        __asm__("" : "+r"(gifTag));
         setup->q = emptyGif;
         {
             /* DEBT(REG): Keep ad in $5 for the assignment to setup->d[1]. */
@@ -147,7 +141,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
             __asm__("" : "+r"(ad) : "m"(*setup), "r"(gifTag));
             first_base = 0x70000000;
             /* DEBT(ORDER): Keep the bank base and AD code ready before the tag store. */
-            __asm__("" : "+r"(gifTag) : "r"(first_base), "r"(ad));
+            __asm__("" : "+r"(gifTag) : "r"(first_base));
             setup->d[1] = ad;
         }
         setup->d[0] = gifTag;
@@ -157,9 +151,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     {
         /* DEBT(REG): Keep header in $8 for the assignment to gif_tag->d[0]. */
         register unsigned long header __asm__("$8") = 0x903DC00000008001ULL;
-        /* DEBT(REG): Keep regs in $7 for the assignment to gif_tag->d[1]. */
         unsigned long regs = 0x412412412ULL;
-        /* DEBT(REG): Keep first in $6 for the assignment to start. */
         Word *first = (Word *)(first_base | 0x100);
         /* DEBT(REG): Keep next in $5 for the assignment from i + 1. */
         /* DEBT(ORDER): Require &view, &fog_params, &fog_color, &transform at this point to constrain instruction scheduling. */
@@ -213,9 +205,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     back_color.w[2] = 32;
     back_color.w[3] = alpha;
     {
-        /* DEBT(REG): Keep acquired in $2 for the assignment to channel. */
         DmaChannel *acquired;
-        /* DEBT(REG): Keep view_arg in $5 for the PROJECTION_MATRICES operands. */
         Matrix *view_arg = &view;
         uv_scale = 1.0f / 4096.0f;
         acquired = func_002DB6D8(2);
@@ -230,7 +220,7 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     stq[2] = 1.0f;
     stq[3] = 0.0f;
     /* DEBT(ORDER): Require stq[2] at this point to constrain instruction scheduling. */
-    __asm__ volatile("" : : "m"(stq[2]) : "$7");
+    __asm__("" :  :  : "$7");
     {
         reg7 = 0x437f0000;
         VU0_CTC2(21, reg7);
@@ -258,18 +248,16 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     if (remaining <= 0)
         goto done;
     {
-        /* DEBT(REG): Keep base in $4 for the assignment to base_bank. */
-        /* DEBT(REG): Keep tag in $5 for the assignment from 0xc8. */
         /* DEBT(ORDER): Materialize both scratchpad bases before the normal pointer. */
         reg4 = 0x70000000;
         reg5 = 0x70000000;
         __asm__ volatile("" : "+r"(reg4), "+r"(reg5));
         base_bank = (Word *)reg4;
         /* DEBT(FAKE): Retain the intermediate bank base in the stack slot before adding the offset. */
-        __asm__("" : "+r"(reg4) : "g"(base_bank));
+        __asm__("" : "+r"(reg4));
         full_tag = reg5;
         /* DEBT(FAKE): Preserve the initial tag spill before merging the packet length. */
-        __asm__("" : "+r"(reg5) : "g"(full_tag));
+        __asm__("" : "+r"(reg5));
         normal_ptr = normal;
         /* DEBT(ORDER): Keep the unmodified bank and tag available until both spills are complete. */
         __asm__("" : "+r"(reg5) : "g"(base_bank), "g"(full_tag));
@@ -313,7 +301,6 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
             func_002DBA28(channel, (void *)reg5);
         }
         if (packet->type == 16) {
-            /* DEBT(REG): Keep limit in $2 for the assignment from packet->count. */
             int limit;
             float *coords;
             i = 0;
@@ -365,7 +352,6 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                         if (++count >= 20) {
                             func_002DA610(0, 0);
                             {
-                                /* DEBT(REG): Keep mask in $3 for the func_002DBA28 operands. */
                                 u32 mask = 0x80000000;
                                 out = SETUP;
                                 /* DEBT(ORDER): Keep out live across this point. */
@@ -416,14 +402,14 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                 reg3 = 0x70000000;
                 out = SETUP;
                 /* DEBT(ORDER): Keep out live across this point with type available. */
-                __asm__("" : "=r"(reg4), "+r"(out) : "0"(zero), "r"(reg3));
+                __asm__("" : "=r"(reg4) : "r"(reg3), "r"(out));
                 /* DEBT(ORDER): Keep first live across this point with wait_arg available. */
                 side ^= 1;
                 /* DEBT(ORDER): Toggle banks before forming the partial packet tag. */
-                __asm__("" : "+r"(first), "+r"(side) : "r"(reg4));
+                __asm__("" : "+r"(side) : "r"(first));
                 out = (Word *)((u32)out | 0x2100);
                 /* DEBT(ORDER): Keep the bank selection ahead of the tag merge. */
-                __asm__ volatile("" : "+r"(wait_mode) : "r"(side));
+                __asm__ volatile("" : "+r"(wait_mode));
                 /* DEBT(ORDER): Keep wait_mode live across this point. */
                 size |= reg3;
                 if (!side) out = first;

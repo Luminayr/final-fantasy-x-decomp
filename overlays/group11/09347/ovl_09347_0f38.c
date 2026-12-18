@@ -3,6 +3,7 @@
 #include "p8_types.h"
 #include "blur_track.h"
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0x50];
@@ -35,7 +36,6 @@ extern void func_01B02338(s32, s32);
 extern void func_01B02850(s32, s32, float);
 extern void func_01B021E8(s32);
 extern void func_01B07A98(BlurTrack *, s32);
-extern void func_00117E58(s32);
 extern void func_01B01670(s32, void *, s32);
 extern void func_01B017A0(s32, void *);
 extern P8PObj *func_01B03F90(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);

@@ -38,12 +38,11 @@ void ovl_09622_d6f8(ParticleNodeInit *args)
                 void *p48r = ap->p48;
                 float one = 1.0f;
                 /* DEBT(ORDER): Keep the message and field values live through the constant load. */
-                __asm__("" : "+r"(ap), "+r"(p4Cr), "+r"(p44r), "+r"(p48r), "+f"(one));
+                __asm__("" :  : "r"(p48r), "r"(p44r), "r"(p4Cr));
                 {
                     void *p50r = ap->pool;
                     node->p4C = p4Cr;
                     /* DEBT(ORDER): Store the offset-0x4C field before the adjacent pointers. */
-                    __asm__("" : : "m"(node->p4C));
                     node->p44 = p44r;
                     node->p48 = p48r;
                     node->pool = p50r;
@@ -53,12 +52,12 @@ void ovl_09622_d6f8(ParticleNodeInit *args)
                     node->f2C = one;
                     node->f28 = one;
                     /* DEBT(ORDER): Store the third component before passing the embedded state. */
-                    __asm__("" : : "m"(node->f28));
+                    __asm__("");
                     node->f24 = one;
                 }
             }
         }
         func_00282478(d30);
-        __asm__ volatile(""); /* DEBT(ORDER): keep the normal call and shared epilogue. */
+        __asm__(""); /* DEBT(ORDER): keep the normal call and shared epilogue. */
     }
 }

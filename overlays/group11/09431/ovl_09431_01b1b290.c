@@ -2,6 +2,7 @@
 #include "vu0.h"
 #include "position_trail.h"
 #include "p6_visit.h"
+#include "ovl_resident.h"
 
 typedef float Vector[4];
 typedef struct {
@@ -19,9 +20,7 @@ typedef struct {
 extern u8 D_01B00B04;
 extern Vector D_01B00980[4], D_01B00A30[4], D_01B00A70[4];
 extern void *D_01B00048;
-extern void func_002DD0C0(void *, void *);
 extern void func_002DD038(void *, void *, void *), func_002DCFB8(void *, void *, float);
-extern void func_002DD128(void *);
 extern float KeVu0VecLen(void *);
 extern void *func_002CD590(void *, Draw_09431 *);
 extern void func_01B26338(void *), func_01B26240(void *), func_01B27968(void *),

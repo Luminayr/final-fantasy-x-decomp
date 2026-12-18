@@ -196,7 +196,7 @@ int func_00172450(YiMapHeader *hdr, int n, int total)
         goto not_found;
         return p[i] - *(int *)((n << 2) + (u8 *)p);
     } else {
-        __asm__("" : "+r"(p)); /* DEBT(ORDER): keep the last-section path using the same table base. */
+        __asm__(""); /* DEBT(ORDER): keep the last-section path using the same table base. */
     }
 not_found:
     return total - *(int *)((n << 2) + (u8 *)p);
@@ -851,7 +851,7 @@ int func_00173B30(u32 i)
     if (i >= D_00597F00.w687B8) {
         return -1;
     }
-    __asm__ volatile("" : "+r"(k) : "r"(i), "r"(&D_00597F00) : "$2", "$3");
+    __asm__("" :  : "r"(i), "r"(&D_00597F00), "r"(k) : "$2", "$3");
     return 0;
 }
 

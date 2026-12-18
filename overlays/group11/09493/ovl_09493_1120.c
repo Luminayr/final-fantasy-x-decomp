@@ -1,5 +1,6 @@
 #include "effect_vector_copy.h"
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0xF60];
@@ -18,7 +19,6 @@ typedef struct {
 
 extern Ovl09493Work_1120 *D_01B08E28;
 
-extern int func_00297C28(int, int, int, int, int, int, int);
 extern int func_01B02540(int);
 extern void func_01B02D40(void *);
 extern void func_01B05D48(void *, void *, void *);

@@ -1,6 +1,7 @@
 #include "motion_path.h"
 #include "p8_types.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 extern int g_0514;
 extern MotionPath9295 g_73d0[];
@@ -13,7 +14,6 @@ extern int func_01B043C0(void *, int);
 extern void func_01B02C30(int, int);
 extern void func_01B02688(int, int);
 extern float func_01B04E00(float, float, float, float, float);
-extern void func_002DD020(void *, void *, void *);
 extern void func_01B031B0(int, void *, void *);
 extern int func_01B03460(P8Motion *);
 extern void func_01B04000(void *);

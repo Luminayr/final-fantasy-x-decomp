@@ -162,7 +162,7 @@ void func_00197E10(R2ObjA8 *o, S2Vt *model)
     sp_len = spring->rest;
     for (i = 0; i < n_edges; i++) {
         if (dup[i] == 0) {
-            int a = edges[i].a; /* DEBT(REG): use v1 for the first endpoint index when building the spring */
+            int a = edges[i].a;
             int b = edges[i].b;
             Vec4 *pa = &pos[a]; /* DEBT(REG): feed the first spring endpoint to VU0 through a0 */
             Vec4 *pb = &pos[b]; /* DEBT(REG): feed the second spring endpoint to VU0 through v0 */

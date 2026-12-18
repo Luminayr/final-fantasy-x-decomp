@@ -88,7 +88,7 @@ void func_01B01EA0(Ovl09293Sub *a0)
         int v = (u16)a0->h16 - 1;
         int t = v << 16;
         /* DEBT(ORDER): Keep v separate from t so sh fills the branch delay slot. */
-        __asm__("" : : "r"(v));
+        __asm__("");
         a0->h16 = v;
         if (t == 0) {
             func_01B04E00();
@@ -173,7 +173,7 @@ void func_01B02178(void)
     for (i = 0; i < 6; i++) {
         copyEffectVector(&d->q00, s);
         /* DEBT(ORDER): Keep d live at this point to preserve instruction scheduling. */
-        __asm__ volatile("" : "+r"(d));
+        __asm__("");
         d->w28 = 1;
         s++;
         d->f20 = 0.0f;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "ffx/dma_channel.h"
+#include "ovl_resident.h"
 
 typedef unsigned long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
@@ -10,7 +11,6 @@ typedef union {
     u32 w[4];
 } Qword1370;
 
-extern int func_002DA610(s32 a0, s32 a1);
 extern void func_01B06BE0(s32 *a0, s32 *a1);
 
 void ovl_09209_01b01370(void)

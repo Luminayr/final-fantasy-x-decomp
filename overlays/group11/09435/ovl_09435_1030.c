@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     int w0;
@@ -13,7 +14,6 @@ typedef struct {
 extern List9435_09435_1030 D_01B00718;
 extern Work9435_09435_1030 *D_01B09248;
 
-extern int func_00297C28(int, int, int, int, int, int, int);
 extern int func_01B02A20(int);
 extern void func_01B03D28(int, int);
 

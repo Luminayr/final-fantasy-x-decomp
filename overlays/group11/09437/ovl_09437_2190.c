@@ -1,10 +1,10 @@
 #include "common.h"
 
 #include "vector_ops.h"
+#include "ovl_resident.h"
 extern u8 D_01B0A508[];
 extern u8 *D_01B0A5F0;
 
-extern float func_002B3DB0(float);
 extern void func_01B03AC8(s32, void *, s32);
 extern float func_01B03E38(s32);
 extern s32 func_01B063E8(void *, void *, s32, s32, s32, s32, float);

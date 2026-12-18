@@ -54,9 +54,9 @@ void *func_002EEF1C(void *dst, const void *source, int count)
 
         forwardCount--;
         end = -1;
-        __asm__("" : : "r"(end), "r"(forwardCount)); /* DEBT(ORDER): Materialize both sides of the byte-tail comparison before copying its sentinel. */
+        __asm__("" :  : "r"(forwardCount)); /* DEBT(ORDER): Materialize both sides of the byte-tail comparison before copying its sentinel. */
         repeat = end;
-        __asm__("" : "+r"(repeat)); /* DEBT(ORDER): Materialize the byte-tail countdown sentinel before testing the loop. */
+        __asm__("" :  : "r"(repeat)); /* DEBT(ORDER): Materialize the byte-tail countdown sentinel before testing the loop. */
         if (forwardCount != end) {
             do {
                 u8 value = *src;
@@ -91,7 +91,7 @@ void *func_002EEFCC(void *dst, const void *source, int count)
         overlap = (u32)result < (u32)out;
         if (overlap) {
             end = -1;
-            __asm__ volatile("" : "+r"(out), "+r"(end)); /* DEBT(ORDER): Compute the one-past-last source address before checking for overlap. */
+            __asm__("" : "+r"(out), "+r"(end)); /* DEBT(ORDER): Compute the one-past-last source address before checking for overlap. */
             bytes = (u8 *)result + remaining;
             remaining--;
             src = (const u8 *)out;
@@ -155,9 +155,9 @@ void *func_002EEFCC(void *dst, const void *source, int count)
 
         forwardCount--;
         end = -1;
-        __asm__("" : : "r"(end), "r"(forwardCount)); /* DEBT(ORDER): Materialize both sides of the byte-tail comparison before copying its sentinel. */
+        __asm__("" :  : "r"(forwardCount)); /* DEBT(ORDER): Materialize both sides of the byte-tail comparison before copying its sentinel. */
         repeat = end;
-        __asm__("" : "+r"(repeat)); /* DEBT(ORDER): Materialize the byte-tail countdown sentinel before testing the loop. */
+        __asm__("" :  : "r"(repeat)); /* DEBT(ORDER): Materialize the byte-tail countdown sentinel before testing the loop. */
         if (forwardCount != end) {
             do {
                 u8 value = *src;

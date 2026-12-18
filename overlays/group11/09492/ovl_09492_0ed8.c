@@ -1,6 +1,6 @@
 #include "scene.h"
+#include "ovl_resident.h"
 
-extern int func_00297C28(int, int, int, int, int, int, int);
 extern int func_01B02878(int);
 extern void func_01B03B80(int, int);
 

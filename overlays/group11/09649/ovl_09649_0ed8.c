@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "p9_vm.h"
 #include "common.h"
+#include "ovl_resident.h"
 
 extern u8 D_01B88370[];
 extern u8 D_01BA4000[];
@@ -15,7 +16,6 @@ extern u8 *D_01B0B1FC;
 extern u8 *D_01B0B204;
 extern u8 D_01B10960[];
 
-extern void func_002B4980(void *);
 extern void func_01B01008(void);
 extern void func_01B010B8(void);
 extern void func_01B01120(void);

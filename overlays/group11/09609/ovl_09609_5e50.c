@@ -1,11 +1,11 @@
 #include "scene.h"
 #include "ffx/chr_shade.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 extern u8 D_01B17DF0[];
 extern u8 D_01C03DD0[];
 
-extern float func_002B3DB0(float);
 extern void *func_01B06880(void);
 extern void func_01B069A8(void *);
 extern void func_01B069F0(void);

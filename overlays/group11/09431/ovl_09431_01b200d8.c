@@ -146,12 +146,11 @@ static __inline__ void update_particles(Visit_09431_01b200d8 *ctx)
             limit = req.count;
         }
         /* DEBT(ORDER): Finish clamping the sample count before entering the draw loop. */
-        __asm__("" : "+r"(limit));
 
         for (i = 0; i < limit; i++) {
             ShapeAnimation *sheet = node->sheet;
             /* DEBT(ORDER): Reload the animation for each sample before testing its frame. */
-            __asm__("" : "+r"(sheet));
+            __asm__("");
             if (anim->frame < sheet->packetCount) {
                 ShapeFrame *entry;
                 Vec4 *sample;
@@ -186,7 +185,7 @@ static __inline__ void update_particles(Visit_09431_01b200d8 *ctx)
                 func_002DCE38(dst_mat, D_01B00A70, mat);
                 sprite.packet = func_002CD590((u8 *)sheet + entry->offset, &sprite);
                 /* DEBT(ORDER): Keep the sheet live through submission of the transformed point. */
-                __asm__("" : "+r"(sheet) : "m"(mat[3][2]));
+                __asm__("" : "+r"(sheet));
                 anim->timer += step_flag << 9;
                 if (anim->timer >= entry->duration) {
                     anim->timer -= entry->duration;

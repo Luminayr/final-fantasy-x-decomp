@@ -1,12 +1,12 @@
 /* Shared setup helper (80 B, 09109 @ 0x01B00528, 09097 @ 0x01B00540). */
 
 #include "common.h"
+#include "ovl_resident.h"
 
 extern int g_hdr_210;
 extern int g_tbl_40[];
 
 extern int fn_0a38(void);
-extern void func_001E4C80(int, int);
 
 void ovl_09109_0528(void)
 {

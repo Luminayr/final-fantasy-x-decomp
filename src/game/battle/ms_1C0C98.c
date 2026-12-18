@@ -1896,7 +1896,7 @@ int func_001C4EF0(int x) {
 int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData *cmd, BattleEffectCounts *applied, BattleEffectCounts *cleared, BtlDamageEntry *out,
                   int ret_val, int *damage, int mask) {
     register int t2 __asm__("$3");
-    register int t1 __asm__("$2");
+    int t1;
     register BtlChr *c_r __asm__("$19") = c; /* DEBT(REG): keep the target in s3 across status checks */
     int i;
     int st;
@@ -1912,18 +1912,18 @@ int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData 
         }
     }
     {
-        t1 = (mask >> 1) & 1; /* DEBT(REG): preserve bit 1 in v0 until the loop index is initialized */
+        t1 = (mask >> 1) & 1;
         m8 = ((mask >> 8) & 1);
         i = 0;
         m1 = t1;
     }
     {
-        t2 = mask >> 2; /* DEBT(REG): shift the mask in v1 before testing bit 2 */
+        t2 = mask >> 2;
         m2 = t2 & 1;
     }
     for (; i < 16; i++) {
         int bit = 1 << i;
-        t1 = mask & bit; /* DEBT(REG): retain the masked bit in v0 across the status test */
+        t1 = mask & bit;
         if (t1) {
             int added = 0;
             int removed = 0;
@@ -1964,7 +1964,7 @@ int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData 
                                 out->statusFlags &= 0xF7FF;
                             } else if ((bit >> 9) & 1) {
                                 if (func_001C2800(caster, cmd, 0, 0) != 0) {
-                                    t2 = 1; /* DEBT(REG): use v1 for the applied status byte */
+                                    t2 = 1;
                                     c_r->params.f28A = t2;
                                 }
                             }

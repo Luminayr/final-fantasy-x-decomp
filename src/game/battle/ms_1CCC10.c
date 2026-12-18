@@ -59,7 +59,7 @@ s32 func_001CCD38(s32 a, s32 b) {
 
     result = -1;
     if (a < 0x400) {
-        register u16 *base __asm__("$5") = D_00317370; /* DEBT(REG): reuse a1 for the table after copying the index to a2. */
+        u16 *base = D_00317370;
         index = b + 1;
         /* DEBT(CAST): integer address arithmetic keeps the halfword loads based on a0. */
         entry = (u16 *)((u32)a * sizeof(*base) + (u32)base);
@@ -67,7 +67,7 @@ s32 func_001CCD38(s32 a, s32 b) {
         if (index < entry[1] - start) {
             result = start + index;
         }
-        __asm__ volatile("" : "+r"(index)); /* DEBT(ORDER): keep the incremented index live through the range check. */
+        __asm__("" :  : "r"(index)); /* DEBT(ORDER): keep the incremented index live through the range check. */
     }
     return result;
 }

@@ -102,7 +102,7 @@ void func_01B0A180(ArgA180 *a0)
             p08 = a0->p08;
             p14 = a0->p14;
             a2->b14C = 0;
-            __asm__ volatile("" : "+r"(p08), "+r"(mp), "+r"(p10), "+r"(p14) : "m"(a2->b14C)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(mp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             a2->p144 = p14;
             a2->p12C = p08;
             a2->p148 = p10;

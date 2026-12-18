@@ -29,7 +29,7 @@ extern int func_002EC198(double, double);
         arg = v;                                                                                   \
         sample = t;                                                                                \
         /* DEBT(ORDER): Require arg, sample at this point to constrain instruction scheduling. */ \
-        __asm__("" : : "r"(arg), "f"(sample));                                                     \
+        __asm__("");                                                     \
         if (cmp <= 0) {                                                                            \
             float (*projection)[4];                                                                \
             float *row;                                                     \
@@ -112,7 +112,7 @@ void func_01B05780(void) {
             } else {
                 spacing = curve->spacing;
                 /* DEBT(ORDER): Require spacing at this point to constrain instruction scheduling. */
-                __asm__("" : : "f"(spacing));
+                __asm__("");
                 goto first; /* DEBT(GOTO): preserve ee-gcc CFG */
                 do {
                     if (!(color & 0xFF000000))

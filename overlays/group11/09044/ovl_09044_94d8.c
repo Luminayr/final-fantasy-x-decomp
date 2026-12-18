@@ -440,7 +440,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                             buf->total_verts = v1;
                             buf->buf_idx = diff;
                             {
-                                register u32 next = (u32)buf->pkt.bank[diff];
+                                u32 next = (u32)buf->pkt.bank[diff];
                                 nvert_r = 0;
                                 buf->pkt_cur = next;
                                 buf->pkt_start = next;

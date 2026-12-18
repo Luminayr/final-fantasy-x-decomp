@@ -1,5 +1,6 @@
 #include "particle_step.h"
 #include "particle_runtime.h"
+#include "ovl_resident.h"
 
 extern int D_01B00C30;
 extern int D_01B00C34;
@@ -19,7 +20,6 @@ extern int func_01B02430(char *, ...);
 struct Chr;
 struct Vec4;
 extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
-extern void func_002DCE38(void *, void *, void *);
 
 int func_01B01848(Slot80 *p)
 {

@@ -1,6 +1,7 @@
 #include "p9_vm.h"
 #include "common.h"
 #include "ffx/op_timed.h"
+#include "ovl_resident.h"
 
 extern s32 D_01B0E194;
 extern s32 D_01B0E198;
@@ -10,7 +11,6 @@ extern s32 D_01B0E1A4;
 extern s32 D_01B0E1A8;
 
 extern void Sg_SetFocus(s32, s32);
-extern void func_0011ABA8(signed char);
 extern void TOBtlInitWakkaLimitWindow(void);
 extern void func_0021BBC8(void);
 extern void TOBtlCloseWakkaLimitWindow(void);

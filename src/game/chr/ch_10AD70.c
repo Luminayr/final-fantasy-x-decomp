@@ -581,7 +581,7 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     s32 cur = D_0057EAD4;
                     ChrTextureUpload *tp;
                     u16 sz;
-                    u16 tbp; /* DEBT(REG): keep the previous palette base in a1 for the upload record. */
+                    u16 tbp;
                     tp = t;
                     sz = t->blocks;
                     tbp = D_0057EAD4;
@@ -631,7 +631,7 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     register u16 tbp __asm__("$7"); /* DEBT(REG): keep the image base in a3 until the halfword store. */
                     register s32 sz2 __asm__("$5"); /* DEBT(REG): copy the block count to a1 for the range end. */
                     register s32 nxt __asm__("$2"); /* DEBT(REG): reuse v0 for the next image allocation. */
-                    s32 le; /* DEBT(REG): retain the range end in v1 separately from the next base. */
+                    s32 le;
                     __asm__("" : "+r"(neg1)); /* DEBT(ORDER): load the block count before testing the first allocation. */
                     cond = first ^ neg1;
                     tbp = D_0057EAC0;

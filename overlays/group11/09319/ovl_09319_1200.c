@@ -24,9 +24,7 @@ extern u8 *D_01B056F0;
 
 extern void *func_001038F8(void);
 extern void func_001051A0(void *, int, int);
-extern void func_0010D4A0(void *, int);
 extern void func_0010D4D8(void *, int);
-extern s32 func_00110648(void *, int);
 extern void func_00110820(void *, int);
 extern void func_00110AC0(void *, int);
 extern void func_00110BC8(void *, int, int);

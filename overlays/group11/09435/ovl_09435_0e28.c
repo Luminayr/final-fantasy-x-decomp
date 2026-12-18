@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0x260];
@@ -33,7 +34,6 @@ extern int D_01B004E8[];
 
 extern void func_01B02BD8(int, void *, int);
 extern float func_01B02AB0(int);
-extern int func_001AF358(void);
 extern int func_01B03050(int);
 extern void func_01B03F98(void *);
 extern float func_01B06410(void *, void *);
@@ -55,7 +55,7 @@ void func_01B00E28(void)
     res = -1;
     {
         int idx = 0;
-        __asm__("" : "+r"(id) : "r"(res) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : "+r"(id) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             int *p0 = D_01B004A0;
             for (; *p0 != -1; p0++, idx++) {
@@ -82,9 +82,8 @@ void func_01B00E28(void)
             }
         }
         id = func_01B03050(0);
-        __asm__("" : "+r"(id)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         res = -1;
-        __asm__ volatile("" : "+r"(id) : "r"(res) : "$4", "$5", "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" :  :  : "$4", "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             int idx = 0;
             int *p0 = D_01B004E8;

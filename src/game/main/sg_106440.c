@@ -207,7 +207,7 @@ void func_00106A08(s32 idx, s32 r, s32 g, s32 b, s32 a, s32 e)
     v[0] = func_002E89C0(sg_106440_deg2rad(fa)) * func_002E8648(sg_106440_deg2rad(fe));
     v[2] = func_002E8648(sg_106440_deg2rad(fa)) * func_002E8648(sg_106440_deg2rad(fe));
     Sg_LightSetDir(idx, v);
-    __asm__ volatile("" ::: "$3"); /* DEBT(ORDER): keep the debug flag load in v0. */
+    __asm__("" ::: "$3"); /* DEBT(ORDER): keep the debug flag load in v0. */
     if (ffx_debugmode != 0) {
         func_20271A0(idx, r, g, b, a, e);
     }

@@ -38,8 +38,7 @@ void func_01B0DE30(ArgDE30 *a)
     {
         register void *p08 __asm__("$2") = a->p08; /* DEBT(REG): pin to match ee-gcc register allocation */
         a = (ArgDE30 *)a->obj;
-        ((ObjDE30 *)a)->node.vt = &g_vt_de30;
-        __asm__("" : : "m"(((ObjDE30 *)a)->node.vt)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         ((ObjDE30 *)a)->p30 = p08;
+        ((ObjDE30 *)a)->node.vt = &g_vt_de30;
     }
 }

@@ -62,12 +62,12 @@ s32 func_0013AB38(Actor *a, s32 b) {
         D_0058E994 = 0;
     }
     /* DEBT(ORDER): preserve the second test of the error code after resetting the counter. */
-    __asm__ volatile("" : "+r"(b));
+    __asm__("");
     if (b == 0xA) {
         v0 = (D_0058E994 + 1) & 0xFF;
         D_0058E994 = v0;
         /* DEBT(ORDER): share the return path after storing the incremented counter. */
-        __asm__ volatile("" : "+r"(v0));
+        __asm__("");
     } else {
         v0 = D_0058E994;
     }

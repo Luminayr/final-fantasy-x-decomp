@@ -44,16 +44,14 @@ void INIT_EMITTER(void)
     ColorTrack *emitter;
     BlurTrack *blur;
     float y, delta;
-    /* DEBT(REG): Keep end in $3 for the assignment from 150. */
     int end;
-    /* DEBT(REG): Keep start in $4 for the assignment from 50. */
     int start;
 
     /* DEBT(ORDER): Keep dst, src live across this point. */
     __asm__("" : "+r"(dst), "+r"(src));
     copyEffectVector(&dst->quad, &src->quad);
     /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-    __asm__ volatile("" ::: "memory");
+    __asm__("");
     angle[0] = 0.0f;
     angle[1] = s->angle;
     angle[2] = 0.0f;

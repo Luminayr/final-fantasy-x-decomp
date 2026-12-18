@@ -216,7 +216,7 @@ void OVL_68A0_FUNC(Arg68A0 *arg0) {
                 __asm__("" : "+r"(rc), "+r"(rd) : "r"(m)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 s7->f2F0 = 0;
                 s7->f2F4 = 0;
-                __asm__("" : "+r"(m) : "m"(s7->f2F0), "m"(s7->f2F4) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(m) : "m"(s7->f2F0), "m"(s7->f2F4)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 rf = g_sym_0890;
                 s7->f2F8 = 0;
                 __asm__("" : "+r"(rc), "+r"(rd), "+r"(m), "+r"(rf) : "m"(s7->f2F8)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */

@@ -48,7 +48,7 @@ void ovl_09424_12e8(void)
     f0 = 0.1f;
     c10 = 10;
     o1->w10 = c16;
-    __asm__ volatile("" : "+r"(c10)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     c80 = 80;
     o2->w28 = c10;
     *(volatile s32 *)&o1->w04 = c80;

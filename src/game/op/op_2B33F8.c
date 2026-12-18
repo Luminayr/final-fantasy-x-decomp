@@ -597,7 +597,7 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
         capacity = fifo->capacity;
         index = fifo->head;
         {
-            unsigned slot = index % capacity; /* DEBT(REG): slot in $3 holds the slot index selecting a point in the circular buffer. */
+            unsigned slot = index % capacity;
             register unsigned offset __asm__("$9"); /* DEBT(REG): offset in $9 holds the byte displacement of a point in the ring. */
             int length = fifo->count;
             int more;
@@ -610,7 +610,7 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
             if (more) {
                 remaining = length - 1;
                 do {
-                    u32 currentSlot = index % capacity; /* DEBT(REG): currentSlot in $2 holds the slot index selecting a point in the circular buffer. */
+                    u32 currentSlot = index % capacity;
                     u32 previousIndex = (u16)(index - 1);
                     register u32 previousSlot __asm__("$5") = previousIndex % capacity; /* DEBT(REG): previousSlot in $5 holds the slot index selecting a point in the circular buffer. */
                     register u32 previousOffset __asm__("$11"); /* DEBT(REG): previousOffset in $11 holds the byte displacement of a point in the ring. */

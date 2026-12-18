@@ -126,12 +126,10 @@ void OVL_9190_FUNC(UpdateCtx *ctx)
             p44 = n->p44;
             __asm__("" : : "r"(dir.v)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             h.node = n;
-            __asm__("" : "+r"(p44) : "m"(h.node)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             pos = p44->f20;
-            __asm__("" : "+r"(hp) : "r"(pos)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
                 HelperArg *a0 = hp;
-                __asm__("" : "+r"(pos), "+r"(hp) : "r"(a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 h.pos = pos;
                 hp->dir = dir.v;
                 OVL_9190_HELPER(a0);

@@ -1,4 +1,5 @@
 #include "transform_node_init.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad0[0x54];
@@ -42,8 +43,6 @@ extern u8 g_ovl_dat_0c08[];
 extern u8 g_ovl_mgr[];
 extern void *g_ovl_res;
 
-extern void func_002DD0B0(void *, void *);
-extern int func_001C5E90(int a, int v, int z);
 extern int fn_ovl_3888(int);
 extern void fn_ovl_9a08(void *);
 extern void fn_ovl_9a58(void *);

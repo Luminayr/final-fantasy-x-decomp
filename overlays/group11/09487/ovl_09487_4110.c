@@ -7,7 +7,6 @@ extern float D_01B00AC0;
 extern int D_01B00AC4;
 extern int D_01B00AC8;
 
-extern int func_00116068(void);
 extern void func_01B034F8(float);
 
 #define SHARED_FN func_01B04110
@@ -17,6 +16,7 @@ extern void func_01B034F8(float);
 #define SHARED_S4 func_01B034F8
 #define SHARED_S5 D_01B00AC8
 #include "shared/func_01B04110_09487.inc.c"
+#include "ovl_resident.h"
 #undef SHARED_FN
 #undef SHARED_S1
 #undef SHARED_S2

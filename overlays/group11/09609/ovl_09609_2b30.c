@@ -3,6 +3,7 @@
 #include "ffx/oef2.h"
 
 #include "ovl_qword.h"
+#include "ovl_resident.h"
 typedef unsigned long u64;
 
 typedef struct {
@@ -14,7 +15,6 @@ typedef struct {
 extern SymTex D_01B00A58[];
 extern Oef2Hdr D_01C03DD0;
 
-extern int func_002DA610(s32, s32);
 
 void func_01B02B30(s32 sym, s32 x, s32 y16, s32 w, s32 h, s32 rgb, s32 alpha) {
     DmaChannel *ch;

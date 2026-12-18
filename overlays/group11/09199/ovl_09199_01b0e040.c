@@ -1,11 +1,11 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 *obj;
     void *dst;
 } ArgE040;
 
-extern void func_002DD0B0(void *, void *);
 
 void func_01B0E040(ArgE040 *a)
 {

@@ -1,5 +1,5 @@
+#include "ovl_resident.h"
 /* Scale the effect direction and translate it to the target position. */
-extern void func_002DD068(float *, float *, float);
 extern float D_01D01510;
 extern float D_01D01520[4];
 extern float D_01D01530[4];

@@ -1,5 +1,6 @@
 #include "effect_character.h"
 #include "ovl_vec.h"
+#include "ovl_resident.h"
 /* 09662 sub-effect update (708 B, shared with 9455, 9662, 9718). */
 
 typedef struct {
@@ -39,7 +40,6 @@ extern u8 g_ovl_dat_8e8[];
 extern u8 g_ovl_dat_edb0[];
 extern s32 g_ovl_ptr_eddc;
 
-extern int func_001C5E90(s32, s32, s32);
 
 extern void fn_ovl_5a38(void *);
 extern void fn_ovl_9730(void *);
@@ -96,17 +96,17 @@ void ovl_09662_3a00(Task9662 *a0)
                 v0 = &p[4];
                 *(void *volatile *)&p[4] = sub430;
                 /* DEBT(ORDER): Keep v0, f0 live at this point to preserve instruction scheduling. */
-                __asm__("" : "+r"(v0) : "f"(f0));
+                __asm__("" : "+r"(v0));
                 *(volatile float *)&w->scale2D0.z = f0;
                 /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
-                __asm__("" : : : "memory");
+                __asm__("");
                 {
                     /* DEBT(REG): Keep p670 in $5 to match the original register allocation. */
                     register void *p670 __asm__("$5") = g_ovl_dat_670;
                     void **a0_;
                     w->scale2D0.w = f1;
                     /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
-                    __asm__("" : : : "memory");
+                    __asm__("");
                     v0[1] = p8c8;
                     a0_ = v0;
                     v0[2] = p6a0;

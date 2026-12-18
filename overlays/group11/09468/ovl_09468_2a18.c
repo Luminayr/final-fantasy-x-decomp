@@ -1,6 +1,6 @@
 #include "ovl_09468_node.h"
+#include "ovl_resident.h"
 
-extern void func_002DD0B0(void *, void *);
 
 void ovl_09468_2a18(Msg2A18 *m) {
     Ovl9468Node *o = m->obj;

@@ -217,9 +217,7 @@ void ovl_09633_17c8(void)
 {
     float v00[4];
     float v10[4];
-    /* DEBT(REG): Keep w in $16 to avoid an extra move. */
     Work9633 *w;
-    /* DEBT(REG): Keep p10 in $18 to avoid an extra move. */
     float *p10;
 
     w = D_01B0A270;

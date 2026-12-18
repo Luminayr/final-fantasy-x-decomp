@@ -57,8 +57,6 @@ extern u8 D_01D87790;
 
 extern void func_00173520(void *);
 extern void func_00173650(void *);
-extern void func_00173A70(int);
-extern void func_00173A90(int);
 extern int func_001CDAF8(int);
 extern void func_001CDC58(int, int);
 extern void func_001CDDD8(int);

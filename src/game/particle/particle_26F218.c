@@ -20,7 +20,7 @@ void func_0026F248(ScriptWork *base, ParticleKeyByte *k, T6_PrEnt *ctx)
 
     if (D_006A3BC4 == 0) {
         /* DEBT(ORDER): keep the key and script live together before the frame check. */
-        __asm__("" : "+r"(kp), "+r"(base));
+        __asm__("" : "+r"(base) : "r"(kp));
         if (kp->frameTime == base->frameTime) {
             float a = particleKeyRandom();
             if (kp->range != 0) {
@@ -55,7 +55,7 @@ void func_0026F3A8(ScriptWork *base, ParticleKeyByte *k, T6_PrEnt *ctx)
 
     if (D_006A3BC4 == 0) {
         /* DEBT(ORDER): keep the key and script live together before the frame check. */
-        __asm__("" : "+r"(kp), "+r"(base));
+        __asm__("" : "+r"(base) : "r"(kp));
         if (kp->frameTime == base->frameTime) {
             float a = particleKeyRandom();
             if (kp->range != 0) {
@@ -88,7 +88,7 @@ void func_0026F510(ScriptWork *base, ParticleKeyByte *k, T6_PrEnt *ctx)
 
     if (D_006A3BC4 == 0) {
         /* DEBT(ORDER): keep the key and script live together before the frame check. */
-        __asm__("" : "+r"(kp), "+r"(base));
+        __asm__("" : "+r"(base) : "r"(kp));
         if (kp->frameTime == base->frameTime) {
             float a = particleKeyRandom();
             a = -a;

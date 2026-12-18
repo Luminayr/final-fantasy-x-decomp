@@ -59,7 +59,6 @@ int ovl_09207_09e0(void)
     P8PObj *ctx;
     P8Vec pos0;
     P8Vec pos1;
-    /* DEBT(REG): pin &pos1 to s4 so mgr gets s3 */
     P8Vec *pos1p;
     float rot;
     int i;

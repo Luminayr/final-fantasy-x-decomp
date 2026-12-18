@@ -2,6 +2,7 @@
 #include "vu0.h"
 
 #include "ribbon.h"
+#include "ovl_resident.h"
 
 #ifndef RIBBON_DRAW
 #define RIBBON_DRAW func_01B00DF0
@@ -14,9 +15,6 @@ typedef struct {
     float x[12], y[12], z[12];
 } Coefficients;
 
-extern int func_002DA610(int, int);
-extern void RIBBON_MATRICES(RibbonVector *, RibbonVector *), func_002DD128(RibbonVector *);
-extern void func_002DCE38(RibbonVector *, RibbonVector *, RibbonVector *);
 extern void *func_001038F8(void);
 extern void RIBBON_PREPARE_SPLINE(float *, RibbonVector *, float *, float *, float *, float *, int);
 extern void RIBBON_SAMPLE_SPLINE(RibbonVector *, RibbonVector *, float *, float *, float *, float *, int, float);

@@ -23,7 +23,7 @@ void func_01B05DE0(Arg5DE0 *a0)
     val = a0->val;
     o->flags = flags;
     /* DEBT(ORDER): Store the flags before writing the new value and step. */
-    __asm__("" : : "m"(o->flags));
+    __asm__("");
     o->hA8 = val;
     o->step = one;
 }

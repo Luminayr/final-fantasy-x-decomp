@@ -197,7 +197,6 @@ int func_002B22C0(int n)
 void func_002B22F8(s32 x0, s32 n)
 {
     u_long128 pad[12]; /* DEBT(FAKE): unused 0xC0-byte local area of the original frame */
-    /* DEBT(REG): the argument is parked in $2 and masked in the delay slot of the first call */
     s32 xr = x0;
     u16 x;
     u8 *buf;

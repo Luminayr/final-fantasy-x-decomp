@@ -1,5 +1,6 @@
 /* WIP for PAL overlay 09307 at 0x01B02F58. */
 #include "common.h"
+#include "ovl_resident.h"
 typedef union {
     void *ptr;
     s32 i;
@@ -69,7 +70,6 @@ extern void func_01B0D968(void *);
 extern void func_01B08ED8(void *);
 extern float func_00110AF0(void *);
 extern void *MsGetChrHandle(s32);
-extern s32 func_001CE050(s32, s32);
 extern s32 MsEffectCheckMotion(s32);
 extern void MsEffectEndMotion(s32, s32);
 extern u8 D_01B01960[];
@@ -251,7 +251,7 @@ case10_body:
                 func_001CE050(*(s32 *)(hv1b + 0x69C), 0xBA);
             }
             {
-                register Word *p8;
+                Word *p8;
                 p8 = &packet[8];
                 p8[0].ptr = D_01B00AC0;
                 p8[2].ptr = D_01B007E0;
@@ -306,7 +306,7 @@ case10_body:
             u8 *p12D0;
             u8 *p10A0;
             u8 *p1C10;
-            register Word *p12;
+            Word *p12;
             h22 = 0x01B00000;
             __asm__ volatile("" : "+r"(h16), "+r"(h22)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p13A0 = (Vec30 *)(h16 + 0x13A0);
@@ -420,12 +420,12 @@ case10_body:
         break;
     case 60:
         if (work->ticks >= 20) {
-            register Vec30 *p13D0 = &D_01B013A0[1];
-            register Word *p8 = &packet[8];
-            register u8 *p0A78 = D_01B00A78;
+            Vec30 *p13D0 = &D_01B013A0[1];
+            Word *p8 = &packet[8];
+            u8 *p0A78 = D_01B00A78;
             u8 *p1820 = D_01B01820;
-            register u8 *p1D10 = D_01B01D10;
-            register u8 *p1360 = D_01B01360;
+            u8 *p1D10 = D_01B01D10;
+            u8 *p1360 = D_01B01360;
             packet[8].ptr = p13D0;
             p8[1].ptr = p0A78;
             func_01B08360(p8);
@@ -483,8 +483,8 @@ case10_body:
         break;
     case 61:
         if (work->ticks >= 45) {
-            register Vec30 *p1430 = &D_01B013A0[3];
-            register Word *p8 = &packet[8];
+            Vec30 *p1430 = &D_01B013A0[3];
+            Word *p8 = &packet[8];
             u8 *p0A78 = D_01B00A78;
             u8 *p1E10;
             u8 *p12D0;

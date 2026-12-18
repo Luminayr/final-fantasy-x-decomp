@@ -33,8 +33,8 @@ void SHARED_FN(W3Task *t)
         func_001A3848(2, 64, 30);
         func_001A2E80(caster, 0, m);
         k = -100.0f;
-        __asm__ volatile("" : : "f"(k)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        __asm__ volatile("" : : "f"(k)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : : "f"(k)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : : "f"(k)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         VEC3_SCALEF(SHARED_S4, m + 8, k, ki);
         SHARED_S5[0] = SHARED_S5[1] = SHARED_S5[2] = SHARED_S5[3] = 0;
         func_001A4310(1);

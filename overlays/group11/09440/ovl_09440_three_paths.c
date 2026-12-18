@@ -11,7 +11,6 @@ static __inline__ void interpolate(float *out, float *start, float *end, float t
 {
     VECTOR_DELTA(out, start, end);
     /* DEBT(REG): SCALE_VECTOR selects $2 for register operand 1 at this call. */
-    /* DEBT(REG): SCALE_VECTOR selects $5 for register operand 2 at this call. */
     SCALE_VECTOR(out, t, "memory", "$2", "$5");
     addStart(out, start);
 }
@@ -30,7 +29,6 @@ static __inline__ void name(float *out, float *start, float *end) \
 
 /* DEBT(REG): DEFINE_THREE_QUARTER selects $3 for register operand 1 at this call. */
 DEFINE_THREE_QUARTER(centerThreeQuarter, "$3")
-/* DEBT(REG): DEFINE_THREE_QUARTER selects $5 for register operand 1 at this call. */
 DEFINE_THREE_QUARTER(sideThreeQuarter, "$5")
 
 /* DEBT(REG): The quarter-point interpolation loads the scalar in the GPR
@@ -49,7 +47,6 @@ static __inline__ void name(float *out, float *start, float *end, float weight) 
 
 /* DEBT(REG): DEFINE_QUARTER selects $5 for register operand 1 at this call. */
 DEFINE_QUARTER(centerQuarter, "$5")
-/* DEBT(REG): DEFINE_QUARTER selects $2 for register operand 1 at this call. */
 DEFINE_QUARTER(sideQuarter, "$2")
 
 static __inline__ void centerMiddle(float *out, float *start, float *end, float unused)
@@ -127,7 +124,7 @@ void func_01B02D18(void)
     float angle;
     /* DEBT(REG): Keep path in $22 for the assignment from work->paths. */
     register CurvedPath *path __asm__("$22");
-    register PathSpline *spline;
+    PathSpline *spline;
     CurvedPath *record;
     /* DEBT(REG): Keep pathBase in $21 for the assignment from &path->startCopy. */
     register Vec *pathBase __asm__("$21");
@@ -135,7 +132,7 @@ void func_01B02D18(void)
     Vec *middle;
     CurvedPath *middlePath;
     float *threeQuarter;
-    register float *end;
+    float *end;
     int delay, i;
     float *originAddress;
 

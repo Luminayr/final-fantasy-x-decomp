@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     s32 type;
@@ -24,7 +25,6 @@ typedef struct {
     u16 flags;
 } Ctrl6B30;
 
-extern int func_00116068(void);
 extern void func_01B069F8(s32, s32, s16, s16);
 extern void func_01B06A40(s32, s32, Ctrl6B30 *, s16);
 extern s32 func_01B06A88(s32, s32, Ctrl6B30 *, s16);

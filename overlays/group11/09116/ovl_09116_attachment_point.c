@@ -23,7 +23,6 @@ void func_01B01830(AttachmentEffect *effect)
     /* DEBT(REG): preserve the EE allocation across matrix operations and the quadword copy. */
     /* DEBT(REG): Keep saved in $19 for the assignment from &origin. */
     register QuadVector *saved __asm__("$19");
-    /* DEBT(REG): Keep delta in $17 for the assignment from &offset. */
     QuadVector *delta;
 
     func_002DD128(rotation[0].vector);
@@ -38,7 +37,7 @@ void func_01B01830(AttachmentEffect *effect)
         __asm__("" : "+r"(saved), "+r"(source));
         copyEffectVector(&saved->quad, &source->quad);
         /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-        __asm__ volatile("" ::: "memory");
+        __asm__("");
     }
     offset.vector[0] = 0.0f;
     offset.vector[1] = 2.0f;

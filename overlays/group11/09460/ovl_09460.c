@@ -275,7 +275,7 @@ void func_01B00EA8(W3Task *t)
     dy = y - old;
     g = p[2];
     /* DEBT(FAKE): scheduler barrier to preserve p[2] load before p[1]/p[0] */
-    __asm__ volatile("" : : "f"(y), "f"(old));
+    __asm__("" :  : "f"(old));
     h = p[1];
     r = p[0];
     h = h + dy;

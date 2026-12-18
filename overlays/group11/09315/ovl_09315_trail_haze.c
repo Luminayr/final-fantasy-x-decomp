@@ -37,7 +37,6 @@ void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
     P9Vec p0;
     P9Vec diff;
     P9Vec interpolated;
-    /* DEBT(REG): Keep the interpolated haze position in $19 while building the trail. */
     ShapeDrawParams *draw;
     int remain;
     P9Vec *m1 = mat1;

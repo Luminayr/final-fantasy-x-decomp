@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct NodeF8C0 NodeF8C0;
 typedef struct CtxF8C0 CtxF8C0;
@@ -63,7 +64,6 @@ extern u8 D_01B00048[];
 extern u8 D_01B00C80[];
 
 extern void func_01B0F738(void *);
-extern void func_002DCEC8(float *, void *);
 extern void KeThCp_Update(void *);
 extern void func_00282358(void *, void *, float *, void *, void *, unsigned long, unsigned long, void *);
 
@@ -105,7 +105,7 @@ void func_01B0F8C0(CtxF8C0 *a0)
             if (s0->f54 & 1) {
                 u8 *p44 = s0->f44;
                 msg.f00 = (u32)s0;
-                __asm__("" : "+r"(p), "+r"(p44)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(p44)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 msg.f04 = (u32)(p44 + 0x20);
                 p->f08 = (u32)vec.v;
                 func_01B0F738(p);

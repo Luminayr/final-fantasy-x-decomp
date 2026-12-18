@@ -2,6 +2,7 @@
  * .text: 0x01B0F228..0x01B0F558 (1 function).
  */
 #include "p6_character_group.h"
+#include "ovl_resident.h"
 
 extern void *D_01B00550;
 extern int D_01B00554;
@@ -18,7 +19,6 @@ extern P6MotionSlot D_01B0DDC0[64];
 extern struct HeapMgr D_01B192B0;
 extern void *D_01B192DC;
 
-extern int func_001C5E90(int, int, int);
 extern void func_01B0F8E0(P6ChrGroupArg64 *);
 extern void func_01B10BB8(void *);
 extern void func_01B13C30(void *);

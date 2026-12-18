@@ -1,4 +1,5 @@
 #include "p8_particle_setup.h"
+#include "ovl_resident.h"
 /* Shared 09176/09178/09177/09179 effect init (476 B). */
 
 typedef struct {
@@ -26,7 +27,6 @@ extern P8PppMgr g_ovl_mgr;
 extern void *g_ovl_ptr_6418;
 extern void *g_ovl_ptr_641c;
 
-extern int func_001BB3F0(int, int, int *, int *, int *);
 extern void fn_ovl_0b28(void);
 extern void fn_ovl_0b58(void);
 extern void fn_ovl_1180(void);

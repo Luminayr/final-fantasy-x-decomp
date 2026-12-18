@@ -3,6 +3,7 @@
 #include "common.h"
 
 #include "ovl_vec.h"
+#include "ovl_resident.h"
 typedef struct {
     u8 pad00[0x20];
     u8 sub20[0x200];
@@ -30,7 +31,6 @@ extern void fn_ovl_a8b8(void *);
 extern void fn_ovl_ca18(void *);
 extern void fn_ovl_c1a8(void *);
 extern void fn_ovl_c170(void *);
-extern float func_001ACED8(void);
 
 extern u8 g_ovl_dat_670[];
 extern u8 g_ovl_dat_6a0[];

@@ -1,9 +1,9 @@
 #include "three_pass_mesh_state.h"
+#include "ovl_resident.h"
 
 extern P8PppMgr D_01B0C700;
 extern MeshEffect09206 *D_01B0C888;
 
-extern void func_00118098(s32, s32);
 extern void func_01B082F0(void *, void *);
 
 void func_01B04D50(void)

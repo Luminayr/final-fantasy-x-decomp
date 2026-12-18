@@ -28,7 +28,7 @@ void func_01B0D0B8(ArgD0B8 *a)
     v1->fA4 = f0;
     v0 = v1->hB4 | 8;
     f0 = f0 / d;
-    __asm__ __volatile__("" : "+r"(v0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     h08 = a->h08;
     v1->hB4 = v0;
     v1->hB8 = h08;

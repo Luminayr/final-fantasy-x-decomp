@@ -2,6 +2,7 @@
  * .text: 0x01B01678..0x01B01854 (2 functions).
  */
 #include "p6_overlay.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0x10];
@@ -29,8 +30,6 @@ extern void func_01B0A0B8(void *);
 extern int func_001CDAF8(int);
 extern void func_001CDC58(int, int);
 extern void func_001CDDD8(int);
-extern int func_00294578(int);
-extern int func_0029B830(int);
 extern int func_002D0570(int);
 
 int func_01B01678(void)

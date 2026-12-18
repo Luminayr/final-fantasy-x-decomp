@@ -521,11 +521,11 @@ cont:
 
 long func_002F1E40(W11Reent *rptr, const char *nptr, char **endptr, int base)
 {
-    register const char *s = nptr;
-    register unsigned long acc;
-    register int c;
-    register unsigned long cutoff;
-    register int neg = 0, any, cutlim;
+    const char *s = nptr;
+    unsigned long acc;
+    int c;
+    unsigned long cutoff;
+    int neg = 0, any, cutlim;
 
     do {
         c = *s++;

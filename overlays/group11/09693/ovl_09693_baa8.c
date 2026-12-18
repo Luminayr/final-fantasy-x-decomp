@@ -1,5 +1,6 @@
 #include "paired_effect.h"
 #include "p6_messages.h"
+#include "ovl_resident.h"
 
 extern s32 D_01B00590[];
 extern u8 D_01B00750[];
@@ -20,7 +21,6 @@ extern void func_01B13B48(void *);
 extern void func_01B15CA8(void *);
 extern void func_01B127C8(void *);
 extern void func_01B0D430(void *);
-extern void func_00282060(void *, unsigned char, unsigned char);
 extern void func_01B0D730(void *);
 
 void func_01B0BAA8(SideEffect *effect, P6PairActor *lead, P6PairActor *actor, s32 side, P6Node30 *anchor, P6Obj150 *parent) {

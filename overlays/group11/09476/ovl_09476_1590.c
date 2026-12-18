@@ -44,7 +44,6 @@ void ovl_09476_1590(void)
     {
         u_long128 *dst = (u_long128 *)&s0->fD0;
         u_long128 *src;
-        /* DEBT(REG): Keep _t in $7 to avoid an extra move. */
         /* DEBT(ORDER): Keep dst live at this point to preserve instruction scheduling. */
         src = &s1->vF70;
         /* DEBT(ORDER): Keep src live at this point to preserve instruction scheduling. */

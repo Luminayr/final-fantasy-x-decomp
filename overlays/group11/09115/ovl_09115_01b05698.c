@@ -298,7 +298,6 @@ again:
             {
                 OrbitFollower *p4c40_0;
                 s32 idx;
-                /* DEBT(REG): Keep the transform stride in $3 for the index multiply. */
                 s32 idx48;
                 s32 idx64;
                 OrbitFollower *o40;
@@ -307,8 +306,6 @@ again:
                 P6PartObj *o100;
                 P6RotNode30 *p3220;
                 float f0b;
-                /* DEBT(REG): Reserve $2 for v0 during pair creation. */
-                /* DEBT(REG): Reserve $6 for a2 during pair creation. */
                 u8 *v1;
 
                 p4c40_0 = &D_01B04C40_10a;
@@ -357,7 +354,6 @@ again:
                 f21 = 0.12f;
                 o30->v.x = f20;
                 {
-                    /* DEBT(REG): Keep the orbit basis in $5 while preparing the next message. */
                     r5_p = &D_01B04BF0_2;
                     o30->v.y = f20;
                     o30->v.z = f20;
@@ -372,12 +368,10 @@ again:
                     }
                 }
                 {
-                    /* DEBT(REG): Keep p4c40 in $6 across argument setup for pair creation. */
                     void *p860 = D_01B00860;
                     r6_b = (u8 *)D_01B04C40;
                     f0b = ((OrbitFollower *)r6_b)->step;
                     {
-                        /* DEBT(REG): Pass the message in $4 while its fields are still being filled. */
                         a0 = a;
                         a[3].p = o40;
                         o40->step = f0b;
@@ -432,10 +426,7 @@ again:
                 P6PartObj *o100;
                 {
                     s32 idx336;
-                    /* DEBT(REG): Reserve $6 for a2 during pair creation. */
-                    /* DEBT(REG): Reserve $3 for v1 during pair creation. */
                     u8 *a1;
-                    /* DEBT(REG): Reserve $2 for v0 during pair creation. */
                     u8 *v0;
                     s32 c336;
                     /* DEBT(REG): Keep the scaled index in $6 across parallel address calculations. */

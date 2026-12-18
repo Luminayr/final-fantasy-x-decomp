@@ -82,8 +82,8 @@ void func_01B00F28(void) {
 
     {
         y2 = 0x8CF8;
-        ((volatile u32 *)p->w)[1] = y2;
-        ((volatile u32 *)p->w)[0] = x1;
+        ((u32 *)p->w)[1] = y2;
+        ((u32 *)p->w)[0] = x1;
         p->w[2] = 0;
         p->w[3] = 0;
         p++;

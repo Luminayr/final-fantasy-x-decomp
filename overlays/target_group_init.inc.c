@@ -180,13 +180,13 @@ void func_01B0E198(TargetGroupInit *args)
     }
     /* DEBT(FAKE): Empty instructions. Retail has more insns at GCSE time, which sizes the expression hash
        table so PRE numbers the hoisted group field addresses, and so their spill slots, in retail order. */
-    __asm__ volatile("");
+    __asm__("");
 #ifdef TARGET_GROUP_SPECIAL_CENTER
-    __asm__ volatile("");
+    __asm__("");
 #endif
     group->ids = MsGetTargetList(group->sourceId, &group->count);
     /* DEBT(ORDER): Require group->ids at this point to constrain instruction scheduling. */
-    __asm__("" : : "m"(group->ids));
+    __asm__("");
     for (i = 0, target = group->targets; i < group->count; i++, target++) {
         attach_character(&target->character, args->parent, group->ids[i]);
 #ifdef TARGET_GROUP_SPECIAL_CENTER

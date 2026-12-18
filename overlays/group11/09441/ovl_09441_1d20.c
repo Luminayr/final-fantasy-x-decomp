@@ -38,7 +38,6 @@ void func_01B01D20(void) {
     s->objects[0].on_tick = 0;
     copy_vec(s->destination, s->objects[0].trans.f);
     {
-        /* DEBT(REG): Load the duration in $3 before copying the center. */
         s->moveFrames = 120;
     }
     copy_vec_r(v0, center);

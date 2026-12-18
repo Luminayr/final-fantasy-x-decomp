@@ -1,3 +1,4 @@
+#include "ovl_resident.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 
@@ -38,7 +39,6 @@ typedef struct {
 } Ovl4ab8Args;
 
 extern u8 D_01B01838[];
-extern u8 *func_001E53D0(int, int *);
 extern u8 *func_001E55F0(int, int *);
 extern void func_01B04AB8(Ovl4ab8Args *);
 

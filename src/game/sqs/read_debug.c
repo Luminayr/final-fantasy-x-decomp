@@ -379,7 +379,7 @@ void func_00255238(void)
                         }
                     } else {
                         cd_decode_data(req);
-                        __asm__("" : : "r"(i));
+                        __asm__("");
                     }
                 }
             } else {
@@ -414,7 +414,7 @@ void func_00255238(void)
         }
     sync_callback:
         /* DEBT(ORDER): reload the callback on paths that can complete through the background reader. */
-        __asm__("" ::: "memory");
+        __asm__("");
     check_callback:
         callback = req->completion.callback;
         if (callback != 0) {

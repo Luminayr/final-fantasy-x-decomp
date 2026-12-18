@@ -63,7 +63,7 @@ typedef struct {
     Vec *vector4C;
     float f50;
     float f54;
-    volatile unsigned long q58;
+    unsigned long q58;
 } DrawCtx_09470_4bb0;
 
 extern unsigned long D_006F2D10;

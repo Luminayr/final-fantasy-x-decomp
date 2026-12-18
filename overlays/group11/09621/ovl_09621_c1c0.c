@@ -24,7 +24,7 @@ void func_01B0C1C0(ArgC1C0 *arg) {
         *(u16 *)(v1 + 0x9C) = (u16)arg->uC;
         {
             int r = func_001A81E8(*(s32 *)(v1 + 0x134), f);
-            __asm__("" : : "r"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         }
     }
 }

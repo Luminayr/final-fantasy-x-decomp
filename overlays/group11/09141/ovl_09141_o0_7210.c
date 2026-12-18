@@ -2,6 +2,7 @@
  * .text: 0x01B07210..0x01B072E4 (1 function, 212B).
  */
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0x20];
@@ -18,7 +19,6 @@ typedef struct {
 
 extern void func_01B074F0(Ovl9141Arg7210 *arg);
 extern void func_001B6898(u8 idx, float *v);
-extern int func_001B6790(int idx, float *v);
 
 void func_01B07210(register Ovl9141Arg7210 *arg)
 {

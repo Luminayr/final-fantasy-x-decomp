@@ -84,7 +84,7 @@ void func_0014F9D0(Actor *a, void *op, ScriptCtx *ctx)
 
     v1 = AtelPopStackInteger(a, ctx);
     Sg_SetFocus(AtelPopStackInteger(a, ctx), v1);
-    __asm__ volatile(""); /* DEBT(ORDER): keep the call before the handler epilogue. */
+    __asm__(""); /* DEBT(ORDER): keep the call before the handler epilogue. */
 }
 
 int func_0014FA28(Actor *a, AtelOpState *op, ScriptCtx *ctx)

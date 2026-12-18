@@ -88,7 +88,7 @@ void ovl_09194_01b0ad28(ArgAd28 *a0) {
             e = a0->f0E;
             n->fE0 = v1;
             a2 = a0->f18;
-            __asm__ volatile("" :  : "r"(e), "r"(v1), "r"(f8), "r"(v0), "r"(a2) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" :  : "r"(e), "r"(v1), "r"(f8), "r"(a2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             v0->f1C = f8;
             v0->f22 = e;
             v0->f28 = 0;

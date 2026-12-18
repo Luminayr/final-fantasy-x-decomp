@@ -451,7 +451,7 @@ void func_001C9920(void)
         {
             int wait = 0;
             int fade;
-            int bgm; /* DEBT(REG): hold the selected music ID in v1 until the shared store. */
+            int bgm;
             st = 0x1B;
             switch (g->ending.bytes.result) {
             case 2: {
@@ -594,7 +594,7 @@ void func_001C9920(void)
         if (D_003172F0.ending.bytes.waitForEffects != 0) {
             int i;
             for (i = 0; i < 31; i++) {
-                r_16_1 = MsGetChr(i); /* DEBT(REG): retain the effect owner in s0 across the scan. */
+                r_16_1 = MsGetChr(i);
                 __asm__("" : "+r"(r_16_1)); /* DEBT(ORDER): move the returned character before testing effect flags. */
                 if (r_16_1->fF2 != 0 || r_16_1->fF6 != 0) {
                     break;
@@ -607,7 +607,7 @@ void func_001C9920(void)
         if (D_003172F0.battleResult == 2 && D_003172F0.ending.bytes.fanfare != 0) {
             int i;
             for (i = 0; i < 18; i++) {
-                r_16_1 = MsGetChr(i); /* DEBT(REG): retain the character in s0 across the motion call. */
+                r_16_1 = MsGetChr(i);
                 __asm__("" : "+r"(r_16_1)); /* DEBT(ORDER): move the returned character before testing motion flags. */
                 if (r_16_1->participation.bytes.active != 0 && r_16_1->fA92 != 0 && r_16_1->fFB != 0 && r_16_1->victoryMotionStarted == 0 && r_16_1->condition.bytes.stone == 0 && r_16_1->params.statusTurns[BTL_SLEEP] == 0 && r_16_1->condition.bytes.death == 0) {
                     r_16_1->victoryMotionStarted = 1;

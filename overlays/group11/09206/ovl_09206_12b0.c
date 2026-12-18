@@ -1,10 +1,10 @@
 #include "common.h"
 
 #include "../../three_pass_mesh_state.h"
+#include "ovl_resident.h"
 
 extern MeshEffect09206 *D_01B0C888;
 extern u8 D_01B11E30[];
-extern void *func_002B49A0(void *, int, int);
 extern void func_01B01320(void *, void *);
 
 void func_01B012B0(void)

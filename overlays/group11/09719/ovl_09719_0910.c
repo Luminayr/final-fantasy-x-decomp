@@ -1,5 +1,6 @@
 #include "ffx/oef2.h"
 #include "p8_hit_effect.h"
+#include "ovl_resident.h"
 /* 09719 unique init function (708 B). */
 
 extern u8 g_heap_base[];
@@ -23,7 +24,6 @@ extern void fn_ovl_3ff0(P8PObj *);
 extern void fn_ovl_3958(P8PppMgr *, void *, void *, int);
 extern int fn_ovl_2500(s8 *);
 extern float fn_ovl_0fe8(int);
-extern float func_002B3DF8(float);
 extern int fn_ovl_1a50(int);
 extern P8PObj *fn_ovl_3a30(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void fn_ovl_1110(int, void *, int);

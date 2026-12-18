@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad0[0x1C];
@@ -32,7 +33,6 @@ typedef struct {
     u8 pad06[2];
 } Unk8620SubArg;
 
-extern void func_002DCE08(void *, void *, void *);
 extern void func_01B188E8(Unk8620Arg *);
 
 void func_01B18620(register Unk8620Arg *arg0) {

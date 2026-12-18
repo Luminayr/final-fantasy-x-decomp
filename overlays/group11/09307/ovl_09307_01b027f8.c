@@ -77,13 +77,13 @@ void func_01B027F8(Task_09307_01b027f8 *task)
     case 10:
         if (work->ticks >= 45) {
             {
-                register u8 *obj1520 = D_01B01520;
-                register u8 *first = D_01B01320;
-                register u8 *obj0A78 = D_01B00A78;
-                register u8 *obj16D0 = D_01B016D0;
+                u8 *obj1520 = D_01B01520;
+                u8 *first = D_01B01320;
+                u8 *obj0A78 = D_01B00A78;
+                u8 *obj16D0 = D_01B016D0;
                 register u8 *obj1460 __asm__("$16") = D_01B01460; /* DEBT(REG): pin to match ee-gcc register allocation */
-                register u8 *obj1130 = D_01B01130;
-                register u8 *obj1000 = D_01B01000;
+                u8 *obj1130 = D_01B01130;
+                u8 *obj1000 = D_01B01000;
                 p.word[2] = first;
                 p.word[0] = obj1520;
                 p.word[1] = obj0A78;
@@ -97,7 +97,7 @@ void func_01B027F8(Task_09307_01b027f8 *task)
                 p.word[1] = obj0A78;
                 func_01B08360(p.word);
                 {
-                    register void **args = p.high.word;
+                    void **args = p.high.word;
                     p.word[4] = obj16D0;
                     VF32(obj1460, 0x28) = 0.001f;
                     F32(obj1460, 0x2C) = 1.0f;
@@ -111,7 +111,7 @@ void func_01B027F8(Task_09307_01b027f8 *task)
                     func_01B0B200(args);
                 }
                 {
-                    register void *chr = D_01B00694;
+                    void *chr = D_01B00694;
                     obj16D0[0x14c] = 1;
                     func_001B6D20(S32(chr, 0x54), -1, 0xF);
                 }
@@ -124,7 +124,7 @@ void func_01B027F8(Task_09307_01b027f8 *task)
         }
         break;
     case 11: {
-        register u8 *obj = D_01B01460;
+        u8 *obj = D_01B01460;
         F32(obj, 0x2c) -= 1.0f / 15.0f;
         if (work->ticks >= 15)
             work->state = 20;
@@ -134,11 +134,11 @@ void func_01B027F8(Task_09307_01b027f8 *task)
         {
             register u8 *obj1520 __asm__("$16") = D_01B01520; /* DEBT(REG): pin to match ee-gcc register allocation */
 
-            register u8 *source = D_01B012D0;
+            u8 *source = D_01B012D0;
             u8 *obj1360 = D_01B01360;
-            register u8 *obj16D0 = D_01B016D0;
+            u8 *obj16D0 = D_01B016D0;
             u8 *obj10E0 = D_01B010E0;
-            register u8 *obj1130 = D_01B01130;
+            u8 *obj1130 = D_01B01130;
             {
                 u8 *arg;
                 arg = obj1520 + 0x30;
@@ -148,10 +148,10 @@ void func_01B027F8(Task_09307_01b027f8 *task)
             p.word[0] = obj1520;
             func_01B03C38(p.word);
             {
-                register float zero = 0.0f;
-                register u8 *data = D_01B00A78;
+                float zero = 0.0f;
+                u8 *data = D_01B00A78;
                 register float scale __asm__("$f1") = 0.95f; /* DEBT(REG): pin to match ee-gcc register allocation */
-                register float fade = 0.4f;
+                float fade = 0.4f;
                 F32(obj1520, 0x4C) = zero;
                 F32(obj1520, 0x48) = fade;
                 p.word[1] = data;
@@ -161,9 +161,9 @@ void func_01B027F8(Task_09307_01b027f8 *task)
             }
             func_01B03A10(p.word);
             {
-                register s32 z = *(volatile s32 *)(obj1130 + 0x28);
-                register s32 x = *(volatile s32 *)(obj1130 + 0x20);
-                register s32 y = *(volatile s32 *)(obj1130 + 0x24);
+                s32 z = *(volatile s32 *)(obj1130 + 0x28);
+                s32 x = *(volatile s32 *)(obj1130 + 0x20);
+                s32 y = *(volatile s32 *)(obj1130 + 0x24);
                 S32(obj10E0, 0x30) = x;
                 S32(obj10E0, 0x34) = y;
                 S32(obj10E0, 0x38) = z;
@@ -186,7 +186,7 @@ void func_01B027F8(Task_09307_01b027f8 *task)
         break;
     }
     case 21: {
-        register u8 *obj = D_01B01460;
+        u8 *obj = D_01B01460;
         F32(obj, 0x2c) += 0.1f;
         if (F32(obj, 0x2c) >= 1.0f)
             F32(obj, 0x2c) = 1.0f;
@@ -202,9 +202,9 @@ void func_01B027F8(Task_09307_01b027f8 *task)
         }
         break;
     case 30: {
-        register u8 *obj14C0 = D_01B014C0;
-        register u8 *obj0AC0 = D_01B00AC0;
-        register u8 *obj1520 = D_01B01520;
+        u8 *obj14C0 = D_01B014C0;
+        u8 *obj0AC0 = D_01B00AC0;
+        u8 *obj1520 = D_01B01520;
         p.word[1] = D_01B00A78;
         p.word[0] = obj14C0;
         func_01B08360(p.word);
@@ -226,11 +226,11 @@ void func_01B027F8(Task_09307_01b027f8 *task)
     case 50:
         if (work->ticks >= 6) {
             {
-                register u8 *obj14C0;
-                register u8 *obj0A78;
-                register u8 *obj14F0;
-                register u8 *obj1F10;
-                register u8 *obj1AC0;
+                u8 *obj14C0;
+                u8 *obj0A78;
+                u8 *obj14F0;
+                u8 *obj1F10;
+                u8 *obj1AC0;
                 obj14C0 = D_01B014C0;
                 obj0A78 = D_01B00A78;
                 obj14F0 = obj14C0 + 0x30;
@@ -267,7 +267,7 @@ void func_01B027F8(Task_09307_01b027f8 *task)
         break;
     case 51:
         if (work->ticks >= 5) {
-            register u32 next;
+            u32 next;
             func_001C5E90(D_01B0069C, -5, 0);
             next = work->state + 1;
             work->ticks = 0;
@@ -275,7 +275,7 @@ void func_01B027F8(Task_09307_01b027f8 *task)
         }
         break;
     case 52: {
-        register u8 *obj = D_01B013D0;
+        u8 *obj = D_01B013D0;
         F32(obj, 0x2c) *= 0.5f;
         if (work->ticks >= 30)
             work->state = 10000;

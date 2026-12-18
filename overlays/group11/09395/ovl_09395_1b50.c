@@ -43,7 +43,7 @@ int func_01B01B50(Pool *pool)
             i++;
             if (*enabled++) {
                 if (D_01B011F8 % 5 == 0) {
-                    __asm__ volatile("" : : : "$2"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : : : "$2"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     func_01B017C8(&D_01B00EE0, D_01B00E90, *position);
                 }
             }

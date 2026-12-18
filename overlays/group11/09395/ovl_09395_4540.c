@@ -14,7 +14,7 @@ void func_01B04540(AnimatedParticlePool *pool, float *matrix, float gravity, flo
     } else {
         pool->gravity_on = 0;
         /* DEBT(ORDER): Reload zero on the disabled gravity path. */
-        __asm__ volatile("" : : : "$f0");
+        __asm__("" : : : "$f0");
         zero = 0.0f;
     }
 

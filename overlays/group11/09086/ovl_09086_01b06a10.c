@@ -74,16 +74,16 @@ static __inline__ void call_fn_01b12760_x(Obj6A10 *s0, void *a, void *b, void *c
     register void *rd __asm__("$5") = d; /* DEBT(REG): pin to match ee-gcc register allocation */
     void **p;
     void **a0;
-    register void *rf __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    void *rf;
     m[0] = ra;
     p = m;
     __asm__("" : "+r"(rc), "+r"(rd) : "r"(p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     s0->f2F0 = 0;
     s0->f2F4 = 0;
-    __asm__("" : "+r"(p) : "m"(s0->f2F0), "m"(s0->f2F4) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__("" : "+r"(p) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     rf = f;
     s0->f2F8 = 0;
-    __asm__("" : "+r"(rc), "+r"(rd), "+r"(p), "+r"(rf) : "m"(s0->f2F8)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__("" : "+r"(rc), "+r"(p) : "m"(s0->f2F8)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     p[2] = rc;
     a0 = p;
     p[3] = rd;

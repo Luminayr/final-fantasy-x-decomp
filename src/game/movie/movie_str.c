@@ -851,7 +851,7 @@ int func_0015DE90(void *arg)
     sz = hdr->payloadSize;
     {
         u32 f0;
-        r2_2_1 = hdr->controlF; /* DEBT(REG): split both control fields from v0 */
+        r2_2_1 = hdr->controlF;
         bE = hdr->controlE;
         f0 = r2_2_1 & 1;
         r2_2_1 >>= 1;
@@ -882,7 +882,7 @@ int func_0015DE90(void *arg)
     mb = 0;
     func_0015F198((int)(*(u8 **)(D_0030DDF0 + 0x5059C) += sizeof(MovieFrameHeader)), sz);
     {
-        r2_2_1 = ctrl_flags + 0x01200000; /* DEBT(REG): spill the prepared control word from v0 */
+        r2_2_1 = ctrl_flags + 0x01200000;
         ipu_ctrl = r2_2_1;
     }
     while (1) {
@@ -1045,7 +1045,7 @@ int func_0015E1D0(void *arg)
             {
                 volatile u32 *p6 = (volatile u32 *)0x10002010;
                 volatile u32 *p4;
-                r2_3_1 = 0x01000000; /* DEBT(REG): build the control word in v1 before issuing the command */
+                r2_3_1 = 0x01000000;
                 r2_3_1 = ctrl_flags + r2_3_1;
                 r2_5_1 = 0x20000000;
                 p4 = (volatile u32 *)0x10000000;
@@ -1053,7 +1053,7 @@ int func_0015E1D0(void *arg)
                 r2_2_1 = bA << 16;
                 *p6 = r2_3_1;
                 r2_2_1 |= r2_5_1;
-                p4 = (volatile u32 *)((u32)p4 | 0x2000);
+                p4 = (u32 *)((u32)p4 | 0x2000);
                 *p4 = r2_2_1;
             }
             {
@@ -1915,7 +1915,7 @@ void func_0015FCE8(MovieWork *arg, MovieHeader *hdr)
                     func_0017135C(hdr->delay);
                 }
                 {
-                    r2_2_1 = (frame < p->frames); /* DEBT(REG): test the remaining frame count in v0 before signaling the IPU. */
+                    r2_2_1 = (frame < p->frames);
                     if (r2_2_1) {
                         *(volatile u32 *)0x10002000 = 0x40000020;
                     }
@@ -1936,13 +1936,13 @@ void func_0015FCE8(MovieWork *arg, MovieHeader *hdr)
                 }
                 {
                     s32 cnt = arg->frame;
-                    s32 b = buf_idx; /* DEBT(REG): delay the v1 buffer toggle until the frame is published. */
+                    s32 b = buf_idx;
                     arg->frameReady = 1;
                     arg->frame = cnt + 1;
                     buf_idx = b ^ 1;
                 }
                 {
-                    r2_2_1 = (frame < p->frames); /* DEBT(REG): branch on the final frame comparison in v0. */
+                    r2_2_1 = (frame < p->frames);
                     if (!r2_2_1) {
                         break;
                     }

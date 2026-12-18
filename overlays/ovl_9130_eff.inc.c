@@ -131,7 +131,7 @@ void OVL_9130_FUNC(Ovl9130Eff *eff) {
         void *p7b0 = g_ovl_dat_7b0;
         register float f1 __asm__("$f1") = OVL_9130_F1;
         register void **v0 __asm__("$2");
-        __asm__("" : "+f"(f1) : "f"(f0));
+        __asm__("" : "+f"(f1));
         v0 = m0 + 4;
         *(void *volatile *)&m0[4] = p384;
         *(volatile float *)&eff->f148 = f0;

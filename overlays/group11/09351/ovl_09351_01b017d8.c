@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "p9_vm.h"
 #include "model_particle_scene.h"
+#include "ovl_resident.h"
 
 extern u8 D_01BE9C10[];
 extern u8 D_01CA3EC0[];
@@ -15,7 +16,6 @@ extern struct YiMesh1854D8 *D_01B0E82C;
 extern u8 *D_01B0E834;
 extern u8 D_01B13FE0[];
 
-extern void func_002B4980(void *);
 extern void func_01B01908(P8Task *);
 extern void func_01B019B8(P8Task *);
 extern void func_01B01A20(void);

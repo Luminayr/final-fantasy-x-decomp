@@ -16,7 +16,6 @@ extern void func_01B0AA58(void *);
 extern void func_01B0DA30(void *);
 extern void func_01B02DB0(void *, void *, void *);
 extern void func_01B0D9C0(void *);
-extern int func_001C5E90(int a, int v, int z);
 extern void func_01B0DB88(void *);
 extern void func_01B0DA80(void *);
 extern void func_01B04478(void *);
@@ -42,6 +41,7 @@ typedef struct {
 } Ctx3900;
 
 #include "../../types/Args4B.h"
+#include "ovl_resident.h"
 
 typedef struct {
     void *a;

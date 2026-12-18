@@ -2,13 +2,12 @@
  * .text: 0x01B031B8..0x01B03274 (1 function, 188B).
  */
 #include "p6_overlay.h"
+#include "ovl_resident.h"
 
 extern int D_01B00044;
 extern int D_01B00568;
 
-extern int func_0029B830(int);
 extern int func_002D0570(int);
-extern int func_00294578(int);
 extern void func_001CDC58(int, int);
 
 int func_01B031B8(void)

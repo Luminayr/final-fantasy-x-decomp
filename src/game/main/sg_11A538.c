@@ -95,7 +95,7 @@ void Sg_SetDBuffDc(int side)
   h = D_00307F44;
   /* DEBT(FAKE): fbp0 is always 0 and both arms compute the same fbp; the
      arms are cross-jumped into one. A plain `fbp0 = 0` constant-folds into
-     the disp[0] store; the original keeps it in a register ($s8). The
+     the disp[0] store; the original keeps it in a ($s8). The
      constant arm must come first: it halves fbp0's allocation priority. */
   if (ztest)
   {

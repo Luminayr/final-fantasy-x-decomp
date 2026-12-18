@@ -1,6 +1,7 @@
 #include "p8_motion.h"
 #include "p8_particle_setup.h"
 #include "p8_hit_effect.h"
+#include "ovl_resident.h"
 /* 09457 effect init + main update (924 B). */
 
 extern u8 g_ovl_buf[];
@@ -21,7 +22,6 @@ extern P8PObj g_ovl_ctx[];
 extern void *g_ovl_ptr_64a0;
 extern void *g_ovl_ptr_64a4;
 
-extern float func_002B3DF8(float);
 extern void fn_ovl_0900(P8Task *);
 extern void fn_ovl_0cc0(struct ScriptWork *, int);
 extern void fn_ovl_0d38(struct ScriptWork *, int);

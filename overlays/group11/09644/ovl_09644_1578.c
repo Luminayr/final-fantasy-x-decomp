@@ -1,5 +1,6 @@
 #include "color_track.h"
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct {
     u8 pad00[0xCE0];
@@ -10,7 +11,6 @@ typedef struct {
 
 extern Ovl09644Work_1578 *D_01B08A90;
 
-extern void func_00118098(int, int);
 extern void func_01B07DD0(void *, int);
 extern void func_01B08090(void *, int, int, float, float);
 

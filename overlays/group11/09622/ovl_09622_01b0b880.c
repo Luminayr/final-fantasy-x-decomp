@@ -1,5 +1,6 @@
 #include "paired_effect.h"
 #include "p6_messages.h"
+#include "ovl_resident.h"
 
 extern s32 D_01B00590[];
 extern u8 D_01B006C0[];
@@ -12,7 +13,6 @@ extern u8 D_01B00998[];
 extern u8 D_01B18A40[];
 extern void *D_01B18A6C;
 
-extern void func_00282060(void *, unsigned char, unsigned char);
 extern void func_01B0D3F8(void *);
 extern void func_01B0D6F8(void *);
 extern void func_01B0EF20(void *);

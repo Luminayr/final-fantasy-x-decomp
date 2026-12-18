@@ -412,7 +412,7 @@ retry:
             }
             {
                 s32 diff = (u8 *)blk->end - (u8 *)blk; /* DEBT(REG): Compute the block span in v0 before subtracting the header. */
-                r_3_1 = diff - 0x10; /* DEBT(REG): Compare available payload bytes in v1. */
+                r_3_1 = diff - 0x10;
                 rem = r_3_1 - aligned_sz;
             }
             if (rem == min_rem) {
@@ -448,7 +448,7 @@ retry:
             }
             end = blk->end;
             {
-                align = D_005808C0; /* DEBT(REG): Keep the requested alignment in a0 during the split. */
+                align = D_005808C0;
                 pad = 0;
                 free_sz = (u8 *)end - (u8 *)blk - 0x10;
                 if (align != 0) {
@@ -536,7 +536,7 @@ alloc_found:
         u32 pc;
         u32 k;
         u32 v1;
-        r_3_1 = -16; /* DEBT(REG): Clear the kind bits with the mask in v1. */
+        r_3_1 = -16;
         f &= r_3_1;
         pc = D_00580910;
         __asm__(""); /* DEBT(ORDER): Load the saved PC before inserting the allocation kind. */

@@ -19,15 +19,11 @@ void func_01B015A0(Mesh *mesh, Particle *p)
             Vertex *vertex;
             /* DEBT(REG): retain the original EE registers for the packed vertex offsets. */
             int index0 = tri->index[0];
-            /* DEBT(REG): Keep index1 in $3 for the value tri->index[1]. */
             int index1 = tri->index[1];
             int index2 = tri->index[2];
             int offset0 = index0 * sizeof(Vertex);
-            /* DEBT(REG): Keep offset1 in $6 for the assignment to vertex. */
             int offset1 = index1 * sizeof(Vertex);
-            /* DEBT(REG): Keep offset2 in $3 for the assignment to vertex. */
             int offset2 = index2 * sizeof(Vertex);
-            /* DEBT(REG): Keep divisor in $f4 for the MIPS_MFC1 operands. */
             int bits;
 
             vertex = (Vertex *)((u8 *)vertices + offset0);

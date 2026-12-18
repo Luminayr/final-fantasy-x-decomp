@@ -5,6 +5,7 @@
 #include "common.h"
 #include "effect_resource_nodes.h"
 #include "vector_ops.h"
+#include "ovl_resident.h"
 
 typedef float Vec[4] __attribute__((aligned(16)));
 
@@ -127,16 +128,8 @@ extern int D_01B007C0;
 extern Vec D_01B00900, D_01B00CF0, D_01B00D10;
 
 extern void func_00118058(int);
-extern void func_00118098(int, int);
-extern void func_001A81E8(int, float);
-extern void func_001B72F0(int, void *);
 extern int func_001CE920(int);
 extern void func_00293F10(int);
-extern void func_002DCE08(void *, void *, void *);
-extern void func_002DD020(void *, void *, void *);
-extern void func_002DD038(void *, void *, void *);
-extern void func_002DD068(void *, void *, float);
-extern void func_002DD0B0(void *, void *);
 extern void func_01B0A6C8(void *);
 extern void func_01B0B758(PulseArgs_09621_5808 *);
 extern void func_01B0BD80(void *);
@@ -755,7 +748,7 @@ again:
         { register float inv_v0 __asm__("$2") = inverse; VU0_QMTC2(30, inv_v0); }
         __asm__ volatile("vmulx.xyz $vf29, $vf31, $vf30x");
         __asm__ volatile("sqc2 $vf29, 0(%0)" : : "r"(p->center.position) : "memory");
-        { register float *orig_p = p->center.origin; OVL_VEC3_OP("vadd", center, orig_p, p->center.position); }
+        { float *orig_p = p->center.origin; OVL_VEC3_OP("vadd", center, orig_p, p->center.position); }
         center[3] = 1.0f;
         func_002DD038(center, center, w->bodyTransform.matrix[3]);
         w->center[3] = 1.0f;

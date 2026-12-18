@@ -2,6 +2,7 @@
 #include "p8_motion.h"
 #include "particle_flight.h"
 #include "vu0.h"
+#include "ovl_resident.h"
 
 extern P8Motion D_01B064B8;
 extern u8 D_01B064E0[];
@@ -18,7 +19,6 @@ extern s32 func_01B04170(void *, void *);
 extern P8PObj *func_01B06418(void);
 extern P8PObj *func_01B04090(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void func_01B011C0(Flight *);
-extern void func_002DD0B0(void *, void *);
 extern s32 func_01B01520(s32);
 
 void ovl_09328_0e18(P8Task *s2)
@@ -55,7 +55,7 @@ void ovl_09328_0ed8(Flight *s0)
             u_long128 *dst = (u_long128 *)&s0->target;
             u_long128 *src = (u_long128 *)&s0->pos;
             /* DEBT(ORDER): Form both addresses before the allocation call. */
-            __asm__ volatile("" : "+r"(dst), "+r"(src) :  : "memory");
+            __asm__ volatile("" : "+r"(dst), "+r"(src));
             copyEffectVector(dst, src);
             obj = func_01B06418();
             if (obj != 0) {

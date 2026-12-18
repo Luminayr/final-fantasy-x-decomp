@@ -141,6 +141,6 @@ void func_01B11168(Arg1168 *a)
     func_001A9DB8(n->p134, 0);
     {
         int r = func_001A9DB8(n->p134, 1);
-        __asm__("" : : "r"(r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     }
 }

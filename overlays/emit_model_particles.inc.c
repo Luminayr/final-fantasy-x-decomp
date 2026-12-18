@@ -18,7 +18,7 @@ extern void INIT_BURST(Burst *, int);
 void EMIT_PARTICLES(void) {
     float matrix[4][4], point[4];
     /* DEBT(REG): Keep effect in $17 for the assignment to Emitter *emitter. */
-    register PARTICLE_SCENE *effect __asm__("$17") = EFFECT;
+    PARTICLE_SCENE *effect = EFFECT;
     Emitter *emitter = &effect->emitter;
     Particle *p;
     float *dst, *src;
@@ -30,7 +30,6 @@ void EMIT_PARTICLES(void) {
         float *velocity = effect->emitter.velocity;
         /* DEBT(REG): Keep accel in $4 for the EMITTER_ADD_VECTOR operands. */
         register float *accel __asm__("$4") = effect->emitter.acceleration;
-        /* DEBT(REG): Keep position in $2 for the update position = effect->emitter.position. */
         float *position;
         EMITTER_ADD_VECTOR(velocity, accel);
         position = effect->emitter.position;
@@ -40,7 +39,7 @@ void EMIT_PARTICLES(void) {
     func_002DD270(matrix, matrix, ROTATION);
     func_002DCE38(effect->emitter.matrix, effect->emitter.matrix, matrix);
     /* DEBT(ORDER): Keep effect live across this point. */
-    __asm__ volatile("" : "+r"(effect), "+r"(emitter));
+    __asm__ volatile("" : "+r"(effect));
     /* DEBT(ORDER): Keep effect, emitter live across this point. */
     if (--emitter->countdown == 0) {
     register u32 c_2_0 __asm__("$2");
@@ -62,7 +61,7 @@ void EMIT_PARTICLES(void) {
         burst = &effect->burst;
         position_scale = 0.2f;
         /* DEBT(ORDER): Require burst, transform, model, second at this point to constrain instruction scheduling. */
-        __asm__("" : : "r"(burst), "r"(transform), "r"(model), "r"(second));
+        __asm__("");
         refs[0] = dst;
         refs[1] = src;
         p = emitter->particles;
@@ -70,11 +69,11 @@ void EMIT_PARTICLES(void) {
         for (i = 0; i < 18; i++, p++) {
             /* Keep the transform arguments live independently at the loop entry. */
             /* DEBT(ORDER): Require point_buffer at this point to constrain instruction scheduling. */
-            __asm__("" : : "r"((float *)effect));
+            __asm__("");
             /* DEBT(ORDER): Require transform at this point to constrain instruction scheduling. */
-            __asm__("" : : "r"(transform));
+            __asm__("");
             /* DEBT(ORDER): Require p at this point to constrain instruction scheduling. */
-            __asm__("" : : "r"(p));
+            __asm__("");
             func_002DCE08((float *)effect, transform, p->offset);
             func_002DD998((float *)effect, (float *)effect, 0.045f);
             p->position[0] = point[0] * position_scale;
@@ -97,7 +96,6 @@ void EMIT_PARTICLES(void) {
             ParticleModelUpdate callback = MODEL_UPDATE;
             int phase;
             {
-                /* DEBT(REG): Keep tag in $2 for the assignment to model->mode. */
                 c_2_0 = 2;
                 /* DEBT(ORDER): Require c_2_0 at this point to constrain instruction scheduling. */
                 model->mode = c_2_0;
@@ -135,7 +133,6 @@ void EMIT_PARTICLES(void) {
         {
             /* DEBT(REG): Keep object_index in $21 for the test (object_index = 0; (stop = (object_index < OBJECTS.count)); object_index++). */
             register int object_index __asm__("$21");
-            /* DEBT(REG): Keep stop in $2 for the test (object_index = 0; (stop = (object_index < OBJECTS.count)); object_index++). */
             for (object_index = 0; (c_2_0 = (object_index < OBJECTS.count)); object_index++) {
                 SET_OBJECT(object_index, 6);
             }

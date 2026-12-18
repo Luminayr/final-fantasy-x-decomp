@@ -56,7 +56,7 @@ void func_01B00D68(W3Task *t)
     h = 0.1f;
     thirty = 30.0f;
     /* DEBT(ORDER): Keep h, thirty live across this point. */
-    __asm__("" : "+f"(h), "+f"(thirty));
+    __asm__("" : "+f"(thirty));
     g[0] = 0;
     g[1] = h;
     a[1] -= thirty * h;

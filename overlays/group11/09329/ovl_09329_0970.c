@@ -63,7 +63,6 @@ s32 ovl_09329_0970(void)
     Vec4 v10;
     Vec4 v20;
     u8 *mem = D_01BA4000;
-    /* DEBT(REG): Keep res in $18 to avoid an extra move. */
     u8 *res;
     float f20;
     P8PObj *s4;

@@ -304,7 +304,7 @@ loop:
                     float f03;
                     void **p_arg = p;
                     f03 = 0.03f;
-                    __asm__("" : "+r"(p_arg), "+r"(s0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+r"(s0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     *(float *)(s0 + 0x30) = f5;
                     a10.m8b.p00 = s0;
                     *(float *)&p[2] = f03;

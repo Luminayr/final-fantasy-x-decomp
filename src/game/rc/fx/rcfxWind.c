@@ -86,7 +86,7 @@ void func_001A50B8(RcfxForce *force, R2Obj1A44 *particles)
 
     {
         float prev = nail->lastTime;
-        float denom; /* DEBT(REG): place the remaining interval in f0 for interpolation */
+        float denom;
         float b0;
         i = 0;
         b0 = particles->time;

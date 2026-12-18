@@ -1,7 +1,7 @@
 #include "scene.h"
+#include "ovl_resident.h"
 
 struct Chr;
-extern void func_00297CE8(struct Chr *key);
 
 void func_01B02638(void)
 {

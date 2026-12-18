@@ -1,7 +1,7 @@
 #include "model_particle_scene.h"
+#include "ovl_resident.h"
 
 extern ParticleScene9649 *D_01B0B1F8;
-extern void func_00118098(int, int);
 extern void func_01B0A4B8(void *, int, int, float, float);
 
 void func_01B01CE8(void)

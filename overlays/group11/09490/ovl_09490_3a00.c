@@ -1,6 +1,7 @@
 #include "p9_vm.h"
 #include "trail_scene.h"
 #include "ffx/oef2.h"
+#include "ovl_resident.h"
 
 extern u8 D_01BF1130[];
 extern u8 D_01C334C0[];
@@ -14,7 +15,6 @@ extern P9Vm D_01B0B318;
 extern u8 D_01B0B378[];
 extern u8 *D_01B0B3A0;
 
-extern void op_oef2_set2(void *);
 extern void func_01B01210(P8Task *);
 extern void func_01B03D78(void);
 extern void func_01B03DD8(void);

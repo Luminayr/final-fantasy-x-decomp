@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ovl_resident.h"
 
 typedef struct Node11AA0 Node11AA0;
 struct Node11AA0 {
@@ -56,7 +57,6 @@ extern u8 g_sym_0f00[];
 extern u8 g_sym_0048[];
 
 extern void fn_ovl_119a8(void *);
-extern void func_002DCEC8(float *, void *);
 extern void KeThCp_Update(void *);
 extern void func_00282358(void *, void *, float *, void *, void *, unsigned long, unsigned long, float *);
 
@@ -98,7 +98,7 @@ void func_01B11AA0(Visit11AA0 *ctx)
             if (n->flag54 & 1) {
                 u8 *p44 = n->p44;
                 msg.a = (u32)n;
-                __asm__("" : "+r"(hp), "+r"(p44)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+r"(p44)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 msg.b = (u32)(p44 + 0x20);
                 hp->c = (u32)vec.v;
                 fn_ovl_119a8(hp);

@@ -159,7 +159,7 @@ int ovl_09429_0b70(void)
             }
             fn_5538(&n->animation, *fn_4700(&g_mgr_68e0, 3));
             /* DEBT(FAKE): Keep s4 out of the loop constants across animation setup. */
-            __asm__ volatile("" : : : "$20");
+            __asm__("" : : : "$20");
             n->target = cm1;
             n->baseScale = 0.2f;
             {
