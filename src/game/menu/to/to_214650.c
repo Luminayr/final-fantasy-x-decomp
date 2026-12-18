@@ -7,6 +7,7 @@
 #include "ffx/menu_popup.h"
 #include "ffx/menu_track.h"
 #include "ffx/menu_layout.h"
+#include "ffx/globals.h"
 
 extern char D_00570D20[];
 
@@ -138,8 +139,6 @@ void TOControlBtlWindow(void)
     }
 }
 
-extern s16 D_0032436E;
-extern s16 D_00324370;
 
 
 void TODrawBtlWindow(void)

@@ -6,6 +6,7 @@
 #include "ffx/chr_gs_packet.h"
 #include "ffx/atel_expansion.h"
 #include "ffx/chr_fx_slot.h"
+#include "ffx/globals.h"
 
 int func_0012F740(Actor *a, AtelOpState *op, ScriptCtx *ctx) {
     int on = AtelPopStackInteger(a, ctx) != 0;
@@ -1322,7 +1323,6 @@ extern s32 D_0058CF40;
 
 
 extern s32 D_0030B170[4];
-extern char D_0030B180[];
 extern McTblGetDir D_0030B280;
 extern char D_00326F58[];
 

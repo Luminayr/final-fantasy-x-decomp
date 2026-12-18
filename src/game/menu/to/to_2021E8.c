@@ -7,8 +7,9 @@
 #include "ffx/menu_track.h"
 #include "ffx/menu_layout.h"
 #include "ffx/menu_popup.h"
+#include "ffx/globals.h"
+extern u8 D_00323930[];
 
-extern u8 D_00323910[];
 int TOGetChangeMacroWidth(int a, u8 *b, int c);
 int _TODrawMovieMessageWaitNamesp(MenuCmd *win);
 
@@ -679,7 +680,6 @@ s32 func_00203358(MenuCmd *m)
 }
 
 extern TextItem D_00323918;
-extern u8 D_00323930[];
 
 int _TODrawMessageWaitNamesp(MenuCmd *win)
 {

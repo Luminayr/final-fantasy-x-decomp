@@ -7,6 +7,7 @@
 #include "ffx/menu_tk_ext.h"
 #include "ffx/particle_tables.h"
 #include "ffx/tk_sprite.h"
+#include "ffx/globals.h"
 #undef TOMenuCloseYesNoWindow
 int TOMenuCloseYesNoWindow(void);
 
@@ -1216,7 +1217,6 @@ loop:
     return ret;
 }
 
-extern char D_0030B180[];
 extern McTblGetDir D_0030B280;
 extern Task *D_0069A7D0;
 extern s32 D_0069A75C;

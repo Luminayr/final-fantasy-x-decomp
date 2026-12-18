@@ -11,6 +11,7 @@
 #include "ffx/movie_work.h"
 #include "ffx/chr_atel_ext.h"
 #include "ffx/chr_menu_ext.h"
+#include "ffx/globals.h"
 #undef D_0030E0BC
 #undef D_005661F4
 #undef func_00168B88
@@ -1197,9 +1198,7 @@ typedef struct {
 } HddMetaHdr;
 
 extern char D_0056C010[];
-extern s32 D_0030E05C;
 extern char D_0030DEB8[];
-extern s32 D_0057CB90;
 extern HddPatch31 D_0030DE98;
 extern void *D_0030E0D8;
 int func_002FCD90(int, void *, int);

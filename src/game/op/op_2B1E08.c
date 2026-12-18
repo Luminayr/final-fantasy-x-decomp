@@ -10,6 +10,8 @@
 #include "ffx/particle_vector.h"
 #include "ffx/particle_work_ext.h"
 #include "ffx/op_sif_ext.h"
+#include "ffx/globals.h"
+extern u64 D_006F2D00;
 
 void func_002B1E08(void)
 {
@@ -447,7 +449,6 @@ void func_002B2730(s32 a) {
     func_002B24F8(0x2100, 0xD00, a, 0x31);
 }
 
-extern u64 D_006F2D00;
 
 void func_002B2748(s32 a, s32 b)
 {

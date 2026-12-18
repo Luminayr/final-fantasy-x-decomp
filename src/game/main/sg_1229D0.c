@@ -5,6 +5,7 @@
 #include "ffx/chr_cmd.h"
 #include "ffx/atel_chr_cmd.h"
 #include "ffx/atel_actor_table.h"
+#include "ffx/globals.h"
 
 u32 func_001229D0(u32 v)
 {
@@ -173,7 +174,6 @@ s8 func_00122D40(void)
 void func_00122D50(void) {
 }
 
-extern char D_00308100[];
 extern char *D_00580DD8;
 extern char *D_00580DDC;
 extern char D_00569FD0[];

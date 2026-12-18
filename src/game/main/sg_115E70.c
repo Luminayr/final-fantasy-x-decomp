@@ -3,6 +3,7 @@
 #include "ffx/chr_cmd.h"
 #include "ffx/atel_chr_cmd.h"
 #include "ffx/atel_actor_table.h"
+#include "ffx/globals.h"
 
 void Sg_SetPlayer(Chr *v)
 {
@@ -122,9 +123,6 @@ s32 func_001160B0(void)
     return D_00303904;
 }
 
-extern s32 D_003038F4;
-extern u8 D_003038FC;
-extern u8 D_003038FD;
 extern u8 D_003038FE;
 extern u8 D_003038FF;
 extern s32 D_00303900;

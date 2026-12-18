@@ -16,6 +16,7 @@
 #include "ffx/particle_light.h"
 #include "ffx/op_sif_ext.h"
 #include "ffx/op_trail.h"
+#include "ffx/globals.h"
 #undef TkGetControlerHist
 #undef func_00293740
 #undef op_deg_get
@@ -25,7 +26,6 @@ extern int D_003730F8[];
 extern int D_00551BD0;
 extern int D_00551BD4;
 extern int D_003F394C;
-extern int D_003F3950;
 
 int TkGetControlerHist(s32 a, s32 b, s32 c);
 void op_pad_set(int a, int b, u16 c);

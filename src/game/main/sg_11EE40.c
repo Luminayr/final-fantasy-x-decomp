@@ -7,6 +7,7 @@
 #include "ffx/atel_actor_table.h"
 #include "ffx/chr_gs_packet.h"
 #include "ffx/chr_motion_names.h"
+#include "ffx/globals.h"
 
 extern GsStoreImage D_00580A90;
 extern GsStoreImage D_005809B0[2];
@@ -26,7 +27,6 @@ extern char D_00569D88[];
 extern char D_00569D98[];
 extern char D_00569DC0[];
 extern char D_00569DD0[];
-extern char D_00569DE8[];
 int func_002FC8E8(int fd, int offset, int whence);
 int func_002FCB20(int fd, void *buf, int len);
 void *func_0011D4B8(s32 size, s32 heap, const char *file, s32 line);

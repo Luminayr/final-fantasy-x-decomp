@@ -8,6 +8,7 @@
 #include "ffx/menu_layout.h"
 #include "ffx/menu_panel.h"
 #include "ffx/menu_popup.h"
+#include "ffx/globals.h"
 
 int func_00212EA8(void)
 {
@@ -492,12 +493,6 @@ void func_002140E8(void) {
 void func_002140F0(void) {
 }
 
-extern s16 D_00324358;
-extern s16 D_0032435A;
-extern s16 D_00324360;
-extern s16 D_00324362;
-extern s16 D_00324366;
-extern s16 D_00324368;
 
 void func_002140F8(int id, int x, int y)
 {

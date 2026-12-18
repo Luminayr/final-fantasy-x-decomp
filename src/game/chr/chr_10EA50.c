@@ -4,6 +4,7 @@
 #include "ffx/atel_chr_cmd.h"
 #include "ffx/atel_actor_table.h"
 #include "ffx/chr_gs_packet.h"
+#include "ffx/globals.h"
 
 /* DEBT(TYPE): global type guessed from the access width only */
 void func_0010EA50(s32 v)
@@ -637,7 +638,6 @@ typedef union QwVec4 {
     u_long128 q;
 } QwVec4;
 
-extern float D_00303760[4][4];
 extern QwVec4 D_0057EC20[4];
 extern QwVec4 D_0057EC60;
 extern QwVec4 D_0057EC70;

@@ -9,6 +9,7 @@
 #include "ffx/particle_tables.h"
 #include "ffx/menu_popup.h"
 #include "ffx/tk_sprite.h"
+#include "ffx/globals.h"
 
 void TkMn2GetIShopPos(void)
 {
@@ -429,7 +430,6 @@ int func_0023B238(int id)
     return 1;
 }
 
-extern s16 D_003261DC;
 void func_00226E90(FlagRec *r);
 
 void func_0023B298(Task *t, int x, int y, int i, int b, ShopStock *tbl)

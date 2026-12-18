@@ -8,6 +8,7 @@
 #include "ffx/atel_actor_table.h"
 #include "ffx/chr_motion_names.h"
 #include "ffx/chr_gs_packet.h"
+#include "ffx/globals.h"
 #undef Ch_ElemCalcQuaternion
 #undef tex_anim_no_set
 #undef Ch_ElemGetAttr
@@ -427,7 +428,6 @@ void func_00108178(Chr *chr, float a, float b)
     }
 }
 
-extern char D_00308100[];
 extern char D_005695C0[];
 void func_002DD128(void *);
 void func_002DD0C0(void *, void *);

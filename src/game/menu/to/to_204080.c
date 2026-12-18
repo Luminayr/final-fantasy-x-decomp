@@ -7,6 +7,8 @@
 #include "ffx/menu_track.h"
 #include "ffx/menu_layout.h"
 #include "ffx/menu_popup.h"
+#include "ffx/globals.h"
+extern u8 D_00323930[];
 #undef D_003238D0
 
 typedef struct {
@@ -604,7 +606,6 @@ s32 TOSetMessageAuto(s32 w, u8 *a, u8 *b) {
     return temp_4->initText(temp_4);
 }
 
-extern u8 D_00323910[];
 int TOGetMessageWindowMode(void);
 void _TOScanSelecterWH(int a, u8 *s, int b, int c);
 int TOGetChangeMacroWidth(int a, u8 *s, int b);
@@ -1403,7 +1404,6 @@ int TOGetChangeMacroWidth(int a, u8 *b, int flags)
     return n;
 }
 
-extern u8 D_00323930[];
 void TOMakePktFont1612(TextItem *item, void *info);
 
 int func_002070A8(int id, u8 *s, TextItem *item, int count, int limit)

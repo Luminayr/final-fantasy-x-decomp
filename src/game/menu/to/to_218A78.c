@@ -10,6 +10,7 @@
 #include "ffx/menu_panel.h"
 #include "ffx/text.h"
 #include "ffx/menu_track.h"
+#include "ffx/globals.h"
 #undef MsMenuCheckChrLive
 
 void func_001FCB88(float f, int x, int y, u32 c);
@@ -1468,38 +1469,10 @@ void TOBtlCtrlStatusWin(void)
     }
 }
 
-extern s16 D_0032430C;
-extern s16 D_0032430E;
-extern s16 D_00324310;
-extern s16 D_00324312;
 extern s32 D_00324314;
 extern s32 D_00324318;
 extern s32 D_0032431C;
 extern s32 D_00324320;
-extern s16 D_00324324;
-extern s16 D_00324326;
-extern s16 D_00324328;
-extern s16 D_0032432A;
-extern s16 D_0032432C;
-extern u8 D_00324330;
-extern u8 D_00324331;
-extern u8 D_00324332;
-extern u8 D_00324333;
-extern s16 D_00324334;
-extern s16 D_00324336;
-extern s16 D_00324338;
-extern s16 D_0032433A;
-extern s16 D_0032433C;
-extern s16 D_0032433E;
-extern s16 D_00324340;
-extern s16 D_00324342;
-extern s16 D_00324344;
-extern s16 D_00324346;
-extern s16 D_00324348;
-extern s16 D_0032434A;
-extern s16 D_00324350;
-extern s16 D_00324352;
-extern s16 D_00324356;
 
 void ToMakeBtlEasyEdgeFontChrName(int x0, int y0, int x1, int y1, u32 c0, u32 c1);
 void func_0021D1B0(int val, int x, int y);

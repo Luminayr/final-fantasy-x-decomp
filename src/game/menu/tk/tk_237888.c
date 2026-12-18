@@ -13,6 +13,7 @@
 #include "ffx/menu_transition.h"
 #include "ffx/status_history.h"
 #include "ffx/menu_popup.h"
+#include "ffx/globals.h"
 #undef TkMenuCtrlSelFileWindow
 #undef TkMenuRestartSelFileWindow
 #undef SndSepPlaySimple
@@ -322,7 +323,6 @@ void func_00238440(Task *t)
     }
 }
 
-extern s16 D_003261DC;
 void func_00226E90(FlagRec *rect);
 void func_00226A40(int a, int b, int c, int d);
 

@@ -4,6 +4,8 @@
 #include "ffx/menu_to_ext.h"
 #include "ffx/menu_caption.h"
 #include "ffx/menu_popup.h"
+#include "ffx/globals.h"
+extern u8 D_00323930[];
 
 
 void func_00207F50(u8 *name, int x, int y)
@@ -17,7 +19,6 @@ void func_00207F60(int a, int b, int c, u8 d)
 }
 
 extern TextItem D_00323918;
-extern u8 D_00323930[];
 void TOMakePktFont1612(void *p, void *q);
 
 void func_00207F70(u8 *str, int x, int y, u8 a3, u8 a4)

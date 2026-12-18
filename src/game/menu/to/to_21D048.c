@@ -16,6 +16,7 @@
 #include "ffx/menu_popup.h"
 #include "ffx/menu_panel.h"
 #include "ffx/battle_fx_ext.h"
+#include "ffx/globals.h"
 #undef func_0021D820
 #undef MsMenuBitStatus
 #undef MsMenuCountStatus
@@ -25,11 +26,6 @@
 #undef MsGetChrDist
 #undef MsGetChrCursorFlag
 
-extern s16 D_00324348;
-extern s16 D_0032434A;
-extern s16 D_00324350;
-extern s16 D_00324352;
-extern s16 D_00324356;
 
 int MsMenuBitStatus(int id);
 u8 *MsMenuCountStatus(int id);
@@ -898,22 +894,6 @@ void TOBtlDrawChangeSeqAnm0(int p, int x, int y)
     TOBtlDrawParamPlate(p, x + 2, y + 0x17);
 }
 
-extern s16 D_0032432C;
-extern s16 D_0032432E;
-extern u8 D_00324330;
-extern u8 D_00324331;
-extern u8 D_00324332;
-extern u8 D_00324333;
-extern s16 D_00324334;
-extern s16 D_00324336;
-extern s16 D_00324338;
-extern s16 D_0032433A;
-extern s16 D_0032433C;
-extern s16 D_0032433E;
-extern s16 D_00324340;
-extern s16 D_00324342;
-extern s16 D_00324344;
-extern s16 D_00324346;
 
 void TOBtlDrawParamPlate(int id, int x, int y)
 {

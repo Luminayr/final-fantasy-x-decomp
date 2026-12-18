@@ -10,6 +10,7 @@
 #include "ffx/menu_layout.h"
 #include "ffx/menu_panel.h"
 #include "ffx/menu_tk_ui_ext.h"
+#include "ffx/globals.h"
 #undef TODrawMessageWindow
 #undef TODrawMessageWindowForMenu
 
@@ -144,7 +145,6 @@ void func_00209760(s32 i, u8 a, u8 b, u8 c, u8 d)
     D_0066B508[i]->color.a = d;
 }
 
-extern u8 D_00323910[];
 void func_0020B710(void);
 
 void TOInit(void)
@@ -266,36 +266,12 @@ extern u8 D_00324200;
 extern u8 D_00324201;
 extern u8 D_00324202;
 extern u8 D_00324203;
-extern s16 D_00324204;
-extern s16 D_00324206;
-extern s16 D_0032420A;
-extern s16 D_00324218;
-extern s16 D_0032421A;
-extern s16 D_0032421C;
-extern s16 D_0032421E;
-extern s16 D_00324220;
-extern s16 D_00324222;
-extern s16 D_00324224;
-extern s16 D_00324226;
-extern s16 D_00324230;
-extern s16 D_00324232;
-extern s16 D_00324238;
 extern s16 D_00324244;
 extern s16 D_00324246;
-extern s16 D_00324270;
-extern s16 D_00324272;
-extern s16 D_00324274;
 extern int D_00324278;
 extern int D_0032427C;
-extern s16 D_00324280;
-extern s16 D_00324282;
-extern s16 D_00324284;
 extern int D_00324288;
 extern int D_0032428C;
-extern s16 D_00324290;
-extern s16 D_00324292;
-extern s16 D_00324294;
-extern s16 D_00324296;
 extern int D_00324298;
 extern int D_0032429C;
 extern int D_003242A0;
@@ -322,48 +298,11 @@ extern int D_003242F4;
 extern int D_003242F8;
 extern s16 D_003242FC;
 extern s16 D_003242FE;
-extern s16 D_0032430C;
-extern s16 D_0032430E;
-extern s16 D_00324310;
-extern s16 D_00324312;
 extern int D_00324314;
 extern int D_00324318;
 extern int D_0032431C;
 extern int D_00324320;
-extern s16 D_00324324;
-extern s16 D_00324326;
-extern s16 D_00324328;
-extern s16 D_0032432A;
-extern s16 D_0032432C;
-extern s16 D_0032432E;
-extern u8 D_00324330;
-extern u8 D_00324331;
-extern u8 D_00324332;
-extern u8 D_00324333;
-extern s16 D_00324334;
-extern s16 D_00324336;
-extern s16 D_00324338;
-extern s16 D_0032433A;
-extern s16 D_0032433C;
-extern s16 D_0032433E;
-extern s16 D_00324340;
-extern s16 D_00324342;
-extern s16 D_00324344;
-extern s16 D_00324346;
-extern s16 D_00324348;
-extern s16 D_0032434A;
 extern int D_0032434C;
-extern s16 D_00324350;
-extern s16 D_00324352;
-extern s16 D_00324356;
-extern s16 D_00324358;
-extern s16 D_0032435A;
-extern s16 D_00324360;
-extern s16 D_00324362;
-extern s16 D_00324366;
-extern s16 D_00324368;
-extern s16 D_0032436E;
-extern s16 D_00324370;
 extern s16 D_00324378;
 extern const char D_00570370[];
 extern const char D_00570380[];

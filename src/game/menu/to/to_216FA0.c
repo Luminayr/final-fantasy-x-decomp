@@ -8,6 +8,7 @@
 #include "ffx/menu_popup.h"
 #include "ffx/menu_layout.h"
 #include "ffx/menu_queue.h"
+#include "ffx/globals.h"
 #undef TODrawMenuPlateXYWC2_Rfix
 #undef func_00216FA0
 
@@ -340,11 +341,6 @@ void func_00217D50(void)
     D_00692450 = 0;
 }
 
-extern s16 D_00324348;
-extern s16 D_0032434A;
-extern s16 D_00324350;
-extern s16 D_00324352;
-extern s16 D_00324356;
 void func_001F0580(int x, int y, int w, int h, u32 c0, u32 c1, int maxw);
 
 void TOBtlDrawLimitGauge(int id, int x, int y)

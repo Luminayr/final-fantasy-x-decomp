@@ -18,6 +18,7 @@
 #include "ffx/atel_actor_table.h"
 #define Sg_GsloadSetBase _hdr_Sg_GsloadSetBase
 #include "ffx/chr_gs_packet.h"
+#include "ffx/globals.h"
 #undef Sg_GsloadSetBase
 /* DEBT(TYPE): this caller reserves v0 for an unused result after setting the GS base. */
 s32 Sg_GsloadSetBase(ChrTextureUpload *t);
@@ -35,7 +36,6 @@ s32 Sg_GsloadSetBase(ChrTextureUpload *t);
 #undef func_0010EAE0
 
 
-extern char D_00308100[];
 extern char D_00569600[];
 
 void Ch_Check(s32 a, s32 b)
@@ -872,7 +872,6 @@ float Ch_DrawGetModelAlpha(Chr *chr, s32 i)
 }
 
 extern float D_00303720[4][4];
-extern float D_00303760[4][4];
 extern float D_003037A0[4][4];
 extern float D_003037E0[4][4];
 extern float D_00303820[4][4];

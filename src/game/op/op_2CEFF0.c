@@ -9,6 +9,8 @@
 #include "ffx/op_trail.h"
 #include "ffx/op_packed_resource.h"
 #include "ffx/platform_cd.h"
+#include "ffx/globals.h"
+extern u64 D_006F2D00;
 #undef func_002D0940
 
 extern GsStoreImage D_006F2EE0;
@@ -968,7 +970,6 @@ extern u8 D_00703FF4;
 
 
 
-extern u64 D_006F2D00;
 
 void func_002D07A0(Oef2Hdr *resource, s16 id, Oef2TextureCopy *out)
 {

@@ -8,6 +8,7 @@
 #include "ffx/op_packed_resource.h"
 #include "ffx/particle_light.h"
 #include "ffx/particle_work_ext.h"
+#include "ffx/globals.h"
 
 void op_unit_m_scale2(void *m, void *n);
 void op_rt_m_6(void *m, void *n, void *a, void *b, int c);
@@ -447,7 +448,6 @@ u16 *opu_part_init(ScriptThread *th, u16 *pc)
 }
 
 
-extern int D_003F3950;
 void pppSetMatrix_p(void *) __asm__("pppSetMatrix");
 
 /* inlined op_m_copy: four quads loaded, then stored */

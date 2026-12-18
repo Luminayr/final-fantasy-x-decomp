@@ -5,6 +5,7 @@
 #include "ffx/atel_chr_cmd.h"
 #include "ffx/atel_actor_table.h"
 #include "ffx/chr_motion_names.h"
+#include "ffx/globals.h"
 
 void func_0011FC58(SgDispEnv *env)
 {
@@ -113,7 +114,6 @@ void func_0011FEC8(s32 a, s32 b)
     func_0011FE00(a, b);
 }
 
-extern char D_00569DE8[];
 extern char D_00569F18[];
 extern char D_00569F70[];
 extern char D_00569FA0[];

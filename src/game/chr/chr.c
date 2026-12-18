@@ -10,6 +10,7 @@
 #include "ffx/chr_fx_slot.h"
 #include "ffx/atel_actor_table.h"
 #include "ffx/chr_gs_packet.h"
+#include "ffx/globals.h"
 
 extern char D_00568F28[];
 extern char D_00568F30[];
@@ -312,7 +313,6 @@ void Ch_CbArcMapping(ChrParam *r_in, ParamTbl *arc_in)
     }
 }
 
-extern char D_00308100[];
 extern char D_00568F50[];
 int Sg_MemGetSize(u8 *p);
 

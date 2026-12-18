@@ -5,6 +5,7 @@
 #include "ffx/chr_menu_ext.h"
 #include "ffx/atel_movie.h"
 #include "ffx/tex_anim.h"
+#include "ffx/globals.h"
 
 int func_001691C8(void) {
     return get_hdd_inst_info();
@@ -1615,11 +1616,9 @@ extern void *_bce0_B8 __asm__("D_0030E0B8");
 extern void *_bce0_D0 __asm__("D_0030E0D0");
 extern void *_bce0_D4 __asm__("D_0030E0D4");
 extern void *_bce0_D8 __asm__("D_0030E0D8");
-extern s32 D_0030E05C;
 extern u8 *dvd_hdd_copy_system_cnf_buff;
 extern s32 D_0057CB88;
 extern s32 D_0057CB8C;
-extern s32 D_0057CB90;
 extern s32 D_0057CB94;
 void func_002202D0(void);
 struct FtcHdr;

@@ -4,6 +4,7 @@
 #include "ffx/atel_chr_cmd.h"
 #include "ffx/atel_actor_table.h"
 #include "ffx/chr_gs_packet.h"
+#include "ffx/globals.h"
 
 U0Vec *func_001194E0(U0Vec *out)
 {
@@ -69,9 +70,6 @@ extern float D_00307EE0[];
 extern float D_00307EF0[];
 extern s32 D_00307F00;
 extern s32 D_00307F04;
-extern s32 D_003038F4;
-extern u8 D_003038FC;
-extern u8 D_003038FD;
 void Sg_CaptureEnable(void);
 int Sg_GetPlayerPos(float *);
 double func_002E8278(double);

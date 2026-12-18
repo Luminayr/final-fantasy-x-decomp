@@ -6,6 +6,7 @@
 #include "ffx/menu_tk_ext.h"
 #include "ffx/menu_popup.h"
 #include "ffx/tk_sprite.h"
+#include "ffx/globals.h"
 
 void TkMenuCtrlWorldMap(Task *o)
 {
@@ -127,20 +128,10 @@ void func_002246C0(Task *o) {
     }
 }
 
-extern s16 D_00324270;
-extern s16 D_00324272;
-extern s16 D_00324274;
 extern s32 D_00324278;
 extern s32 D_0032427C;
-extern s16 D_00324280;
-extern s16 D_00324282;
-extern s16 D_00324284;
 extern s32 D_00324288;
 extern s32 D_0032428C;
-extern s16 D_00324290;
-extern s16 D_00324292;
-extern s16 D_00324294;
-extern s16 D_00324296;
 void func_002002D0(int, int, int, int);
 void func_0020DF10(int, void *, int, int);
 

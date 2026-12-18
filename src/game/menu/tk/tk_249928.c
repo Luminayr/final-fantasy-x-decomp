@@ -11,6 +11,7 @@
 #include "ffx/particle_tables.h"
 #include "ffx/menu_aeon.h"
 #include "ffx/tk_sprite.h"
+#include "ffx/globals.h"
 #undef SndSepPlaySimple
 #undef func_001F5E80
 int SndSepPlaySimple(u32 id);
@@ -430,32 +431,10 @@ again:
 }
 
 int TkMenuGetPlayerListMax2(void);
-extern s16 D_00324204;
-extern s16 D_00324206;
-extern s16 D_0032420A;
-extern s16 D_00324218;
-extern s16 D_0032421A;
-extern s16 D_0032421C;
-extern s16 D_0032421E;
-extern s16 D_00324220;
-extern s16 D_00324222;
-extern s16 D_00324224;
-extern s16 D_00324226;
-extern s16 D_00324238;
-extern s16 D_00324270;
-extern s16 D_00324272;
-extern s16 D_00324274;
 extern s32 D_00324278;
 extern s32 D_0032427C;
-extern s16 D_00324280;
-extern s16 D_00324282;
-extern s16 D_00324284;
 extern s32 D_00324288;
 extern s32 D_0032428C;
-extern s16 D_00324290;
-extern s16 D_00324292;
-extern s16 D_00324294;
-extern s16 D_00324296;
 extern char D_005731F0[];
 extern char D_005731F8[];
 extern char D_00573200[];
@@ -692,8 +671,6 @@ int TkMenuSummonEnableMask(void);
 Task *func_00243400(void);
 void TkMenuMainRegistWindow(Task *t);
 
-extern s16 D_00324230;
-extern s16 D_00324232;
 extern s16 D_00324234;
 extern s16 D_00324236;
 extern s32 D_0032423C;
