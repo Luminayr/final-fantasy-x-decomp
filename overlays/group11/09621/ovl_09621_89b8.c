@@ -199,7 +199,6 @@ extern void func_01B15B38(void *);
 extern void func_01B15C40(void *);
 extern void func_01B16B40(void *);
 
-/* DEBT(FAKE): the release words at 0x60 and, after them, the slots the original's register allocator spills to */
 enum { SLOT_TASK = 13, SLOT_SOUND, SLOT_RIGHT, SLOT_LEFT_TRANSFORM, SLOT_RESULT, SLOT_RELEASE, SLOT_BLUR, SLOT_POSITION, SLOT_COUNT };
 /* DEBT(FAKE): read of a spill slot (reload at this use) */
 #define ACD_V(T, x) (*(T volatile *)&(x))
@@ -236,9 +235,7 @@ again:
         Args *p;
         u8 *parent;
         VectorNode_09621_89b8 *bodyPosition;
-        /* DEBT(REG): Keep s2_reg in a saved register across the call sequence. */
         VectorNode_09621_89b8 *bodyScale;
-        /* DEBT(REG): Keep s4_reg in a saved register across the call sequence. */
         u8 *componentData;
         void *source;
         u32 stage;
@@ -342,14 +339,14 @@ again:
             p->resource.source = componentData;
             p->resource.target = s2_reg;
             a.resource.resource = res;
-            r_5_1 = ACD_V(ResourceNode *, r[SLOT_SOUND]);
+            r_5_1 = r[SLOT_SOUND];
             a.resource.object = r_5_1;
             a.resource.index = 0;
             func_01B15278(p);
         }
         {
             u32 f = w->sound.flags;
-            ResourceNode *so = ACD_V(ResourceNode *, r[SLOT_SOUND]);
+            ResourceNode *so = r[SLOT_SOUND];
             *(ResourceNode *volatile *)&a.word.object = so;
             *(volatile u32 *)&w->sound.flags = f | 6;
             a.word.value = 0;
@@ -362,10 +359,8 @@ again:
         LinkNode *link;
         PositionNode_09621_89b8 *left;
         ComponentTransformNode *rightTransform;
-        /* DEBT(REG): Keep glowScale in a saved register across the call sequence. */
         VectorNode_09621_89b8 *glowScale;
         EffectNode_09621_89b8 *leftEffect;
-        /* DEBT(REG): Keep s2_reg in a saved register across the call sequence. */
 
         {
             u8 *la = D_01B008E0;
@@ -472,7 +467,7 @@ again:
             float f1 = 1.0f;
             float f05 = 0.05f;
             Args *a0p;
-            r2_4_1 = ACD_V(ComponentTransformNode *, r[SLOT_LEFT_TRANSFORM]);
+            r2_4_1 = r[SLOT_LEFT_TRANSFORM];
             /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
             __asm__("" : "+r"(r2_4_1) : "f"(f1));
             p->transform.object = r2_4_1;
@@ -497,7 +492,7 @@ again:
             u8 *dat;
             /* DEBT(FAKE): Reserve output registers before the following assignments. */
             __asm__ volatile("" : "=r"(r2_4_1));
-            r2_3_1 = ACD_V(ComponentTransformNode *, r[SLOT_LEFT_TRANSFORM]);
+            r2_3_1 = r[SLOT_LEFT_TRANSFORM];
             r2_2_1 = D_01B17EB4;
             r2_4_1 = p;
             /* DEBT(ORDER): Keep memory accesses on their original side of register setup. */
@@ -518,7 +513,7 @@ again:
         p->transform.componentData = D_01B00970;
         {
             /* DEBT(REG): Keep rp available for the position store. */
-            r_5_1 = ACD_V(PositionNode_09621_89b8 *, r[SLOT_RIGHT]);
+            r_5_1 = r[SLOT_RIGHT];
             a.transform.position = r_5_1;
         }
         p->transform.rotation = (void *)s3_reg;
@@ -556,7 +551,6 @@ again:
         if (w->delay <= 0) {
             Args *p = &a;
             VectorNode_09621_89b8 *sc;
-            /* DEBT(REG): Keep exf in a saved register across the call sequence. */
             u8 *pBF0;
             EffectNode_09621_89b8 *be;
             float f1_0;
@@ -650,7 +644,7 @@ again:
                     a.transform.componentData = r2_3_1;
                     {
                         /* DEBT(REG): Keep pv available for the position store. */
-                        r2_3_1 = ACD_V(VectorNode_09621_89b8 *, r[SLOT_POSITION]);
+                        r2_3_1 = r[SLOT_POSITION];
                         a.transform.position = r2_3_1;
                     }
                     p->transform.rotation = rot;
@@ -682,7 +676,7 @@ again:
                 p->effect.parent = pBF0;
                 func_01B15AE8(p);
             }
-            a.init.object = ACD_V(Blur_09621_89b8 *, r[SLOT_BLUR]);
+            a.init.object = r[SLOT_BLUR];
             p->init.parent = pBF0;
             func_01B0ABA0(p);
             {
@@ -899,7 +893,6 @@ again:
             /* DEBT(REG): Keep n in a saved register across the call sequence. */
             register int n __asm__("$21");
             /* DEBT(REG): Keep s4_reg in a saved register across the call sequence. */
-            /* DEBT(REG): Keep exf in a saved register across the call sequence. */
             /* DEBT(REG): Address the centre buffers relative to sp. */
             register u8 *stack __asm__("$29");
             float *result, *position;
@@ -997,7 +990,7 @@ again:
                                  :
                                  : "r"(inverse), "r"(r2_4_1)
                                  : "memory", "$5");
-                r_5_1 = ACD_V(float *, r[SLOT_RESULT]);
+                r_5_1 = r[SLOT_RESULT];
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 pos_v0 = r2_4_1;
                 /* DEBT(ORDER): Keep pos_v0 live at this point. */
@@ -1023,7 +1016,7 @@ again:
             }
             r[3] = s4_reg;
             i = 0;
-            func_01B15B38(ACD_V(void **, r[SLOT_RELEASE]));
+            func_01B15B38(r[SLOT_RELEASE]);
             {
                 AnimationPrograms *res;
                 /* DEBT(REG): Keep par available for the parent store. */
@@ -1061,7 +1054,7 @@ again:
                 float f128;
                 float f02;
                 r2_4_1 = p;
-                bl = ACD_V(Blur_09621_89b8 *, r[SLOT_BLUR]);
+                bl = r[SLOT_BLUR];
                 /* DEBT(FAKE): Reserve output registers before the following assignments. */
                 __asm__ volatile("" : "+f"(f200), "+r"(r2_4_1), "+r"(bl), "=f"(f02));
                 f128 = 128.0f;
@@ -1249,7 +1242,7 @@ again:
             func_01B0BD18(&r[8]);
             r[9] = w->camera;
             func_01B0BBD8(&r[9]);
-            r2_4_1 = ACD_V(Task_09621_89b8 *, r[SLOT_TASK]);
+            r2_4_1 = r[SLOT_TASK];
             r[10] = ((Task_09621_89b8 *)r2_4_1)->task;
             func_01B16B40(&r[10]);
             func_00293F10(1);
