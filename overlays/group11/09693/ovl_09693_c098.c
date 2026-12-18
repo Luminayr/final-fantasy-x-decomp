@@ -173,12 +173,10 @@ void func_01B0C098(OvlCtxC098 *ctx)
           void *a0p = mp;
           asm volatile("" : "+r"(a0p) : "r"(&obj->lead));
           *((volatile u32 *) (&msg.w[2])) = id;
-          *((volatile u32 *) (&msg.w[0])) = (u32) &obj->lead;
-          /* DEBT(ORDER): Write the lead address before resetting the search index. */
           asm("");
+          *((volatile u32 *) (&msg.w[0])) = (u32) &obj->lead;
           i = 0;
           /* DEBT(ORDER): Reset the search index before dispatching the lead message. */
-          asm("");
           msg.b[12] = 0;
           func_01B0EFC8(a0p);
         }

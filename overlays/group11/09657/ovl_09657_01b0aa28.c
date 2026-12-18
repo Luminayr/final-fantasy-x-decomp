@@ -376,12 +376,10 @@ void func_01B0AA28(ControllerTask *a0)
                 float f1;
                 float f2;
                 r2_f0_1 = 11.155029296875f;
-                __asm__("");
                 r2_6_1 = D_01B08100_d;
-                __asm__("" :  : "r"(r2_6_1));
-                f3 = -2.0453100204467773f;
                 second->translation[2] = r2_f0_1;
-                __asm__("");
+                f3 = -2.0453100204467773f;
+                __asm__("" :  : "r"(r2_6_1));
                 tv1 = -0x3000;
                 ((P6Obj150 *)r2_6_1)->order = 0;
                 tv0 = 0x1000;

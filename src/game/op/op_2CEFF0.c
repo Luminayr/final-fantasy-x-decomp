@@ -420,12 +420,10 @@ s32 func_002CF8D0(Oef2Clut *clut, s32 arg1)
 
     /* DEBT(ORDER): Keep the flag store ahead of the header halfword update. */
     __asm__("");
-    clut->relocated = 1;
     address = (arg1 & 0x3FFF) + (clut->address & 0x3C);
     result = address;
-    /* DEBT(ORDER): Keep result live here to preserve the original instruction order. */
-    __asm__("" : "+r"(result));
     clut->address = address;
+    clut->relocated = 1;
     return result;
 }
 
@@ -521,12 +519,10 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
                          : "r"(ci));
         *(u_long128 *)(pkt + 0xA0) = cc;
     }
-    /* DEBT(ORDER): x is brought back from its save slot before the next constant is formed */
-    __asm__("" : : "r"(x));
+    __asm__("");
     km = 0xFFFFFFFE;
     *(u64 *)(pkt + 0xB8) = km;
     /* DEBT(ORDER): Store the mask before the two coordinates. */
-    __asm__("");
     *(int *)(pkt + 0xB0) = x;
     *(int *)(pkt + 0xB4) = y;
     /* DEBT(ORDER): Write the coordinates before expanding the vector constant. */

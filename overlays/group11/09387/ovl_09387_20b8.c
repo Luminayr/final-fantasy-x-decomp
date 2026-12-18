@@ -242,11 +242,10 @@ static inline void call_a788_51(void *a1, void *a2, void *a5) {
     void *r4 = g_668;
     void *r3 = g_790;
     void *a0;
+    __asm__("" :  : "r"(r3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     p->a1 = a1;
-    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     a0 = g_19b0;
     c.a2 = a2;
-    __asm__("" :  : "r"(r3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     *(void * volatile *)&p->a3 = r3;
     {
         Call6_09387_20b8 *a0r = p;

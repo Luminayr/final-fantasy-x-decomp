@@ -340,10 +340,9 @@ retry:
             p1D50 = D_01B01D50;
             p1120 = D_01B01120;
             __asm__("" : "+r"(pA48) : "r"(p13B0), "r"(p19B0), "r"(p1120), "r"(p1D50)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            __asm__("" : "+r"(cmd) : "r"(p13B0), "r"(p19B0), "r"(p1120)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             __asm__("" : "+r"(p10F0) : "r"(p13B0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             cmd[1] = pA48;
-            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(cmd) : "r"(p13B0), "r"(p19B0), "r"(p1120)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             func_01B091B8(cmd);
             __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 

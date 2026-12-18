@@ -1221,10 +1221,8 @@ retry:
             m60.p.p4 = 0;
             m60.p.p0 = p4b90;
             /* DEBT(ORDER): Pass this message in a0 before saving the next address in s1. */
-            asm("" : "+r"(initial));
-            /* DEBT(ORDER): Keep the zero store next to the character address setup. */
-            asm("" : "+m"(m60.p.p4) : "r"(p4b90));
             func_01B13808(initial);
+            asm("" : "+r"(initial));
             {
                 Msg60 *m = &m60;
                 m60.w.p0 = p4b90;

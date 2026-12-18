@@ -180,11 +180,10 @@ loop:
                     *(void *volatile *)&a10.p[5] = s7;
                     *(void *volatile *)&a10.p[0] = v0;
                     p_arg = p;
-                    __asm__ volatile("" : "+r"(p_arg));
                     p[2] = r_16_1;
+                    __asm__ volatile("" : "+r"(p_arg));
                     p[1] = s2;
                     a10.p[4] = s3;
-                    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {
                         r_3_1 = p640;
                         __asm__("" :  : "r"(r_3_1));
