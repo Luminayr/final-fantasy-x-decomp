@@ -6,8 +6,6 @@
 
 #include "ovl_resident.h"
 extern void *D_006A3924;
-extern u8 D_006A3970[];
-extern u8 D_006A3A70[];
 extern void *D_006A3BCC;
 extern int D_01B0044C;
 extern int D_01B00450;
@@ -35,6 +33,7 @@ extern void func_001CDDD8(void *);
 #define SHARED_S3 D_01B0046C
 #define SHARED_S4 D_01B00454
 #include "shared/func_01B01A08_09089.inc.c"
+#include "ovl_globals.h"
 #undef SHARED_FN
 #undef SHARED_S1
 #undef SHARED_S2

@@ -19,7 +19,6 @@
 #define NULL ((void *)0)
 #endif
 
-#define GIF_CHCR (*(volatile u32 *)0x1000A000) /* GIF DMA channel control; bit 8 = STR (transfer running) */
 
 void func_00254A38(void)
 {

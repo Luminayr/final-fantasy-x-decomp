@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 extern int D_53C;
 extern void *D_544;
 extern void *D_548;
@@ -12,8 +13,6 @@ extern u8 D_878;
 extern char D_STR[];
 
 extern void *D_006A3924;
-extern u8 D_006A3970;
-extern u8 D_006A3A70;
 extern void *D_006A3BCC;
 
 extern int func_DBG(char *, ...);

@@ -7,8 +7,6 @@ typedef struct TtTask_09705_open_2fd8 {
     u8 pad[0x110];
 } TtTask_09705_open_2fd8;
 
-extern u8 D_006A3970[];
-extern u8 D_006A3A70[];
 extern void *D_006A3BCC;
 
 extern T6_PrOps D_01B00040[];
@@ -77,6 +75,7 @@ int func_01B03128(void)
 #define SHARED_S3 D_01B0105C
 #define SHARED_S4 D_01B01050
 #include "shared/func_01B01A08_09089.inc.c"
+#include "ovl_globals.h"
 #undef SHARED_FN
 #undef SHARED_S1
 #undef SHARED_S2

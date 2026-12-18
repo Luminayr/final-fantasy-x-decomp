@@ -1,5 +1,6 @@
 #include "vu0.h"
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 
 typedef unsigned long u64;
 
@@ -43,8 +44,6 @@ typedef struct {
 
 extern Env7190 *D_006A3924;
 extern float D_01B0D210[3];
-extern float D_006A3970[16];
-extern float D_006A3A70[16];
 extern s32 D_00303550;
 struct OpMdDrawReq;
 extern int op1_md_draw(int a, struct OpMdDrawReq *req);

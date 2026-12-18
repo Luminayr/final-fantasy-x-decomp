@@ -25,8 +25,6 @@ extern u8 D_01B01390[];
 extern u8 D_01B2D720[];
 extern char D_01B01328[];
 
-extern u8 D_006A3970[];
-extern u8 D_006A3A70[];
 extern int D_006A3BCC;
 
 int func_01B00F88(char *fmt, ...);
@@ -73,6 +71,7 @@ int func_01B00CF8(void)
 #define SHARED_S3 D_01B00534
 #define SHARED_S4 D_01B00528
 #include "shared/func_01B010A0_09299.inc.c"
+#include "ovl_globals.h"
 #undef SHARED_FN
 #undef SHARED_S1
 #undef SHARED_S2

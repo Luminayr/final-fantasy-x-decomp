@@ -7,6 +7,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 extern T6_PrOps D_01B00040[];
 extern TtEnt D_01B00400[];
 extern TtEnt D_01B00418[];
@@ -34,11 +35,6 @@ extern char D_01B01580[];
 extern u8 D_01B015F0[];
 extern u8 D_01B39EE0[];
 
-extern u8 D_006A3930[];
-extern u8 D_006A3970[];
-extern u8 D_006A39B0[];
-extern u8 D_006A3A70[];
-extern u8 D_006A3AB0[];
 
 void *func_0013B150(int a);
 

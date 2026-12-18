@@ -5,16 +5,12 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 static inline void copy_vec(void *dst, void *src)
 {
     __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
-extern u8 D_006A3930[];
-extern u8 D_006A3970[];
-extern u8 D_006A39B0[];
-extern u8 D_006A3A70[];
-extern u8 D_006A3AB0[];
 extern u8 D_006A3BB0[];
 extern void *D_006A3BCC;
 

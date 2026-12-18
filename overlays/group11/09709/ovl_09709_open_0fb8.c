@@ -3,11 +3,6 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
-extern u8 D_006A3930[];
-extern u8 D_006A3970[];
-extern u8 D_006A39B0[];
-extern u8 D_006A3A70[];
-extern u8 D_006A3AB0[];
 extern float D_01B0061C;
 extern HeapCfg *D_01B00654;
 extern HeapMgr D_01B00658;
@@ -25,6 +20,7 @@ void func_01B00BB8(float (*)[4], int, int, float, float);
 #define SHARED_S4 D_01B00658
 #define SHARED_S5 D_01B00654
 #include "shared/func_01B01378_09708.inc.c"
+#include "ovl_globals.h"
 #undef SHARED_FN
 #undef SHARED_S1
 #undef SHARED_S2

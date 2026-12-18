@@ -1,11 +1,7 @@
 #include "particle_step.h"
 #include "particle_runtime.h"
 #include "ovl_resident.h"
-extern float D_006A3930[16];
-extern float D_006A3970[16];
-extern float D_006A39B0[16];
-extern float D_006A3A70[16];
-extern float D_006A3AB0[16];
+#include "ovl_globals.h"
 extern HeapMgr D_01B006B0;
 int ovl_09473_0a18(Slot80 *a0) {
     func_002675B0(a0);

@@ -3,7 +3,6 @@
 
 #include "ovl_qword.h"
 #include "ovl_resident.h"
-typedef unsigned long u64;
 
 
 void func_01B02E18(s32 x, s32 y, s32 w, s32 h, s32 c1, s32 c2, s32 a) {

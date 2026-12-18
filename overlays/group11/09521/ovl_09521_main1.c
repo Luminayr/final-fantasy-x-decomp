@@ -2,15 +2,11 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 typedef struct SceneVector_09521_main1 {
     float x, y, z, w;
 } __attribute__((aligned(8))) SceneVector_09521_main1;
 
-extern u8 D_006A3930[];
-extern u8 D_006A3970[];
-extern u8 D_006A39B0[];
-extern u8 D_006A3A70[];
-extern u8 D_006A3AB0[];
 
 extern HeapCfg *D_01B0050C;
 extern HeapMgr D_01B00510;

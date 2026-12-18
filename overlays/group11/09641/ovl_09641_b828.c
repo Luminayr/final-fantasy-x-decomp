@@ -186,7 +186,6 @@ DEF_P1(func_01B18CD8)
 #define call_pppi(fn, a0, a1, a2, a3) call_##fn(a0, a1, a2, a3)
 #define call_pfii(fn, a0, a1, a2, a3) call_##fn(a0, a1, a2, a3)
 #define call_piff(fn, a0, a1, a2, a3) call_##fn(a0, a1, a2, a3)
-#define call_pppppp(fn, a0, a1, a2, a3, a4, a5) call_##fn(a0, a1, a2, a3, a4, a5)
 
 typedef struct { void *a0; void *a1; void *a2; void *a3; void *a4; void *a5; } Msg6;
 

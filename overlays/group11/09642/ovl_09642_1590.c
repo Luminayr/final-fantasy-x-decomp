@@ -2,7 +2,6 @@
 
 #include "vector_ops.h"
 #include "ovl_resident.h"
-typedef __typeof__(((P8Vec *)0)->v) VecF;
 
 extern P8PppMgr D_01B08FE0;
 extern Scene9642 *D_01B09148;

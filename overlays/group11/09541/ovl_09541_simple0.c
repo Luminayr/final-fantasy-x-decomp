@@ -1,12 +1,8 @@
 #include "ffx/particle_step.h"
 #include "particle_runtime.h"
+#include "ovl_globals.h"
 
 extern HeapMgr D_01B003E0;
-extern u8 D_006A3930[];
-extern u8 D_006A3970[];
-extern u8 D_006A39B0[];
-extern u8 D_006A3A70[];
-extern u8 D_006A3AB0[];
 void func_002DCE38(void *a, void *b, void *c);
 extern char D_01B02300[];
 extern int D_01B00490;

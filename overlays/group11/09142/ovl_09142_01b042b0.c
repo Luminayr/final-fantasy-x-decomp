@@ -2,6 +2,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 
 typedef struct Vec4_09142_01b042b0 {
@@ -15,8 +16,6 @@ extern s32 D_01B00F1C;
 extern u_long128 D_01B00F20;
 extern char D_01B047D0[];
 extern u8 D_01B047F0[];
-extern u8 D_006A3970[];
-extern u8 D_006A3A70[];
 
 extern void func_01B03598(void *, void *, void *);
 extern void func_01B04028(void);

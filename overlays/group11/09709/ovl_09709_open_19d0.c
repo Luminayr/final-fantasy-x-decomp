@@ -3,8 +3,6 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
-extern u8 D_006A3970[];
-extern u8 D_006A3A70[];
 extern void *D_006A3BCC;
 
 extern T6_PrOps D_01B00040[];
@@ -84,6 +82,7 @@ int func_01B01B30(void)
 #define SHARED_S3 D_01B0064C
 #define SHARED_S4 D_01B00640
 #include "shared/func_01B01A08_09089.inc.c"
+#include "ovl_globals.h"
 #undef SHARED_FN
 #undef SHARED_S1
 #undef SHARED_S2

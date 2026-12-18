@@ -947,14 +947,7 @@ int func_002F7808(int c, W11File *fp)
 #define V7_PREV_INUSE 0x1
 #define V7_SIZE_BITS (0x1 | 0x2)
 #define V7_CHUNKSIZE(p) ((p)->size & ~V7_SIZE_BITS)
-#define V7_CHUNK_AT_OFFSET(p, s) ((V7MChunk *)(((char *)(p)) + (s)))
-#define V7_INUSE_BIT_AT_OFFSET(p, s) (((V7MChunk *)(((char *)(p)) + (s)))->size & V7_PREV_INUSE)
-#define V7_SET_INUSE_BIT_AT_OFFSET(p, s) (((V7MChunk *)(((char *)(p)) + (s)))->size |= V7_PREV_INUSE)
-#define V7_SET_HEAD(p, s) ((p)->size = (s))
-#define V7_SET_HEAD_SIZE(p, s) ((p)->size = (((p)->size & V7_PREV_INUSE) | (s)))
 #define V7_MEM2CHUNK(mem) ((V7MChunk *)((char *)(mem) - 2 * sizeof(u32)))
-#define V7_CHUNK2MEM(p) ((void *)((char *)(p) + 2 * sizeof(u32)))
-#define V7_REQUEST2SIZE(req) (((u32)((req) + (sizeof(u32) + 7)) < (16 + 7)) ? 16 : ((req) + (sizeof(u32) + 7)) & ~7)
 #define V7_MALLOC_ZERO(charp, nbytes) \
     do { \
         u32 mzsz = (nbytes); \

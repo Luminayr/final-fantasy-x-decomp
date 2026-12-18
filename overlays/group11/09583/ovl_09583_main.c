@@ -6,11 +6,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
-extern u8 D_006A3930[];
-extern u8 D_006A3970[];
-extern u8 D_006A39B0[];
-extern u8 D_006A3A70[];
-extern u8 D_006A3AB0[];
+#include "ovl_globals.h"
 
 extern T6_PrOps D_01B004A0[];
 extern void *D_01B00BAC;

@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 typedef struct {
     u8 f00;
     u8 pad01[3];
@@ -21,10 +22,7 @@ typedef struct {
     Ovl09563Obj objs[12];
 } OvlGroup;
 
-extern float D_006A3970[16];
-extern float D_006A3A70[16];
 extern void *D_006A3924;
-extern int D_006A3BC4;
 extern void *D_006A3BCC;
 
 extern u8 D_01B00040;

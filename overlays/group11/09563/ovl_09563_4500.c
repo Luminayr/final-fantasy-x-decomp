@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 typedef int int128 __attribute__((mode(TI)));
 
 typedef struct {
@@ -20,11 +21,6 @@ typedef struct {
     EntryA0 entries[12];
 } Obj4500;
 
-extern u8 D_006A3930[];
-extern u8 D_006A3970[];
-extern u8 D_006A39B0[];
-extern u8 D_006A3A70[];
-extern u8 D_006A3AB0[];
 extern HeapMgr D_01B06068;
 
 struct Chr;

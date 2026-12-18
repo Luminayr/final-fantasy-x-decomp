@@ -5,6 +5,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 extern int D_01B00448;
 extern int D_01B0044C;
 extern void *D_01B00450;
@@ -18,8 +19,6 @@ extern char D_01B01588[];
 extern char D_01B01598[];
 extern char D_01B015A8[];
 
-extern u8 D_006A3970[];
-extern u8 D_006A3A70[];
 extern int D_006A3BCC;
 
 struct Chr;

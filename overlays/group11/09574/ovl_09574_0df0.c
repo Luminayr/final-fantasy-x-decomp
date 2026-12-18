@@ -1,6 +1,7 @@
 #include "particle_step.h"
 #include "particle_runtime.h"
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 typedef float sceVu0FMATRIX[4][4];
 typedef float sceVu0FVECTOR[4];
 
@@ -9,11 +10,6 @@ extern HeapMgr D_01B007E0;
 extern int D_01B00920;
 extern int D_01B00928;
 
-extern sceVu0FMATRIX D_006A3930;
-extern sceVu0FMATRIX D_006A3970;
-extern sceVu0FMATRIX D_006A39B0;
-extern sceVu0FMATRIX D_006A3A70;
-extern sceVu0FMATRIX D_006A3AB0;
 
 extern void func_01B017C0(void *, float);
 extern void func_01B02A78(void *, float);

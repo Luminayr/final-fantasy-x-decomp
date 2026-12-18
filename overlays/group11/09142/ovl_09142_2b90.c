@@ -1,10 +1,8 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 extern void *D_006A3924;
-extern u8 D_006A3970[];
-extern u8 D_006A3A70[];
-extern s32 D_006A3BC4;
 extern void *D_006A3BCC;
 extern s32 D_01B00848;
 extern void *D_01B00850;

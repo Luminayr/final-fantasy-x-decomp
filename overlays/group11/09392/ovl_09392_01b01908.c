@@ -3,7 +3,6 @@
 
 #include "ovl_qword.h"
 #include "ovl_resident.h"
-typedef unsigned long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
 
 extern void func_01B05170(s32 *a0, s32 *a1);

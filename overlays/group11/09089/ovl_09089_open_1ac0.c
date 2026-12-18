@@ -4,9 +4,8 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 extern void *D_006A3924;
-extern u8 D_006A3970[];
-extern u8 D_006A3A70[];
 extern void *D_006A3BCC;
 extern int D_01B005E0;
 extern void *D_01B005E8;

@@ -8,7 +8,6 @@
 #include "ffx/particle_tables.h"
 #include "ffx/particle_work_ext.h"
 
-#define MMI_SQ_ZERO(off, p) __asm__ volatile("sq $0, " #off "(%0)" : : "r"(p) : "memory")
 #define MMI_SD_ZERO(off, p) __asm__ volatile("sd $0, " #off "(%0)\n\tnop" : : "r"(p) : "memory")
 #define VU0_STORE_VF0_NOP(p) __asm__ volatile("sqc2 $vf0, 0(%0)\n\tnop" : : "r"(p) : "memory")
 #define MMI_LQ(reg, off, p) __asm__ volatile("lq $" #reg ", " #off "(%0)" : : "r"(p) : "$" #reg, "memory")

@@ -13,7 +13,6 @@ static inline void copy_vec(void *dst, void *src)
                      : "$7", "memory");
 }
 
-#define COPY_VEC(dst, src) do { MMI_COPY_LQ_A3(dst, src); MMI_COPY_SQ_A3(dst); } while (0)
 
 static inline void wrap_angle(float *dst, float delta)
 {

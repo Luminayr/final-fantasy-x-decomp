@@ -9,6 +9,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 extern HeapCfg *D_01B007A8;
 extern HeapMgr D_01B007B0;
 extern Slot80 D_01B00860[];
@@ -22,11 +23,6 @@ void Sg_PLightAllocate(int);
 void Sg_PLightDefine(int idx, float x, float y, float z, float w, int a, int b, int c, int d);
 extern int D_01B00DE8;
 
-extern u8 D_006A3930[];
-extern u8 D_006A3970[];
-extern u8 D_006A39B0[];
-extern u8 D_006A3A70[];
-extern u8 D_006A3AB0[];
 
 int func_01B019A0(char *fmt, ...);
 

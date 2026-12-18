@@ -286,7 +286,6 @@ extern P6RotNode30 D_01B05150_c52b __asm__("D_01B05150");
 extern u8 D_01B00CA0_c93[] __asm__("D_01B00CA0");
 
 #define p5210 (&D_01B05210[0])
-#define p4c80 (&D_01B04C80[0])
 void ovl_09114_d258(ArgD258 *update)
 {
     register ResourceNode *r_17_1 __asm__("$17");

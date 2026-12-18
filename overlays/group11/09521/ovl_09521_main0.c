@@ -22,11 +22,6 @@ typedef struct SceneVector_09521_main0 {
     float x, y, z, w;
 } __attribute__((aligned(8))) SceneVector_09521_main0;
 
-extern u8 D_006A3930[];
-extern u8 D_006A3970[];
-extern u8 D_006A39B0[];
-extern u8 D_006A3A70[];
-extern u8 D_006A3AB0[];
 
 extern HeapCfg *D_01B0050C;
 extern HeapMgr D_01B00510;
@@ -122,6 +117,7 @@ void func_01B18968(void *a0, void *a1, float *a2)
 #define SHARED_S4 D_01B00540
 #define SHARED_S5 D_01B0050C
 #include "shared/func_01B18BE0_09521.inc.c"
+#include "ovl_globals.h"
 #undef SHARED_FN
 #undef SHARED_S1
 #undef SHARED_S2

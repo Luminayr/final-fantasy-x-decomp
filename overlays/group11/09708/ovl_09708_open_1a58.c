@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 extern int D_01B00C30;
 extern int D_01B00C38;
 extern float D_01B00638;
@@ -9,11 +10,6 @@ extern HeapCfg *D_01B00670;
 extern HeapMgr D_01B00678;
 extern char D_01B028A0[];
 
-extern u8 D_006A3930;
-extern u8 D_006A3970;
-extern u8 D_006A39B0;
-extern u8 D_006A3A70;
-extern u8 D_006A3AB0;
 
 extern void func_01B00E68(void *, int, float, float);
 extern int func_01B02430(char *, ...);

@@ -1,11 +1,10 @@
 #include "particle_step.h"
 #include "particle_runtime.h"
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 extern u8 D_01B004F0[];
-extern u8 D_006A3930[], D_006A3970[], D_006A39B0[], D_006A3A70[], D_006A3AB0[];
 extern int D_01B00538;
 extern HeapMgr D_01B00430;
-extern int D_006A3BC4;
 extern HeapCfg *D_01B0042C;
 extern void func_01B00F50(float *, float);
 

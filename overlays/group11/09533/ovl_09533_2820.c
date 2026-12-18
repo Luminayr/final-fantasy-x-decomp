@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 typedef struct {
     s32 w00;
 } RingObj;
@@ -27,8 +28,6 @@ extern u8 D_01B03948[];
 extern u8 D_01B03958[];
 
 extern void *D_006A3924;
-extern u8 D_006A3970;
-extern u8 D_006A3A70;
 extern void *D_006A3BCC;
 
 struct Chr;

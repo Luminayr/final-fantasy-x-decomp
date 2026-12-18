@@ -3,7 +3,6 @@
 
 #include "ovl_qword.h"
 #include "ovl_resident.h"
-typedef unsigned long u64;
 
 extern void func_01B02E18(s32, s32, s32, s32, s32, s32, s32);
 

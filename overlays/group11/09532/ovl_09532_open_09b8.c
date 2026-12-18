@@ -3,6 +3,7 @@
 #include "animated_particle.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 extern float D_01B004A0[];
 extern int D_01B004F0[];
 extern int D_01B00504;
@@ -20,11 +21,6 @@ extern char D_01B01F80[];
 extern char D_01B01F98[];
 extern char D_01B01FB0[];
 
-extern u8 D_006A3930;
-extern u8 D_006A3970;
-extern u8 D_006A39B0;
-extern u8 D_006A3A70;
-extern u8 D_006A3AB0;
 
 extern int func_01B01380(char *, ...);
 extern void func_01B01910(void *, void *, int);

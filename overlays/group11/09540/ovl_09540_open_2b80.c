@@ -3,8 +3,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
-extern u8 D_006A3970[];
-extern u8 D_006A3A70[];
+#include "ovl_globals.h"
 extern void *D_006A3BCC;
 
 extern int D_01B00AD8;

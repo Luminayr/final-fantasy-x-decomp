@@ -3,7 +3,6 @@
 
 #include "ovl_qword.h"
 #include "ovl_resident.h"
-typedef unsigned long u64;
 
 
 void ovl_09475_0b28(void) {

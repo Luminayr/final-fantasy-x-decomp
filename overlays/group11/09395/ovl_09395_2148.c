@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 typedef struct {
     float v[4];
 } Vec4_2148;
@@ -10,11 +11,6 @@ typedef struct {
     float v[16];
 } Mat4_2148;
 
-extern u8 D_006A3930[];
-extern u8 D_006A3970[];
-extern u8 D_006A39B0[];
-extern u8 D_006A3A70[];
-extern u8 D_006A3AB0[];
 extern float D_01B00958;
 extern void *D_01B009C8;
 extern HeapCfg *D_01B009D0;
