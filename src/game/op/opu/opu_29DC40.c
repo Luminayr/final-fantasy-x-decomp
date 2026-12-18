@@ -660,7 +660,7 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
     }
     {
         float *dst = sub->pos;
-        register float *start __asm__("$6") = s1->pos; /* DEBT(REG): feed the first VU vector load from a2 */
+        float *start = s1->pos; /* DEBT(REG): feed the first VU vector load from a2 */
         register float *end __asm__("$5"); /* DEBT(REG): feed the second VU vector load from a1 */
         register u32 scale __asm__("$2"); /* DEBT(REG): stage the 1/4096 scale in v0 for qmtc2 */
         u32 t3;
@@ -677,7 +677,7 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
         __asm__ volatile("lqc2 $vf22, 0(%0)" : : "r"(start) : "memory");
         __asm__ volatile("lqc2 $vf23, 0(%0)" : : "r"(end) : "memory");
         __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(scale));
-        __asm__ volatile("vsub.xyz $vf30, $vf23, $vf22");
+        __asm__ volatile("vsub.xyz $vf30, $vf23, $vf22" : "+r"(start) : : "memory");
         __asm__ volatile("vmulx.xyz $vf30, $vf30, $vf20x");
         __asm__ volatile("vmulx.xyz $vf30, $vf30, $vf31x");
         __asm__ volatile("vadd.xyz $vf30, $vf30, $vf22");

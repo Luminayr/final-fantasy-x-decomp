@@ -47,7 +47,7 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
     float ph;
     int c;
     int i;
-    register float *pv __asm__("$19"); /* DEBT(REG) */
+    float *pv; /* DEBT(REG) */
 
     *(u64 *)(pkt + 0x10) = (u64)((n + 0x32) | 0x8000) | 0x3003400000000000ULL;
     *(u64 *)(pkt + 0x18) = 0x441;
@@ -188,7 +188,7 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
         register int q __asm__("$3") = i / 16;
         i = q - 1;
     }
-    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(head) : "memory");
+    __asm__ volatile("sq $0, 0x0(%0)" :  : "r"(head), "r"(pv) : "memory");
     *(u32 *)pkt = i + 0x70000000;
     func_002F8660(0);
     ((void (*)(int, int))func_002DA610)(0, 0);
@@ -610,13 +610,12 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
                 do {
                     u32 currentSlot = index % capacity;
                     u32 previousIndex = (u16)(index - 1);
-                    register u32 previousSlot __asm__("$5") = previousIndex % capacity; /* DEBT(REG): previousSlot in $5 holds the slot index selecting a point in the circular buffer. */
+                    u32 previousSlot = previousIndex % capacity; /* DEBT(REG): previousSlot in $5 holds the slot index selecting a point in the circular buffer. */
                     register u32 previousOffset __asm__("$11"); /* DEBT(REG): previousOffset in $11 holds the byte displacement of a point in the ring. */
                     u32 distance;
                     offset = currentSlot * sizeof(OpFifoPoint);
-                    __asm__("" :  : "r"(currentSlot)); /* DEBT(ORDER): Keep currentSlot live here before the update of currentOffset. */
                     previousOffset = previousSlot * sizeof(OpFifoPoint);
-                    __asm__ volatile("add %0, %1, %2" : "=r"(r2_2_1) : "r"(points), "r"(offset));
+                    __asm__ volatile("add %0, %1, %2" : "=r"(r2_2_1) : "r"(points), "r"(offset), "r"(currentSlot));
                     __asm__ volatile("add %0, %1, %2" : "=r"(r2_3_1) : "r"(points), "r"(previousOffset));
                     __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(r2_2_1) : "memory");
                     __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(r2_3_1) : "memory");
@@ -626,7 +625,7 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
                     __asm__ volatile("vaddz.x $vf31, $vf31, $vf31z");
                     __asm__ volatile("vsqrt Q, $vf31x");
                     __asm__ volatile("vwaitq");
-                    __asm__ volatile("vaddq.x $vf28, $vf28, Q");
+                    __asm__ volatile("vaddq.x $vf28, $vf28, Q" : "+r"(previousSlot) : : "memory");
                     __asm__ volatile("qmfc2.ni %0, $vf28" : "=r"(distance));
                     ((OpFifoPoint *)r2_3_1)->point.distance.bits = distance;
                     index = previousIndex;

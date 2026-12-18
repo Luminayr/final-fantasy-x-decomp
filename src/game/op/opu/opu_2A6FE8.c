@@ -2093,8 +2093,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         __asm__("lui %0, %%hi(eff_sin_t)" : "=r"(t));
         f9 = B->params[1].xyz[0];
         f8 = B->params[1].xyz[1];
-        __asm__("");
-        __asm__("addiu %0, %1, %%lo(eff_sin_t)" : "=r"(sinb) : "r"(t));
+        __asm__ volatile("addiu %0, %1, %%lo(eff_sin_t)" : "=r"(sinb) : "r"(t) : "memory");
         __asm__("" : "+r"(vertexOffset) : "r"(sinb)); /* DEBT(FAKE): keeps out + vertexOffset from being shared across the sections */
         g3 = B->params[0].xyz[0];
         i = 0;

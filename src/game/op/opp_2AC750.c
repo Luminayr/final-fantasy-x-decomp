@@ -957,7 +957,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     }
     if (n0 > 0) {
         u32 a0;
-        register OpFifoPoint *q __asm__("$7"); /* DEBT(REG): Use a3 for the selected point. */
+        OpFifoPoint *q; /* DEBT(REG): Use a3 for the selected point. */
 
         r3 = idx - 1;
         sp.s7 = r3;
@@ -1022,7 +1022,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                                  "sqc2     $vf26, 0xF0(%0)\n"
                                  "nop"
                                  :
-                                 : "r"(th)
+                                 : "r"(th), "r"(q)
                                  : "memory");
             }
             m100 = th->scratch.bytes;

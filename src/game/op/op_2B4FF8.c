@@ -21,8 +21,8 @@ INCLUDE_HASM("game/op/op_2B4FF8", func_002B52C0);
 void func_002B5318(Vec4 *dst, const Vec4 *src, const Vec4 *translation)
 {
     register u_long128 x __asm__("$7"); /* DEBT(REG): x in $7 holds the source matrix row retained for its aligned quadword copy. */
-    register u_long128 y __asm__("$8"); /* DEBT(REG): y in $8 holds the source matrix row retained for its aligned quadword copy. */
-    register u_long128 z __asm__("$9"); /* DEBT(REG): z in $9 holds the source matrix row retained for its aligned quadword copy. */
+    u_long128 y; /* DEBT(REG): y in $8 holds the source matrix row retained for its aligned quadword copy. */
+    u_long128 z; /* DEBT(REG): z in $9 holds the source matrix row retained for its aligned quadword copy. */
     __asm__ volatile("lqc2     $vf31, 0(%3)\n"
                      "lqc2     $vf30, 0x30(%4)\n"
                      "lq       %0, 0(%4)\n"
@@ -34,7 +34,7 @@ void func_002B5318(Vec4 *dst, const Vec4 *src, const Vec4 *translation)
                      "sq       %2, 0x20(%5)\n"
                      "sqc2     $vf30, 0x30(%5)"
                      : "=&r"(x), "=&r"(y), "=&r"(z)
-                     : "r"(translation), "r"(src), "r"(dst)
+                     : "r"(translation), "r"(src), "r"(dst), "r"(z), "r"(y)
                      : "memory");
 }
 
@@ -294,14 +294,14 @@ void func_002B5978(float *dst, const Vec4 *src, float scale)
 
 void func_002B59A0(Vec4 *dst, const Vec4 *src, float scale)
 {
-    register u32 bits __asm__("$3"); /* DEBT(REG): bits in $3 holds the scalar float bits transferred to the vector unit. */
+    u32 bits; /* DEBT(REG): bits in $3 holds the scalar float bits transferred to the vector unit. */
     __asm__ volatile("lqc2     $vf30, 0(%1)\n"
                      "mfc1     %0, %2\n"
                      "qmtc2.ni %0, $vf31\n"
                      "vmulx.xyzw $vf30, $vf30, $vf31x\n"
                      "sqc2     $vf30, 0(%3)"
                      : "=&r"(bits)
-                     : "r"(src), "f"(scale), "r"(dst)
+                     : "r"(src), "f"(scale), "r"(dst), "r"(bits)
                      : "memory");
 }
 
@@ -652,7 +652,7 @@ void func_002B64B0(void *a, void *origin, void *target, float angle)
     int tmp[4];
     int save[8];
     void *b = origin;
-    register void *c __asm__("$17") = target; /* DEBT(REG): c in $17 holds the endpoint address retained while the direction is computed from origin and target. */
+    void *c = target; /* DEBT(REG): c in $17 holds the endpoint address retained while the direction is computed from origin and target. */
 
     __asm__ volatile("sqc2     $vf30, 0(%0)\n"
                      "sqc2     $vf31, 0x10(%0)\n"
@@ -671,7 +671,7 @@ void func_002B64B0(void *a, void *origin, void *target, float angle)
                      "lqc2     $vf31, 0x10(%3)\n"
                      "lqc2     $vf30, 0(%3)"
                      :
-                     : "r"(b), "r"(tmp), "r"(a), "r"(save)
+                     : "r"(b), "r"(tmp), "r"(a), "r"(save), "r"(c)
                      : "memory");
 }
 

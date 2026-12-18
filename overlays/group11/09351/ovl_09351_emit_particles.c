@@ -23,7 +23,7 @@ void func_01B04F20(void) {
     Burst *burst;
     int i;
     /* DEBT(REG): Keep accel/tag in $4 across disjoint live ranges. */
-    register u32 a0_tmp __asm__("$4");
+    u32 a0_tmp;
 
     {
         float *velocity = effect->emitter.velocity;
@@ -74,7 +74,7 @@ void func_01B04F20(void) {
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"
                          :
-                         : "r"(position), "r"(effect->origin)
+                         : "r"(position), "r"(effect->origin), "r"(a0_tmp)
                          : "$7", "memory");
         v1_tmp = 2;
         emitter->phase = (s32)v1_tmp;

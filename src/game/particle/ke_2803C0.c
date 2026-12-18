@@ -220,7 +220,7 @@ int func_00281010(KeThDrawArg *a)
         s32 stride;
         register u8 *src __asm__("$7");
         register u8 *pkt __asm__("$8");
-        register u_long128 tag __asm__("$9");
+        u_long128 tag;
         register s32 n __asm__("$10");
 
         f = 0x8000;
@@ -258,7 +258,7 @@ int func_00281010(KeThDrawArg *a)
                          "vnop\n"
                          "cfc2.ni  %1, $vi16"
                          : "=&r"(tag), "=r"(clip)
-                         : "r"(tags), "r"(src), "r"(pkt)
+                         : "r"(tags), "r"(src), "r"(pkt), "r"(tag)
                          : "memory");
         f = clip & 0xC0;
         if (f != 0) {

@@ -1015,7 +1015,7 @@ void func_002D1AB8(OmdH *p0, OpMdDrawReq *p1, u8 *p2, Vec4 *p3, int p4, u32 p5, 
     u32 t6;
     u32 t7;
     register u32 s0 __asm__("$16");
-    register Vec4 *s1 __asm__("$17");
+    Vec4 *s1;
 
     {
         /* DEBT(REG)/DEBT(ORDER): the second argument is loaded first and the matrix pointer is formed last (in the
@@ -1057,7 +1057,7 @@ void func_002D1AB8(OmdH *p0, OpMdDrawReq *p1, u8 *p2, Vec4 *p3, int p4, u32 p5, 
         __asm__ volatile("qmtc2.ni %0, $vf18" : : "r"(c0));
         __asm__ volatile("pextlw %0, %1, %2" : "=r"(c3) : "r"(p6), "r"(p5));
         __asm__ volatile("qmtc2.ni %0, $vf19" : : "r"(c3));
-        __asm__ volatile("vitof0.xyzw $vf19, $vf19");
+        __asm__ volatile("vitof0.xyzw $vf19, $vf19" : "+r"(s1) : : "memory");
         __asm__ volatile("pcpyld %0, %1, %2" : "=r"(t6) : "r"(p6), "r"(p5));
         ORD(p2);
         c3 = 0x1000; 

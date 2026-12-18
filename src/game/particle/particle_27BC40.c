@@ -793,7 +793,7 @@ void func_0027DF48(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
 {
     ParticleAccelWork *s = SLOT_WORK(ParticleAccelWork, o, ctx, 0);
     float mat[4][4];
-    register int i __asm__("$19"); /* DEBT(REG): keep the burst counter in s3 across the randomization calls */
+    int i; /* DEBT(REG): keep the burst counter in s3 across the randomization calls */
 
     if (s->delay == 0) {
         func_002DD0C0(mat, &D_006A3930);
@@ -808,7 +808,7 @@ void func_0027DF48(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
                 __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                                  "sqc2     $vf31, 0(%1)"
                                  :
-                                 : "r"(D_006A3960), "r"(q)
+                                 : "r"(D_006A3960), "r"(q), "r"(i)
                                  : "memory");
                 func_00270E40(&q->x, k->spread, k->spreadMode);
                 func_002DCE08(&p->vel, mat, &p->vel);

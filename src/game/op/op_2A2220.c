@@ -323,7 +323,7 @@ u16 *opu_ffxlight(ScriptThread *o, u16 *instruction)
     OpusPool *pool = &o->pool;
     register ScriptSub *t __asm__("$20") = o->sub; /* DEBT(REG): hold the current slot in s4 across light updates. */
     /* DEBT(REG): Preserve the light cursor in s0 across lighting calls. */
-    register SavedLight *buf __asm__("$16");
+    SavedLight *buf;
 
     switch (o->flags & 0xF000) {
     case 0x0000: {
@@ -381,7 +381,7 @@ u16 *opu_ffxlight(ScriptThread *o, u16 *instruction)
                                      "vsub.xyzw $vf31, $vf16, $vf17\n"
                                      "sqc2     $vf31, 0x0(%2)"
                                      :
-                                     : "r"(t), "r"(src), "r"(dst)
+                                     : "r"(t), "r"(src), "r"(dst), "r"(buf)
                                      : "memory");
                     r3 = 0x38000000U;
                     __asm__ volatile("qmtc2.ni %0, $vf12\n"

@@ -12,10 +12,10 @@ void func_002B56D8(void *dst, void *a, void *b);
 void func_01B02F68(MdcHdr *model, void *view, float *min, float *max)
 {
     float m[4][4];
-    register OmdH *mesh __asm__("$16"); /* DEBT(REG): hold the OMD base while resolving the vertex table. */
+    OmdH *mesh; /* DEBT(REG): hold the OMD base while resolving the vertex table. */
     register Vec4 *v __asm__("$17"); /* DEBT(REG): preserve the vertex cursor across the matrix call. */
     int k;
-    register MdcModelEntry *part __asm__("$19"); /* DEBT(REG): retain the entry across matrix calls. */
+    MdcModelEntry *part; /* DEBT(REG): retain the entry across matrix calls. */
     int n;
 
     min[2] = 16777216.0f;
@@ -48,11 +48,11 @@ next:
 loop:
     /* DEBT(FAKE): directives only. The original loop test was assembled in noreorder mode with the trapping
      * decrement in the delay slot of the blez; gcc never puts an asm statement in a delay slot. */
-    __asm__ volatile(".set noreorder");
+    __asm__ volatile(".set noreorder" : "+r"(mesh) : : "memory");
     if (k <= 0)
         goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
     __asm__ volatile("addi %0, %0, -1" : "+r"(k));
-    __asm__ volatile(".set reorder");
+    __asm__ volatile(".set reorder" : "+r"(part) : : "memory");
     __asm__ volatile("lqc2     $vf24, 0(%0)\n"
                      "vmulax.xyzw ACC, $vf28, $vf24x\n"
                      "vmadday.xyzw ACC, $vf29, $vf24y\n"
