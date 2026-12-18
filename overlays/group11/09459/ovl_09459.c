@@ -167,11 +167,7 @@ void func_01B00898(W3Task *t)
     }
     n = (int)(len / 6.0f);
     k = 1.0f / (float)n;
-    {
-        register int ki __asm__("$2"); /* DEBT(REG): pin to match ee-gcc allocation */
-        __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(k));
-        VEC3_SCALE(c, c, ki);
-    }
+    VEC3_SCALE(c, c, k);
     o->pos[0] = a[0];
     o->pos[1] = a[1];
     o->pos[2] = a[2];

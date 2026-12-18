@@ -314,15 +314,8 @@ void func_01B016C8(W3Task *t)
     VEC3_ADD(D_01B01CF0, D_01B01CF0, D_01B01D00);
     VEC3_ADD(D_01B01CE0, D_01B01CE0, D_01B01CF0);
     if (D_01B01CF0[1] >= 0.0f && D_01B01CE0[1] >= 0.0f) {
-        /* DEBT(FAKE): match $a1/$f1/$f2 regalloc for 0.6f/0.8f scale and 0.0f */
-        register int k __asm__("$5");
-        register float s1 __asm__("$f1");
-        float s0 = 0.6f;
-        __asm__ volatile("mfc1 %0, %1" : "=r"(k) : "f"(s0));
-        VEC3_SCALE(D_01B01CF0, D_01B01CF0, k);
-        s1 = 0.8f;
-        __asm__ volatile("mfc1 %0, %1" : "=r"(k) : "f"(s1));
-        VEC3_SCALE(D_01B01D00, D_01B01D00, k);
+        VEC3_SCALE(D_01B01CF0, D_01B01CF0, 0.6f);
+        VEC3_SCALE(D_01B01D00, D_01B01D00, 0.8f);
         D_01B01CE0[1] = 0.0f;
         D_01B01CF0[1] = -D_01B01CF0[1];
         if (D_01B01D10 == 0) {

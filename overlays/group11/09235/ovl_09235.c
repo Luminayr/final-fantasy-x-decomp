@@ -150,9 +150,7 @@ void func_01B008A8(W3Task *t)
     float n[4];
     float k;
     int steps;
-    int ki;
     int chr;
-    register int spx __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
     chr = D_00313CB0.targets[t->frame[t->sp].count];
     func_001A2F00(D_00313CB0.caster, 15, p);
@@ -160,9 +158,7 @@ void func_01B008A8(W3Task *t)
     VEC3_SUB(n, q, p);
     steps = (int)(rcVec3fLength((Vec4 *)n) / 6.0f);
     k = 1.0f / (float)steps;
-    __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(k));
-    VEC3_SCALE(n, n, ki);
-    spx = t->sp;
+    VEC3_SCALE(n, n, k);
     o->pos[0] = p[0];
     o->pos[1] = p[1];
     o->pos[2] = p[2];
@@ -175,7 +171,7 @@ void func_01B008A8(W3Task *t)
     o->scale[1] = 0.17f;
     o->scale[2] = 0.17f;
     o->scale[3] = 0;
-    t->frame[spx].arg1 = steps;
+    t->frame[t->sp].arg1 = steps;
     func_001A4288(0);
     func_0019FFD0(&D_00313CB0, o, 0, 1);
     func_001A1D08(t, func_01B00A20);
