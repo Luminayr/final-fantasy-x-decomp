@@ -1,12 +1,11 @@
 #include "common.h"
+#include "p7_overlay.h"
 
 extern s32 D_01B00AB4;
 extern float D_01B00B80;
 extern s32 D_01B00C48;
 extern s32 D_01B00D58;
 
-extern void func_00173720(float *);
-extern void func_00173740(int *);
 
 int func_01B018D0(void)
 {

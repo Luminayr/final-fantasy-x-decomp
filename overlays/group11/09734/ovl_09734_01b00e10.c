@@ -1,9 +1,7 @@
 #include "common.h"
+#include "p7_overlay.h"
 
-extern int func_001B4E18(int);
 struct Chr;
-extern void *MsGetChrHandle(int arg);
-extern float func_001109E0(struct Chr *chr);
 
 float func_01B00E10(int a0)
 {

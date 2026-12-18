@@ -1,5 +1,6 @@
 #include "common.h"
 #include "vu0.h"
+#include "p7_overlay.h"
 
 struct Ovl9621Node;
 struct Ovl9621Ctx;
@@ -43,11 +44,7 @@ typedef struct Ovl9621Ctx {
     u8 b05;                 /* 0x05 */
 } Ovl9621Ctx;
 
-extern void func_00173650(int *a0);
-extern void func_00173720(float *a0);
 extern void func_00173A38(int *a0);
-extern void yiRenderEnable(int a0);
-extern void yiRenderDisable(int a0);
 extern void func_01B0ACB0(void *a0);
 
 void func_01B0AD38(Ovl9621Ctx *ctx) {

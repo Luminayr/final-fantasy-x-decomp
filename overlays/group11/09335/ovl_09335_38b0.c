@@ -1,4 +1,5 @@
 #include "common.h"
+#include "p1_overlay.h"
 
 typedef struct S38Sub {
     u8 pad00[0x1E];
@@ -20,11 +21,9 @@ typedef struct S38Th {
     void *res360[18];
 } S38Th;
 
-extern S38Sub *opus_no_get(void *obj300, S38Sub *sub, short id);
 struct OpD07A0Out;
 extern void func_002D07A0(int a0, s16 id, struct OpD07A0Out *out);
 extern void op_unit_m_scale(void *dst, float scale);
-extern void *opus_local_get(S38Th *th, S38Sub *sub);
 extern void func_002DD610(void *m40, float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7, float f8);
 extern void func_01B03A08(void *obj, S38Sub *sub, S38Sub *other, void *buf, s16 *pc, S38Th *th, void *local, void *m40);
 

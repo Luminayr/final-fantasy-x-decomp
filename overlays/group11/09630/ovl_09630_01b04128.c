@@ -1,10 +1,9 @@
 #include "three_pass_mesh_state.h"
+#include "p1_overlay.h"
 
 extern MeshEffect09630 *D_01B0C0B0;
 extern void func_01B073E8(void *);
 extern void *func_01B04BF0(int);
-extern int Ch_TextureSetImageBase(void *, int, int);
-extern int Ch_TextureSetClutBase(void *, int, int);
 
 void func_01B04128(void)
 {

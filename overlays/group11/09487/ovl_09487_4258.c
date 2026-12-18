@@ -1,10 +1,9 @@
 #include "common.h"
+#include "p7_overlay.h"
 
 extern float D_01B00AA0;
 extern int D_01B00AC4;
 
-extern void func_00173720(float *);
-extern void func_00173740(int *);
 
 int func_01B04258(void)
 {

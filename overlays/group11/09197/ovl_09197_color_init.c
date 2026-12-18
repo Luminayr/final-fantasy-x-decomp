@@ -1,4 +1,5 @@
 #include "vu0.h"
+#include "p7_overlay.h"
 
 typedef struct {
     void *descriptor;
@@ -11,8 +12,6 @@ typedef struct {
 
 extern u8 D_01B08CF0[];
 extern void func_01B0C720(ColorEffect_09197_color_init **);
-extern void func_00173740(int *);
-extern void yiRenderEnable(int);
 
 /* DEBT(REG): the original helper uses $2 to broadcast 128.0f
  * as the intensity to a float color and its packed integer counterpart. */

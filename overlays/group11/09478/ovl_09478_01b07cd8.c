@@ -2,6 +2,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "p1_overlay.h"
 typedef struct {
     u32 w00;
     int w04;
@@ -21,9 +22,6 @@ extern void func_01B0A0D0(void *p, int a1);
 extern void func_01B0B3B0(P8Task *arg0);
 extern void func_01B0C5E8(float m[4][4], float *rot);
 
-extern int Ch_TextureSetImageBase(void *tex, int a1, int a2);
-extern int Ch_TextureSetClutBase(void *tex, int a1, int a2);
-extern void Ch_TextureLoadImage(void *tex, int a1);
 
 static inline void wrap_add(float *p, float d) {
     float v = *p + d;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "chr_vu0.h"
+#include "p1_overlay.h"
 
 typedef struct {
     u8 pad00[0x1C];
@@ -100,8 +101,6 @@ extern Copy16 D_01B0DEF0;
 
 extern void Sg_LightGetDir(s32, float *);
 extern void Sg_LightGetColor(s32, float *);
-extern void Ch_TextureLoadImage(Chr *, s32);
-extern void func_0010D4D8(Chr *, s32);
 extern float func_00110AF0(Chr *);
 extern void *func_002B3888(s32 size);
 extern void func_002B39C0(s32 size);

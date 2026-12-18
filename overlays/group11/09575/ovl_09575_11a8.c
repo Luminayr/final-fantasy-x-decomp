@@ -2,6 +2,7 @@
 #include "particle_runtime.h"
 
 #include "ovl_resident.h"
+#include "p6_overlay.h"
 extern u8 D_01B93DE0[];
 extern u8 D_01B047B0[];
 extern T6_PrOps D_01B00040[];
@@ -26,9 +27,7 @@ extern int D_01B008B4;
 extern int D_01B008BC;
 
 extern int op_oef2_sound_cue_multi(void *, u16, u16, int);
-extern int MsGetEff2Chr(int);
 extern void *MsGetChrHandle(int);
-extern u8 *MsGetTargetList(int, int *);
 extern int MsGetMotionNum(int);
 extern void func_01B01BD0(void *, void *, int);
 

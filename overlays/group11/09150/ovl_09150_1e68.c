@@ -2,6 +2,7 @@
 #include "color_transition.h"
 #include "effect_resource_nodes.h"
 #include "vector_ops.h"
+#include "p7_overlay.h"
 
 typedef struct {
     u8 pad00[0x18];
@@ -62,10 +63,7 @@ extern void func_01B02E70(void *), func_01B07E78(void *), func_01B0AFC0(void *),
     func_01B071C0(void *), func_01B02B40(void *), func_01B0B830(void *), func_01B072F0(void *),
     func_01B08348(void *), func_01B096D0(void *), func_01B02D98(void *), func_01B073D0(void *),
     func_01B0C888(void *);
-extern void func_002DD0B0(float *, const float *), MsGetChrBtlPos(int id, float *v);
-extern int MsSetChrTransparent(int id, float f, int b), MsSetChrVisible(int a, int b), func_001C5E90(int id, int v, int z);
 extern s8 MsEffectGetTargetFlag(u8 id);
-extern u8 *MsGetBattleList(int, int *);
 
 #define DEF_CALL1(name) static __inline__ void call_##name(void *a) { void *m[1]; m[0] = a; name(m); }
 #define DEF_CALL2(name) static __inline__ void call_##name(void *a, void *b) { void *m[2]; m[0] = a; m[1] = b; name(m); }

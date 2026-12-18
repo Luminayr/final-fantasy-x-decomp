@@ -4,6 +4,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "p1_overlay.h"
 extern float func_00110AF0(void *);
 typedef float Mtx4[4][4];
 
@@ -14,9 +15,6 @@ extern void func_01B082F0(Mtx4, void *);
 extern void func_01B06120(Mtx4, Mtx4);
 extern void func_01B062D0(Mtx4);
 extern void func_01B062A0(Mtx4);
-extern int Ch_TextureSetImageBase(void *, s32, s32);
-extern int Ch_TextureSetClutBase(void *, s32, s32);
-extern void Ch_TextureLoadImage(void *, s32);
 
 void func_01B04478(float *angles, float *position, s32 alpha) {
     OverlayDraw draw;

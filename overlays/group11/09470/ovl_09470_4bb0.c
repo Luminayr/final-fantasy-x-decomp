@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "p1_overlay.h"
 typedef struct {
     u8 pad00[0x1C];
     void (*visit)(void *);
@@ -72,8 +73,6 @@ extern Copy16_09470_4bb0 D_01B701D0;
 
 extern void Sg_LightGetDir(s32, float *);
 extern void Sg_LightGetColor(s32, float *);
-extern void Ch_TextureLoadImage(Chr *, s32);
-extern void func_0010D4D8(Chr *, s32);
 extern float func_00110AF0(Chr *);
 
 extern void func_01B03F40(DrawCtx_09470_4bb0 *);

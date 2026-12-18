@@ -1,10 +1,10 @@
 #include "p8_particle_setup.h"
 #include "p9_vm.h"
 #include "p8_types.h"
+#include "p7_overlay.h"
 
 extern u8 D_01B72840[];
 extern u8 D_01B00040[];
-extern P9Word D_01B00568[];
 extern int D_01B00628[];
 extern int D_01B07E00;
 extern P8PppMgr D_01B07E08;
@@ -26,7 +26,6 @@ extern void func_01B07A90(P9Vm *, P9Word *);
 extern void func_01B040C0(int);
 extern P8Task *func_01B04850(P8TaskFn);
 extern void func_01B04A18(P8Task *);
-extern void func_01B01630(P8Task *);
 extern void func_01B016A8(P8Task *);
 
 int func_01B014D8(void)

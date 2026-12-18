@@ -4,6 +4,7 @@
 #include "ffx/mdc_model.h"
 
 #include "ovl_resident.h"
+#include "p1_overlay.h"
 typedef struct {
     u8 pad00[4];
     u32 offset;
@@ -33,8 +34,6 @@ typedef struct {
     u32 uv[3];
 } TriDst;
 
-extern int Ch_TextureSetImageBase(void *, s32, s32);
-extern int Ch_TextureSetClutBase(void *, s32, s32);
 struct Chr;
 extern s32 g_fn_2f90(MdcHdr *, void *, void *, float *, float *, void *, void *);
 extern void g_fn_34f0(void *, void *, s32);

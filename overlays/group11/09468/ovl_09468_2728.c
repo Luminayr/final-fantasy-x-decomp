@@ -3,18 +3,15 @@
 #include "ovl_09468_node.h"
 
 #include "ovl_resident.h"
+#include "p6_overlay.h"
 extern HeapMgr *D_006A3924;
 extern float D_006A3930[16];
-extern float D_006A3970[16];
 extern float D_006A39B0[16];
-extern float D_006A3A70[16];
 extern float D_006A3AB0[16];
 extern float D_006A3BB0[4];
-extern int D_006A3BC4;
 extern int D_006A3BCC;
 extern int g_ovl_w_48;
 
-extern void func_002DD050(float *, float *, float *);
 extern void fn_ovl_2ce0(void *);
 
 void ovl_09468_2728(void *node, void *unused)
