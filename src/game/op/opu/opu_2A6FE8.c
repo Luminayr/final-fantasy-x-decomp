@@ -834,16 +834,15 @@ void op_2point_shadow(OpWeaponTrail *s, void *a1, void *a2)
             rem = ((s16)s->subdivisions);
             tt = u0 - cnt;
             r3 = -1;
+            __asm__ volatile("" : "+r"(r3), "+r"(i)); /* DEBT(ORDER): set up the copy loop before publishing the first pair. */
             rem = k * rem;
             tt += 1;
-            __asm__(""); /* DEBT(ORDER): prepare the clamp and sample difference before the product. */
             tt <<= 16;
             dst = buf;
             idx = tt >> 16;
             et = cnt << 16;
             r3 = r3 < idx;
             i = 0;
-            __asm__ volatile("" : "+r"(r3), "+r"(i)); /* DEBT(ORDER): set up the copy loop before publishing the first pair. */
             s->firstPair = rem;
             if (!r3) {
                 idx = 0;

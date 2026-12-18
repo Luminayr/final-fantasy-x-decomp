@@ -60,11 +60,11 @@ int func_01B010F8(float *out, float *p1, float *p2, float radius)
     }
 
     {
-        register float cx __asm__("$f1") = center[0]; /* DEBT(REG): pin to match ee-gcc register allocation */
+        float cx = center[0]; /* DEBT(REG): pin to match ee-gcc register allocation */
         float cz = center[2];
         x1 += cx;
-        z1 += cz;
         z2 += cz;
+        z1 += cz;
         x2 += cx;
     }
 

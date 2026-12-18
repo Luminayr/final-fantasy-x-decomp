@@ -386,11 +386,11 @@ int func_00242D00(int a)
 
 void TkMenuExchangePlayerPos(int first, int unused_a1)
 {
-    register int a1_in __asm__("$5");
+    int a1_in;
     int count[2];
     int position = a1_in;
-    int second = position;
     int player = D_0069BBA0[first];
+    int second = position;
     int other;
     int i;
     u8 *party;

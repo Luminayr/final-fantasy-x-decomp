@@ -415,13 +415,13 @@ u16 func_002CF8B8(Oef2Clut *clut, s32 value)
 s32 func_002CF8D0(Oef2Clut *clut, s32 arg1)
 {
     s32 result;
+    /* DEBT(REG): Keep the halfword in a1 while preparing the return value. */
     u16 address;
 
     /* DEBT(ORDER): Keep the flag store ahead of the header halfword update. */
-    __asm__("");
     address = (arg1 & 0x3FFF) + (clut->address & 0x3C);
-    result = address;
     clut->address = address;
+    result = address;
     clut->relocated = 1;
     return result;
 }

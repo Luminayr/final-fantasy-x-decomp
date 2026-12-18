@@ -114,9 +114,9 @@ again:
         {
             float f0 = 1.0f;
             float f1 = 0.2f;
-            register Args24 *v1 __asm__("$3");
-            Args24 *a0r;
+            Args24 *v1;
             void *p500;
+            Args24 *a0r;
             __asm__("" : "+f"(f0), "+f"(f1));
             v1 = &args.s10.a10;
             args.s10.a10.p00 = st->sB0;
