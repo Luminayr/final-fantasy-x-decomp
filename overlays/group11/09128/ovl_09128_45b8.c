@@ -134,7 +134,6 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
     register s32 r_t0 __asm__("$8"); /* DEBT(REG): pin to match ee-gcc allocation */
     s32 r_t1;
     register s32 r_t2 __asm__("$10"); /* DEBT(REG): pin to match ee-gcc allocation */
-    register s32 alpha_scale __asm__("$23") = alpha_scale_arg; /* DEBT(REG): pin to match ee-gcc allocation */
     float rot_mtx[16] __attribute__((aligned(16)));
     float vec_one[4] __attribute__((aligned(16)));
     float vec_half[4] __attribute__((aligned(16)));
@@ -269,7 +268,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         *(u32 *)(s2 + 0) = s0[0];
                         *(u32 *)(s2 + 4) = s0[1];
                         *(u32 *)(s2 + 8) = s0[2];
-                        *(s32 *)(s2 + 12) = div_alpha(s0[3] * alpha_scale, 128);
+                        *(s32 *)(s2 + 12) = div_alpha(s0[3] * alpha_scale_arg, 128);
                         __asm__ volatile("lq       $7, 0(%1)\n"
                                          "sq       $7, 0(%0)"
                                          :
@@ -301,7 +300,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         *(u32 *)(s2 + 8) = s0[6];
                         {
                             s32 d128 = 128;
-                            *(s32 *)(s2 + 12) = div_alpha(s0[7] * alpha_scale, d128);
+                            *(s32 *)(s2 + 12) = div_alpha(s0[7] * alpha_scale_arg, d128);
                         }
                         __asm__ volatile("lq       $7, 0(%1)\n"
                                          "sq       $7, 0(%0)"
@@ -334,7 +333,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         *(u32 *)(s2 + 8) = s0[10];
                         {
                             s32 d128 = 128;
-                            *(s32 *)(s2 + 12) = div_alpha(s0[11] * alpha_scale, d128);
+                            *(s32 *)(s2 + 12) = div_alpha(s0[11] * alpha_scale_arg, d128);
                         }
                         __asm__ volatile("lq       $7, 0(%1)\n"
                                          "sq       $7, 0(%0)"
