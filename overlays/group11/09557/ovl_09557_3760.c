@@ -76,7 +76,7 @@ loop:
             u8 *s7 = fp + 0x670;
             u8 *s3 = fp + 0x700;
             u8 *p7a0 = fp + 0x7A0;
-            register u8 *s4 __asm__("$20") = fp + 0x6A0; /* DEBT(REG): pin to match ee-gcc register allocation */
+            u8 *s4 = fp + 0x6A0; /* DEBT(REG): pin to match ee-gcc register allocation */
             u8 *s6 = fp + 0x80;
             register u8 *s5 __asm__("$21") = fp + 0x6D0; /* DEBT(REG): pin to match ee-gcc register allocation */
             u8 *p6c0;
@@ -256,7 +256,7 @@ loop:
                 void **p_arg;
                 *(s32 *)(fp + 0x760) = 0;
                 p_arg = a10.p;
-                __asm__ volatile("" : "+r"(p_arg)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__ volatile("" : "+r"(p_arg) : "r"(s4)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 *(volatile s32 *)(fp + 0x764) = 0;
                 *(volatile s32 *)(fp + 0x750) = 0;
                 *(volatile s32 *)(fp + 0x754) = 0;

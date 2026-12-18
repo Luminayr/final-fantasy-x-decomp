@@ -880,8 +880,8 @@ int Ch_SetSequence(Chr *chr, u32 seq)
                 }
             }
         } else {
-            register MotionTblOld2 *old __asm__("$4") = m->p10C;
-            register MotionTblOld2 *old2 __asm__("$6") = old;
+            MotionTblOld2 *old = m->p10C;
+            MotionTblOld2 *old2 = old;
             if (old != 0) {
                 s32 i = 0;
                 if (old->count > 0) {
@@ -897,7 +897,7 @@ int Ch_SetSequence(Chr *chr, u32 seq)
                                 goto done_old;
                             }
                             v = (s32)((u32)old + (i << 2));
-                            __asm__("" : "+r"(v));
+                            __asm__("" : "+r"(v), "+r"(old) : "r"(old2));
                             v = (s32)*(ChrBoneRemap **)((u32)v + 16);
                             hv = (s16)((ChrBoneRemap *)v)->h00;
                         } while (hv != (s32)grp);

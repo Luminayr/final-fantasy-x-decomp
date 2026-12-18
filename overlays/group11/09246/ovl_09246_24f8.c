@@ -80,9 +80,9 @@ void func_01B024F8(Task_09246_24f8 *task)
     register u32 r5 __asm__("$5");
     register u32 r16 __asm__("$16");
     register u32 r17 __asm__("$17");
-    register u32 r18 __asm__("$18") = 0x01B00000;
+    u32 r18 = 0x01B00000;
     u32 r19;
-    register int *s5 __asm__("$21");
+    int *s5;
     Frame stk;
     Effect *effect = task->effect;
 
@@ -97,7 +97,7 @@ retry:
         {
             r2 = (u32)&D_01B005CC;
             r19 = 0x01B00000;
-            __asm__ volatile("" : "+r"(r19));
+            __asm__ volatile("" : "+r"(r19), "+r"(r18), "+r"(s5));
             s0 = &stk.u;
             r19 = r19 + 0x9A8;
             r5 = *(int *)r2;
@@ -106,7 +106,7 @@ retry:
             __asm__("");
             r2 = r18 + 0xA20;
             r17 = 0x01B00000;
-            __asm__ volatile("" : "+r"(r17));
+            __asm__ volatile("" : "+r"(r17), "+r"(r18), "+r"(s5));
             stk.u.init.pool = (P6ChrGroup *)r2;
             s1 = (u8 *)(r17 + 0x1050);
             __asm__("" :  : "r"(s1));

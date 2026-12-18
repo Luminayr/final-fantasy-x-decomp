@@ -502,7 +502,7 @@ retry:
     case 30:
         if (s->timer >= 80) {
             /* DEBT(REG): Keep the shared callback argument in s0 across calls. */
-            register MsgU *command __asm__("$16");
+            MsgU *command;
             /* DEBT(REG): Keep the position in s1 while the scale address is updated in s2. */
             register SceneVectorNode *p4e20 asm("$17");
             SceneVectorNode *p4e50;
@@ -519,13 +519,13 @@ retry:
             asm("" : "+r"(command));
             (&m60.h.p)->p0 = p4e20;
             /* DEBT(ORDER): Keep the position store ahead of the state update. */
-            asm("");
+            __asm__ volatile("" : "+r"(command) :  : "memory");
             *(u32 *)&D_01B0ACA8.state = 160;
             r_4 = (u32)command;
             component = &D_01B05210[1];
             (&command->vectorNode)->parent = parent;
             /* DEBT(ORDER): Leave the next position calculation in the call delay slot. */
-            asm("");
+            __asm__ volatile("" : "+r"(command) :  : "memory");
             p4e50 = p4e20 + 1;
             func_01B16A10((MsgU *)r_4);
             /* DEBT(ORDER): Load the unit scale before the position query. */

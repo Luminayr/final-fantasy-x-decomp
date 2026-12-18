@@ -826,7 +826,7 @@ retry:
             AnimationNode *particle;
             P6Node *f70;
             /* DEBT(REG): Retain the second scale in s7 through the first transform setup. */
-            register P6Node30 *scale2 asm("$23");
+            P6Node30 *scale2;
             ComponentTransformNode *d30;
             AnimationNode *trail;
             u8 *eb50;
@@ -976,7 +976,7 @@ retry:
                 Msg60 *arg981;
                 r_3 = (s32)position;
                 /* DEBT(ORDER): Keep the offset and position live while reserving v0 for rotation setup. */
-                asm("" : "+r"(r_3) : "f"(five) : "$2");
+                __asm__("" : "+r"(r_3), "+r"(scale2) : "f"(five) : "$2");
                 *(volatile float *)&((P6Node30 *)r_3)->v.x = 0.0f;
                 angle = &D_01B05150_c52;
                 *(volatile float *)&((P6Node30 *)r_3)->v.z = five;

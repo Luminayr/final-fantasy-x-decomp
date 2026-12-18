@@ -92,7 +92,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                         s32 k = ntri;
                         do {
                             register u8 *p0 __asm__("$7") = verts + (*(u16 *)(tri + 0) << 4);
-                            register u8 *p1 __asm__("$6") = verts + (*(u16 *)(tri + 2) << 4);
+                            u8 *p1 = verts + (*(u16 *)(tri + 2) << 4);
                             register u32 r5 __asm__("$5") = (u32)(verts + (*(u16 *)(tri + 4) << 4));
                             u32 v0;
                             register u32 v1 __asm__("$3");
@@ -276,7 +276,7 @@ void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
                                              : "memory");
                             *(u_long64 *)(outp + 0) = hdr;
                             *(u32 *)(outp + 8) = 0;
-                            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                            __asm__ volatile("" : "+r"(p1) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
 
                             dst += 0x300;
                             total += 6;

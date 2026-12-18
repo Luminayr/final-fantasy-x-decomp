@@ -182,7 +182,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
         u8 *p7a30;
         u8 *p80a0;
         List7B20 *list;
-        register s32 j __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        s32 j; /* DEBT(REG): pin to match ee-gcc register allocation */
         if (obj->timer < 20) {
             break;
         }
@@ -239,7 +239,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         k160 = hv0_a - 0x7E70;
                         f1 = 6.0f;
                         hv1 = 0x01B00000;
-                        __asm__ volatile("" : "+r"(hv1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__ volatile("" : "+r"(hv1), "+r"(j)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         *(float *)(p7a30 + 0x30) = f2;
                         v1_6a0 = hv1 + 0x06A0;
                         *(float *)(p7a30 + 0x34) = f0;
@@ -247,7 +247,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         *(float *)(p7a30 + 0x38) = f1;
                         msg.w[3] = k160;
                         k160 = 0x01B10000;
-                        __asm__("" : "+r"(k160));
+                        __asm__("" : "+r"(k160), "+r"(j));
                         v0_8060 = k160 - 0x7FA0;
                         msg.w[0] = (u32)p7910;
                         __asm__ volatile("" : "+f"(f0), "+f"(f1));

@@ -312,7 +312,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     float ang;
     u8 *p100;
     u8 *pt;
-    register int i __asm__("$17"); /* DEBT(REG): reuse s1 for both marker counters */
+    int i; /* DEBT(REG): reuse s1 for both marker counters */
     int n;
     int col; /* DEBT(REG): keep the circle colour in s7 across rotation calls */
     register s32 r4 __asm__("$4"); /* DEBT(REG): reuse a0 for rotated point address and blend mode */
@@ -405,7 +405,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
                 u8 *x2 = p100;
                 func_002B64B0(x0, x1, x2, ang);
             }
-            __asm__(""); /* DEBT(ORDER): finish rotation before decrementing the counter */
+            __asm__ volatile("" : "+r"(i) :  : "memory"); /* DEBT(ORDER): finish rotation before decrementing the counter */
             i--;
             func_002B37A8();
             marker->high.bytes[4] = 0;

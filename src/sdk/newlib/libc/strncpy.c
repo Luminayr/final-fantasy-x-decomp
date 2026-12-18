@@ -11,7 +11,7 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
     register u_long128 payload __asm__("$3");
     unsigned before;
     register char *result __asm__("$8") = dst;
-    register u32 r7 __asm__("$7") = (u32)source | (u32)dst;
+    u32 r7 = (u32)source | (u32)dst;
     register unsigned width __asm__("$9");
     register unsigned quadWidth __asm__("$10") = 16;
     register unsigned long r2 __asm__("$2");
@@ -154,6 +154,6 @@ bytes:
             } while (before);
     }
 done:
-    __asm__ volatile("" : : "r"(before)); /* DEBT(ORDER): Retain the count observed before decrement through the return path. */
+    __asm__ volatile("" : "+r"(r7) : "r"(before)); /* DEBT(ORDER): Retain the count observed before decrement through the return path. */
     return result;
 }

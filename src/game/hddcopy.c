@@ -708,7 +708,7 @@ int func_00167488(void)
     int ret;
     s64 rem;
     s64 lba;
-    register s32 lba32 __asm__("$19");
+    s32 lba32;
     Rec597490 *rec_base;
     s32 prog;
     register s32 chunk __asm__("$20");
@@ -801,7 +801,7 @@ int func_00167488(void)
                 }
             }
             func_002FC768(fd);
-            __asm__("");
+            __asm__ volatile("" : "+r"(lba32) :  : "memory");
             goto unlink_and_retry; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         big_chunk:

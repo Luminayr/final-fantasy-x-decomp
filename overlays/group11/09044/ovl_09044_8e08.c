@@ -266,7 +266,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
         if (cnt0 != 0) {
             do {
                 /* DEBT(REG): Retail clears a0 at triangle entry even though its value is unused. */
-                register u32 a0_z __asm__("$4") = 0;
+                u32 a0_z = 0;
                 /* DEBT(FAKE): Reproduce the unused zero assigned at each triangle entry. */
                 __asm__("" :  : "r"(a0_z));
 
@@ -454,7 +454,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                         ((F4bTriPkt *)r9)->tag2 = q2;
                     }
                     /* DEBT(ORDER): Finish the secondary tag before the vertex color stores. */
-                    __asm__("");
+                    __asm__ volatile("" : "+r"(a0_z) :  : "memory");
 
                     r2 = 0x80808080;
                     __asm__ volatile("pextlb   %0, $0, %1\n"

@@ -231,7 +231,7 @@ void func_01B02500(Arg2500 *a0)
 
     case 10:
     {
-        register float *vp __asm__("$23") = st.a.m1.f; /* DEBT(REG): pin to match ee-gcc allocation */
+        float *vp = st.a.m1.f; /* DEBT(REG): pin to match ee-gcc allocation */
         float z;
         func_001CE050(D_01B005A8, 0xB2);
         {
@@ -260,9 +260,9 @@ void func_01B02500(Arg2500 *a0)
             a0m = mp;
             p00 = st.a.m0.m42c0.p00;
             f02 = 0.02f;
-            __asm__ volatile("" : "+f"(f02), "+r"(a0m)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+f"(f02), "+r"(a0m) : "r"(vp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             st.a.m1.f[0] = z;
-            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(vp) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             st.a.m1.f[1] = f04;
 
             st.a.m1.f[3] = z;

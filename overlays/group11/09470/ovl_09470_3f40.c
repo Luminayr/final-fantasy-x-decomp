@@ -11,7 +11,7 @@ void func_01B03F40(void *ctxArg)
     register u8 *cur __asm__("$8");
     ChrTri *tri;
     register ChrPrim *prim __asm__("$9");
-    register u32 r5 __asm__("$5");
+    u32 r5;
     register u8 *r6 __asm__("$6");
     ChrTri *next_tri;
     u_long128 *tbl;
@@ -137,7 +137,7 @@ void func_01B03F40(void *ctxArg)
                                     c256 = 0x100;
                                     *d2_qwc = qwc;
                                     r5 = 0x1C00;
-                                    __asm__ volatile("" : "+r"(c256) : "r"(r5), "r"(qwc));
+                                    __asm__ volatile("" : "+r"(c256), "+r"(r5) : "r"(qwc));
                                     *d2_chcr = c256;
                                     toggle = spr->buf_toggle + 1;
                                     spr->buf_toggle = toggle;

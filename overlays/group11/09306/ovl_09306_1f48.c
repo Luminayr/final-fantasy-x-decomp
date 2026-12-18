@@ -168,7 +168,7 @@ void func_01B01F48(Arg1F48 *a0)
     case_11:
         if (fp->timer >= 45) {
             /* DEBT(REG): Keep s1 in $17 to match the original register allocation. */
-            register Sub1340 *s1 __asm__("$17") = &D_01B01340;
+            Sub1340 *s1 = &D_01B01340;
             u8 *v0 = D_01B011E0;
             Sub14F0 *s3 = &D_01B014F0;
             Sub12E0 *s0 = &D_01B012E0;
@@ -207,10 +207,10 @@ void func_01B01F48(Arg1F48 *a0)
                 {
                     void **a0m = q;
                     /* DEBT(ORDER): Keep a0m, f1 live at this point to preserve instruction scheduling. */
-                    __asm__ volatile("" : "+f"(f1));
+                    __asm__ volatile("" : "+f"(f1), "+r"(s1));
                     s0->f2C = f1;
                     /* DEBT(ORDER): Keep a0m, q live at this point to preserve instruction scheduling. */
-                    __asm__("" : "+r"(a0m), "+r"(q));
+                    __asm__("" : "+r"(a0m), "+r"(q), "+r"(s1));
                     q[2] = d760;
                     q[1] = (void *)r18;
                     msg1[4] = s4;
