@@ -1,19 +1,29 @@
-#include "point_projection.h"
 /* The transformation matrix is live in vf1 through vf4 on entry. */
-void func_01B00E40(float *src, float *dst, int n) {
-    /* DEBT(REG): retail compares the hardware zero register as its first operand. */
-    register int zero __asm__("$0");
-    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(src) : "memory");
-    PROJECT_ACCUMULATE_XYZ();
-    do {
-        VU0_OP("vmaddw.xyzw $vf30, $vf4, $vf31w");
-        VU0_OP("vdiv Q, $vf0w, $vf30w");
-        src = nextProjectionPoint(src);
-        VU0_LQC2(31, 0, src);
-        n = remainingProjectionPoints(n);
-        PROJECT_ACCUMULATE_XYZ();
-        PROJECT_DIVIDE();
-        VU0_SQC2(30, 0, dst);
-        dst = nextProjectionPoint(dst);
-    } while (zero != n);
+void func_01B00E40(float *src, float *dst, int n)
+{
+    __asm__ volatile(
+        ".set noreorder\n\t"
+        "lqc2        $vf31, 0(%0)\n\t"
+        "vmulax.xyzw ACC, $vf1, $vf31x\n\t"
+        "vmadday.xyzw ACC, $vf2, $vf31y\n\t"
+        "vmaddaz.xyzw ACC, $vf3, $vf31z\n"
+        "1:\n\t"
+        "vmaddw.xyzw $vf30, $vf4, $vf31w\n\t"
+        "vdiv        Q, $vf0w, $vf30w\n\t"
+        "addi        %0, %0, 16\n\t"
+        "lqc2        $vf31, 0(%0)\n\t"
+        "addi        %2, %2, -1\n\t"
+        "vmulax.xyzw ACC, $vf1, $vf31x\n\t"
+        "vmadday.xyzw ACC, $vf2, $vf31y\n\t"
+        "vmaddaz.xyzw ACC, $vf3, $vf31z\n\t"
+        "vwaitq\n\t"
+        "vmulq.xyz   $vf30, $vf30, Q\n\t"
+        "vmulq.w     $vf30, $vf0, Q\n\t"
+        "sqc2        $vf30, 0(%1)\n\t"
+        "bne         $0, %2, 1b\n\t"
+        "addi        %1, %1, 16\n\t"
+        ".set reorder"
+        : "+r"(src), "+r"(dst), "+r"(n)
+        :
+        : "memory");
 }

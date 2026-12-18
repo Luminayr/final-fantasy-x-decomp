@@ -3,7 +3,6 @@
 #include "p4_overlay.h"
 #include "ffx/particle_work_ext.h"
 #include "ffx/menu_to_ext.h"
-#include "vu0.h"
 
 typedef union {
     OpChain10 chain;
@@ -56,36 +55,216 @@ extern void func_002B56D8(void *, void *, void *);
 extern void func_002B52C0(void *dst, void *src, void *rotation);
 
 /* ACC-based 4x4 transform of one row: dst = a*src.x + b*src.y + c*src.z + d*w.w */
-#define APPLY(dst, src, a, b, c, d, w)                                                                       \
-    VU0_OP("vmulax.xyzw ACC, $vf" #a ", $vf" #src "x");                                                      \
-    VU0_OP("vmadday.xyzw ACC, $vf" #b ", $vf" #src "y");                                                     \
-    VU0_OP("vmaddaz.xyzw ACC, $vf" #c ", $vf" #src "z");                                                     \
-    VU0_OP("vmaddw.xyzw $vf" #dst ", $vf" #d ", $vf" #w "w")
-/* Transform a vertex by the shard matrix and divide by w. */
-#define PROJECT(i)                                                                                           \
-    APPLY(i, i, 20, 21, 22, 23, 0);                                                                          \
-    VU0_OP("vdiv Q, $vf0w, $vf" #i "w");                                                                     \
-    VU0_OP("vwaitq");                                                                                        \
-    VU0_OP("vmulq.xyzw $vf" #i ", $vf" #i ", Q")
+#define SHARD_APPLY(dst, src, a, b, c, d, w)                                                                 \
+    "vmulax.xyzw ACC, $vf" #a ", $vf" #src "x\n\t"                                                           \
+    "vmadday.xyzw ACC, $vf" #b ", $vf" #src "y\n\t"                                                          \
+    "vmaddaz.xyzw ACC, $vf" #c ", $vf" #src "z\n\t"                                                          \
+    "vmaddw.xyzw $vf" #dst ", $vf" #d ", $vf" #w "w\n\t"
 
-/* DEBT(FAKE): Integer loads/stores of the handwritten packet loop, one instruction each, so they keep their place
- * between the VU0/MMI instructions. */
-#define SHARD_LW(d, off, p) __asm__ volatile("lw %0, " #off "(%1)" : "=r"(d) : "r"(p))
-#define SHARD_LWU(d, off, p) __asm__ volatile("lwu %0, " #off "(%1)" : "=r"(d) : "r"(p))
-#define SHARD_SQ(v, off, p) __asm__ volatile("sq %0, " #off "(%1)" : : "r"(v), "r"(p) : "memory")
+/* Transform a vertex by the shard matrix and divide by w. */
+#define SHARD_PROJECT(i)                                                                                     \
+    SHARD_APPLY(i, i, 20, 21, 22, 23, 0)                                                                     \
+    "vdiv Q, $vf0w, $vf" #i "w\n\t"                                                                          \
+    "vwaitq\n\t"                                                                                             \
+    "vmulq.xyzw $vf" #i ", $vf" #i ", Q\n\t"
+
+#ifdef DRAW_SHARDS_NO_DELAY_SLOTS
+#define SHARD_LOAD_OUT_AND_CHECK                                                                             \
+    "lw %1, 0x20(%2)\n\t"                                                                                    \
+    "beqz $14, 5f\n\t"                                                                                       \
+    "nop\n"
+#define SHARD_CLAMP_MAX                                                                                      \
+    "addiu $2, $0, 4095\n\t"                                                                                 \
+    "b 3f\n\t"                                                                                               \
+    "nop\n\t"                                                                                                \
+    "nop\n"
+#define SHARD_LOOP_END                                                                                       \
+    "addiu %0, %0, 256\n\t"                                                                                  \
+    "bgtz $14, 1b\n\t"                                                                                       \
+    "nop\n\t"                                                                                                \
+    "nop\n"
+#else
+#define SHARD_LOAD_OUT_AND_CHECK                                                                             \
+    "beqz $14, 5f\n\t"                                                                                       \
+    "lw %1, 0x20(%2)\n"
+#define SHARD_CLAMP_MAX                                                                                      \
+    "b 3f\n\t"                                                                                               \
+    "addiu $2, $0, 4095\n\t"                                                                                 \
+    "nop\n"
+#define SHARD_LOOP_END                                                                                       \
+    "bgtz $14, 1b\n\t"                                                                                       \
+    "addiu %0, %0, 256\n\t"                                                                                  \
+    "nop\n"
+#endif
+
+/* INLINE_ASM: Transform every live shard, build its GS triangle packet (STQ/RGBAQ/XYZF2), compute its depth
+ * bucket via pdivw overlapped with the header quadword copy, and link it into the ordering table.
+ * Consumes shard array p, scratchpad s, and preloaded thread world ($vf28..$vf31) / local ($vf24..$vf27)
+ * matrices; updates s->packet and s->drawn.
+ * Evidence: trapping add/addi arithmetic, explicit nop padding, .set noreorder delay-slot placement,
+ * COP2 macro-mode and MMI instructions, and fixed scratch registers ($2..$6, $10..$14) across the loop. */
+#define DRAW_SHARDS_EMIT_PACKETS(p, out, s)                                                                  \
+    __asm__ volatile(                                                                                        \
+        ".set noreorder\n\t"                                                                                 \
+        "addiu $12, $0, 0x1000\n\t"                                                                          \
+        "lui $10, 0xffff\n\t"                                                                                \
+        "dsrl32 $10, $10, 0\n\t"                                                                             \
+        "dsll32 $11, $10, 0\n\t"                                                                             \
+        "or $11, $11, $10\n\t"                                                                               \
+        "pcpyld $11, $10, $11\n\t"                                                                           \
+        "move $13, $0\n\t"                                                                                   \
+        "lw $14, 0x24(%2)\n\t"                                                                               \
+        SHARD_LOAD_OUT_AND_CHECK                                                                             \
+        "1:\n\t"                                                                                             \
+        "lw $2, 0xb0(%0)\n\t"                                                                                \
+        "blez $2, 4f\n\t"                                                                                    \
+        "nop\n\t"                                                                                            \
+        "nop\n\t"                                                                                            \
+        /* Alpha scale = remaining life, fixed 12. */                                                        \
+        "qmtc2 $2, $vf10\n\t"                                                                                \
+        "vitof12.xyzw $vf10, $vf10\n\t"                                                                      \
+        /* Shard matrix = shard rotation * effect local matrix, then * thread world matrix. */               \
+        "lqc2 $vf18, 240(%0)\n\t"                                                                            \
+        SHARD_APPLY(23, 18, 24, 25, 26, 27, 0)                                                               \
+        "lqc2 $vf20, 192(%0)\n\t"                                                                            \
+        "lqc2 $vf21, 208(%0)\n\t"                                                                            \
+        "lqc2 $vf22, 224(%0)\n\t"                                                                            \
+        SHARD_APPLY(20, 20, 28, 29, 30, 31, 20)                                                              \
+        SHARD_APPLY(21, 21, 28, 29, 30, 31, 21)                                                              \
+        SHARD_APPLY(22, 22, 28, 29, 30, 31, 22)                                                              \
+        SHARD_APPLY(23, 23, 28, 29, 30, 31, 23)                                                              \
+        "lqc2 $vf15, 16(%0)\n\t"                                                                             \
+        "lqc2 $vf16, 32(%0)\n\t"                                                                             \
+        "lqc2 $vf17, 48(%0)\n\t"                                                                             \
+        "vmove.w $vf15, $vf0\n\t"                                                                            \
+        "vmove.w $vf16, $vf0\n\t"                                                                            \
+        "vmove.w $vf17, $vf0\n\t"                                                                            \
+        SHARD_PROJECT(15)                                                                                    \
+        SHARD_PROJECT(16)                                                                                    \
+        SHARD_PROJECT(17)                                                                                    \
+        /* ST = packed 16-bit UV (fixed 12) * Q, with Q = 1/w of the projected vertex. */                    \
+        "lwu $2, 0x40(%0)\n\t"                                                                               \
+        "lwu $3, 0x44(%0)\n\t"                                                                               \
+        "lwu $4, 0x48(%0)\n\t"                                                                               \
+        "and $2, $2, $10\n\t"                                                                                \
+        "and $3, $3, $10\n\t"                                                                                \
+        "and $4, $4, $10\n\t"                                                                                \
+        "pextlh $2, $0, $2\n\t"                                                                              \
+        "pextlh $3, $0, $3\n\t"                                                                              \
+        "pextlh $4, $0, $4\n\t"                                                                              \
+        "pcpyld $2, $12, $2\n\t"                                                                             \
+        "pcpyld $3, $12, $3\n\t"                                                                             \
+        "pcpyld $4, $12, $4\n\t"                                                                             \
+        "qmtc2 $2, $vf1\n\t"                                                                                 \
+        "qmtc2 $3, $vf2\n\t"                                                                                 \
+        "qmtc2 $4, $vf3\n\t"                                                                                 \
+        "vitof12.xyz $vf1, $vf1\n\t"                                                                         \
+        "vitof12.xyz $vf2, $vf2\n\t"                                                                         \
+        "vitof12.xyz $vf3, $vf3\n\t"                                                                         \
+        "vmulw.xyz $vf4, $vf1, $vf15w\n\t"                                                                   \
+        "vmulw.xyz $vf5, $vf2, $vf16w\n\t"                                                                   \
+        "vmulw.xyz $vf6, $vf3, $vf17w\n\t"                                                                   \
+        "sqc2 $vf4, 80(%1)\n\t"                                                                              \
+        "sqc2 $vf5, 128(%1)\n\t"                                                                             \
+        "sqc2 $vf6, 176(%1)\n\t"                                                                             \
+        /* RGBAQ = vertex colour bytes, alpha scaled by the life factor. */                                  \
+        "lw $2, 0(%0)\n\t"                                                                                   \
+        "lw $3, 4(%0)\n\t"                                                                                   \
+        "lw $4, 8(%0)\n\t"                                                                                   \
+        "pextlb $2, $0, $2\n\t"                                                                              \
+        "pextlb $3, $0, $3\n\t"                                                                              \
+        "pextlb $4, $0, $4\n\t"                                                                              \
+        "pextlh $2, $0, $2\n\t"                                                                              \
+        "pextlh $3, $0, $3\n\t"                                                                              \
+        "pextlh $4, $0, $4\n\t"                                                                              \
+        "qmtc2 $2, $vf4\n\t"                                                                                 \
+        "qmtc2 $3, $vf5\n\t"                                                                                 \
+        "qmtc2 $4, $vf6\n\t"                                                                                 \
+        "vitof0.xyzw $vf4, $vf4\n\t"                                                                         \
+        "vitof0.xyzw $vf5, $vf5\n\t"                                                                         \
+        "vitof0.xyzw $vf6, $vf6\n\t"                                                                         \
+        "vmulx.w $vf4, $vf4, $vf10x\n\t"                                                                     \
+        "vmulx.w $vf5, $vf5, $vf10x\n\t"                                                                     \
+        "vmulx.w $vf6, $vf6, $vf10x\n\t"                                                                     \
+        "vftoi0.xyzw $vf1, $vf4\n\t"                                                                         \
+        "vftoi0.xyzw $vf2, $vf5\n\t"                                                                         \
+        "vftoi0.xyzw $vf3, $vf6\n\t"                                                                         \
+        "sqc2 $vf1, 96(%1)\n\t"                                                                              \
+        "sqc2 $vf2, 144(%1)\n\t"                                                                             \
+        "sqc2 $vf3, 192(%1)\n\t"                                                                             \
+        /* XYZF2 = projected position, fixed 4, with the fog byte cleared. */                                \
+        "vftoi4.xyz $vf15, $vf15\n\t"                                                                        \
+        "vftoi4.xyz $vf16, $vf16\n\t"                                                                        \
+        "vftoi4.xyz $vf17, $vf17\n\t"                                                                        \
+        "qmfc2 $2, $vf15\n\t"                                                                                \
+        "qmfc2 $3, $vf16\n\t"                                                                                \
+        "qmfc2 $4, $vf17\n\t"                                                                                \
+        "pand $2, $2, $11\n\t"                                                                               \
+        "pand $3, $3, $11\n\t"                                                                               \
+        "pand $4, $4, $11\n\t"                                                                               \
+        "sq $2, 112(%1)\n\t"                                                                                 \
+        "sq $3, 160(%1)\n\t"                                                                                 \
+        "sq $4, 208(%1)\n\t"                                                                                 \
+        /* Bucket = (z0 + z1 + z2) / 0x9000, divided while the header template is copied. */                 \
+        "paddw $2, $2, $3\n\t"                                                                               \
+        "paddw $2, $2, $4\n\t"                                                                               \
+        "pexew $2, $2\n\t"                                                                                   \
+        "ori $3, $0, 0x9000\n\t"                                                                             \
+        "pdivw $2, $3\n\t"                                                                                   \
+        "lq $3, 256(%2)\n\t"                                                                                 \
+        "lq $4, 272(%2)\n\t"                                                                                 \
+        "lq $5, 288(%2)\n\t"                                                                                 \
+        "lq $6, 304(%2)\n\t"                                                                                 \
+        "lq $2, 352(%2)\n\t"                                                                                 \
+        "sq $3, 0(%1)\n\t"                                                                                   \
+        "sq $4, 16(%1)\n\t"                                                                                  \
+        "sq $5, 32(%1)\n\t"                                                                                  \
+        "sq $6, 48(%1)\n\t"                                                                                  \
+        "sq $2, 64(%1)\n\t"                                                                                  \
+        "pmflo $2\n\t"                                                                                       \
+        /* Clamp the bucket to 0..4095. */                                                                   \
+        "sltiu $3, $2, 4096\n\t"                                                                             \
+        "bnez $3, 3f\n\t"                                                                                    \
+        "nop\n\t"                                                                                            \
+        "slt $4, $2, $0\n\t"                                                                                 \
+        "bnez $4, 2f\n\t"                                                                                    \
+        "nop\n\t"                                                                                            \
+        SHARD_CLAMP_MAX                                                                                      \
+        "2:\n\t"                                                                                             \
+        "move $2, $0\n"                                                                                      \
+        "3:\n\t"                                                                                             \
+        /* Append this DMA packet to the bucket and link to the next bucket. */                              \
+        "sll $2, $2, 4\n\t"                                                                                  \
+        "lw $3, 16(%2)\n\t"                                                                                  \
+        "add $2, $3, $2\n\t"                                                                                 \
+        "lw $3, 8($2)\n\t"                                                                                   \
+        "sw %1, 8($2)\n\t"                                                                                   \
+        "addiu $2, $2, 16\n\t"                                                                               \
+        "sw %1, 4($3)\n\t"                                                                                   \
+        "sw $2, 4(%1)\n\t"                                                                                   \
+        "addiu $13, $13, 1\n\t"                                                                              \
+        "addiu %1, %1, 224\n"                                                                                \
+        "4:\n\t"                                                                                             \
+        "addi $14, $14, -1\n\t"                                                                              \
+        SHARD_LOOP_END                                                                                       \
+        "5:\n\t"                                                                                             \
+        "sw %1, 0x20(%2)\n\t"                                                                                \
+        "sw $13, 0x28(%2)\n\t"                                                                               \
+        ".set reorder"                                                                                       \
+        : "+r"(p), "+r"(out)                                                                                 \
+        : "r"(s)                                                                                             \
+        : "$2", "$3", "$4", "$5", "$6", "$10", "$11", "$12", "$13", "$14", "memory")
 
 void DRAW_SHARDS_FUNC(P4Thread *thread, P4List *argument)
 {
     P4List *list = argument;
-    register P4Prm *prm __asm__("$21") = thread->prm;
+    P4Prm *prm = thread->prm;
     void *local = thread->local;
     Scratch *s;
     P4Shards *set;
     P4Shard *p, *first;
     int remaining, count;
-    /* DEBT(FAKE): Never assigned.  The packet loop starts by loading the packet register from this spilled
-     * variable's stack slot (0(sp)) before it loads the real cursor from the scratch area. */
-    ShardPacket *unset;
+    /* Original asm takes out as "+r" before loading s->packet into it, so ee-gcc spills it to 0($sp) and reloads $7. */
     ShardPacket *out;
     unsigned int flagsForClamp;
 
@@ -181,218 +360,21 @@ void DRAW_SHARDS_FUNC(P4Thread *thread, P4List *argument)
     count = set->count;
     s->drawn = 0;
     s->count = count;
-    {
-        register u_long64 uvMask __asm__("$10");
-        register u_long128 xyzMask __asm__("$11");
-        register int one __asm__("$12");
-        register int drawn __asm__("$13");
-        register int i __asm__("$14");
-
-        __asm__ volatile("lqc2 $vf28, 192(%0)" : : "r"(thread) : "memory");
-        __asm__ volatile("lqc2 $vf29, 208(%0)" : : "r"(thread) : "memory");
-        __asm__ volatile("lqc2 $vf30, 224(%0)" : : "r"(thread) : "memory");
-        __asm__ volatile("lqc2 $vf31, 240(%0)" : : "r"(thread) : "memory");
-        __asm__ volatile("lqc2 $vf24, 128(%0)" : : "r"(thread) : "memory");
-        __asm__ volatile("lqc2 $vf25, 144(%0)" : : "r"(thread) : "memory");
-        __asm__ volatile("lqc2 $vf26, 160(%0)" : : "r"(thread) : "memory");
-        __asm__ volatile("lqc2 $vf27, 176(%0)" : : "r"(thread) : "memory");
-        out = unset;
-        /* DEBT(FAKE): Consume the never-assigned value so its stack reload into a3 is emitted. */
-        __asm__ volatile("" : "+r"(out));
-        __asm__ volatile("addiu %0, $0, 0x1000" : "=r"(one));
-        uvMask = 0xffffffffUL;
-        {
-            u_long64 hi;
-            /* DEBT(FAKE): Build the 64-bit mask from the 32-bit one instead of a folded constant. */
-            __asm__ volatile("dsll %0, %1, 32" : "=r"(hi) : "r"(uvMask));
-            hi |= uvMask;
-            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(xyzMask) : "r"(uvMask), "r"(hi));
-        }
-        /* DEBT(FAKE): The drawn count is cleared before the shard count is loaded. */
-        __asm__ volatile("move %0, $0" : "=r"(drawn));
-        i = s->count;
-#ifdef DRAW_SHARDS_NO_DELAY_SLOTS
-        /* DEBT(FAKE): The packet cursor is loaded before the shard-count branch, not in its delay slot. */
-        __asm__ volatile("lw %0, 0x20(%1)" : "=r"(out) : "r"(s) : "memory");
-#else
-        out = (ShardPacket *)s->packet;
-#endif
-        if (i) {
-            do {
-                int life;
-                SHARD_LW(life, 0xB0, p);
-                if (life > 0) {
-                    u_long128 a;
-                    u_long128 b;
-                    int c;
-                    register int depth __asm__("$2");
-                    u32 prev;
-                    /* DEBT(FAKE): Explicit padding nop of the handwritten loop. */
-                    __asm__ volatile("nop");
-                    /* Alpha scale = remaining life, fixed 12. */
-                    __asm__ volatile("qmtc2 %0, $vf10" : : "r"(life));
-                    __asm__ volatile("vitof12.xyzw $vf10, $vf10");
-                    /* Shard matrix = shard rotation * effect local matrix, then * thread world matrix. */
-                    __asm__ volatile("lqc2 $vf18, 240(%0)" : : "r"(p) : "memory");
-                    APPLY(23, 18, 24, 25, 26, 27, 0);
-                    __asm__ volatile("lqc2 $vf20, 192(%0)" : : "r"(p) : "memory");
-                    __asm__ volatile("lqc2 $vf21, 208(%0)" : : "r"(p) : "memory");
-                    __asm__ volatile("lqc2 $vf22, 224(%0)" : : "r"(p) : "memory");
-                    APPLY(20, 20, 28, 29, 30, 31, 20);
-                    APPLY(21, 21, 28, 29, 30, 31, 21);
-                    APPLY(22, 22, 28, 29, 30, 31, 22);
-                    APPLY(23, 23, 28, 29, 30, 31, 23);
-                    __asm__ volatile("lqc2 $vf15, 16(%0)" : : "r"(p) : "memory");
-                    __asm__ volatile("lqc2 $vf16, 32(%0)" : : "r"(p) : "memory");
-                    __asm__ volatile("lqc2 $vf17, 48(%0)" : : "r"(p) : "memory");
-                    __asm__ volatile("vmove.w $vf15, $vf0");
-                    __asm__ volatile("vmove.w $vf16, $vf0");
-                    __asm__ volatile("vmove.w $vf17, $vf0");
-                    PROJECT(15);
-                    PROJECT(16);
-                    PROJECT(17);
-                    /* ST = packed 16-bit UV (fixed 12) * Q, with Q = 1/w of the projected vertex. */
-                    SHARD_LWU(a, 0x40, p);
-                    SHARD_LWU(b, 0x44, p);
-                    SHARD_LWU(c, 0x48, p);
-                    __asm__ volatile("and %0, %1, %2" : "=r"(a) : "r"(a), "r"(uvMask));
-                    __asm__ volatile("and %0, %1, %2" : "=r"(b) : "r"(b), "r"(uvMask));
-                    __asm__ volatile("and %0, %1, %2" : "=r"(c) : "r"(c), "r"(uvMask));
-                    __asm__ volatile("pextlh %0, $0, %1" : "=r"(a) : "r"(a));
-                    __asm__ volatile("pextlh %0, $0, %1" : "=r"(b) : "r"(b));
-                    __asm__ volatile("pextlh %0, $0, %1" : "=r"(c) : "r"(c));
-                    __asm__ volatile("pcpyld %0, %1, %2" : "=r"(a) : "r"(one), "r"(a));
-                    __asm__ volatile("pcpyld %0, %1, %2" : "=r"(b) : "r"(one), "r"(b));
-                    __asm__ volatile("pcpyld %0, %1, %2" : "=r"(c) : "r"(one), "r"(c));
-                    __asm__ volatile("qmtc2 %0, $vf1" : : "r"(a));
-                    __asm__ volatile("qmtc2 %0, $vf2" : : "r"(b));
-                    __asm__ volatile("qmtc2 %0, $vf3" : : "r"(c));
-                    __asm__ volatile("vitof12.xyz $vf1, $vf1");
-                    __asm__ volatile("vitof12.xyz $vf2, $vf2");
-                    __asm__ volatile("vitof12.xyz $vf3, $vf3");
-                    __asm__ volatile("vmulw.xyz $vf4, $vf1, $vf15w");
-                    __asm__ volatile("vmulw.xyz $vf5, $vf2, $vf16w");
-                    __asm__ volatile("vmulw.xyz $vf6, $vf3, $vf17w");
-                    __asm__ volatile("sqc2 $vf4, 80(%0)" : : "r"(out) : "memory");
-                    __asm__ volatile("sqc2 $vf5, 128(%0)" : : "r"(out) : "memory");
-                    __asm__ volatile("sqc2 $vf6, 176(%0)" : : "r"(out) : "memory");
-                    /* RGBAQ = vertex colour bytes, alpha scaled by the life factor. */
-                    SHARD_LW(a, 0, p);
-                    SHARD_LW(b, 4, p);
-                    SHARD_LW(c, 8, p);
-                    __asm__ volatile("pextlb %0, $0, %1" : "=r"(a) : "r"(a));
-                    __asm__ volatile("pextlb %0, $0, %1" : "=r"(b) : "r"(b));
-                    __asm__ volatile("pextlb %0, $0, %1" : "=r"(c) : "r"(c));
-                    __asm__ volatile("pextlh %0, $0, %1" : "=r"(a) : "r"(a));
-                    __asm__ volatile("pextlh %0, $0, %1" : "=r"(b) : "r"(b));
-                    __asm__ volatile("pextlh %0, $0, %1" : "=r"(c) : "r"(c));
-                    __asm__ volatile("qmtc2 %0, $vf4" : : "r"(a));
-                    __asm__ volatile("qmtc2 %0, $vf5" : : "r"(b));
-                    __asm__ volatile("qmtc2 %0, $vf6" : : "r"(c));
-                    __asm__ volatile("vitof0.xyzw $vf4, $vf4");
-                    __asm__ volatile("vitof0.xyzw $vf5, $vf5");
-                    __asm__ volatile("vitof0.xyzw $vf6, $vf6");
-                    __asm__ volatile("vmulx.w $vf4, $vf4, $vf10x");
-                    __asm__ volatile("vmulx.w $vf5, $vf5, $vf10x");
-                    __asm__ volatile("vmulx.w $vf6, $vf6, $vf10x");
-                    __asm__ volatile("vftoi0.xyzw $vf1, $vf4");
-                    __asm__ volatile("vftoi0.xyzw $vf2, $vf5");
-                    __asm__ volatile("vftoi0.xyzw $vf3, $vf6");
-                    __asm__ volatile("sqc2 $vf1, 96(%0)" : : "r"(out) : "memory");
-                    __asm__ volatile("sqc2 $vf2, 144(%0)" : : "r"(out) : "memory");
-                    __asm__ volatile("sqc2 $vf3, 192(%0)" : : "r"(out) : "memory");
-                    /* XYZF2 = projected position, fixed 4, with the fog byte cleared. */
-                    __asm__ volatile("vftoi4.xyz $vf15, $vf15");
-                    __asm__ volatile("vftoi4.xyz $vf16, $vf16");
-                    __asm__ volatile("vftoi4.xyz $vf17, $vf17");
-                    __asm__ volatile("qmfc2 %0, $vf15" : "=r"(a));
-                    __asm__ volatile("qmfc2 %0, $vf16" : "=r"(b));
-                    __asm__ volatile("qmfc2 %0, $vf17" : "=r"(c));
-                    __asm__ volatile("pand %0, %1, %2" : "=r"(a) : "r"(a), "r"(xyzMask));
-                    __asm__ volatile("pand %0, %1, %2" : "=r"(b) : "r"(b), "r"(xyzMask));
-                    __asm__ volatile("pand %0, %1, %2" : "=r"(c) : "r"(c), "r"(xyzMask));
-                    SHARD_SQ(a, 112, out);
-                    SHARD_SQ(b, 160, out);
-                    SHARD_SQ(c, 208, out);
-                    /* Bucket = (z0 + z1 + z2) / 0x9000, divided while the header template is copied. */
-                    __asm__ volatile("paddw %0, %1, %2" : "=r"(a) : "r"(a), "r"(b));
-                    __asm__ volatile("paddw %0, %1, %2" : "=r"(a) : "r"(a), "r"(c));
-                    __asm__ volatile("pexew %0, %1" : "=r"(a) : "r"(a));
-                    __asm__ volatile("ori %0, $0, 0x9000" : "=r"(b));
-                    __asm__ volatile("pdivw %0, %1" : : "r"(a), "r"(b));
-                    __asm__ volatile("lq $3, 256(%0)" : : "r"(s) : "$3", "memory"); /* DEBT(REG) */
-                    __asm__ volatile("lq $4, 272(%0)" : : "r"(s) : "$4", "memory");
-                    __asm__ volatile("lq $5, 288(%0)" : : "r"(s) : "$5", "memory"); /* DEBT(REG) */
-                    __asm__ volatile("lq $6, 304(%0)" : : "r"(s) : "$6", "memory");
-                    __asm__ volatile("lq $2, 352(%0)" : : "r"(s) : "$2", "memory"); /* DEBT(REG) */
-                    __asm__ volatile("sq $3, 0(%0)" : : "r"(out) : "memory");
-                    __asm__ volatile("sq $4, 16(%0)" : : "r"(out) : "memory");
-                    __asm__ volatile("sq $5, 32(%0)" : : "r"(out) : "memory");
-                    __asm__ volatile("sq $6, 48(%0)" : : "r"(out) : "memory");
-                    __asm__ volatile("sq $2, 64(%0)" : : "r"(out) : "memory");
-                    __asm__ volatile("pmflo %0" : "=r"(depth));
-                    /* Clamp the bucket to 0..4095. */
-                    if ((unsigned)depth >= 4096) {
-                        /* DEBT(FAKE): The handwritten clamp branches on `slt` and always takes `b` with the
-                         * 4095 load in its delay slot, followed by a dead padding nop.  The $0 compare makes gcc
-                         * emit that `b` as a conditional branch (beq $0,$0) whose fall-through, the delay-slot
-                         * load and the nop, stays reachable; noreorder keeps the assembler from adding its own
-                         * delay-slot nop.  C below says the >= 4096 path falls through to 0, the hardware runs
-                         * the 4095 load in the delay slot and branches. */
-                        register int zero __asm__("$0");
-                        __asm__ volatile("slt %0, %1, $0" : "=r"(c) : "r"(depth));
-                        if (c)
-                            goto negative_depth;
-#ifdef DRAW_SHARDS_NO_DELAY_SLOTS
-                        __asm__ volatile("addiu %0, $0, 4095" : "=r"(depth));
-                        __asm__ volatile(".set noreorder");
-                        if (zero == 0)
-                            goto bucket;
-                        __asm__ volatile("nop");
-                        __asm__ volatile("nop");
-#else
-                        __asm__ volatile(".set noreorder");
-                        if (zero == 0)
-                            goto bucket;
-                        __asm__ volatile("addiu %0, $0, 4095" : "=r"(depth));
-                        __asm__ volatile("nop");
-#endif
-                    negative_depth:
-                        __asm__ volatile(".set reorder");
-                        depth = 0;
-                    }
-                bucket:
-                    /* DEBT(FAKE): The handwritten loop links the packet with trapping `add` and fixed order. */
-                    __asm__ volatile("sll %0, %0, 4" : "+r"(depth));
-                    prev = s->buckets;
-                    __asm__ volatile("add %0, %1, %0" : "+r"(depth) : "r"(prev));
-                    /* Append this DMA packet to the bucket and link to the next bucket. */
-                    __asm__ volatile("lw %0, 8(%1)" : "=r"(prev) : "r"(depth) : "memory");
-                    __asm__ volatile("sw %0, 8(%1)" : : "r"(out), "r"(depth) : "memory");
-                    __asm__ volatile("addiu %0, %0, 16" : "+r"(depth));
-                    __asm__ volatile("sw %0, 4(%1)" : : "r"(out), "r"(prev) : "memory");
-                    __asm__ volatile("sw %0, 4(%1)" : : "r"(depth), "r"(out) : "memory");
-                    __asm__ volatile("addiu %0, %0, 1" : "+r"(drawn));
-                    __asm__ volatile("addiu %0, %0, 224" : "+r"(out));
-                }
-                /* DEBT(FAKE): The original packet loop uses a trapping signed decrement. */
-                __asm__ volatile("addi %0, %0, -1" : "+r"(i));
-#ifdef DRAW_SHARDS_NO_DELAY_SLOTS
-                /* DEBT(FAKE): The shard pointer advances before the loop branch, leaving its delay slot empty. */
-                __asm__ volatile("addiu %0, %0, 256" : "+r"(p));
-#else
-                p++;
-#endif
-            } while (i > 0);
-            /* DEBT(FAKE): Padding nop after the loop branch, skipped when there are no shards. */
-            __asm__ volatile("nop");
-        }
-        __asm__ volatile("sw %0, 0x20(%1)" : : "r"(out), "r"(s) : "memory");
-        __asm__ volatile("sw %0, 0x28(%1)" : : "r"(drawn), "r"(s) : "memory");
-    }
-    out = (ShardPacket *)D_006F2E60;
-    ((s32 *)out)[1] += (u32)count;
-    ((s32 *)out)[4] += (u32)s->drawn;
+    __asm__ volatile(
+        "lqc2 $vf28, 192(%0)\n\t"
+        "lqc2 $vf29, 208(%0)\n\t"
+        "lqc2 $vf30, 224(%0)\n\t"
+        "lqc2 $vf31, 240(%0)\n\t"
+        "lqc2 $vf24, 128(%0)\n\t"
+        "lqc2 $vf25, 144(%0)\n\t"
+        "lqc2 $vf26, 160(%0)\n\t"
+        "lqc2 $vf27, 176(%0)"
+        :
+        : "r"(thread)
+        : "memory");
+    DRAW_SHARDS_EMIT_PACKETS(p, out, s);
+    D_006F2E60[1] += (u32)count;
+    D_006F2E60[4] += (u32)s->drawn;
     list->packet = (void *)s->packet;
     if (!s->drawn) {
         prm->flags |= prm->param->completionFlags;
