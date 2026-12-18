@@ -20,22 +20,19 @@ INCLUDE_HASM("game/op/op_2B4FF8", func_002B52C0);
 
 void func_002B5318(Vec4 *dst, const Vec4 *src, const Vec4 *translation)
 {
-    register u_long128 x __asm__("$7"); /* DEBT(REG): x in $7 holds the source matrix row retained for its aligned quadword copy. */
-    register u_long128 y __asm__("$8"); /* DEBT(REG): y in $8 holds the source matrix row retained for its aligned quadword copy. */
-    register u_long128 z __asm__("$9"); /* DEBT(REG): z in $9 holds the source matrix row retained for its aligned quadword copy. */
-    __asm__ volatile("lqc2     $vf31, 0(%3)\n"
-                     "lqc2     $vf30, 0x30(%4)\n"
-                     "lq       %0, 0(%4)\n"
-                     "lq       %1, 0x10(%4)\n"
-                     "lq       %2, 0x20(%4)\n"
+    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                     "lqc2     $vf30, 0x30(%1)\n"
+                     "lq       $7, 0(%1)\n"
+                     "lq       $8, 0x10(%1)\n"
+                     "lq       $9, 0x20(%1)\n"
                      "vadd.xyz $vf30, $vf30, $vf31\n"
-                     "sq       %0, 0(%5)\n"
-                     "sq       %1, 0x10(%5)\n"
-                     "sq       %2, 0x20(%5)\n"
-                     "sqc2     $vf30, 0x30(%5)"
-                     : "=&r"(x), "=&r"(y), "=&r"(z)
+                     "sq       $7, 0(%2)\n"
+                     "sq       $8, 0x10(%2)\n"
+                     "sq       $9, 0x20(%2)\n"
+                     "sqc2     $vf30, 0x30(%2)"
+                     :
                      : "r"(translation), "r"(src), "r"(dst)
-                     : "memory");
+                     : "$7", "$8", "$9", "memory");
 }
 
 void func_002B5348(void *a, void *b, void *c, void *d);
@@ -153,47 +150,37 @@ void op_unit_m(float *m)
 
 void op_unit_m_scale(float *m, float a)
 {
-    int one = 0x3F800000;
-    __asm__ volatile("sq       $0, 0x0(%0)\n"
+    __asm__ volatile("lui      $2, 0x3f80\n"
+                     "sq       $0, 0x0(%0)\n"
                      "sq       $0, 0x10(%0)\n"
                      "sq       $0, 0x20(%0)\n"
-                     "sq       $0, 0x30(%0)"
+                     "sq       $0, 0x30(%0)\n"
+                     "swc1     %1, 0x0(%0)\n"
+                     "swc1     %1, 0x14(%0)\n"
+                     "swc1     %1, 0x28(%0)\n"
+                     "sw       $2, 0x3c(%0)"
                      :
-                     : "r"(m)
-                     : "memory");
-    m[5] = a;
-    m[10] = a;
-    m[0] = a;
-    /* DEBT(ORDER): Store the three scale components before the homogeneous coordinate. */
-    __asm__("");
-    ((int *)m)[15] = one;
+                     : "r"(m), "f"(a)
+                     : "$2", "memory");
 }
 
 void op_unit_m_scale2(int *m, int *s)
 {
-    int one = 0x3F800000;
-    /* DEBT(REG): Hold the X scale in t0 while clearing the matrix. */
-    register int s0 __asm__("$8");
-    /* DEBT(REG): Hold the Y scale in t1 while clearing the matrix. */
-    register int s1 __asm__("$9");
-    /* DEBT(REG): Hold the Z scale in t2 while clearing the matrix. */
-    register int s2 __asm__("$10");
-    s1 = s[1];
-    s2 = s[2];
-    s0 = s[0];
-    /* DEBT(ORDER): Read all scale components before the first matrix clear. */
-    __asm__("" :  : "r"(s0), "r"(s1), "r"(s2));
-    __asm__ volatile("sq       $0, 0x0(%0)\n"
+    __asm__ volatile("lui      $2, 0x3f80\n"
+                     "lw       $8, 0x0(%1)\n"
+                     "lw       $9, 0x4(%1)\n"
+                     "lw       $10, 0x8(%1)\n"
+                     "sq       $0, 0x0(%0)\n"
                      "sq       $0, 0x10(%0)\n"
                      "sq       $0, 0x20(%0)\n"
-                     "sq       $0, 0x30(%0)"
+                     "sq       $0, 0x30(%0)\n"
+                     "sw       $8, 0x0(%0)\n"
+                     "sw       $9, 0x14(%0)\n"
+                     "sw       $10, 0x28(%0)\n"
+                     "sw       $2, 0x3c(%0)"
                      :
-                     : "r"(m)
-                     : "memory");
-    m[5] = s1;
-    m[10] = s2;
-    m[15] = one;
-    m[0] = s0;
+                     : "r"(m), "r"(s)
+                     : "$2", "$8", "$9", "$10", "memory");
 }
 
 void op_m_copy(void *dst_, void *src_)
@@ -276,33 +263,29 @@ void func_002B58F0(Vec4 *dst, const Vec4 *src)
 
 void func_002B5978(float *dst, const Vec4 *src, float scale)
 {
-    u32 bits;
-    register u64 xyz __asm__("$2"); /* DEBT(REG): xyz in $2 holds the vector-unit result before extracting its scalar component. */
-    register u32 z __asm__("$2"); /* DEBT(REG): z in $2 holds the packed component selected from the vector result. */
-    __asm__ volatile("lqc2     $vf30, 0(%2)\n"
-                     "mfc1     %0, %3\n"
-                     "qmtc2.ni %0, $vf31\n"
+    __asm__ volatile("lqc2     $vf30, 0(%1)\n"
+                     "mfc1     $3, %2\n"
+                     "qmtc2.ni $3, $vf31\n"
                      "vmulx.xyz $vf30, $vf30, $vf31x\n"
-                     "qmfc2.ni %1, $vf30"
-                     : "=&r"(bits), "=r"(xyz)
-                     : "r"(src), "f"(scale)
-                     : "memory");
-    *(u64 *)dst = xyz;
-    __asm__("pexew %0, %1" : "=r"(z) : "r"(xyz));
-    *(u32 *)(dst + 2) = z;
+                     "qmfc2.ni $2, $vf30\n"
+                     "sd       $2, 0(%0)\n"
+                     "pexew    $2, $2\n"
+                     "sw       $2, 8(%0)"
+                     :
+                     : "r"(dst), "r"(src), "f"(scale)
+                     : "$2", "$3", "memory");
 }
 
 void func_002B59A0(Vec4 *dst, const Vec4 *src, float scale)
 {
-    register u32 bits __asm__("$3"); /* DEBT(REG): bits in $3 holds the scalar float bits transferred to the vector unit. */
     __asm__ volatile("lqc2     $vf30, 0(%1)\n"
-                     "mfc1     %0, %2\n"
-                     "qmtc2.ni %0, $vf31\n"
+                     "mfc1     $3, %2\n"
+                     "qmtc2.ni $3, $vf31\n"
                      "vmulx.xyzw $vf30, $vf30, $vf31x\n"
-                     "sqc2     $vf30, 0(%3)"
-                     : "=&r"(bits)
-                     : "r"(src), "f"(scale), "r"(dst)
-                     : "memory");
+                     "sqc2     $vf30, 0(%0)"
+                     :
+                     : "r"(dst), "r"(src), "f"(scale)
+                     : "$3", "memory");
 }
 
 void func_002B59B8(float *m, float *x, float *y, int n)
@@ -523,7 +506,7 @@ int func_002B6278(float *a, void *b, float *c)
     float m[4][4];
     float t[4];
     /* DEBT(REG): Count the nonzero test in a3 and keep a and b in s2/s3. */
-    register int nz asm("$7");
+    register int nz __asm__("$7");
     int x0, x2;
     float *pa = a;
     void *pb = b;
@@ -556,16 +539,15 @@ int func_002B6358(float *a, void *b, void *c)
 {
     int tmp[4];
 
-    s32 one;
-    __asm__ volatile("lui %0, 0x3f80" : "=r"(one) : "r"(tmp), "r"(b), "r"(c) : "memory");
-    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+    __asm__ volatile("lui      $2, 0x3f80\n"
+                     "lqc2     $vf31, 0(%0)\n"
                      "lqc2     $vf30, 0(%1)\n"
                      "vsub.xyzw $vf31, $vf30, $vf31\n"
-                     "sqc2     $vf31, 0(%2)"
+                     "sqc2     $vf31, 0(%2)\n"
+                     "sw       $2, 12(%2)"
                      :
                      : "r"(b), "r"(c), "r"(tmp)
-                     : "memory");
-    tmp[3] = one;
+                     : "$2", "memory");
     return func_002B6278(a, b, (float *)tmp);
 }
 
@@ -626,23 +608,19 @@ void func_002B50E0(void *dst, void *src, float angle);
 void func_002B6440(void *a, void *b, float angle)
 {
     int m[4][4];
-    volatile int (*diagonal)[4] = (volatile int (*)[4])m;
-    unsigned int one;
 
-    __asm__ volatile("lui %0, 0x3f80" : "=r"(one));
-    __asm__ volatile("sq       $0, 0x0(%0)\n"
+    __asm__ volatile("lui      $2, 0x3f80\n"
+                     "sq       $0, 0x0(%0)\n"
                      "sq       $0, 0x10(%0)\n"
                      "sq       $0, 0x20(%0)\n"
-                     "sq       $0, 0x30(%0)"
+                     "sq       $0, 0x30(%0)\n"
+                     "sw       $2, 0x0(%0)\n"
+                     "sw       $2, 0x14(%0)\n"
+                     "sw       $2, 0x28(%0)\n"
+                     "sw       $2, 0x3c(%0)"
                      :
                      : "r"(m)
-                     : "memory");
-    diagonal[0][0] = one;
-    diagonal[1][1] = one;
-    diagonal[2][2] = one;
-    diagonal[3][3] = one;
-    /* Complete the identity matrix before passing it to the rotation routine. */
-    __asm__(""); /* DEBT(ORDER): Keep m live here before func_002B50E0. */
+                     : "$2", "memory");
     func_002B50E0(m, m, angle);
     func_002B5880((Vec4 *)a, (Vec4 *)m, (Vec4 *)b);
 }
