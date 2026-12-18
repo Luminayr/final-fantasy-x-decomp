@@ -14,7 +14,7 @@ void func_01B02228(void)
     register float f2 __asm__("$f2");
     float f6;
     /* DEBT(REG): Keep the second object height in f5. */
-    register float f5 __asm__("$f5");
+    float f5;
     float f4;
     float f1;
 
