@@ -39,7 +39,6 @@ void ovl_09493_0e68(void *a0)
         func_01B01010();
         func_01B04D38(a0);
     } else {
-        MMI_COPY_LQ_A3(&s1->vD40, &s1->vF60);
-        MMI_COPY_SQ_A3(&s1->vD40);
+        MMI_COPY_VEC_A3(&s1->vD40, &s1->vF60);
     }
 }

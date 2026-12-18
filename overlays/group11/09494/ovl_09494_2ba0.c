@@ -65,8 +65,7 @@ void func_01B02BA0(void)
     func_01B06578(s2, s0->unk5F0);
     s5 = s0->vec1C40;
     func_01B037E8(0, v00, 4);
-    MMI_COPY_LQ_A3(s5, v00);
-    MMI_COPY_SQ_A3(s5);
+    MMI_COPY_VEC_A3(s5, v00);
     v00[1] = s0->f1BA4;
     v10[0] = 0.0f;
     v10[1] = s0->f1F10;
@@ -78,8 +77,7 @@ void func_01B02BA0(void)
     v20[3] = 1.0f;
     s4 = s0->vec1C30;
     func_01B06F40(v10, v00, v20);
-    MMI_COPY_LQ_A3(s4, v00);
-    MMI_COPY_SQ_A3(s4);
+    MMI_COPY_VEC_A3(s4, v00);
     s0->vec1BF0[0] = 0.0f;
     s0->vec1BF0[1] = s0->f1F10;
     s0->vec1BF0[2] = 0.0f;

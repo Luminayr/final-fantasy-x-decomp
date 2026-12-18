@@ -97,8 +97,7 @@ int ovl_09285_0928(void)
     q = p + 0x140040;
     fn_ovl_3228(q, g_ovl_res, g_ovl_dat_0498);
     ctx->attachment = q;
-    MMI_COPY_LQ_A3(&arc->src, pos_p);
-    MMI_COPY_SQ_A3(&arc->src);
+    MMI_COPY_VEC_A3(&arc->src, pos_p);
     arc->delay = delay;
     arc->idx = idx;
     arc->t = 0.0f;

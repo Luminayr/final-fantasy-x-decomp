@@ -29,14 +29,12 @@ void PAIRED_STEP(void *a0)
         {
             u_long128 *dst = &st->scene.transforms[0].r[3].q;
             u_long128 *src = &st->scene.poses[0].position.q;
-            MMI_COPY_LQ_A3(dst, src);
-            MMI_COPY_SQ_A3(dst);
+            MMI_COPY_VEC_A3(dst, src);
         }
         {
             u_long128 *dst = &st->scene.transforms[1].r[3].q;
             u_long128 *src = &st->scene.poses[1].position.q;
-            MMI_COPY_LQ_A3(dst, src);
-            MMI_COPY_SQ_A3(dst);
+            MMI_COPY_VEC_A3(dst, src);
         }
         g_fn_8040(g_sym_dae0);
         g_fn_8040(g_sym_db00);
