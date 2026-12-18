@@ -300,7 +300,6 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
     for (i = 0; i < mdc->count; i++, ent++) {
         OmdH *obj;
         s32 w8;
-        /* DEBT(REG): record type byte, loaded ahead of the loop branches */
         u8 c;
         u8 *vtx;
         MdcTriangleGroup *h;
@@ -317,13 +316,11 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
         obj = mdcModel(ent);
         w8 = obj->va;
         h = mdcTriangleGroups(obj);
+        vtx = (u8 *)w8 + (s32)obj;
         {
             s32 b = h->type;
-            s32 term;
-            vtx = (u8 *)w8 + (s32)obj;
-            term = -1;
             c = (u8)h->type;
-            if (b == term) {
+            if (b == -1) {
                 continue;
             }
         }
@@ -331,10 +328,8 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
             int n;
             int tot;
             int j;
-            s32 sc;
 
-            sc = (s8)c;
-            if (sc != 0x10) {
+            if ((s8)c != 0x10) {
                 func_002EA328(1);
             }
             n = h->count;
@@ -365,7 +360,6 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
                     __asm__ volatile("sqc2 $vf29, 0x40(%0)" : : "r"(e) : "memory");
                     __asm__ volatile("sqc2 $vf30, 0x50(%0)" : : "r"(e) : "memory");
                     {
-                        /* DEBT(REG): float registers of the centroid computation */
                         float x0, y0, z0;
                         float x1, y1, z1;
                         float x2, y2, z2;
@@ -463,11 +457,10 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
             }
             h = (MdcTriangleGroup *)t;
             {
-                s32 term = -1;
                 s32 b = h->type;
                 c = (u8)h->type;
-                if (b != term) {
-                    goto top; /* DEBT(GOTO): preserve ee-gcc CFG */
+                if (b != -1) {
+                    goto top; /* DEBT(GOTO): while(h->type!=-1) swaps s1/s2 (prm vs t) in global.c due to loop_depth */
                 }
             }
         }
