@@ -32,9 +32,9 @@ CdCallback func_002E0738(CdCallback cb)
     return old;
 }
 
-void func_002E0790(volatile void *arg)
+void func_002E0790(volatile void *arg) /* volatile: CDVD SIF RPC async callback arg */
 {
-    volatile int *p = arg;
+    volatile int *p = arg; /* volatile: CDVD SIF RPC async callback arg */
 
     D_00566414 = *p;
     D_00566418 = D_00566414;
@@ -43,9 +43,9 @@ void func_002E0790(volatile void *arg)
         *(volatile int *)&D_005663F0 = 0;
         return;
     }
-    func_002F8410(*(volatile int *)&D_005663E8);
+    func_002F8410(*(volatile int *)&D_005663E8); /* volatile: CDVD SIF RPC async semaphore/busy state */
     if (D_005663D4 != 0 && D_0078D600 != 0) {
-        func_002F8410(*(volatile int *)&D_005663E0);
+        func_002F8410(*(volatile int *)&D_005663E0); /* volatile: CDVD SIF RPC async semaphore/busy state */
     } else {
         D_005663F0 = 0;
     }
@@ -97,7 +97,7 @@ int func_002E08F0(int prio, void *stack, int size)
     return ret;
 }
 
-void func_002E09C8(volatile void *data)
+void func_002E09C8(volatile void *data) /* volatile: CDVD SIF RPC async callback arg */
 {
     SifReadCompletion *u = UNCACHED(data);
     u8 *dst;
@@ -228,7 +228,7 @@ int func_002E0C98(CdFileInfo *fp, const u8 *name)
     int ret;
 
     func_002E0A68();
-    ret = func_002F8430(*(volatile int *)&D_005663E8);
+    ret = func_002F8430(*(volatile int *)&D_005663E8); /* volatile: CDVD SIF RPC async semaphore/busy state */
     if (D_005663E8 != ret) {
         return 0;
     }
@@ -273,7 +273,7 @@ int func_002E0C98(CdFileInfo *fp, const u8 *name)
     }
     func_002FABD8(&D_0078D680, sizeof(D_0078D680));
     if (func_002FB4C8(&D_0078D800, 0, 0, &D_0078D680, sizeof(D_0078D680), D_0078D7C0, 4, 0, 0) < 0) {
-        func_002F8400(*(volatile int *)&D_005663E8);
+        func_002F8400(*(volatile int *)&D_005663E8); /* volatile: CDVD SIF RPC async semaphore/busy state */
         return 0;
     }
     __builtin_memcpy(fp, UNCACHED(&D_0078D680), sizeof(CdFileInfo));
@@ -302,7 +302,7 @@ int func_002E0F98(int cmd)
     int ret;
 
     func_002E0A68();
-    ret = func_002F8430(*(volatile int *)&D_005663E8);
+    ret = func_002F8430(*(volatile int *)&D_005663E8); /* volatile: CDVD SIF RPC async semaphore/busy state */
     if (D_005663E8 != ret) {
         if (D_005663D0 > 0) {
             func_002FA4E0(D_00576C60, cmd, D_005663DC);
@@ -312,7 +312,7 @@ int func_002E0F98(int cmd)
     D_005663DC = cmd;
     func_002F82E0(D_0078D610, &D_0078D618);
     if (func_002E11A0(1) != 0) {
-        func_002F8400(*(volatile int *)&D_005663E8);
+        func_002F8400(*(volatile int *)&D_005663E8); /* volatile: CDVD SIF RPC async semaphore/busy state */
         return 0;
     }
     func_002FAC88(0);
@@ -397,7 +397,7 @@ int func_002E12B0(int cmd)
     int ret;
 
     func_002E0A68();
-    ret = func_002F8430(*(volatile int *)&D_005663EC);
+    ret = func_002F8430(*(volatile int *)&D_005663EC); /* volatile: CDVD SIF RPC async semaphore/busy state */
     if (D_005663EC != ret) {
         if (D_005663D0 > 0) {
             func_002FA4E0(D_00576CC0, cmd, D_005663D8);
@@ -407,7 +407,7 @@ int func_002E12B0(int cmd)
     D_005663D8 = cmd;
     func_002F82E0(D_0078D610, &D_0078D618);
     if (func_002E1240(1) != 0) {
-        func_002F8400(*(volatile int *)&D_005663EC);
+        func_002F8400(*(volatile int *)&D_005663EC); /* volatile: CDVD SIF RPC async semaphore/busy state */
         return 0;
     }
     func_002FAC88(0);
@@ -491,7 +491,7 @@ int func_002E1420(int mode)
     D_00566404 = -1;
     D_0056640C = -1;
     D_005663FC = -1;
-    /* DEBT(FAKE): volatile only so that this store keeps its place in the first scheduling pass */
+    /* DEBT(FAKE): volatile only so that this store keeps its place in the first scheduling pass */ /* volatile: CDVD SIF RPC async callback arg */
     *(volatile int *)&D_005663F4 = 0;
     D_00566410++;
     while (1) {
@@ -561,7 +561,7 @@ int func_002E1700(int mode)
         func_002FA4E0(D_00576D30);
     }
     func_002E0A68();
-    ret = func_002F8430(*(volatile int *)&D_005663EC);
+    ret = func_002F8430(*(volatile int *)&D_005663EC); /* volatile: CDVD SIF RPC async semaphore/busy state */
     if (D_005663EC != ret) {
         return 6;
     }
@@ -594,7 +594,7 @@ int func_002E1700(int mode)
     func_002FABD8(D_0078D890, 4);
     recv = D_005675C0;
     if (func_002FB4C8(&D_0078D850, 0, 0, D_0078D890, 4, recv, 4, 0, 0) < 0) {
-        func_002F8400(*(volatile int *)&D_005663EC);
+        func_002F8400(*(volatile int *)&D_005663EC); /* volatile: CDVD SIF RPC async semaphore/busy state */
         return (mode != 8) ? 6 : -1;
     }
     if (D_005663D0 > 0) {
@@ -662,7 +662,7 @@ int func_002E19C0(int lbn, int sectors, void *buf, R7CdMode *mode)
         break;
     }
     D_00567580 = 0;
-    if ((*(volatile s32 *)&D_005663F4 & 2) == 0) {
+    if ((*(volatile s32 *)&D_005663F4 & 2) == 0) { /* volatile: CDVD SIF RPC async semaphore/busy state */
         func_002FABD8(buf, size);
     }
     func_002FABD8(D_005674C0, 0x90);
@@ -844,13 +844,13 @@ int func_002E1FB8(void)
     D_00566414 = 8;
     recv = D_005675C0;
     if (func_002FB4C8(&D_00567E08, 0x16, 0, 0, 0, recv, 4, 0, 0) < 0) {
-        func_002F8400(*(volatile int *)&D_005663EC);
+        func_002F8400(*(volatile int *)&D_005663EC); /* volatile: CDVD SIF RPC async semaphore/busy state */
         D_00566414 = 0;
         return 0;
     }
     D_00566414 = 0;
     r = *(int *)UNCACHED(recv);
-    func_002F8400(*(volatile int *)&D_005663EC);
+    func_002F8400(*(volatile int *)&D_005663EC); /* volatile: CDVD SIF RPC async semaphore/busy state */
     return r;
 }
 

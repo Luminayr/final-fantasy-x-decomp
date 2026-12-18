@@ -361,7 +361,7 @@ INCLUDE_HASM("sdk/libkernl/tty", func_002F8730);
 void func_002F8740(void);
 INCLUDE_HASM("sdk/libkernl/tty", func_002F8740);
 
-void func_002F8750(volatile int *flag, volatile long *value);
+void func_002F8750(volatile int *flag, volatile long *value); /* volatile: IRQ completion wait variables */
 INCLUDE_HASM("sdk/libkernl/tty", func_002F8750);
 
 void func_002F8760(void);
@@ -414,7 +414,7 @@ void func_002F8850(void)
 
 void func_002F8860(void)
 {
-    volatile u32 *p;
+    volatile u32 *p; /* volatile: INTC_STAT (HW MMIO) pointer */
 
     p = (volatile u32 *)0x1000F000; /* volatile: INTC_STAT (HW MMIO) */
     *p = 4;
@@ -425,9 +425,9 @@ void func_002F8860(void)
 
 long func_002F88A0(void)
 {
-    volatile u32 *p;
-    volatile int flag;
-    volatile long val;
+    volatile u32 *p; /* volatile: INTC_STAT (HW MMIO) pointer */
+    volatile int flag; /* volatile: IRQ completion flag */
+    volatile long val; /* volatile: IRQ completion value */
 
     flag = 0;
     func_002F8750(&flag, &val);
