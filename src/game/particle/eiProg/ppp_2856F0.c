@@ -918,14 +918,14 @@ static inline void keBmpSetup(const void *wk, const KeBmpReq *req)
     const void *color = req->col;
     const void *v1c = req->v1C;
     const void *light = req->light;
-    register u32 bits __asm__("$2"); /* DEBT(REG): bits in $2 holds the scalar constants transferred into the VU setup vectors. */
+    u32 bits; /* DEBT(REG): bits in $2 holds the scalar constants transferred into the VU setup vectors. */
     __asm__ volatile("lui %0, 0x4580" : "=&r"(bits)
                      : "r"(wk), "r"(matrix), "r"(projection), "r"(color), "r"(v1c), "r"(light) : "memory");
     __asm__ volatile("qmtc2.ni %0, $vf31\n"
                      "vaddx.xy $vf22, $vf0, $vf31x"
                      :
                      : "r"(bits));
-    __asm__ volatile("lui %0, 0x3f00" : "=r"(bits));
+    __asm__ volatile("lui %0, 0x3f00" : "=r"(bits) : "r"(bits));
     __asm__ volatile("qmtc2.ni %0, $vf31\n"
                      "vaddx.z  $vf22, $vf0, $vf31x\n"
                      "vsubw.x  $vf31, $vf0, $vf0w\n"

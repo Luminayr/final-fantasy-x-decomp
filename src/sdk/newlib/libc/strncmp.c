@@ -39,8 +39,8 @@ compare:
                 u_long128 other;
                 u_long128 quadOnes;
                 u_long128 quadSigns;
-                register unsigned long signs __asm__("$8"); /* DEBT(REG): signs in $8 holds the repeated 0x80 mask selecting each byte's borrow bit. */
-                __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadOnes) : "r"(ones), "r"(ones));
+                unsigned long signs; /* DEBT(REG): signs in $8 holds the repeated 0x80 mask selecting each byte's borrow bit. */
+                __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadOnes) : "r"(ones), "r"(ones), "r"(signs));
                 other = *(const u_long128 *)right;
                 signs = 0x8080808080808080UL;
                 __asm__ volatile("psubw %0, %1, %2" : "=r"(value) : "r"(value), "r"(other));

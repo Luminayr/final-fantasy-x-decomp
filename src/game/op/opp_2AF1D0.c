@@ -825,9 +825,9 @@ void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
     u32 scratchAddr;
     u32 fp;
     const s16 *p = args + 1;
-    register s32 i __asm__("$19"); /* DEBT(REG): count point lights in s3 */
+    s32 i; /* DEBT(REG): count point lights in s3 */
 
-    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(colors) : "memory");
+    __asm__ volatile("sq $0, 0x0(%0)" :  : "r"(colors), "r"(i) : "memory");
     __asm__ volatile("sq $0, 0x10(%0)" : : "r"(colors) : "memory");
     __asm__ volatile("sq $0, 0x20(%0)" : : "r"(colors) : "memory");
     __asm__ volatile("sq $0, 0x30(%0)" : : "r"(colors) : "memory");
@@ -1120,9 +1120,9 @@ int func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Script
     u32 scratchAddr;
     u32 fp;
     const s16 *p = args + 1;
-    register s32 i __asm__("$19"); /* DEBT(REG): count point lights in s3 */
+    s32 i; /* DEBT(REG): count point lights in s3 */
 
-    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(colors) : "memory");
+    __asm__ volatile("sq $0, 0x0(%0)" :  : "r"(colors), "r"(i) : "memory");
     __asm__ volatile("sq $0, 0x10(%0)" : : "r"(colors) : "memory");
     __asm__ volatile("sq $0, 0x20(%0)" : : "r"(colors) : "memory");
     __asm__ volatile("sq $0, 0x30(%0)" : : "r"(colors) : "memory");

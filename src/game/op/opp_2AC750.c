@@ -1114,11 +1114,11 @@ void func_002AD890(ScriptThread *o, OpusPool *b)
 {
     ScriptSub *t = o->sub;
     unsigned int limit;
-    register int rgba __asm__("$6"); /* DEBT(REG): rgba in $6 holds the packed color returned by the vector calculation. */
+    int rgba; /* DEBT(REG): rgba in $6 holds the packed color returned by the vector calculation. */
 
     __asm__ volatile("lqc2 $vf31, 0x40(%0)" : : "r"(t) : "memory");
     limit = 0x437f0000;
-    __asm__ volatile("ctc2.ni %0, $vi21" : : "r"(limit));
+    __asm__ volatile("ctc2.ni %0, $vi21" :  : "r"(limit), "r"(rgba));
     __asm__ volatile("vsub.xyzw $vf30, $vf0, $vf0");
     __asm__ volatile("vminii.xyzw $vf31, $vf31, I");
     __asm__ volatile("vmax.xyzw $vf31, $vf31, $vf30");
@@ -1760,7 +1760,7 @@ u8 *func_002AE228(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 u8 *func_002AE238(ScriptThread *o, OpusPool *b, u8 *p, AnimWork *w)
 {
     register int v __asm__("$8") = o->flags >> 8; /* DEBT(REG): pass the opcode parameter to vf30 through t0. */
-    register int out __asm__("$9"); /* DEBT(REG): receive the converted result in t1. */
+    int out; /* DEBT(REG): receive the converted result in t1. */
 
     u32 one;
     register u32 seedOffset __asm__("$5"); /* DEBT(REG): seedOffset in $5 holds the constants transferred to the VU random calculation. */
@@ -1771,7 +1771,7 @@ u8 *func_002AE238(ScriptThread *o, OpusPool *b, u8 *p, AnimWork *w)
     seedOffset = 0x3FF19120;
     __asm__ volatile("vrnext.xyzw $vf31, R");
     __asm__ volatile("vitof0.x $vf30, $vf30");
-    __asm__ volatile("qmtc2.ni %0, $vf29" : : "r"(one));
+    __asm__ volatile("qmtc2.ni %0, $vf29" :  : "r"(one), "r"(out));
     __asm__ volatile("qmtc2.ni %0, $vf27" : : "r"(seedOffset));
     __asm__ volatile("vsub.x $vf31, $vf31, $vf29");
     __asm__ volatile("vsubx.w $vf25, $vf31, $vf27x");

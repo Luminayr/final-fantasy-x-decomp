@@ -73,7 +73,7 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
     register void *s0 __asm__("$16") = &s2->pool; /* DEBT(REG): retain the pool across both script lookups. */
     ScriptSub *s3 = s2->sub;
     ScriptSub *s1 = opus_no_get(s0, s3, (s16)s4[1]);
-    register ScriptSub *a0 __asm__("$4") = opus_no_get(s0, s3, (s16)s4[2]); /* DEBT(REG): a0 in $4 holds the incoming vector address for the initial VU load. */
+    ScriptSub *a0 = opus_no_get(s0, s3, (s16)s4[2]); /* DEBT(REG): a0 in $4 holds the incoming vector address for the initial VU load. */
 
     register u32 flag __asm__("$3"); /* DEBT(REG): flag in $3 holds the branch selector for choosing the vector initialization. */
 
@@ -92,7 +92,7 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
     }
     flag = s2->flags & 0x400;
     if (flag) {
-        __asm__ volatile("sq $0, 0x10(%0)" : : "r"(s2) : "memory");
+        __asm__ volatile("sq $0, 0x10(%0)" :  : "r"(s2), "r"(a0) : "memory");
         s0 = (u8 *)s2 + 0x40;
         func_002B6278(s0, (u8 *)s2 + 0x10, s2);
     } else {

@@ -127,7 +127,7 @@ void func_0018BA08(float *dst, u32 *src, int n)
     float h[4];
     int i;
     register u32 t0 __asm__("$8"); /* DEBT(REG): scratch registers named by the original VU0 block */
-    register u32 t1 __asm__("$9"); /* DEBT(REG): as above */
+    u32 t1; /* DEBT(REG): as above */
     /* DEBT(FAKE): $0 as a variable. The original block's hand-written branches are `bne $zero, $tN` (zero first) and
      * unconditional `b`; `zero != tN` gives the operand order, and `if (zero == 0) goto` gives a `b` that keeps the
      * dead nop after it reachable for the compiler (the assembler moves the preceding VU0 instruction into the delay
@@ -150,7 +150,7 @@ void func_0018BA08(float *dst, u32 *src, int n)
         __asm__ volatile("vminiz.x $vf9, $vf9, $vf4z");
         __asm__ volatile("vadd.x $vf16, $vf8, $vf9");
         __asm__ volatile("vmuly.x $vf16, $vf16, $vf1y");
-        __asm__ volatile("sqc2 $vf16, 0(%0)" : : "r"(l) : "memory");
+        __asm__ volatile("sqc2 $vf16, 0(%0)" :  : "r"(l), "r"(t1) : "memory");
         __asm__ volatile("vsub.x $vf11, $vf8, $vf9");
         __asm__ volatile("vadd.x $vf12, $vf8, $vf9");
         __asm__ volatile("vdiv Q, $vf11x, $vf12x");
@@ -232,7 +232,7 @@ void func_0018BC00(void *dst_p, void *src_p, int n)
     int f2;
     int i;
     register u32 t0 __asm__("$8"); /* DEBT(REG): scratch registers named by the original VU0 block */
-    register u32 t1 __asm__("$9"); /* DEBT(REG): as above */
+    u32 t1; /* DEBT(REG): as above */
     register u32 t2 __asm__("$10"); /* DEBT(REG): as above */
     /* DEBT(FAKE): $0 as a variable, see func_0018BA08 */
     register s32 zero __asm__("$0");
@@ -250,7 +250,7 @@ void func_0018BC00(void *dst_p, void *src_p, int n)
         v[0] = r;
         v[1] = (c >> 4) & 0xFF0;
         v[2] = (c >> 12) & 0xFF0;
-        __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(v) : "memory");
+        __asm__ volatile("lqc2 $vf4, 0(%0)" :  : "r"(v), "r"(t1) : "memory");
         __asm__ volatile("vitof12.xyz $vf4, $vf4");
         __asm__ volatile("vmaxy.x $vf8, $vf4, $vf4y");
         __asm__ volatile("vminiy.x $vf9, $vf4, $vf4y");

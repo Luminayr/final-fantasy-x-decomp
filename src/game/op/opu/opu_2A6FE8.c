@@ -2051,12 +2051,12 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
     for (i = 0; i <= ENC_SECTORS; i++) {
         /* DEBT(REG)/DEBT(ORDER): table pointers in the temporaries of the original, computed in its order
          * (empty asm statements are scheduling barriers) */
-        register s32 a8 __asm__("$3") = i << 8; /* DEBT(REG): hold the angular step in v1. */
         u32 po;
+        s32 a8 = i << 8; /* DEBT(REG): hold the angular step in v1. */
         float *ps;
         po = i << 10;
         t = a8 + 0x400;
-        __asm__("" : "+r"(t) :  : "memory");
+        __asm__("" : "+r"(t), "+r"(a8) :  : "memory");
         f9 = 0.0f;
         a4 = t & 0xFFF;
         f8 = A->params[0].xyz[0];
@@ -2083,8 +2083,8 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
     }
     }
     {
+        float g3; /* DEBT(REG): retain the evolving wave angle in f3. */
         float g4;
-        register float g3 __asm__("$f3"); /* DEBT(REG): retain the evolving wave angle in f3. */
         /* DEBT(REG): loop invariants and temporaries in the registers of the original */
         float *sinb;
         u8 *base;
@@ -2100,7 +2100,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         i = 0;
         g4 = B->params[0].xyz[1];
         base = (u8 *)out + vertexOffset;
-        __asm__ volatile("" : "+r"(base));
+        __asm__ volatile("" : "+r"(base) : "f"(g3));
         for (; i < ENC_RING_POINTS; i++) {
             float y;
             float c2, one;

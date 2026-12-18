@@ -535,11 +535,11 @@ int func_00281010(KeThDrawArg *a)
         register s32 stride __asm__("$5");
         register s32 n __asm__("$6");
         register u8 *src __asm__("$7");
-        register u8 *pkt __asm__("$8");
+        u8 *pkt;
         register u_long128 tag __asm__("$9");
 
         f = 0x8000;
-        __asm__ volatile("ctc2.ni %0, $vi5" : : "r"(f));
+        __asm__ volatile("ctc2.ni %0, $vi5" :  : "r"(f), "r"(pkt));
         stride = s->stride;
         src = s->cur;
         __asm__ volatile("lq %0, 0x10(%1)" : "=r"(tag) : "r"(tags) : "memory");

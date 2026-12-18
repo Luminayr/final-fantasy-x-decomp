@@ -259,7 +259,7 @@ void func_002D0F58(OmdH *a0, OpMdDrawReq *a1, OpRenderScratch *a2)
     func_002D0AF0((Vec4 *)w_c0, (Vec4 *)w_c0, (Vec4 *)a1->localMatrix);
     {
         /* DEBT(REG): the original is one asm block working in fixed scratch registers */
-        register u32 scratch __asm__("$4");
+        u32 scratch;
         u32 v0;
         register u32 v1 __asm__("$3");
         register u32 n __asm__("$8");
@@ -287,7 +287,7 @@ void func_002D0F58(OmdH *a0, OpMdDrawReq *a1, OpRenderScratch *a2)
         __asm__ volatile("lqc2 $vf19, 0xF0(%0)" : : "r"(w) : "memory");
         v0 = *(volatile u8 *)&a1->baseLevel;
         v1 = *(volatile u8 *)&a1->baseLevel;
-        __asm__("pextlw %0, %1, %2" : "=r"(v0) : "r"(v1), "r"(v0));
+        __asm__("pextlw %0, %1, %2" : "=r"(v0) : "r"(v1), "r"(v0), "r"(scratch));
         v1 = 0x3C000000;
         __asm__ volatile("qmtc2.ni %0, $vf11\n"
                          "qmtc2.ni %1, $vf31\n"

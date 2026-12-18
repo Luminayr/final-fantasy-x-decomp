@@ -121,7 +121,7 @@ u16 *func_002B1170(ScriptThread *th, u16 *pc)
     float *sin_tbl;
     float *p3;
     register u32 off __asm__("$3"); /* DEBT(REG): Reuse v1 for both sine table offsets. */
-    register float f0 __asm__("$f0"); /* DEBT(REG): Accumulate the position and squared distance in f0. */
+    float f0; /* DEBT(REG): Accumulate the position and squared distance in f0. */
     float f1;
     float f2;
     register float f3 __asm__("$f3"); /* DEBT(REG): Retain the first Z coordinate in f3 until subtraction. */
@@ -174,7 +174,7 @@ u16 *func_002B1170(ScriptThread *th, u16 *pc)
     f0 *= f0;
     f0 += f2;
     VU0_SQRT(bits, f0);
-    __asm__ volatile("mtc1 %1, %0" : "=f"(d) : "r"(bits));
+    __asm__ volatile("mtc1 %1, %0" : "=f"(d) : "r"(bits), "f"(f0));
     f1 = sub->params[0].xyz[0];
     r *= sc;
     f1 *= sc;

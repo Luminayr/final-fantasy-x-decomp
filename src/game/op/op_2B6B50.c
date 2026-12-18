@@ -2155,7 +2155,7 @@ next_prim:
 u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
 {
     register void *r2_6_1 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register u8 *mvp __asm__("$8"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    u8 *mvp; /* DEBT(REG): pin to match ee-gcc register allocation */
     register float *mtx __asm__("$16"); /* DEBT(REG): Keep the clip matrix in s0 through the view transform. */
     OmdH *omd = omdArg;
     register u8 *vertSrc __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -2167,7 +2167,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
     register OmdPrimH *prim __asm__("$24"); /* DEBT(REG): retain the advancing primitive cursor through the VU draw loop in $24. */
     register u8 *rawVtxBuf __asm__("$25");
     register u32 keepS1 __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register u32 tmp15 __asm__("$15"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    u32 tmp15; /* DEBT(REG): pin to match ee-gcc register allocation */
     register s32 tmp2 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     int spIdx;
 
@@ -2198,7 +2198,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
             OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
         }
     }
-    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
+    __asm__ volatile("sq $0, 0x1E0(%0)" :  : "r"(spr2), "r"(mvp), "r"(tmp15) : "memory");
 
     {
         u8 *vs = (void *)reqBuf->geometry.tables.points;
@@ -3027,13 +3027,13 @@ u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
     register OmdH *omd __asm__("$16");
     register u8 *reqPtr __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register u32 keepS2 __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register s32 count __asm__("$19"); /* DEBT(REG): pass the primitive count to the VU loop in $19. */
+    s32 count; /* DEBT(REG): pass the primitive count to the VU loop in $19. */
     u8 *spr;
     u8 *spr2;
     register OpMdDrawReq *reqBuf __asm__("$22"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register u8 *normBuf __asm__("$23"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register OmdPrimH *prim __asm__("$24"); /* DEBT(REG): retain the advancing primitive cursor through the VU draw loop in $24. */
-    register u8 *vtxBuf __asm__("$25");
+    u8 *normBuf; /* DEBT(REG): pin to match ee-gcc register allocation */
+    OmdPrimH *prim; /* DEBT(REG): retain the advancing primitive cursor through the VU draw loop in $24. */
+    u8 *vtxBuf;
     int spIdx;
     u32 fogVal;
     register u32 r2 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -3066,7 +3066,7 @@ u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
     reqPtr = (u8 *)reqBuf;
 
-    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
+    __asm__ volatile("sq $0, 0x1E0(%0)" :  : "r"(spr2), "r"(count), "r"(normBuf), "r"(prim), "r"(vtxBuf) : "memory");
     {
         void *vp;
         void *np;

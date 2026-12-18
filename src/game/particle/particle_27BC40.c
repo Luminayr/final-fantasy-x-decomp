@@ -424,7 +424,7 @@ void func_0027C8B8(Particle *p, ParticleTrackKey *k, ParticleTrackWork *s)
 void func_0027C9C8(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx)
 {
     ParticleTrackWork *s = SLOT_WORK(ParticleTrackWork, o, ctx, 0);
-    register int i __asm__("$19"); /* DEBT(REG): keep the burst counter in s3 across the randomization calls */
+    int i; /* DEBT(REG): keep the burst counter in s3 across the randomization calls */
 
     if (s->delay == 0) {
         i = 0;
@@ -433,7 +433,7 @@ void func_0027C9C8(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx)
                 Particle *p = &s->parts[s->next];
                 u32 idx;
                 func_0027C8B8(p, k, s);
-                __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->position) : "memory");
+                __asm__ volatile("sqc2 $vf0, 0(%0)" :  : "r"(&p->position), "r"(i) : "memory");
                 func_00270E40(&p->position.x, k->spread, k->spreadMode);
                 idx = s->next + 1;
                 s->next = idx;
