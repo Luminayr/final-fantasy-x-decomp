@@ -1,6 +1,7 @@
 #include "p8_motion.h"
 #include "p9_vm.h"
 #include "common.h"
+#include "vu0.h"
 
 typedef struct {
     u8 pad00[0xD40];
@@ -38,16 +39,7 @@ void ovl_09493_0e68(void *a0)
         func_01B01010();
         func_01B04D38(a0);
     } else {
-        /* DEBT(REG): Keep the vector destination in v0 through the quadword copy. */
-        register u_long128 *dst __asm__("$2") = &s1->vD40;
-        u_long128 *src = &s1->vF60;
-        /* DEBT(REG): Carry the quadword between the vector load and store in a3. */
-        register u_long128 _t __asm__("$7");
-        /* DEBT(ORDER): Materialize both vector addresses before the vector load. */
-        __asm__("" : "+r"(src), "+r"(dst));
-        _t = *src;
-        *dst = _t;
-        /* DEBT(ORDER): Finish this vector copy before the next memory access. */
-        __asm__("");
+        MMI_COPY_LQ_A3(&s1->vD40, &s1->vF60);
+        MMI_COPY_SQ_A3(&s1->vD40);
     }
 }

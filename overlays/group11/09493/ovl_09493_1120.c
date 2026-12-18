@@ -1,5 +1,6 @@
 #include "effect_vector_copy.h"
 #include "common.h"
+#include "vu0.h"
 #include "ovl_resident.h"
 
 typedef struct {
@@ -34,14 +35,8 @@ void ovl_09493_1120(void)
     } s;
     Ovl09493Work_1120 *s0 = D_01B08E28;
 
-    {
-        register u_long128 *src __asm__("$3") = &s0->vF70; /* DEBT(REG): pin to match ee-gcc register allocation */
-        register u_long128 _t __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
-        __asm__("" : "+r"(src)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        _t = *(u_long128 *)src;
-        s.sp00 = _t;
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-    }
+    MMI_COPY_LQ_A3(&s.sp00, &s0->vF70);
+    MMI_COPY_SQ_A3(&s.sp00);
     s.sp20[0] = 0.0f;
     s.sp20[1] = s0->f5710;
     s.sp10[1] = -10.0f;
@@ -55,13 +50,9 @@ void ovl_09493_1120(void)
     func_01B05EF0(s0->fF60, &s.sp00);
     {
         int n = 60;
-        u_long128 *dst;
-        register u_long128 _t __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
-        dst = &s0->vFA0;
-        __asm__ volatile("" : "+r"(dst) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        _t = s.sp00;
-        *(u_long128 *)dst = _t;
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        u_long128 *dst = &s0->vFA0;
+        MMI_COPY_LQ_A3(dst, &s.sp00);
+        MMI_COPY_SQ_A3(dst);
         s0->w5720 = n;
         s0->w5724 = n;
     }
