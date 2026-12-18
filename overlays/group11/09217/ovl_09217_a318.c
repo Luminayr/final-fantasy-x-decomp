@@ -55,10 +55,8 @@ void ovl_09217_a318(InitArgsA *args)
     }
 
     {
+        OvlNodeA_09217_a318 *p40 = args->p40;
         OvlNodeA_09217_a318 *p44r = args->p44;
-        OvlNodeA_09217_a318 *p40;
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        p40 = args->p40;
         node->p44 = p44r;
         node->p40 = p40;
         if (p44r != 0) {

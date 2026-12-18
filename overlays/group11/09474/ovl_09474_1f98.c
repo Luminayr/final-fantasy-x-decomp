@@ -31,6 +31,7 @@ extern void func_01B04478(s32, s32);
 void func_01B01F98(void) {
     float v0[4];
     float v1[4];
+    int ofs;
     u8 *s;
     float *v1_p;
 
@@ -53,8 +54,9 @@ void func_01B01F98(void) {
 
     copy_vec(s + 0xC70, v1_p);
     copy_vec(s + 0xC80, v0);
-    func_01B04A20(-1, s + 0xB10);
-    func_01B04FA0(-1, s + 0xB10, v1_p);
+    ofs = 0xB10;
+    func_01B04A20(-1, s + ofs);
+    func_01B04FA0(-1, s + ofs, v1_p);
     copy_vec(s + 0xB40, s + 0xC80);
 
     func_01B04518(-1, 1);
@@ -64,12 +66,12 @@ void func_01B01F98(void) {
     *(s32 *)(s + 0xEDC) = 0;
     *(float *)(s + 0xEC8) = v1[1];
     *(float *)(s + 0xEC4) = 0.0f;
-    *(float *)(s + 0xEC0) = 0.0f;
     {
-        register s32 one __asm__("$2") = 1; /* DEBT(REG): pin to match ee-gcc register allocation */
+        s32 one = 1;
         D_01B0A414 = one;
         D_01B0A434 = one;
         D_01B0A454 = one;
+        *(float *)(s + 0xEC0) = 0.0f;
         D_01B0A474 = one;
     }
 }

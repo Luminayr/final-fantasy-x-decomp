@@ -54,13 +54,14 @@ void ovl_09341_29e8(Arg29E8_09341 *a)
     float f0;
     u16 h08;
     u16 v0;
+    s16 h08_s;
 
     f0 = 1.0f;
     v1->fA4 = f0;
+    h08_s = a->h08;
     v0 = v1->hB4 | 8;
     f0 = f0 / d;
-    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-    h08 = a->h08;
+    h08 = h08_s;
     v1->hB4 = v0;
     v1->hB8 = h08;
     v1->fA8 = f0;

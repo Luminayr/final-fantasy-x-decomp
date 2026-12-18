@@ -423,6 +423,7 @@ void func_01B02AB8(void)
 void func_01B02C48(void)
 {
     float *d;
+    float (*q1A40)[4];
     float rot[4];
     float ofs[4];
     Ovl09633Work *w = D_01B0A270;
@@ -447,7 +448,8 @@ void func_01B02C48(void)
     ofs[2] = -25.0f;
     func_01B06A40(rot, w->q1A40[1], ofs);
 
-    copy_vec(w->q1A10[2], w->q1990);
+    d = w->q1A10[2];
+    copy_vec(d, w->q1990);
     copy_vec(w->q1A40[2], w->q1A00);
     ofs[0] = 16.5f;
     ofs[2] = -20.0f;
@@ -460,8 +462,9 @@ void func_01B02C48(void)
     s = &w->sub2[3];
     func_01B05C08(D_01B0A0E8, s, 0xD, 0x13, 0, 0, 0.015f);
     {
+        q1A40 = w->q1A40;
         d = s->pos;
-        copy_vec(d, w->q1A40[0]);
+        copy_vec(d, q1A40[0]);
     }
     s->fC4 = w->f2270;
     s->pos[1] -= 0.5f;
@@ -470,9 +473,7 @@ void func_01B02C48(void)
     func_01B05C08(D_01B0A0E8, s, 0xD, 0x1B, 0, 0, 0.015f);
     {
         d = s->pos;
-        /* DEBT(ORDER): Form the destination in v1 before loading the vector. */
-        __asm__("" :  :  : "$2");
-        copy_vec(d, w->q1A40[1]);
+        copy_vec(d, q1A40[1]);
     }
     s->fC4 = w->f2270;
     s->pos[1] -= 0.5f;

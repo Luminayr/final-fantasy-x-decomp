@@ -3,15 +3,15 @@
 #include "ovl_resident.h"
 void func_01B00A30(int a0_in)
 {
-    /* DEBT(REG): pin a0 to $s7 to match $s6/$s7 tie with sum */
-    register int a0 __asm__("$23") = a0_in;
+    int a0 = a0_in;
+    int zero = 0;
     int i;
     int sum;
     u8 *p;
     SceneTargets *ctx = &D_01B00620;
 
     ctx->mode = 0;
-    i = 0;
+    i = zero;
     while (1) {
         ctx->ids[i] = 0xFF;
         ctx->byId.handles[i] = -1;
@@ -21,14 +21,14 @@ void func_01B00A30(int a0_in)
     }
 
     i = 0;
-    sum = 0;
+    sum = zero;
     ctx->caster = func_001CE048(a0);
     ctx->casterObj = func_01B01BF0(ctx->caster);
     p = func_001E53D0(a0, &ctx->count);
-    if (ctx->count > 0) {
+    if (ctx->count > zero) {
         /* DEBT(ORDER): EE GCC keeps one pointer per damage output. A single
          * record cursor changes the saved registers and loop schedule. */
-        int *pc = &ctx->damage[0].c;
+        int *pc = &ctx->damage[zero].c;
         int *pb = &ctx->damage[0].b;
         int *pa = &ctx->damage[0].a;
         do {
