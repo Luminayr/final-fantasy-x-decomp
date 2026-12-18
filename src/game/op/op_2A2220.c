@@ -308,7 +308,7 @@ void *op_malloc(void *, int);
 void op_free(void *, void *);
 void Sg_LightGetDir(int, void *);
 void Sg_LightGetColor(int, void *);
-s32 Sg_LightSetDir(int, void *);
+void Sg_LightSetDir(int, void *);
 s32 Sg_LightSetColor(int, void *);
 
 /* Only the color is saved for the fourth light. */

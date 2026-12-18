@@ -1,8 +1,10 @@
 /* tu_072 0x13a940-0x13ca30: low; ~Atel (config/tu_map.tsv) */
+#define func_0013BD70 _hdr_func_0013BD70
 #include "common.h"
 #include "ffx/atel_expansion.h"
 #include "ffx/atel_chr_cmd.h"
 #include "ffx/atel_actor_table.h"
+#undef func_0013BD70
 
 void func_0013A940(void)
 {

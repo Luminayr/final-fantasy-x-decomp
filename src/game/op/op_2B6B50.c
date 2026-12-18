@@ -788,7 +788,7 @@ extern void func_002D0F10(void *, void *, void *);
 extern void func_002D14D8(void *, void *, void *);
 extern void func_002D17F0(void *, void *, void *);
 extern void op_unit_m(void *);
-extern void func_002B3778(void);
+extern int func_002B3778(void); /* DEBT(TYPE): implicit int in C89 reserves $v0 after call */
 extern OpMdDrawReq *func_002B73D8(OmdH *omd, OpMdDrawReq *req, void *spr);
 extern void func_002D1AB8(void *omd, void *req, void *spr, void *envBuf, int param, int w, int h);
 void func_002D0F58(void *omd, void *req, void *spr);
@@ -3736,7 +3736,6 @@ void *func_002CD590(OpShapePacket *shapeArg, ShapeDrawParams *draw)
             if (flags & 4) {
                 hdr->dma = qwc + 0x6FFFFFFF;
                 func_002B3778();
-                __asm__("" : : : "$2"); /* DEBT(ORDER): discard v0 before forming the DMA address. */
                 func_002DBA28(D_003F395C, DMA_SCRATCHPAD_CHAIN(hdr));
                 func_002B3778();
                 func_002B39C0(0x1800);

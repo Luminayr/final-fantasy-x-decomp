@@ -1190,7 +1190,6 @@ void func_0013EC80(Actor *a, ActorBind *op_p)
         if (s->flags & ATEL_MOVE_REACHED) {
             if ((u8)AtelMoveMode(s->flags)) {
                 func_0013BD70(a, -1);
-                __asm__("" ::: "$3"); /* DEBT(ORDER): keep the actor flag reload in v0. */
                 s->flags &= ATEL_MOVE_SNAP_POSITION;
             }
         }

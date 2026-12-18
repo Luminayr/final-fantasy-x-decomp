@@ -39,7 +39,7 @@ void Sg_InitLight(void)
     func_002DD4E8(&D_0057E970, &D_003035C0, &D_003035D0, &D_003035E0);
 }
 
-s32 Sg_LightSetDir(int i, void *v)
+void Sg_LightSetDir(int i, void *v)
 {
     V128 *in = (V128 *)v;
 
@@ -117,7 +117,7 @@ s32 func_00106780(s32 a, float x, float y, float z)
     return Sg_LightSetColor(a, v);
 }
 
-s32 func_001067B0(s32 a, float x, float y, float z)
+void func_001067B0(s32 a, float x, float y, float z)
 {
     float v[4];
 
@@ -125,10 +125,10 @@ s32 func_001067B0(s32 a, float x, float y, float z)
     v[1] = y;
     v[2] = z;
     v[3] = 0;
-    return Sg_LightSetDir(a, v);
+    Sg_LightSetDir(a, v);
 }
 
-s32 func_001067E0(s32 a, float x, float y, float z)
+void func_001067E0(s32 a, float x, float y, float z)
 {
     float v[4];
 
@@ -136,7 +136,7 @@ s32 func_001067E0(s32 a, float x, float y, float z)
     v[1] = y;
     v[2] = z;
     v[3] = 0;
-    return Sg_LightSetDir(a, v);
+    Sg_LightSetDir(a, v);
 }
 
 typedef struct {
@@ -205,7 +205,6 @@ void func_00106A08(s32 idx, s32 r, s32 g, s32 b, s32 a, s32 e)
     v[0] = func_002E89C0(sg_106440_deg2rad(fa)) * func_002E8648(sg_106440_deg2rad(fe));
     v[2] = func_002E8648(sg_106440_deg2rad(fa)) * func_002E8648(sg_106440_deg2rad(fe));
     Sg_LightSetDir(idx, v);
-    __asm__("" ::: "$3"); /* DEBT(ORDER): keep the debug flag load in v0. */
     if (ffx_debugmode != 0) {
         func_20271A0(idx, r, g, b, a, e);
     }

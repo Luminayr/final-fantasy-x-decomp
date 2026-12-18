@@ -333,7 +333,7 @@ void func_0013B638(Actor *a, float f);
 void func_0013B698(Actor *a, float f);
 void func_0013B6F8(Actor *a, float f);
 void func_0013B758(Actor *a, float f);
-int func_0013BD70(Actor *a, int n);
+void func_0013BD70(Actor *a, int n);
 int func_0013BE58(Actor *a, int n);
 int func_0013C1C0(Actor *a, int v);
 ActorBind *func_0013C9C8(Actor *a, int slot);

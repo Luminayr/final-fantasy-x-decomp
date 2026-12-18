@@ -661,7 +661,7 @@ HddInstallEntry *func_00165D20(int type, int id);
 
 void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
 {
-    register int aligned __asm__("$17");
+    int aligned;
     SysVt *vcd = cd;
     CdReadRequest *vrec = rec;
     int start_tick;
@@ -716,14 +716,12 @@ void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
         }
     }
     if (len / 2048 != 0) {
-        do {
-            Sa_CdRead_task(vrec->lsn, vrec->stored_size, vrec->buffer.dst, &_mscd_D_0030DE18_v, vrec->file_type);
-        read_rem:
-            if ((len & 0x7FF) != 0) {
-                Sa_CdRead_task(vrec->lsn + len / 2048, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->file_type);
-                goto copy_rem; /* DEBT(GOTO): preserve ee-gcc CFG */
-            }
-        } while (0);
+        Sa_CdRead_task(vrec->lsn, vrec->stored_size, vrec->buffer.dst, &_mscd_D_0030DE18_v, vrec->file_type);
+    read_rem:
+        if ((len & 0x7FF) != 0) {
+            Sa_CdRead_task(vrec->lsn + len / 2048, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->file_type);
+            goto copy_rem; /* DEBT(GOTO): preserve ee-gcc CFG */
+        }
         func_002F8660(0);
     } else {
         Sa_CdRead_task(vrec->lsn, 0x800, (void *)D_00595F50, &_mscd_D_0030DE18_v, vrec->file_type);
@@ -732,7 +730,6 @@ void func_00163970(SysVt *cd, CdReadRequest *rec, int idx)
             int rem0 = len & 0x7FF;
             int a2;
             func_002F8660(0);
-            __asm__("" : "+r"(rem0));
             aligned = rem0;
             a2 = aligned;
             func_002EEF1C(vrec->buffer.dst + len - aligned, (void *)D_00595F50, a2);
