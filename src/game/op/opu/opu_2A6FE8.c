@@ -2351,10 +2351,9 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                         idx = 0x80 - fade;
                         /* DEBT(FAKE): tex0 is named as an output of this empty statement (no instruction writes
                          * it, and it is not read afterwards); see the header copy at the top */
-                        __asm__ volatile("" : "=r"(tex0)); /* DEBT(ORDER) */
                         al = (u64)(idx & 0xFF) << 24;
+                        __asm__ volatile("" : "=r"(tex0)); /* DEBT(ORDER) */
                     }
-                    __asm__(""); /* DEBT(ORDER) */
                     col = 0x808080;
                     __asm__("" : "+r"(col)); /* DEBT(ORDER) */
                     col |= al;
