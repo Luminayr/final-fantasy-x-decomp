@@ -239,7 +239,7 @@ void func_01B09360(void *node, void *unused)
         asm("" : "+r"(r2_5_1));
         r_v1 = (u32)&((u8 **)r2_5_1)[i];
         /* DEBT(ORDER): Compute both addresses before loading the span. */
-        asm("" : "+r"(r_v1));
+        __asm__("" : "+r"(r_v1) : "r"(n_a2));
         c = *(u16 *)r_v0;
         r2_4_1 = (u32)(*(u8 **)r_v1);
         {
@@ -285,8 +285,6 @@ void func_01B09360(void *node, void *unused)
               break;
             }
             n_a2 = (u32)n;
-            /* DEBT(ORDER): Test the remaining count separately from the span length. */
-            asm("" :  : "r"(n_a2));
           }
           while ((s32)n_a2 > 0);
         }

@@ -12,12 +12,11 @@ void func_01B05998(MeshInit *arg)
         P6Obj150 *transform;
         u8 *vt;
         MeshData *mesh;
-        __asm__("" : "+r"(col) : "r"(n));
         transform = arg->transform;
         __asm__("" : "+r"(arg));
         vt = (u8 *)0x01B00000;
         mesh = arg->mesh;
-        __asm__("" : "+r"(vt), "+r"(transform) : "r"(mesh), "r"(n), "r"(col));
+        __asm__ volatile("" : "+r"(col), "+r"(vt) : "r"(n), "r"(mesh), "r"(transform) : "memory");
         vt += 0x3650;
         col |= 0x8080;
         n->node.vt = (P6NodeVt *)vt;

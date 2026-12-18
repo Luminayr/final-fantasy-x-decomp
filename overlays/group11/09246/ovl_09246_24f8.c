@@ -305,10 +305,9 @@ retry:
                         r4 = 1;
                         r2 = (u32)((u8 *)s5 + off);
                         s8++;
-                        __asm__ volatile("" : "+r"(r2), "+r"(r60_h), "+r"(r17), "+r"(r19));
                         *(int *)r2 = (int)r4;
                         a0_ph = 0x01B00000;
-                        __asm__ volatile("" : "+r"(a0_ph));
+                        __asm__ volatile("" : "+r"(r60_h), "+r"(r17), "+r"(r19), "+r"(a0_ph));
                         r4 = a0_ph + 0xA20;
                         __asm__("" : "+r"(r4));
                         r3 = (u32)((P6ChrGroup *)r4)->count;

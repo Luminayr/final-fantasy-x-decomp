@@ -442,15 +442,14 @@ again:
                     __asm__ volatile("" : "+r"(a1) : "r"(t48) : "$2", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$22", "$23", "$24", "$25"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     o100 = (P6PartObj *)(idx + (u32)r3_b);
                     r6_b = (u8 *)0x01B00000;
-                    __asm__ volatile("" : "+r"(r6_b)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     a[1].p = s4_p;
+                    __asm__ volatile("" : "+r"(r6_b)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     r6_b = r6_b + 0x3670;
-                    __asm__("" :  : "r"(r6_b)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     v0 = (u8 *)idx336;
                     a0 = r6_b + 0x540;
                     o30 = (P6Node30 *)(t48 + (u32)a1);
                     a0 = v0 + (u32)a0;
-                    __asm__("" : "+r"(a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+r"(a0) : "r"(r6_b)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     a[0].p = o30;
                     oE7 = (P6Obj150 *)a0;
                     __asm__("" : : : "$22", "$23"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */

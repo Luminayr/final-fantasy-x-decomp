@@ -2191,7 +2191,7 @@ int opus_end_all_sub(int a)
         n = *(u16 *)(o + 0x34);
         i = 0;
         ones = -1;
-        __asm__("" :  : "r"(ones));
+        __asm__ volatile("" :  :  : "memory");
         n >>= 3;
         if (i < n) {
             u8 *p3 = *(u8 **)(o + 0x1C);
@@ -2246,7 +2246,6 @@ found:
              * argument to a 64-bit copy of `e` and names the format string as a memory operand, which only changes
              * the scheduler's ranking of the argument moves against the %lo add. */
             long e2 = (s32)e;
-            __asm__("" : "+r"(e2) : "m"(_oeas_D_00575300[0]));
             func_00120108(_oeas_D_00575300, h, e2);
         }
         MsEffectTerminate(h);
