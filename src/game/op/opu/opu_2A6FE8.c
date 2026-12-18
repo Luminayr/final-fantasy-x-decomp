@@ -2351,7 +2351,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                         __asm__ volatile("" : "=r"(tex0)); /* DEBT(ORDER) */
                     }
                     col = 0x808080;
-                    __asm__("" : "+r"(col)); /* DEBT(ORDER) */
+                    __asm__ volatile("" : "+r"(col), "+f"(f9)); /* DEBT(ORDER) */
                     col |= al;
                     /* DEBT(FAKE): stored with one-instruction macros: plain C narrows col once (dsll32/dsra32) first */
                     __asm__ volatile("sw       %0, 0(%1)\n"
@@ -2361,7 +2361,6 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                                      :
                                      : "r"(col), "r"(p)
                                      : "memory");
-                    __asm__ volatile("" : "+f"(f9)); /* DEBT(ORDER): stores before the float block */
                     x = c0 * f9;
                     y = s0 * f9;
                     f8 += d;
