@@ -34,7 +34,7 @@ typedef struct {
 void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_fade *stateArg)
 {
     /* DEBT(REG): Keep mesh in $16 for the assignment from meshArg. */
-    register FadeMesh *mesh __asm__("$16");
+    FadeMesh *mesh;
     /* DEBT(REG): Keep part in $15 for the assignment from partArg. */
     register FadePart *part __asm__("$15");
     /* DEBT(REG): Keep state in $14 for the assignment from stateArg. */
@@ -45,9 +45,9 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
     register float (*vertex)[4] __asm__("$8");
     float *matrix;
     /* DEBT(REG): Keep center in $f12 for the update center = state->center. */
-    register float center __asm__("$f12");
+    float center;
     /* DEBT(REG): Keep slope in $f13 for the update slope = state->slope. */
-    register float slope __asm__("$f13");
+    float slope;
     /* DEBT(REG): Keep count in $10 for the assignment from mesh->vertexCount. */
     int count;
 
@@ -71,7 +71,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
     state = stateArg;
     mesh = meshArg;
     /* DEBT(ORDER): Keep mesh, part, state live across this point. */
-    __asm__ volatile("" : "+r"(count), "+r"(field394), "+f"(one) :  : "memory", "$3", "$2", "$f0");
+    __asm__ volatile("" : "+r"(count), "+r"(field394), "+f"(one) :  : "memory", "$3", "$2", "$f0", "$24", "$25");
     scratch = 0x70003f00;
     output = state->output;
     field404 = state->field404;
@@ -97,7 +97,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
     slope = state->slope;
     field428 = state->field428;
     /* DEBT(FAKE): MIPS_ASM_MTC1_ZERO explicitly selects the instruction for zero. */
-    __asm__ volatile("mtc1 $0, %0" : "=f"(zero));
+    __asm__ volatile("mtc1 $0, %0" : "=f"(zero) :  : "$f2", "$f3", "$f4", "$f5", "$f6", "$f7", "$f8", "$f9", "$f10", "$f11");
     bits = 0x3f800000;
     /* DEBT(FAKE): MIPS_MTC1 explicitly selects the instruction for one, bits. */
     __asm__ volatile("mtc1 %1, %0" : "=f"(one) : "r"(bits));

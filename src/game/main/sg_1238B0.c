@@ -35,11 +35,11 @@ void func_00123BAC(SgVertexPair *dst, const u16 *indices, int count)
     register u32 normals __asm__("$24"); /* DEBT(REG): normals in $24 holds the base of the indexed vertex attribute array. */
     register u32 index __asm__("$8"); /* DEBT(REG): index in $8 holds the record selector used to address the next vertex. */
     const u_long128 *src; /* DEBT(REG): src in $9 holds the computed address of the indexed vertex data. */
-    register u_long128 position __asm__("$11"); /* DEBT(REG): position in $11 holds the fetched attribute quadword retained for output. */
-    register u_long128 normal __asm__("$10"); /* DEBT(REG): normal in $10 holds the fetched attribute quadword retained for output. */
+    u_long128 position; /* DEBT(REG): position in $11 holds the fetched attribute quadword retained for output. */
+    u_long128 normal; /* DEBT(REG): normal in $10 holds the fetched attribute quadword retained for output. */
     register int zero __asm__("$0"); /* DEBT(REG): zero in $0 holds the architectural zero operand of the loop branch. */
 
-    __asm__("lui %0, %%hi(D_00580E00)" : "=r"(vertices)); /* DEBT(FAKE) */
+    __asm__("lui %0, %%hi(D_00580E00)" : "=r"(vertices), "+r"(position), "+r"(normal) :  : "$8", "$2", "$3", "$7", "$9"); /* DEBT(FAKE) */
     __asm__ volatile("lw %0, %%lo(D_00580E00)(%0)" : "+r"(vertices) : : "memory");
     __asm__("lui %0, %%hi(D_00580E04)" : "=r"(normals)); /* DEBT(FAKE) */
     __asm__ volatile("lw %0, %%lo(D_00580E04)(%0)" : "+r"(normals) : : "memory");
@@ -81,12 +81,12 @@ void func_00123C6C(void)
 
 void func_00123C78(Quad *dst, const u8 *indices, int count, int stride)
 {
-    register u32 vertices __asm__("$15"); /* DEBT(REG): vertices in $15 holds the base of the indexed vertex attribute array. */
+    u32 vertices; /* DEBT(REG): vertices in $15 holds the base of the indexed vertex attribute array. */
     register int zero __asm__("$0"); /* DEBT(REG): zero in $0 holds the architectural zero operand of the loop branch. */
     register unsigned index __asm__("$8"); /* DEBT(REG): index in $8 holds the record selector used to address the next vertex. */
-    register u8 *vertex __asm__("$9"); /* DEBT(REG): vertex in $9 holds the computed address of the indexed vertex data. */
+    u8 *vertex; /* DEBT(REG): vertex in $9 holds the computed address of the indexed vertex data. */
 
-    __asm__("lui %0, %%hi(D_00580E00)" : "=r"(vertices)); /* DEBT(FAKE) */
+    __asm__("lui %0, %%hi(D_00580E00)" : "=r"(vertices), "+r"(vertex) :  : "$2", "$3", "$10", "$11", "$12", "$13", "$14", "$8"); /* DEBT(FAKE) */
     __asm__ volatile("lw %0, %%lo(D_00580E00)(%0)" : "+r"(vertices) : : "memory");
     do {
         index = *(const u16 *)indices;

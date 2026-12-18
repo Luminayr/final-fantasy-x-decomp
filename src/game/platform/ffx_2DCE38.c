@@ -114,7 +114,7 @@ void func_002DCF48(u_long128 *dst, const u_long128 *src)
     u_long128 row0; /* DEBT(REG): row0 in $8 holds an input quadword for the packed transpose. */
     u_long128 row1; /* DEBT(REG): row1 in $9 holds an input quadword for the packed transpose. */
     u_long128 row2; /* DEBT(REG): row2 in $10 holds an input quadword for the packed transpose. */
-    register u_long128 row3 __asm__("$11"); /* DEBT(REG): row3 in $11 holds an input quadword for the packed transpose. */
+    u_long128 row3; /* DEBT(REG): row3 in $11 holds an input quadword for the packed transpose. */
     register u_long128 lo01 __asm__("$12"); /* DEBT(REG): lo01 in $12 holds the interleaved pair of input rows used to assemble the transposed columns. */
     register u_long128 hi01 __asm__("$13"); /* DEBT(REG): hi01 in $13 holds the interleaved pair of input rows used to assemble the transposed columns. */
     register u_long128 lo23 __asm__("$14"); /* DEBT(REG): lo23 in $14 holds the interleaved pair of input rows used to assemble the transposed columns. */
@@ -150,7 +150,7 @@ void func_002DCF48(u_long128 *dst, const u_long128 *src)
     dst[0] = row0;
     dst[1] = row1;
     dst[2] = row2;
-    __asm__ volatile("sqc2 $vf4, 0x30(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile("sqc2 $vf4, 0x30(%1)" : "+r"(row3) : "r"(dst) : "memory", "$8", "$9", "$10");
 }
 
 void func_002DCFB8(void *dst, const void *src, float divisor)
@@ -252,8 +252,8 @@ void func_002DD068(void *dst, void *src, float scale)
 
 void func_002DD080(Blk64 *dst, Blk64 *src, float *offset)
 {
-    register u_long128 row0 __asm__("$7"); /* DEBT(REG): row0 in $7 holds the source quadword until its matching destination row is stored. */
-    register u_long128 row1 __asm__("$8"); /* DEBT(REG): row1 in $8 holds the source quadword until its matching destination row is stored. */
+    u_long128 row0; /* DEBT(REG): row0 in $7 holds the source quadword until its matching destination row is stored. */
+    u_long128 row1; /* DEBT(REG): row1 in $8 holds the source quadword until its matching destination row is stored. */
     u_long128 row2; /* DEBT(REG): row2 in $9 holds the source quadword until its matching destination row is stored. */
 
     __asm__ volatile("lqc2     $vf4, 0(%0)\n"
@@ -264,7 +264,7 @@ void func_002DD080(Blk64 *dst, Blk64 *src, float *offset)
     row0 = ((const volatile u_long128 *)src)[0];
     row1 = ((const volatile u_long128 *)src)[1];
     row2 = ((const volatile u_long128 *)src)[2];
-    __asm__ volatile("vadd.xyz $vf5, $vf5, $vf4");
+    __asm__ volatile("vadd.xyz $vf5, $vf5, $vf4" : : : "$2", "$3", "$6");
     ((u_long128 *)dst)[0] = row0;
     ((u_long128 *)dst)[1] = row1;
     ((u_long128 *)dst)[2] = row2;
@@ -700,14 +700,14 @@ extern u_long128 _ffx_D_00566310[2] __asm__("D_00566310");
 
 void func_002DDAE8(void)
 {
-    register u32 t0 __asm__("$8");
+    u32 t0;
 
     *(volatile u32 *)0x10003830 = 0;
     *(volatile u32 *)0x10003820 = 0;
     *(volatile u32 *)0x10003810 = 1;
     __asm__ volatile("cfc2.ni %0, $vi28" : "=r"(t0));
     t0 |= 2;
-    __asm__ volatile("ctc2.ni %0, $vi28" : : "r"(t0));
+    __asm__ volatile("ctc2.ni %0, $vi28" :  : "r"(t0) : "$2", "$3", "$4", "$5", "$6", "$7");
     SYNC_P();
     *(volatile u_long128 *)0x10004000 = _ffx_D_00566310[0];
     *(u_long128 *)0x10004000 = _ffx_D_00566310[1];

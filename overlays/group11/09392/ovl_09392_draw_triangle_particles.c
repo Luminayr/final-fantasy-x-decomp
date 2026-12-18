@@ -157,10 +157,10 @@ int func_01B01AD0(Mesh *mesh, Particle *part, Matrix model, int alpha)
         u32 unit = 0x437F0000;
         __asm__ volatile("ctc2 %0, $vi21" :  : "r"(unit) : "$2", "$3", "$4", "$5", "$6");
     }
-    __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0");
+    __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0" : : : "$2", "$3", "$4", "$5", "$6");
     {
         /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
-        register unsigned long guard __asm__("$7") = 0x4580000045800000ULL;
+        unsigned long guard = 0x4580000045800000ULL;
         __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
     }
     grp = (Group *)((u8 *)mesh + mesh->groups);

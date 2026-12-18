@@ -617,10 +617,10 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     register u64 a2 __asm__("$6");
     u64 a3;
     register u64 t0 __asm__("$8");
-    register u64 t2 __asm__("$10");
+    u64 t2;
     register u64 t3 __asm__("$11");
     u32 t4;
-    register OpMdDrawReq *t5 __asm__("$13");
+    OpMdDrawReq *t5;
     register u32 t6 __asm__("$14");
     register T6_LtPt *t7 __asm__("$15");
     register T6_LtPt *s0 __asm__("$16");
@@ -635,9 +635,9 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      "lqc2     $vf17, 0x10(%0)\n"
                      "lqc2     $vf18, 0x20(%0)\n"
                      "lqc2     $vf19, 0x30(%0)"
-                     :
-                     : "r"(v0)
-                     : "memory");
+        : 
+        : "r"(v0)
+        : "memory", "$4", "$17", "$10", "$11");
     v1 = (u32)t5->lightColors; 
     __asm__ volatile("lqc2     $vf20, 0x0(%0)\n"
                      "lqc2     $vf21, 0x10(%0)\n"

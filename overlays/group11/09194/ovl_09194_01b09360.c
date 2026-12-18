@@ -46,7 +46,7 @@ void func_01B09360(void *node, void *unused)
   u32 prev1;
   u32 prev0;
   /* DEBT(REG): Keep the span index across color conversions. */
-  register s32 i asm("$20");
+  s32 i;
   s32 cnt;
   float (*src)[4];
   /* DEBT(REG): Retain the vertex index across point copies. */
@@ -85,7 +85,7 @@ void func_01B09360(void *node, void *unused)
         TrailTransform *tip = effect->tip;
         float *a1_d0;
         /* DEBT(ORDER): Load the tip before converting the sample count. */
-        asm("");
+        __asm__ volatile("" : "+r"(i) :  : "memory");
         sample = (float) n_s1;
         n_s1 = n_s1 - 1;
         r2_4_1 = (u32)tipPosition;
@@ -122,7 +122,7 @@ void func_01B09360(void *node, void *unused)
     vtx_tmp = (float *) ((((u32) pkt_a0) + sizeof(TrailHeader) + 15) & 0xFFFFFFF0U);
     pkt_t1 = header;
     /* DEBT(ORDER): Align the vertices before setting the blend state. */
-    asm volatile("" : "+r"(vtx_tmp), "+r"(pkt_t1));
+    __asm__ volatile("" : "+r"(vtx_tmp), "+r"(pkt_t1) :  : "$21", "$19", "$18");
     r2_5_1 = 17;
     *((float * volatile *) (&vtx_base)) = vtx_tmp;
     vtx = vtx_tmp;

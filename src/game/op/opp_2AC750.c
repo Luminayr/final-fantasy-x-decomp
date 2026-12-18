@@ -1370,7 +1370,7 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
     OpusPool *bb;
     register u32 a0 __asm__("$4");
     register u32 a1 __asm__("$5");
-    register u32 r7 __asm__("$7");
+    u32 r7;
     s32 a2;
     register u32 t0 __asm__("$8");
     register float *sin3 __asm__("$11"); /* DEBT(REG): Carry the sine table base in t3 across the finish-mode branches. */
@@ -1456,7 +1456,7 @@ top:
                 OppAnimHandler *slot;
                 OpusPool *bb;
                 ScriptThread *a0v;
-                __asm__("addiu %0, %1, %%lo(D_00373728)" : "=r"(r7) : "r"(tblhi));
+                __asm__("addiu %0, %1, %%lo(D_00373728)" : "=r"(r7) : "r"(tblhi) : "$30");
                 a0v = th;
                 index = op & 0xFF;
                 th->flags = op;

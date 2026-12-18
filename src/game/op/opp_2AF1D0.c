@@ -840,15 +840,15 @@ void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
     i = 3;
     do {
         if (*p != 0) {
-            register ScriptSub *t __asm__("$4") = opus_no_get(lightPool, source, *p); /* DEBT(REG): keep the target in a0 for VU loads */
+            ScriptSub *t = opus_no_get(lightPool, source, *p); /* DEBT(REG): keep the target in a0 for VU loads */
             u32 v0;
             u_long128 q;
 
             __asm__ volatile("lqc2     $vf30, 0x90(%0)\n"
                              "sqc2     $vf30, 0x0(%1)"
-                             :
-                             : "r"(t), "r"(positions)
-                             : "memory");
+                : 
+                : "r"(t), "r"(positions)
+                : "memory", "$2", "$3");
             v0 = *(u32 *)&t->params[1].w;
             __asm__ volatile("qmtc2.ni %0, $vf28" : : "r"(v0));
             v0 = 0x3D800000;

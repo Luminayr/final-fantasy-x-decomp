@@ -530,7 +530,7 @@ retry:
                                 __asm__("" : "+r"(i));
                             }
                             {
-                                register void *xf __asm__("lo") = transformBytes + i * sizeof(P6Obj150);
+                                void *xf = transformBytes + i * sizeof(P6Obj150);
                                 void *v1_b;
                                 void *a2_p;
                                 int a3_1;
@@ -538,7 +538,7 @@ retry:
                                 int v0_1;
                                 r4 = (u32)D_01B01B80;
                                 v1_b = (void *)(r4 + (i * sizeof(P6PartObj)));
-                                __asm__("" : "+r"(v1_b));
+                                __asm__("" : "+r"(v1_b) : "r"(xf) : "$4");
                                 r5 = (u32)D_01B009C8;
                                 __asm__("" : "+r"(r5) : "r"(v1_b));
                                 a2_p = D_01B0CB50;

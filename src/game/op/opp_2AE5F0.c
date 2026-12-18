@@ -473,7 +473,7 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
     u32 t2;
     s32 k13;
     u32 w0;
-    register u32 k42 __asm__("$4"); /* DEBT(REG): k42 in $4 holds the packet field constant retained across GS stores. */
+    u32 k42; /* DEBT(REG): k42 in $4 holds the packet field constant retained across GS stores. */
     u32 t3;
     float f0;
     float f1;
@@ -539,10 +539,11 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
         u_long128 e;
 
         w = *(s32 *)&t->params[0].xyz[0];
-        __asm__ volatile("qmtc2.ni %0, $vf31\n"
+        __asm__ volatile("qmtc2.ni %1, $vf31\n"
                          "vftoi0.xyzw $vf31, $vf31"
-                         :
-                         : "r"(w));
+            : "+r"(k42)
+            : "r"(w)
+            : "$2");
         __asm__ volatile("qmfc2.ni %0, $vf31"
                          : "=r"(w));
         w0 = t->data.draw.mode.alpha.low;

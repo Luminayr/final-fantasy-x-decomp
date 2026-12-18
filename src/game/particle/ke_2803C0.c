@@ -219,12 +219,12 @@ int func_00281010(KeThDrawArg *a)
         u32 clip;
         s32 stride;
         register u8 *src __asm__("$7");
-        register u8 *pkt __asm__("$8");
+        u8 *pkt;
         u_long128 tag;
         register s32 n __asm__("$10");
 
         f = 0x8000;
-        __asm__ volatile("ctc2.ni %0, $vi5" :  : "r"(f) : "$3", "$5", "$6", "$9");
+        __asm__ volatile("ctc2.ni %1, $vi5" : "+r"(pkt) : "r"(f) : "$3", "$5", "$6", "$9");
         stride = s->stride;
         src = s->cur;
         pkt = (u8 *)s->pkt;
@@ -884,7 +884,7 @@ int func_00281010(KeThDrawArg *a)
         register u32 f __asm__("$2");
         u32 clip;
         register u8 *end __asm__("$4");
-        register s32 stride __asm__("$5");
+        s32 stride;
         register u8 *src __asm__("$7");
         register u8 *pkt __asm__("$8");
         register u_long128 tag __asm__("$9");
@@ -901,7 +901,7 @@ int func_00281010(KeThDrawArg *a)
             : "memory", "$9", "$6");
         src = s->cur;
         pkt = (u8 *)s->pkt;
-        __asm__ volatile("lq %0, 0x20(%1)" : "=r"(tag) : "r"(tags) : "memory");
+        __asm__ volatile("lq %0, 0x20(%2)" : "=r"(tag), "+r"(stride) : "r"(tags) : "memory", "$3", "$4");
         clip = s->clip;
         __asm__ volatile("vmul.xyzw $vf18, $vf6, $vf17\n"
                          "vftoi4.xy $vf31, $vf12\n"
@@ -1097,7 +1097,7 @@ int func_00281010(KeThDrawArg *a)
         register u32 *col __asm__("$5");
         void *cam;
         /* DEBT(FAKE): the tag table is an operand of the original block that the block does not use */
-        register void *tags __asm__("$7") = D_00373010;
+        void *tags = D_00373010;
 
         cam = a->camMtx;
         col = a->color;
