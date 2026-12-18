@@ -2029,7 +2029,6 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
     register s32 idx __asm__("$6"); /* DEBT(REG): reuse a2 for wave angle mask and quad vertex index. */
 
     register s32 pointCount __asm__("$11") = ENC_POINT_COUNT; /* DEBT(REG): reuse t3 for both point counts. */
-    s32 groupOffset = offsetof(OmdH, prim);
     register s32 primitiveType __asm__("$10") = OMD_GT4L; /* DEBT(REG): set the group type from t2. */
 
     pkt = surface->quads;
@@ -2040,7 +2039,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
     out->vc = pointCount;
     out->flag = 0x10;
     out->nc = pointCount;
-    out->pa = groupOffset;
+    out->pa = offsetof(OmdH, prim);
     local = th->local;
     scale = th->scale;
     projection = th->projection;
@@ -2116,10 +2115,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
             u32 bits;
             idx = (s32)g3 & 0xFFF;
             y = sinb[idx] * f9;
-            {
-                u32 o = i << 4;
-                q = (Vec4 *)(base + o);
-            }
+            q = (Vec4 *)base + i;
             if (idx < 0x800) {
                 n = idx / 2;
             } else {
@@ -2195,10 +2191,10 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 cur = (s32)deg;
                 cur = (cur - 0x400) & 0xFFF;
             }
-            if (!(cur < 0x800)) {
+            if (cur >= 0x800) {
                 cur -= 0x1000;
             }
-            if (!(prev < 0x800)) {
+            if (prev >= 0x800) {
                 prev -= 0x1000;
             }
             sum = cur + prev;
@@ -2277,7 +2273,6 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
             OmdGT4L *p = pkt;
             register int inext __asm__("$12"); /* DEBT(REG)/DEBT(ORDER): i + 1, computed where the original does */
             for (i = 0; i < ENC_SECTORS; i = inext) {
-                /* DEBT(REG): table indices and pointers in the temporaries of the original */
                 s32 a8 = i << 8;
                 u32 po;
                 u32 ib;
@@ -2316,7 +2311,6 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 s1 = *ps1;
                 f9 = 0.0f;
                 for (; j < ENC_SEGMENTS; j++) {
-                    /* DEBT(REG): temporaries in the registers of the original */
                     s32 fade;
                     s32 nextCorner;
                     s32 nextPoint;
@@ -2341,19 +2335,16 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                     p->vertex[1] = nextPoint;
                     p->vertex[2] = nextRow;
                     p->vertex[3] = nextCorner;
-                    fade = j << 7;
-                    fade = fade / ENC_SEGMENTS;
-                    {
-                        idx = 0x80 - fade;
-                        /* DEBT(FAKE): tex0 is named as an output of this empty statement (no instruction writes
-                         * it, and it is not read afterwards); see the header copy at the top */
-                        al = (u64)(idx & 0xFF) << 24;
-                        __asm__ volatile("" : "=r"(tex0)); /* DEBT(ORDER) */
-                    }
+                    fade = (j << 7) / ENC_SEGMENTS;
+                    idx = 0x80 - fade;
+                    /* DEBT(FAKE): tex0 is named as an output of this empty statement (no instruction writes
+                     * it, and it is not read afterwards); see the header copy at the top */
+                    al = (u64)(idx & 0xFF) << 24;
+                    __asm__ volatile("" : "=r"(tex0)); /* DEBT(ORDER) */
                     col = 0x808080;
-                    __asm__ volatile("" : "+r"(col), "+f"(f9)); /* DEBT(ORDER) */
+                    __asm__ volatile("" : "+r"(col), "+f"(f9)); /* DEBT(ORDER): prevent loop.c from hoisting 0x808080 */
                     col |= al;
-                    /* DEBT(FAKE): stored with one-instruction macros: plain C narrows col once (dsll32/dsra32) first */
+                    /* DEBT(FAKE): orig emits andi+dsll (64-bit u64); plain C p->color[0..3] narrows col and interleaves mul.s */
                     __asm__ volatile("sw       %0, 0(%1)\n"
                                      "sw       %0, 4(%1)\n"
                                      "sw       %0, 8(%1)\n"
