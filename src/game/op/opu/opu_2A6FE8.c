@@ -3433,21 +3433,13 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
             __asm__ volatile("sq $0, 0x50(%0)" : : "r"(thread) : "memory");
             i++;
             {
-                register float c256 __asm__("$f12") = 0.00390625f; /* DEBT(REG): load the scale factor into the float argument register */
+                register float c256 __asm__("$f12") = 0.00390625f; /* DEBT(REG): keep 1/256 in $f12; otherwise loop.c hoists it to $f20 and grows frame to 336B */
                 op_unit_m_scale(thread, partSub->params[0].w * c256);
             }
             func_002B5348(mC0, thread, m40, v50);
-            {
-                u8 *q = p->mat;
-                p++;
-                func_002B56D8(q, m80, mC0);
-            }
-            {
-                int c = w->numParts;
-                c = i < c;
-                if (!c) break;
-            }
-        } while (1);
+            func_002B56D8(p->mat, m80, mC0);
+            p++;
+        } while (i < w->numParts);
     }
     if (func_00110758(w->srcEntry->chr) != 0) {
         return;
@@ -3456,14 +3448,8 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
         return;
     }
     Ch_TextureSetImageBase(w->srcEntry->chr, -1, 0x3C00);
-    {
-        OpCharacterStatus *h = w->srcEntry;
-        Ch_TextureSetClutBase(h->chr, -1, 0x2EE0);
-    }
-    {
-        OpCharacterStatus *h = w->srcEntry;
-        Ch_TextureLoadImage(h->chr, -1);
-    }
+    Ch_TextureSetClutBase(w->srcEntry->chr, -1, 0x2EE0);
+    Ch_TextureLoadImage(w->srcEntry->chr, -1);
     func_0010D4D8(w->srcEntry->chr, -1);
     Ch_DrawCalcShade(chr, &thread->result.vectors[0].x, &thread->result.vectors[0].y, &thread->result.vectors[0].z);
     thread->result.vectors[0].w = Ch_DrawGetModelAlpha(chr, -1);
@@ -3513,11 +3499,11 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
         {
             s32 d = func_00110C18(chr2, k) - (s32)e;
             int kk;
-            __asm__(""); /* DEBT(ORDER): finish the position offset before advancing the index */
+            __asm__(""); /* DEBT(ORDER): keep subu v0,v0,s0 ahead of move a1,s1 (scheduler otherwise hides v0 latency) */
             kk = k;
             e->va = d;
             k++;
-            __asm__(""); /* DEBT(ORDER): store the position offset before requesting normals */
+            __asm__(""); /* DEBT(ORDER): store e->va before requesting normals */
             e->na = func_00110C00(chr2, kk) - (s32)e;
         }
     }
@@ -3536,11 +3522,11 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
             i++;
             func_002B0DC8(req, thread, (OpusPool *)pool, partSub, buf);
             {
-                s32 c0 = 0x21C;
+                register MdcModelEntry *sl __asm__("$18"); /* DEBT(REG): keep the entry in s2 across matrix calls */
                 u8 *q;
                 u8 *rp;
                 r2 = 0x80;
-                req->flags = c0;
+                req->flags = 0x21C;
                 __asm__(""); /* DEBT(ORDER): set flags before computing the part matrix address */
                 q = p->mat;
                 a0v = mC0;
@@ -3558,7 +3544,6 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
                     {
                         u32 n = p->modelIdx;
                         u8 *m = m80;
-                        register MdcModelEntry *sl __asm__("$18"); /* DEBT(REG): keep the entry in s2 across matrix calls */
                         p++;
                         req->color.packed = (u32)r3p;
                         __asm__(""); /* DEBT(ORDER): write the colour before scaling the entry index */
@@ -3569,21 +3554,16 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
                         {
                             r3p = mdc;
                             sl = (MdcModelEntry *)(r3p + n);
-                            __asm__("" : "+r"(sl)); /* DEBT(ORDER): resolve the model entry before the matrix calls */
+                            __asm__("" : "+r"(sl)); /* DEBT(ORDER): keep sl in $s2 and prevent n coalescing into sl across matrix calls */
                         }
-                        func_002B56D8(a0v, rp, q);
-                        func_002B56D8(mC0, t280, mC0);
-                        func_002B56D8(mC0, t2C0, mC0);
-                        func_002C9B78(mdcModel(sl), req);
                     }
+                    func_002B56D8(a0v, rp, q);
+                    func_002B56D8(mC0, t280, mC0);
+                    func_002B56D8(mC0, t2C0, mC0);
+                    func_002C9B78(mdcModel(sl), req);
                 }
             }
-            {
-                int c = w->numParts;
-                c = i < c;
-                if (!c) break;
-            }
-        } while (1);
+        } while (i < w->numParts);
     }
 }
 
