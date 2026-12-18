@@ -346,7 +346,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                 }
             } else {
                 /* DEBT(ORDER): Keep segments, angle live across this point. */
-                __asm__("" : "+r"(segments));
                 __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(arc) : "memory");
                 {
                             s32 z;
@@ -364,7 +363,7 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                 scale_arc();
                 *(u_long128 *)out = buf->point_tag;
                 /* DEBT(ORDER): Keep out live across this point. */
-                __asm__("");
+                __asm__ volatile("" : "+r"(segments) :  : "memory");
                 out += 16;
                 {
                     __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf31x\n"

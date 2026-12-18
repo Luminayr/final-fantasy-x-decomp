@@ -68,7 +68,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
     register int left asm("$20");
     u32 centerColor;
     /* DEBT(REG): Preserve the edge color in s7 across both quad writes. */
-    register u32 edgeColor asm("$23");
+    u32 edgeColor;
     /* Pinning out1 to fp also put the previous sample in fp, corrupting the strip. */
     Vec *out1;
     Vec *firstPoint;
@@ -102,7 +102,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
             OmdH *h1;
             register TrailPrim *g_v0 asm("$2");
             register u32 pa asm("$3");
-            register u32 va asm("$4");
+            u32 va;
             register u8 alpha_v asm("$2");
             u16 pc1;
             register TrailPrim *g0 asm("$2");
@@ -116,7 +116,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
             firstPoint = (Vec *)(fp_raw & mask);
             vc += cnt;
             verts = firstPoint;
-            asm("" :  : "m"(verts));
+            __asm__("" :  : "m"(verts), "r"(edgeColor));
             {
                 s32 off = ((s32)(s16)vc) << 4;
                 asm("");
@@ -129,7 +129,7 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
             alpha_v = 0x44;
             asm("");
             va = (u32)firstPoint - (u32)h1;
-            asm("");
+            __asm__ volatile("" : "+r"(va) :  : "memory");
             h1->blend.bytes.alpha = alpha_v;
             pc1 = 1;
             g0 = group;
@@ -445,11 +445,10 @@ last:
             register u8 mat asm("$6") = 0x44;
             u32 ctx;
             u32 col;
-            register u32 proj asm("$7");
-            asm("");
+            u32 proj;
+            __asm__ volatile("" :  : "r"(mat) : "memory");
             ctx = D_00303550;
             col = 0x80808080;
-            asm("" :  : "r"(mat));
             proj = e->projected;
             asm("");
             draw.flags = fl;
@@ -477,7 +476,6 @@ last:
             func_002DCE38(override, D_01B009C0, override);
             draw.override = &override;
             } else {
-                asm("" : "+r"(proj));
                 draw.override = 0;
             }
         }
