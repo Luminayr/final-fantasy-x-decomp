@@ -49,7 +49,7 @@ extern u16 D_0036E878[][4], D_0036E888[][4], D_0036E8D8[][4], D_0036E898[][4], D
 SaveEquipment *TkSetLegendAbility(int id);
 
 int TkCdReadSync(int v);
-int TkCdReadNB(int group, int file, void *dest);
+void TkCdReadNB(int group, int file, void *dest);
 void TOMenuAtelStart(void);
 void func_002369F0(void);
 int TOMenuGetFirstReadEndFlag(void);

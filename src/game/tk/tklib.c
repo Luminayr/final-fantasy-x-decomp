@@ -617,13 +617,13 @@ void func_00125268(s32 a, s32 b, void *buffer)
     func_002F8660(0);
 }
 
-int TkCdReadNB(int group, int file, void *dest)
+void TkCdReadNB(int group, int file, void *dest)
 {
     SysVt *vt = GetCD();
 
     vt->f10(group);
     func_002F8660(0);
-    return vt->readFile(file, dest, 0, 0);
+    vt->readFile(file, dest, 0, 0);
 }
 
 int TkCdReadSync(int v)
