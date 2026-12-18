@@ -438,9 +438,9 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     int x;
     int y;
     /* DEBT(REG): preserve the width across GS packet setup. */
-    u32 bw;
+    register u32 bw __asm__("$21");
     /* DEBT(REG): Preserve the height across GS packet setup. */
-    u32 bh;
+    register u32 bh __asm__("$22");
     u64 km;
     int w;
     int h;
@@ -463,7 +463,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         u64 r20 = (u64)(v / 32) | ((u64)(w / 64) << 16);
         u64 r30 = ((u64)(w - 1) << 16) | ((u64)(h - 1) << 48);
         u64 k10;
-        u64 k18;
+        register u64 k18 __asm__("$6");
         u64 k28;
         u64 k38;
         u64 k48;
@@ -481,7 +481,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         k58 = 0x14;
         k68 = 8;
         k78 = 0x42;
-        __asm__("" :  : "r"(k10), "r"(k18), "r"(k28), "r"(k38), "r"(k48), "r"(k50), "r"(k58), "r"(k68), "r"(k78), "r"(bw) : "$4");
+        __asm__("" : : "r"(k10), "r"(k18), "r"(k28), "r"(k38), "r"(k48), "r"(k50), "r"(k58), "r"(k68), "r"(k78));
         *(u64 *)(pkt + 0x10) = k10;
         *(u64 *)(pkt + 0x18) = k18;
         __asm__ volatile("por %0, $0, %1" : "=r"(q) : "r"(r));
@@ -518,7 +518,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
                          : "r"(ci));
         *(u_long128 *)(pkt + 0xA0) = cc;
     }
-    __asm__ volatile("" :  : "r"(bh) : "memory");
+    __asm__("");
     km = 0xFFFFFFFE;
     *(u64 *)(pkt + 0xB8) = km;
     *(int *)(pkt + 0xB0) = x;
@@ -530,9 +530,9 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(q));
     __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(one));
     __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
-    __asm__ volatile("sqc2 $vf31, 0xC0(%0)" :  : "r"(pkt) : "memory", "$2");
+    __asm__ volatile("sqc2 $vf31, 0xC0(%0)" : : "r"(pkt) : "memory");
     {
-        u_long128 t = env->frame.quad; /* DEBT(REG): Keep FRAME in v1 while scaling the sprite dimensions. */
+        register u_long128 t __asm__("$3") = env->frame.quad; /* DEBT(REG): Keep FRAME in v1 while scaling the sprite dimensions. */
         bw <<= 8;
         bh <<= 8;
         x += bw;

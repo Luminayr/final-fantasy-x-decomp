@@ -62,12 +62,12 @@ extern u_long128 _lg_D_00566220[2] __asm__("D_00566220");
 
 void func_002D9A48(void)
 {
-    u32 a0 = 0;
+    register u32 a0 __asm__("$4") = 0;
 
     *(volatile u32 *)0x10003C10 = 1;
     *(volatile u32 *)0x10003C20 = 2;
     SYNC();
-    __asm__ volatile("cfc2.ni %0, $vi28" : "+r"(a0) :  : "$2", "$3");
+    __asm__ volatile("cfc2.ni %0, $vi28" : "+r"(a0));
     a0 |= 0x200;
     __asm__ volatile("ctc2.ni %0, $vi28" : : "r"(a0));
     SYNC_P();

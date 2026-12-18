@@ -30,11 +30,12 @@ void func_01B05E38(CharacterInit *arg)
         baseLevel = 0x80;
         f84 = 20000.0f;
         flags = 2;
-        __asm__("" :  : "r"(resource), "r"(transform), "r"(baseLevel), "f"(f84), "r"(flags) : "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" :  : "r"(resource), "r"(transform), "r"(baseLevel), "f"(f84), "r"(flags)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         source = arg->source;
         delay = 1;
         ordered->baseLevel = baseLevel;
         request = &message;
+        __asm__("" : "+r"(request) : "r"(delay)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         ordered->color = col;
         ordered->lightLevel = 0;
         ordered->model = 0;

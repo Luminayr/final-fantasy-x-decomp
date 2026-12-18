@@ -485,12 +485,12 @@ void func_001A2CC8(float *matrix)
 
 void func_001A2D10(float *matrix)
 {
-    u32 scale = 0x3C23D70A; /* 0.01f; DEBT(REG): the original keeps the two-instruction constant in v1 */
+    register u32 scale __asm__("$3") = 0x3C23D70A; /* 0.01f; DEBT(REG): the original keeps the two-instruction constant in v1 */
 
     RCEF_SCALE_ROW(matrix, scale);
     RCEF_SCALE_ROW(matrix + 4, scale);
     RCEF_SCALE_ROW(matrix + 8, scale);
-    __asm__ volatile("nop" : : : "$2"); /* DEBT(ORDER): delay slot of jr $ra */
+    __asm__ volatile("nop"); /* DEBT(ORDER): delay slot of jr $ra */
 }
 
 void func_001A2D58(float *p) {

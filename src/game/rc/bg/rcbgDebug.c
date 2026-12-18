@@ -640,7 +640,7 @@ void func_00191ED0(void *unused0, void *unused1)
         q++;
         {
             int uw = w << 4;
-            int uh = h << 4;
+            register int uh __asm__("$5") = h << 4;
             int x1 = x0 + sw;
             int y1 = y0 + sh;
 
@@ -649,7 +649,7 @@ void func_00191ED0(void *unused0, void *unused1)
             __asm__("");
             {
                 register R2Pkt *pktp __asm__("$4") = &pkt;
-                __asm__("" :  : "r"(pktp), "r"(uh));
+                __asm__("" :  : "r"(pktp));
                 q++;
                 q->w[0] = x1;
                 q->w[1] = y1;

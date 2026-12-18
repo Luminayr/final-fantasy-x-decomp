@@ -12,7 +12,7 @@ void *func_002EEDA8(const void *src, int value, int size)
     if (n >= 16 && !((u32)p & 15)) {
         const u_long128 *cursor = (const u_long128 *)p;
         register unsigned long pair __asm__("$10"), signBits, ones __asm__("$4"); /* DEBT(REG): pair in $10 holds the partially replicated search byte used to build the packed needle and ones in $4 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
-        unsigned long initial; /* DEBT(REG): initial in $2 holds the repeated 0x01 subtraction constant before it is moved into the packed-byte test. */
+        register unsigned long initial __asm__("$2"); /* DEBT(REG): initial in $2 holds the repeated 0x01 subtraction constant before it is moved into the packed-byte test. */
         register u_long128 half __asm__("$8"), pattern __asm__("$9"), signs; /* DEBT(REG): half in $8 holds the partially replicated search byte used to build the packed needle and pattern in $9 holds the search byte repeated across all quadword lanes. */
 
         signBits = ch << 8;
@@ -25,7 +25,7 @@ void *func_002EEDA8(const void *src, int value, int size)
                          : "=r"(half), "=r"(pattern)
                          : "r"(pair));
         ones = initial;
-        __asm__ volatile("pcpyld %0, %2, %3" : "=r"(signs), "+r"(initial) : "r"(signBits), "r"(signBits));
+        __asm__ volatile("pcpyld %0, %1, %2" : "=r"(signs) : "r"(signBits), "r"(signBits));
         do {
             u_long128 x = *cursor;
             register u_long128 inverse, onePerByte __asm__("$10"); /* DEBT(REG): onePerByte in $10 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
@@ -72,7 +72,7 @@ int func_002EEE88(const void *src1, const void *src2, int size)
             register unsigned long high __asm__("$10"), different __asm__("$9"); /* DEBT(REG): high in $10 holds the upper doubleword folded into the scalar mask and different in $9 holds the difference mask deciding whether scalar comparison must locate the first mismatch. */
             const u8 *next;
             unsigned long low;
-            u_long128 left = *(const u_long128 *)a; /* DEBT(REG): left in $3 holds one of the two quadwords compared by packed XOR. */
+            register u_long128 left __asm__("$3") = *(const u_long128 *)a; /* DEBT(REG): left in $3 holds one of the two quadwords compared by packed XOR. */
             register u_long128 right __asm__("$2") = *(const u_long128 *)b; /* DEBT(REG): right in $2 holds one of the two quadwords compared by packed XOR. */
 
             a += 16;
@@ -85,7 +85,7 @@ int func_002EEE88(const void *src1, const void *src2, int size)
             different = high | low;
             if (!different)
                 b = next;
-            __asm__ volatile("" : "+r"(left) : "r"(b)); /* DEBT(ORDER): Materialize the conditional advance of the right-hand cursor before branching on a differing block. */
+            __asm__("" :  : "r"(b)); /* DEBT(ORDER): Materialize the conditional advance of the right-hand cursor before branching on a differing block. */
             if (different)
                 goto mismatch; /* DEBT(GOTO): preserve ee-gcc CFG */
             n -= 16;

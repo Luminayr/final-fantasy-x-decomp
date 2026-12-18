@@ -195,8 +195,8 @@ void func_002D0AF0(Vec4 *output, const Vec4 *input, const Vec4 *axes)
     Vec4 *dst;
     register const Vec4 *rows __asm__("$12"); /* DEBT(REG): rows in $12 holds the source row addresses for direction composition. */
     const Vec4 *basis;
-    u32 scratch; /* DEBT(REG): scratch in $10 holds the scratchpad base used by the direction transform. */
-    __asm__ volatile("lui %0, 0x7000" : "=r"(scratch) :  : "$3", "$7", "$8", "$9");
+    register u32 scratch __asm__("$10"); /* DEBT(REG): scratch in $10 holds the scratchpad base used by the direction transform. */
+    __asm__ volatile("lui %0, 0x7000" : "=r"(scratch));
     __asm__ volatile("move     %0, %3\n"
                      "move     %1, %4\n"
                      "move     %2, %5"
@@ -259,7 +259,7 @@ void func_002D0F58(OmdH *a0, OpMdDrawReq *a1, OpRenderScratch *a2)
     func_002D0AF0((Vec4 *)w_c0, (Vec4 *)w_c0, (Vec4 *)a1->localMatrix);
     {
         /* DEBT(REG): the original is one asm block working in fixed scratch registers */
-        u32 scratch;
+        register u32 scratch __asm__("$4");
         u32 v0;
         register u32 v1 __asm__("$3");
         register u32 n __asm__("$8");
@@ -287,7 +287,7 @@ void func_002D0F58(OmdH *a0, OpMdDrawReq *a1, OpRenderScratch *a2)
         __asm__ volatile("lqc2 $vf19, 0xF0(%0)" : : "r"(w) : "memory");
         v0 = *(volatile u8 *)&a1->baseLevel;
         v1 = *(volatile u8 *)&a1->baseLevel;
-        __asm__("pextlw %0, %1, %2" : "=r"(v0) : "r"(v1), "r"(v0), "r"(scratch));
+        __asm__("pextlw %0, %1, %2" : "=r"(v0) : "r"(v1), "r"(v0));
         v1 = 0x3C000000;
         __asm__ volatile("qmtc2.ni %0, $vf11\n"
                          "qmtc2.ni %1, $vf31\n"
@@ -365,7 +365,7 @@ void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     u64 c1;
     u32 mp;
     register u64 a0 __asm__("$4");
-    u32 t2;
+    register u32 t2 __asm__("$10");
     u32 t3;
     u32 t4;
     u32 t5;
@@ -378,7 +378,7 @@ void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     q1 = p1;
     q0 = p0;
     q2 = p2;
-    __asm__("" : "+r"(q0), "+r"(q2), "+r"(t2) : "r"(q1) : "$4", "$7", "$8", "$9");
+    __asm__("" : "+r"(q0), "+r"(q2) : "r"(q1));
     s1 = (u32)q2->normals;
     s0 = s1 + 0xC0;
     func_002B7208((u8 *)(s1 + 0x80), (u8 *)s0, (u32 *)(s1 + 0x100));
@@ -615,12 +615,12 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     register u32 v0 __asm__("$2");
     register u32 v1 __asm__("$3");
     register u64 a2 __asm__("$6");
-    u64 a3;
+    register u64 a3 __asm__("$7");
     register u64 t0 __asm__("$8");
-    u64 t2;
+    register u64 t2 __asm__("$10");
     register u64 t3 __asm__("$11");
     u32 t4;
-    OpMdDrawReq *t5;
+    register OpMdDrawReq *t5 __asm__("$13");
     register u32 t6 __asm__("$14");
     register T6_LtPt *t7 __asm__("$15");
     register T6_LtPt *s0 __asm__("$16");
@@ -635,9 +635,9 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      "lqc2     $vf17, 0x10(%0)\n"
                      "lqc2     $vf18, 0x20(%0)\n"
                      "lqc2     $vf19, 0x30(%0)"
-        : 
-        : "r"(v0)
-        : "memory", "$4", "$17", "$10", "$11");
+                     :
+                     : "r"(v0)
+                     : "memory");
     v1 = (u32)t5->lightColors; 
     __asm__ volatile("lqc2     $vf20, 0x0(%0)\n"
                      "lqc2     $vf21, 0x10(%0)\n"
@@ -703,7 +703,7 @@ L_002D15FC:
     t0 = t0 & t3; OPQ(t0);
     a3 = a3 << 32; /* dsll32 */
     a3 = a3 | t0; 
-    __asm__ volatile("pcpyld %0, %1, %2" : "=r"(a2) : "r"(a2), "r"(a3) : "$2", "$3", "$4", "$5");
+    __asm__ volatile("pcpyld %0, %1, %2" : "=r"(a2) : "r"(a2), "r"(a3));
     __asm__ volatile("qmtc2.ni %0, $vf1" : : "r"(a2));
     __asm__ volatile("vitof0.xyzw $vf1, $vf1");
     __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf1x");
@@ -1009,19 +1009,19 @@ void func_002D1AB8(OmdH *p0, OpMdDrawReq *p1, u8 *p2, Vec4 *p3, int p4, u32 p5, 
     register u32 t0 __asm__("$8");
     register u32 t1 __asm__("$9");
     register u32 t2 __asm__("$10");
-    u32 t3;
+    register u32 t3 __asm__("$11");
     register u32 t4 __asm__("$12");
     register u32 t5 __asm__("$13");
-    u32 t6;
-    u32 t7;
+    register u32 t6 __asm__("$14");
+    register u32 t7 __asm__("$15");
     register u32 s0 __asm__("$16");
-    Vec4 *s1;
+    register Vec4 *s1 __asm__("$17");
 
     {
         /* DEBT(REG)/DEBT(ORDER): the second argument is loaded first and the matrix pointer is formed last (in the
          * delay slot); the empty asm statements keep that order and the prologue order */
         void *a1;
-        __asm__ volatile("" : "+r"(t3), "+r"(t6), "+r"(t7) :  : "memory");
+        __asm__("");
         a1 = p1->localMatrix;
         s0 = (u32)&p3[4];
         func_002DCEC8(p3, a1);
@@ -1057,7 +1057,7 @@ void func_002D1AB8(OmdH *p0, OpMdDrawReq *p1, u8 *p2, Vec4 *p3, int p4, u32 p5, 
         __asm__ volatile("qmtc2.ni %0, $vf18" : : "r"(c0));
         __asm__ volatile("pextlw %0, %1, %2" : "=r"(c3) : "r"(p6), "r"(p5));
         __asm__ volatile("qmtc2.ni %0, $vf19" : : "r"(c3));
-        __asm__ volatile("vitof0.xyzw $vf19, $vf19" : "+r"(s1) : : "memory");
+        __asm__ volatile("vitof0.xyzw $vf19, $vf19");
         __asm__ volatile("pcpyld %0, %1, %2" : "=r"(t6) : "r"(p6), "r"(p5));
         ORD(p2);
         c3 = 0x1000; 

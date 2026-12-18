@@ -35,9 +35,9 @@ void ovl_09493_1120(void)
     Ovl09493Work_1120 *s0 = D_01B08E28;
 
     {
-        u_long128 *src = &s0->vF70; /* DEBT(REG): pin to match ee-gcc register allocation */
-        u_long128 _t; /* DEBT(REG): pin to match ee-gcc register allocation */
-        __asm__("" : "+r"(src) :  : "$2", "$4", "$5", "$6"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        register u_long128 *src __asm__("$3") = &s0->vF70; /* DEBT(REG): pin to match ee-gcc register allocation */
+        register u_long128 _t __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        __asm__("" : "+r"(src)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         _t = *(u_long128 *)src;
         s.sp00 = _t;
         __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
@@ -58,7 +58,7 @@ void ovl_09493_1120(void)
         u_long128 *dst;
         register u_long128 _t __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
         dst = &s0->vFA0;
-        __asm__ volatile("" : "+r"(dst)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__ volatile("" : "+r"(dst) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         _t = s.sp00;
         *(u_long128 *)dst = _t;
         __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */

@@ -275,12 +275,12 @@ void func_0015CB00(void)
     int prev;
 
     {
-        u32 off5 = 0x50000;
+        register u32 off5 __asm__("$16") = 0x50000;
         hdd_rmode_get(*(s8 *)((u8 *)D_0030DDF0 + off5 + 0x764));
         *(s8 *)((u8 *)D_0030DDF0 + off5 + 0x75D) = 0;
         if (*(s8 *)&D_005661F4 != 0) {
             int rm = hdd_rmode_get(*(s8 *)((u8 *)D_0030DDF0 + off5 + 0x764));
-            __asm__("" : "+r"(off5) :  : "$17", "$18");
+            __asm__("" : : : "$17", "$18");
             if (rm != 0) {
                 *(s8 *)((u8 *)D_0030DDF0 + off5 + 0x75D) = 1;
             }
@@ -1079,8 +1079,8 @@ int func_0015E1D0(void *arg)
                 u32 v5;
                 r2_2_1 = b9;
                 p6 = (volatile u32 *)0x10000000;
-                __asm__ volatile("" :  : "r"(p6) : "memory"); /* DEBT(ORDER): stage the command and mode before combining flags */
                 r2_4_1 = 0x01200000;
+                __asm__("" : "+r"(p6)); /* DEBT(ORDER): stage the command and mode before combining flags */
                 r2_3_1 = first << 26;
                 v5 = r2_2_1 << 16;
                 r2_4_1 = ctrl_flags + r2_4_1;
@@ -1092,6 +1092,7 @@ int func_0015E1D0(void *arg)
                 {
                     r2_2_1 = 0x10002000;
                     first = 0;
+                    __asm__(""); /* DEBT(ORDER): test the first block after forming the command address */
                     *(volatile u32 *)r2_2_1 = r2_3_1;
                 }
             }

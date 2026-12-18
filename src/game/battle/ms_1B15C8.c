@@ -157,12 +157,12 @@ void MsAtelRequestAdd(int a, int b, int c, int d) {
 }
 
 MsAtelTarget *func_001B1BD8(MsAtelRequestTable *p, int idx, int *out) {
-    u8 *base = (u8 *)p; /* DEBT(REG): preserve the table base in a3 while a0 becomes the map count. */
+    register u8 *base __asm__("$7") = (u8 *)p; /* DEBT(REG): preserve the table base in a3 while a0 becomes the map count. */
     u8 *tbl = base + offsetof(MsAtelRequestTable, map);
 
     if (base != 0) {
         int val = *out;
-        u8 *ent_p; /* DEBT(REG): keep the indexed map address in t0 before the slot load. */
+        register u8 *ent_p __asm__("$8"); /* DEBT(REG): keep the indexed map address in t0 before the slot load. */
         u32 ent_idx;
 
         ent_p = tbl + idx;
@@ -174,11 +174,11 @@ MsAtelTarget *func_001B1BD8(MsAtelRequestTable *p, int idx, int *out) {
             ff = 0xFF;
             cnt = ((MsAtelRequestTable *)base)->count;
             if (ent_idx != ff && idx < (int)cnt) {
-                u8 *aligned = base + ((cnt + 1) & ~1); /* DEBT(REG): keep the even-aligned table base in v0. */
+                register u8 *aligned __asm__("$2") = base + ((cnt + 1) & ~1); /* DEBT(REG): keep the even-aligned table base in v0. */
                 register int ent_off __asm__("$4") = ent_idx; /* DEBT(REG): reuse a0 for the scaled target index after checking the count. */
-                u8 *ent_base; /* DEBT(REG): build the returned target pointer in a1. */
+                register u8 *ent_base __asm__("$5"); /* DEBT(REG): build the returned target pointer in a1. */
                 MsAtelTarget *ent;
-                s32 off; /* DEBT(REG): load the signed list displacement into v1. */
+                register s32 off __asm__("$3"); /* DEBT(REG): load the signed list displacement into v1. */
                 MsAtelEntryList *list;
                 register u16 *sub __asm__("$3"); /* DEBT(REG): reuse v1 for the entries following the list count. */
                 int n;
@@ -186,8 +186,8 @@ MsAtelTarget *func_001B1BD8(MsAtelRequestTable *p, int idx, int *out) {
 
                 __asm__("" :  : "r"(ent_off)); /* DEBT(ORDER): add the padded map length before scaling the target index. */
                 ent_off *= (int)sizeof(MsAtelTarget);
+                __asm__(""); /* DEBT(ORDER): finish scaling before adding the two-byte header. */
                 ent_base = aligned + offsetof(MsAtelRequestTable, map);
-                __asm__ volatile("" : "+r"(aligned) :  : "memory", "$3"); /* DEBT(ORDER): finish scaling before adding the two-byte header. */
                 ent = (MsAtelTarget *)(ent_base + ent_off);
                 off = ent->listOffset;
                 list = (MsAtelEntryList *)(base + off);
@@ -202,7 +202,7 @@ MsAtelTarget *func_001B1BD8(MsAtelRequestTable *p, int idx, int *out) {
 store:
                     {
                         MsAtelTarget *ret = ent;
-                        __asm__("" : "+r"(r), "+r"(base), "+r"(ent_p)); /* DEBT(ORDER): keep the return pointer live before the output store. */
+                        __asm__("" : "+r"(r)); /* DEBT(ORDER): keep the return pointer live before the output store. */
                         *out = r;
                         return ret;
                     }
@@ -820,11 +820,11 @@ void MsAtelCamInit(void) {
     MsAtelRegistry *registry;
     s32 v0 = 0x660000;
     register s32 a1 __asm__("$5") = 0x660000; /* DEBT(REG): address the camera active byte through a1. */
-    s32 v1 = 0x660000; /* DEBT(REG): use v1 for the camera script pointer store. */
+    register s32 v1 __asm__("$3") = 0x660000; /* DEBT(REG): use v1 for the camera script pointer store. */
 
     __asm__("" : "+r"(v0)); /* DEBT(ORDER): issue three independent high-half loads before the registry adjustment. */
     registry = (MsAtelRegistry *)(v0 - 120); /* DEBT(CAST): address of D_0065FF88. */
-    __asm__ volatile("" : "+r"(v1) : "r"(registry)); /* DEBT(ORDER): finish the registry adjustment before clearing the active byte. */
+    __asm__("" :  : "r"(registry)); /* DEBT(ORDER): finish the registry adjustment before clearing the active byte. */
     *(u8 *)(a1 + 6416) = 0;
     *(ScrBlobQ **)(v1 + 6420) = 0;
     D_00661918 = 0;

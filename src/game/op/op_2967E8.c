@@ -226,7 +226,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     register u8 *q1 __asm__("$8"); /* DEBT(REG): advance the second list in t0. */
     register u8 *q2 __asm__("$7"); /* DEBT(REG): advance the third list in a3. */
     u8 *q3;
-    u32 half; /* DEBT(REG): reuse the list stride register for the first cursor. */
+    register u32 half __asm__("$9"); /* DEBT(REG): reuse the list stride register for the first cursor. */
     u32 sh;
     u32 cnt;
     int i;
@@ -290,7 +290,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         u_long128 k;
         obj->slots.count = n;
         k = 0x3F8000003F8000003F8000003F800000;
-        __asm__("" :  : "r"(m), "r"(k), "r"(half) : "$4"); /* DEBT(ORDER): prepare both initial counters before storing the capacity. */
+        __asm__("" :  : "r"(m), "r"(k)); /* DEBT(ORDER): prepare both initial counters before storing the capacity. */
         obj->cur_used = one;
         obj->slots.owner = obj;
         obj->slots.kind = kind;
@@ -1096,9 +1096,9 @@ int func_00298518(Chr *key, int off)
     old = *p;
     if (off == 0) {
         int clearIndex = characterIndex;
-        u8 *back = owu_chr_drawoff_back; /* DEBT(REG): keep the backup table base in v1. */
+        register u8 *back __asm__("$3") = owu_chr_drawoff_back; /* DEBT(REG): keep the backup table base in v1. */
         u8 *restore;
-        __asm__("" : "+r"(clearIndex) :  : "$2"); /* DEBT(ORDER): keep the two character indices distinct until address calculation. */
+        __asm__("" : "+r"(clearIndex)); /* DEBT(ORDER): keep the two character indices distinct until address calculation. */
         restore = (u8 *)(characterIndex + (int)back);
         clearIndex += (int)back;
         r2 = *restore;
@@ -2180,18 +2180,18 @@ int opus_end_all_sub(int a)
 {
     /* DEBT(REG): the fill loop runs on the registers of the original; `i = 0` sits behind an empty asm statement
      * because the original tests `i < n` before the first pass (DEBT(FAKE)) */
-    u8 *o = *(u8 **)((u8 *)D_0054D5E8 + 4);
+    register u8 *o __asm__("$5") = *(u8 **)((u8 *)D_0054D5E8 + 4);
     OpEffectStatus *e;
     u32 key;
 
     if (o != 0) {
         long i;
-        u_long128 ones;
+        register u_long128 ones __asm__("$11");
         u32 n;
         n = *(u16 *)(o + 0x34);
         i = 0;
         ones = -1;
-        __asm__ volatile("" :  :  : "memory");
+        __asm__("" :  : "r"(ones));
         n >>= 3;
         if (i < n) {
             u8 *p3 = *(u8 **)(o + 0x1C);
@@ -2215,7 +2215,7 @@ int opus_end_all_sub(int a)
                 i++;
                 c = i < n;
                 __asm__ volatile("nop\n"
-                                 "sll      $0, $0, 0" : "+r"(o) : : "memory");
+                                 "sll      $0, $0, 0");
             } while (c);
         }
     }
@@ -2246,6 +2246,7 @@ found:
              * argument to a 64-bit copy of `e` and names the format string as a memory operand, which only changes
              * the scheduler's ranking of the argument moves against the %lo add. */
             long e2 = (s32)e;
+            __asm__("" : "+r"(e2) : "m"(_oeas_D_00575300[0]));
             func_00120108(_oeas_D_00575300, h, e2);
         }
         MsEffectTerminate(h);

@@ -213,18 +213,18 @@ int func_00281010(KeThDrawArg *a)
     /* first triangle of the strip: projects the points in $vf11/$vf12, loads the third */
     void func_002803F8(void)
     {
-        KeQw *tags = D_00373010;
-        KeStrip *s = st;
+        register KeQw *tags __asm__("$4") = D_00373010;
+        register KeStrip *s __asm__("$11") = st;
         register u32 f __asm__("$2");
         u32 clip;
         s32 stride;
         register u8 *src __asm__("$7");
-        u8 *pkt;
-        u_long128 tag;
+        register u8 *pkt __asm__("$8");
+        register u_long128 tag __asm__("$9");
         register s32 n __asm__("$10");
 
         f = 0x8000;
-        __asm__ volatile("ctc2.ni %1, $vi5" : "+r"(pkt) : "r"(f) : "$3", "$5", "$6", "$9");
+        __asm__ volatile("ctc2.ni %0, $vi5" : : "r"(f));
         stride = s->stride;
         src = s->cur;
         pkt = (u8 *)s->pkt;
@@ -258,7 +258,7 @@ int func_00281010(KeThDrawArg *a)
                          "vnop\n"
                          "cfc2.ni  %1, $vi16"
                          : "=&r"(tag), "=r"(clip)
-                         : "r"(tags), "r"(src), "r"(pkt), "r"(tag)
+                         : "r"(tags), "r"(src), "r"(pkt)
                          : "memory");
         f = clip & 0xC0;
         if (f != 0) {
@@ -528,24 +528,24 @@ int func_00281010(KeThDrawArg *a)
     /* strip body: one segment (two vertices) per pass */
     void func_00280860(void)
     {
-        KeQw *tags = D_00373010;
+        register KeQw *tags __asm__("$4") = D_00373010;
         KeStrip *s = st;
         register u32 f __asm__("$2");
         u32 clip;
         register s32 stride __asm__("$5");
         register s32 n __asm__("$6");
         register u8 *src __asm__("$7");
-        u8 *pkt;
-        u_long128 tag;
+        register u8 *pkt __asm__("$8");
+        register u_long128 tag __asm__("$9");
 
         f = 0x8000;
-        __asm__ volatile("ctc2.ni %0, $vi5" :  : "r"(f), "r"(pkt) : "$9", "$3");
+        __asm__ volatile("ctc2.ni %0, $vi5" : : "r"(f));
         stride = s->stride;
         src = s->cur;
         __asm__ volatile("lq %0, 0x10(%1)" : "=r"(tag) : "r"(tags) : "memory");
         pkt = (u8 *)s->pkt;
         clip = s->clip;
-        __asm__ volatile("lw %0, 0x1C(%1)" : "=r"(n) : "r"(s) : "memory", "$4"); /* DEBT(ORDER): last of the loads, with the delay slot of the test left empty */
+        __asm__ volatile("lw %0, 0x1C(%1)" : "=r"(n) : "r"(s) : "memory"); /* DEBT(ORDER): last of the loads, with the delay slot of the test left empty */
         if (n > 0) {
             /* DEBT(FAKE): a goto loop; the top of a loop statement is aligned to 8 bytes, which puts a nop here */
         next:
@@ -879,12 +879,12 @@ int func_00281010(KeThDrawArg *a)
     /* strip end */
     void func_00280D28(void)
     {
-        KeQw *tags = D_00373010;
+        register KeQw *tags __asm__("$11") = D_00373010;
         register KeStrip *s __asm__("$10");
         register u32 f __asm__("$2");
         u32 clip;
         register u8 *end __asm__("$4");
-        s32 stride;
+        register s32 stride __asm__("$5");
         register u8 *src __asm__("$7");
         register u8 *pkt __asm__("$8");
         register u_long128 tag __asm__("$9");
@@ -896,12 +896,12 @@ int func_00281010(KeThDrawArg *a)
         __asm__ volatile("ori      %0, $0, 0x8000\n"
                          "ctc2.ni  %0, $vi5\n"
                          "lw       %1, 0x14(%2)"
-            : "=&r"(f), "=r"(stride)
-            : "r"(s)
-            : "memory", "$9", "$6");
+                         : "=&r"(f), "=r"(stride)
+                         : "r"(s)
+                         : "memory");
         src = s->cur;
         pkt = (u8 *)s->pkt;
-        __asm__ volatile("lq %0, 0x20(%2)" : "=r"(tag), "+r"(stride) : "r"(tags) : "memory", "$3", "$4");
+        __asm__ volatile("lq %0, 0x20(%1)" : "=r"(tag) : "r"(tags) : "memory");
         clip = s->clip;
         __asm__ volatile("vmul.xyzw $vf18, $vf6, $vf17\n"
                          "vftoi4.xy $vf31, $vf12\n"
@@ -1095,9 +1095,9 @@ int func_00281010(KeThDrawArg *a)
         register void *tex __asm__("$3");
         register u32 *scl __asm__("$4");
         register u32 *col __asm__("$5");
-        void *cam;
+        register void *cam __asm__("$6");
         /* DEBT(FAKE): the tag table is an operand of the original block that the block does not use */
-        void *tags = D_00373010;
+        register void *tags __asm__("$7") = D_00373010;
 
         cam = a->camMtx;
         col = a->color;
@@ -1110,9 +1110,9 @@ int func_00281010(KeThDrawArg *a)
                          "lqc2     $vf4, 0x30(%0)\n"
                          "vsubw.w  $vf26, $vf0, $vf0w\n"
                          "vsubw.y  $vf16, $vf0, $vf0w"
-            : 
-            : "r"(cam), "r"(tags)
-            : "memory", "$2");
+                         :
+                         : "r"(cam), "r"(tags)
+                         : "memory");
         w = 0x437F0000;
         __asm__ volatile("qmtc2.ni %0, $vf31\n"
                          "vaddx.z  $vf7, $vf0, $vf31x"

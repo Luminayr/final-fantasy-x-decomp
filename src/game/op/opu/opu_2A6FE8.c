@@ -358,14 +358,14 @@ void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams
                     __asm__ volatile("vitof12.xyzw $vf30, $vf30");
                     __asm__ volatile("sqc2 $vf28, 0x30(%0)" : : "r"(e) : "memory");
                     __asm__ volatile("sqc2 $vf29, 0x40(%0)" : : "r"(e) : "memory");
-                    __asm__ volatile("sqc2 $vf30, 0x50(%0)" :  : "r"(e) : "memory", "$2", "$3", "$4");
+                    __asm__ volatile("sqc2 $vf30, 0x50(%0)" : : "r"(e) : "memory");
                     {
                         float x0, y0, z0;
                         float x1, y1, z1;
                         float x2, y2, z2;
                         float cx, cy, cz;
                         float *p;
-                        int i0 = t->vertex[0]; /* DEBT(REG): load the first vertex index into a1 */
+                        register int i0 __asm__("$5") = t->vertex[0]; /* DEBT(REG): load the first vertex index into a1 */
                         int i1 = t->vertex[1];
                         int i2 = t->vertex[2];
                         p = (float *)(vtx + i0 * 16);
@@ -516,7 +516,7 @@ void func_002B5348(void *dst, void *src, void *rot, void *pos);
 
 void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera, int paused)
 {
-    MdcBreakScratch *spr; /* DEBT(REG): keep spr in $s3 and ctx in $s4 */
+    register MdcBreakScratch *spr __asm__("$19"); /* DEBT(REG): keep spr in $s3 and ctx in $s4 */
     MdcBreakContext *ctx;
     int alive;
     int i;
@@ -529,7 +529,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
         e = work->pieces;
         i = 0;
         if (work->count > 0) {
-            s32 z0 = 0; /* DEBT(REG): preserve dead hoisted 0 in $a0 so 0x80 uses $a1 */
+            register s32 z0 __asm__("$4") = 0; /* DEBT(REG): preserve dead hoisted 0 in $a0 so 0x80 uses $a1 */
             do {
                 s32 frames;
 
@@ -537,13 +537,13 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
                 e->verticalSpeed += e->verticalAccel;
                 e->distance += e->radialSpeed;
                 e->verticalOffset += e->verticalSpeed;
-                __asm__ volatile("lqc2     $vf24, 0x90(%1)\n"
-                                 "lqc2     $vf25, 0xA0(%1)\n"
+                __asm__ volatile("lqc2     $vf24, 0x90(%0)\n"
+                                 "lqc2     $vf25, 0xA0(%0)\n"
                                  "vadd.xyz $vf31, $vf24, $vf25\n"
-                                 "sqc2     $vf31, 0x90(%1)"
-                    : "+r"(z0)
-                    : "r"(e), "r"(i)
-                    : "memory");
+                                 "sqc2     $vf31, 0x90(%0)"
+                                 :
+                                 : "r"(e)
+                                 : "memory");
                 frames = e->framesLeft - 1;
                 if (frames <= 0) {
                     frames = 0;
@@ -552,6 +552,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
                 }
                 e->framesLeft = frames;
                 i++;
+                __asm__("" :  : "r"(z0), "r"(i)); /* DEBT(ORDER): keep the hoisted zero live across the loop increment */
                 frames <<= 3;
                 if (frames >= 0x80) {
                     frames = 0x80;
@@ -594,7 +595,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
             ctx->base = spr;
             ctx->cursor = cursor;
             e = work->pieces;
-            __asm__ volatile("" :  :  : "memory", "$18", "$17"); /* DEBT(ORDER): place addiu $s0, $s5, 0x30 between 0x244 and 0x248 stores */
+            __asm__(""); /* DEBT(ORDER): place addiu $s0, $s5, 0x30 between 0x244 and 0x248 stores */
             ctx->bufferIndex = 0;
         }
 
@@ -1113,8 +1114,8 @@ u8 *func_002A88F8(OpWeaponTrail *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
         xyz = pair->xyz0;
         func_002B58B0(xyz, mat, vsrc);
         {
-            u32 *p0 = xyz; /* DEBT(REG): keep the projected position in a0 for clipping. */
-            __asm__("" : "+r"(p0) :  : "$3"); /* DEBT(ORDER): use the projected position after matrix conversion. */
+            register u32 *p0 __asm__("$4") = xyz; /* DEBT(REG): keep the projected position in a0 for clipping. */
+            __asm__("" : "+r"(p0)); /* DEBT(ORDER): use the projected position after matrix conversion. */
             if ((s32)p0[3] >= 2) {
                 u32 x = pair->xyz0[0];
                 u32 y = p0[1];
@@ -1317,7 +1318,7 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     u8 chrid = sub->characterId;
     Chr *chr = owu_chr_hd[chrid];
-    int a1; /* DEBT(REG): reuse a1 for weapon/status index lookups */
+    register int a1 __asm__("$5"); /* DEBT(REG): reuse a1 for weapon/status index lookups */
     int mask;
 
     switch ((s16)(pc[1] - 1)) {
@@ -1389,7 +1390,7 @@ u16 *opu_et_etc(ScriptThread *th, u16 *pc)
             pc += 3;
         } else {
             int level = hp->weaponLevel[a1];
-            __asm__("" :  : "r"(a1) : "$4"); /* DEBT(ORDER): Keep the index live so the level address reuses the pool register. */
+            __asm__("" : : "r"(a1)); /* DEBT(ORDER): Keep the index live so the level address reuses the pool register. */
             if (level >= 0x21) {
                 pc = opusJumpAt(pc, 2);
             } else {
@@ -1932,7 +1933,7 @@ void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
     Oef2TextureCopy buf;
     EncSurface *surface;
     register ScriptThread *mem __asm__("$19") = func_002B3888(0x400); /* DEBT(REG): retain the temporary thread in s3 across setup calls */
-    EncSurfaceCommand *command = w->command; /* DEBT(REG): keep the command stream in s6 across resource lookup */
+    register EncSurfaceCommand *command __asm__("$22") = w->command; /* DEBT(REG): keep the command stream in s6 across resource lookup */
     OpMdDrawReq *request = &mem->scratch.draw;
     ScriptSub *source = w->sub;
     register void *scaleMatrix __asm__("$23") = mem->m80; /* DEBT(REG): reserve s7 for the scale matrix */
@@ -1948,7 +1949,7 @@ void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
         EncWork *_t0 = w;
         Oef2TextureHeader *_a2 = &buf.packed;
         EncSurface *m = surface;
-        __asm__("" : "+r"(_a1) : "r"(surface), "r"(command)); /* DEBT(ORDER): prepare the target after loading the model */
+        __asm__("" : "+r"(_a1) : "r"(surface)); /* DEBT(ORDER): prepare the target after loading the model */
         __asm__("" : "+r"(_a0) : "r"(_a1)); /* DEBT(ORDER): prepare the source script after the target */
         __asm__("" : "+r"(_t0) : "r"(_a0)); /* DEBT(ORDER): pass the work record after the source */
         __asm__("" : "+r"(_a2), "+r"(m) : "r"(_t0)); /* DEBT(ORDER): set the texture descriptor after the work record */
@@ -1962,7 +1963,8 @@ void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
         mem->scratch.draw.flags = c44c;
         *(volatile u32 *)&request->specular = 0;
         *(void *volatile *)&request->workBuffer = (void *)c1f8;
-        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "m"(request->workBuffer) : "$7"); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
+        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "m"(request->workBuffer)); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
+        __asm__("" : "+r"(source) : "r"(mem)); /* DEBT(ORDER): prepare the script slot after the thread */
         func_002B0400(request, mem, pool, source, command->lights);
     }
     {
@@ -2049,12 +2051,12 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
     for (i = 0; i <= ENC_SECTORS; i++) {
         /* DEBT(REG)/DEBT(ORDER): table pointers in the temporaries of the original, computed in its order
          * (empty asm statements are scheduling barriers) */
+        register s32 a8 __asm__("$3") = i << 8; /* DEBT(REG): hold the angular step in v1. */
         u32 po;
-        s32 a8 = i << 8; /* DEBT(REG): hold the angular step in v1. */
         float *ps;
         po = i << 10;
         t = a8 + 0x400;
-        __asm__("" : "+r"(t), "+r"(a8) :  : "memory");
+        __asm__("" : "+r"(t) :  : "memory");
         f9 = 0.0f;
         a4 = t & 0xFFF;
         f8 = A->params[0].xyz[0];
@@ -2081,8 +2083,8 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
     }
     }
     {
-        float g3; /* DEBT(REG): retain the evolving wave angle in f3. */
         float g4;
+        register float g3 __asm__("$f3"); /* DEBT(REG): retain the evolving wave angle in f3. */
         /* DEBT(REG): loop invariants and temporaries in the registers of the original */
         float *sinb;
         u8 *base;
@@ -2091,13 +2093,14 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         __asm__("lui %0, %%hi(eff_sin_t)" : "=r"(t));
         f9 = B->params[1].xyz[0];
         f8 = B->params[1].xyz[1];
-        __asm__ volatile("addiu %0, %1, %%lo(eff_sin_t)" : "=r"(sinb) : "r"(t) : "memory");
+        __asm__("");
+        __asm__("addiu %0, %1, %%lo(eff_sin_t)" : "=r"(sinb) : "r"(t));
         __asm__("" : "+r"(vertexOffset) : "r"(sinb)); /* DEBT(FAKE): keeps out + vertexOffset from being shared across the sections */
         g3 = B->params[0].xyz[0];
         i = 0;
         g4 = B->params[0].xyz[1];
         base = (u8 *)out + vertexOffset;
-        __asm__ volatile("" : "+r"(base) : "f"(g3));
+        __asm__ volatile("" : "+r"(base));
         for (; i < ENC_RING_POINTS; i++) {
             float y;
             float c2, one;
@@ -2112,19 +2115,20 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 n = n / 2;
             }
             n += 0x200;
+            __asm__("" : "+r"(n), "+r"(vertexOffset)); /* DEBT(ORDER): finish the angle before reading the sine table. */
             c = sinb[n];
             c2 = c * c;
             /* DEBT(FAKE): the square root is moved to $f5 and never read; one instruction, no C equivalent */
-            __asm__ volatile("mfc1     %0, %3\n"
+            __asm__ volatile("mfc1     %0, %1\n"
                              "qmtc2.ni %0, $vf31\n"
                              "vsqrt    Q, $vf31x\n"
                              "vwaitq\n"
                              "vaddq.x  $vf31, $vf0, Q\n"
                              "qmfc2.ni %0, $vf31\n"
                              "mtc1     %0, $f5"
-                : "=r"(bits), "+r"(n), "+r"(vertexOffset)
-                : "f"(c2)
-                : "$f5");
+                             : "=r"(bits)
+                             : "f"(c2)
+                             : "$f5");
             one = 1.0f;
             for (j = ENC_SECTORS; j >= 0; j--) {
                 q->z = y;
@@ -3334,11 +3338,11 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
     OpuMimicWork *w;
     ScriptSub *partSub;
     MimicPart *p;
-    int nb;
+    register int k __asm__("$17"); /* DEBT(REG): keep the model loop index in s1 */
     u8 *m40;
     MdcModelEntry *slot;
     int i;
-    int k; /* DEBT(REG): keep the model loop index in s1 */
+    int nb;
     u8 *v50;
     u8 *t2C0;
     int spd;
@@ -3371,7 +3375,7 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
         chr = (Chr *)r2;
         a0v = (void *)r2;
         r3p = (u8 *)((volatile OpCharacterStatus *)r3p)->chr;
-        __asm__ volatile("" :  : "r"(k) : "memory"); /* DEBT(ORDER): load the destination character before saving its pointer */
+        __asm__(""); /* DEBT(ORDER): load the destination character before saving its pointer */
         chr2 = (Chr *)r3p;
         spd = Ch_GetMotionSpeed(a0v);
     }
@@ -3451,10 +3455,11 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
                          : "=r"(v));
         ((ScriptSub *)r7p)->data.draw.color.word = v;
     }
-    __asm__(""); /* DEBT(ORDER): read the MDC address before preparing the root matrix */
     {
         u8 *md = w->mdcBuf;
+        __asm__(""); /* DEBT(ORDER): read the MDC address before preparing the root matrix */
         r3p = root;
+        __asm__(""); /* DEBT(ORDER): finish the root address before saving it */
         rootp = r3p;
         k = 15;
         mdc = md;

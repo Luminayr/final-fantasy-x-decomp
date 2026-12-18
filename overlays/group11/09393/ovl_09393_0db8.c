@@ -46,12 +46,14 @@ void func_01B00DB8(void *a0)
     r2 = func_01B03740(&D_01B07B90);
     {
         P8Motion *p = D_01B07BB0;
+        /* DEBT(ORDER): Form the table base before entering the motion loop. */
+        __asm__("" : "+r"(p));
         for (i = 0; i < 3; i++) {
             func_01B03740(&p[i]);
         }
     }
     /* DEBT(ORDER): Reload the work fields after the motion calls. */
-    __asm__("" : "+r"(w) :  : "memory", "$17");
+    __asm__("" : "+r"(w) : : "memory");
     {
         Vec4_09393_0db8 *src = w->unk19E0;
         u8 *dp = (u8 *)&w->unk18F0[0].pos;
@@ -59,12 +61,13 @@ void func_01B00DB8(void *a0)
             __asm__ volatile("lq       $7, 0(%1)\n"
                              "sq       $7, 0(%0)"
                              :
-                             : "r"(dp), "r"(src), "r"(i)
+                             : "r"(dp), "r"(src)
                              : "$7", "memory");
             i++;
             src++;
             dp += 0x40;
             /* DEBT(ORDER): Form both vector addresses before the quadword load. */
+            __asm__("" :  : "r"(i));
         }
     }
     if (1 == r1 && r2 == r1) {

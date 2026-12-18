@@ -132,13 +132,13 @@ again:
                 u32 angle;
                 u32 sine_angle;
                 /* DEBT(REG): Keep sines in $6 for the assignment from eff_sin_t. */
-                volatile float *sines;
+                register volatile float *sines __asm__("$6");
                 float size;
                 func_002DCE08(mat[3], D_01B00960, st->batch.pos[i]);
                 ap = angles + i;
                 sines = eff_sin_t;
                 /* DEBT(ORDER): Keep ap live across this point with sines available. */
-                __asm__("" : "+r"(ap), "+r"(sines));
+                __asm__("" : "+r"(ap) : "r"(sines));
                 angle = *ap;
                 /* DEBT(ORDER): Keep offset16 live across this point with angle available. */
                 __asm__("" : "+r"(offset16), "+r"(angle));

@@ -279,8 +279,8 @@ again:
             float f7;
             Args *a0p;
             float f6;
-            float f9;
-            float f10;
+            register float f9 __asm__("$f9");
+            register float f10 __asm__("$f10");
             f3 = D_01B17E80;
             f5 = -25.0f;
             a2v = 0x3400;
@@ -329,7 +329,7 @@ again:
             __asm__("" : "=f"(f9), "=f"(f10), "=m"(((u8 *)&a.fade.object)[0]));
             f9 = 0.1f;
             f10 = 1.0f;
-            __asm__("" : "+f"(f9), "+f"(f10) :  : "$f0", "$f1", "$f2", "$f3", "$f5", "$f4", "$f6", "$f7", "$f8");
+            __asm__("" : "+f"(f9), "+f"(f10));
             a.fade.object = b;
             *(volatile float *)&p100->fade.colorRate = f9;
             *(volatile float *)&p100->fade.scalarRate = f10;

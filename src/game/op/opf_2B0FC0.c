@@ -121,14 +121,14 @@ u16 *func_002B1170(ScriptThread *th, u16 *pc)
     float *sin_tbl;
     float *p3;
     register u32 off __asm__("$3"); /* DEBT(REG): Reuse v1 for both sine table offsets. */
-    float f0; /* DEBT(REG): Accumulate the position and squared distance in f0. */
+    register float f0 __asm__("$f0"); /* DEBT(REG): Accumulate the position and squared distance in f0. */
     float f1;
     float f2;
     register float f3 __asm__("$f3"); /* DEBT(REG): Retain the first Z coordinate in f3 until subtraction. */
     register float sc __asm__("$f4"); /* DEBT(REG): Keep the scale in f4 through the distance check. */
     register float r __asm__("$f5"); /* DEBT(REG): Preserve the radius in f5 for the final comparison. */
     u32 bits;
-    float d; /* DEBT(REG): Transfer the VU distance to the saved f20 register. */
+    register float d __asm__("$f20"); /* DEBT(REG): Transfer the VU distance to the saved f20 register. */
 
     s1 = opus_no_get(&th->pool, sub, sub->motion.id[0]);
     s2 = opus_no_get(&th->pool, sub, sub->motion.id[1]);
@@ -138,7 +138,7 @@ u16 *func_002B1170(ScriptThread *th, u16 *pc)
     ang &= 0xFFF;
     off = ang << 2;
     r = sub->params[1].xyz[0];
-    __asm__ volatile("" : "+f"(d) :  : "memory"); /* DEBT(ORDER): Load the radius before computing the sine address. */
+    __asm__(""); /* DEBT(ORDER): Load the radius before computing the sine address. */
     p3 = (float *)((u8 *)sin_tbl + off);
     sc = 0.0625f;
     f0 = *p3;
@@ -174,7 +174,7 @@ u16 *func_002B1170(ScriptThread *th, u16 *pc)
     f0 *= f0;
     f0 += f2;
     VU0_SQRT(bits, f0);
-    __asm__ volatile("mtc1 %1, %0" : "=f"(d) : "r"(bits), "f"(f0));
+    __asm__ volatile("mtc1 %1, %0" : "=f"(d) : "r"(bits));
     f1 = sub->params[0].xyz[0];
     r *= sc;
     f1 *= sc;
@@ -305,15 +305,15 @@ u16 *func_002B15B0(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     ScriptSub *target = opus_no_get(&th->pool, sub, sub->motion.id[0]);
     float x = sub->interpolationStartX;
-    float *dst; /* DEBT(REG): Keep the destination in a2 while staging the start point. */
-    float *end; /* DEBT(REG): Use a1 for the end position during the VU loads. */
-    float *factor; /* DEBT(REG): Use a0 for the interpolation factor. */
+    register float *dst __asm__("$6"); /* DEBT(REG): Keep the destination in a2 while staging the start point. */
+    register float *end __asm__("$5"); /* DEBT(REG): Use a1 for the end position during the VU loads. */
+    register float *factor __asm__("$4"); /* DEBT(REG): Use a0 for the interpolation factor. */
     u_long128 q;
 
     dst = sub->pos;
     end = target->pos;
     factor = sub->params[1].xyz;
-    __asm__("" :  : "r"(factor), "r"(end) : "$3", "$2"); /* DEBT(ORDER): Prepare the factor and endpoint before staging XYZ. */
+    __asm__("" :  : "r"(factor)); /* DEBT(ORDER): Prepare the factor and endpoint before staging XYZ. */
     th->result.vectors[0].x = x;
     th->result.vectors[0].y = sub->params[1].xyz[1];
     th->result.vectors[0].z = sub->params[1].xyz[2];

@@ -34,7 +34,7 @@ typedef struct {
 void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_fade *stateArg)
 {
     /* DEBT(REG): Keep mesh in $16 for the assignment from meshArg. */
-    FadeMesh *mesh;
+    register FadeMesh *mesh __asm__("$16");
     /* DEBT(REG): Keep part in $15 for the assignment from partArg. */
     register FadePart *part __asm__("$15");
     /* DEBT(REG): Keep state in $14 for the assignment from stateArg. */
@@ -45,35 +45,37 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
     register float (*vertex)[4] __asm__("$8");
     float *matrix;
     /* DEBT(REG): Keep center in $f12 for the update center = state->center. */
-    float center;
+    register float center __asm__("$f12");
     /* DEBT(REG): Keep slope in $f13 for the update slope = state->slope. */
-    float slope;
+    register float slope __asm__("$f13");
     /* DEBT(REG): Keep count in $10 for the assignment from mesh->vertexCount. */
-    int count;
+    register int count __asm__("$10");
 
     /* DEBT(REG): Keep field404 in $12 for the update field404 = state->field404. */
-    u32 field404;
+    register u32 field404 __asm__("$12");
     /* DEBT(REG): Keep field394 in $7 for the MIPS_ASM_LWU operands. */
-    unsigned long field394;
+    register unsigned long field394 __asm__("$7");
     /* DEBT(REG): Keep field428 in $f14 for the update field428 = state->field428. */
     register float field428 __asm__("$f14");
     int bits;
     float zero;
     /* DEBT(REG): Keep one in $f1 for the MIPS_MTC1 operands. */
-    float one;
+    register float one __asm__("$f1");
     float scale;
     /* DEBT(REG): Keep scratch in $13 for the assignment from 0x70003f00. */
-    unsigned long scratch;
+    register unsigned long scratch __asm__("$13");
     /* DEBT(REG): Keep wordMask in $9 for the assignment from 0xffffffffUL. */
-    unsigned long wordMask;
+    register unsigned long wordMask __asm__("$9");
 
     part = partArg;
     state = stateArg;
     mesh = meshArg;
     /* DEBT(ORDER): Keep mesh, part, state live across this point. */
-    __asm__ volatile("" : "+r"(count), "+r"(field394), "+f"(one) :  : "memory", "$3", "$2", "$f0", "$24", "$25");
+    __asm__("");
     scratch = 0x70003f00;
     output = state->output;
+    /* DEBT(ORDER): Require scratch at this point to constrain instruction scheduling. */
+    __asm__("" : : "r"(scratch));
     field404 = state->field404;
     __asm__ volatile("vmove.xyzw $vf28, $vf0");
     wordMask = 0xffffffffUL;
@@ -82,9 +84,9 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
                      "lqc2     $vf25, 16(%0)\n"
                      "lqc2     $vf26, 32(%0)\n"
                      "lqc2     $vf27, 48(%0)"
-        : 
-        : "r"(matrix)
-        : "memory", "$3", "$4", "$5", "$6", "$7");
+                     :
+                     : "r"(matrix)
+                     : "memory");
     count = mesh->vertexCount;
     /* DEBT(FAKE): MIPS_ASM_LWU explicitly selects the instruction for vertex, 0x38, part. */
     /* DEBT(FAKE): MIPS_ASM_LWU explicitly selects the instruction for field394, 0x394, state. */
@@ -97,7 +99,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
     slope = state->slope;
     field428 = state->field428;
     /* DEBT(FAKE): MIPS_ASM_MTC1_ZERO explicitly selects the instruction for zero. */
-    __asm__ volatile("mtc1 $0, %0" : "=f"(zero) :  : "$f2", "$f3", "$f4", "$f5", "$f6", "$f7", "$f8", "$f9", "$f10", "$f11");
+    __asm__ volatile("mtc1 $0, %0" : "=f"(zero));
     bits = 0x3f800000;
     /* DEBT(FAKE): MIPS_MTC1 explicitly selects the instruction for one, bits. */
     __asm__ volatile("mtc1 %1, %0" : "=f"(one) : "r"(bits));
@@ -132,10 +134,10 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
                 weight = 0.0f;
             }
             /* DEBT(ORDER): Keep weight live across this point. */
-            __asm__ volatile("" : "+r"(field404) :  : "memory", "$2", "$3", "$4", "$5", "$6");
+            __asm__("");
             scaled = weight * scale;
             /* DEBT(ORDER): Keep scaled live across this point. */
-            __asm__ volatile("" : "+r"(scratch) :  : "memory", "$4");
+            __asm__("");
         } else {
             /* DEBT(ORDER): Keep weight live across this point. */
             __asm__("");

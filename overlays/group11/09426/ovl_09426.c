@@ -211,7 +211,7 @@ void func_01B00D18(W3Task *t)
     float a[4];
     float b[4];
     float c[4];
-    float *cp; /* DEBT(REG): pin to match ee-gcc register allocation */
+    register float *cp __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
     float m;
     float c0;
     float c1;
@@ -228,7 +228,7 @@ void func_01B00D18(W3Task *t)
     {
         int ki;
 
-        __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(0.2f), "r"(cp));
+        __asm__ volatile("mfc1 %0, %1" : "=r"(ki) : "f"(0.2f));
         VEC3_SCALE(cp, cp, ki);
     }
     c0 = c[0];

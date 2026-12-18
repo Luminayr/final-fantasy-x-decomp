@@ -623,9 +623,9 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                 }
                 {
                     register s32 sz __asm__("$2") = t->blocks; /* DEBT(REG): load the image block count into v0 before the sentinel check. */
-                    s32 neg1 = -1; /* DEBT(REG): keep the first-allocation sentinel in a0. */
+                    register s32 neg1 __asm__("$4") = -1; /* DEBT(REG): keep the first-allocation sentinel in a0. */
                     s32 cur = D_0057EAC0;
-                    s32 cond; /* DEBT(REG): hold the first-allocation test in a2 while computing the next address. */
+                    register s32 cond __asm__("$6"); /* DEBT(REG): hold the first-allocation test in a2 while computing the next address. */
                     register u16 tbp __asm__("$7"); /* DEBT(REG): keep the image base in a3 until the halfword store. */
                     register s32 sz2 __asm__("$5"); /* DEBT(REG): copy the block count to a1 for the range end. */
                     register s32 nxt __asm__("$2"); /* DEBT(REG): reuse v0 for the next image allocation. */
@@ -633,16 +633,17 @@ Pkt16 *func_0010BA90(Chr *chr, Pkt16 *pkt)
                     __asm__("" : "+r"(neg1)); /* DEBT(ORDER): load the block count before testing the first allocation. */
                     cond = first ^ neg1;
                     tbp = D_0057EAC0;
+                    __asm__("" : "+r"(tbp)); /* DEBT(ORDER): compute the sentinel comparison before copying the base. */
                     sz2 = sz;
-                    __asm__ volatile("" : "+r"(tbp) : "r"(cond), "r"(neg1)); /* DEBT(ORDER): compute the sentinel comparison before copying the base. */
                     nxt = cur + sz;
                     if (cond == 0) {
                         first = cur;
                     }
+                    __asm__("" :  : "r"(cond)); /* DEBT(ORDER): finish the first-address selection before writing the base. */
                     t->tbp = tbp;
                     __asm__("" :  : "r"(sz2)); /* DEBT(ORDER): keep the second block count live across the base store. */
                     le = cur + sz2;
-                    __asm__("" : "+r"(nxt), "+r"(cond) : "r"(le)); /* DEBT(ORDER): retain the separate range-end calculation. */
+                    __asm__("" : "+r"(nxt) : "r"(le)); /* DEBT(ORDER): retain the separate range-end calculation. */
                     last_end = le;
                     D_0057EAC0 = nxt;
                     Sg_GsloadSetBase(t);

@@ -619,12 +619,12 @@ void func_00262360(void)
 loop:
     {
         int cur = lpamng->moveNode;
-        int off; /* DEBT(REG): keep the node offset separate from the address */
-        WorkEnt *e0; /* DEBT(REG): node address before path lookup */
+        register int off __asm__("$2"); /* DEBT(REG): keep the node offset separate from the address */
+        register WorkEnt *e0 __asm__("$4"); /* DEBT(REG): node address before path lookup */
         register int ex __asm__("$3"); /* DEBT(REG): x coordinate before float conversion */
         off = cur * sizeof(WorkEnt) + offsetof(GlobalWork, ents);
         e0 = (WorkEnt *)((u8 *)lpamng + off);
-        __asm__("" : "+r"(e0), "+r"(off)); /* DEBT(ORDER): compute the node address before the coordinate loads */
+        __asm__("" : "+r"(e0)); /* DEBT(ORDER): compute the node address before the coordinate loads */
         ex = e0->x;
         v0[0] = ex;
         v0[1] = e0->y;

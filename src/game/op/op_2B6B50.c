@@ -173,31 +173,31 @@ void op_md_tex0_change(OmdH *a, u64 b) {
 /* DEBT(FAKE): preserve both u16 extensions before masking the two TEX0 addresses. */
 void func_002B6E20(OmdH *a0, u16 a1, u16 a2) {
     u32 _a1 = a1;
-    u32 _a2 = a2; /* DEBT(REG): keep the extended palette base in a2 */
-    u64 t0; /* DEBT(REG): mask TBP into v0 before the palette shift */
+    register u32 _a2 __asm__("$6") = a2; /* DEBT(REG): keep the extended palette base in a2 */
+    register u64 t0 __asm__("$2"); /* DEBT(REG): mask TBP into v0 before the palette shift */
     register u64 t1 __asm__("$3"); /* DEBT(REG): shift CBP in v1 without clobbering a2 */
     register u64 res __asm__("$7"); /* DEBT(REG): stage TEX0 in a3 before moving it to a1 */
     t0 = _a1 & 0x3FFF;
     __asm__("" :  : "r"(_a1)); /* DEBT(ORDER): prevent folding the halfword extensions into the address masks */
     t1 = _a2 & 0x3FFF;
     res = t0 | (t1 << 37);
-    __asm__ volatile("" : "+r"(_a2), "+r"(t0) : "r"(res)); /* DEBT(ORDER): finish packing before the tail call argument moves */
+    __asm__("" :  : "r"(res)); /* DEBT(ORDER): finish packing before the tail call argument moves */
     op_md_tex0_change(a0, res);
 }
 
 /* DEBT(FAKE): preserve both u16 extensions before masking the two TEX0 addresses. */
 void func_002B6E40(OmdH *a0, u16 a1, u16 a2, u16 a3, u16 a4) {
-    u32 _a1 = a1; /* DEBT(REG): keep the extended texture base in a1 */
-    u32 _a2 = a2; /* DEBT(REG): keep the extended palette base in a2 */
+    register u32 _a1 __asm__("$5") = a1; /* DEBT(REG): keep the extended texture base in a1 */
+    register u32 _a2 __asm__("$6") = a2; /* DEBT(REG): keep the extended palette base in a2 */
     register u64 t0 __asm__("$2"); /* DEBT(REG): mask TBP into v0 before the palette shift */
-    u64 t1; /* DEBT(REG): shift CBP in v1 without clobbering a2 */
-    u64 res; /* DEBT(REG): stage TEX0 in t1 before moving it to a1 */
-    __asm__("" :  : "r"(_a2), "r"(_a1) : "$2"); /* DEBT(ORDER): prevent folding the halfword extensions into the address masks */
-    t1 = _a2 & 0x3FFF;
+    register u64 t1 __asm__("$3"); /* DEBT(REG): shift CBP in v1 without clobbering a2 */
+    register u64 res __asm__("$9"); /* DEBT(REG): stage TEX0 in t1 before moving it to a1 */
+    __asm__("" :  : "r"(_a2)); /* DEBT(ORDER): prevent folding the halfword extensions into the address masks */
     t0 = _a1 & 0x3FFF;
-    __asm__ volatile("" : "+r"(res), "+r"(t1) :  : "memory"); /* DEBT(ORDER): mask the texture base before the palette base */
+    __asm__(""); /* DEBT(ORDER): mask the texture base before the palette base */
+    t1 = _a2 & 0x3FFF;
     res = t0 | (t1 << 37);
-    __asm__ volatile("" : "+r"(_a2) : "r"(res)); /* DEBT(ORDER): finish packing before the tail call argument moves */
+    __asm__("" :  : "r"(res)); /* DEBT(ORDER): finish packing before the tail call argument moves */
     op_md_tex0_change_limit(a0, res, a3, a4);
 }
 
@@ -718,10 +718,10 @@ int func_002B7E18(MdcHdr *mdc)
 void func_002B7EA0(MdcHdr *model, void *view, float *min, float *max)
 {
     float m[4][4];
-    OmdH *mesh; /* DEBT(REG): hold the OMD base while resolving the vertex table. */
+    register OmdH *mesh __asm__("$16"); /* DEBT(REG): hold the OMD base while resolving the vertex table. */
     register Vec4 *v __asm__("$17"); /* DEBT(REG): preserve the vertex cursor across the matrix call. */
-    int k; /* DEBT(REG): count down vertices in the VU loop delay slot. */
-    MdcModelEntry *part; /* DEBT(REG): retain the entry across matrix calls. */
+    register int k __asm__("$18"); /* DEBT(REG): count down vertices in the VU loop delay slot. */
+    register MdcModelEntry *part __asm__("$19"); /* DEBT(REG): retain the entry across matrix calls. */
     int n;
 
     min[2] = 16777216.0f;
@@ -748,11 +748,11 @@ next:
 loop:
     /* DEBT(FAKE): directives only. The original loop test was assembled in noreorder mode with the trapping
      * decrement in the delay slot of the blez; gcc never puts an asm statement in a delay slot. */
-    __asm__ volatile(".set noreorder" : "+r"(mesh) : : "memory");
+    __asm__ volatile(".set noreorder");
     if (k <= 0)
         goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
     __asm__ volatile("addi %0, %0, -1" : "+r"(k));
-    __asm__ volatile(".set reorder" : "+r"(part) : : "memory");
+    __asm__ volatile(".set reorder");
     VU0_LQC2(24, 0, v);
     VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
     VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
@@ -766,7 +766,7 @@ loop:
     do {
     } while (0);
 done:
-    __asm__ volatile("" : "+r"(n) : "r"(k)); /* DEBT(ORDER): count down after the inner loop, not in its exit delay slot. */
+    __asm__ volatile("" : "+r"(n)); /* DEBT(ORDER): count down after the inner loop, not in its exit delay slot. */
     n--;
     part++;
     if (n > 0)
@@ -1036,7 +1036,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
     {
         s32 vc = omd->vc;
         u8 *vb = reqBuf->workBuffer;
-        u8 *nb = vb + (vc << 4);
+        register u8 *nb __asm__("$4") = vb + (vc << 4);
         u32 flags;
         u8 *nbOut;
         u8 *vbOut;
@@ -1044,7 +1044,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
         register u32 blendVal __asm__("$5");
         MODEL_RENDER(spr)->vertices = vb;
         MODEL_RENDER(spr)->normals = nb;
-        __asm__ volatile("" :  :  : "memory", "$3"); /* DEBT(ORDER): store 0x394/0x390 before loading flags */
+        __asm__(""); /* DEBT(ORDER): store 0x394/0x390 before loading flags */
         flags = reqBuf->flags;
         if (!(flags & 0x40)) {
             {
@@ -1393,7 +1393,8 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
         OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
     }
     reqPtr = (u8 *)reqBuf;
-    __asm__ volatile("sq $0, 0x1E0(%1)" : "+r"(reqBuf) : "r"(spr2) : "memory");
+    __asm__("" : "+r"(reqBuf)); /* DEBT(ORDER): keep reqBuf in $s6 for 0x34/0x38 accesses */
+    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
     {
         u32 mask = 0x0FFFFFC0;
         void *points = reqBuf->geometry.tables.points;
@@ -1949,7 +1950,7 @@ next_prim:
 u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
 {
     u32 stackPad[40]; /* DEBT(PADDING): preserve original 0x130 leaf stack frame */
-    u8 *reqPtr;
+    register u8 *reqPtr __asm__("$14");
     OmdH *omd;
     register u32 keepS0 __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register u32 keepS1 __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -1995,7 +1996,7 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, (u8 *)r5);
     }
     reqPtr = (u8 *)reqBuf;
-    __asm__ volatile("sq $0, 0x1E0(%1)" : "+r"(reqPtr) : "r"(spr2) : "memory");
+    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
 
     {
         void *vp0 = (void *)reqBuf->geometry.tables.points;
@@ -2034,7 +2035,7 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         {
             u64 g0;
             register u64 d0 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-            u64 r118; /* DEBT(REG): pin to match ee-gcc register allocation */
+            register u64 r118 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
             register u64 r128 __asm__("$6"); /* DEBT(REG): hold the TEX0 register ID in a2 through packet setup. */
             __asm__("" :  : "r"(vtxBuf), "r"(fogBuf)); /* DEBT(ORDER): env1 lo after sd 0x100, before sd 0x118 */
             env0 = &D_006F2CE0;
@@ -2154,7 +2155,7 @@ next_prim:
 u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
 {
     register void *r2_6_1 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    u8 *mvp; /* DEBT(REG): pin to match ee-gcc register allocation */
+    register u8 *mvp __asm__("$8"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register float *mtx __asm__("$16"); /* DEBT(REG): Keep the clip matrix in s0 through the view transform. */
     OmdH *omd = omdArg;
     register u8 *vertSrc __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -2166,7 +2167,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
     register OmdPrimH *prim __asm__("$24"); /* DEBT(REG): retain the advancing primitive cursor through the VU draw loop in $24. */
     register u8 *rawVtxBuf __asm__("$25");
     register u32 keepS1 __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    u32 tmp15; /* DEBT(REG): pin to match ee-gcc register allocation */
+    register u32 tmp15 __asm__("$15"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register s32 tmp2 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     int spIdx;
 
@@ -2197,7 +2198,7 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
             OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
         }
     }
-    __asm__ volatile("sq $0, 0x1E0(%0)" :  : "r"(spr2), "r"(mvp), "r"(tmp15) : "memory");
+    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
 
     {
         u8 *vs = (void *)reqBuf->geometry.tables.points;
@@ -2837,7 +2838,8 @@ u8 *op_md_one8_fog(OmdH *omdArg, OpMdDrawReq *reqArg)
         OP_MD_COPY_QW(&MODEL_RENDER(spr)->state.request.x40, src4);
     }
     reqPtr = (u8 *)reqBuf;
-    __asm__ volatile("sq $0, 0x1E0(%1)" : "+r"(reqBuf) : "r"(spr2) : "memory");
+    __asm__("" : "+r"(reqBuf)); /* DEBT(ORDER): keep reqBuf in $s6 */
+    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
     {
         u32 mask = 0x0FFFFFC0;
         void *points = reqBuf->geometry.tables.points;
@@ -3025,13 +3027,13 @@ u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
     register OmdH *omd __asm__("$16");
     register u8 *reqPtr __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register u32 keepS2 __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    s32 count; /* DEBT(REG): pass the primitive count to the VU loop in $19. */
+    register s32 count __asm__("$19"); /* DEBT(REG): pass the primitive count to the VU loop in $19. */
     u8 *spr;
     u8 *spr2;
     register OpMdDrawReq *reqBuf __asm__("$22"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    u8 *normBuf; /* DEBT(REG): pin to match ee-gcc register allocation */
-    OmdPrimH *prim; /* DEBT(REG): retain the advancing primitive cursor through the VU draw loop in $24. */
-    u8 *vtxBuf;
+    register u8 *normBuf __asm__("$23"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register OmdPrimH *prim __asm__("$24"); /* DEBT(REG): retain the advancing primitive cursor through the VU draw loop in $24. */
+    register u8 *vtxBuf __asm__("$25");
     int spIdx;
     u32 fogVal;
     register u32 r2 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -3064,7 +3066,7 @@ u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
     reqPtr = (u8 *)reqBuf;
 
-    __asm__ volatile("sq $0, 0x1E0(%0)" :  : "r"(spr2), "r"(count), "r"(normBuf), "r"(prim), "r"(vtxBuf) : "memory");
+    __asm__ volatile("sq $0, 0x1E0(%0)" : : "r"(spr2) : "memory");
     {
         void *vp;
         void *np;

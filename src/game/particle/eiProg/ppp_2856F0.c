@@ -918,14 +918,14 @@ static inline void keBmpSetup(const void *wk, const KeBmpReq *req)
     const void *color = req->col;
     const void *v1c = req->v1C;
     const void *light = req->light;
-    u32 bits; /* DEBT(REG): bits in $2 holds the scalar constants transferred into the VU setup vectors. */
+    register u32 bits __asm__("$2"); /* DEBT(REG): bits in $2 holds the scalar constants transferred into the VU setup vectors. */
     __asm__ volatile("lui %0, 0x4580" : "=&r"(bits)
                      : "r"(wk), "r"(matrix), "r"(projection), "r"(color), "r"(v1c), "r"(light) : "memory");
     __asm__ volatile("qmtc2.ni %0, $vf31\n"
                      "vaddx.xy $vf22, $vf0, $vf31x"
                      :
                      : "r"(bits));
-    __asm__ volatile("lui %0, 0x3f00" : "=r"(bits) : "r"(bits));
+    __asm__ volatile("lui %0, 0x3f00" : "=r"(bits));
     __asm__ volatile("qmtc2.ni %0, $vf31\n"
                      "vaddx.z  $vf22, $vf0, $vf31x\n"
                      "vsubw.x  $vf31, $vf0, $vf0w\n"
@@ -1169,7 +1169,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
     s16 n;
     s32 clip;
     u64 tex0;
-    u8 *packet; /* DEBT(REG): packet in $3 holds the debug pointer during debug checks and the output packet cursor for the emitted vertex. */
+    register u8 *packet __asm__("$3"); /* DEBT(REG): packet in $3 holds the debug pointer during debug checks and the output packet cursor for the emitted vertex. */
 
     wk->tag[0] = 0xE02DC00000000001;
     wk->tag[1] = 0x412412412EEEEE;
@@ -1283,7 +1283,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
                 packet = out + 0x10;
                 KE_BMP_EMIT_VERTEX(scratch, packet, wk, z, 0xD0, 0x180, 0x140, 0xE0, 0x1A0, 0x260, 0xC0, 0x180, 0x240, 0x330, 0x300, 0x320, 0x310);
                 KE_BMP_FACE_MARK(scratch, packet, wk);
-                __asm__ volatile("" : "+r"(packet) :  : "memory", "$2"); /* DEBT(ORDER): Keep clip, packet, wk live here before func_002B2AD8. */
+                __asm__(""); /* DEBT(ORDER): Keep clip, packet, wk live here before func_002B2AD8. */
             }
             func_002B2AD8(out, 0x39, wk->tw[2] / 0x3000, 0);
             out += 0x390;

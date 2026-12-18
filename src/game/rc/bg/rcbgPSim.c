@@ -213,7 +213,7 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
     RcfxNail *nail;
     float center[4];
     u32 pos;
-    int i; /* DEBT(REG): reuse a1 for the centroid loop index */
+    register int i __asm__("$5"); /* DEBT(REG): reuse a1 for the centroid loop index */
     int j;
     float inv;
     int kinv;
@@ -227,9 +227,9 @@ void rcbgPSimAddNail(R2ObjA8 *arg0, int which, s32 *indices, int count)
                          "lqc2     $vf30, 0(%1)\n"
                          "vadd.xyz $vf31, $vf31, $vf30\n"
                          "sqc2     $vf31, 0(%0)"
-            : 
-            : "r"(center), "r"(p)
-            : "memory", "$4");
+                         :
+                         : "r"(center), "r"(p)
+                         : "memory");
     }
     inv = 1.0f / (float)count;
     __asm__ volatile("mfc1 %0, %1" : "=r"(kinv) : "f"(inv));

@@ -220,9 +220,9 @@ void func_002AF648(ScriptThread *o, OpusPool *b)
     float sc;
     void *pC0 = arg0->mC0;
     void *p40 = arg0->m40;
-    void *p90 = arg0->m80[1]; /* DEBT(REG): keep the endpoint address in s6 across projection calls */
+    register void *p90 __asm__("$22") = arg0->m80[1]; /* DEBT(REG): keep the endpoint address in s6 across projection calls */
     register u_long128 *p80 __asm__("$30") = (u_long128 *)(arg0->m80); /* DEBT(REG): hold the first endpoint in fp until projection */
-    void *v1p; /* DEBT(REG): hold translation and pool pointers in v1 */
+    register void *v1p __asm__("$3"); /* DEBT(REG): hold translation and pool pointers in v1 */
     void *loc;
 
     b_slot = b;
@@ -243,7 +243,7 @@ void func_002AF648(ScriptThread *o, OpusPool *b)
     v1p = arg0->translation;
     __asm__("" : "+r"(p90), "+r"(v1p)); /* DEBT(ORDER): prepare scratch addresses before the character lookup */
     *p80 = *(u_long128 *)v1p;
-    __asm__ volatile("" : "+r"(v1p) :  : "memory", "$20", "$21"); /* DEBT(ORDER): copy translation before computing the second endpoint */
+    __asm__(""); /* DEBT(ORDER): copy translation before computing the second endpoint */
     func_002B5880(p90, arg0, pC0);
     loc = opus_local_get(arg0, t);
     func_002B56D8(arg0, arg0->m2C0, loc);
@@ -312,9 +312,9 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     float ang;
     u8 *p100;
     u8 *pt;
-    int i; /* DEBT(REG): reuse s1 for both marker counters */
+    register int i __asm__("$17"); /* DEBT(REG): reuse s1 for both marker counters */
     int n;
-    int col; /* DEBT(REG): keep the circle colour in s7 across rotation calls */
+    register int col __asm__("$23"); /* DEBT(REG): keep the circle colour in s7 across rotation calls */
     register s32 r4 __asm__("$4"); /* DEBT(REG): reuse a0 for rotated point address and blend mode */
 
     targets[0].endpoint = opus_no_get(pool, t, pA8[1]);
@@ -343,7 +343,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     {
         register ScriptSub *g __asm__("$2"); /* DEBT(REG): address the line endpoints through v0 */
         line->color0.packed = oppLineColor(0xF0F0F0F0);
-        __asm__ volatile("" :  : "r"(col) : "memory"); /* DEBT(ORDER): finish the colour store before loading the endpoint */
+        __asm__(""); /* DEBT(ORDER): finish the colour store before loading the endpoint */
         g = targets[0].endpoint;
         func_002B58B0(&line->position0, o, g->pos);
         line->color1.packed = oppLineColor(0xF00000F0);
@@ -405,7 +405,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
                 u8 *x2 = p100;
                 func_002B64B0(x0, x1, x2, ang);
             }
-            __asm__ volatile("" : "+r"(i) :  : "memory"); /* DEBT(ORDER): finish rotation before decrementing the counter */
+            __asm__(""); /* DEBT(ORDER): finish rotation before decrementing the counter */
             i--;
             func_002B37A8();
             marker->high.bytes[4] = 0;
@@ -749,12 +749,12 @@ static inline void opParallelLights(OpMdDrawReq *req, ScriptThread *thread, Opus
     i = 3;
     do {
         if (*p != 0) {
-            ScriptSub *t = opus_no_get(lightPool, source, *p); /* DEBT(REG): keep the target in a0 for VU loads */
+            register ScriptSub *t __asm__("$4") = opus_no_get(lightPool, source, *p); /* DEBT(REG): keep the target in a0 for VU loads */
             u32 v0;
             u_long128 q;
             register s32 zero __asm__("$0"); /* DEBT(REG): preserve the unconditional branch before the dead nop */
 
-            __asm__ volatile("lqc2 $vf31, 0x90(%0)" :  : "r"(source) : "memory", "$2", "$3");
+            __asm__ volatile("lqc2 $vf31, 0x90(%0)" : : "r"(source) : "memory");
             __asm__ volatile("lqc2 $vf30, 0x90(%0)" : : "r"(t) : "memory");
             __asm__ volatile("vsub.xyzw $vf29, $vf30, $vf31");
             __asm__ volatile("sqc2 $vf29, 0x0(%0)" : : "r"(positions) : "memory");
@@ -821,13 +821,13 @@ void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
     OpMdDrawReq *draw = req;
     ScriptSub *source = sub;
     Vec4 *colors = draw->lightColors;
-    Vec4 *positions = draw->lightPositions; /* DEBT(REG): advance the position vector in s1 */
+    register Vec4 *positions __asm__("$17") = draw->lightPositions; /* DEBT(REG): advance the position vector in s1 */
     u32 scratchAddr;
     u32 fp;
     const s16 *p = args + 1;
-    s32 i; /* DEBT(REG): count point lights in s3 */
+    register s32 i __asm__("$19"); /* DEBT(REG): count point lights in s3 */
 
-    __asm__ volatile("sq $0, 0x0(%0)" :  : "r"(colors), "r"(i) : "memory");
+    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(colors) : "memory");
     __asm__ volatile("sq $0, 0x10(%0)" : : "r"(colors) : "memory");
     __asm__ volatile("sq $0, 0x20(%0)" : : "r"(colors) : "memory");
     __asm__ volatile("sq $0, 0x30(%0)" : : "r"(colors) : "memory");
@@ -840,15 +840,15 @@ void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
     i = 3;
     do {
         if (*p != 0) {
-            ScriptSub *t = opus_no_get(lightPool, source, *p); /* DEBT(REG): keep the target in a0 for VU loads */
+            register ScriptSub *t __asm__("$4") = opus_no_get(lightPool, source, *p); /* DEBT(REG): keep the target in a0 for VU loads */
             u32 v0;
             u_long128 q;
 
             __asm__ volatile("lqc2     $vf30, 0x90(%0)\n"
                              "sqc2     $vf30, 0x0(%1)"
-                : 
-                : "r"(t), "r"(positions)
-                : "memory", "$2", "$3");
+                             :
+                             : "r"(t), "r"(positions)
+                             : "memory");
             v0 = *(u32 *)&t->params[1].w;
             __asm__ volatile("qmtc2.ni %0, $vf28" : : "r"(v0));
             v0 = 0x3D800000;
@@ -878,7 +878,7 @@ void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
         positions++;
         p++;
     } while (--i >= 0);
-    __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp) : "r"(positions) : "$16"); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
+    __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
     opSetLightLevels(draw, source);
 }
 
@@ -1116,13 +1116,13 @@ int func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Script
     OpMdDrawReq *draw = req;
     ScriptSub *source = sub;
     Vec4 *colors = draw->lightColors;
-    Vec4 *positions = draw->lightPositions; /* DEBT(REG): advance the position vector in s1 */
+    register Vec4 *positions __asm__("$17") = draw->lightPositions; /* DEBT(REG): advance the position vector in s1 */
     u32 scratchAddr;
     u32 fp;
     const s16 *p = args + 1;
-    s32 i; /* DEBT(REG): count point lights in s3 */
+    register s32 i __asm__("$19"); /* DEBT(REG): count point lights in s3 */
 
-    __asm__ volatile("sq $0, 0x0(%0)" :  : "r"(colors), "r"(i) : "memory");
+    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(colors) : "memory");
     __asm__ volatile("sq $0, 0x10(%0)" : : "r"(colors) : "memory");
     __asm__ volatile("sq $0, 0x20(%0)" : : "r"(colors) : "memory");
     __asm__ volatile("sq $0, 0x30(%0)" : : "r"(colors) : "memory");
@@ -1182,7 +1182,7 @@ int func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Script
         positions++;
         p++;
     } while (--i >= 0);
-    __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp) : "r"(positions) : "$16"); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
+    __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
     opSetLightLevels(draw, source);
 }
 

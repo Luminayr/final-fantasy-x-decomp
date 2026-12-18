@@ -17,14 +17,14 @@ void P1_MD_3078_FUNC(P1MdOmd *omd, u8 *req_in, void *arg2, P1MdArg3 *arg3, P1MdA
     u8 stack_pad[0xA0];
     P1MdSpr *spr;
     P1MdReq *req;
-    void *nrm_buf;
-    P1MdPrim *prim;
+    register void *nrm_buf __asm__("$22");
+    register P1MdPrim *prim __asm__("$24");
     register void *vtx_buf __asm__("$25");
     s32 fog;
     P1MdEnv *env;
 
     (void)arg2;
-    __asm__ volatile("" : "+r"(prim) : "r"(nrm_buf) : "memory"); /* DEBT(ORDER): place sd ra after move s0, a1 and before sd s6..s4 */
+    __asm__(""); /* DEBT(ORDER): place sd ra after move s0, a1 and before sd s6..s4 */
 
     spr = func_002B3888(0x1800);
     req = &spr->req;

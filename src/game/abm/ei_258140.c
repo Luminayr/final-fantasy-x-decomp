@@ -928,10 +928,10 @@ void func_00259BA8(AbmGridPoint *obj, float *out)
     }
     case 3: {
         float w = (float)D_00327934;
-        float h = (float)D_00327938; /* DEBT(REG): keep label height live across the output stores */
+        register float h __asm__("$f0") = (float)D_00327938; /* DEBT(REG): keep label height live across the output stores */
         ((float *)out)[0] = x;
         ((float *)out)[1] = y;
-        __asm__ volatile("" : "+f"(h) :  : "memory"); /* DEBT(ORDER): preserve the order of projected label bounds calculations */
+        __asm__(""); /* DEBT(ORDER): preserve the order of projected label bounds calculations */
         out[2] = x + w;
         out[3] = y + h;
         break;

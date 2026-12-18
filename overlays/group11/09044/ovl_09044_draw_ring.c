@@ -84,7 +84,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
     /* DEBT(REG): Keep batch in $14 for the assignment from 0. */
     register int batch __asm__("$14");
     /* DEBT(REG): Keep remaining in $10 for the MIPS_ASM_LWU operands. */
-    int remaining;
+    register int remaining __asm__("$10");
     /* DEBT(REG): Keep setupRegisterList in $3 for the assignment from 0xEEEEEEEEULL. */
     register unsigned long setupRegisterList __asm__("$3");
     unsigned long setupGifTag;
@@ -158,22 +158,22 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
         /* DEBT(REG): Keep out in $11 for the assignment from buffer + 2. */
         register PacketWord *out __asm__("$11");
         /* DEBT(REG): Keep count in $13 for the assignment from 0. */
-        int count;
+        register int count __asm__("$13");
         /* DEBT(REG): Keep offset in $2 for the assignment from batch & 1. */
-        unsigned long offset;
+        register unsigned long offset __asm__("$2");
         batch = 0;
     next_batch:
         offset = batch & 1;
         offset <<= 11;
         /* DEBT(FAKE): MIPS_ADD explicitly selects the instruction for buffer, offset, work. */
-        __asm__ volatile("add %0, %1, %2" : "=r"(buffer) : "r"(offset), "r"(work) : "$12");
+        __asm__ volatile("add %0, %1, %2" : "=r"(buffer) : "r"(offset), "r"(work));
         out = buffer + 2;
         count = 0;
         for (;;) {
             /* DEBT(REG): Keep frame in $6 for the assignment from particle->velocity.frame. */
             register int frame __asm__("$6");
             /* DEBT(REG): Keep active in $3 for the assignment from frame < 32. */
-            int active;
+            register int active __asm__("$3");
 
             /* DEBT(FAKE): Retail reads the next frame in the BLEZ delay slot,
              * even on exhaustion. The register value is discarded on exit. */
@@ -186,12 +186,12 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
                 register int alpha __asm__("$2");
                 u_long128 color;
                 /* DEBT(REG): Keep factor in $4 for the assignment from frame < 16. */
-                int factor;
+                register int factor __asm__("$4");
                 factor = frame < 16;
                 if (factor) {
                     factor = 8;
                     /* DEBT(ORDER): Keep factor live across this point. */
-                    __asm__("" : "+r"(factor) :  : "$8", "$9", "$5");
+                    __asm__("" : "+r"(factor));
                     alpha = frame * factor;
                     /* DEBT(FAKE): The following branch executes the first
                      * falling-ramp subtraction in its delay slot. */
@@ -212,7 +212,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
             alpha_ready:
                 /* DEBT(ORDER): Keep the age increment at the join so GCC
                  * does not duplicate it in the rising-ramp branch slot. */
-                __asm__ volatile("" : "+r"(active) :  : "memory");
+                __asm__("");
                 particle->velocity.frame = frame + 1;
                 __asm__ volatile("lqc2 $vf24, 0(%0)" : : "r"(particle) : "memory");
                 __asm__ volatile("lqc2 $vf31, 16(%0)" : : "r"(particle) : "memory");
@@ -235,7 +235,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
                 out->b[12] = alpha;
                 out += 2;
                 /* DEBT(ORDER): Keep count, out live across this point. */
-                __asm__ volatile("" : "+r"(factor) :  : "memory");
+                __asm__("");
                 count++;
                 if (count >= 16) goto full; /* DEBT(GOTO): preserve ee-gcc CFG */
             }

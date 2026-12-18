@@ -44,7 +44,7 @@ void func_00294CD8(int id_, int chr_)
     ScriptThread *th = func_002B3888(0x400);
     OpusPool *res;
     /* DEBT(REG): Keep the pool copy base across handlers. */
-    u8 *pool;
+    register u8 *pool __asm__("$21");
     ScriptSub *sub;
     /* DEBT(REG): Preserve the instruction cursor across calls. */
     register u16 *pc __asm__("$19");
@@ -59,7 +59,7 @@ void func_00294CD8(int id_, int chr_)
 
     {
         /* DEBT(REG): Reserve the source pointer for the matrix copy. */
-        u8 *s;
+        register u8 *s __asm__("$8");
         u8 *d;
         OpusPool **slot;
         D_0054D5E0 = th;
@@ -67,7 +67,7 @@ void func_00294CD8(int id_, int chr_)
         slot = &((OpusPool **)r2_2_1)[id];
         s = (u8 *)D_004F3FD0;
         /* DEBT(ORDER): Keep the pointer independent of its base at this use. */
-        __asm__ volatile("" : "+r"(pool) :  : "memory", "$20", "$6", "$7");
+        __asm__("");
         res = *slot;
         d = (u8 *)th->localMatrix;
         O4_M_COPY(d, 0, s, 0);
@@ -84,8 +84,8 @@ void func_00294CD8(int id_, int chr_)
     O4_M_COPY(pool, 0xC0, res, 0xC0);
     {
         /* DEBT(REG): Keep the clear address separate from the thread pointer. */
-        u8 *z = &th->yieldTicks;
-        __asm__ volatile("sq $0, 0(%0)" :  : "r"(z) : "memory", "$3", "$4", "$5");
+        register u8 *z __asm__("$6") = &th->yieldTicks;
+        __asm__ volatile("sq $0, 0(%0)" : : "r"(z) : "memory");
     }
     th->listIndex = chr;
     {
@@ -156,12 +156,12 @@ skip:
 vu:
     {
         /* DEBT(REG): Keep the vector base live across VU loads and stores. */
-        u8 *a3;
+        register u8 *a3 __asm__("$7");
         /* DEBT(REG): Keep the flag address live across the vector update. */
-        u8 *pb;
+        register u8 *pb __asm__("$5");
         u32 b;
         /* DEBT(REG): Pass the update selector through a0 before dispatch. */
-        u32 c;
+        register u32 c __asm__("$4");
         u32 t;
         u32 i;
 
@@ -210,18 +210,18 @@ vu:
                              : "memory");
             c = sub->updateSelector;
             /* DEBT(ORDER): Separate command decoding from the table lookup. */
-            __asm__("" : "+r"(c), "+r"(pb));
+            __asm__("" : "+r"(c));
             i = c;
             if (c != 0) {
                 OpusUpdateHandler *tab = jtbl_00373518;
                 OpusUpdateHandler *entry;
                 /* DEBT(ORDER): materializes the table address here */
-                __asm__ volatile("" : "+r"(c) :  : "memory");
+                __asm__("");
                 i *= sizeof(*tab);
                 /* DEBT(CAST): direct indexing reverses the address operands and changes the call register. */
                 entry = (OpusUpdateHandler *)(i + (u32)tab);
                 /* DEBT(ORDER): Scale the index after forming the table address. */
-                __asm__ volatile("" :  : "r"(a3) : "memory");
+                __asm__("");
                 {
                     ScriptThread *a0 = th;
                     __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): prepare the thread argument after the callback address. */
@@ -412,10 +412,10 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     ScriptSub *tgt;
     u16 flags = th->flags;
-    u32 raw; /* DEBT(REG): Keep both packed offsets in a2 until dispatch. */
+    register u32 raw __asm__("$6"); /* DEBT(REG): Keep both packed offsets in a2 until dispatch. */
     register s32 op1 __asm__("$3"); /* DEBT(REG): Extract the signed offset in v1 before reusing it for the destination. */
     s16 op2;
-    u32 hi; /* DEBT(REG): Use a0 for the upper byte before resolving the target. */
+    register u32 hi __asm__("$4"); /* DEBT(REG): Use a0 for the upper byte before resolving the target. */
     float *source;
     float temp;
     float v;
@@ -466,7 +466,7 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         op1 &= 0xFF;
         op1 = (s32)OPUS_FLOAT_AT(sub, op1);
         v = *source;
-        __asm__ volatile("" : "+r"(hi) :  : "memory"); /* DEBT(ORDER): Load the target value before advancing the cursor. */
+        __asm__(""); /* DEBT(ORDER): Load the target value before advancing the cursor. */
         pc += 2;
         goto storeValue; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
@@ -476,7 +476,7 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         hi = raw >> 24;
         src = OPUS_FLOAT_AT(sub, op1);
         pc += 2;
-        __asm__ volatile("" : "+r"(raw) : "r"(op1)); /* DEBT(ORDER): Mask the local offset before using the target offset. */
+        __asm__("" :  : "r"(op1)); /* DEBT(ORDER): Mask the local offset before using the target offset. */
         v = *src;
         op1 = (s32)OPUS_FLOAT_AT(tgt, hi);
         goto storeValue;
@@ -705,12 +705,12 @@ u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
         break;
     }
     case 0x4000: {
-        s32 lo_i = (s16)pc[2]; /* DEBT(REG): Load the lower bound in v1 before conversion. */
+        register s32 lo_i __asm__("$3") = (s16)pc[2]; /* DEBT(REG): Load the lower bound in v1 before conversion. */
         float cur = *dp;
         float lo = (float)lo_i;
         s32 hi_i;
         register float hi __asm__("$f0"); /* DEBT(REG): Compare the upper bound in f0. */
-        __asm__ volatile("" :  : "r"(lo_i) : "memory"); /* DEBT(ORDER): Read the current value and lower bound before the upper bound. */
+        __asm__(""); /* DEBT(ORDER): Read the current value and lower bound before the upper bound. */
         hi_i = (s16)pc[3];
         hi = (float)hi_i;
         __asm__(".set mips3"); /* DEBT(ORDER): Keep the original MIPS III floating point comparisons. */

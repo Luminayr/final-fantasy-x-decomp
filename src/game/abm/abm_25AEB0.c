@@ -654,7 +654,7 @@ void func_0025C350(void)
         /* DEBT(REG): Retain vertex B reciprocal W in the register used by the packing sequence. */
         register u32 qb __asm__("$25");
         /* DEBT(REG): Retain vertex C reciprocal W in the register used by the packing sequence. */
-        u32 qc;
+        register u32 qc __asm__("$18");
         /* DEBT(REG): Retain vertex D reciprocal W in the register used by the packing sequence. */
         register u32 qd __asm__("$19");
         u32 cflag;
@@ -675,7 +675,7 @@ void func_0025C350(void)
                          "sq       $0, 0x20(%0)\n"
                          "sq       $0, 0x30(%0)"
                          :
-                         : "r"(model), "r"(qc)
+                         : "r"(model)
                          : "memory");
         model[0] = model[5] = model[10] = 1.0f;
         VU0_ABM_PACK_XYZ1(&model[12], ent);
@@ -1058,8 +1058,9 @@ void func_0025CD18(void)
         col = col0;
     }
     c = D_00327820[sel].core;
+    __asm__(""); /* DEBT(ORDER): keep the table load ahead of the MMI colour scaling */
     /* col = (rgba of c) * col >> 7, per byte */
-    __asm__ volatile("pextlw %0, %1, %2" : "=r"(col) : "r"(col), "r"(col) : "memory");
+    __asm__("pextlw %0, %1, %2" : "=r"(col) : "r"(col), "r"(col));
     __asm__("pextlw %0, %1, %2" : "=r"(col) : "r"(col), "r"(col));
     __asm__ volatile("pextlb %0, $0, %1" : "=r"(c) : "r"(c));
     __asm__ volatile("pextlb %0, $0, %1" : "=r"(c) : "r"(c));
@@ -1107,17 +1108,18 @@ void func_0025CD18(void)
                     /* DEBT(REG): temporaries of the original (x, y, z, 1) packing sequence */
                     register float *tr __asm__("$2");
                     register int t3 __asm__("$11");
-                    int t0;
+                    register int t0 __asm__("$8");
                     register int t1 __asm__("$9");
-                    int t2;
+                    register int t2 __asm__("$10");
 
                     __asm__(""); /* DEBT(ORDER) */
                     tr = trans;
                     t3 = 1;
                     t0 = ent->x;
                     t1 = ent->y;
+                    __asm__(""); /* DEBT(ORDER) */
                     t2 = ent->z;
-                    __asm__ volatile("pextlw %0, %1, %2" : "=r"(t0) : "r"(t2), "r"(t0) : "memory", "$3", "$4", "$5", "$6", "$7");
+                    __asm__("pextlw %0, %1, %2" : "=r"(t0) : "r"(t2), "r"(t0));
                     __asm__("pextlw %0, %1, %2" : "=r"(t2) : "r"(t3), "r"(t1));
                     __asm__("pextlw %0, %1, %2" : "=r"(t0) : "r"(t2), "r"(t0));
                     __asm__ volatile("qmtc2.ni %0, $vf4\n"
@@ -2353,7 +2355,7 @@ void func_0025F2A0(void)
                 /* DEBT(REG): q is loaded into an FPU register and moved to a GPR for qmtc2 (lwc1 + mfc1), $f1 for the
                  * first and third vertex of the second quad */
                 register float fa __asm__("$f0");
-                float fb;
+                register float fb __asm__("$f1");
                 AbmGsVtx *d0, *d1, *d2, *d3, *d4, *d5, *d6, *d7;
 
                 D_00327914 ^= 1;
@@ -2416,7 +2418,7 @@ void func_0025F2A0(void)
                 d5 = &p->b.v[1];
                 __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(s5), "r"(fa) : "memory"); /* DEBT(ORDER) */
                 __asm__ volatile("qmtc2.ni %0, $vf5" : : "r"(fa));
-                __asm__ volatile("vmulx.xyz $vf4, $vf4, $vf5x" : "+f"(fb) : : "memory");
+                __asm__ volatile("vmulx.xyz $vf4, $vf4, $vf5x");
                 __asm__ volatile("sqc2 $vf4, 0(%0)" : : "r"(d5) : "memory");
                 fb = v2->q;
                 d6 = &p->b.v[2];
@@ -2543,12 +2545,12 @@ void func_0025F898(void)
     u32 *tblp;
     u32 ang;
     u32 ang0;
-    int flags; /* DEBT(REG): materialize the work buffer address before packet setup */
+    register int flags __asm__("$6"); /* DEBT(REG): materialize the work buffer address before packet setup */
     int k = sizeof(AbmGridPoint);
     int i, n;
     float z;
     float z4;
-    u32 hi16; /* DEBT(REG): reuse the high offset across both rendering passes */
+    register u32 hi16 __asm__("$22"); /* DEBT(REG): reuse the high offset across both rendering passes */
     int alpha;
 
     w = &func_0025D750(0xC1, 0x7000)->plain;
@@ -2607,9 +2609,9 @@ void func_0025F898(void)
 
         x = w->projected[0];
         c = 0x24;
-        __asm__("" :  : "r"(x), "r"(c), "r"(ang), "r"(hi16)); /* DEBT(ORDER): no instruction; both temporaries are set up first */
+        __asm__("" :  : "r"(x), "r"(c), "r"(ang)); /* DEBT(ORDER): no instruction; both temporaries are set up first */
         /* DEBT(FAKE): the original loads the two halves of the table address apart (lui here, addiu before the loop) */
-        __asm__("lui %0, %%hi(D_003278F0)" : "=r"(thi), "+r"(flags) : );
+        __asm__("lui %0, %%hi(D_003278F0)" : "=r"(thi));
         __asm__(""); /* DEBT(ORDER): keep flags live through the split table address load */
         vp = x;
         z = 0.0f;
@@ -2688,16 +2690,17 @@ void func_0025F898(void)
             float *v = e->v10;
             float f;
 
+            __asm__("" : : "r"(view), "r"(model), "r"(hi16), "r"(w), "r"(w)); /* DEBT(ORDER): keep both matrix bases and the scratch buffer live across projection */
             VU0_ABM_APPLY_POINT(v2, mat, v);
             f = e->radius;
             pp->valid = 0;
             if (f > 0.0f) {
                 if (w->projected[0][3] > 0.0f) {
-                    u32 bits; /* DEBT(REG): pass the projected W bits to the perspective divide */
+                    register u32 bits __asm__("$3"); /* DEBT(REG): pass the projected W bits to the perspective divide */
                     u32 cflag;
                     u64 c;
 
-                    __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(w->projected[0][3]), "r"(view), "r"(model), "r"(hi16), "r"(w), "r"(w));
+                    __asm__ volatile("mfc1 %0, %1" : "=r"(bits) : "f"(w->projected[0][3]));
                     VU0_ABM_PERSP_DIV(v2, bits);
                     c = 0x44E0000044D80000ULL;
                     __asm__ volatile("qmtc2.ni %0, $vf4" : : "r"(c));
@@ -2711,7 +2714,7 @@ void func_0025F898(void)
                     __asm__ volatile("vnop");
                     __asm__ volatile("vnop");
                     __asm__ volatile("vnop");
-                    __asm__ volatile("vnop" : : "r"(bits) : "memory");
+                    __asm__ volatile("vnop");
                     __asm__ volatile("cfc2.ni %0, $vi16" : "=r"(cflag));
                     if ((cflag & 0xC0) == 0) {
                         VU0_ABM_FTOI4XY(w->previous, v2);

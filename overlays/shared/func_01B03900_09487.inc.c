@@ -8,7 +8,7 @@ int SHARED_FN(Elem3900 *p)
     D_01B032C4 = 1;
     i = 0;
     if (D_01B032C0 > 0) {
-        int n; /* DEBT(REG): pin to match ee-gcc register allocation */
+        register int n __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
         do {
             int id = D_01B00A7C[i];
             int a = D_01B007A0;

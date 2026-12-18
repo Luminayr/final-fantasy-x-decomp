@@ -83,10 +83,12 @@ void ovl_09662_3a00(Task9662 *a0)
                 void *p6a0 = g_ovl_dat_6a0;
                 float f0 = 1.0f;
                 void **v0;
+                /* DEBT(ORDER): Keep f0, f1 live at this point to preserve instruction scheduling. */
+                __asm__("" : "+f"(f0) : "f"(f1));
                 v0 = &p[4];
                 *(void *volatile *)&p[4] = sub430;
                 /* DEBT(ORDER): Keep v0, f0 live at this point to preserve instruction scheduling. */
-                __asm__("" : "+r"(v0) : "f"(f1));
+                __asm__("" : "+r"(v0));
                 *(volatile float *)&w->scale2D0.z = f0;
                 /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
                 __asm__("");

@@ -182,7 +182,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
         u8 *p7a30;
         u8 *p80a0;
         List7B20 *list;
-        s32 j; /* DEBT(REG): pin to match ee-gcc register allocation */
+        register s32 j __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
         if (obj->timer < 20) {
             break;
         }
@@ -231,7 +231,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         float f2 = 15.0f;
                         u32 hv0_a = 0x01B10000;
                         float f0 = 1.0f;
-                        float f1;
+                        register float f1 __asm__("$f1");
                         u32 hv1;
                         u32 v1_6a0;
                         u32 v0_8060;
@@ -239,7 +239,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         k160 = hv0_a - 0x7E70;
                         f1 = 6.0f;
                         hv1 = 0x01B00000;
-                        __asm__ volatile("" : "+r"(hv1), "+r"(j)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__ volatile("" : "+r"(hv1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         *(float *)(p7a30 + 0x30) = f2;
                         v1_6a0 = hv1 + 0x06A0;
                         *(float *)(p7a30 + 0x34) = f0;
@@ -247,7 +247,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         *(float *)(p7a30 + 0x38) = f1;
                         msg.w[3] = k160;
                         k160 = 0x01B10000;
-                        __asm__("" : "+r"(k160), "+r"(j));
+                        __asm__("" : "+r"(k160));
                         v0_8060 = k160 - 0x7FA0;
                         msg.w[0] = (u32)p7910;
                         __asm__ volatile("" : "+f"(f0), "+f"(f1));
@@ -255,7 +255,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         msg.w[1] = (u32)D_01B00AD8;
                         p7a30 += 0x50;
                         msg.w[4] = (u32)p0b20;
-                        __asm__ volatile("" : "+f"(f1) :  : "memory", "$f0"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         msg.w[5] = v1_6a0;
                         msg.w[6] = v0_8060;
                         func_01B0A598((void *)ha0);
@@ -337,10 +337,10 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
             float f20;
             u8 *p8db0;
             u32 *p1;
-            u32 *p2;
+            register u32 *p2 __asm__("$21");
             ha1 = 0x01B10000;
             f20 = 1.0f;
-            __asm__("" : "+r"(ha1) : "r"(p2));
+            __asm__("" : "+r"(ha1));
             p8db0 = (u8 *)(ha1 - 0x7250);
             __asm__("" :  : "r"(j)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p1 = msg.s.m1;

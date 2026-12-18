@@ -170,10 +170,10 @@ void func_01B00D40(void *unused, MdcHdr *mesh, Matrix model, Matrix texture, Mat
     cnt = 0;
     {
         /* DEBT(REG): retail builds I = 255.0f in a3 right before the ctc2. */
-        u32 unit;
+        register u32 unit __asm__("$7");
 
         /* DEBT(ORDER): keeps the lui after the vector stores. */
-        __asm__ volatile("lui %0, 0x437f" : "=r"(unit) :  : "$2", "$3", "$4", "$5", "$6");
+        __asm__ volatile("lui %0, 0x437f" : "=r"(unit));
         __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
     }
     __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0");
@@ -182,8 +182,8 @@ void func_01B00D40(void *unused, MdcHdr *mesh, Matrix model, Matrix texture, Mat
     __asm__ volatile("lqc2 $vf16, 0(%0)" : : "r"(positionScale) : "memory");
     {
         /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
-        u64 guard = 0x4580000045800000ULL;
-        __asm__ volatile("qmtc2 %0, $vf20" :  : "r"(guard) : "$2", "$3", "$4", "$5", "$6");
+        register u64 guard __asm__("$7") = 0x4580000045800000ULL;
+        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
     }
     LOAD_ROWS(5, 6, 7, 8, texture);
     LOAD_ROWS(9, 10, 11, 12, texture2);

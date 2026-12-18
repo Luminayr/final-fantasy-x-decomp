@@ -117,14 +117,14 @@ void func_002CEE60(ShapeAnimation *a, s32 b) {
 void func_002CEE70(ShapeAnimation *table, s32 x, s32 y, s32 first, s32 last)
 {
     u32 start = (u16)first;
-    int offset; /* DEBT(REG): offset in $9 holds the texture-table entry's packet address. */
+    register int offset __asm__("$9"); /* DEBT(REG): offset in $9 holds the texture-table entry's packet address. */
     u32 stop;
     u64 v;
     u64 u;
     OpShapePacket *packet;
     u64 value;
     register u64 low __asm__("$2"); /* DEBT(REG): low in $2 holds the all-ones mask and later the combined coordinate field. */
-    u64 mask; /* DEBT(REG): mask in $3 holds the clearing mask and later the shifted high coordinate. */
+    register u64 mask __asm__("$3"); /* DEBT(REG): mask in $3 holds the clearing mask and later the shifted high coordinate. */
 
     offset = table->frames[0].offset;
     stop = (u16)last;
@@ -132,7 +132,7 @@ void func_002CEE70(ShapeAnimation *table, s32 x, s32 y, s32 first, s32 last)
     u = (u16)x;
     packet = (OpShapePacket *)((u8 *)table + offset);
     value = packet->tex0.value;
-    __asm__ volatile("addi %0, $0, -1" : "=r"(low) :  : "$2", "$3");
+    __asm__ volatile("addi %0, $0, -1" : "=r"(low));
     mask = 0x3fff;
     __asm__("" : "+r"(mask)); /* DEBT(ORDER): Keep mask live here before the update of mask. */
     mask <<= 37;

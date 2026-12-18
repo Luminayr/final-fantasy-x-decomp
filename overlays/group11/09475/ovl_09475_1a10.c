@@ -58,11 +58,11 @@ s32 func_01B01A10(MdcHdr *model, Matrix transform, Vec *projected, float *low, f
         }
         {
             /* DEBT(REG): The loop carries the next entry in t0 and reloads the model count in t1. */
-            MdcModelEntry *next = entry + 1;
+            register MdcModelEntry *next __asm__("$8") = entry + 1;
             s32 bytes;
 
             /* DEBT(ORDER): Advance the entry before computing the projected vertex span. */
-            __asm__("" : "+r"(next) : "r"(next) : "$2", "$7");
+            __asm__("" : "+r"(next));
             entry = next;
             bytes = sub->points * (s32)sizeof(Vec);
             /* DEBT(ORDER): Keep the projected buffer update in the loop branch delay slot. */

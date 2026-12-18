@@ -2079,7 +2079,7 @@ check_wait:
     }
 
     a->flags34.w = (a->flags34.w & ~0x1C00) | 0x400;
-    __asm__ volatile("" :  :  : "memory", "$19"); /* DEBT(ORDER): finish the running flag update before starting the step counter */
+    __asm__(""); /* DEBT(ORDER): finish the running flag update before starting the step counter */
     steps = 1;
     while (1) {
         if (steps > 0x10000) {
@@ -2105,6 +2105,7 @@ check_wait:
         flag10 = 1;
         steps++;
         arg = op & 0xFFFFFF;
+        __asm__("" : "+r"(arg)); /* DEBT(ORDER): extract the operand before shifting out the opcode */
         op >>= 24;
 
     dispatch:

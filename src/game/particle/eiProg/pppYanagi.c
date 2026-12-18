@@ -1298,7 +1298,7 @@ s32 func_00274350(ScriptWork *base, SimulationEvent *key, YanagiSimulationWork *
     Vec4 v2 __attribute__((aligned(16)));
     s32 id = key->model;
     OmdH *mdl;
-    R2ObjA8 *sim; /* DEBT(REG): retain the handle in a0 for model initialization */
+    register R2ObjA8 *sim __asm__("$4"); /* DEBT(REG): retain the handle in a0 for model initialization */
     s32 n;
     s32 i;
     s32 *drawFlags;
@@ -1313,7 +1313,7 @@ s32 func_00274350(ScriptWork *base, SimulationEvent *key, YanagiSimulationWork *
     sim = func_00197CF8();
     w->simulation = sim;
     {
-        void *r0 = base->m10; /* DEBT(REG): feed the first basis vector to VU0 through v1 */
+        register void *r0 __asm__("$3") = base->m10; /* DEBT(REG): feed the first basis vector to VU0 through v1 */
         __asm__ volatile("lqc2     $vf10, 0(%0)\n"
                          "vmul.xyz $vf10, $vf10, $vf10\n"
                          "vmove.xyz $vf9, $vf10\n"
@@ -1323,9 +1323,9 @@ s32 func_00274350(ScriptWork *base, SimulationEvent *key, YanagiSimulationWork *
                          "vwaitq\n"
                          "vaddq.x  $vf10, $vf0, Q\n"
                          "sqc2     $vf10, 0(%1)"
-            : 
-            : "r"(r0), "r"(v0)
-            : "memory", "$2");
+                         :
+                         : "r"(r0), "r"(v0)
+                         : "memory");
     }
     rcbgPSimCreateFromOMD(sim, (int)mdl, v0[0]);
     n = key->anchorCount;
@@ -1931,7 +1931,7 @@ void func_002754F8(void) {
 
 void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
 {
-    Vec4 *b20;
+    register Vec4 *b20 __asm__("$3");
     OpMdDrawReq draw;
     float rot[4] __attribute__((aligned(16)));
     float trans[4] __attribute__((aligned(16)));
@@ -2001,7 +2001,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     {
         b20 = &base->m10[1];
         /* DEBT(ORDER): form the second basis address before storing scale[0]. */
-        __asm__ volatile("" :  :  : "memory", "$2");
+        __asm__("");
         scale[0] = len;
         VU0_LEN_275500(b20, tmp_p);
     }

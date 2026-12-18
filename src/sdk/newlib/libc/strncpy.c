@@ -11,9 +11,9 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
     register u_long128 payload __asm__("$3");
     unsigned before;
     register char *result __asm__("$8") = dst;
-    u32 r7 = (u32)source | (u32)dst;
-    unsigned width;
-    unsigned quadWidth = 16;
+    register u32 r7 __asm__("$7") = (u32)source | (u32)dst;
+    register unsigned width __asm__("$9");
+    register unsigned quadWidth __asm__("$10") = 16;
     register unsigned long r2 __asm__("$2");
     unsigned long ones;
     unsigned long signs;
@@ -41,8 +41,8 @@ char *func_002F0C10(char *dst, const char *source, unsigned rawCount)
                 }
                 bytePattern = 0x0101010101010101UL;
                 payload = *(const u_long128 *)source;
-                __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadOnes) : "r"(bytePattern), "r"(bytePattern), "r"(width));
-                __asm__ volatile("pnor %0, $0, %1" : "=r"(payload) : "r"(payload), "r"(quadWidth));
+                __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadOnes) : "r"(bytePattern), "r"(bytePattern));
+                __asm__ volatile("pnor %0, $0, %1" : "=r"(payload) : "r"(payload));
                 bytePattern = 0x8080808080808080UL;
                 __asm__ volatile("psubb %0, %1, %2" : "=r"(mask) : "r"(payload), "r"(quadOnes));
                 __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadSigns) : "r"(bytePattern), "r"(bytePattern));
@@ -154,6 +154,6 @@ bytes:
             } while (before);
     }
 done:
-    __asm__ volatile("" : "+r"(r7) : "r"(before)); /* DEBT(ORDER): Retain the count observed before decrement through the return path. */
+    __asm__ volatile("" : : "r"(before)); /* DEBT(ORDER): Retain the count observed before decrement through the return path. */
     return result;
 }

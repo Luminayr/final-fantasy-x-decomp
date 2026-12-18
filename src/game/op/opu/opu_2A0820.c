@@ -285,21 +285,21 @@ u16 *opu_unit_etc(ScriptThread *th, u16 *pc)
         s = redirect->slotOffset;
         s = (s16)*OPUS_HALFWORDS_AT(sub, s);
         if (s != 0) {
-            int sh = s * (int)sizeof(ScriptSub); /* DEBT(REG): Scale the slot number in a1 before adding the pool base. */
+            register int sh __asm__("$5") = s * (int)sizeof(ScriptSub); /* DEBT(REG): Scale the slot number in a1 before adding the pool base. */
             int task = redirect->task;
-            ScriptSub *first = pool->slots.subs; /* DEBT(REG): Load the first slot in a0 before reusing it for the old task. */
+            register ScriptSub *first __asm__("$4") = pool->slots.subs; /* DEBT(REG): Load the first slot in a0 before reusing it for the old task. */
             u32 mask = 0x80000000;
             int off = redirect->jump;
-            ScriptSub *base = (ScriptSub *)((u8 *)first + sh); /* DEBT(REG): Keep the target slot base in v0 for both task fields. */
-            u8 *bp; /* DEBT(REG): Keep the per-task byte address in a2 until the final store. */
+            register ScriptSub *base __asm__("$2") = (ScriptSub *)((u8 *)first + sh); /* DEBT(REG): Keep the target slot base in v0 for both task fields. */
+            register u8 *bp __asm__("$6"); /* DEBT(REG): Keep the per-task byte address in a2 until the final store. */
             u32 old;
             int one;
             u32 nv;
             s = task & (OPUS_TASK_COUNT - 1);
             v1_ptr = &base->tasks.tagged[s];
-            __asm__ volatile("" : "+r"(first) : "r"(sh) : "memory"); /* DEBT(ORDER): Compute the command address before the counter address. */
+            __asm__(""); /* DEBT(ORDER): Compute the command address before the counter address. */
             bp = (u8 *)base + s;
-            __asm__ volatile("" : "+r"(v1_ptr), "+r"(base) : "r"(bp) : "$5"); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
+            __asm__ volatile("" : "+r"(v1_ptr) : "r"(bp)); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
             old = *(int *)v1_ptr;
             one = 1;
             nv = old & mask;
@@ -607,12 +607,12 @@ u16 *func_002A1698(ScriptThread *th, u16 *pc)
         opus_draw_on(&th->pool.slots, th->slotIndex);
         break;
     case 0x1000: {
-        u32 rgba; /* DEBT(REG): Pack the VU color in a3 before loading the command arguments. */
+        register u32 rgba __asm__("$7"); /* DEBT(REG): Pack the VU color in a3 before loading the command arguments. */
         u32 arg;
         u32 color;
         OPU_PACK_COLOR(rgba, sub);
         arg = ((u8 *)pc)[2];
-        __asm__ volatile("move %0, %1" : "=&r"(color) : "r"(rgba) : "$2", "$3", "$6");
+        __asm__ volatile("move %0, %1" : "=&r"(color) : "r"(rgba));
         func_002B2FF0(color, arg, ((u8 *)pc)[3]);
         break;
     }
@@ -627,12 +627,12 @@ void func_002A1778(void *slot, void *command)
 {
     ScriptSub *sub = slot;
     u8 *params = command;
-    u32 rgba; /* DEBT(REG): rgba in $3 holds the packed command color held until the conversion call. */
+    register u32 rgba __asm__("$3"); /* DEBT(REG): rgba in $3 holds the packed command color held until the conversion call. */
     u32 arg;
     u32 color;
     OPU_PACK_COLOR(rgba, sub);
     arg = params[3];
-    __asm__ volatile("move %0, %1" : "=&r"(color) : "r"(rgba) : "$2");
+    __asm__ volatile("move %0, %1" : "=&r"(color) : "r"(rgba));
     func_002B2FF0(color, params[2], arg);
 }
 
@@ -781,10 +781,10 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
                     /* SQ aligns down to clear the final quadword, including subIndex. */
                     __asm__ volatile("sq $0, 0x4C(%0)" : : "r"(entry) : "memory");
                     {
-                        u32 d = ((u32)orig_sub - (u32)th->pool.slots.subs) / sizeof(ScriptSub); /* DEBT(REG): Compute the source slot in v1 before storing its low half. */
+                        register u32 d __asm__("$3") = ((u32)orig_sub - (u32)th->pool.slots.subs) / sizeof(ScriptSub); /* DEBT(REG): Compute the source slot in v1 before storing its low half. */
                         entry->subIndex = d;
                     }
-                    __asm__ volatile("" :  :  : "memory", "$2"); /* DEBT(ORDER): Commit the slot index before loading the motion vectors. */
+                    __asm__(""); /* DEBT(ORDER): Commit the slot index before loading the motion vectors. */
                     {
                         u_long128 q;
                         q = OPUS_PARAM_QUAD(orig_sub->velocity[1]);

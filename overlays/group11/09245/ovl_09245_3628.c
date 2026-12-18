@@ -233,8 +233,9 @@ retry:
                     f14 = 1.4f;
                     {
                         void **a0 = cmd5;
-                        __asm__ volatile("" : "+r"(cmd5) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         __asm__("" : "+r"(a0) : "f"(f14)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__("" : "+r"(a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__("" : "+r"(cmd5) : "r"(a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         *(void *volatile *)&st.s10.u10.p[0] = p1B00;
                         *(float volatile *)&pB->v20[2] = 1.0f;
                         *(float volatile *)&pB->v20[3] = f14;

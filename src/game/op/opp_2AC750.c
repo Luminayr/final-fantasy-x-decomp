@@ -379,10 +379,10 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     register ScriptThread *th __asm__("$17") = th_; /* DEBT(REG): Keep the thread in s1 across matrix and draw calls. */
     ScriptSub *sub;
     OpPointFifo *res;
-    OppTrailDrawState *w; /* DEBT(REG): Keep the scale and color state in s3 throughout the loop. */
+    register OppTrailDrawState *w __asm__("$19"); /* DEBT(REG): Keep the scale and color state in s3 throughout the loop. */
     register s32 n0 __asm__("$16"); /* DEBT(REG): Keep the initial sample count and segment matrix in s0. */
     register u8 *m2C0 __asm__("$18"); /* DEBT(REG): Hold the projection matrix in s2 across calls. */
-    u32 idx; /* DEBT(REG): Keep the ring index in s5 across draws. */
+    register u32 idx __asm__("$21"); /* DEBT(REG): Keep the ring index in s5 across draws. */
     s32 s7;
     u8 *pkt; /* not pinned: $30 (frame pointer) liveness is not tracked for explicit register variables */
     float t;
@@ -450,7 +450,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     {
         u32 x;
         float s;
-        float zero; /* DEBT(REG): Keep zero in f4 for the sample step test. */
+        register float zero __asm__("$f4"); /* DEBT(REG): Keep zero in f4 for the sample step test. */
 
         x = res->head;
         w = (OppTrailDrawState *)(th->scratch.bytes + 0x40);
@@ -459,7 +459,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         s = sub->params[0].xyz[1];
         x = (x + 1) & 0xFFFF;
         a0 = x % r3;
-        __asm__("" : "+r"(a0), "+r"(w), "+r"(idx) :  : "$f0", "$f1"); /* DEBT(ORDER): Keep the division remainder separate from the byte offset. */
+        __asm__("" : "+r"(a0)); /* DEBT(ORDER): Keep the division remainder separate from the byte offset. */
         dt = s * 0.00390625f;
         zero = 0.0f;
         t = dt * f3;
@@ -750,10 +750,11 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
         a1v = sub;
         sp.other = opus_no_get((OpusPool *)sp.b, a1v, id); /* DEBT(CAST): a typed pool spill moves the store ahead of the s5 save. */
     }
-    __asm__(""); /* DEBT(ORDER): Load the height before the threshold constant. */
     {
         s32 h = (s16)sub->a8.operands[1];
+        __asm__(""); /* DEBT(ORDER): Load the height before the threshold constant. */
         big = 10000.0f;
+        __asm__(""); /* DEBT(ORDER): Materialize the threshold before converting the height. */
         lim = (float)h;
     }
     res = sub->work.fifo;
@@ -957,7 +958,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
     }
     if (n0 > 0) {
         u32 a0;
-        OpFifoPoint *q; /* DEBT(REG): Use a3 for the selected point. */
+        register OpFifoPoint *q __asm__("$7"); /* DEBT(REG): Use a3 for the selected point. */
 
         r3 = idx - 1;
         sp.s7 = r3;
@@ -1022,7 +1023,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                                  "sqc2     $vf26, 0xF0(%0)\n"
                                  "nop"
                                  :
-                                 : "r"(th), "r"(q)
+                                 : "r"(th)
                                  : "memory");
             }
             m100 = th->scratch.bytes;
@@ -1052,7 +1053,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 register float f2 __asm__("$f2"); /* DEBT(REG): Keep the phase step in f2 before conversion. */
                 float f0;
                 float f1;
-                float f3t; /* DEBT(REG): Transfer the converted phase step through f3. */
+                register float f3t __asm__("$f3"); /* DEBT(REG): Transfer the converted phase step through f3. */
                 s32 sh;
                 u32 e;
                 o6 = sp.other;
@@ -1061,7 +1062,7 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 YOD_SEQ();
                 sp.pkt = rv;
                 __asm__("cvt.w.s %0, %1" : "=f"(f3t) : "f"(f2)); /* DEBT(REG) */
-                __asm__ volatile("mfc1 %0, %1" : "=r"(sh) : "f"(f3t) : "$f2", "$f0", "$f1");
+                __asm__ volatile("mfc1 %0, %1" : "=r"(sh) : "f"(f3t));
                 r2 = sp.n;
                 f0 = w->scale;
                 f1 = w->scaleStep;
@@ -1114,11 +1115,11 @@ void func_002AD890(ScriptThread *o, OpusPool *b)
 {
     ScriptSub *t = o->sub;
     unsigned int limit;
-    int rgba; /* DEBT(REG): rgba in $6 holds the packed color returned by the vector calculation. */
+    register int rgba __asm__("$6"); /* DEBT(REG): rgba in $6 holds the packed color returned by the vector calculation. */
 
     __asm__ volatile("lqc2 $vf31, 0x40(%0)" : : "r"(t) : "memory");
     limit = 0x437f0000;
-    __asm__ volatile("ctc2.ni %0, $vi21" :  : "r"(limit), "r"(rgba));
+    __asm__ volatile("ctc2.ni %0, $vi21" : : "r"(limit));
     __asm__ volatile("vsub.xyzw $vf30, $vf0, $vf0");
     __asm__ volatile("vminii.xyzw $vf31, $vf31, I");
     __asm__ volatile("vmax.xyzw $vf31, $vf31, $vf30");
@@ -1305,7 +1306,7 @@ typedef struct {
  * the caller to apply after adding the optional finish position. */
 static inline void oppPolarPosition(ScriptThread *th, AnimWork *e)
 {
-    u32 a; /* DEBT(REG): Pass the angle bits to vf31 and receive the integer index in v1. */
+    register u32 a __asm__("$3"); /* DEBT(REG): Pass the angle bits to vf31 and receive the integer index in v1. */
     u32 k;
     float *tb;
     register u32 ix __asm__("$2"); /* DEBT(REG): Keep the sine and cosine addresses in v0 across the two loads. */
@@ -1320,7 +1321,7 @@ static inline void oppPolarPosition(ScriptThread *th, AnimWork *e)
                      :
                      : "r"(a));
     __asm__ volatile("qmfc2.ni %0, $vf31"
-                     : "=r"(a) : "r"(a));
+                     : "=r"(a));
     tb = eff_sin_t;
     /* DEBT(FAKE): hides the table address so that only its `lui` half is shared with the reload below */
     __asm__("" : "+r"(tb));
@@ -1355,7 +1356,7 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
 {
     AmmSpill sp;
     ScriptThread *th = th_;
-    OppAnimList *hd; /* DEBT(REG): retain the list in s6 across dispatch. */
+    register OppAnimList *hd __asm__("$22"); /* DEBT(REG): retain the list in s6 across dispatch. */
     AnimWork *e;
     ScriptSub *r;
     AnimWork *next; /* not pinned: $30 liveness is not tracked for explicit register variables */
@@ -1370,7 +1371,7 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
     OpusPool *bb;
     register u32 a0 __asm__("$4");
     register u32 a1 __asm__("$5");
-    u32 r7;
+    register u32 r7 __asm__("$7");
     s32 a2;
     register u32 t0 __asm__("$8");
     register float *sin3 __asm__("$11"); /* DEBT(REG): Carry the sine table base in t3 across the finish-mode branches. */
@@ -1380,7 +1381,7 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
      * the original order (sd s5, sd s4, move s5,a0, ...).
      * DEBT(REG): the second one also keeps the argument copy in the pinned register. */
     __asm__("" : "=r"(e));
-    __asm__ volatile("" : "+r"(th), "+r"(hd) : "r"(e));
+    __asm__ volatile("" : "+r"(th) : "r"(e));
     sp.b = b_;
     {
         ScriptSub *sub = th->sub;
@@ -1456,7 +1457,7 @@ top:
                 OppAnimHandler *slot;
                 OpusPool *bb;
                 ScriptThread *a0v;
-                __asm__("addiu %0, %1, %%lo(D_00373728)" : "=r"(r7) : "r"(tblhi) : "$30");
+                __asm__("addiu %0, %1, %%lo(D_00373728)" : "=r"(r7) : "r"(tblhi));
                 a0v = th;
                 index = op & 0xFF;
                 th->flags = op;
@@ -1534,10 +1535,11 @@ dispatch:
         func_00107428(chr, (s32)e->finishArgs[1], 0, (Vec4 *)th->mC0[1]);
         {
             t0 = 0x70000000;
+            __asm__("" :  : "r"(t0)); /* DEBT(FAKE): Preserve the unused constant load before the VU interpolation. */
             __asm__ volatile("qmtc2.ni %0, $vf27\n"
                              "vmulx.xyzw $vf16, $vf16, $vf27x"
                              :
-                             : "r"(0x3D800000), "r"(t0));
+                             : "r"(0x3D800000));
             AMM_LOAD(29, e, finishArgs);
             __asm__ volatile("lqc2     $vf30, 0xC0(%0)\n"
                              "lqc2     $vf31, 0xD0(%0)\n"
@@ -1759,7 +1761,7 @@ u8 *func_002AE228(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
 u8 *func_002AE238(ScriptThread *o, OpusPool *b, u8 *p, AnimWork *w)
 {
     register int v __asm__("$8") = o->flags >> 8; /* DEBT(REG): pass the opcode parameter to vf30 through t0. */
-    int out; /* DEBT(REG): receive the converted result in t1. */
+    register int out __asm__("$9"); /* DEBT(REG): receive the converted result in t1. */
 
     u32 one;
     register u32 seedOffset __asm__("$5"); /* DEBT(REG): seedOffset in $5 holds the constants transferred to the VU random calculation. */
@@ -1770,7 +1772,7 @@ u8 *func_002AE238(ScriptThread *o, OpusPool *b, u8 *p, AnimWork *w)
     seedOffset = 0x3FF19120;
     __asm__ volatile("vrnext.xyzw $vf31, R");
     __asm__ volatile("vitof0.x $vf30, $vf30");
-    __asm__ volatile("qmtc2.ni %0, $vf29" :  : "r"(one), "r"(out));
+    __asm__ volatile("qmtc2.ni %0, $vf29" : : "r"(one));
     __asm__ volatile("qmtc2.ni %0, $vf27" : : "r"(seedOffset));
     __asm__ volatile("vsub.x $vf31, $vf31, $vf29");
     __asm__ volatile("vsubx.w $vf25, $vf31, $vf27x");

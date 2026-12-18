@@ -114,7 +114,7 @@ again:
         {
             void *pE80 = D_01B00E80;
             void *p928 = D_01B00928;
-            void *pff; /* DEBT(REG): pin to match ee-gcc register allocation */
+            register void *pff __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
             Args *a0;
             void *p908_s0;
             args.node = pE80;
@@ -122,8 +122,9 @@ again:
             p908_s0 = D_01B00908;
             args.parent = p928;
             a0 = &args;
-            __asm__ volatile("" : "+r"(a0) :  : "$2", "$3"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             args.pC = pff;
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             args.p8 = p950;
             func_01B034C8(a0);
             args.p8 = st->node;
@@ -149,7 +150,7 @@ again:
             {
                 u32 b530;
                 u32 pea8;
-                void *d528;
+                register void *d528 __asm__("$6");
                 b530 = *(u8 *)&D_01B00530;
                 r_4_1 = 0x01B00000;
                 __asm__ volatile("" : "+r"(r_4_1));
@@ -172,7 +173,7 @@ again:
                     args.p10 = (void *)pea8;
                     p10->p8 = (void *)r_3_1;
                     args.p20 = d528;
-                    __asm__("" : "+r"(a0) : "m"(args.p20) : "$5");
+                    __asm__("" : "+r"(a0) : "m"(args.p20));
                     args.p1C = p1460;
                     args.p24 = 0;
                     func_01B0B528(a0);

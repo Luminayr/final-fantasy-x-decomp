@@ -110,7 +110,7 @@ void func_01B1F7D8(TrailEffect_09431 *e)
     QuadPair *faces;
     int left;
     /* DEBT(REG): Keep the shared vertex index in s6 across both face strips. */
-    int vi;
+    register int vi __asm__("$22");
     float drop;
 
     int prevCenter;
@@ -120,7 +120,7 @@ void func_01B1F7D8(TrailEffect_09431 *e)
     /* DEBT(REG): Keep the previous right vertex in s5 until the second face is written. */
     register int prevRight __asm__("$21");
     /* DEBT(REG): Use s1 for the new right vertex of the second face. */
-    int rightIndex;
+    register int rightIndex __asm__("$17");
 
     trail = e->trail;
     if (trail->count < 2)
@@ -133,12 +133,13 @@ void func_01B1F7D8(TrailEffect_09431 *e)
          * while the original pointer stays live across the first call. */
         {
             void *a2 = m980;
+            __asm__("" : "+r"(a2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             func_002DCE38(world, D_01B00AB0, a2);
         }
         {
             void *a1 = D_01B00A30;
             void *a2 = m980;
-            __asm__("" : "+r"(a2), "+r"(vi)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(a2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             func_002DCE38(view, a1, a2);
         }
     }
@@ -151,7 +152,7 @@ void func_01B1F7D8(TrailEffect_09431 *e)
         volatile OmdH *h2;
         h = (OmdH *)D_01B2E100;
         r3 = 0xffff0000u;
-        __asm__("" : "+r"(h0), "+r"(r3) : "r"(cnt) : "$4", "$5", "$23", "$22"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : "+r"(h0), "+r"(r3) : "r"(cnt) : "$4", "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         r5 = cnt << 1;
         __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         r4 = (u32)h0 + offsetof(OmdH, prim) + 15;
@@ -159,14 +160,16 @@ void func_01B1F7D8(TrailEffect_09431 *e)
         firstPoint = (Vec *)(r4 & (u32)r3);
         r5 += cnt;
         verts = firstPoint;
+        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             s32 off = ((s32)(s16)r5) << 4;
-            *((volatile s32 *)&((OmdH *)D_01B2E100)->flag) = 0;
             __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            *((volatile s32 *)&((OmdH *)D_01B2E100)->flag) = 0;
             r2 = (Prim *)((u8 *)firstPoint + off);
             f1_0 = 1.0f;
+            __asm__("" :  : "r"(r2), "f"(f1_0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             group = (Prim *)r2;
-            __asm__("" :  : "r"(r2), "f"(f1_0) : "$2"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : : : "$2"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         }
         {
             OmdH *h1_loc = (OmdH *)D_01B2E100;

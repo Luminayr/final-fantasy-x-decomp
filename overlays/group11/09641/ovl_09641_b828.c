@@ -283,7 +283,7 @@ static inline void set_902_cam(VecObj_09641_b828 *p5060, RotObj_09641_b828 *p51E
     float f1;
     float f2;
     s32 c;
-    VecObj_09641_b828 *r5060; /* DEBT(REG): pin to match ee-gcc allocation */
+    register VecObj_09641_b828 *r5060 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc allocation */
     CamTargetObj_09641_b828 *r4D70;
     RotObj_09641_b828 *r51E0;
     CamTargetObj_09641_b828 *r4D70b;
@@ -291,7 +291,7 @@ static inline void set_902_cam(VecObj_09641_b828 *p5060, RotObj_09641_b828 *p51E
     void *r43B0;
     r5060 = p5060;
     f1 = -5.0f;
-    __asm__ volatile("" : "+r"(r5060) : "f"(f1), "f"(f0) : "$2"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__ volatile("" : "+r"(r5060) : "f"(f1), "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     p->a1 = f0;
     c = 0x4400;
     r5060->z = m70;

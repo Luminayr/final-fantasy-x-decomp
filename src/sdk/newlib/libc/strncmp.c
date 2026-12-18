@@ -14,11 +14,11 @@ static inline unsigned long foldQuadword(u_long128 value, const char *left)
 
 int func_002F0A58(const char *left, const char *right, unsigned count)
 {
-    unsigned tooShort;
+    register unsigned tooShort __asm__("$7");
     u32 alignment = (u32)left | (u32)right;
     unsigned long ones;
     register const char *first __asm__("$7"); /* DEBT(REG): first in $7 holds the two read cursors used to compare corresponding bytes. */
-    const char *second; /* DEBT(REG): second in $8 holds the two read cursors used to compare corresponding bytes. */
+    register const char *second __asm__("$8"); /* DEBT(REG): second in $8 holds the two read cursors used to compare corresponding bytes. */
     if (count)
         goto compare; /* DEBT(GOTO): preserve ee-gcc CFG */
 equal:
@@ -30,7 +30,7 @@ compare:
         unsigned mod16 = alignment & 15;
         tooShort = count < 16;
         ones = 0x0101010101010101UL;
-        __asm__("" : "+r"(mod16), "+r"(tooShort), "+r"(ones) :  : "$3"); /* DEBT(ORDER): Complete both bulk-path predicates and materialize the subtraction mask before the first block load. */
+        __asm__("" : "+r"(mod16), "+r"(tooShort), "+r"(ones)); /* DEBT(ORDER): Complete both bulk-path predicates and materialize the subtraction mask before the first block load. */
         {
             unsigned useWords = mod16 | tooShort;
             first = left;
@@ -39,8 +39,8 @@ compare:
                 u_long128 other;
                 u_long128 quadOnes;
                 u_long128 quadSigns;
-                unsigned long signs; /* DEBT(REG): signs in $8 holds the repeated 0x80 mask selecting each byte's borrow bit. */
-                __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadOnes) : "r"(ones), "r"(ones), "r"(signs));
+                register unsigned long signs __asm__("$8"); /* DEBT(REG): signs in $8 holds the repeated 0x80 mask selecting each byte's borrow bit. */
+                __asm__ volatile("pcpyld %0, %1, %2" : "=r"(quadOnes) : "r"(ones), "r"(ones));
                 other = *(const u_long128 *)right;
                 signs = 0x8080808080808080UL;
                 __asm__ volatile("psubw %0, %1, %2" : "=r"(value) : "r"(value), "r"(other));
@@ -78,13 +78,13 @@ compare:
                     __asm__ volatile("psubw %0, %1, %2" : "=r"(value) : "r"(value), "r"(other));
                 } while (!foldQuadword(value, left));
             } else {
-                unsigned long signs; /* DEBT(REG): signs in $10 holds the repeated 0x80 mask selecting each byte's borrow bit. */
+                register unsigned long signs __asm__("$10"); /* DEBT(REG): signs in $10 holds the repeated 0x80 mask selecting each byte's borrow bit. */
                 second = right;
                 if (count >= 8) {
                     if (*(const unsigned long *)left != *(const unsigned long *)right)
                         goto scalar; /* DEBT(GOTO): preserve ee-gcc CFG */
                     count -= 8;
-                    __asm__("" : "+r"(count), "+r"(second) : "r"(signs)); /* DEBT(ORDER): Retain the comparison bound while loading the repeated byte masks. */
+                    __asm__("" : "+r"(count)); /* DEBT(ORDER): Retain the comparison bound while loading the repeated byte masks. */
                     signs = 0x8080808080808080UL;
                     for (;;) {
                         unsigned long value;

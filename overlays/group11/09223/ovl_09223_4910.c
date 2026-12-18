@@ -89,17 +89,17 @@ void func_01B04910(Sub4910 *a0) {
         func_01B05C60(p);
 
         {
-            void *t = a0->unk890; /* DEBT(REG): pin to match ee-gcc register allocation */
+            register void *t __asm__("$4") = a0->unk890; /* DEBT(REG): pin to match ee-gcc register allocation */
             float f0 = 0.35999998f;
             {
                 u8 *c = (u8 *)0x01B00000;
-                Args6 *q; /* DEBT(REG): pin to match ee-gcc register allocation */
+                register Args6 *q __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
                 __asm__ volatile("" : "+r"(c)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 arg.u.q.a = t;
                 q = &arg.u.q;
-                __asm__ volatile("" : "+r"(q), "+r"(t)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__ volatile("" : "+r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 c += 0x6A0;
-                __asm__ volatile("" : "+r"(c), "+r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__ volatile("" : "+r"(c)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 *(volatile float *)&a0->unk888 = f20;
                 {
                     void *e = D_01B00950;

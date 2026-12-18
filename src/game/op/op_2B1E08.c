@@ -177,13 +177,12 @@ void op_gs1_transfer(void)
 
 void func_002B2298(void)
 {
-    int seed = func_002EFD78();
+    register int seed __asm__("$3") = func_002EFD78();
 
     __asm__ volatile("qmtc2.ni %0, $vf31\n"
                      "vrinit   R, $vf31x"
-        : 
-        : "r"(seed)
-        : "$2");
+                     :
+                     : "r"(seed));
 }
 
 int func_002B22C0(int n)
@@ -204,9 +203,9 @@ void func_002B22F8(s32 x0, s32 n)
     u16 x;
     u8 *buf;
     u8 *p;
-    u32 k0;
+    register u32 k0 __asm__("$4");
     u8 *tex;
-    u8 *qb; /* DEBT(REG) */
+    register u8 *qb __asm__("$20"); /* DEBT(REG) */
     u8 *c;
     s32 k;
     s32 i;
@@ -225,12 +224,12 @@ void func_002B22F8(s32 x0, s32 n)
         p = buf + 0x100;
         tex = buf + k1;
         k0 |= 5;
-        __asm__("" : "+r"(k1), "+r"(k0), "+r"(p) : "r"(qb));
+        __asm__("" : "+r"(k1), "+r"(k0), "+r"(p));
         *(u32 *)p = k0;
         __asm__("");
     }
     *(u32 *)(p + 4) = (u32)(buf - (u8 *)0x80000000);
-    __asm__ volatile("" : "+r"(k0) :  : "memory"); /* DEBT(ORDER) */
+    __asm__(""); /* DEBT(ORDER) */
     c = (u8 *)(((s32)tex & 0x7FFFFFFF) + 0x3F0);
     for (k = 0x3F0; k >= 0; k -= 0x10) {
         *(u_long128 *)c = 0;
@@ -289,19 +288,20 @@ void func_002B22F8(s32 x0, s32 n)
             d = (volatile u32 *)0x10008000;
             __asm__ volatile("" : "+r"(d));
             j = 4;
+            __asm__ volatile("" : "+r"(j));
             chcr = 0x105;
-            __asm__ volatile("" : "+r"(chcr), "+r"(j) :  : "$16");
+            __asm__ volatile("" : "+r"(chcr));
             d[0x2020 / 4] = 0;
             d[0x2030 / 4] = addr;
             d[0x2000 / 4] = chcr;
             {
                 /* DEBT(REG): n / 32 spelled out, with its -1 in $6 as in the original */
-                s32 ge;
+                register s32 ge __asm__("$6");
                 s32 l;
                 __asm__("");
                 ge = -1;
                 l = n + 31;
-                __asm__ volatile("" : "+r"(l) :  : "$3", "$4", "$5");
+                __asm__ volatile("" : "+r"(l));
                 ge = ge < n;
                 i = next;
                 if (ge) {
@@ -422,12 +422,12 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
             d[0x2000 / 4] = chcr;
             {
                 /* DEBT(REG): n / 32 spelled out, with its -1 in $6 as in the original */
-                s32 ge;
+                register s32 ge __asm__("$6");
                 s32 l;
                 __asm__("");
                 ge = -1;
                 l = n + 31;
-                __asm__ volatile("" : "+r"(l) :  : "$3", "$4", "$5");
+                __asm__ volatile("" : "+r"(l));
                 ge = ge < n;
                 i = next;
                 if (ge) {
@@ -609,7 +609,7 @@ static inline void link_ordered_packet(OpChain10 *pkt, int priority, OpChain10 *
     /* DEBT(REG): Form the bucket address in v0. */
     register OpChain10 *head __asm__("$2");
     /* DEBT(REG): Reuse a1 for the tail once the packet length is stored. */
-    OpChain10 *last;
+    register OpChain10 *last __asm__("$5");
 
     head = table;
     if (p >= limit) {
@@ -621,7 +621,7 @@ static inline void link_ordered_packet(OpChain10 *pkt, int priority, OpChain10 *
     last = head->last;
     last->next = pkt;
     /* DEBT(ORDER): Link the previous tail before setting the new packet link. */
-    __asm__ volatile("" :  : "r"(last) : "memory");
+    __asm__("");
     pkt->next = head + 1;
     /* DEBT(ORDER): Set the successor before publishing the new tail. */
     __asm__("");

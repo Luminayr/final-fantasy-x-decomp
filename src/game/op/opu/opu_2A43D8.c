@@ -73,7 +73,7 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
     register void *s0 __asm__("$16") = &s2->pool; /* DEBT(REG): retain the pool across both script lookups. */
     ScriptSub *s3 = s2->sub;
     ScriptSub *s1 = opus_no_get(s0, s3, (s16)s4[1]);
-    ScriptSub *a0 = opus_no_get(s0, s3, (s16)s4[2]); /* DEBT(REG): a0 in $4 holds the incoming vector address for the initial VU load. */
+    register ScriptSub *a0 __asm__("$4") = opus_no_get(s0, s3, (s16)s4[2]); /* DEBT(REG): a0 in $4 holds the incoming vector address for the initial VU load. */
 
     register u32 flag __asm__("$3"); /* DEBT(REG): flag in $3 holds the branch selector for choosing the vector initialization. */
 
@@ -92,7 +92,7 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
     }
     flag = s2->flags & 0x400;
     if (flag) {
-        __asm__ volatile("sq $0, 0x10(%0)" :  : "r"(s2), "r"(a0) : "memory");
+        __asm__ volatile("sq $0, 0x10(%0)" : : "r"(s2) : "memory");
         s0 = (u8 *)s2 + 0x40;
         func_002B6278(s0, (u8 *)s2 + 0x10, s2);
     } else {
@@ -1139,9 +1139,11 @@ u16 *opu_mdc(ScriptThread *th, u16 *pc)
             {
                 u16 *_t0 = pc + 1;
                 void *_a1 = th;
-                void *_a2 = pool; /* DEBT(REG): keep pool argument in a2 */
+                register void *_a2 __asm__("$6") = pool; /* DEBT(REG): keep pool argument in a2 */
                 void *_a0 = m100;
-                __asm__("" : "+r"(_a1), "+r"(_a2) : "r"(_t0)); /* DEBT(ORDER): prepare operands before thread argument */
+                __asm__("" : "+r"(_a1) : "r"(_t0)); /* DEBT(ORDER): prepare operands before thread argument */
+                __asm__("" : "+r"(_a2) : "r"(_a1)); /* DEBT(ORDER): prepare thread before pool */
+                __asm__("" : "+r"(_a0) : "r"(_a2)); /* DEBT(ORDER): prepare pool before draw request */
                 func_002B0DC8(_a0, _a1, _a2, sub, _t0);
             }
             {

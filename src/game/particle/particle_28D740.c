@@ -295,11 +295,11 @@ void func_0028DEE8(ScriptWork *base, const ParticleUvKey *param, T6_PrEnt *ctx)
 void func_0028E148(u8 *base, u8 *param, T6_PrEnt *ctx)
 {
     Vec4 mat[4];
-    s32 slot0 = ctx->slot[0]; /* DEBT(REG): form the work address from v0 before the VU0 transform */
+    register s32 slot0 __asm__("$2") = ctx->slot[0]; /* DEBT(REG): form the work address from v0 before the VU0 transform */
     u8 *p20 = param + 0x20;
     u8 *mng = (u8 *)ppvMng;
     u8 *b10;
-    u8 *dst = base + (slot0 + 0xA0);
+    register u8 *dst __asm__("$9") = base + (slot0 + 0xA0);
 
     b10 = base + 0x10;
     __asm__ volatile("lqc2     $vf9, 0(%0)\n"
@@ -325,9 +325,9 @@ void func_0028E148(u8 *base, u8 *param, T6_PrEnt *ctx)
                              "lqc2     $vf11, 0(%1)\n"
                              "vadd.xyzw $vf10, $vf10, $vf11\n"
                              "sqc2     $vf10, 0(%0)"
-                : 
-                : "r"(m3), "r"((param + 0x10))
-                : "memory", "$7", "$8");
+                             :
+                             : "r"(m3), "r"((param + 0x10))
+                             : "memory");
             VU0_MUL_MAT4(D_006A39B0, mat, mat);
         }
         break;
@@ -474,7 +474,7 @@ void func_0028E4A0(u8 *base, u8 *param, T6_PrEnt *ctx)
     case 2:
         {
             Vec4 *m3_2;
-            u8 *p10_2;
+            register u8 *p10_2 __asm__("$3");
             m = D_006A3930;
             m3_2 = &mat[3];
             __asm__ volatile("lqc2     $vf27, 0(%0)\n"
@@ -498,9 +498,9 @@ void func_0028E4A0(u8 *base, u8 *param, T6_PrEnt *ctx)
                              "vmul.xyz $vf10, $vf10, $vf11\n"
                              "vadd.xyz $vf12, $vf12, $vf10\n"
                              "sqc2     $vf12, 0(%2)"
-                : 
-                : "r"(p10_2), "r"(mng60), "r"(m3_2)
-                : "memory", "$2");
+                             :
+                             : "r"(p10_2), "r"(mng60), "r"(m3_2)
+                             : "memory");
         }
         break;
     }

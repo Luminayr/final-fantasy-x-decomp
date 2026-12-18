@@ -55,7 +55,7 @@ int func_01B00D38(void)
     /* DEBT(REG): hold the zero quadword in v1 for the work buffer store. */
     register u_long128 zz __asm__("$3");
     /* DEBT(REG): transfer the VU result through a0. */
-    int tmp;
+    register int tmp __asm__("$4");
     HeapMgr *hm;
     int ia;
     int ib;
@@ -106,9 +106,7 @@ int func_01B00D38(void)
             q = dx * dx + dz * dz;
             D_01D01514 = q;
             __asm__ volatile("mfc1 %1, %2\n\tqmtc2 %1, $vf2\n\t.word 0x4A0203BD\n\tvwaitq\n\tvaddq.x $vf2, $vf0, Q\n\tqmfc2 %1, $vf2\n\tmtc1 %1, %0"
-                : "=f"(q), "=&r"(tmp)
-                : "f"(q), "m"(D_01D01514)
-                : "$3");
+                             : "=f"(q), "=&r"(tmp) : "f"(q), "m"(D_01D01514));
             D_01D01514 = q;
         }
         hm = &D_01B013D0;

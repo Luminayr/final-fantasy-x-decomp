@@ -150,10 +150,10 @@ draw_step:
                     i++;
                 }
                 {
-                    int cmp;
+                    register int cmp __asm__("$2");
                     int steps = tr->steps;
+                    __asm__("" : : "r"(cmp));
                     cmp = (i < steps);
-                    __asm__("" : "+r"(cmp));
                     if (!cmp) {
                         break;
                     }

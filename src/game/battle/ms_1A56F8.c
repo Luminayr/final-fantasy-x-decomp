@@ -1862,7 +1862,7 @@ void MsSetCameraMatrix(float f, s32 a, s32 b, s32 c, s32 d, s32 e) {
     s32 temp_4;
     u_long128 *p;
     /* DEBT(REG): Copy each camera quadword through t0. */
-    u_long128 q;
+    register u_long128 q __asm__("$8");
 
     temp_4 = a & 1;
     D_003142E0 = temp_4;
@@ -1876,7 +1876,7 @@ void MsSetCameraMatrix(float f, s32 a, s32 b, s32 c, s32 d, s32 e) {
         *p = q;
         p++;
         /* DEBT(ORDER): Complete the first copy before reading the second quadword. */
-        __asm__ volatile("" : "+r"(q) :  : "memory", "$7", "$3", "$4", "$5", "$6");
+        __asm__("");
         q = *(u_long128 *)e;
         *p = q;
         /* DEBT(ORDER): Finish the camera stores before leaving this branch. */

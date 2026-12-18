@@ -506,15 +506,15 @@ void func_00121D20(Chr *chr)
     flag = 0;
     {
         float x = chr->position.value.x * scale;
-        float y = chr->position.value.y * scale; /* DEBT(REG): keep scaled Y in f2 through the position stores */
+        register float y __asm__("$f2") = chr->position.value.y * scale; /* DEBT(REG): keep scaled Y in f2 through the position stores */
         pos[0] = x;
         pos[1] = y;
         pos[2] = chr->position.value.z * scale;
         D_00580B94 = D_00308904 * scale;
         chr->mapPosition[0] = x;
-        __asm__("" :  : "f"(x), "f"(y), "f"(pos[2]));
         chr->mapPosition[1] = y;
         /* DEBT(ORDER): keep the three scaled coordinates live before storing Z. */
+        __asm__("" : : "f"(x), "f"(y), "f"(pos[2]));
         chr->mapPosition[2] = pos[2];
     }
     if (func_001160B0() != 0 && chr->flags.collision.b9 != 0) {

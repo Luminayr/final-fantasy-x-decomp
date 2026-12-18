@@ -128,7 +128,7 @@ void func_01B01610(TargetMotion_09492 *motion)
         register float *approach __asm__("$23") = position;
         float *offset;
         /* DEBT(REG): Keep the center in s5 across distance queries. */
-        float *center;
+        register float *center __asm__("$21");
         /* DEBT(ORDER): Prepare the destination before loading the target position. */
         COPY_VEC4_B(approach, target);
         {
@@ -170,7 +170,7 @@ void func_01B01610(TargetMotion_09492 *motion)
             int limitRadius = motion->limitRadius;
             int _c1 = 1;
             /* DEBT(ORDER): Load the radius limit flag before comparing it with one. */
-            __asm__("" : "+r"(_c1), "+r"(center) : "r"(limitRadius));
+            __asm__("" : "+r"(_c1) : "r"(limitRadius));
             if (limitRadius == _c1 && func_01B06268(center, position) > ArenaRadius()) {
                 float f20;
                 COPY_VEC4(position, target);
@@ -192,7 +192,7 @@ void func_01B01610(TargetMotion_09492 *motion)
                     COPY_VEC4(position, target);
                     {
                         /* DEBT(REG): Pass the target in a0 before clearing the offset. */
-                        int radiusTarget = targetId;
+                        register int radiusTarget __asm__("$4") = targetId;
                         vectors.offset[0] = 0.0f;
                         vectors.offset[1] = 0.0f;
                         {
@@ -201,7 +201,7 @@ void func_01B01610(TargetMotion_09492 *motion)
                             float *a0 = FRAME_VECTOR(rotation);
                             vectors.offset[3] = f20;
                             /* DEBT(ORDER): Keep the returned radius live while loading clearance and rotation. */
-                            __asm__("" : "+r"(a0), "+f"(s7), "+r"(radiusTarget) : "f"(r) : "memory");
+                            __asm__("" : "+r"(a0), "+f"(s7) : "f"(r) : "memory");
                             vectors.offset[2] = r + s7;
                             func_01B06188(a0, position, offset);
                         }

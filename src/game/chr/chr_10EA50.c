@@ -386,7 +386,7 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
         u64 gif = 0x3000000000008001UL;
         u64 v_eee;
         u64 v_3f;
-        u64 v_7; /* DEBT(REG): hold the TEX0 register number in a1. */
+        register u64 v_7 __asm__("$5"); /* DEBT(REG): hold the TEX0 register number in a1. */
         u64 v_43;
         s32 mode;
         s32 two;
@@ -397,7 +397,7 @@ QwPkt *func_0010F1A0(QwPkt *pkt, s32 idx)
         v_3f = 0x3F;
         pkt->d[1] = v_eee;
         v_7 = 7;
-        __asm__ volatile("" : "+r"(v_3f) : "r"(v_7) : "$6", "$4"); /* DEBT(ORDER): load the flush register number before storing the GIF list. */
+        __asm__ volatile("" : "+r"(v_3f) : "r"(v_7) : "$6"); /* DEBT(ORDER): load the flush register number before storing the GIF list. */
         mode = D_0057EB70;
         pkt++;
         pkt->d[1] = v_3f;

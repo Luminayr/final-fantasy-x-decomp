@@ -34,7 +34,7 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
     P8Vec v;
     int count;
     /* DEBT(REG): preserve the list head in s4 across traversal calls. */
-    P8List *list = &mgr->list;
+    register P8List *list __asm__("$20") = &mgr->list;
     P8PObj *node;
     /* DEBT(REG): reserve s6 for the unit matrix so &m.r[1] spills to 148(sp). */
     register P8Mtx *punit __asm__("$22");
@@ -44,7 +44,7 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
         P8Node *t0 = mgr->list.links.iter.head;
         count = 0;
         /* DEBT(ORDER): Keep the count reset between loading the head and storing the cursor. */
-        __asm__ volatile("" : "+r"(list) :  : "memory");
+        __asm__("");
         list->links.iter.cur = t0;
     }
     D_006A3924 = mgr;
@@ -85,7 +85,7 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
                     case 2:
                         copy_vec(&m.r[0], &node->basis.mtx[0]);
                         /* DEBT(ORDER): Keep row pointers distinct from set_m23. */
-                        __asm__ volatile("" : "+r"(m2), "+g"(m1), "+r"(m3) : "r"(list));
+                        __asm__ volatile("" : "+r"(m2), "+g"(m1), "+r"(m3));
                         rm1 = m1;
                         copy_vec(rm1, &node->basis.mtx[1]);
                         rm2 = m2;

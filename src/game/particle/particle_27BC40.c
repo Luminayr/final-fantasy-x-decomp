@@ -424,7 +424,7 @@ void func_0027C8B8(Particle *p, ParticleTrackKey *k, ParticleTrackWork *s)
 void func_0027C9C8(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx)
 {
     ParticleTrackWork *s = SLOT_WORK(ParticleTrackWork, o, ctx, 0);
-    int i; /* DEBT(REG): keep the burst counter in s3 across the randomization calls */
+    register int i __asm__("$19"); /* DEBT(REG): keep the burst counter in s3 across the randomization calls */
 
     if (s->delay == 0) {
         i = 0;
@@ -433,7 +433,7 @@ void func_0027C9C8(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx)
                 Particle *p = &s->parts[s->next];
                 u32 idx;
                 func_0027C8B8(p, k, s);
-                __asm__ volatile("sqc2 $vf0, 0(%0)" :  : "r"(&p->position), "r"(i) : "memory");
+                __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->position) : "memory");
                 func_00270E40(&p->position.x, k->spread, k->spreadMode);
                 idx = s->next + 1;
                 s->next = idx;
@@ -441,7 +441,7 @@ void func_0027C9C8(T6_PObj *o, ParticleTrackKey *k, T6_PrEnt *ctx)
                     s->next = 0;
                 }
                 {
-                    int lim = k->draw.burst; /* DEBT(REG): compare the reloaded burst limit in v0 */
+                    register int lim __asm__("$2") = k->draw.burst; /* DEBT(REG): compare the reloaded burst limit in v0 */
                     if (++i >= lim) {
                         break;
                     }
@@ -793,7 +793,7 @@ void func_0027DF48(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
 {
     ParticleAccelWork *s = SLOT_WORK(ParticleAccelWork, o, ctx, 0);
     float mat[4][4];
-    int i; /* DEBT(REG): keep the burst counter in s3 across the randomization calls */
+    register int i __asm__("$19"); /* DEBT(REG): keep the burst counter in s3 across the randomization calls */
 
     if (s->delay == 0) {
         func_002DD0C0(mat, &D_006A3930);
@@ -808,7 +808,7 @@ void func_0027DF48(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
                 __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                                  "sqc2     $vf31, 0(%1)"
                                  :
-                                 : "r"(D_006A3960), "r"(q), "r"(i)
+                                 : "r"(D_006A3960), "r"(q)
                                  : "memory");
                 func_00270E40(&q->x, k->spread, k->spreadMode);
                 func_002DCE08(&p->vel, mat, &p->vel);
@@ -817,7 +817,7 @@ void func_0027DF48(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
                     s->next = 0;
                 }
                 {
-                    int lim = k->draw.burst; /* DEBT(REG): compare the reloaded burst limit in v0 */
+                    register int lim __asm__("$2") = k->draw.burst; /* DEBT(REG): compare the reloaded burst limit in v0 */
                     if (++i >= lim) {
                         break;
                     }

@@ -47,7 +47,7 @@ void EMIT_PARTICLES(void) {
         /* DEBT(REG): Keep second in $20 for the assignment from &effect->colors[1]. */
         register ColorTrack *first __asm__("$19"), *second __asm__("$20");
         /* DEBT(REG): Keep model in $18 for the assignment to dst. */
-        ParticleModel *model;
+        register ParticleModel *model __asm__("$18");
         /* DEBT(REG): Preserve the emitter matrix in s8 across point-transform calls. */
         register float (*transform)[4] __asm__("$30");
         dst = effect->model.position;
@@ -59,7 +59,7 @@ void EMIT_PARTICLES(void) {
         burst = &effect->burst;
         position_scale = 0.2f;
         /* DEBT(ORDER): Require burst, transform, model, second at this point to constrain instruction scheduling. */
-        __asm__ volatile("" : "+r"(model) :  : "memory");
+        __asm__("");
         refs[0] = dst;
         refs[1] = src;
         p = emitter->particles;

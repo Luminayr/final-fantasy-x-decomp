@@ -21,8 +21,8 @@ INCLUDE_HASM("game/op/op_2B4FF8", func_002B52C0);
 void func_002B5318(Vec4 *dst, const Vec4 *src, const Vec4 *translation)
 {
     register u_long128 x __asm__("$7"); /* DEBT(REG): x in $7 holds the source matrix row retained for its aligned quadword copy. */
-    u_long128 y; /* DEBT(REG): y in $8 holds the source matrix row retained for its aligned quadword copy. */
-    u_long128 z; /* DEBT(REG): z in $9 holds the source matrix row retained for its aligned quadword copy. */
+    register u_long128 y __asm__("$8"); /* DEBT(REG): y in $8 holds the source matrix row retained for its aligned quadword copy. */
+    register u_long128 z __asm__("$9"); /* DEBT(REG): z in $9 holds the source matrix row retained for its aligned quadword copy. */
     __asm__ volatile("lqc2     $vf31, 0(%3)\n"
                      "lqc2     $vf30, 0x30(%4)\n"
                      "lq       %0, 0(%4)\n"
@@ -34,7 +34,7 @@ void func_002B5318(Vec4 *dst, const Vec4 *src, const Vec4 *translation)
                      "sq       %2, 0x20(%5)\n"
                      "sqc2     $vf30, 0x30(%5)"
                      : "=&r"(x), "=&r"(y), "=&r"(z)
-                     : "r"(translation), "r"(src), "r"(dst), "r"(z), "r"(y)
+                     : "r"(translation), "r"(src), "r"(dst)
                      : "memory");
 }
 
@@ -182,12 +182,13 @@ void op_unit_m_scale2(int *m, int *s)
     s2 = s[2];
     s0 = s[0];
     /* DEBT(ORDER): Read all scale components before the first matrix clear. */
+    __asm__("" :  : "r"(s0), "r"(s1), "r"(s2));
     __asm__ volatile("sq       $0, 0x0(%0)\n"
                      "sq       $0, 0x10(%0)\n"
                      "sq       $0, 0x20(%0)\n"
                      "sq       $0, 0x30(%0)"
                      :
-                     : "r"(m), "r"(s0), "r"(s1), "r"(s2)
+                     : "r"(m)
                      : "memory");
     m[5] = s1;
     m[10] = s2;
@@ -293,14 +294,14 @@ void func_002B5978(float *dst, const Vec4 *src, float scale)
 
 void func_002B59A0(Vec4 *dst, const Vec4 *src, float scale)
 {
-    u32 bits; /* DEBT(REG): bits in $3 holds the scalar float bits transferred to the vector unit. */
+    register u32 bits __asm__("$3"); /* DEBT(REG): bits in $3 holds the scalar float bits transferred to the vector unit. */
     __asm__ volatile("lqc2     $vf30, 0(%1)\n"
                      "mfc1     %0, %2\n"
                      "qmtc2.ni %0, $vf31\n"
                      "vmulx.xyzw $vf30, $vf30, $vf31x\n"
                      "sqc2     $vf30, 0(%3)"
                      : "=&r"(bits)
-                     : "r"(src), "f"(scale), "r"(dst), "r"(bits)
+                     : "r"(src), "f"(scale), "r"(dst)
                      : "memory");
 }
 
@@ -522,7 +523,7 @@ int func_002B6278(float *a, void *b, float *c)
     float m[4][4];
     float t[4];
     /* DEBT(REG): Count the nonzero test in a3 and keep a and b in s2/s3. */
-    int nz;
+    register int nz asm("$7");
     int x0, x2;
     float *pa = a;
     void *pb = b;
@@ -530,7 +531,7 @@ int func_002B6278(float *a, void *b, float *c)
     x0 = ((int *)c)[0];
     x2 = ((int *)c)[2];
     /* DEBT(ORDER): Clear the counter only after both loads. */
-    __asm__ volatile("" : "+r"(nz) :  : "memory");
+    __asm__("");
     nz = 0;
     if (x0 | x2) {
         /* DEBT(FAKE): The two nops and the opaque counter keep the original's explicit flag test. */
@@ -651,7 +652,7 @@ void func_002B64B0(void *a, void *origin, void *target, float angle)
     int tmp[4];
     int save[8];
     void *b = origin;
-    void *c = target; /* DEBT(REG): c in $17 holds the endpoint address retained while the direction is computed from origin and target. */
+    register void *c __asm__("$17") = target; /* DEBT(REG): c in $17 holds the endpoint address retained while the direction is computed from origin and target. */
 
     __asm__ volatile("sqc2     $vf30, 0(%0)\n"
                      "sqc2     $vf31, 0x10(%0)\n"
@@ -670,7 +671,7 @@ void func_002B64B0(void *a, void *origin, void *target, float angle)
                      "lqc2     $vf31, 0x10(%3)\n"
                      "lqc2     $vf30, 0(%3)"
                      :
-                     : "r"(b), "r"(tmp), "r"(a), "r"(save), "r"(c)
+                     : "r"(b), "r"(tmp), "r"(a), "r"(save)
                      : "memory");
 }
 
@@ -689,15 +690,16 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
     float dist2;
     float sy1 = y1;
     float sy0 = y0;
-    float sx0 = x0;
-    float sx1 = x1;
+    register float sx0 __asm__("$f21") = x0;
+    register float sx1 __asm__("$f20") = x1;
     int n;
     register Vec4 *pp0 __asm__("$4"); /* DEBT(REG): keep &p0 in $a0 across sq/lq */
 
     n = func_002B69A8(rx, ry, cx, cy, r, sx0, sy0, sx1, sy1);
     pp0 = &p0;
     __asm__ volatile("sq $0, 0(%0)" : : "r"(pp0) : "memory");
-    __asm__ volatile("sq $0, 0(%3)" : "+r"(pp0), "+f"(sx0), "+f"(sx1) : "r"(&p1) : "memory");
+    __asm__("" : "+r"(pp0)); /* DEBT(ORDER): keep pp0 ($a0) for lq 0($a0) */
+    __asm__ volatile("sq $0, 0(%0)" : : "r"(&p1) : "memory");
     p0.x = rx[0];
     p0.z = ry[0];
     p1.x = rx[1];
@@ -742,7 +744,7 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
             }
             return 0;
         } else {
-            float c = 128.0f; /* DEBT(REG): hold 128.0f in $f0 */
+            register float c __asm__("$f0") = 128.0f; /* DEBT(REG): hold 128.0f in $f0 */
             float hi = deg0 + c;
             sx1 = deg0 - c;
             if (op_deg_in_check(deg1, sx1, hi)) {

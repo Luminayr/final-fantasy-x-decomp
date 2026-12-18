@@ -502,7 +502,7 @@ retry:
     case 30:
         if (s->timer >= 80) {
             /* DEBT(REG): Keep the shared callback argument in s0 across calls. */
-            MsgU *command;
+            register MsgU *command __asm__("$16");
             /* DEBT(REG): Keep the position in s1 while the scale address is updated in s2. */
             register SceneVectorNode *p4e20 asm("$17");
             SceneVectorNode *p4e50;
@@ -519,13 +519,13 @@ retry:
             asm("" : "+r"(command));
             (&m60.h.p)->p0 = p4e20;
             /* DEBT(ORDER): Keep the position store ahead of the state update. */
-            __asm__ volatile("" : "+r"(command) :  : "memory");
+            asm("");
             *(u32 *)&D_01B0ACA8.state = 160;
             r_4 = (u32)command;
             component = &D_01B05210[1];
             (&command->vectorNode)->parent = parent;
             /* DEBT(ORDER): Leave the next position calculation in the call delay slot. */
-            __asm__ volatile("" : "+r"(command) :  : "memory");
+            asm("");
             p4e50 = p4e20 + 1;
             func_01B16A10((MsgU *)r_4);
             /* DEBT(ORDER): Load the unit scale before the position query. */
@@ -545,7 +545,7 @@ retry:
             func_01B16A10(command);
             {
                 /* DEBT(REG): Load the width into f0 while f20 holds the unit scale. */
-                float width;
+                register float width asm("$f0");
 
                 m60.h.link.object = component;
                 r_5 = (u32)D_01B05120;
@@ -556,7 +556,7 @@ retry:
                 m60.h.link.rotation = (SceneRotationNode *)r_5;
                 m60.h.link.position = p4e20;
                 /* DEBT(ORDER): Store position and rotation before publishing the scale pointer. */
-                __asm__("" : "+r"(p4e50) : "m"(m60.h.link.position), "m"(m60.h.link.rotation), "f"(width));
+                asm("" : "+r"(p4e50) : "m"(m60.h.link.position), "m"(m60.h.link.rotation));
             }
             m60.h.link.scale = p4e50;
             p4e50->vector[1] = 1.0f;
@@ -1148,11 +1148,11 @@ retry:
             SceneRotationNode *rotation;
             float z;
             /* DEBT(REG): Keep X in f1 while f0 holds Z. */
-            float x = -10.0f;
+            register float x asm("$f1") = -10.0f;
             actor = D_01B00B84;
             /* DEBT(ORDER): Start the character ID load before materializing X. */
             /* DEBT(ORDER): Reserve v0 for the position after X so v1 loads the ID. */
-            __asm__("" : "+f"(x) :  : "$2", "$f0");
+            asm("" : "+f"(x) : : "$2");
             z = -60.0f;
             r_2 = (u32)&D_01B04DC0[9];
             /* DEBT(ORDER): Prepare the position and Z before using the actor ID. */

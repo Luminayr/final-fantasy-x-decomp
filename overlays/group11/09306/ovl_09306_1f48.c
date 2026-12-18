@@ -168,7 +168,7 @@ void func_01B01F48(Arg1F48 *a0)
     case_11:
         if (fp->timer >= 45) {
             /* DEBT(REG): Keep s1 in $17 to match the original register allocation. */
-            Sub1340 *s1 = &D_01B01340;
+            register Sub1340 *s1 __asm__("$17") = &D_01B01340;
             u8 *v0 = D_01B011E0;
             Sub14F0 *s3 = &D_01B014F0;
             Sub12E0 *s0 = &D_01B012E0;
@@ -207,10 +207,10 @@ void func_01B01F48(Arg1F48 *a0)
                 {
                     void **a0m = q;
                     /* DEBT(ORDER): Keep a0m, f1 live at this point to preserve instruction scheduling. */
-                    __asm__ volatile("" : "+f"(f1), "+r"(s1));
+                    __asm__ volatile("" : "+f"(f1));
                     s0->f2C = f1;
                     /* DEBT(ORDER): Keep a0m, q live at this point to preserve instruction scheduling. */
-                    __asm__("" : "+r"(a0m), "+r"(q), "+r"(s1));
+                    __asm__("" : "+r"(a0m), "+r"(q));
                     q[2] = d760;
                     q[1] = (void *)r18;
                     msg1[4] = s4;
@@ -398,7 +398,7 @@ case_10000:
         u32 a;
         s32 b;
         /* DEBT(REG): Keep c in $6 to match the original register allocation. */
-        s32 c;
+        register s32 c __asm__("$6");
         /* DEBT(REG): Keep p in $2 to match the original register allocation. */
         register u8 *p __asm__("$2");
         u8 *s0;
@@ -407,7 +407,7 @@ case_10000:
         c = 15;
         a = D_01B005B8;
         /* DEBT(ORDER): Keep a live at this point to preserve instruction scheduling. */
-        __asm__("" : "+r"(c) : "r"(a));
+        __asm__("" :  : "r"(a));
         p = (u8 *)&D_01B009F0;
         s0 = p - 0x20;
         b = *src;

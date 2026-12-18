@@ -897,7 +897,7 @@ int func_00159368(Actor *a, AtelOpState *op, ScriptCtx *ctx)
 {
     char buf0[0x40];
     char buf1[0x40];
-    SysVt *cd; /* DEBT(REG): retain the CD interface in s2 across task setup. */
+    register SysVt *cd __asm__("$18"); /* DEBT(REG): retain the CD interface in s2 across task setup. */
     s32 s0;
     u8 *str;
     int flags;
@@ -942,7 +942,7 @@ int func_00159368(Actor *a, AtelOpState *op, ScriptCtx *ctx)
         } else {
             f10 = cd->f10;
         }
-        __asm__("" : "+r"(f10), "+r"(cd) :  : "$17"); /* DEBT(ORDER): fetch the CD callback before clearing playback counters. */
+        __asm__("" : "+r"(f10)); /* DEBT(ORDER): fetch the CD callback before clearing playback counters. */
         D_0058FE68 = 0;
         D_0058FE6C = 0;
         f10(0x15);

@@ -708,7 +708,7 @@ int func_00167488(void)
     int ret;
     s64 rem;
     s64 lba;
-    s32 lba32;
+    register s32 lba32 __asm__("$19");
     Rec597490 *rec_base;
     s32 prog;
     register s32 chunk __asm__("$20");
@@ -801,7 +801,7 @@ int func_00167488(void)
                 }
             }
             func_002FC768(fd);
-            __asm__ volatile("" : "+r"(lba32) :  : "memory");
+            __asm__("");
             goto unlink_and_retry; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         big_chunk:
@@ -1494,13 +1494,13 @@ void func_00168A60(void)
             do {
                 register s8 *p __asm__("$2"); /* DEBT(REG): load the completion byte through v0 */
                 register int dummy __asm__("$4"); /* DEBT(REG): retain the signed status load in a0 */
-                u32 off; /* DEBT(REG): compute the verification record offset in v1 */
+                register u32 off __asm__("$3"); /* DEBT(REG): compute the verification record offset in v1 */
                 __asm__(""); /* DEBT(ORDER): reload the shared verification table for each file */
                 p = &D_005979E8->complete;
                 off = i * (int)sizeof(HddVerifyEnt);
                 p = (s8 *)(off + (u32)p);
                 dummy = *p;
-                __asm__("" :  : "r"(dummy), "r"(off)); /* DEBT(ORDER): retain the status read even though its result is discarded */
+                __asm__("" : : "r"(dummy)); /* DEBT(ORDER): retain the status read even though its result is discarded */
             } while (++i < cnt);
             __asm__(""); /* DEBT(ORDER): keep the message check after the status loop */
         }

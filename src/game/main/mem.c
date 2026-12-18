@@ -129,8 +129,8 @@ void func_0011BB08(void *p, u8 *name, s32 line)
                     break;
                 }
                 {
-                    char *t3 = slot; /* DEBT(REG): Advance the name slot via v1. */
-                    __asm__("" : "+r"(slot), "+r"(cur) : "r"(i) : "$2"); /* DEBT(ORDER): Initialize the slot cursor before scanning names. */
+                    register char *t3 __asm__("$3") = slot; /* DEBT(REG): Advance the name slot via v1. */
+                    __asm__("" : "+r"(slot), "+r"(cur) : "r"(i)); /* DEBT(ORDER): Initialize the slot cursor before scanning names. */
                     i++;
                     slot = t3 + 0x20;
                 }
@@ -549,11 +549,11 @@ alloc_found:
             v1 = (f & mpc) | pc;
         }
         {
-            u32 hs; /* DEBT(REG): Shift the heap ID into a2 before combining flags. */
+            register u32 hs __asm__("$6"); /* DEBT(REG): Shift the heap ID into a2 before combining flags. */
             v1 &= 0xE7FFFFFFU;
             hs = hid << 27;
             align = 0xFBFF0000U;
-            __asm__("" :  : "r"(align) : "$5"); /* DEBT(ORDER): Load the upper checksum mask before inserting the heap ID. */
+            __asm__("" :  : "r"(align)); /* DEBT(ORDER): Load the upper checksum mask before inserting the heap ID. */
             v1 |= hs;
             align |= 0xFFFFU;
             D_005808C0 = 0;
@@ -1040,11 +1040,11 @@ void *user_malloc(int size, int heap, const char *name, int line)
     void *p;
 
     {
-        void *rp = &ra_save; /* DEBT(REG): preserve addiu v0,sp,0x400 + move t7,v0 */
+        register void *rp __asm__("$2") = &ra_save; /* DEBT(REG): preserve addiu v0,sp,0x400 + move t7,v0 */
         register void *t7 __asm__("$15"); /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
         __asm__("" :  : "r"(rp)); /* DEBT(ORDER): Compute the stack slot address in v0 before copying it to t7. */
         t7 = rp;
-        __asm__ volatile("sw $31, 0(%1)" : "+r"(rp) : "r"(t7) : "memory");
+        __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     }
     func_0011BFE0(ra_save);
     __asm__("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0011BFE0. */
@@ -1079,11 +1079,11 @@ void *func_0011D4B8(s32 size, s32 heap, u8 *name, s32 line)
     void *p;
 
     {
-        void *rp = &ra_save; /* DEBT(REG): preserve addiu v0,sp,0x400 + move t7,v0 */
+        register void *rp __asm__("$2") = &ra_save; /* DEBT(REG): preserve addiu v0,sp,0x400 + move t7,v0 */
         register void *t7 __asm__("$15"); /* DEBT(REG): Pass the stack slot address in t7 to the return address store. */
         __asm__("" :  : "r"(rp)); /* DEBT(ORDER): Compute the stack slot address in v0 before copying it to t7. */
         t7 = rp;
-        __asm__ volatile("sw $31, 0(%1)" : "+r"(rp) : "r"(t7) : "memory");
+        __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     }
     func_0011BFE0(ra_save);
     __asm__("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0011BFE0. */

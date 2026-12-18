@@ -177,7 +177,7 @@ void func_01B04380(P6Iter *arg)
                 for (i = 0; i < (s32)spawn.lengths[k]; i++, p++) {
                     float r, size;
                     /* DEBT(REG): retail keeps the random word in v1 and tests it from v0. */
-                    u32 rnd;
+                    register u32 rnd __asm__("$3");
 
                     p->anim.frame = 0;
                     p->anim.timer = 0;
@@ -196,7 +196,7 @@ void func_01B04380(P6Iter *arg)
                     }
                     p->baseScale = (size * amplitude + amplitude) * sizeFactor;
                     /* DEBT(ORDER): retail stores the base scale before the growth and active flags. */
-                    __asm__ volatile("" : "+r"(rnd) : "f"(sizeFactor));
+                    __asm__("" :  : "f"(sizeFactor));
                     p->growth = 0.0f;
                     p->active = 1;
                     p->vy = (func_001ACED8() - center) * 0.5f;

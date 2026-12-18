@@ -412,9 +412,9 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
     }
     if (which == 95) {    Msg6I *s0;
     u32 r0;
-    void *va3;
+    register void *va3 __asm__("$7");
     u32 r1;
-    s32 r5;
+    register s32 r5 __asm__("$6");
     u32 s2_hi;
     s32 va4;
     void *a0r_95;
@@ -434,7 +434,7 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
         a1v -= 24512;
         r5 = 8;
         s2_hi = 0x01B00000;
-        __asm__ volatile("" : "+r"(s2_hi), "+r"(va3) : "r"(a1v), "r"(r5) : "$4", "$2", "$3");
+        __asm__ volatile("" : "+r"(s2_hi) : "r"(a1v), "r"(r5));
         s2_pin = s2_hi + 21008;
         s0->a4 = (void *)a1v;
     }
@@ -474,7 +474,7 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
     RotObj_09641_c300 *s4;
     VecObj_09641_c300 *s2;
     void *s0;
-    u32 s3;
+    register u32 s3 __asm__("$19");
     u32 s1_hi;
     void *s5;
     register VecObj_09641_c300 *s6 __asm__("$22");
@@ -495,7 +495,7 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
 
     s2_pin = (u32)&D_01B04F70;
     s3 = 0x01B00000;
-    __asm__("" : "+r"(s3) :  : "$16");
+    __asm__("" : "+r"(s3));
     s2 = (VecObj_09641_c300 *)s2_pin;
     s0 = &u.s.m70;
     s3 += 3952;
@@ -634,10 +634,11 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
 
     v0r = (u32)D_01B00960_1;
     a0r = &D_01B04CD0_1;
-    __asm__ volatile("" :  :  : "memory");
     f0 = 0.5f;
+    __asm__("" :  : "f"(f0));
     ((CamTargetObj_09641_c300 *)a0r)->y = f21;
     v1r = (u32)&D_01B04CD0_2;
+    __asm__("");
     ((CamTargetObj_09641_c300 *)v1r)->x = f0;
     *(s32 *)&((CamTargetObj_09641_c300 *)v1r)->z = 0;
     s1_pin = D_01B0AB50;
@@ -687,11 +688,11 @@ static inline CamTargetObj_09641_c300 *call_func_01B13958_c0(void) {
         u8 pad[0x38];
     } u;
     void *p2 = D_01B05600;
-    void *p1 = D_01B00F70;
+    register void *p1 __asm__("$2") = D_01B00F70;
     void **mp = (void **)&u.m;
     u32 s0_hi;
     CamTargetObj_09641_c300 *c80;
-    __asm__ volatile("" : "+r"(mp), "+r"(p1));
+    __asm__ volatile("" : "+r"(mp));
     u.m.a2 = p2;
     s0_hi = 0x01B00000;
     mp[1] = p1;
@@ -747,7 +748,7 @@ void func_01B0C300(ArgC300 *arg)
     CharObj_09641_c300 *p4AF0 = &D_01B04AF0;
     RotObj_09641_c300 *p51B0_91 = &D_01B051B0;
     FadeObj_09641_c300 *p4330 = &D_01B04330;
-    WorkC300 *w = arg->work;
+    register WorkC300 *w __asm__("$30") = arg->work;
 
     (void)pad10;
     (void)pad50;
@@ -782,7 +783,7 @@ loop:
         D_01B04F70.w = 1.0f;
         p51B0_91->x = 0;
         func_001CE050(D_01B00B84, 179);
-        __asm__ volatile("" : "+r"(w) :  : "$3"); /* DEBT(ORDER): form the character address in v0 after the call. */
+        __asm__("" ::: "$3"); /* DEBT(ORDER): form the character address in v0 after the call. */
         func_00110A88(ptr_char(&D_01B04B90_8)->p58, 0);
         w->w2C = 0;
         w->state++;

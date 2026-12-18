@@ -42,17 +42,17 @@ void func_01B03200(void) {
         func_002DCE38(transform, world, *selection->matrix);
         {
             /* DEBT(REG): Load vertex zero through a0 before the VU sum. */
-            float *p0 = (*selection->points[0]);
+            register float *p0 __asm__("$4") = (*selection->points[0]);
             float *p1 = (*selection->points[1]);
-            __asm__ volatile("lqc2 $vf1, 0(%0)" :  : "r"(p0), "r"(p1) : "memory", "$3");
+            __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(p0), "r"(p1) : "memory");
             __asm__ volatile("lqc2 $vf2, 0(%0)" : : "r"(p1) : "memory");
             __asm__ volatile("vadd.xyz $vf1, $vf1, $vf2");
             __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(center) : "memory");
         }
         {
             /* DEBT(REG): Load vertex two through v1 after the partial sum. */
-            float *p2 = (*selection->points[2]);
-            __asm__ volatile("lqc2 $vf1, 0(%0)" :  : "r"(center) : "memory", "$2");
+            register float *p2 __asm__("$3") = (*selection->points[2]);
+            __asm__ volatile("lqc2 $vf1, 0(%0)" : : "r"(center) : "memory");
             __asm__ volatile("lqc2 $vf2, 0(%0)" : : "r"(p2) : "memory");
             __asm__ volatile("vadd.xyz $vf1, $vf1, $vf2");
             __asm__ volatile("sqc2 $vf1, 0(%0)" : : "r"(center) : "memory");

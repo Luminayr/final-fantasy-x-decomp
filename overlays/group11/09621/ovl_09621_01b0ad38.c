@@ -74,13 +74,13 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
         if (n->flags & 1) {
             float *v30;
             float *vD0;
-            float *v60; /* DEBT(REG): pin to match ee-gcc register allocation */
+            register float *v60 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
             v20 = n->v20;
             v30 = n->v30;
             vD0 = n->vD0;
             v50 = n->v50;
             v60 = n->v60;
-            __asm__ volatile("" : "+r"(v60) : "r"(vD0), "r"(v50)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" :  : "r"(vD0), "r"(v50)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             VU0_LQC2(31, 0x0, v20);
             VU0_LQC2(30, 0x0, v30);
             VU0_LQC2(29, 0x0, vD0);

@@ -400,7 +400,7 @@ void func_00269050(Slot80 *s80, ParticleAttachment *attachment, FpPdtEntry *ent)
         if (attachment->flags & FP_EXTRACT_SCALE) {
             u8 *gm = (u8 *)D_006A3930;
             float *out;
-            u8 *r1; /* DEBT(REG): address the second basis vector through a0 */
+            register u8 *r1 __asm__("$4"); /* DEBT(REG): address the second basis vector through a0 */
             float v;
 
             func_002DD0C0(gm, attachment->mtx);
@@ -431,9 +431,9 @@ void func_00269050(Slot80 *s80, ParticleAttachment *attachment, FpPdtEntry *ent)
                              "vwaitq\n"
                              "vaddq.x  $vf10, $vf0, Q\n"
                              "sqc2     $vf10, 0(%1)"
-                : 
-                : "r"(r1), "r"(out)
-                : "memory", "$2");
+                             :
+                             : "r"(r1), "r"(out)
+                             : "memory");
             gm += 0x20;
             s80->pose.scale[1] = v;
             __asm__ volatile("lqc2     $vf10, 0(%0)\n"

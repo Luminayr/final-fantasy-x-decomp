@@ -804,12 +804,13 @@ retry:
                 r5 = 5;
                 r17 = &D_01B09AB0[4];
                 /* DEBT(FAKE): Create a dummy a0 live range across address calculations. */
+                asm("" : "=r"(r4));
                 *(void *volatile *)&message->parent = &D_01B00CF0;
                 *(void *volatile *)&message->source = &D_01B00AB0;
                 m50.resource.target = p5280;
                 /* DEBT(FAKE): End the dummy range with the index ready at the target store. */
+                asm("" : "+m"(m50.resource.target) : "r"(r4), "r"(r5));
                 m50.resource.resource = resource;
-                __asm__("" : "=r"(r4), "+m"(m50.resource.target) : "r"(r4), "r"(r5) : "memory");
                 message->index = r5;
                 message->object = r17;
                 func_01B19500(message);

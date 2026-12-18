@@ -67,13 +67,13 @@ u8 *opp_anmm_scale(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
  * exit. After reading it, the caller reseeds R from vf25.w. */
 static inline void oppRandomScaled(void)
 {
-    u32 c2; /* DEBT(REG): c2 in $3 holds one of the float bit patterns transferred into the VU random-value calculation. */
+    register u32 c2 __asm__("$3"); /* DEBT(REG): c2 in $3 holds one of the float bit patterns transferred into the VU random-value calculation. */
     register u32 c3 __asm__("$4"); /* DEBT(REG): c3 in $4 holds one of the float bit patterns transferred into the VU random-value calculation. */
     register u32 c4 __asm__("$5"); /* DEBT(REG): c4 in $5 holds one of the float bit patterns transferred into the VU random-value calculation. */
 
     c2 = 0x40000000;
     c3 = 0x40400000;
-    __asm__ volatile("" :  :  : "memory", "$2"); /* DEBT(ORDER): Keep c3 live here before the update of c4. */
+    __asm__(""); /* DEBT(ORDER): Keep c3 live here before the update of c4. */
     c4 = 0x3FF19120;
     __asm__ volatile("vrnext.xyzw $vf31, R\n"
                      "vitof0.xyzw $vf30, $vf30\n"
@@ -91,14 +91,14 @@ static inline void oppRandomScaled(void)
 
 static inline OppCmd16 *oppAddRandomScale(ScriptThread *o, OppCmd16 *p, AnimWork *w)
 {
-    u32 idx = o->flags & 0x7000; /* DEBT(REG): idx in $9 holds the animation channel selector used to index the destination offsets. */
-    s16 *tbl = D_00373720; /* DEBT(REG): tbl in $10 holds the animation channel-to-offset table base. */
+    register u32 idx __asm__("$9") = o->flags & 0x7000; /* DEBT(REG): idx in $9 holds the animation channel selector used to index the destination offsets. */
+    register s16 *tbl __asm__("$10") = D_00373720; /* DEBT(REG): tbl in $10 holds the animation channel-to-offset table base. */
     register s32 arg __asm__("$11") = p->arg; /* DEBT(REG): arg in $11 holds the animation command scalar passed to the random vector calculation. */
     s64 r;
     register s32 rv __asm__("$8"); /* DEBT(REG): rv in $8 holds the random vector result transferred into the integer assignment. */
     u16 *dst;
 
-    __asm__("" : "+r"(arg) :  : "$3"); /* DEBT(ORDER): Keep idx, tbl, arg live here before VU0_QMTC2_NI. */
+    __asm__("" : "+r"(arg)); /* DEBT(ORDER): Keep idx, tbl, arg live here before VU0_QMTC2_NI. */
     __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(arg));
     oppRandomScaled();
     __asm__ volatile("qmfc2.ni %0, $vf30\n"
@@ -197,15 +197,15 @@ u8 *func_002AE840(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
     OppCmdRandomJump *p = (OppCmdRandomJump *)pc;
     register s32 n256 __asm__("$7") = 0x100; /* DEBT(REG): n256 in $7 holds the 256-valued bound for the randomized command. */
     register s64 r __asm__("$6"); /* DEBT(REG): r in $6 holds the random vector result transferred into the integer assignment. */
-    s32 lim; /* DEBT(REG): lim in $8 holds the animation command scalar passed to the random vector calculation. */
+    register s32 lim __asm__("$8"); /* DEBT(REG): lim in $8 holds the animation command scalar passed to the random vector calculation. */
     s32 rv;
-    int off; /* DEBT(REG): off in $2 holds the animation channel selector used to index the destination offsets. */
+    register int off __asm__("$2"); /* DEBT(REG): off in $2 holds the animation channel selector used to index the destination offsets. */
 
     __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(n256));
     oppRandomScaled();
     __asm__ volatile("qmfc2.ni %0, $vf30\n"
                      "vrinit   R, $vf25w"
-        : "=r"(r), "+r"(lim));
+                     : "=r"(r));
     rv = r;
     lim = p->threshold;
     off = sizeof(*p);
@@ -267,14 +267,15 @@ u8 *func_002AE960(ScriptThread *o, OpusPool *arg1, u8 *pc, AnimWork *w)
 u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
 {
     OppCmdFrameRange *p = (OppCmdFrameRange *)pc;
-    OppCmdFrameRange *t0 = p; /* DEBT(REG): t0 in $8 holds the original command pointer retained for reading operands and returning the next command. */
+    register OppCmdFrameRange *t0 __asm__("$8") = p; /* DEBT(REG): t0 in $8 holds the original command pointer retained for reading operands and returning the next command. */
     register int cnt __asm__("$6"); /* DEBT(REG): cnt in $6 holds the range used to choose the random index offset. */
-    int base; /* DEBT(REG): base in $9 holds the first allowed index from the command. */
+    register int base __asm__("$9"); /* DEBT(REG): base in $9 holds the first allowed index from the command. */
     int r2;
     u32 r3;
     ShapeAnimation *animation;
 
     cnt = t0->count;
+    __asm__("" : "+r"(t0), "+r"(w)); /* DEBT(ORDER): Keep t0, cnt live here before the update of base. */
     base = t0->first;
     animation = w->animation;
     if (cnt == -1) {
@@ -284,11 +285,11 @@ u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
         cnt = r2 >> 16;
     }
     if (cnt != 0) {
-        u32 c2; /* DEBT(REG): c2 in $5 holds the constants transferred to VU registers for generating the random offset. */
+        register u32 c2 __asm__("$5"); /* DEBT(REG): c2 in $5 holds the constants transferred to VU registers for generating the random offset. */
         register s32 res __asm__("$10"); /* DEBT(REG): res in $10 holds the randomized integer index offset returned by the VU. */
         __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(cnt));
         r3 = 0x3F800000;
-        __asm__ volatile("" : "+r"(c2) :  : "memory", "$4", "$10"); /* DEBT(ORDER): Keep r3 live here before the update of c2. */
+        __asm__(""); /* DEBT(ORDER): Keep r3 live here before the update of c2. */
         c2 = 0x3FF19120;
         __asm__ volatile("vrnext.xyzw $vf31, R\n"
                          "vitof0.x $vf30, $vf30\n"
@@ -467,13 +468,13 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
     register u64 a0 __asm__("$4"); /* DEBT(REG): Keep a0 in $4 for the store to p->clamp.data. */
     register u64 a1 __asm__("$5"); /* DEBT(REG): Keep a1 in $5 for the store to p->clamp.reg. */
     u64 a2;
-    s32 a3; /* DEBT(REG): a3 in $7 holds the scalar bits transferred into the packet's VU calculation. */
+    register s32 a3 __asm__("$7"); /* DEBT(REG): a3 in $7 holds the scalar bits transferred into the packet's VU calculation. */
     register u64 t0 __asm__("$8"); /* DEBT(REG): Keep t0 in $8 for the store to p->test.reg. */
     register u64 t1 __asm__("$9"); /* DEBT(REG): Keep t1 in $9 for the store to p->texa.reg. */
     u32 t2;
     s32 k13;
     u32 w0;
-    u32 k42; /* DEBT(REG): k42 in $4 holds the packet field constant retained across GS stores. */
+    register u32 k42 __asm__("$4"); /* DEBT(REG): k42 in $4 holds the packet field constant retained across GS stores. */
     u32 t3;
     float f0;
     float f1;
@@ -510,7 +511,7 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
                      :
                      : "r"(a3));
     __asm__ volatile("qmfc2.ni %0, $vf31"
-                     : "=r"(a3) : "r"(a3));
+                     : "=r"(a3));
     p->test.data = a2;
     OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing a3. */
     a3 = a3 * k13;
@@ -539,11 +540,10 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
         u_long128 e;
 
         w = *(s32 *)&t->params[0].xyz[0];
-        __asm__ volatile("qmtc2.ni %1, $vf31\n"
+        __asm__ volatile("qmtc2.ni %0, $vf31\n"
                          "vftoi0.xyzw $vf31, $vf31"
-            : "+r"(k42)
-            : "r"(w)
-            : "$2");
+                         :
+                         : "r"(w));
         __asm__ volatile("qmfc2.ni %0, $vf31"
                          : "=r"(w));
         w0 = t->data.draw.mode.alpha.low;
@@ -637,7 +637,7 @@ void func_002AEFB8(ScriptSub *a)
     register u64 a0 __asm__("$4"); /* DEBT(REG): Keep a0 in $4 for the store to p->clamp.data. */
     register u64 a1 __asm__("$5"); /* DEBT(REG): Keep a1 in $5 for the store to p->clamp.reg. */
     u64 a2;
-    s32 a3; /* DEBT(REG): a3 in $7 holds the scalar bits transferred into the packet's VU calculation. */
+    register s32 a3 __asm__("$7"); /* DEBT(REG): a3 in $7 holds the scalar bits transferred into the packet's VU calculation. */
     register u64 t0 __asm__("$8"); /* DEBT(REG): Keep t0 in $8 for the store to p->test.reg. */
     register u64 t1 __asm__("$9"); /* DEBT(REG): Keep t1 in $9 for the store to p->texa.reg. */
     u32 t2;
@@ -678,7 +678,7 @@ void func_002AEFB8(ScriptSub *a)
                      :
                      : "r"(a3));
     __asm__ volatile("qmfc2.ni %0, $vf31"
-                     : "=r"(a3) : "r"(a3));
+                     : "=r"(a3));
     p->test.data = a2;
     a3 = a3 * k13;
     p->test.reg = t0;

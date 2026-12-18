@@ -37,14 +37,14 @@ void CENTER_FUNCTION(CenterCommand *cmd)
     /* DEBT(REG): Keep command in $19 for the func_002DD0B0 operands. */
     register CenterCommand *command __asm__("$19") = cmd;
     /* DEBT(REG): Keep group in $18 for the test (; i < group->count; i++). */
-    TargetGroup *group = command->group;
+    register TargetGroup *group __asm__("$18") = command->group;
     int i = 0;
     float inverseCount;
 
     func_002DD0B0(buffers.origin, command->origin);
     frame = &buffers;
     /* DEBT(ORDER): Keep frame live across this point. */
-    __asm__("" : "+r"(frame) : "r"(group));
+    __asm__("" : "+r"(frame));
     buffers.sum[0] = 0.0f;
     buffers.sum[1] = 0.0f;
     buffers.sum[2] = 0.0f;

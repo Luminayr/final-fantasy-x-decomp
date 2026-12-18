@@ -19,13 +19,13 @@ s32 P1_MD_7938_FUNC(void *omdArg, void *reqArg, void *arg2, void *arg3, void *ar
     P1MdOmd *omd = omdArg;
     P1MdSprExt *spr;
     register void *nrm_buf __asm__("$22");
-    P1MdPrim *prim;
+    register P1MdPrim *prim __asm__("$24");
     void *vtx_buf;
     s32 fog;
 
     (void)arg2;
     (void)arg3;
-    __asm__ volatile("" : "+r"(prim) :  : "memory"); /* DEBT(ORDER): place sd ra after move s0, a0 and before sd s6..s3 */
+    __asm__(""); /* DEBT(ORDER): place sd ra after move s0, a0 and before sd s6..s3 */
 
     spr = func_002B3888(0x1800);
     req = func_002B73D8(omd, req, spr);

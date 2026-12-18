@@ -649,6 +649,7 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
         if (heightOffset != 0) {
             float *q = OPUS_FLOAT_AT(sub, heightOffset);
             float k = 0.0625f;
+            __asm__(""); /* DEBT(ORDER): prepare the height address and multiplier before loading the value */
             height = *q * k;
         } else {
             height = 0.0f;
@@ -659,24 +660,25 @@ u16 *func_0029F2B8(ScriptThread *th, u16 *pc)
     }
     {
         float *dst = sub->pos;
-        float *start = s1->pos; /* DEBT(REG): feed the first VU vector load from a2 */
-        float *end; /* DEBT(REG): feed the second VU vector load from a1 */
-        u32 scale; /* DEBT(REG): stage the 1/4096 scale in v0 for qmtc2 */
+        register float *start __asm__("$6") = s1->pos; /* DEBT(REG): feed the first VU vector load from a2 */
+        register float *end __asm__("$5"); /* DEBT(REG): feed the second VU vector load from a1 */
+        register u32 scale __asm__("$2"); /* DEBT(REG): stage the 1/4096 scale in v0 for qmtc2 */
         u32 t3;
         u32 t4;
         u64 v;
         u32 w;
+        __asm__("" : "+r"(dst)); /* DEBT(ORDER): form the destination address before loading the second position */
         end = s2->pos;
         scale = 0x39800000;
-        __asm__ volatile("mfc1 %0, %1" : "=r"(t3) : "f"(weight), "r"(end), "r"(scale) : "memory");
-        __asm__ volatile("mfc1 %0, %1" : "=r"(t4) : "f"(height), "r"(scale));
+        __asm__ volatile("mfc1 %0, %1" : "=r"(t3) : "f"(weight));
+        __asm__ volatile("mfc1 %0, %1" : "=r"(t4) : "f"(height));
         __asm__ volatile("qmtc2.ni %0, $vf20" : : "r"(t3));
         __asm__ volatile("qmtc2.ni %0, $vf21" : : "r"(t4));
         __asm__ volatile("lqc2 $vf22, 0(%0)" : : "r"(start) : "memory");
         __asm__ volatile("lqc2 $vf23, 0(%0)" : : "r"(end) : "memory");
         __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(scale));
-        __asm__ volatile("vsub.xyz $vf30, $vf23, $vf22" : "+r"(start) : "r"(end) : "memory");
-        __asm__ volatile("vmulx.xyz $vf30, $vf30, $vf20x" : "+r"(dst) : );
+        __asm__ volatile("vsub.xyz $vf30, $vf23, $vf22");
+        __asm__ volatile("vmulx.xyz $vf30, $vf30, $vf20x");
         __asm__ volatile("vmulx.xyz $vf30, $vf30, $vf31x");
         __asm__ volatile("vadd.xyz $vf30, $vf30, $vf22");
         __asm__ volatile("vaddx.y $vf30, $vf30, $vf21x");

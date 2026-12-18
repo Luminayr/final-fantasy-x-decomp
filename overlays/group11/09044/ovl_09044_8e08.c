@@ -252,7 +252,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
         /* DEBT(REG): Keep the triangle index in t6 across bank submissions. */
         register u32 ir __asm__("$14") = 0;
         /* DEBT(REG): The VU input loads use t4 as the current triangle address. */
-        F4bTri *tr;
+        register F4bTri *tr __asm__("$12");
         u32 nvert_r;
         F4bTris *tp = tris;
         u32 p10 = (u32)&buf->pkt.setup.gif_lo;
@@ -266,8 +266,9 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
         if (cnt0 != 0) {
             do {
                 /* DEBT(REG): Retail clears a0 at triangle entry even though its value is unused. */
-                u32 a0_z = 0;
+                register u32 a0_z __asm__("$4") = 0;
                 /* DEBT(FAKE): Reproduce the unused zero assigned at each triangle entry. */
+                __asm__("" :  : "r"(a0_z));
 
                 __asm__ volatile("lqc2     $vf24, 0x40(%0)\n"
                                  "vsub.xyz $vf24xyz, $vf24xyz, $vf21xyz\n"
@@ -277,9 +278,9 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                                  "vwaitq\n"
                                  "vaddq.x  $vf24x, $vf0x, Q\n"
                                  "sqc2     $vf24, 0x1280(%1)"
-                    : 
-                    : "r"(tr), "r"(buf)
-                    : "memory", "$10", "$5", "$7");
+                                 :
+                                 : "r"(tr), "r"(buf)
+                                 : "memory");
 
                 __asm__ volatile("lqc2     $vf25, 0x50(%0)\n"
                                  "vsub.xyz $vf25xyz, $vf25xyz, $vf21xyz\n"
@@ -369,7 +370,7 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                     s32 b1;
                     s32 b2;
                     /* DEBT(REG): Keep the following triangle address in t2 across the bank switch. */
-                    F4bTri *next_tr;
+                    register F4bTri *next_tr __asm__("$10");
                     u32 tri_cnt;
 
                     r9 = buf->pkt_cur;
@@ -449,11 +450,11 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                     __asm__("");
                     {
                         /* DEBT(REG): Copy the secondary packet tag through v1. */
-                        u_long128 q2 = buf->tags.tag2;
+                        register u_long128 q2 __asm__("$3") = buf->tags.tag2;
                         ((F4bTriPkt *)r9)->tag2 = q2;
                     }
                     /* DEBT(ORDER): Finish the secondary tag before the vertex color stores. */
-                    __asm__ volatile("" : "+r"(a0_z) :  : "memory", "$2");
+                    __asm__("");
 
                     r2 = 0x80808080;
                     __asm__ volatile("pextlb   %0, $0, %1\n"

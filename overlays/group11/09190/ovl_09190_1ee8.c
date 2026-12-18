@@ -107,8 +107,8 @@ void ovl_09190_1ee8(OvlTask_09190_1ee8 *task)
         break;
     case 1:
         {
-            u8 *sFC0 = st->sFC0; /* DEBT(REG): pin to match ee-gcc register allocation */
-            __asm__("" : "+r"(sFC0) :  : "$16", "$17"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            register u8 *sFC0 __asm__("$18") = st->sFC0; /* DEBT(REG): pin to match ee-gcc register allocation */
+            __asm__("" : "+r"(sFC0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             sp00[0] = sFC0;
             func_01B03148(sp00);
             if (sp00[1] != 0) {

@@ -80,9 +80,9 @@ void func_01B024F8(Task_09246_24f8 *task)
     register u32 r5 __asm__("$5");
     register u32 r16 __asm__("$16");
     register u32 r17 __asm__("$17");
-    u32 r18 = 0x01B00000;
+    register u32 r18 __asm__("$18") = 0x01B00000;
     u32 r19;
-    int *s5;
+    register int *s5 __asm__("$21");
     Frame stk;
     Effect *effect = task->effect;
 
@@ -97,7 +97,7 @@ retry:
         {
             r2 = (u32)&D_01B005CC;
             r19 = 0x01B00000;
-            __asm__ volatile("" : "+r"(r19), "+r"(r18), "+r"(s5));
+            __asm__ volatile("" : "+r"(r19));
             s0 = &stk.u;
             r19 = r19 + 0x9A8;
             r5 = *(int *)r2;
@@ -106,7 +106,7 @@ retry:
             __asm__("");
             r2 = r18 + 0xA20;
             r17 = 0x01B00000;
-            __asm__ volatile("" : "+r"(r17), "+r"(r18), "+r"(s5));
+            __asm__ volatile("" : "+r"(r17));
             stk.u.init.pool = (P6ChrGroup *)r2;
             s1 = (u8 *)(r17 + 0x1050);
             __asm__("" :  : "r"(s1));
@@ -305,9 +305,10 @@ retry:
                         r4 = 1;
                         r2 = (u32)((u8 *)s5 + off);
                         s8++;
+                        __asm__ volatile("" : "+r"(r2), "+r"(r60_h), "+r"(r17), "+r"(r19));
                         *(int *)r2 = (int)r4;
                         a0_ph = 0x01B00000;
-                        __asm__ volatile("" : "+r"(r60_h), "+r"(r17), "+r"(r19), "+r"(a0_ph));
+                        __asm__ volatile("" : "+r"(a0_ph));
                         r4 = a0_ph + 0xA20;
                         __asm__("" : "+r"(r4));
                         r3 = (u32)((P6ChrGroup *)r4)->count;
@@ -530,15 +531,15 @@ retry:
                                 __asm__("" : "+r"(i));
                             }
                             {
-                                void *xf = transformBytes + i * sizeof(P6Obj150);
+                                register void *xf __asm__("lo") = transformBytes + i * sizeof(P6Obj150);
                                 void *v1_b;
                                 void *a2_p;
-                                int a3_1;
+                                register int a3_1 __asm__("$7");
                                 void *t0_p;
                                 int v0_1;
                                 r4 = (u32)D_01B01B80;
                                 v1_b = (void *)(r4 + (i * sizeof(P6PartObj)));
-                                __asm__("" : "+r"(v1_b) : "r"(xf) : "$4");
+                                __asm__("" : "+r"(v1_b));
                                 r5 = (u32)D_01B009C8;
                                 __asm__("" : "+r"(r5) : "r"(v1_b));
                                 a2_p = D_01B0CB50;
@@ -546,7 +547,7 @@ retry:
                                 stk.u.part.transform = (void *)r2;
                                 __asm__ volatile("" : "+r"(a2_p));
                                 t0_p = D_01B0CB7C;
-                                __asm__ volatile("" : "+r"(a3_1) : "l"(xf), "r"(r4));
+                                __asm__("" :  : "r"(a3_1), "l"(xf), "r"(r4));
                                 r4 = (u32)*(P6Obj150 *volatile *)&stk.u.part.transform;
                                 v0_1 = 1;
                                 ((P6Obj150 *)r4)->order = v0_1;

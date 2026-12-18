@@ -299,7 +299,7 @@ void func_01B00B40(Mdl *m, float *mtx, float *ref, float *out, float k0, float k
     float *src;
     float *q;
     /* DEBT(REG): preserve the inner vertex countdown in s0 across calls. */
-    int n;
+    register int n __asm__("$16");
     int tmp;
     float len;
 
@@ -345,7 +345,7 @@ void func_01B00B40(Mdl *m, float *mtx, float *ref, float *out, float k0, float k
             __asm__ volatile("lqc2 $vf29, 0x10(%0)" : : "r"(w) : "memory");
             __asm__ volatile("lqc2 $vf30, 0x20(%0)" : : "r"(w) : "memory");
             __asm__ volatile("lqc2 $vf31, 0x30(%0)" : : "r"(w) : "memory");
-            __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf27x" : "+r"(n) : : "memory");
+            __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf27x");
             __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf27y");
             __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf27z");
             __asm__ volatile("vmaddw.xyzw $vf26, $vf31, $vf0w");

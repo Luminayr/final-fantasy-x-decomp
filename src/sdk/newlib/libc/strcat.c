@@ -14,7 +14,7 @@ char *func_002F032C(char *dst, const char *src)
         int misaligned = (u32)dst & 15;
         unsigned long ones = 0x0101010101010101UL;
         unsigned long highBits = 0x8080808080808080UL;
-        unsigned long word; /* DEBT(REG): word in $6 holds the source word being tested for a terminator. */
+        register unsigned long word __asm__("$6"); /* DEBT(REG): word in $6 holds the source word being tested for a terminator. */
 
         /* The caller can hold a quadword in $s0. Give the saved destination
          * its ABI width, then use its low word for pointer arithmetic. */
@@ -32,7 +32,7 @@ char *func_002F032C(char *dst, const char *src)
                              : "=&r"(quadOnes), "=r"(quadHighBits)
                              : "r"(ones), "r"(highBits));
             {
-                unsigned long found; /* DEBT(REG): found in $3 holds the folded zero-byte mask that identifies the last destination block. */
+                register unsigned long found __asm__("$3"); /* DEBT(REG): found in $3 holds the folded zero-byte mask that identifies the last destination block. */
                 u_long128 difference, inverse;
                 unsigned long high;
                 unsigned long low;
@@ -51,7 +51,7 @@ char *func_002F032C(char *dst, const char *src)
                     unsigned long upper;
                     unsigned long lower;
 
-                    __asm__("" : "+r"(end), "+r"(word) : "r"(found) : "$2"); /* DEBT(ORDER): Keep end live here before the update of cursor. */
+                    __asm__("" : "+r"(end)); /* DEBT(ORDER): Keep end live here before the update of cursor. */
                     cursor = (const u_long128 *)end + 1;
                     goto read_quad; /* DEBT(GOTO): preserve ee-gcc CFG */
                     do {
@@ -71,7 +71,7 @@ char *func_002F032C(char *dst, const char *src)
                 }
             }
         } else {
-            unsigned long loopOnes = ones; /* DEBT(REG): loopOnes in $7 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
+            register unsigned long loopOnes __asm__("$7") = ones; /* DEBT(REG): loopOnes in $7 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
             unsigned long loopHighBits = highBits;
             register u32 cursor __asm__("$6"); /* DEBT(REG): cursor in $6 holds the advancing scan address. */
 
@@ -98,7 +98,7 @@ char *func_002F032C(char *dst, const char *src)
                     next = next & inverse & loopHighBits;
                     mask = next;
                 } while (!mask);
-                __asm__("" : "+r"(cursor), "+r"(loopOnes)); /* DEBT(ORDER): Keep cursor live here before the update of end. */
+                __asm__("" : "+r"(cursor)); /* DEBT(ORDER): Keep cursor live here before the update of end. */
                 end = (char *)cursor;
             }
         }

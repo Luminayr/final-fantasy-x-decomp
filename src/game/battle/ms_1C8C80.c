@@ -677,8 +677,8 @@ int func_001CA248(void) {
     }
     MsOrderInit();
     for (i = 0; i < 31; i++) {
-        BtlChr *c = MsGetChr(i);
-        __asm__("" : "+r"(c) :  : "$3");
+        register BtlChr *c __asm__("$4") = MsGetChr(i);
+        __asm__("" : "+r"(c));
         if (c->fAA6 == 0 && c->participation.bytes.active != 0 && c->condition.bytes.death == 0 && !((c->params.statusFlags >> 2) & 1) && c->params.f31C == 0 && c->fA96 != 0) {
             MsOrderRegist(i);
         }
@@ -1637,8 +1637,8 @@ int MsSetChrMimic(int id, BtlChr *c, BattleCommand *ent) {
         *ent = D_003172F0.mimicCommand;
         {
             register int one __asm__("$16") = 1; /* DEBT(REG): keep the failure code in s0 across MsUseItem */
-            int a0_id; /* DEBT(REG): pass the caster in a0 before changing the command owner */
-            BattleCommand *a1_ent; /* DEBT(REG): retain the copied command in a1 for MsUseItem */
+            int a0_id;
+            BattleCommand *a1_ent;
             int a2_m1;
             int actionCount;
             __asm__("" : "+r"(one) : "m"(*ent)); /* DEBT(ORDER): finish copying the command before setting the failure code */

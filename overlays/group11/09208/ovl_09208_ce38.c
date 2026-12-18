@@ -714,9 +714,9 @@ void func_01B0CE38(EffectUpdate *update)
         CallMsg *m0;
         {
             float *tv1;
-            float f4; /* DEBT(REG): Keep f4 in $f4 to reproduce the original temporary-register allocation. */
+            register float f4 __asm__("$f4"); /* DEBT(REG): Keep f4 in $f4 to reproduce the original temporary-register allocation. */
             u8 *pv0;
-            float f5; /* DEBT(REG): Keep f5 in $f5 to reproduce the original temporary-register allocation. */
+            register float f5 __asm__("$f5"); /* DEBT(REG): Keep f5 in $f5 to reproduce the original temporary-register allocation. */
             float f20;
             r_f1_1 = -25.0f;
             r_2_1 = 1000;
@@ -732,12 +732,12 @@ void func_01B0CE38(EffectUpdate *update)
             r2_f0_1 = -10.0f;
             p9230->f24 = r_f2_1;
             p9230->f28 = 0.0f;
-            __asm__ volatile("" : "+f"(f4) :  : "memory"); /* DEBT(ORDER): Preserve scheduling after `p9230->f28 = 0.0f`. */
+            __asm__(""); /* DEBT(ORDER): Preserve scheduling after `p9230->f28 = 0.0f`. */
             p8fe0->f30 = f3b;
             p8fe0->f34 = r2_f0_1;
             p9590->w28 = 0;
             p9590->w20 = 0;
-            __asm__ volatile("" : "+f"(f5) :  : "memory"); /* DEBT(ORDER): Preserve scheduling after `p9590->w20 = 0`. */
+            __asm__(""); /* DEBT(ORDER): Preserve scheduling after `p9590->w20 = 0`. */
             p9590->w24 = 0;
             p9030->f30 = 0.0f;
             obj->f3C = r_2_1;

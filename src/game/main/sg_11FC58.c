@@ -131,11 +131,11 @@ void Sg_Assert(int flag, int msg, int file, int line, char *expr, int pc)
     int s_ra;
 
     {
-        void *rp = &ra; /* DEBT(REG): preserve addiu v0,sp,0x820 + move t7,v0 */
+        register void *rp __asm__("$2") = &ra; /* DEBT(REG): preserve addiu v0,sp,0x820 + move t7,v0 */
         register void *t7 __asm__("$15");
         __asm__("" :  : "r"(rp));
         t7 = rp;
-        __asm__ volatile("sw $31, 0(%1)" : "+r"(rp) : "r"(t7) : "memory");
+        __asm__ volatile("sw $31, 0(%0)" : : "r"(t7) : "memory");
     }
     s_pc = (int)func_0011A330(pc);
     if (D_003080FC != 0) {

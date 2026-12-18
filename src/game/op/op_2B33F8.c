@@ -47,7 +47,7 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
     float ph;
     int c;
     int i;
-    float *pv; /* DEBT(REG) */
+    register float *pv __asm__("$19"); /* DEBT(REG) */
 
     *(u64 *)(pkt + 0x10) = (u64)((n + 0x32) | 0x8000) | 0x3003400000000000ULL;
     *(u64 *)(pkt + 0x18) = 0x441;
@@ -188,7 +188,7 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
         register int q __asm__("$3") = i / 16;
         i = q - 1;
     }
-    __asm__ volatile("sq $0, 0x0(%0)" :  : "r"(head), "r"(pv) : "memory");
+    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(head) : "memory");
     *(u32 *)pkt = i + 0x70000000;
     func_002F8660(0);
     ((void (*)(int, int))func_002DA610)(0, 0);
@@ -423,13 +423,14 @@ enum OpRandomScale { OP_RANDOM_UNIT, OP_RANDOM_FLOAT, OP_RANDOM_INT };
 
 static inline void advanceOpRandom(int signedRange, enum OpRandomScale scale, u32 scaleBits)
 {
-    u32 unit = signedRange ? 0x40000000 : 0x3f800000; /* DEBT(REG): unit in $3 holds the float bit pattern fed to the VU random-number conversion. */
-    u32 bias; /* DEBT(REG): bias in $4 holds the float bit pattern fed to the VU random-number conversion. */
+    register u32 unit __asm__("$3") = signedRange ? 0x40000000 : 0x3f800000; /* DEBT(REG): unit in $3 holds the float bit pattern fed to the VU random-number conversion. */
+    register u32 bias __asm__("$4"); /* DEBT(REG): bias in $4 holds the float bit pattern fed to the VU random-number conversion. */
     register u32 step __asm__("$5"); /* DEBT(REG): step in $5 holds the float bit pattern fed to the VU random-number conversion. */
+    __asm__(""); /* DEBT(ORDER): Keep unit live here before the signedRange test. */
     if (signedRange) {
         bias = 0x40400000;
+        __asm__(""); /* DEBT(ORDER): Keep bias live here before the update of step. */
     }
-    __asm__(""); /* DEBT(ORDER): Keep unit live here before the signedRange test. */
     step = 0x3ff19120;
     __asm__ volatile("vrnext.xyzw $vf31, R");
     if (scale == OP_RANDOM_INT) {
@@ -441,7 +442,7 @@ static inline void advanceOpRandom(int signedRange, enum OpRandomScale scale, u3
     } else if (scale == OP_RANDOM_FLOAT) {
         __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(scaleBits));
     }
-    __asm__ volatile("qmtc2.ni %0, $vf29" :  : "r"(unit) : "$2");
+    __asm__ volatile("qmtc2.ni %0, $vf29" : : "r"(unit));
     if (signedRange) {
         __asm__ volatile("qmtc2.ni %0, $vf28" : : "r"(bias));
     }
@@ -458,9 +459,9 @@ static inline void advanceOpRandom(int signedRange, enum OpRandomScale scale, u3
 
 static inline int opRandomInteger(int range, int signedRange)
 {
-    s32 input = range; /* DEBT(REG): input in $6 holds the integer range transferred to the VU before scaling. */
+    register s32 input __asm__("$6") = range; /* DEBT(REG): input in $6 holds the integer range transferred to the VU before scaling. */
     register s64 result __asm__("$7"); /* DEBT(REG): result in $7 holds the vector-unit result before narrowing it to a scalar integer. */
-    s32 integer; /* DEBT(REG): integer in $7 holds the low word of the random result returned to the caller. */
+    register s32 integer __asm__("$7"); /* DEBT(REG): integer in $7 holds the low word of the random result returned to the caller. */
     __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(input));
     advanceOpRandom(signedRange, OP_RANDOM_INT, 0);
     __asm__ volatile("vmul.x   $vf30, $vf31, $vf30\n"
@@ -471,7 +472,7 @@ static inline int opRandomInteger(int range, int signedRange)
     if (signedRange) {
         result = (s32)result;
     }
-    __asm__("" : "=r"(integer) : "r"(result), "r"(input) : "$4", "$2"); /* DEBT(FAKE): Expose integer from result without emitting a move. */
+    __asm__("" : "=r"(integer) : "r"(result)); /* DEBT(FAKE): Expose integer from result without emitting a move. */
     return integer;
 }
 
@@ -610,12 +611,13 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
                 do {
                     u32 currentSlot = index % capacity;
                     u32 previousIndex = (u16)(index - 1);
-                    u32 previousSlot = previousIndex % capacity; /* DEBT(REG): previousSlot in $5 holds the slot index selecting a point in the circular buffer. */
+                    register u32 previousSlot __asm__("$5") = previousIndex % capacity; /* DEBT(REG): previousSlot in $5 holds the slot index selecting a point in the circular buffer. */
                     register u32 previousOffset __asm__("$11"); /* DEBT(REG): previousOffset in $11 holds the byte displacement of a point in the ring. */
                     u32 distance;
                     offset = currentSlot * sizeof(OpFifoPoint);
+                    __asm__("" :  : "r"(currentSlot)); /* DEBT(ORDER): Keep currentSlot live here before the update of currentOffset. */
                     previousOffset = previousSlot * sizeof(OpFifoPoint);
-                    __asm__ volatile("add %0, %1, %2" : "=r"(r2_2_1) : "r"(points), "r"(offset), "r"(currentSlot));
+                    __asm__ volatile("add %0, %1, %2" : "=r"(r2_2_1) : "r"(points), "r"(offset));
                     __asm__ volatile("add %0, %1, %2" : "=r"(r2_3_1) : "r"(points), "r"(previousOffset));
                     __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(r2_2_1) : "memory");
                     __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(r2_3_1) : "memory");
@@ -625,7 +627,7 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
                     __asm__ volatile("vaddz.x $vf31, $vf31, $vf31z");
                     __asm__ volatile("vsqrt Q, $vf31x");
                     __asm__ volatile("vwaitq");
-                    __asm__ volatile("vaddq.x $vf28, $vf28, Q" : "+r"(previousSlot) : : "memory");
+                    __asm__ volatile("vaddq.x $vf28, $vf28, Q");
                     __asm__ volatile("qmfc2.ni %0, $vf28" : "=r"(distance));
                     ((OpFifoPoint *)r2_3_1)->point.distance.bits = distance;
                     index = previousIndex;

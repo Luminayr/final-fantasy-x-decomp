@@ -135,9 +135,10 @@ draw:
                     /* DEBT(FAKE): retail keeps the matrix address live in a callee-saved
                      * register across the loop but rebuilds it from sp for this call. */
                     void *dst;
-                    __asm__("addiu %0, $sp, 64" : "=r"(dst) : "r"(mtx));
+                    __asm__("addiu %0, $sp, 64" : "=r"(dst));
                     func_002DCE38(dst, D_01B009F0, mat);
                 }
+                __asm__("" :: "r"(mtx));
                 if (p->growth < 4.0f) {
                     p->growth += 0.2f;
                     if (p->growth > 4.0f) {

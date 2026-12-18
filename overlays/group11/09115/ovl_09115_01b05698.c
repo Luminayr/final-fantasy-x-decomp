@@ -365,6 +365,7 @@ again:
                         o40->multiplier = f0b;
                         a[4].p = p3220;
                         a[1].p = s4_p;
+                        __asm__(""); /* DEBT(ORDER): Preserve scheduling around a[1].p. */
                         a[2].p = p860;
                         func_01B0E7C0(a0);
                     }
@@ -377,7 +378,7 @@ again:
                     oE7->order = 0;
                     a0_tab = (u8 *)0x01B00000;
                     r3_b = (u8 *)0x01B10000;
-                    __asm__ volatile("" : "+r"(a0_tab) : "r"(r3_b) : "$20"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__ volatile("" : "+r"(a0_tab) : "r"(r3_b)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     a0_tab = a0_tab + 0x0698;
                     v0_i = work->pairIndex;
                     pAA8 = (void *)0x01B00000;
@@ -441,14 +442,15 @@ again:
                     __asm__ volatile("" : "+r"(a1) : "r"(t48) : "$2", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$22", "$23", "$24", "$25"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     o100 = (P6PartObj *)(idx + (u32)r3_b);
                     r6_b = (u8 *)0x01B00000;
-                    a[1].p = s4_p;
                     __asm__ volatile("" : "+r"(r6_b)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    a[1].p = s4_p;
                     r6_b = r6_b + 0x3670;
+                    __asm__("" :  : "r"(r6_b)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     v0 = (u8 *)idx336;
                     a0 = r6_b + 0x540;
                     o30 = (P6Node30 *)(t48 + (u32)a1);
                     a0 = v0 + (u32)a0;
-                    __asm__("" : "+r"(a0) : "r"(r6_b)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__("" : "+r"(a0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     a[0].p = o30;
                     oE7 = (P6Obj150 *)a0;
                     __asm__("" : : : "$22", "$23"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
@@ -556,7 +558,7 @@ again:
             register OrbitNode *p4bf0 __asm__("$19");
             P6Obj150 *p3fa0;
             /* DEBT(REG): Preserve the particle cursor across the cleanup calls. */
-            P6PartObj *p42f0;
+            register P6PartObj *p42f0 __asm__("$23");
             s32 i;
             {
                 s32 arg1 = -5;
@@ -579,7 +581,7 @@ again:
                 p2ca0 = D_01B02CA0;
                 p3fa0 = &D_01B03FA0;
                 p4bf0 = (OrbitNode *)((u8 *)p4bf0 + 0x4BF0);
-                __asm__ volatile("" : "+r"(a0), "+r"(p42f0) :  : "$22", "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__ volatile("" : "+r"(a0) :  : "$22", "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p[1].p = r3_b;
                 func_01B0CFA0(p);
             }
