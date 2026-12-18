@@ -719,7 +719,7 @@ Pkt16 *func_0010BE38(Chr *chr, Pkt16 *pkt)
 void func_0010BFA0(Chr *chr)
 {
     s32 i, j;
-    register float max_y __asm__("$f1") = 0.0f;
+    float max_y = 0.0f;
 
     for (i = 0; i < chr->hdr->h06; i++) {
         ChrEnt *e = &chr->ents[i];
@@ -731,8 +731,7 @@ void func_0010BFA0(Chr *chr)
         }
     }
     max_y /= 1000.0f;
-    max_y = -max_y;
-    chr->f74 = max_y;
+    chr->f74 = -max_y;
 }
 
 void Ch_DrawSetCull(Chr *chr, s32 v)

@@ -1000,9 +1000,10 @@ void yiRenderDisable(int);
 void rcuiSceneInit(void)
 {
     int r = yiGetRenderStatus();
-    register int m __asm__("$3"); /* DEBT(REG): mask the render status in v1 while preserving the original in v0. */
+    int m;
     D_0030D3FC = r;
-    m = r & 0x1000000;
+    m = 0x1000000;
+    m = r & m;
     if (m != 0) {
         yiRenderDisable(0x1000000);
     }
