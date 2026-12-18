@@ -1662,10 +1662,10 @@ u16 *opu_encount(ScriptThread *th, u16 *instruction)
 
     switch (mode) {
     case 0: {
+        Oef2Hdr *a0;
         EncGrid *p0 = op_malloc(th->pool.heap, sizeof(EncGrid));
         EncGrid *p = p0;
         int c12 = ENC_GRID_SIDE;
-        register Oef2Hdr *a0 __asm__("$4"); /* DEBT(REG): prepare the resource base in a0 before storing dimensions */
         int a1;
         __asm__ volatile("" : "+r"(p0)); /* DEBT(ORDER): keep the allocation and grid size live before publishing the pointer */
         sub->work.grid = p0;
