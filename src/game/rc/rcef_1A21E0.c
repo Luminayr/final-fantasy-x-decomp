@@ -485,11 +485,29 @@ void func_001A2CC8(float *matrix)
 
 void func_001A2D10(float *matrix)
 {
-    register u32 scale __asm__("$3") = 0x3C23D70A; /* 0.01f; DEBT(REG): the original keeps the two-instruction constant in v1 */
+    float scale = 0.01f;
 
-    RCEF_SCALE_ROW(matrix, scale);
-    RCEF_SCALE_ROW(matrix + 4, scale);
-    RCEF_SCALE_ROW(matrix + 8, scale);
+    __asm__ volatile("lqc2     $vf31, 0(%1)\n"
+                     "qmtc2.ni %2, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%0)"
+                     :
+                     : "r"(matrix), "r"(matrix), "r"(scale)
+                     : "memory");
+    __asm__ volatile("lqc2     $vf31, 0(%1)\n"
+                     "qmtc2.ni %2, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%0)"
+                     :
+                     : "r"(matrix + 4), "r"(matrix + 4), "r"(scale)
+                     : "memory");
+    __asm__ volatile("lqc2     $vf31, 0(%1)\n"
+                     "qmtc2.ni %2, $vf30\n"
+                     "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                     "sqc2     $vf31, 0(%0)"
+                     :
+                     : "r"(matrix + 8), "r"(matrix + 8), "r"(scale)
+                     : "memory");
     __asm__ volatile("nop"); /* DEBT(ORDER): delay slot of jr $ra */
 }
 
@@ -855,78 +873,52 @@ void func_001A3A40(s32 id, float *src, float *dst)
     s[1] *= sc;
     s[2] *= sc;
     if (dst != 0) {
-        int k0;
-        int k1;
-        float *p1;
-        register float *p2 __asm__("$3"); /* DEBT(REG): keep the third row address in v1 after the Z scale load. */
-        float f;
         func_002DD0C0(dst, src);
-        f = s[0];
-        __asm__ volatile("mfc1     %0, %1\n"
-                         "lqc2     $vf31, 0(%2)\n"
-                         "qmtc2.ni %0, $vf30\n"
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "qmtc2.ni %1, $vf30\n"
                          "vmulx.xyz $vf31, $vf31, $vf30x\n"
-                         "sqc2     $vf31, 0(%2)"
-                         : "=&r"(k0)
-                         : "f"(f), "r"(dst)
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(dst), "r"(s[0])
                          : "memory");
-        f = s[1];
-        p1 = 4 + dst;
-        __asm__ volatile("mfc1     %0, %1\n"
-                         "lqc2     $vf31, 0(%2)\n"
-                         "qmtc2.ni %0, $vf30\n"
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "qmtc2.ni %1, $vf30\n"
                          "vmulx.xyz $vf31, $vf31, $vf30x\n"
-                         "sqc2     $vf31, 0(%2)"
-                         : "=&r"(k1)
-                         : "f"(f), "r"(p1)
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(dst + 4), "r"(s[1])
                          : "memory");
-        f = s[2];
-        p2 = dst + 8;
-        __asm__ volatile("mfc1     %0, %1\n"
-                         "lqc2     $vf31, 0(%2)\n"
-                         "qmtc2.ni %0, $vf30\n"
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "qmtc2.ni %1, $vf30\n"
                          "vmulx.xyz $vf31, $vf31, $vf30x\n"
-                         "sqc2     $vf31, 0(%2)"
-                         : "=&r"(k0)
-                         : "f"(f), "r"(p2)
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(dst + 8), "r"(s[2])
                          : "memory");
         Ch_SetOrgMatrix(c, dst);
     } else {
-        int k0;
-        int k1;
-        float *p1;
-        register float *p2 __asm__("$3"); /* DEBT(REG): keep the third row address in v1 after the Z scale load. */
-        float f;
         float *d = D_0065FD80;
         func_002DD0C0(d, src);
-        f = s[0];
-        __asm__ volatile("mfc1     %0, %1\n"
-                         "lqc2     $vf31, 0(%2)\n"
-                         "qmtc2.ni %0, $vf30\n"
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "qmtc2.ni %1, $vf30\n"
                          "vmulx.xyz $vf31, $vf31, $vf30x\n"
-                         "sqc2     $vf31, 0(%2)"
-                         : "=&r"(k1)
-                         : "f"(f), "r"(d)
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(d), "r"(s[0])
                          : "memory");
-        f = s[1];
-        p1 = 4 + d;
-        __asm__ volatile("mfc1     %0, %1\n"
-                         "lqc2     $vf31, 0(%2)"
-                         : "=&r"(k1)
-                         : "f"(f), "r"(p1)
-                         : "memory");
-        __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(k1));
-        __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
-        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(p1) : "memory");
-        f = s[2];
-        p2 = d + 8;
-        __asm__ volatile("mfc1     %0, %1\n"
-                         "lqc2     $vf31, 0(%2)\n"
-                         "qmtc2.ni %0, $vf30\n"
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "qmtc2.ni %1, $vf30\n"
                          "vmulx.xyz $vf31, $vf31, $vf30x\n"
-                         "sqc2     $vf31, 0(%2)"
-                         : "=&r"(k0)
-                         : "f"(f), "r"(p2)
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(d + 4), "r"(s[1])
+                         : "memory");
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "qmtc2.ni %1, $vf30\n"
+                         "vmulx.xyz $vf31, $vf31, $vf30x\n"
+                         "sqc2     $vf31, 0(%0)"
+                         :
+                         : "r"(d + 8), "r"(s[2])
                          : "memory");
         Ch_SetOrgMatrix(c, d);
     }
