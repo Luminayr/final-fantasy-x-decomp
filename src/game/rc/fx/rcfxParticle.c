@@ -156,8 +156,7 @@ void rcfxParticleCalcForce(R2Obj1A44 *o)
         int k_dm;
         __asm__ volatile("mfc1 %0, %1" : "=r"(k_dm) : "f"(dt_mass));
         for (i = 0; i < n; i++) {
-            register float *t __asm__("$2") = tmp; /* DEBT(REG): keep the VU0 scratch vector address in v0 */
-            register int k_dt __asm__("$7"); /* DEBT(REG): feed the time step to VU0 through a3 */
+            float *t = tmp;
             __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                              "qmtc2.ni %1, $vf30\n"
                              "vmulx.xyz $vf31, $vf31, $vf30x\n"
@@ -174,19 +173,21 @@ void rcfxParticleCalcForce(R2Obj1A44 *o)
                              : "r"(&vel[i]), "r"(t)
                              : "memory");
 
-            __asm__ volatile("mfc1     %0, %1\n"
-                             "lqc2     $vf31, 0(%2)\n"
-                             "qmtc2.ni %0, $vf30\n"
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                             "qmtc2.ni %1, $vf30\n"
                              "vmulx.xyz $vf31, $vf31, $vf30x\n"
-                             "sqc2     $vf31, 0(%3)"
-                             : "=&r"(k_dt)
-                             : "f"(dt), "r"(&vel[i]), "r"(t)
+                             "sqc2     $vf31, 0(%2)"
+                             :
+                             : "r"(&vel[i]), "r"(dt), "r"(t)
                              : "memory");
 
-            __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(&pos[i]) : "memory");
-            __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(t) : "memory");
-            __asm__ volatile("vadd.xyz $vf31, $vf31, $vf30");
-            __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(&pos[i]) : "memory");
+            __asm__ volatile("lqc2     $vf31, 0(%1)\n"
+                             "lqc2     $vf30, 0(%2)\n"
+                             "vadd.xyz $vf31, $vf31, $vf30\n"
+                             "sqc2     $vf31, 0(%0)"
+                             :
+                             : "r"(&pos[i]), "r"(&pos[i]), "r"(t)
+                             : "memory");
         }
     }
     o->step = dt;
