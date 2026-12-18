@@ -335,7 +335,7 @@ void func_01B021B0(Work09464 *work)
         u32 hv1;
         /* DEBT(REG): Keep the table address separate from the descriptor cursor. */
         /* DEBT(REG): Preserve the second descriptor through initialization of the first. */
-        register u8 *dde0_r __asm__("$21");
+        u8 *dde0_r;
         r_2 = (u8 *)0x01B00000;
         /* DEBT(ORDER): Keep r_2 separate from the following address calculation. */
         __asm__("");
@@ -372,7 +372,7 @@ void func_01B021B0(Work09464 *work)
             r_4 = (u8 *)0x01B00000;
             r_5 = (u8 *)0x01B00000;
             /* DEBT(ORDER): Keep r_5 separate from the following address calculation. */
-            __asm__ volatile("" : "+r"(r_5));
+            __asm__ volatile("" : "+r"(r_5) :  : "$20");
             r_2 = *(u8 **)(r_4 + 0x0410);
             a1f = (void *)(r_5 + 0x07F8);
             p->p[1] = a1f;

@@ -150,7 +150,7 @@ again:
             {
                 u32 b530;
                 u32 pea8;
-                register void *d528 __asm__("$6");
+                void *d528;
                 b530 = *(u8 *)&D_01B00530;
                 r_4_1 = 0x01B00000;
                 __asm__ volatile("" : "+r"(r_4_1));
@@ -173,7 +173,7 @@ again:
                     args.p10 = (void *)pea8;
                     p10->p8 = (void *)r_3_1;
                     args.p20 = d528;
-                    __asm__("" : "+r"(a0) : "m"(args.p20));
+                    __asm__("" : "+r"(a0) : "m"(args.p20) : "$5");
                     args.p1C = p1460;
                     args.p24 = 0;
                     func_01B0B528(a0);

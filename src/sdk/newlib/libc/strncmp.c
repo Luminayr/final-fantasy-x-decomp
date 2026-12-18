@@ -14,7 +14,7 @@ static inline unsigned long foldQuadword(u_long128 value, const char *left)
 
 int func_002F0A58(const char *left, const char *right, unsigned count)
 {
-    register unsigned tooShort __asm__("$7");
+    unsigned tooShort;
     u32 alignment = (u32)left | (u32)right;
     unsigned long ones;
     register const char *first __asm__("$7"); /* DEBT(REG): first in $7 holds the two read cursors used to compare corresponding bytes. */
@@ -30,7 +30,7 @@ compare:
         unsigned mod16 = alignment & 15;
         tooShort = count < 16;
         ones = 0x0101010101010101UL;
-        __asm__("" : "+r"(mod16), "+r"(tooShort), "+r"(ones)); /* DEBT(ORDER): Complete both bulk-path predicates and materialize the subtraction mask before the first block load. */
+        __asm__("" : "+r"(mod16), "+r"(tooShort), "+r"(ones) :  : "$3"); /* DEBT(ORDER): Complete both bulk-path predicates and materialize the subtraction mask before the first block load. */
         {
             unsigned useWords = mod16 | tooShort;
             first = left;

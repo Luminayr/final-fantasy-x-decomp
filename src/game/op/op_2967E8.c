@@ -1096,9 +1096,9 @@ int func_00298518(Chr *key, int off)
     old = *p;
     if (off == 0) {
         int clearIndex = characterIndex;
-        register u8 *back __asm__("$3") = owu_chr_drawoff_back; /* DEBT(REG): keep the backup table base in v1. */
+        u8 *back = owu_chr_drawoff_back; /* DEBT(REG): keep the backup table base in v1. */
         u8 *restore;
-        __asm__("" : "+r"(clearIndex)); /* DEBT(ORDER): keep the two character indices distinct until address calculation. */
+        __asm__("" : "+r"(clearIndex) :  : "$2"); /* DEBT(ORDER): keep the two character indices distinct until address calculation. */
         restore = (u8 *)(characterIndex + (int)back);
         clearIndex += (int)back;
         r2 = *restore;
@@ -2186,7 +2186,7 @@ int opus_end_all_sub(int a)
 
     if (o != 0) {
         long i;
-        register u_long128 ones __asm__("$11");
+        u_long128 ones;
         u32 n;
         n = *(u16 *)(o + 0x34);
         i = 0;

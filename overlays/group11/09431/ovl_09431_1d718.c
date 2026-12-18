@@ -120,7 +120,7 @@ again:
             {
                 u8 *joint;
                 u8 *defaultNode;
-                register u8 *sizeNode __asm__("$6");
+                u8 *sizeNode;
                 matrixStride = 0x150;
                 defaultNode = D_01B008B0;
                 resourceTemplate = (u8 *)D_01B006A0 + 0x468;
@@ -134,7 +134,7 @@ again:
                 matrixType = (u8 *)r2 + 0x8E0;
                 sizeNode += 0xF0;
                 r2 = (int)(msg.p + 4);
-                __asm__("" : "+r"(r2));
+                __asm__("" : "+r"(r2), "+r"(sizeNode) :  : "$3");
                 r5 += 0x60;
                 ((void **)r2)[4] = defaultNode;
                 msg.p[7] = (void *)r5;

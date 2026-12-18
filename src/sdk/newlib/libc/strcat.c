@@ -32,7 +32,7 @@ char *func_002F032C(char *dst, const char *src)
                              : "=&r"(quadOnes), "=r"(quadHighBits)
                              : "r"(ones), "r"(highBits));
             {
-                register unsigned long found __asm__("$3"); /* DEBT(REG): found in $3 holds the folded zero-byte mask that identifies the last destination block. */
+                unsigned long found; /* DEBT(REG): found in $3 holds the folded zero-byte mask that identifies the last destination block. */
                 u_long128 difference, inverse;
                 unsigned long high;
                 unsigned long low;
@@ -51,7 +51,7 @@ char *func_002F032C(char *dst, const char *src)
                     unsigned long upper;
                     unsigned long lower;
 
-                    __asm__("" : "+r"(end), "+r"(word)); /* DEBT(ORDER): Keep end live here before the update of cursor. */
+                    __asm__("" : "+r"(end), "+r"(word) : "r"(found) : "$2"); /* DEBT(ORDER): Keep end live here before the update of cursor. */
                     cursor = (const u_long128 *)end + 1;
                     goto read_quad; /* DEBT(GOTO): preserve ee-gcc CFG */
                     do {

@@ -129,8 +129,8 @@ void func_0011BB08(void *p, u8 *name, s32 line)
                     break;
                 }
                 {
-                    register char *t3 __asm__("$3") = slot; /* DEBT(REG): Advance the name slot via v1. */
-                    __asm__("" : "+r"(slot), "+r"(cur) : "r"(i)); /* DEBT(ORDER): Initialize the slot cursor before scanning names. */
+                    char *t3 = slot; /* DEBT(REG): Advance the name slot via v1. */
+                    __asm__("" : "+r"(slot), "+r"(cur) : "r"(i) : "$2"); /* DEBT(ORDER): Initialize the slot cursor before scanning names. */
                     i++;
                     slot = t3 + 0x20;
                 }
@@ -549,11 +549,11 @@ alloc_found:
             v1 = (f & mpc) | pc;
         }
         {
-            register u32 hs __asm__("$6"); /* DEBT(REG): Shift the heap ID into a2 before combining flags. */
+            u32 hs; /* DEBT(REG): Shift the heap ID into a2 before combining flags. */
             v1 &= 0xE7FFFFFFU;
             hs = hid << 27;
             align = 0xFBFF0000U;
-            __asm__("" :  : "r"(align)); /* DEBT(ORDER): Load the upper checksum mask before inserting the heap ID. */
+            __asm__("" :  : "r"(align) : "$5"); /* DEBT(ORDER): Load the upper checksum mask before inserting the heap ID. */
             v1 |= hs;
             align |= 0xFFFFU;
             D_005808C0 = 0;

@@ -1148,11 +1148,11 @@ retry:
             SceneRotationNode *rotation;
             float z;
             /* DEBT(REG): Keep X in f1 while f0 holds Z. */
-            register float x asm("$f1") = -10.0f;
+            float x = -10.0f;
             actor = D_01B00B84;
             /* DEBT(ORDER): Start the character ID load before materializing X. */
             /* DEBT(ORDER): Reserve v0 for the position after X so v1 loads the ID. */
-            asm("" : "+f"(x) : : "$2");
+            __asm__("" : "+f"(x) :  : "$2", "$f0");
             z = -60.0f;
             r_2 = (u32)&D_01B04DC0[9];
             /* DEBT(ORDER): Prepare the position and Z before using the actor ID. */

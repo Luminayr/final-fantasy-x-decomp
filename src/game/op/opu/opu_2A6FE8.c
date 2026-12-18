@@ -1114,8 +1114,8 @@ u8 *func_002A88F8(OpWeaponTrail *l, s32 prog, u8 *pkt_arg, u32 col0, u32 col1, s
         xyz = pair->xyz0;
         func_002B58B0(xyz, mat, vsrc);
         {
-            register u32 *p0 __asm__("$4") = xyz; /* DEBT(REG): keep the projected position in a0 for clipping. */
-            __asm__("" : "+r"(p0)); /* DEBT(ORDER): use the projected position after matrix conversion. */
+            u32 *p0 = xyz; /* DEBT(REG): keep the projected position in a0 for clipping. */
+            __asm__("" : "+r"(p0) :  : "$3"); /* DEBT(ORDER): use the projected position after matrix conversion. */
             if ((s32)p0[3] >= 2) {
                 u32 x = pair->xyz0[0];
                 u32 y = p0[1];

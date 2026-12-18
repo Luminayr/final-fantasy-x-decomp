@@ -187,12 +187,12 @@ void func_002B6E20(OmdH *a0, u16 a1, u16 a2) {
 
 /* DEBT(FAKE): preserve both u16 extensions before masking the two TEX0 addresses. */
 void func_002B6E40(OmdH *a0, u16 a1, u16 a2, u16 a3, u16 a4) {
-    register u32 _a1 __asm__("$5") = a1; /* DEBT(REG): keep the extended texture base in a1 */
+    u32 _a1 = a1; /* DEBT(REG): keep the extended texture base in a1 */
     u32 _a2 = a2; /* DEBT(REG): keep the extended palette base in a2 */
     register u64 t0 __asm__("$2"); /* DEBT(REG): mask TBP into v0 before the palette shift */
     u64 t1; /* DEBT(REG): shift CBP in v1 without clobbering a2 */
     u64 res; /* DEBT(REG): stage TEX0 in t1 before moving it to a1 */
-    __asm__("" :  : "r"(_a2)); /* DEBT(ORDER): prevent folding the halfword extensions into the address masks */
+    __asm__("" :  : "r"(_a2), "r"(_a1) : "$2"); /* DEBT(ORDER): prevent folding the halfword extensions into the address masks */
     t1 = _a2 & 0x3FFF;
     t0 = _a1 & 0x3FFF;
     __asm__ volatile("" : "+r"(res), "+r"(t1) :  : "memory"); /* DEBT(ORDER): mask the texture base before the palette base */
@@ -1036,7 +1036,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
     {
         s32 vc = omd->vc;
         u8 *vb = reqBuf->workBuffer;
-        register u8 *nb __asm__("$4") = vb + (vc << 4);
+        u8 *nb = vb + (vc << 4);
         u32 flags;
         u8 *nbOut;
         u8 *vbOut;
@@ -1044,7 +1044,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
         register u32 blendVal __asm__("$5");
         MODEL_RENDER(spr)->vertices = vb;
         MODEL_RENDER(spr)->normals = nb;
-        __asm__(""); /* DEBT(ORDER): store 0x394/0x390 before loading flags */
+        __asm__ volatile("" :  :  : "memory", "$3"); /* DEBT(ORDER): store 0x394/0x390 before loading flags */
         flags = reqBuf->flags;
         if (!(flags & 0x40)) {
             {

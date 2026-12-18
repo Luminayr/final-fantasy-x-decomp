@@ -49,18 +49,18 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
     /* DEBT(REG): Keep slope in $f13 for the update slope = state->slope. */
     register float slope __asm__("$f13");
     /* DEBT(REG): Keep count in $10 for the assignment from mesh->vertexCount. */
-    register int count __asm__("$10");
+    int count;
 
     /* DEBT(REG): Keep field404 in $12 for the update field404 = state->field404. */
     register u32 field404 __asm__("$12");
     /* DEBT(REG): Keep field394 in $7 for the MIPS_ASM_LWU operands. */
-    register unsigned long field394 __asm__("$7");
+    unsigned long field394;
     /* DEBT(REG): Keep field428 in $f14 for the update field428 = state->field428. */
     register float field428 __asm__("$f14");
     int bits;
     float zero;
     /* DEBT(REG): Keep one in $f1 for the MIPS_MTC1 operands. */
-    register float one __asm__("$f1");
+    float one;
     float scale;
     /* DEBT(REG): Keep scratch in $13 for the assignment from 0x70003f00. */
     register unsigned long scratch __asm__("$13");
@@ -71,7 +71,7 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
     state = stateArg;
     mesh = meshArg;
     /* DEBT(ORDER): Keep mesh, part, state live across this point. */
-    __asm__("");
+    __asm__ volatile("" : "+r"(count), "+r"(field394), "+f"(one) :  : "memory", "$3", "$2", "$f0");
     scratch = 0x70003f00;
     output = state->output;
     /* DEBT(ORDER): Require scratch at this point to constrain instruction scheduling. */

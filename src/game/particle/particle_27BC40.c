@@ -817,7 +817,7 @@ void func_0027DF48(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
                     s->next = 0;
                 }
                 {
-                    register int lim __asm__("$2") = k->draw.burst; /* DEBT(REG): compare the reloaded burst limit in v0 */
+                    int lim = k->draw.burst; /* DEBT(REG): compare the reloaded burst limit in v0 */
                     if (++i >= lim) {
                         break;
                     }

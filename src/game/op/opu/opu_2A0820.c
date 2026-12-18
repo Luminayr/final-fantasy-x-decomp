@@ -291,7 +291,7 @@ u16 *opu_unit_etc(ScriptThread *th, u16 *pc)
             u32 mask = 0x80000000;
             int off = redirect->jump;
             ScriptSub *base = (ScriptSub *)((u8 *)first + sh); /* DEBT(REG): Keep the target slot base in v0 for both task fields. */
-            register u8 *bp __asm__("$6"); /* DEBT(REG): Keep the per-task byte address in a2 until the final store. */
+            u8 *bp; /* DEBT(REG): Keep the per-task byte address in a2 until the final store. */
             u32 old;
             int one;
             u32 nv;
@@ -299,7 +299,7 @@ u16 *opu_unit_etc(ScriptThread *th, u16 *pc)
             v1_ptr = &base->tasks.tagged[s];
             __asm__ volatile("" : "+r"(first) : "r"(sh) : "memory"); /* DEBT(ORDER): Compute the command address before the counter address. */
             bp = (u8 *)base + s;
-            __asm__ volatile("" : "+r"(v1_ptr), "+r"(base) : "r"(bp)); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
+            __asm__ volatile("" : "+r"(v1_ptr), "+r"(base) : "r"(bp) : "$5"); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
             old = *(int *)v1_ptr;
             one = 1;
             nv = old & mask;
@@ -781,10 +781,10 @@ u16 *func_002A1A60(ScriptThread *th, u16 *pc)
                     /* SQ aligns down to clear the final quadword, including subIndex. */
                     __asm__ volatile("sq $0, 0x4C(%0)" : : "r"(entry) : "memory");
                     {
-                        register u32 d __asm__("$3") = ((u32)orig_sub - (u32)th->pool.slots.subs) / sizeof(ScriptSub); /* DEBT(REG): Compute the source slot in v1 before storing its low half. */
+                        u32 d = ((u32)orig_sub - (u32)th->pool.slots.subs) / sizeof(ScriptSub); /* DEBT(REG): Compute the source slot in v1 before storing its low half. */
                         entry->subIndex = d;
                     }
-                    __asm__(""); /* DEBT(ORDER): Commit the slot index before loading the motion vectors. */
+                    __asm__ volatile("" :  :  : "memory", "$2"); /* DEBT(ORDER): Commit the slot index before loading the motion vectors. */
                     {
                         u_long128 q;
                         q = OPUS_PARAM_QUAD(orig_sub->velocity[1]);

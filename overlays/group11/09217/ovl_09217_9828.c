@@ -231,7 +231,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         float f2 = 15.0f;
                         u32 hv0_a = 0x01B10000;
                         float f0 = 1.0f;
-                        register float f1 __asm__("$f1");
+                        float f1;
                         u32 hv1;
                         u32 v1_6a0;
                         u32 v0_8060;
@@ -255,7 +255,7 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
                         msg.w[1] = (u32)D_01B00AD8;
                         p7a30 += 0x50;
                         msg.w[4] = (u32)p0b20;
-                        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__ volatile("" : "+f"(f1) :  : "memory", "$f0"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         msg.w[5] = v1_6a0;
                         msg.w[6] = v0_8060;
                         func_01B0A598((void *)ha0);

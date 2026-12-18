@@ -305,15 +305,15 @@ u16 *func_002B15B0(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     ScriptSub *target = opus_no_get(&th->pool, sub, sub->motion.id[0]);
     float x = sub->interpolationStartX;
-    register float *dst __asm__("$6"); /* DEBT(REG): Keep the destination in a2 while staging the start point. */
-    register float *end __asm__("$5"); /* DEBT(REG): Use a1 for the end position during the VU loads. */
-    register float *factor __asm__("$4"); /* DEBT(REG): Use a0 for the interpolation factor. */
+    float *dst; /* DEBT(REG): Keep the destination in a2 while staging the start point. */
+    float *end; /* DEBT(REG): Use a1 for the end position during the VU loads. */
+    float *factor; /* DEBT(REG): Use a0 for the interpolation factor. */
     u_long128 q;
 
     dst = sub->pos;
     end = target->pos;
     factor = sub->params[1].xyz;
-    __asm__("" :  : "r"(factor)); /* DEBT(ORDER): Prepare the factor and endpoint before staging XYZ. */
+    __asm__("" :  : "r"(factor), "r"(end) : "$3", "$2"); /* DEBT(ORDER): Prepare the factor and endpoint before staging XYZ. */
     th->result.vectors[0].x = x;
     th->result.vectors[0].y = sub->params[1].xyz[1];
     th->result.vectors[0].z = sub->params[1].xyz[2];

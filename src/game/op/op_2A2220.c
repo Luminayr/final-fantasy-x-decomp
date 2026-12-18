@@ -644,9 +644,9 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
                         register Oef2Texture **tp_s __asm__("$6") = tp_cur;
                         if (*tp == 0) {
                             /* DEBT(REG): Reuse v0 for the palette store address. */
-                            register u8 *cptr __asm__("$2") = pool + off;
+                            u8 *cptr = pool + off;
                             /* DEBT(ORDER): Keep cptr live here to preserve instruction scheduling. */
-                            __asm__("" :  : "r"(cptr));
+                            __asm__("" :  : "r"(cptr) : "$3");
                             *tp_cur = tex;
                             *(Oef2Clut **)(cptr + offsetof(HandlePool, clut)) = clut;
                             break;

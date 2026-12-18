@@ -463,7 +463,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         u64 r20 = (u64)(v / 32) | ((u64)(w / 64) << 16);
         u64 r30 = ((u64)(w - 1) << 16) | ((u64)(h - 1) << 48);
         u64 k10;
-        register u64 k18 __asm__("$6");
+        u64 k18;
         u64 k28;
         u64 k38;
         u64 k48;
@@ -481,7 +481,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         k58 = 0x14;
         k68 = 8;
         k78 = 0x42;
-        __asm__("" :  : "r"(k10), "r"(k18), "r"(k28), "r"(k38), "r"(k48), "r"(k50), "r"(k58), "r"(k68), "r"(k78), "r"(bw));
+        __asm__("" :  : "r"(k10), "r"(k18), "r"(k28), "r"(k38), "r"(k48), "r"(k50), "r"(k58), "r"(k68), "r"(k78), "r"(bw) : "$4");
         *(u64 *)(pkt + 0x10) = k10;
         *(u64 *)(pkt + 0x18) = k18;
         __asm__ volatile("por %0, $0, %1" : "=r"(q) : "r"(r));

@@ -412,7 +412,7 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
     }
     if (which == 95) {    Msg6I *s0;
     u32 r0;
-    register void *va3 __asm__("$7");
+    void *va3;
     u32 r1;
     register s32 r5 __asm__("$6");
     u32 s2_hi;
@@ -434,7 +434,7 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
         a1v -= 24512;
         r5 = 8;
         s2_hi = 0x01B00000;
-        __asm__ volatile("" : "+r"(s2_hi) : "r"(a1v), "r"(r5));
+        __asm__ volatile("" : "+r"(s2_hi), "+r"(va3) : "r"(a1v), "r"(r5) : "$4");
         s2_pin = s2_hi + 21008;
         s0->a4 = (void *)a1v;
     }
@@ -474,7 +474,7 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
     RotObj_09641_c300 *s4;
     VecObj_09641_c300 *s2;
     void *s0;
-    register u32 s3 __asm__("$19");
+    u32 s3;
     u32 s1_hi;
     void *s5;
     register VecObj_09641_c300 *s6 __asm__("$22");
@@ -495,7 +495,7 @@ static inline void do_case(int which, FadeObj_09641_c300 *p4330) {
 
     s2_pin = (u32)&D_01B04F70;
     s3 = 0x01B00000;
-    __asm__("" : "+r"(s3));
+    __asm__("" : "+r"(s3) :  : "$16");
     s2 = (VecObj_09641_c300 *)s2_pin;
     s0 = &u.s.m70;
     s3 += 3952;

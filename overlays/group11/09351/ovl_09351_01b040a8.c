@@ -31,14 +31,14 @@ void func_01B040A8(void)
     COPY_VEC(big->model.position, g->launchPoint);
     {
         /* DEBT(REG): Keep dst in $4 for the vector store. */
-        register void *dst __asm__("$4") = big->target;
+        void *dst = big->target;
         /* DEBT(REG): Keep src in $3 for the vector load. */
-        register void *src __asm__("$3");
+        void *src;
         float c0 = g->facing[0];
         big->model.pitch = c0;
         src = g->origin;
         /* DEBT(ORDER): Materialize the source address before the vector copy. */
-        __asm__("" : "+r"(src) : "r"(dst), "f"(c0));
+        __asm__("" : "+r"(src) : "r"(dst), "f"(c0) : "$2");
         big->model.heading = g->facing[1];
         COPY_VEC(dst, src);
     }
@@ -83,9 +83,9 @@ void func_01B04200(void)
     func_01B08B18(D_01B0D6B8, it1, 4, 0, 0, 0, 0.18f);
     {
         /* DEBT(REG): Keep src in $3 for the vector load. */
-        register void *src __asm__("$3") = it0->position;
+        void *src = it0->position;
         /* DEBT(ORDER): Materialize the source address before the vector copy. */
-        __asm__("" : "+r"(src));
+        __asm__("" : "+r"(src) :  : "$2");
         COPY_VEC(it1->position, src);
     }
     it1->heading = g->heading;

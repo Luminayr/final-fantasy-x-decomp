@@ -220,7 +220,7 @@ void func_002AF648(ScriptThread *o, OpusPool *b)
     float sc;
     void *pC0 = arg0->mC0;
     void *p40 = arg0->m40;
-    register void *p90 __asm__("$22") = arg0->m80[1]; /* DEBT(REG): keep the endpoint address in s6 across projection calls */
+    void *p90 = arg0->m80[1]; /* DEBT(REG): keep the endpoint address in s6 across projection calls */
     register u_long128 *p80 __asm__("$30") = (u_long128 *)(arg0->m80); /* DEBT(REG): hold the first endpoint in fp until projection */
     void *v1p; /* DEBT(REG): hold translation and pool pointers in v1 */
     void *loc;
@@ -243,7 +243,7 @@ void func_002AF648(ScriptThread *o, OpusPool *b)
     v1p = arg0->translation;
     __asm__("" : "+r"(p90), "+r"(v1p)); /* DEBT(ORDER): prepare scratch addresses before the character lookup */
     *p80 = *(u_long128 *)v1p;
-    __asm__ volatile("" : "+r"(v1p) :  : "memory"); /* DEBT(ORDER): copy translation before computing the second endpoint */
+    __asm__ volatile("" : "+r"(v1p) :  : "memory", "$20", "$21"); /* DEBT(ORDER): copy translation before computing the second endpoint */
     func_002B5880(p90, arg0, pC0);
     loc = opus_local_get(arg0, t);
     func_002B56D8(arg0, arg0->m2C0, loc);
@@ -821,7 +821,7 @@ void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
     OpMdDrawReq *draw = req;
     ScriptSub *source = sub;
     Vec4 *colors = draw->lightColors;
-    register Vec4 *positions __asm__("$17") = draw->lightPositions; /* DEBT(REG): advance the position vector in s1 */
+    Vec4 *positions = draw->lightPositions; /* DEBT(REG): advance the position vector in s1 */
     u32 scratchAddr;
     u32 fp;
     const s16 *p = args + 1;
@@ -878,7 +878,7 @@ void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
         positions++;
         p++;
     } while (--i >= 0);
-    __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
+    __asm__ volatile("" : "+r"(scratchAddr), "+r"(fp) : "r"(positions) : "$16"); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
     opSetLightLevels(draw, source);
 }
 

@@ -449,11 +449,11 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                     __asm__("");
                     {
                         /* DEBT(REG): Copy the secondary packet tag through v1. */
-                        register u_long128 q2 __asm__("$3") = buf->tags.tag2;
+                        u_long128 q2 = buf->tags.tag2;
                         ((F4bTriPkt *)r9)->tag2 = q2;
                     }
                     /* DEBT(ORDER): Finish the secondary tag before the vertex color stores. */
-                    __asm__ volatile("" : "+r"(a0_z) :  : "memory");
+                    __asm__ volatile("" : "+r"(a0_z) :  : "memory", "$2");
 
                     r2 = 0x80808080;
                     __asm__ volatile("pextlb   %0, $0, %1\n"

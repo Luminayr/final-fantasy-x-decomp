@@ -44,7 +44,7 @@ void func_00294CD8(int id_, int chr_)
     ScriptThread *th = func_002B3888(0x400);
     OpusPool *res;
     /* DEBT(REG): Keep the pool copy base across handlers. */
-    register u8 *pool __asm__("$21");
+    u8 *pool;
     ScriptSub *sub;
     /* DEBT(REG): Preserve the instruction cursor across calls. */
     register u16 *pc __asm__("$19");
@@ -67,7 +67,7 @@ void func_00294CD8(int id_, int chr_)
         slot = &((OpusPool **)r2_2_1)[id];
         s = (u8 *)D_004F3FD0;
         /* DEBT(ORDER): Keep the pointer independent of its base at this use. */
-        __asm__("");
+        __asm__ volatile("" : "+r"(pool) :  : "memory", "$20");
         res = *slot;
         d = (u8 *)th->localMatrix;
         O4_M_COPY(d, 0, s, 0);

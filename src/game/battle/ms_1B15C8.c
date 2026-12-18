@@ -176,9 +176,9 @@ MsAtelTarget *func_001B1BD8(MsAtelRequestTable *p, int idx, int *out) {
             if (ent_idx != ff && idx < (int)cnt) {
                 u8 *aligned = base + ((cnt + 1) & ~1); /* DEBT(REG): keep the even-aligned table base in v0. */
                 register int ent_off __asm__("$4") = ent_idx; /* DEBT(REG): reuse a0 for the scaled target index after checking the count. */
-                register u8 *ent_base __asm__("$5"); /* DEBT(REG): build the returned target pointer in a1. */
+                u8 *ent_base; /* DEBT(REG): build the returned target pointer in a1. */
                 MsAtelTarget *ent;
-                register s32 off __asm__("$3"); /* DEBT(REG): load the signed list displacement into v1. */
+                s32 off; /* DEBT(REG): load the signed list displacement into v1. */
                 MsAtelEntryList *list;
                 register u16 *sub __asm__("$3"); /* DEBT(REG): reuse v1 for the entries following the list count. */
                 int n;
@@ -187,7 +187,7 @@ MsAtelTarget *func_001B1BD8(MsAtelRequestTable *p, int idx, int *out) {
                 __asm__("" :  : "r"(ent_off)); /* DEBT(ORDER): add the padded map length before scaling the target index. */
                 ent_off *= (int)sizeof(MsAtelTarget);
                 ent_base = aligned + offsetof(MsAtelRequestTable, map);
-                __asm__ volatile("" : "+r"(aligned) :  : "memory"); /* DEBT(ORDER): finish scaling before adding the two-byte header. */
+                __asm__ volatile("" : "+r"(aligned) :  : "memory", "$3"); /* DEBT(ORDER): finish scaling before adding the two-byte header. */
                 ent = (MsAtelTarget *)(ent_base + ent_off);
                 off = ent->listOffset;
                 list = (MsAtelEntryList *)(base + off);
