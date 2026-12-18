@@ -450,7 +450,6 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     {
         u32 x;
         float s;
-        float k;
         register float zero __asm__("$f4"); /* DEBT(REG): Keep zero in f4 for the sample step test. */
 
         x = res->head;
@@ -458,12 +457,10 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         r3 = res->capacity;
         x -= cnt;
         s = sub->params[0].xyz[1];
-        x += 1;
-        k = 0.00390625f;
-        x &= 0xFFFF;
+        x = (x + 1) & 0xFFFF;
         a0 = x % r3;
         __asm__("" : "+r"(a0)); /* DEBT(ORDER): Keep the division remainder separate from the byte offset. */
-        dt = s * k;
+        dt = s * 0.00390625f;
         zero = 0.0f;
         t = dt * f3;
         x = a0 << 4;
@@ -489,7 +486,6 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     t = 0.0f;
     {
         void *l;
-        u32 c80;
         u8 *m80;
         l = opus_local_get(th, sub);
         sp.l = l;
@@ -503,8 +499,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         }
         th->result.words[2] = 0;
         ACD_SEQ();
-        c80 = 0x80;
-        th->result.shape.flags = c80;
+        th->result.shape.flags = 0x80;
         ACD_SEQ();
         m80 = (u8 *)th->m80;
         r2 = sub->data.draw.params.word;
@@ -585,7 +580,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         {
             u8 *m80a = (u8 *)th;
             m80a += 0x80;
-            func_002B56D8(m80a, m2C0, (u8 *)n0);
+            func_002B56D8(m80a, m2C0, (u8 *)n0); /* keep th->m80 un-CSE'd; direct th->m80 spills to 32(sp) (208B -> 224B frame) */
         }
         {
             a0 = (u32)n0;
@@ -617,8 +612,8 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         t += dt;
         {
             float f0v;
-            register float f1 __asm__("$f1"); /* DEBT(REG): Use f1 for the scale decrement. */
-            register float f3t __asm__("$f3"); /* DEBT(REG): Transfer the converted phase step through f3. */
+            register float f1 __asm__("$f1"); /* DEBT(REG): Keep scaleStep in $f1 so f0v stays in $f0. */
+            register float f3t __asm__("$f3"); /* DEBT(REG): Plain (s32)f2 either hoists lwc1 $f1 above trunc.w.s or reuses $f1 with a barrier. */
             s32 sh;
             u32 e;
             a1 = sp.i;
