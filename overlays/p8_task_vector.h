@@ -10,10 +10,10 @@ static __inline__ void P8CopyTaskVector(void *dst, const void *src)
     /* DEBT(REG): Keep the source in v0 for the original lq addressing mode. */
     register const u_long128 *sp __asm__("$2") = (const u_long128 *)src;
     /* DEBT(ORDER): Materialize both addresses before the load. */
-    __asm__ volatile("" : "+r"(dp), "+r"(sp) : : "memory");
+    __asm__ volatile("" : "+r"(dp), "+r"(sp));
     copyEffectVector(dp, sp);
     /* DEBT(ORDER): Complete the vector store before subsequent field updates. */
-    __asm__ volatile("" : : : "memory");
+    __asm__("");
 }
 
 #endif

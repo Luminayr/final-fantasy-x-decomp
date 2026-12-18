@@ -414,10 +414,8 @@ again:
             float f165;
             float fm14;
             /* DEBT(FAKE): Reserve output registers before the following assignments. */
-            __asm__ volatile("" : "=r"(leftEffect), "=r"(rightTransform));
             f165 = 1.65f;
-            /* DEBT(ORDER): Keep f165 live at this point. */
-            __asm__("");
+            __asm__ volatile("" : "=r"(leftEffect), "=r"(rightTransform));
             {
                 Actor *act = *(Actor**)&w->actor;
                 /* DEBT(REG): Keep m12 available for the mode store. */

@@ -101,20 +101,20 @@ static __inline__ void init_battle_effect(ArgB708 *a0, int prepare)
             void **mp = m;
             void *p10 = a0->p10;
             /* DEBT(REG): Keep p08 in $5 for the update p08 = a0->p08. */
-            register void *p08 __asm__("$5");
+            void *p08;
             void *p14;
             a2->p140 = p0C;
             p08 = a0->p08;
             /* DEBT(ORDER): Keep p08, mp live across this point. */
-            __asm__ volatile("" : "+r"(p08), "+r"(mp));
+            __asm__("" : "+r"(mp));
             p14 = a0->p14;
             a2->b14C = 0;
             /* DEBT(ORDER): Keep p10, p14, p08 live across this point with a2->b14C available. */
-            __asm__ volatile("" : "+r"(p10), "+r"(p14), "+r"(p08) : "m"(a2->b14C));
+            __asm__("" :  : "m"(a2->b14C));
             a2->p148 = p10;
             a2->p144 = p14;
             /* DEBT(ORDER): Keep p08 live across this point with a2->p144 available. */
-            __asm__ volatile("" : "+r"(p08) : "m"(a2->p144));
+            __asm__("");
             a2->p12C = p08;
             m[0] = s0;
             m[1] = s2;

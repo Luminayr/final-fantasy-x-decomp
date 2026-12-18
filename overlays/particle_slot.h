@@ -19,7 +19,7 @@
     if (slot >= 0 && PARTICLE_SLOT(configs, offset) == 0) { \
         PARTICLE_SLOT(configs, offset) = (owner)->u.cfg; \
         _pppInitData((owner)->u.cfg, PARTICLE_SLOT(callbacks, offset)); \
-        __asm__ volatile(""); /* DEBT(ORDER): keep the shared epilogue after the call. */ \
+        __asm__(""); /* DEBT(ORDER): keep the shared epilogue after the call. */ \
     } \
 }
 

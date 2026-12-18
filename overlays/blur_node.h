@@ -46,18 +46,18 @@ static inline void initBlurFade(BlurNode *node)
     register float targetScalar asm("$f3"); /* DEBT(REG): Load the target scalar after the initial scalar. */ \
     register float rate asm("$f4"); /* DEBT(REG): Use one rate for both channels. */ \
     /* DEBT(FAKE): Keep the call pointer separate from the store base. */ \
-    asm("" : "+r"(fadeArg) : "f"(currentRGB)); \
+    asm("" : "+r"(fadeArg)); \
     /* DEBT(FAKE): Finish loading RGB and the initial scalar before the target. */ \
     asm("" : "+f"(currentScalar) : "f"(targetRGB), "f"(currentRGB) : "$f3"); \
     targetScalar = 0.9f; \
     /* DEBT(ORDER): Load all four constants before the ordered volatile channel stores. */ \
-    asm("" : "+f"(targetRGB) : "f"(currentRGB), "f"(currentScalar), "f"(targetScalar)); \
+    asm("" : "+f"(targetRGB)); \
     *(volatile float *)&(blurNode)->fade.targetColor[0] = targetRGB; \
     *(volatile float *)&(blurNode)->fade.targetColor[3] = currentRGB; \
     *(volatile float *)&(blurNode)->fade.currentScalar = currentScalar; \
     *(float *)&(blurNode)->fade.targetScalar = targetScalar; \
     /* DEBT(FAKE): Delay the rate until both scalar stores complete. */ \
-    asm("" : "+f"(currentRGB) : : "$f4", "memory"); \
+    asm("" : "+f"(currentRGB) :  : "$f4"); \
     rate = (fadeRate); \
     /* DEBT(ORDER): Load the rate before the volatile message and RGB stores. */ \
     asm("" : "+f"(rate) : : "memory"); \

@@ -12,11 +12,11 @@ static inline void prepareProgram10(AnimationNodeInit *command, AnimationNodeIni
                                     ComponentTransformNode *transform, ParticleNode *owner)
 {
     /* DEBT(REG): Load the resource in a1 before reusing a1 for the object. */
-    register AnimationPrograms *resource asm("$5") = programs;
+    AnimationPrograms *resource = programs;
     /* DEBT(REG): Keep the transform in a3 until the last stack-relative store. */
-    register ComponentTransformNode *node asm("$7") = transform;
+    ComponentTransformNode *node = transform;
     /* DEBT(REG): Build the data address in v0 alongside the resource load. */
-    register void *table asm("$2") = data;
+    void *table = data;
     message->parent = owner;
     message->index = 10;
     command->resource = resource;
@@ -50,9 +50,9 @@ static inline void prepareRestart(AnimationNodeInit *command, AnimationNodeInit 
                                   AnimationPrograms *programs, void *table, ParticleNode *owner, int index)
 {
     /* DEBT(REG): Hold the program pointer in a2 until the resource store. */
-    register AnimationPrograms *resource asm("$6") = programs;
+    AnimationPrograms *resource = programs;
     /* DEBT(REG): Keep the data address in a1 through the transform store. */
-    register void *data asm("$5") = table;
+    void *data = table;
     /* DEBT(REG): Use v1 for the parent while a0 holds the animation node. */
     register ParticleNode *parent asm("$3") = owner;
     command->object = object;
@@ -68,12 +68,11 @@ static inline void restartSceneResource(ResourceNodeInit *message, ResourceNode 
                                         void (*start)(ResourceNodeInit *))
 {
     /* DEBT(REG): Put the command pointer in a0 before the final object store. */
-    register ResourceNodeInit *arg asm("$4");
+    ResourceNodeInit *arg;
     /* DEBT(ORDER): Finish forming the node address before passing the command. */
     asm("" : "+m"(message->index) : "r"(node));
     arg = message;
     /* DEBT(ORDER): Leave the object store in the call delay slot. */
-    asm("" : "+r"(arg));
     message->object = node;
     start(arg);
 }

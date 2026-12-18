@@ -31,10 +31,9 @@ static inline void draw_batch_frame(SpriteBatch *batch, int cursorOffset, Sprite
     SpriteFrameCursor *frame = (SpriteFrameCursor *)(base + SPRITE_BATCH_OFFSET(frames));
     s16 count;
     /* DEBT(ORDER): Finish forming the cursor before fetching the frame count. */
-    __asm__ volatile("" : "+r"(frame));
+    __asm__("" : "+r"(frame));
     count = anim->packetCount;
     /* DEBT(ORDER): Load the packet count before the current frame. */
-    __asm__ volatile("" : "+r"(count));
     if (frame->frame < count) {
         draw_sprite_key(frame, anim, draw, 0);
     }

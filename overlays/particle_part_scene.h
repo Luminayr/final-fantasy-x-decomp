@@ -59,11 +59,11 @@ static inline void SetPartShake(volatile ParticleShake *shake)
 {
     float high = 4.0f;
     /* DEBT(REG): Keep the second control in f1 for both curves. */
-    register float low __asm__("$f1") = 2.0f;
+    float low = 2.0f;
     /* DEBT(REG): Preserve the flag load in v0 until both controls are ready. */
-    register u32 flags __asm__("$2") = shake->flags;
+    u32 flags = shake->flags;
     /* DEBT(ORDER): Load both constants before setting the channel flags. */
-    __asm__("" : "+f"(high), "+f"(low), "+r"(flags));
+    __asm__("" : "+r"(flags) : "f"(high));
     shake->flags = flags | 3;
     shake->curve[1][0] = high;
     shake->curve[1][1] = low;
@@ -72,7 +72,7 @@ static inline void SetPartShake(volatile ParticleShake *shake)
     shake->curve[0][2] = 0.0f;
     shake->curve[1][2] = 0.0f;
     /* DEBT(ORDER): Finish the zero stores before the return sequence. */
-    __asm__ volatile("" : : : "memory");
+    __asm__("");
 }
 
 #endif
