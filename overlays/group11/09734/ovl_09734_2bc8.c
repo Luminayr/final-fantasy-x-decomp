@@ -2,7 +2,7 @@
 
 #include "ovl_resident.h"
 #include "externs.h"
-extern u8 D_006A3970[];
+#include "ovl_globals.h"
 extern u16 D_01B00BE2;
 
 extern int func_002D28E8(int, int, int);

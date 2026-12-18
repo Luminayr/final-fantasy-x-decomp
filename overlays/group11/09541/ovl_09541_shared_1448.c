@@ -4,7 +4,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-extern u8 D_006A3970[];
+#include "ovl_globals.h"
 extern u16 D_01B005C0;
 extern u16 D_01B005C2;
 extern u16 D_01B005C4;

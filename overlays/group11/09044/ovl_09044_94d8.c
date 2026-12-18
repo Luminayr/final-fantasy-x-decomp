@@ -1,6 +1,7 @@
 #include "common.h"
 #include "ffx/dma_channel.h"
 #include "vu0.h"
+#include "ovl_globals.h"
 
 typedef unsigned long u_long64;
 
@@ -124,7 +125,6 @@ typedef struct F7Buf {
 } F7Buf;
 
 extern u_long128 D_006F2CE0[];
-extern float D_004F4610[];
 extern u32 D_006F2E60[];
 
 void *func_002B3888(s32 size);

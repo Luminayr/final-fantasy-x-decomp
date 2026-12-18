@@ -1,7 +1,7 @@
 #include "particle_runtime.h"
 #include "ffx/particle_step.h"
+#include "ovl_globals.h"
 /* Overlay 09540: particle update and cleanup callbacks. */
-extern unsigned char D_006A3930[], D_006A3970[], D_006A39B0[], D_006A3A70[], D_006A3AB0[];
 extern HeapMgr D_01B00AF8;
 extern int D_01B01EB4;
 extern char D_01B03368[];

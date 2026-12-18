@@ -2,6 +2,7 @@
 
 #include "ovl_resident.h"
 #include "externs.h"
+#include "ovl_globals.h"
 typedef unsigned int u128 __attribute__((mode(TI)));
 
 extern u16 D_01B0056A;
@@ -11,7 +12,6 @@ extern char D_01B04688[];
 extern char D_01B04698[];
 extern char D_01B046B0[];
 extern char D_01B046C8[];
-extern float D_006A3970[];
 
 extern int TkGetControlerHist(s32, s32, s32);
 

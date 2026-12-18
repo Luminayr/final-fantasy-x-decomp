@@ -1,7 +1,7 @@
 /* Overlay 09559: rank 387 actor circle placement (0x01B05460..0x01B05550). */
 #include "scene_objects.h"
+#include "ovl_globals.h"
 
-extern float D_004F4610[];
 
 void func_01B05460(SceneActor *a0, int a1, float *a2, u16 a3, u16 a4, float f12) {
     int i;

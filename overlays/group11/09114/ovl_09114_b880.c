@@ -1,6 +1,6 @@
 #include "common.h"
+#include "ovl_globals.h"
 
-extern float D_004F4610[];
 extern void func_01B1BD18(void *, void *, void *);
 
 void func_01B1B880(register void *dst, register s32 *rot) {

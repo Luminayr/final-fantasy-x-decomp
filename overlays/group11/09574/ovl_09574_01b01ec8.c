@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "ovl_globals.h"
 extern u16 D_01B00B50;
 extern u16 D_01B00B52;
 extern u16 D_01B00B54;
@@ -11,7 +12,6 @@ extern char D_01B02E00[];
 extern char D_01B02E10[];
 extern char D_01B02E28[];
 extern char D_01B02E40[];
-extern u8 D_006A3970[];
 
 extern int TkGetControlerHist(int, int, int);
 
