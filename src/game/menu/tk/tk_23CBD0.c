@@ -824,9 +824,11 @@ void func_0023E798(Task *o)
 {
     int i;
     int y = 0x5A;
+    int baseY;
 
     func_00124F08();
     TOMenuOpenPktBuffTmp();
+    baseY = 0x5A;
     TOMakePktScissor(0, 0x5A, 0x1FF, 0x146);
     if (o->firstRow == o->targetRow) {
         y = 0x2A;
@@ -840,18 +842,15 @@ void func_0023E798(Task *o)
         i = 0;
         {
             int d = (o->transition * 0xEC) / 4096;
-            int c;
-            __asm__(""); /* DEBT(ORDER): finish the scroll offset before subtracting it. */
-            c = 0x5A;
-            y = c - d;
+            y = baseY - d;
         }
-        for (; i < 5; i++, y += 0x30) {
+        for (; i <= 4; i++, y += 0x30) {
             func_0023E390(o, 0x1E, y, i, 1);
         }
     }
     TODrawScissorXYWH(0, 0, 0x1FF, 0x19F);
     func_0023E6B0(o, 0x2A, 0x153);
-    func_001FE7F8(0, 0x1E, (o->selection - o->firstRow) * 0x30 + 0x5A);
+    func_001FE7F8(0, 0x1E, (o->selection - o->firstRow) * 0x30 + baseY);
     func_00200A58(0x1E3, 0x52, 0xA, 0xFC, o->firstRow, o->extent, (u16)o->itemCount);
     TOMenuDrawKickTmp();
     func_00124F08();

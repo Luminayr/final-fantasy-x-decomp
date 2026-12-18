@@ -591,8 +591,8 @@ u16 *opu_motion(ScriptThread *th, u16 *pc)
     case 0x2000: {
         int wait;
         if (th->inBattle != 0 && sub->characterId < 0x20) {
-            if (MsEffectCheckMotion2(sub->characterId) == 0) {
-                __asm__("");
+            wait = (MsEffectCheckMotion2(sub->characterId) == 0);
+            if (wait) {
                 wait = 1;
             } else {
                 wait = 0;

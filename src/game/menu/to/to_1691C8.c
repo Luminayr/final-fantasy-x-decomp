@@ -590,13 +590,16 @@ extern s32 D_005979FC;
 
 void func_0016A048(u8 **a0, u8 **a1, int a2)
 {
-    register u8 *dst __asm__("$16") = *a0;
+    u32 maxDigit;
+    u8 *dst = *a0;
+    int strAddr;
     u8 *src = *a1;
-    To16A048Cmd cmd;
     int val = 0;
     int i;
+    To16A048Cmd cmd;
 
     memcpy(&cmd, src, 8);
+    maxDigit = 5;
     src += 8;
     switch (cmd.b1) {
     case 0:
@@ -618,7 +621,7 @@ void func_0016A048(u8 **a0, u8 **a1, int a2)
                 val /= 10;
             }
             nz = 0;
-            for (i = 5; i > 0; i--) {
+            for (i = maxDigit; i > 0; i--) {
                 if (digits[i] == 0) {
                     if (nz != 0) {
                         digits[i] += 0x30;
@@ -631,7 +634,7 @@ void func_0016A048(u8 **a0, u8 **a1, int a2)
                 }
             }
             digits[i] += 0x30;
-            for (i = 5; i >= 0; i--) {
+            for (i = maxDigit; i >= 0; i--) {
                 *dst++ = digits[i];
             }
         } else {
@@ -640,7 +643,9 @@ void func_0016A048(u8 **a0, u8 **a1, int a2)
         }
         break;
     case 1: {
-        u8 *s = (u8 *)D_0030E098[cmd.h2](cmd.h4 + a2);
+        u8 *s;
+        strAddr = D_0030E098[cmd.h2](cmd.h4 + a2);
+        s = (u8 *)strAddr;
 
         for (i = 0; s[i] != 0; i++) {
             *dst++ = s[i];

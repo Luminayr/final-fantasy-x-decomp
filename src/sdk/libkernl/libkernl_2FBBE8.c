@@ -578,6 +578,7 @@ s32 func_002FC8E8(s32 fd, s32 b, s32 c) {
     s32 temp_16_2;
     s32 temp_18;
     s32 flags;
+    s32 mode;
     s32 pendingIndex;
     FioSlot *slot;
 
@@ -602,7 +603,8 @@ s32 func_002FC8E8(s32 fd, s32 b, s32 c) {
     pkt->header.sema = temp_18;
     pkt->header.result = &sp30;
     pkt->header.resultSize = sizeof(sp30);
-    if (flags & FIO_ASYNC) {
+    mode = flags;
+    if (mode & FIO_ASYNC) {
         FIO_TRACK_ASYNC(pkt->header, pendingIndex);
     }
     if (func_002FB4C8(&D_00795080, 4, 0, &D_00793DC0, sizeof(*pkt), &D_00794A00, 4, NULL, NULL) < 0) {
@@ -610,14 +612,13 @@ s32 func_002FC8E8(s32 fd, s32 b, s32 c) {
         func_002FC180();
         return -0xB;
     }
-    __asm__("" : "+r"(flags)); /* DEBT(ORDER): retest async mode after the RPC, not before submitting it. */
     temp_16_2 = *(s32 *)UNCACHED(&D_00794A00);
     func_002FC180();
     if (temp_16_2 == 0) {
         func_002F83F0(temp_18);
         return -0xB;
     }
-    if (flags & FIO_ASYNC) {
+    if (mode & FIO_ASYNC) {
         func_002F83F0(temp_18);
         return 0;
     }
@@ -633,6 +634,7 @@ s32 func_002FCB20(s32 fd, void *buf, s32 size) {
     s32 temp_16_2;
     s32 temp_18;
     s32 flags;
+    s32 mode;
     s32 pendingIndex;
     FioSlot *slot;
 
@@ -655,12 +657,13 @@ s32 func_002FCB20(s32 fd, void *buf, s32 size) {
     sp10.option = 0;
     temp_18 = func_002F83E0(&sp10);
     pkt->header.sema = temp_18;
+    mode = flags;
     pkt->header.result = &sp30;
     pkt->header.resultSize = sizeof(sp30);
-    if (flags & FIO_ASYNC) {
+    if (mode & FIO_ASYNC) {
         FIO_TRACK_ASYNC(pkt->header, pendingIndex);
     }
-    if (!(flags & FIO_SKIP_CACHE_SYNC)) {
+    if (!(mode & FIO_SKIP_CACHE_SYNC)) {
         func_002FABD8(buf, size);
     }
     func_002FABD8(&D_00794A40, 0xA4);
@@ -670,14 +673,13 @@ s32 func_002FCB20(s32 fd, void *buf, s32 size) {
         func_002FC180();
         return -0xB;
     }
-    __asm__("" : "+r"(flags)); /* DEBT(ORDER): retest async mode after the RPC, not before submitting it. */
     temp_16_2 = *(s32 *)UNCACHED(&D_00794A00);
     func_002FC180();
     if (temp_16_2 == 0) {
         func_002F83F0(temp_18);
         return -0xB;
     }
-    if (flags & FIO_ASYNC) {
+    if (mode & FIO_ASYNC) {
         func_002F83F0(temp_18);
         return 0;
     }
@@ -1490,6 +1492,7 @@ s64 func_002FEA60(s32 fd, s64 b, s32 c) {
     s32 temp_16_2;
     s32 temp_18;
     s32 flags;
+    s32 mode;
     s32 pendingIndex;
     FioSlot *slot;
 
@@ -1514,7 +1517,8 @@ s64 func_002FEA60(s32 fd, s64 b, s32 c) {
     pkt->header.sema = temp_18;
     pkt->header.result = &sp30;
     pkt->header.resultSize = sizeof(sp30);
-    if (flags & FIO_ASYNC) {
+    mode = flags;
+    if (mode & FIO_ASYNC) {
         FIO_TRACK_ASYNC(pkt->header, pendingIndex);
     }
     if (func_002FB4C8(&D_00795080, 0x16, 0, &D_00793DC0, sizeof(*pkt), &D_00794A00, 4, NULL, NULL) < 0) {
@@ -1522,14 +1526,13 @@ s64 func_002FEA60(s32 fd, s64 b, s32 c) {
         func_002FC180();
         return -0xB;
     }
-    __asm__("" : "+r"(flags)); /* DEBT(ORDER): retest async mode after the RPC, not before submitting it. */
     temp_16_2 = *(s32 *)UNCACHED(&D_00794A00);
     func_002FC180();
     if (temp_16_2 == 0) {
         func_002F83F0(temp_18);
         return -0xB;
     }
-    if (flags & FIO_ASYNC) {
+    if (mode & FIO_ASYNC) {
         func_002F83F0(temp_18);
         return 0;
     }

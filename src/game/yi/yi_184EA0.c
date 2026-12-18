@@ -98,16 +98,17 @@ void func_00184F50(u64 frame, u64 scissor, int w, int h)
         yi_qw_reg(p++, 0x020800D0, 0x4C);
     }
     if (scissor != 0) {
-        register int k asm("$4") = 0x800; /* DEBT(REG): 0x800 must be materialised in a0 */
+        int cy;
         sb = (YiScissorBits *)&scissor;
         w = sb->x1 - sb->x0 + 1;
         h = sb->y1 - sb->y0 + 1;
-        ty = sb->y1 + 1;
+        cy = sb->y1 + 1;
+        ty = cy;
         tx = sb->x1 + 1;
         ty >>= 1;
         tx >>= 1;
-        oy = k - ty;
-        ox = k - tx;
+        oy = 0x800 - ty;
+        ox = 0x800 - tx;
         yi_qw_scissor(p++, scissor);
         yi_qw_reg(p++, (ox << 4) | ((u64)(u32)(oy << 4) << 32), 0x18);
         ox += sb->x0;
