@@ -74,8 +74,6 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
     __asm__ volatile("" : "+r"(count), "+r"(field394), "+f"(one) :  : "memory", "$3", "$2", "$f0");
     scratch = 0x70003f00;
     output = state->output;
-    /* DEBT(ORDER): Require scratch at this point to constrain instruction scheduling. */
-    __asm__("" : : "r"(scratch));
     field404 = state->field404;
     __asm__ volatile("vmove.xyzw $vf28, $vf0");
     wordMask = 0xffffffffUL;

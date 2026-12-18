@@ -485,11 +485,9 @@ again:
         register Args *initial asm("$16");
 
         initial = &a;
-        /* DEBT(ORDER): Materialize the stack address before s0 is reused. */
-        asm("" : : "r"(initial));
         p = initial;
         /* DEBT(ORDER): Materialize both the message and parent addresses before the stores. */
-        asm("" :  : "r"(D_01B00970));
+        __asm__("" :  : "r"(D_01B00970), "r"(initial) : "$18");
         tracking = &w->tracking;
         p->reparent.parent = D_01B00970;
         a.reparent.object = tracking;

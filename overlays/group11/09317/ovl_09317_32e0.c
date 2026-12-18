@@ -339,7 +339,7 @@ loop_1:
                         ha0 = 0x01B10000;
                         a3 = *(void **)(ha0 - 0x1164);
                         r_5_1 = 0x01B00000;
-                        __asm__("" : "+r"(ha0), "+r"(v0), "+r"(r_5_1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__("" : "+r"(ha0), "+r"(v0), "+r"(r_5_1) : "r"(idx)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         *(u8 *)(p16C0 + 0x14C) = v0;
                         hv1 = r_5_1 + 0x9C8;
                         ((void **)p8)[1] = (void *)hv1;
@@ -349,7 +349,6 @@ loop_1:
                         a2 = 2;
                         ((int *)p8)[5] = a2;
                         r_5_1 = ha0 - 0x1190;
-                        __asm__("" :  : "r"(idx), "r"(idx), "r"(idx), "r"(r_5_1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         ((void **)p8)[4] = (void *)r_5_1;
                         a0 = p8;
                         r_5_1 = (u32)p1E00;

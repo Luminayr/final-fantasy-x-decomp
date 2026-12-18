@@ -275,7 +275,6 @@ u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
     ShapeAnimation *animation;
 
     cnt = t0->count;
-    __asm__("" : "+r"(t0), "+r"(w) :  : "$4"); /* DEBT(ORDER): Keep t0, cnt live here before the update of base. */
     base = t0->first;
     animation = w->animation;
     if (cnt == -1) {

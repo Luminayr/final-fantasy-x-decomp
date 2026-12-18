@@ -46,14 +46,12 @@ void func_01B00DB8(void *a0)
     r2 = func_01B03740(&D_01B07B90);
     {
         P8Motion *p = D_01B07BB0;
-        /* DEBT(ORDER): Form the table base before entering the motion loop. */
-        __asm__("" : "+r"(p));
         for (i = 0; i < 3; i++) {
             func_01B03740(&p[i]);
         }
     }
     /* DEBT(ORDER): Reload the work fields after the motion calls. */
-    __asm__("" : "+r"(w) : : "memory");
+    __asm__("" : "+r"(w) :  : "memory", "$17");
     {
         Vec4_09393_0db8 *src = w->unk19E0;
         u8 *dp = (u8 *)&w->unk18F0[0].pos;

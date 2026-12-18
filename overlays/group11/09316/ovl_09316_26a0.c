@@ -124,7 +124,6 @@ again:
             a0 = &args;
             __asm__ volatile("" : "+r"(a0) :  : "$2", "$3"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             args.pC = pff;
-            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             args.p8 = p950;
             func_01B034C8(a0);
             args.p8 = st->node;

@@ -1962,8 +1962,7 @@ void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
         mem->scratch.draw.flags = c44c;
         *(volatile u32 *)&request->specular = 0;
         *(void *volatile *)&request->workBuffer = (void *)c1f8;
-        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "m"(request->workBuffer)); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
-        __asm__("" : "+r"(source) : "r"(mem)); /* DEBT(ORDER): prepare the script slot after the thread */
+        __asm__("" : "+r"(mem) : "r"(w), "r"(w), "r"(w), "m"(request->workBuffer) : "$7"); /* DEBT(ORDER): finish request stores before reusing the thread pointer */
         func_002B0400(request, mem, pool, source, command->lights);
     }
     {

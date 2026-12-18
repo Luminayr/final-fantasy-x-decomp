@@ -70,7 +70,6 @@ void func_01B04F20(void) {
         model->update = (ParticleModelUpdate)v1_tmp;
         /* DEBT(ORDER): Keep model->update store before model->position address setup. */
         position = model->position;
-        __asm__ volatile("" : "+r"(position) :  : "memory");
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"
                          :

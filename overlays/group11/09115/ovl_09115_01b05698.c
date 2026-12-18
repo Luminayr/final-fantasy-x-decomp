@@ -365,7 +365,6 @@ again:
                         o40->multiplier = f0b;
                         a[4].p = p3220;
                         a[1].p = s4_p;
-                        __asm__(""); /* DEBT(ORDER): Preserve scheduling around a[1].p. */
                         a[2].p = p860;
                         func_01B0E7C0(a0);
                     }
@@ -378,7 +377,7 @@ again:
                     oE7->order = 0;
                     a0_tab = (u8 *)0x01B00000;
                     r3_b = (u8 *)0x01B10000;
-                    __asm__ volatile("" : "+r"(a0_tab) : "r"(r3_b)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__ volatile("" : "+r"(a0_tab) : "r"(r3_b) : "$20"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     a0_tab = a0_tab + 0x0698;
                     v0_i = work->pairIndex;
                     pAA8 = (void *)0x01B00000;

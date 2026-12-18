@@ -288,9 +288,8 @@ void func_002B22F8(s32 x0, s32 n)
             d = (volatile u32 *)0x10008000;
             __asm__ volatile("" : "+r"(d));
             j = 4;
-            __asm__ volatile("" : "+r"(j));
             chcr = 0x105;
-            __asm__ volatile("" : "+r"(chcr));
+            __asm__ volatile("" : "+r"(chcr), "+r"(j) :  : "$16");
             d[0x2020 / 4] = 0;
             d[0x2030 / 4] = addr;
             d[0x2000 / 4] = chcr;

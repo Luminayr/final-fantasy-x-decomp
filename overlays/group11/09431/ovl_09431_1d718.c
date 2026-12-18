@@ -127,9 +127,8 @@ again:
                 joint = r5 * matrixStride + effect + 0x330;
                 msg.p[4] = joint;
                 sizeNode = r5 * 0x30 + effect;
-                __asm__("" : "+r"(sizeNode), "+r"(updateArgs) :  : "memory");
                 r2 = (int)EFFECT_OVERLAY_BASE;
-                __asm__("" : "+r"(r2));
+                __asm__("" : "+r"(r2), "+r"(sizeNode), "+r"(updateArgs) :  : "memory");
                 r5 = (int)sizeNode;
                 matrixType = (u8 *)r2 + 0x8E0;
                 sizeNode += 0xF0;
