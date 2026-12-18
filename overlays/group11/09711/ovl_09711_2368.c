@@ -5,10 +5,7 @@
 extern char D_01B0ADF0[];
 extern char D_01B0AE10[];
 extern char D_01B0AE20[];
-extern char D_01B0AE30[];
 extern int D_01B0B41C;
-extern int D_01B0B420;
-extern SceneCamera D_01B0B430[];
 
 int Sg_GetCurExecFrames(void);
 void func_01B03860(CameraTrack *, float *);

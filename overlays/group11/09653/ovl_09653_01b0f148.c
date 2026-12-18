@@ -45,7 +45,6 @@ typedef struct {
     void *f0C;
 } ArgF148;
 
-extern VtblF148 g_vtbl_f148;
 
 void ovl_09653_01b0f148(CtxF148 *a0) {
     CtxF148 sub1;

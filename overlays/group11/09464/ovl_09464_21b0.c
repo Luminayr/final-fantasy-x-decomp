@@ -5,30 +5,16 @@
 #include "../../types/Param.h"
 
 extern void *D_01B00410;
-extern void *D_01B00410_b;
-extern void *D_01B00410_c;
 extern u8 D_01B00428;
-extern u8 D_01B00540[];
-extern u8 D_01B005D0[];
 extern u8 D_01B007E0[];
 extern u8 D_01B007F8[];
-extern u8 D_01B007F8_b[];
 extern u8 D_01B007F8_c[];
 extern u8 D_01B007F8_d[];
-extern u8 D_01B007F8_e[];
-extern u8 D_01B007F8_f[];
-extern u8 D_01B007F8_g[];
-extern u8 D_01B007F8_h[];
-extern u8 D_01B007F8_i[];
 extern u8 D_01B00818[];
-extern u8 D_01B00880[];
 extern u8 D_01B00CA0[];
 extern void func_01B03B70(void *);
-extern void *D_01B00410_d;
 extern u8 D_01B00A80[];
 extern u8 D_01B00B20[];
-extern u8 D_01B00E18[];
-extern u8 D_01B01F00[];
 extern u8 D_01B0F778[];
 extern void *D_01B0F7A4;
 

@@ -6,19 +6,14 @@ typedef int int128 __attribute__((mode(TI)));
 
 #include "../../types/Param.h"
 
-extern void *D_01B00410_b;
 extern void *D_01B00410_c;
 extern u8 D_01B00428;
 extern u8 D_01B00540[];
 extern u8 D_01B007E0[];
 extern u8 D_01B007F8[];
 extern u8 D_01B007F8_b[];
-extern u8 D_01B007F8_c[];
 extern u8 D_01B007F8_d[];
 extern u8 D_01B007F8_e[];
-extern u8 D_01B007F8_f[];
-extern u8 D_01B007F8_g[];
-extern u8 D_01B007F8_h[];
 extern u8 D_01B007F8_i[];
 extern u8 D_01B00818[];
 extern u8 D_01B009B0[];

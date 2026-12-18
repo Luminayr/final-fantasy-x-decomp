@@ -139,13 +139,6 @@ int func_002292B8(int x, int dir) {
 
 extern s32 D_003258C8, D_003258CC, D_003258D0, D_003258D4;
 extern char D_005717D0[];
-extern int TOMenuGetFirstReadEndFlag(void);
-extern void TkMenuMainFreeWindowGroup(int);
-extern int func_00242818(void);
-extern int func_002429D0(void);
-extern void func_002429F0(void);
-extern void func_00242980(void);
-extern void TkMenuCloseStatusPageWindow(int);
 extern void TkMenuMainSleepMenu(int);
 
 void TkMenuCtrlStatus(Task *t)

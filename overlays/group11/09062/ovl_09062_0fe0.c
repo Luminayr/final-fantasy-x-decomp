@@ -27,7 +27,6 @@ extern void fn_4940(P8PObj *);
 extern P8PObj *func_01B043A0(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void func_01B03B28(void *, void *, void *);
 extern float func_01B01ED0(int);
-extern void func_01B04810(void *, void *);
 
 void ovl_09062_0fe0(ParticleProjectile *obj)
 {

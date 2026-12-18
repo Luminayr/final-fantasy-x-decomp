@@ -1305,7 +1305,6 @@ extern Chr *D_00300664;
 extern void Ch_Check(s32 a, s32 b);
 extern int func_0011CDE8(void *, int *);
 extern void Ch_MotionRemappingFcurve(Chr *, int);
-extern void Ch_TextureReMapping(Chr *);
 extern int texanim_malloc_memory_get(int i);
 extern void texanim_malloc_memory_set(int i, int v);
 extern int Ch_MemMoveEventMgrp(void);

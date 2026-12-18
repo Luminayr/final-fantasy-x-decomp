@@ -24,9 +24,6 @@ extern void func_01B013D8(char *, ...);
 extern void func_01B01418(int, int);
 extern void func_01B01D50(void *);
 extern int func_01B01EA8(void *);
-extern int func_001CDAF8(void *);
-extern void func_001CDC58(void *, int);
-extern void func_001CDDD8(void *);
 
 #define SHARED_FN func_01B01100
 #define SHARED_S1 D_01B004E0

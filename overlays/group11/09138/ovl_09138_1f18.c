@@ -44,35 +44,22 @@ typedef struct {
     Work9138_09138_1f18 *work;
 } Task9138;
 
-extern s32 D_01B00820;
 extern s32 D_01B00828;
 extern u8 D_01B00838;
-extern u8 D_01B00950[];
 extern u8 D_01B009E0[];
-extern u8 D_01B00BF0[];
 extern u8 D_01B00C08[];
 extern u8 D_01B00C28[];
 extern u8 D_01B00C90[];
-extern u8 D_01B00E70[];
-extern u8 D_01B00EE0[];
 extern ObjF80_09138_1f18 D_01B00F80;
 extern u8 D_01B0E3D0[];
 extern s32 D_01B0E3FC;
 
 extern int func_01B01BC8(u32);
-extern void func_01B03A68(void *);
-extern void func_01B03D08(void *);
-extern void func_01B06AA8(void *);
-extern void func_01B06BD8(void *);
 extern void func_01B06CB8(void *);
 extern void func_01B07760(void *);
 extern void func_01B09ED0(void *);
-extern void func_01B0B788(void *);
-extern void func_01B0B7C0(void *);
 extern void func_01B0C030(void *);
-extern void func_01B0CFE0(void *);
 extern void func_01B0D088(void *);
-extern void func_01B0D3E8(void *);
 
 void ovl_09138_1f18(Task9138 *a0)
 {

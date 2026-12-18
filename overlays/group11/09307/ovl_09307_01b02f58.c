@@ -33,23 +33,17 @@ extern u8 D_01B00A98[];
 extern u8 D_01B00AC0[];
 extern u8 D_01B01000[];
 extern u8 D_01B010A0[];
-extern u8 D_01B01130[];
-extern u8 D_01B01170[];
 extern u8 D_01B012D0[];
-extern u8 D_01B01320[];
 extern u8 D_01B01360[];
 typedef struct { u8 pad00[0x20]; float f20, f24, f28, f2C; } Vec30;
 extern Vec30 D_01B013A0[6];
 extern u8 D_01B01520[];
-extern u8 D_01B01580[];
 extern u8 D_01B01820[];
 extern u8 D_01B01970[];
-extern u8 D_01B01C10[];
 extern u8 D_01B01D10[];
 extern u8 D_01B01E10[];
 extern u8 D_01B02010[2][0x38];
 extern u8 D_01B02080[];
-extern u8 D_01B10570[];
 extern u8 D_01B1059C[];
 extern void func_01B0CAB8(void *);
 extern void func_01B0E1D8(void *);
@@ -72,7 +66,6 @@ extern float func_00110AF0(void *);
 extern void *MsGetChrHandle(s32);
 extern s32 MsEffectCheckMotion(s32);
 extern void MsEffectEndMotion(s32, s32);
-extern u8 D_01B01960[];
 void func_01B02F58(Task_09307_01b02f58 *task)
 {
     register s32 r_6_1 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc allocation */

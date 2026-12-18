@@ -15,7 +15,6 @@ extern u8 D_01B00C10;
 extern void *D_01B00C40;
 extern AnimatedParticlePool D_01B00C50;
 extern char D_01B028C8[];
-extern double D_01B028D8;
 extern char D_01B028E0[];
 extern char D_01B028F8[];
 

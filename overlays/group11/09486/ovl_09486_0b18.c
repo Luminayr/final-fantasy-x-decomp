@@ -10,7 +10,6 @@ typedef struct {
 } Cfg824;
 
 extern u8 D_01B96640[];
-extern u8 D_01B96640_a[];
 extern void *D_01B07040;
 extern void *D_01B07044;
 extern P8PppMgr D_01B04A00;

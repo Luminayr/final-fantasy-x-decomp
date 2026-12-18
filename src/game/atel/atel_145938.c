@@ -433,14 +433,12 @@ extern s32 D_0058E428;
 extern void SndSepLock(int);
 extern int MsBattleGetChrDisposeFlag(void);
 extern void Yn_BattleBegin(void);
-extern void func_0019CE30(int);
 extern int yiGetDrawMask(void);
 extern void func_001382F0(void);
 extern int Yn_GuideMapGetMapNo(void);
 extern int func_00145188(int);
 extern void SndStopStream(void);
 extern int ChN_ExistSystemMGRP(int, int);
-extern void ChN_DisposeSystemMGRP(int, int);
 
 void AtelEventRemoveForBattle(int v)
 {
@@ -832,12 +830,9 @@ extern int Ch_DataReadSync(int);
 extern void func_0014B0B0(Actor *, int);
 extern int ChN_ReadSystemMGRPsync(int, int);
 extern Chr *TkCh_Allocate2(int, int);
-extern void TkChSetBattleChrNum(Actor *);
 extern void op_et_bindeff(Chr *);
 extern Chr *TkCh_Allocate(int);
 extern void TkCh_BindToElem(int, Chr *, Chr *, int, int);
-extern void Ch_Vu1SetClipmode(Chr *, int);
-extern void func_0014ADA8(void);
 
 int func_00147290(s32 *st)
 {

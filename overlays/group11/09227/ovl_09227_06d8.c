@@ -6,17 +6,11 @@
 #include "vu0.h"
 
 extern T6_PrOps D_01B00040[];
-extern int D_01B00630;
-extern int D_01B00634;
-extern int D_01B00638;
 extern int D_01B012C0;
-extern void *D_01B012C4;
-extern void *D_01B012C8;
 extern Slot80 D_01B012D0;
 extern Slot80 D_01B01350;
 extern HeapMgr D_01B013D0;
 extern u8 D_01B01400[];
-extern u8 D_01C01400[];
 extern int D_01D01400;
 extern int D_01D01404;
 extern int D_01D01408;
@@ -28,12 +22,8 @@ extern int D_01D0141C;
 extern u16 D_01D01420;
 extern u16 D_01D01422;
 extern float D_01D01440[4];
-extern float D_01D01490[16];
 extern float D_01D014D0[16];
 extern float D_01D01510;
-extern float D_01D01514;
-extern float D_01D01520[4];
-extern float D_01D01530[4];
 extern HeapCfg D_01D01550;
 extern u8 D_01D15500[];
 

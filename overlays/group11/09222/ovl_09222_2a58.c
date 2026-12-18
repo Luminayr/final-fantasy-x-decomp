@@ -1,7 +1,6 @@
 #include "common.h"
 
 #include "ovl_msg_types.h"
-extern u8 D_01B00CA0[];
 extern u8 D_01B00D40[];
 
 extern void func_01B04088(Arg4 *);

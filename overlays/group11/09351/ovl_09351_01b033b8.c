@@ -26,7 +26,6 @@ extern void func_01B079E8(s32 a0, void *a1, float *a2);
 extern void func_01B09A70(float (*m)[4], float *v);
 extern void func_01B06698(s32 a0, s32 a1, s32 a2, float *a3);
 extern void func_01B09950(float *a0, float *a1, float *a2);
-extern void func_01B0C650(BlurTrack *a0, s32 a1);
 
 void func_01B033B8(void)
 {

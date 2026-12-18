@@ -18,18 +18,13 @@ typedef struct {
 } Context;
 typedef struct Args Args;
 extern int D_01B005D0;
-extern unsigned char D_01B00780[];
 extern unsigned char D_01B009A8[];
-extern unsigned char D_01B009C8[];
 extern unsigned char D_01B00FE0[];
 extern unsigned char D_01B01140[];
 extern unsigned char D_01B01270[];
 extern unsigned char D_01B012A0[];
-extern unsigned char D_01B012C0[];
 extern unsigned char D_01B016C0[];
 extern unsigned char D_01B01E00[];
-extern unsigned char D_01B0EE70[];
-extern void *D_01B0EE9C;
 extern unsigned char D_01B01140_a[];
 void func_01B047A8(Args *);
 void func_01B06508(Args *);

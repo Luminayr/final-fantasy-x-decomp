@@ -70,7 +70,6 @@ extern void func_01B03918(int, void *);
 extern void func_01B03CE8(int, int, void *);
 extern void func_01B04A58(int, void *);
 extern void func_01B04EB8(void *, void *);
-extern void func_01B04FD8(int, void *, void *);
 extern int func_01B06108(void *, void *, int, int, int, int, float);
 extern void func_01B06578(void *, void *);
 extern float func_01B08320(void);

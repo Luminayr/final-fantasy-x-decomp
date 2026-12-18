@@ -35,7 +35,6 @@ extern int func_0020D540(void);
 extern int MsSEP3Dprocess(void);
 extern void MsMenuCloseTitleWindow(int);
 extern int MsResetNormalCalc(void);
-extern int MsSEPtransProcess(void);
 extern int func_001E5FF8(void);
 extern int MsCheckChrHitMotionAll(void);
 extern void TOControlBtlWindow(void);
@@ -64,8 +63,6 @@ extern void MsSetSaveData(void);
 extern void MsBattleFree(void);
 extern int func_00148390(int, int, int, int);
 extern int func_204B198(void);
-extern int MsBattleLabelExe(int, int, int);
-extern void MsEventEffectProcess(void);
 
 void func_001C8C80(void)
 {
@@ -375,7 +372,6 @@ extern void MsCommandReturnChrStatusAll(int);
 extern int func_002D6730(void);
 extern int SndGetStreamState(void);
 extern int SndIsReadShoutVoiceStatus(void);
-extern int MsSystemMessageCheck(void);
 extern s32 MsAtelRequestSystemCheckExe(int, int, Actor *, int *);
 extern void TOAllCloseMessageWindow(void);
 extern int AtelGetPlayStatusFanfare(void);
@@ -392,7 +388,6 @@ extern int MsEventEffectRead(int);
 extern int MsEventEffectStart(int);
 extern void func_00117E18(int);
 extern void func_00139E98(int, int);
-extern void func_001CEAD8(int);
 
 void func_001C9920(void)
 {
@@ -755,14 +750,11 @@ int func_001CA438(BtlChr *c) {
 extern int func_001C5E90(int, int, int);
 extern void MsPoisonProcess(int, BtlChr *);
 extern void MsEffectFree(int);
-extern void MsEffectCameraCall(int, int);
-extern void MsEffectCameraEnd(int);
 extern void MsScreenFocusResetAll(void);
 extern void MsSetChrPosAfterSummon(int, int, int);
 extern void MsReturnSummon(int);
 extern void MsSetEscapeFlag(int, BtlChr *, int);
 extern void MsSetEscapeFlagAll(int);
-extern void MsBtlChrFree(int, int);
 extern void MsMusicVolume(int, int);
 extern int func_001CFBC8(int);
 extern void MsCommandReturnChrStatusAll(int);
@@ -1043,7 +1035,6 @@ int func_001CACF8(int kind, BtlChr *c) {
 }
 
 extern char D_0056E790[];
-extern int MsSystemMessageCheck(void);
 extern int MsDefenseProcess(void);
 extern int func_001DBB50(BtlChr *);
 extern int MsSetRikkuLimit(int, BtlChr *, BattleCommand *);
@@ -1053,7 +1044,6 @@ extern void func_001B8728(void);
 extern int MsCalcMagic(BattleCommand *, int);
 extern int MsActionTarget(int mask, int v, int unused2, int unused3, int w, int mode);
 extern void MsDefenseStartProcess(void);
-extern int MsMessageCueRegist(int, int, int, int, int);
 extern int func_001D9DF0(int);
 extern int func_001D9D68(int, int);
 extern void func_001DBB30(BtlChr *);
@@ -1063,7 +1053,6 @@ extern int func_001CB560(int, BattleCommand *, int, int *);
 extern int MsSetChrMimic(int, BtlChr *, BattleCommand *);
 int func_001CB888(int id, BtlChr *chr, BattleCommand *command);
 extern int SndGetStreamState(void);
-extern int MsAutoCommandStatusCheck(BtlChr *, int, int, int);
 extern s32 msResetHeadTarget(BtlChr *);
 
 int func_001CAD60(void)
@@ -1278,7 +1267,6 @@ int func_001CB4E0(int mask) {
     return n;
 }
 
-extern int MsAutoCommandStatusCheck(BtlChr *, int, int, int);
 extern s32 msResetHeadTarget(BtlChr *);
 
 int func_001CB560(int id, BattleCommand *e, int idx, int *out_far)

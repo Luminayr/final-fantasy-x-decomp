@@ -7,9 +7,7 @@ static inline void copy_vec(void *dst, void *src)
     __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
-extern s32 D_01B00C78[];
 extern void D_01B04400(P8Task *);
-extern void D_01B06F08(P8PObj *);
 
 extern void func_01B066A0(float *dst);
 extern void func_01B07328(s32 a0, float *a1, s32 a2);

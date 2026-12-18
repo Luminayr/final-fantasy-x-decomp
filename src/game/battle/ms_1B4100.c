@@ -320,7 +320,6 @@ BtlChr *MsGetWeaponSpecial(int kind, int flag) {
 }
 
 extern int MsGetSaveWeaponModel(int);
-extern s32 MsGetChrBtlPos(int, float *);
 extern int MsSetChrPosReset(int, float *);
 extern int MsSetChrDirF(int, float);
 extern void func_001B4D48(Chr *, BtlChr *);

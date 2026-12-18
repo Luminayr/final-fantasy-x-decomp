@@ -22,7 +22,6 @@ extern char D_01B04708[];
 extern char D_01B04720[];
 extern u_long128 D_01B06340;
 
-extern void func_002B33F8(void *, void *, int, void *, void *);
 extern void func_002DCFD8(void *dst, const void *src, float divisor);
 extern int func_002EF240(const char *, ...);
 extern void func_01B02000(void *, int, int);

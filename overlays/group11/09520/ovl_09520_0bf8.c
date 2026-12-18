@@ -39,7 +39,6 @@ extern u8 D_01B8F400[];
 extern void func_00117A68(void *);
 extern void func_001178E0(void *);
 extern void func_002A3BD8(void *, void *);
-extern void func_002A3CA0(void *, void *, int, int, int, int);
 
 extern void func_01B010C0(int);
 extern void *func_01B01258(int);
@@ -51,7 +50,6 @@ extern int func_01B02EB0(P8Motion *);
 extern void func_01B03240(int);
 extern void func_01B033D8(void *, int, int, int);
 extern P8Task *func_01B039D0(P8TaskFn);
-extern void func_01B03A50(void *);
 extern void func_01B03B98(P8Task *);
 extern void func_01B03C58(void *, void *, void *, int);
 extern int func_01B03D30(void *, void *, float, int, int, int, void *);

@@ -27,8 +27,6 @@ extern char D_01B04530[];
 extern int func_01B02910(const char *, ...);
 extern int func_01B032F8(void *);
 extern int func_01B03450(void *);
-extern int func_001CDAF8(void *);
-extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
 
 #define SHARED_FN func_01B02260

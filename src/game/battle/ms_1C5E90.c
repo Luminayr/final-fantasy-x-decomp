@@ -67,7 +67,6 @@ extern int func_001C7718(int, BtlChr *, int);
 extern int MsStoneProcess(int, BtlChr *);
 extern int func_001C88D8(int, BtlChr *, int, int, int, int, int);
 extern int func_001C87D8(int, BtlChr *, int);
-extern int MsSetChrWeak(int, int);
 extern int func_001C3758(int, BtlChr *, int, BtlChr *);
 extern int func_001CF278(int, int, int);
 extern void MsDamageSetMotion(int, int, int);

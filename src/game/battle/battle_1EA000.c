@@ -1022,9 +1022,6 @@ int func_001ECD10(Actor *a, AtelOpState *b, ScriptCtx *c) {
 }
 
 extern float sqrtf(float);
-extern float func_001AC388(float *, float *);
-extern float func_001AC348(float *, float *);
-extern float MsNearRag(float, float);
 extern int MsGetDirDivide(float *, float *, int, int, int);
 
 int func_001ECD68(Actor *a, AtelOpState *b, ScriptCtx *ctx)

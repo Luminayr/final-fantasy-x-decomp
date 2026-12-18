@@ -2643,7 +2643,6 @@ void opus_encount4_init(EncModels *p_arg, Oef2Hdr *res, OpusPool *p324, ScriptSu
     }
 }
 
-extern float func_002B3DB0(float);
 extern float eff_sin_t[];
 
 int opus_encount4_calc(EncModels *p_arg, ScriptThread *th, OpusPool *obj300, ScriptSub *sub, ScriptSub *no_arg, s16 *pc)

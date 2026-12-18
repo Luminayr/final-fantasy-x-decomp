@@ -89,9 +89,6 @@ typedef struct {
 
 extern void *D_01B00500;
 extern void *D_01B00508;
-extern u8 D_01B00630[];
-extern u8 D_01B00660[];
-extern u8 D_01B00690[];
 extern u8 D_01B006C0[];
 extern u8 D_01B008E8[];
 extern u8 D_01B00908[];

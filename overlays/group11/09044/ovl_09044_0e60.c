@@ -6,7 +6,6 @@ extern HeapMgr D_01B0BEB0;
 extern Oef2Hdr D_01B0C520;
 extern u8 D_01B0CBC0[];
 
-extern void *opu_init(int a, void *b, Oef2Hdr *c, void *d, int e, int f, int g);
 extern void func_01B00438(void *);
 extern int func_01B00DE0(void *);
 

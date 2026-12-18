@@ -4,7 +4,6 @@
 #include "ovl_resident.h"
 extern char D_01B0B4D0[];
 extern char D_01B0B6F0[];
-extern double D_01B0B718;
 
 void func_01B01768(int, const char *, int);
 float func_01B01A98(float, float, float, float, float, float);

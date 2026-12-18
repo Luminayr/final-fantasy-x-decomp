@@ -19,7 +19,6 @@
 #undef func_00264248
 #undef func_00293740
 
-extern s32 func_00293740(void);
 
 AbmGridPoint *func_0025A0C8(int i);
 
@@ -1841,7 +1840,6 @@ extern s32 D_00327910;
 extern void func_0025AFA0(int);
 extern void func_00260DD8(void);
 extern void func_00264108(void);
-extern void func_00263580(void);
 extern void func_00261288(void);
 extern void func_0025B160(void);
 extern void func_0025B108(void);

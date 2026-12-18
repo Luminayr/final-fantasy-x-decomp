@@ -24,7 +24,6 @@ extern u8 g_ovl_dat_9f8[];
 extern u8 g_ovl_dat_d920[];
 extern void *g_ovl_ptr_5f0;
 extern u8 g_ovl_dat_c40[];
-extern u8 g_ovl_dat_720[];
 extern u8 g_ovl_dat_d50[];
 
 typedef struct {

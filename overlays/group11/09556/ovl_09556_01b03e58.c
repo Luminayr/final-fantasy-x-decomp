@@ -23,7 +23,6 @@ typedef struct {
 } Arg3E58;
 
 extern u8 g_sym_08e8[];
-extern u8 g_sym_06c0[];
 extern void *g_ptr_0500;
 
 extern void func_001CE2F0(void *a0, s32 a1);

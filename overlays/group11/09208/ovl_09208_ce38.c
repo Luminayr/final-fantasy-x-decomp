@@ -115,18 +115,15 @@ extern void func_01B182F8(void *);
 extern void func_01B18FB0(void *);
 extern void func_01B1CFE0(void *);
 
-extern int D_01B00904;
 extern u8 D_01B00A20[];
 extern u8 D_01B00A50[];
 extern u8 D_01B00AB0[];
-extern u8 D_01B00D10[];
 extern u8 D_01B00D10_b[];
 extern u8 D_01B00D30[];
 extern u8 D_01B070C0[];
 extern u8 D_01B07100[];
 extern u8 D_01B07100_b[];
 extern u8 D_01B07100_c[];
-extern u8 D_01B07100_d[];
 extern u8 D_01B07100_e[];
 extern Table7240 D_01B07240;
 extern u8 D_01B08C00[];
@@ -134,16 +131,12 @@ extern u8 D_01B08CC0[];
 extern u8 D_01B08EA0[];
 extern Obj8FE0 D_01B08FE0[2];
 extern u8 D_01B09140[];
-extern u8 D_01B09140_b[];
-extern u8 D_01B09140_c[];
 extern Obj9230 D_01B09230;
 extern Obj9560 D_01B09560[2];
 extern u8 D_01B09DA0[];
-extern u8 D_01B09DA0_b[];
 extern u8 D_01B09EF0[];
 extern u8 D_01B09EF0_b[];
 extern u8 D_01B0B9D8[];
-extern float D_01B1E338;
 
 void func_01B0CE38(EffectUpdate *update)
 {

@@ -34,7 +34,6 @@ typedef struct {
     void *node, *parent, *p8, *pC, *p10, *p14, *p18, *p1C, *p20, *p24, *p28, *p2C;
 } Args;
 
-extern int D_01B00528;
 extern int D_01B00530;
 extern u8 D_01B00540[];
 extern u8 D_01B006B0[];

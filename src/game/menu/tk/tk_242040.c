@@ -926,7 +926,6 @@ void func_00243EA8(void)
 extern int _tk_D_0069A870 __asm__("D_0069a870");
 extern u8 D_003241FC, D_003241FD, D_003241FE, D_003241FF;
 extern u8 D_00324200, D_00324201, D_00324202, D_00324203;
-extern void func_00245548(void);
 extern void TkMenuDrawScissorClear(void);
 
 void func_00243F90(void)
@@ -1246,9 +1245,7 @@ extern int _tk_D_0069A800 __asm__("D_0069a800");
 extern int _tk_D_0069A86C __asm__("D_0069a86c");
 
 extern void func_0021FF58(void);
-extern void func_0020DC20(int);
 int AtelEnterMenuCallback(int mode);
-extern void func_00201CD0(void);
 extern void func_0014E5E0(int);
 extern void func_00265B50(void);
 extern void TOMenuGetPadStatus(void);

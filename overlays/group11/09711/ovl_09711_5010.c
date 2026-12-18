@@ -19,7 +19,6 @@ typedef struct ChrInfo_09711 {
     float mtx1[16];    /* 0x90 */
 } ChrInfo_09711;
 
-extern double D_01B0B060;
 
 void *MsGetChrHandle(int);
 struct Chr;

@@ -45,9 +45,7 @@ typedef struct {
     void *f14;
 } Param6_09247;
 
-extern u8 D_01B009B0[];
 extern u8 D_01B009E0[];
-extern u8 D_01B00A10[];
 extern u8 D_01B00C20[];
 extern u8 D_01B00C38[];
 extern u8 D_01B00C58[];

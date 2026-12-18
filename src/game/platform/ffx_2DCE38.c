@@ -354,7 +354,6 @@ void func_002DD128(void *dst)
                      : "memory");
 }
 
-extern const Vec4 D_00566300;
 
 void func_002DD150(int unused0, int unused1, int unused2, int negate);
 INCLUDE_HASM("game/platform/ffx_2DCE38", func_002DD150);

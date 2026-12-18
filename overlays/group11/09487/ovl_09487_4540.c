@@ -11,9 +11,6 @@ extern u8 D_01B03408;
 
 extern void func_01B05A90(void *, void *, int);
 struct Chr;
-extern void func_00110550(int, int);
-extern void func_00110558(int, int);
-extern void func_00110810(int, int);
 
 #define SHARED_FN func_01B04540
 #define SHARED_S1 D_01B00AC8

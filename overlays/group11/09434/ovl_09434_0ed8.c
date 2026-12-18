@@ -42,7 +42,6 @@ extern u8 g_res_data[];
 extern u8 g_6a8[];
 extern u8 g_6c0[];
 extern u8 g_4778[];
-extern double g_dbl_7730;
 
 extern int ovl_get_se(int);
 extern void ovl_1d58(int, int, int, void *);

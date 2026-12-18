@@ -12,8 +12,6 @@ extern void func_01B0A568(void *);
 
 extern u8 D_01B008B0[];
 extern u8 D_01B008C8[];
-extern u8 D_01B00A80[];
-extern u8 D_01B006A0[];
 extern u8 D_01B00950[];
 extern u8 D_01B00E18[];
 extern u8 D_01B00C00[];

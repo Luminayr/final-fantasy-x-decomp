@@ -23,8 +23,6 @@ extern int func_001134A8(int);
 extern void func_00105018(int, int);
 extern int MsGetEff2Chr(int);
 extern void *MsGetChrHandle(int);
-extern u8 *func_001E5728(int, int *, int);
-extern void func_01B03700(void *, void *);
 extern void func_01B03300(void *, void *, int);
 
 extern void *D_01B0086C, *D_01B00870;

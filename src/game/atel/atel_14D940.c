@@ -663,14 +663,9 @@ extern char D_0056B578[];
 
 extern void func_00144A90(void);
 extern int MsBattleExeClear(void);
-extern void AtelSetShopRatio(int);
 extern void func_00138588(void);
-extern void func_001387D0(int, int, int);
-extern void func_0014AD58(int);
-extern void func_0014ADA8(void);
 extern void func_0014ADC8(void);
 extern void func_2058750(void);
-extern void func_0014D7B8(char *);
 extern int func_00138E60(ScrBlobQ *);
 extern int AtelGetMapIndex(ScrBlobQ *, int);
 extern void MsBattleInitAtEvent(int);
@@ -690,12 +685,10 @@ extern void AtelEventSetUpSep(ScrBlobQ *a, AtelSepHeader *b, int c);
 extern void func_00139A08(ScrBlobQ *);
 extern void AtelMapLoadNoCache(int);
 extern void func_00139748(int);
-extern void func_0014D8A8(void);
 extern void func_00139588(void);
 extern char *func_00139048(ScrBlobQ *p);
 extern void func_002D6C08(void);
 extern void AtelEventPlayMusic(ScrBlobQ *script);
-extern void func_0014AA00(void);
 extern void func_00138A48(void);
 
 void AtelEventSetUp(int id)

@@ -18,9 +18,6 @@ extern P8PppMgr g_mgr_6420[];
 extern u8 g_ovl_63e0[];
 extern u8 g_res_c2b0[];
 extern u8 g_data_03a0[];
-extern const double g_dbl_5fc0;
-extern const double g_dbl_5fc8;
-extern const double g_dbl_5fd0;
 extern void fn_4808(P8PObj *);
 
 extern P8PObj *func_01B04268(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);

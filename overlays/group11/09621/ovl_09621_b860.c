@@ -32,8 +32,6 @@ struct MsgB860 {
 };
 
 extern void func_001AAC18(float, float);
-extern void func_01B0BA60(void *);
-extern void func_01B0B840(void *);
 
 #define SHARED_FN func_01B0B860
 #include "shared/func_01B0B860_09557.inc.c"

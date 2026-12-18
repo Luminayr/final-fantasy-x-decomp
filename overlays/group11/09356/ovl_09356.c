@@ -9,7 +9,6 @@ extern u8 D_01B005C0[0x38];
 extern int D_01B013D0;
 extern int D_01B013C0[];
 extern u8 D_01B013E0[];
-extern int D_01B01420_dummy;
 extern float D_01B01420[4];
 extern float D_01B01430[4];
 extern float D_01B01440[4];

@@ -24,7 +24,6 @@ typedef struct {
     u8 f0C;
 } MsgC8F0;
 
-extern u8 g_sym_0680_ptr[];
 extern void *g_sym_0680;
 extern u8 g_sym_0690;
 extern u8 g_sym_0a60[];

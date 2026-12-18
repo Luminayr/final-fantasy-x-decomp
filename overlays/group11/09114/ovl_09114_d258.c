@@ -180,7 +180,6 @@ typedef struct {
 extern PositionLinkOwner D_01B04510;
 extern PositionLink D_01B04570[2];
 extern u8 D_01B04610[];
-extern u8 D_01B04630[];
 typedef struct {
     u8 pad00[0x30];
     float position[4];
@@ -198,7 +197,6 @@ extern P5Chr D_01B04B90;
 extern SceneTranslation D_01B04C30;
 extern SceneTranslation D_01B04C80[4];
 extern P6Node30 D_01B04DC0[18];
-extern P6Node30 D_01B04F70;
 extern P6RotNode30 D_01B05120[];
 extern P6RotNode30 D_01B05150;
 extern P6RotNode30 D_01B05180;

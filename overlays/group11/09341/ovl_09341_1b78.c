@@ -35,26 +35,17 @@ typedef struct {
     u8 b44;
 } SubB00;
 
-extern u32 D_01B00578;
 extern u32 D_01B00578_b;
 extern u32 D_01B00578_c;
 extern u8 D_01B00730[];
-extern u8 D_01B00760[];
-extern u8 D_01B00790[];
 extern u8 D_01B009B8[];
 extern u8 D_01B009D8[];
 extern u32 D_01B009F4;
 extern ColorObj1B78 D_01B00A00;
 extern SubA60 D_01B00A60;
-extern SubB00 D_01B00B00;
-extern VecObj1B78 D_01B00B50[3];
 extern u8 D_01B00BE0[3][0x150];
-extern u8 D_01B00FD0[];
 extern u8 D_01B010D0[];
-extern u8 D_01B011D0[];
-extern VecObj1B78 D_01B01210;
 extern u8 D_01B01240[];
-extern u8 D_01B01300[];
 extern u8 D_01B0DEC0[];
 extern u32 D_01B0DEEC;
 

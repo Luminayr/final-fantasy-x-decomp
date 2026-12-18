@@ -32,7 +32,6 @@ extern u8 D_01B00D20[];
 extern u8 D_01B015B0[];
 extern u8 D_01B01650[];
 extern HeapMgr D_01B17E88;
-extern HeapCfg *D_01B17EB4;
 extern u8 D_01DF2BE0[];
 extern u8 D_01CF2BE0[];
 

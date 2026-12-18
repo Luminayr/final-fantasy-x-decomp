@@ -14,8 +14,6 @@ extern int D_01B00540[];
 extern u8 D_01B00548[0x38];
 extern u8 D_01B00ED0[8];
 extern int D_01B00EC0; /* current bind target pointer */
-extern s32 D_00313CB4; /* eff_id */
-extern s32 D_00313E50; /* targets[0] */
 
 void func_01B005F0(W3Task *t);
 void func_01B00638(W3Task *t);

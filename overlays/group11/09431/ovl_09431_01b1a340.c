@@ -38,12 +38,9 @@ typedef struct {
     ObjA340 *obj;           /* 0x04 */
 } ArgA340;
 
-extern u8 g_sym_0b08[];
-extern u8 g_sym_08e0[];
 extern u8 g_sym_08b0[];
 extern u8 g_sym_0b28[];
 extern void *g_ptr_2e0d4;
-extern u8 g_sym_2e0a8[];
 extern s32 g_tbl_06a0[];
 extern void *g_ptr_0730;
 

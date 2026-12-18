@@ -14,8 +14,6 @@ typedef struct {
     Obj4D68 *obj;       /* 0x04 */
 } Arg4D68;
 
-extern u8 g_sym_0908[];
-extern u8 g_sym_1cb0[];
 extern void *g_ptr_1cdc;
 
 extern void func_01B0F910(void *msg);

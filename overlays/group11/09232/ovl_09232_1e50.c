@@ -8,7 +8,6 @@ extern float D_01B009D0[4];
 extern float D_01B00AA0[4];
 extern int D_01B00AB4;
 
-extern void func_0010D728(int);
 extern void func_0010DB58(int, float, float, float, int, int, int, int, float);
 struct Chr;
 

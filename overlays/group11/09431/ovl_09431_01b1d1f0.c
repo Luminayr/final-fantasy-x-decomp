@@ -44,9 +44,7 @@ typedef struct {
     u16 pad0A;
 } MsgBC28_09431;
 
-extern u8 g_sym_0b28[];
 extern void *g_ptr_2e0d4;
-extern u8 g_sym_2e0a8[];
 
 extern void func_01B2BC98(void *m);
 extern void func_01B2BC28(void *m);

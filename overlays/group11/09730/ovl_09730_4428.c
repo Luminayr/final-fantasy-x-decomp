@@ -18,9 +18,6 @@ extern void func_01B04D30(void *, float);
 extern void func_01B05428(void *, void *, int);
 extern void func_01B05478(void *);
 struct Chr;
-extern void func_00110550(int, int);
-extern void func_00110558(int, int);
-extern void func_00110810(int, int);
 
 int func_01B04428(void *a0)
 {

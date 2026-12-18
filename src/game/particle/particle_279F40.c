@@ -408,7 +408,6 @@ void func_0027A9D0(T6_PObj *o, PtEmitter *k, T6_PrEnt *ctx)
 
 #include "vu0.h"
 extern void op_rot_m_z(void *, void *, float);
-extern float func_002B3DB0(float);
 
 void func_0027ABB0(Particle *p, PtEmitter *k, T6_PSysW *s)
 {

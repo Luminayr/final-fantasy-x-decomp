@@ -7,7 +7,6 @@ extern int D_01B00908;
 extern u8 D_01B00A60[];
 extern u8 D_01B00AC0[];
 extern u8 D_01B00D00[];
-extern u8 D_01B00D20[];
 extern u8 D_01B00D60[];
 typedef struct {
     P6Node30 position;
@@ -18,16 +17,13 @@ typedef struct {
 
 extern MotionNode_09657 D_01B052D0;
 extern u8 D_01B05310[];
-extern u8 D_01B06BF0[];
 extern u8 D_01B06E10[];
-extern u8 D_01B071A0[];
 extern SceneTranslation D_01B071F0[2];
 extern u8 D_01B07350[];
 extern P6Node30 D_01B07440;
 extern u8 D_01B07770[];
 extern P6RotNode30 D_01B077A0;
 extern u8 D_01B07FB0[];
-extern u8 D_01B08100[];
 
 extern u8 D_01B07350_b[];
 extern u8 D_01B07350_c[];

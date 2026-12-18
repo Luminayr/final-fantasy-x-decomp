@@ -9,8 +9,6 @@ extern int D_01B005DC;
 extern int D_01B005E0;
 extern void *D_01B005EC;
 
-extern int func_001CDAF8(void *);
-extern void func_001CDC58(void *, int);
 
 int func_01B01A00(void)
 {

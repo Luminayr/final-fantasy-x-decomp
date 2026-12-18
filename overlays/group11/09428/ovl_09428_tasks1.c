@@ -2,9 +2,6 @@
 extern int D_00313E48;
 void func_0019FDF0(void *);
 extern int D_01B01B20;
-extern void *D_01B00540[];
-extern u8 D_01B00548[];
-extern u8 D_01B01C70[];
 void func_01B00580(W3Task *t);
 void func_01B007D0(W3Task *t);
 void func_01B00818(W3Task *t);

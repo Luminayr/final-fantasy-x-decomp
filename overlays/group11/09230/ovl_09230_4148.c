@@ -59,9 +59,7 @@ typedef struct {
     Node_09230 *n;
 } Arg42B8;
 
-extern u8 D_01B020E0[];
 struct Chr;
-extern void func_00110C30(struct Chr *chr, s32 i, float v);
 
 static inline void init_node(Node_09230 *n, Node_09230 *p, void *vtbl)
 {

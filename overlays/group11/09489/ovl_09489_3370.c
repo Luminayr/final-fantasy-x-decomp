@@ -70,7 +70,6 @@ extern int MsSetChrTransparent(int id, float f, int b), MsSetChrVisible(int a, i
 extern int MsGetDamageInfo(int, int, int *, int *, int *), MsEffectCheckMotion(int v);
 extern void MsEffectEndMotion(int id, int value), func_001CDD38(int);
 extern void func_01B030F0(DamageEffect *, TargetGroup_09489_3370 *, float *, int, float);
-extern s8 MsEffectGetTargetFlag(u8 id);
 extern u8 *MsGetBattleList(int, int *);
 
 #define DEF_CALL1(name) static __inline__ void call_##name(void *a) { void *m[1]; m[0] = a; name(m); }

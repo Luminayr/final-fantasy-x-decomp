@@ -11,7 +11,6 @@ typedef struct {
     float v[4];
 } KickVec;
 
-extern void kickParV(RcefMainCtx *ctx, RcefObj *o, int idx, int sub, KickVec vec);
 extern void func_001A3000(int chr, int a1, float out[4]);
 extern u8 D_01B00608[8];
 extern u8 D_01B00610[8];

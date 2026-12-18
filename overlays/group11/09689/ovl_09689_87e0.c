@@ -7,7 +7,6 @@ extern void func_01B11D08(void *);
 extern void func_01B0A708(void *);
 
 extern u8 D_01B009E0[];
-extern float D_01B12CF0;
 
 typedef struct {
     void *a;

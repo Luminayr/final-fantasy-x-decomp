@@ -1,7 +1,5 @@
 #include "rcef_overlay.h"
-extern int D_00313E48;
 void func_0019FDF0(void *);
-extern int D_01B01ABC;
 extern int D_01B00540[];
 extern u8 D_01B00548[];
 extern u8 D_01B01C10[];

@@ -55,16 +55,11 @@ typedef struct {
 } Work38B8;
 
 extern InfoE48 D_01B00E48;
-extern u8 D_01B0BC30[];
 extern OvlState_09209_01b03780 *D_01B0BD58;
 
-extern void func_01B02FF0(void *);
 extern void func_01B05750(int, int);
 extern void func_01B05EA8(int, float, float, float, int);
-extern void func_01B07648(void *, void *, int, int, int, int, float);
-extern void func_01B07AB8(void *, void *);
 extern void func_01B0AFB8(void *, int, int, float, float);
-extern void func_01B0B788(void *, int, int);
 
 void func_01B03780(void)
 {

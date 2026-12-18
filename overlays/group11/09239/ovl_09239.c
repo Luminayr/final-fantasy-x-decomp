@@ -18,7 +18,6 @@ extern int D_01B010E0[7];
 extern int D_01B01100[7];
 extern u8 D_01B01120[];
 extern s32 D_00313E48;
-extern s32 D_00313E4C;
 extern s32 D_00313E50_a[] __asm__("D_00313E50");
 
 void *func_002EF0D0(void *dst, int val, int size);

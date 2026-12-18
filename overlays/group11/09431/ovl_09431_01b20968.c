@@ -22,7 +22,6 @@ typedef struct {
     u32 w0C;
 } Arg20968;
 
-extern u8 D_01B19A40[];
 
 void func_01B20968(Arg20968 *arg)
 {

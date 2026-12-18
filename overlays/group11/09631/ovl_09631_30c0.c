@@ -54,7 +54,6 @@ typedef struct {
 } Ovl09631Work_09631;
 
 extern Ovl09631Work_09631 *D_01B0A1E0;
-extern u8 D_01B0A0B8[];
 
 extern void func_01B05138(s32, void *, void *);
 extern float func_01B06D50(float, float, float, float);
@@ -63,10 +62,6 @@ extern void func_01B019A8(void *, s32);
 extern void func_01B09E70(void *, s32, s32, float, float);
 extern void func_01B057B8(s32);
 extern void func_01B05F88(void *);
-extern void func_01B066D8(void *, void *);
-extern s32 func_01B06268(void *, void *, s32, s32, s32, s32, float);
-extern void func_01B09A88(void *, s32);
-extern void func_01B09B90(void *, s32);
 
 void func_01B030C0(void) {
     Ovl09631Work_09631 *w = D_01B0A1E0;

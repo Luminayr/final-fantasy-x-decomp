@@ -60,7 +60,6 @@ typedef struct {
     float f20;
 } FadeObj58F0;
 
-extern u8 D_01B00000[];
 extern float D_01B00670[];
 extern void *D_01B00680;
 extern float D_01B00688;
@@ -68,7 +67,6 @@ extern u8 D_01B00690;
 extern u8 D_01B00830[];
 extern u8 D_01B00A98[];
 extern u8 D_01B00B00[];
-extern u8 D_01B00B60[];
 extern u8 D_01B00B80[];
 extern u8 D_01B00C00[];
 extern u8 D_01B00CD0[];

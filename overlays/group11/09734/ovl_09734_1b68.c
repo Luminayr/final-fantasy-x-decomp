@@ -13,7 +13,6 @@ extern u8 D_006A3AB0[];
 
 void func_002DCE38(void *a, void *b, void *c);
 
-extern char D_01B02AC0[],D_01B02AE8[],D_01B02B18[];
 
 int func_01B011C8(Slot80 *p)
 {

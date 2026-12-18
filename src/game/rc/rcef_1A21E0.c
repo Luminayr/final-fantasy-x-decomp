@@ -283,7 +283,6 @@ void func_001A2698(int a, int b, int c, int d)
                          : "memory");
     }
 }
-extern double D_0056DE08;
 void func_001A32F8(Vec4 *out, float a);
 
 void func_001A2880(float angle)
@@ -634,8 +633,6 @@ float func_001A31D0(int id) {
     return v;
 }
 
-extern double D_0056DE10;
-extern double D_0056DE18;
 double func_002E8D40(double, double);
 
 float func_001A3200(float angle) {

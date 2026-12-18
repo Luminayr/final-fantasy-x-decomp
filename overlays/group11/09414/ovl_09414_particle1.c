@@ -1,5 +1,4 @@
 #include "particle_runtime.h"
-extern u8 D_006A3930[],D_006A3970[],D_006A39B0[],D_006A3A70[],D_006A3AB0[];
 extern HeapMgr D_01B00478;
 extern int D_01B00458;
 int func_01B01EB0(char *,...);

@@ -50,12 +50,8 @@ extern u8 g_sym_14c8[];
 extern u8 g_sym_7b58[];
 extern void *g_sym_7b84;
 
-extern void fn_01b10348(void *);
 extern void fn_01b12740(void *);
-extern void fn_01b15718(void *);
-extern void fn_01b14ea8(void *);
 extern void fn_01b14e70(void *);
-extern void fn_01b16770(void *);
 
 #define BASE30(s, i)  ((Obj5008 *)((u32)((i) * 0x30) + (u32)(s)))
 #define BASE150(s, i) ((Obj5008 *)((u32)((i) * 0x150) + (u32)(s)))

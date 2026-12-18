@@ -33,17 +33,12 @@ typedef struct {
 } Data6A0;
 
 extern u32 D_01B00690;
-extern Data6A0 D_01B006A0;
-extern u8 D_01B006F0[];
 extern u32 D_01B006F4;
 extern u32 D_01B006F8;
-extern u8 D_01B00880[];
 extern u8 D_01B008B0[];
 extern u8 D_01B00AD8[];
 extern u8 D_01B00AF8[];
-extern u8 D_01B00B20[];
 extern u8 D_01B07910[];
-extern u8 D_01B07A30[];
 extern List7B20 D_01B07B20;
 extern u8 D_01B08060[];
 extern u8 D_01B080A0[];
@@ -53,9 +48,7 @@ extern u8 D_01B08240[];
 extern u8 D_01B082D0[];
 extern u8 D_01B086C0[];
 extern u8 D_01B08AB0[];
-extern u8 D_01B08DB0[];
 extern u8 D_01B090B0[];
-extern u8 D_01B090E8[];
 extern u8 D_01B15B78[];
 extern u32 D_01B15BA4;
 

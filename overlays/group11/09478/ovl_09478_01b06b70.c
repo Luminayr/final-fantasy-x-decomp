@@ -45,8 +45,6 @@ extern void func_01B04190(void);
 extern void func_01B04360(void *, void *, float (*)[4], float (*)[4], float (*)[4], float (*)[4], u64, s32, float);
 extern void func_01B04270(void);
 extern void func_01B0A560(s32, float (*)[4]);
-extern void *func_01B0B330(void *);
-extern void func_01B0B4F8(void *);
 
 static inline void wrap_angle(float *dst, float delta)
 {

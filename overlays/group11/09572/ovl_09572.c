@@ -8,7 +8,6 @@
 
 extern int D_01B00540[];
 extern u8 D_01B00548[0x38];
-extern u8 D_01B00CC8[];
 extern u8 D_01B00CD0[8];
 extern int D_01B00CC0; /* blink tick counter */
 

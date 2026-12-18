@@ -11,7 +11,6 @@ INCLUDE_HASM("game/sa/sa_task", func_00171530);
 
 INCLUDE_HASM("game/sa/sa_task", func_00171568);
 
-extern int func_002EF240(char *format, ...);
 
 void func_001715C0(char *message);
 INCLUDE_HASM("game/sa/sa_task", func_001715C0);

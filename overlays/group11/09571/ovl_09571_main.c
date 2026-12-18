@@ -44,8 +44,6 @@ extern void func_01B010C8(void *);
 struct Chr;
 extern void func_00107428(struct Chr *chr, int bone, struct Vec4 *in, struct Vec4 *out);
 extern void *func_0013B150(int);
-extern int func_001CDAF8(void *);
-extern void func_001CDC58(void *, int);
 extern void func_001CDDD8(void *);
 
 void func_01B00898(void)
