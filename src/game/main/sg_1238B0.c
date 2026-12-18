@@ -31,33 +31,29 @@ typedef struct SgVertexPair {
 
 void func_00123BAC(SgVertexPair *dst, const u16 *indices, int count)
 {
-    register u32 vertices __asm__("$15"); /* DEBT(REG): vertices in $15 holds the base of the indexed vertex attribute array. */
-    register u32 normals __asm__("$24"); /* DEBT(REG): normals in $24 holds the base of the indexed vertex attribute array. */
-    register u32 index __asm__("$8"); /* DEBT(REG): index in $8 holds the record selector used to address the next vertex. */
-    register const u_long128 *src __asm__("$9"); /* DEBT(REG): src in $9 holds the computed address of the indexed vertex data. */
-    register u_long128 position __asm__("$11"); /* DEBT(REG): position in $11 holds the fetched attribute quadword retained for output. */
-    register u_long128 normal __asm__("$10"); /* DEBT(REG): normal in $10 holds the fetched attribute quadword retained for output. */
-    register int zero __asm__("$0"); /* DEBT(REG): zero in $0 holds the architectural zero operand of the loop branch. */
-
-    __asm__("lui %0, %%hi(D_00580E00)" : "=r"(vertices)); /* DEBT(FAKE) */
-    __asm__ volatile("lw %0, %%lo(D_00580E00)(%0)" : "+r"(vertices) : : "memory");
-    __asm__("lui %0, %%hi(D_00580E04)" : "=r"(normals)); /* DEBT(FAKE) */
-    __asm__ volatile("lw %0, %%lo(D_00580E04)(%0)" : "+r"(normals) : : "memory");
-    do {
-        __asm__(""); /* DEBT(ORDER): Keep memory accesses on their original side of the update of index. */
-        index = indices[0];
-        src = (const u_long128 *)((index << 4) + vertices);
-        __asm__ volatile("lq %0, 0(%1)" : "=r"(position) : "r"(src) : "memory");
-        index = indices[1];
-        src = (const u_long128 *)((index << 4) + normals);
-        __asm__ volatile("lq %0, 0(%1)" : "=r"(normal) : "r"(src) : "memory");
-        dst->position = position;
-        dst->normal = normal;
-        __asm__ volatile("addi     %0, %0, -1\n"
-                         "addi     %1, %1, 4\n"
-                         "addi     %2, %2, 0x30"
-                         : "+r"(count), "+r"(indices), "+r"(dst));
-    } while (zero != count);
+    __asm__ volatile("lui      $15, %%hi(D_00580E00)\n"
+                     "lw       $15, %%lo(D_00580E00)($15)\n"
+                     "lui      $24, %%hi(D_00580E04)\n"
+                     "lw       $24, %%lo(D_00580E04)($24)\n"
+                     "1:\n"
+                     "lhu      $8, 0(%1)\n"
+                     "sll      $8, $8, 4\n"
+                     "addu     $9, $8, $15\n"
+                     "lq       $11, 0($9)\n"
+                     "lhu      $8, 2(%1)\n"
+                     "sll      $8, $8, 4\n"
+                     "addu     $9, $8, $24\n"
+                     "lq       $10, 0($9)\n"
+                     "sq       $11, 0(%0)\n"
+                     "sq       $10, 0x10(%0)\n"
+                     "addi     %2, %2, -1\n"
+                     "addi     %1, %1, 4\n"
+                     "addi     %0, %0, 0x30\n"
+                     "bne      $0, %2, 1b\n"
+                     "nop"
+                     : "+r"(dst), "+r"(indices), "+r"(count)
+                     :
+                     : "$8", "$9", "$10", "$11", "$15", "$24", "memory");
 }
 
 void func_00123C00(u_long128 *out, const s32 *coords);
@@ -81,33 +77,30 @@ void func_00123C6C(void)
 
 void func_00123C78(Quad *dst, const u8 *indices, int count, int stride)
 {
-    register u32 vertices __asm__("$15"); /* DEBT(REG): vertices in $15 holds the base of the indexed vertex attribute array. */
-    register int zero __asm__("$0"); /* DEBT(REG): zero in $0 holds the architectural zero operand of the loop branch. */
-    register unsigned index __asm__("$8"); /* DEBT(REG): index in $8 holds the record selector used to address the next vertex. */
-    register u8 *vertex __asm__("$9"); /* DEBT(REG): vertex in $9 holds the computed address of the indexed vertex data. */
-
-    __asm__("lui %0, %%hi(D_00580E00)" : "=r"(vertices)); /* DEBT(FAKE) */
-    __asm__ volatile("lw %0, %%lo(D_00580E00)(%0)" : "+r"(vertices) : : "memory");
-    do {
-        index = *(const u16 *)indices;
-        vertex = (u8 *)((index << 4) + vertices);
-        indices += stride;
-        __asm__ volatile("lqc2     $vf8, 0(%2)\n"
-                         "vmulax.xyzw ACC, $vf4, $vf8x\n"
-                         "vmadday.xyzw ACC, $vf5, $vf8y\n"
-                         "vmaddaz.xyzw ACC, $vf6, $vf8z\n"
-                         "vmaddw.xyzw $vf12, $vf7, $vf8w\n"
-                         "vdiv     Q, $vf0w, $vf12w\n"
-                         "vwaitq\n"
-                         "vmulq.xyzw $vf12, $vf12, Q\n"
-                         "vftoi4.xyzw $vf13, $vf12\n"
-                         "sqc2     $vf13, 0(%3)\n"
-                         "addi     %0, %0, 0x10\n"
-                         "addi     %1, %1, -1"
-                         : "+r"(dst), "+r"(count)
-                         : "r"(vertex), "r"(dst)
-                         : "memory");
-    } while (zero != count);
+    __asm__ volatile("lui      $15, %%hi(D_00580E00)\n"
+                     "lw       $15, %%lo(D_00580E00)($15)\n"
+                     "1:\n"
+                     "lhu      $8, 0(%1)\n"
+                     "addu     %1, %1, %3\n"
+                     "sll      $8, $8, 4\n"
+                     "addu     $9, $8, $15\n"
+                     "lqc2     $vf8, 0($9)\n"
+                     "vmulax.xyzw ACC, $vf4, $vf8x\n"
+                     "vmadday.xyzw ACC, $vf5, $vf8y\n"
+                     "vmaddaz.xyzw ACC, $vf6, $vf8z\n"
+                     "vmaddw.xyzw $vf12, $vf7, $vf8w\n"
+                     "vdiv     Q, $vf0w, $vf12w\n"
+                     "vwaitq\n"
+                     "vmulq.xyzw $vf12, $vf12, Q\n"
+                     "vftoi4.xyzw $vf13, $vf12\n"
+                     "sqc2     $vf13, 0(%0)\n"
+                     "addi     %0, %0, 0x10\n"
+                     "addi     %2, %2, -1\n"
+                     "bne      $0, %2, 1b\n"
+                     "nop"
+                     : "+r"(dst), "+r"(indices), "+r"(count)
+                     : "r"(stride)
+                     : "$8", "$9", "$15", "memory");
 }
 
 void func_00123CD0(void)
