@@ -5,8 +5,7 @@ void func_01B04540(AnimatedParticlePool *pool, float *matrix, float gravity, flo
     float *destination = pool->matrix;
     /* DEBT(REG): Test the matrix in a2 while a1 retains the copy source. */
     register float *source __asm__("$6") = matrix;
-    /* DEBT(REG): Both comparisons use f0 across the gravity branch. */
-    register float zero __asm__("$f0") = 0.0f;
+    float zero = 0.0f;
 
     if (gravity != zero) {
         pool->gravity_on = 1;
@@ -15,8 +14,8 @@ void func_01B04540(AnimatedParticlePool *pool, float *matrix, float gravity, flo
         pool->gravity_on = 0;
         /* DEBT(ORDER): Reload zero on the disabled gravity path. */
         __asm__("" : : : "$f0");
-        zero = 0.0f;
     }
+    zero = 0.0f;
 
     /* DEBT(FAKE): Reproduce the explicit nop before the drag comparison. */
     __asm__ volatile("nop");

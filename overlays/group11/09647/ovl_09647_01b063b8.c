@@ -35,6 +35,7 @@ void func_01B063B8(TaskArg63B8 *s2) {
     void *m3C[1];
     void *m40[1];
     u8 *s4 = s2->work;
+    u8 *dstPtr;
 
     *(float *)(s4 + 0x18) += 1.0f / 30.0f;
     switch (*(u8 *)(s4 + 0x1C)) {
@@ -54,10 +55,10 @@ void func_01B063B8(TaskArg63B8 *s2) {
 
         {
             void **p = &args[P6_SECOND];
-            /* DEBT(REG): Keep the fourth link argument in v1 across scale setup. */
-            register u8 *dF80 __asm__("$3") = D_01B00F80;
+            u8 *dF80 = D_01B00F80;
             args[P6_SECOND] = s4 + 0x3C0;
-            p[3] = dF80;
+            dstPtr = dF80;
+            p[3] = dstPtr;
             *(float *)(s4 + 0x3B0) = 1.0f;
             *(float *)(s4 + 0x3B4) = 1.0f;
             *(float *)(s4 + 0x3B8) = 1.0f;
@@ -86,7 +87,8 @@ void func_01B063B8(TaskArg63B8 *s2) {
         v4 = 4;
         pB00[9] = f - c1;
         *(float *)(s4 + 0x64) = c2;
-        *(u8 *)(s4 + 0x1C) = v4;
+        dstPtr = s4 + 0x1C;
+        *dstPtr = v4;
     }
     case 4: {
         u8 *p110 = s4 + 0x110;

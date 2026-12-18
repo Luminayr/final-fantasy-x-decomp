@@ -62,15 +62,12 @@ s32 func_01B01DF0(Slot80 *a0)
     v90[2] = 0.0f;
     v90[3] = 0.0f;
     {
-        /* DEBT(REG): Keep a1 in $5 to avoid an extra move. */
-        s32 a1;
-        s32 a0_val = D_01B00658;
-        /* DEBT(ORDER): Keep a0_val, a1 live across this instruction boundary. */
-        __asm__("" : "+r"(a0_val) : "r"(a1));
-        a1 = D_01B0082C;
+        s32 *chrSlot = &D_01B00658;
+        s32 a0_val = *chrSlot;
+        s32 a1 = D_01B0082C;
         func_00107428((struct Chr *)a0_val, a1, 0, (struct Vec4 *)v80);
+        func_001072F8((struct Chr *)*chrSlot, D_01B00830, m0);
     }
-    func_001072F8((struct Chr *)D_01B00658, D_01B00830, m0);
     func_01B02E90(m1, 1000.0f);
     func_002DCE38(m0, m0, m1);
     func_002DCE08(v90, m0, v90);

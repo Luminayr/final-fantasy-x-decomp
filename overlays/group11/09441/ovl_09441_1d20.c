@@ -9,10 +9,10 @@ static inline void copy_vec(void *dst, void *src) {
 }
 
 /* DEBT(FAKE): This copy loads the center into $7 before preparing the stack destination. */
-#define copy_vec_r(dst, src) do { \
+#define copy_vec_r(dst, src) { \
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory"); \
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory"); \
-} while (0)
+}
 
 extern void func_01B03458(s32, float *);
 
@@ -21,8 +21,7 @@ void func_01B01D20(void) {
     float v1[4];
     float v2[4];
     SceneWork_09441 *s = D_01B093A8;
-    /* DEBT(REG): Keep the center address across both vector copies. */
-    register float *center __asm__("$20") = s->center;
+    float *center = s->center;
 
     copy_vec(s->objects[0].trans.f, center);
     v1[0] = 0.0f;
@@ -44,8 +43,7 @@ void func_01B01D20(void) {
     v2[2] = 105.0f;
     v2[3] = 1.0f;
     {
-        /* DEBT(REG): Prepare the output vector in $5 before zeroing the offset. */
-        register float *a1 __asm__("$5") = v0;
+        float *a1 = v0;
         v2[0] = 0.0f;
         v2[1] = 0.0f;
         func_01B06A80(v1, a1, v2);

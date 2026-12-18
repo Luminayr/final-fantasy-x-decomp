@@ -1,10 +1,10 @@
 #include "p8_motion.h"
 #include "common.h"
 
-#define COPY_VEC4(dst, src) do { \
+#define COPY_VEC4(dst, src) { \
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory"); \
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory"); \
-} while (0)
+}
 
 static __inline__ void copy_vec4_a3(void *dst, void *src)
 {
@@ -87,8 +87,6 @@ void func_01B01CD8(Sub1CD8 *s)
         float *a0;
         float f0;
         float *a2;
-        /* DEBT(ORDER): Schedule the scalar and vector address together before clearing v780. */
-        __asm__("");
         f1 = -3.5f;
         a0 = v20;
         f0 = 1.0f;
