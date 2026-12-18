@@ -2035,8 +2035,8 @@ u8 *func_002C0068(OmdH *omdArg, OpMdDrawReq *reqArg)
         {
             u64 g0;
             register u64 d0 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-            register u64 r118 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
-            register u64 r128 __asm__("$6"); /* DEBT(REG): hold the TEX0 register ID in a2 through packet setup. */
+            u64 r118;
+            u64 r128;
             __asm__("" :  : "r"(vtxBuf), "r"(fogBuf)); /* DEBT(ORDER): env1 lo after sd 0x100, before sd 0x118 */
             env0 = &D_006F2CE0;
             g0 = 0x4000000000008001ULL;
