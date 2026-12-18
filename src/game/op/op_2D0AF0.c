@@ -1033,199 +1033,154 @@ void func_002DCEC8(void *a, void *b);
 void op_unit_m_scale(void *m, float a);
 void func_002B56D8(void *a, void *b, void *c);
 
-/* DEBT(ORDER): empty asm statements that keep the original instruction order (ORD) and hide a register's value from
- * the optimizer (OPQ); they emit no code */
-#define ORD(x) __asm__("" : : "r"(x))
-#define OPQ(x) __asm__ volatile("" : "+r"(x))
-
-/* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for explicit nop padding. */
 void func_002D1AB8(OmdH *p0, OpMdDrawReq *p1, u8 *p2, Vec4 *p3, int p4, u32 p5, u32 p6)
 {
-    /* DEBT(REG): the second half is one asm block in the original, working in fixed registers; every register it
-     * names is pinned */
-    register int zero __asm__("$0");
-    u64 v0;
-    u64 v1;
-    register u32 a0 __asm__("$4");
-    register u32 t0 __asm__("$8");
-    register u32 t1 __asm__("$9");
-    register u32 t2 __asm__("$10");
-    register u32 t3 __asm__("$11");
-    register u32 t4 __asm__("$12");
-    register u32 t5 __asm__("$13");
-    register u32 t6 __asm__("$14");
-    register u32 t7 __asm__("$15");
-    register u32 s0 __asm__("$16");
-    register Vec4 *s1 __asm__("$17");
+    /* DEBT(REG): original binary puts &p3[4] and dead 0x70003f00 in $s0 (and preserves unused p2 in $s6). */
+    register Vec4 *m4 __asm__("$16");
 
     {
-        /* DEBT(REG)/DEBT(ORDER): the second argument is loaded first and the matrix pointer is formed last (in the
-         * delay slot); the empty asm statements keep that order and the prologue order */
         void *a1;
-        __asm__("");
+        __asm__(""); /* DEBT(ORDER): keeps prologue and first func_002DCEC8 arg setup order */
         a1 = p1->localMatrix;
-        s0 = (u32)&p3[4];
+        m4 = &p3[4];
         func_002DCEC8(p3, a1);
     }
     func_002DCEC8(&p3[1], (Vec4 *)p1->localMatrix + 1);
     func_002DCEC8(&p3[2], (Vec4 *)p1->localMatrix + 2);
-    op_unit_m_scale((void *)s0, (float)p4 * 0.000244140625f);
-    func_002B56D8((void *)s0, p3, (void *)s0);
-    __asm__(""); /* DEBT(ORDER): the copy below stays after the calls */
-    /* DEBT(REG): the asm block of the original works on its own copy of these arguments */
-    s1 = p3;
-    s1[7].x = 1048576.0f;
-    s1[7].y = 1048576.0f;
-    s0 = 0x70003F00; OPQ(s0);
-    /* DEBT(FAKE): keep the unused third argument in a register (it is an input of the original asm block) and
-     * steer the allocation order of the fifth */
-    __asm__ volatile("lqc2     $vf28, 0x0(%0)\n"
-                     "lqc2     $vf29, 0x10(%0)\n"
-                     "lqc2     $vf30, 0x20(%0)\n"
-                     "lqc2     $vf31, 0x30(%0)\n"
-                     "lqc2     $vf24, 0x40(%0)\n"
-                     "lqc2     $vf25, 0x50(%0)\n"
-                     "lqc2     $vf26, 0x60(%0)\n"
-                     "lqc2     $vf27, 0x70(%0)"
-                     :
-                     : "r"(s1)
-                     : "memory");
-    {
-        u32 c0, c1, c3;
-        c0 = (s32)0x40400000; 
-        c1 = (s32)0x3F000000;
-        __asm__ volatile("pextlw %0, %1, %0" : "+r"(c0) : "r"(c1));
-        __asm__ volatile("qmtc2.ni %0, $vf18" : : "r"(c0));
-        __asm__ volatile("pextlw %0, %1, %2" : "=r"(c3) : "r"(p6), "r"(p5));
-        __asm__ volatile("qmtc2.ni %0, $vf19" : : "r"(c3));
-        __asm__ volatile("vitof0.xyzw $vf19, $vf19");
-        __asm__ volatile("pcpyld %0, %1, %2" : "=r"(t6) : "r"(p6), "r"(p5));
-        ORD(p2);
-        c3 = 0x1000; 
-        __asm__ volatile("pextlw %0, %0, %0" : "+r"(c3));
-        __asm__ volatile("pextlw %0, %0, %0" : "+r"(c3));
-        __asm__ volatile("pdivw %0, %1" : : "r"(c3), "r"(t6));
-    }
-    __asm__ volatile("pmflo %0" : "=r"(t7));
-    t1 = (u32)p1->geometry.tables.points; OPQ(t1);
-    t3 = (u32)p1->geometry.tables.normals; 
-    t4 = (u32)p0->vna; OPQ(t4);
-    if (t4 == 0) {
-        goto L_002D1C9C;
-    }
-    __asm__ volatile("add %0, %1, %2" : "=r"(t4) : "r"(t4), "r"(p0));
-    t4 += 0x10; OPQ(t4);
-    t0 = (u16)p0->vc; 
-L_002D1BE4:
-    if ((s32)t0 <= 0) {
-        goto L_002D1D38;
-    }
-    __asm__ volatile("addi     %0, %0, -0x1\n"
-                     "lqc2     $vf1, 0x0(%3)\n"
-                     "vmulax.xyzw ACC, $vf24, $vf1x\n"
-                     "vmadday.xyzw ACC, $vf25, $vf1y\n"
-                     "vmaddaz.xyzw ACC, $vf26, $vf1z\n"
-                     "vmaddw.xyzw $vf1, $vf0, $vf1w\n"
-                     "vftoi0.xyzw $vf1, $vf1\n"
-                     "qmfc2.ni %1, $vf1\n"
-                     "prot3w   %2, %1"
-                     : "+r"(t0), "=r"(v0), "=r"(v1)
-                     : "r"(t1)
-                     : "memory");
-    v0 = v0 << 32; OPQ(v0); /* dsll32 */
-    v1 = v1 << 32; /* dsll32 */
-    v0 = (s64)v0 >> 32; OPQ(v0); /* dsra32 */
-    v1 = (s64)v1 >> 32; /* dsra32 */
-    __asm__ volatile("pcpyld %0, %1, %2" : "=r"(v0) : "r"(v1), "r"(v0));
-    __asm__ volatile("pdivw %0, %1" : : "r"(v0), "r"(t6));
-    __asm__ volatile("pmfhi %0" : "=r"(t5));
-    __asm__ volatile("pmultw %0, %1, %2" : "=r"(t5) : "r"(t5), "r"(t7));
-    __asm__ volatile("pmflo %0" : "=r"(t5));
-    __asm__ volatile("pexcw %0, %1" : "=r"(t5) : "r"(t5));
-    t2 = *(u16 *)t4; 
-    t4 += 0x2; /* delay slot */
-    if (t2 == 0) {
-        goto L_002D1C90;
-    }
-L_002D1C44:
-    v0 = *(u16 *)t4; 
-    v0 = v0 << 4; /* dsll */
-    __asm__ volatile("add %0, %1, %2" : "=r"(v1) : "r"(v0), "r"(t3));
-    __asm__ volatile("lqc2 $vf1, 0x0(%0)" : : "r"(v1) : "memory");
-    __asm__ volatile("vmove.w $vf1, $vf0");
-    __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf1x");
-    __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf1y");
-    __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf1z");
-    __asm__ volatile("vmaddw.xyzw $vf17, $vf0, $vf1w");
-    __asm__ volatile("vaddx.xy $vf17, $vf17, $vf18x");
-    __asm__ volatile("vmuly.xy $vf17, $vf17, $vf18y");
-    __asm__ volatile("vftoi12.xyzw $vf17, $vf17");
-    __asm__ volatile("qmfc2.ni %0, $vf17" : "=r"(a0));
-    __asm__ volatile("paddw %0, %1, %2" : "=r"(a0) : "r"(a0), "r"(t5));
-    __asm__ volatile("add %0, %1, %2" : "=r"(v0) : "r"(v0), "r"(s1));
-    __asm__ volatile("addi %0, %0, -0x1" : "+r"(t2));
-    __asm__ volatile("sq $4, 0x0(%0)" : : "r"(v0) : "memory");
-    t4 += 0x2; /* delay slot */
-    if ((s32)t2 > 0) {
-        goto L_002D1C44;
-    }
-L_002D1C90:
-    /* asm, so that the compiler does not duplicate it in front of the inner loop */
-    __asm__ volatile("addiu %0, %0, 0x10" : "+r"(t1));
-    goto L_002D1BE4;
-L_002D1C9C:
-    ORD(t4); /* DEBT(FAKE): keeps the load below out of the delay slot of the branch to here */
-    t0 = (u16)p0->vc; 
-L_002D1CA0:
-    if ((s32)t0 <= 0) {
-        goto L_002D1D38;
-    }
-    __asm__ volatile("addi     %0, %0, -0x1\n"
-                     "lqc2     $vf1, 0x0(%3)\n"
-                     "vmulax.xyzw ACC, $vf24, $vf1x\n"
-                     "vmadday.xyzw ACC, $vf25, $vf1y\n"
-                     "vmaddaz.xyzw ACC, $vf26, $vf1z\n"
-                     "vmaddw.xyzw $vf1, $vf0, $vf1w\n"
-                     "vftoi0.xyzw $vf1, $vf1\n"
-                     "qmfc2.ni %1, $vf1\n"
-                     "prot3w   %2, %1"
-                     : "+r"(t0), "=r"(v0), "=r"(v1)
-                     : "r"(t1)
-                     : "memory");
-    v0 = v0 << 32; OPQ(v0); /* dsll32 */
-    v1 = v1 << 32; /* dsll32 */
-    v0 = (s64)v0 >> 32; OPQ(v0); /* dsra32 */
-    v1 = (s64)v1 >> 32; /* dsra32 */
-    __asm__ volatile("pcpyld %0, %1, %2" : "=r"(v0) : "r"(v1), "r"(v0));
-    __asm__ volatile("pdivw %0, %1" : : "r"(v0), "r"(t6));
-    __asm__ volatile("pmfhi %0" : "=r"(t5));
-    __asm__ volatile("pmultw %0, %1, %2" : "=r"(t5) : "r"(t5), "r"(t7));
-    __asm__ volatile("pmflo %0" : "=r"(t5));
-    __asm__ volatile("pexcw %0, %1" : "=r"(t5) : "r"(t5));
-    __asm__ volatile("lqc2 $vf1, 0x0(%0)" : : "r"(t3) : "memory");
-    __asm__ volatile("vmove.w $vf1, $vf0");
-    __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf1x");
-    __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf1y");
-    __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf1z");
-    __asm__ volatile("vmaddw.xyzw $vf17, $vf0, $vf1w");
-    __asm__ volatile("vaddx.xy $vf17, $vf17, $vf18x");
-    __asm__ volatile("vmuly.xy $vf17, $vf17, $vf18y");
-    __asm__ volatile("vftoi12.xyzw $vf17, $vf17");
-    __asm__ volatile("qmfc2.ni %0, $vf17" : "=r"(a0));
-    __asm__ volatile("paddw %0, %1, %2" : "=r"(a0) : "r"(a0), "r"(t5));
-    __asm__ volatile("sq $4, 0x0(%0)" : : "r"(s1) : "memory");
-    s1++; 
-    t1 += 0x10; 
-    t3 += 0x10; /* delay slot */
-    /* DEBT(FAKE): the original has an unreachable nop after this loop's closing `b`; branching on $zero == 0 gives
-     * the same `beq $0, $0` encoding and keeps the nop reachable for the compiler */
-    if (zero == 0) {
-        goto L_002D1CA0;
-    }
-    __asm__ volatile("nop");
-L_002D1D38:
-    ORD(t0); /* DEBT(FAKE): keeps the epilogue out of the loop branch delay slots */
+    op_unit_m_scale(m4, (float)p4 * 0.000244140625f);
+    func_002B56D8(m4, p3, m4);
+    __asm__(""); /* DEBT(ORDER): prevents scheduler from hoisting dead 0x70003f00 load into jal delay slot */
+    p3[7].x = 1048576.0f;
+    p3[7].y = 1048576.0f;
+    /* DEBT(FAKE): original binary loads dead 0x70003f00 into $s0 and preserves unused p2 in $s6 */
+    m4 = (Vec4 *)0x70003F00;
+    __asm__ volatile("" : : "r"(m4));
+    __asm__ volatile(
+        ".set noreorder\n\t"
+        "lqc2     $vf28, 0x0(%0)\n\t"
+        "lqc2     $vf29, 0x10(%0)\n\t"
+        "lqc2     $vf30, 0x20(%0)\n\t"
+        "lqc2     $vf31, 0x30(%0)\n\t"
+        "lqc2     $vf24, 0x40(%0)\n\t"
+        "lqc2     $vf25, 0x50(%0)\n\t"
+        "lqc2     $vf26, 0x60(%0)\n\t"
+        "lqc2     $vf27, 0x70(%0)\n\t"
+        "lui      $2, 0x4040\n\t"
+        "lui      $3, 0x3f00\n\t"
+        "pextlw   $2, $3, $2\n\t"
+        "qmtc2.ni $2, $vf18\n\t"
+        "pextlw   $2, %4, %3\n\t"
+        "qmtc2.ni $2, $vf19\n\t"
+        "vitof0.xyzw $vf19, $vf19\n\t"
+        "pcpyld   $14, %4, %3\n\t"
+        "addiu    $2, $0, 0x1000\n\t"
+        "pextlw   $2, $2, $2\n\t"
+        "pextlw   $2, $2, $2\n\t"
+        "pdivw    $2, $14\n\t"
+        "pmflo    $15\n\t"
+        "lw       $9, 0x38(%2)\n\t"
+        "lw       $11, 0x3c(%2)\n\t"
+        "lw       $12, 0x1c(%1)\n\t"
+        "beqz     $12, 4f\n\t"
+        "nop\n\t"
+        "add      $12, $12, %1\n\t"
+        "addiu    $12, $12, 0x10\n\t"
+        "lhu      $8, 0x12(%1)\n"
+        "1:\n\t"
+        "blez     $8, 6f\n\t"
+        "nop\n\t"
+        "addi     $8, $8, -1\n\t"
+        "lqc2     $vf1, 0x0($9)\n\t"
+        "vmulax.xyzw ACC, $vf24, $vf1x\n\t"
+        "vmadday.xyzw ACC, $vf25, $vf1y\n\t"
+        "vmaddaz.xyzw ACC, $vf26, $vf1z\n\t"
+        "vmaddw.xyzw $vf1, $vf0, $vf1w\n\t"
+        "vftoi0.xyzw $vf1, $vf1\n\t"
+        "qmfc2.ni $2, $vf1\n\t"
+        "prot3w   $3, $2\n\t"
+        "dsll32   $2, $2, 0\n\t"
+        "dsll32   $3, $3, 0\n\t"
+        "dsra32   $2, $2, 0\n\t"
+        "dsra32   $3, $3, 0\n\t"
+        "pcpyld   $2, $3, $2\n\t"
+        "pdivw    $2, $14\n\t"
+        "pmfhi    $13\n\t"
+        "pmultw   $13, $13, $15\n\t"
+        "pmflo    $13\n\t"
+        "pexcw    $13, $13\n\t"
+        "lhu      $10, 0x0($12)\n\t"
+        "beqz     $10, 3f\n\t"
+        "addiu    $12, $12, 2\n"
+        "2:\n\t"
+        "lhu      $2, 0x0($12)\n\t"
+        "dsll     $2, $2, 4\n\t"
+        "add      $3, $2, $11\n\t"
+        "lqc2     $vf1, 0x0($3)\n\t"
+        "vmove.w     $vf1, $vf0\n\t"
+        "vmulax.xyzw ACC, $vf28, $vf1x\n\t"
+        "vmadday.xyzw ACC, $vf29, $vf1y\n\t"
+        "vmaddaz.xyzw ACC, $vf30, $vf1z\n\t"
+        "vmaddw.xyzw $vf17, $vf0, $vf1w\n\t"
+        "vaddx.xy    $vf17, $vf17, $vf18x\n\t"
+        "vmuly.xy    $vf17, $vf17, $vf18y\n\t"
+        "vftoi12.xyzw $vf17, $vf17\n\t"
+        "qmfc2.ni $4, $vf17\n\t"
+        "paddw    $4, $4, $13\n\t"
+        "add      $2, $2, %0\n\t"
+        "addi     $10, $10, -1\n\t"
+        "sq       $4, 0x0($2)\n\t"
+        "bgtz     $10, 2b\n\t"
+        "addiu    $12, $12, 2\n"
+        "3:\n\t"
+        "addiu    $9, $9, 0x10\n\t"
+        "b        1b\n\t"
+        "nop\n"
+        "4:\n\t"
+        "lhu      $8, 0x12(%1)\n"
+        "5:\n\t"
+        "blez     $8, 6f\n\t"
+        "nop\n\t"
+        "addi     $8, $8, -1\n\t"
+        "lqc2     $vf1, 0x0($9)\n\t"
+        "vmulax.xyzw ACC, $vf24, $vf1x\n\t"
+        "vmadday.xyzw ACC, $vf25, $vf1y\n\t"
+        "vmaddaz.xyzw ACC, $vf26, $vf1z\n\t"
+        "vmaddw.xyzw $vf1, $vf0, $vf1w\n\t"
+        "vftoi0.xyzw $vf1, $vf1\n\t"
+        "qmfc2.ni $2, $vf1\n\t"
+        "prot3w   $3, $2\n\t"
+        "dsll32   $2, $2, 0\n\t"
+        "dsll32   $3, $3, 0\n\t"
+        "dsra32   $2, $2, 0\n\t"
+        "dsra32   $3, $3, 0\n\t"
+        "pcpyld   $2, $3, $2\n\t"
+        "pdivw    $2, $14\n\t"
+        "pmfhi    $13\n\t"
+        "pmultw   $13, $13, $15\n\t"
+        "pmflo    $13\n\t"
+        "pexcw    $13, $13\n\t"
+        "lqc2     $vf1, 0x0($11)\n\t"
+        "vmove.w     $vf1, $vf0\n\t"
+        "vmulax.xyzw ACC, $vf28, $vf1x\n\t"
+        "vmadday.xyzw ACC, $vf29, $vf1y\n\t"
+        "vmaddaz.xyzw ACC, $vf30, $vf1z\n\t"
+        "vmaddw.xyzw $vf17, $vf0, $vf1w\n\t"
+        "vaddx.xy    $vf17, $vf17, $vf18x\n\t"
+        "vmuly.xy    $vf17, $vf17, $vf18y\n\t"
+        "vftoi12.xyzw $vf17, $vf17\n\t"
+        "qmfc2.ni $4, $vf17\n\t"
+        "paddw    $4, $4, $13\n\t"
+        "sq       $4, 0x0(%0)\n\t"
+        "addiu    %0, %0, 0x10\n\t"
+        "addiu    $9, $9, 0x10\n\t"
+        "b        5b\n\t"
+        "addiu    $11, $11, 0x10\n\t"
+        "nop\n"
+        "6:\n\t"
+        ".set reorder"
+        : "+r"(p3)
+        : "r"(p0), "r"(p1), "r"(p5), "r"(p6)
+        : "$2", "$3", "$4", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory");
+    __asm__ volatile("" : : "r"(p2));
 }
-#undef ORD
-#undef OPQ
 
