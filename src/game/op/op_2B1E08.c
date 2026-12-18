@@ -377,13 +377,12 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
         next = i + 1;
         tag = 0x2000000000000001ULL;
         regs = 0xEEEE;
-        __asm__ volatile("" : "+r"(tag), "+r"(regs));
         q = buf + 0x110;
         for (j = 7; j >= 0; j--) {
             __asm__ volatile("sq $0, 0(%0)" : : "r"(q) : "memory");
             k = 0x10000004;
             *(u32 *)q = k;
-            __asm__(""); /* DEBT(ORDER) */
+            __asm__ volatile("" : "+r"(tag), "+r"(regs) :  : "memory"); /* DEBT(ORDER) */
             *(u_long128 *)(q + 0x20) = *(u_long128 *)(buf + 0x10);
             *(u64 *)(q + 0x10) = tag;
             *(u64 *)(q + 0x18) = regs;

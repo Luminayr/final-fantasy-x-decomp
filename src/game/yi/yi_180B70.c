@@ -518,7 +518,7 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
     for (node = ent->head; node != 0; node = *(u8 **)(node + 0x4C))
         total_qwc += *(u32 *)(node + 0x48);
 
-    __asm__("" : "+r"(dst), "+r"(idx) : "r"(ent));
+    __asm__ volatile("" : "+r"(dst), "+r"(idx) : "r"(ent) : "memory");
     {
         register u32 c192 __asm__("$2") = 0xC0;
         register u32 off __asm__("$5");
@@ -526,7 +526,6 @@ u32 yiPacketConvToOMD(u8 *arg0, YiOmdHdr *dst, u32 idx)
         register u32 c32 __asm__("$6");
         u8 *ep;
         total_qwc <<= 4;
-        __asm__("");
         off = idx * c192;
         vout = (u8 *)dst + total_qwc;
         c68 = 0x68000;

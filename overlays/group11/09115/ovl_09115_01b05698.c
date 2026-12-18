@@ -583,7 +583,7 @@ again:
                 p2ca0 = D_01B02CA0;
                 p3fa0 = &D_01B03FA0;
                 p4bf0 = (OrbitNode *)((u8 *)p4bf0 + 0x4BF0);
-                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__ volatile("" : "+r"(a0) :  : "$22", "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p[1].p = r3_b;
                 func_01B0CFA0(p);
             }
@@ -595,7 +595,6 @@ again:
                 func_01B09270(p);
                 {
                     a0 = &D_01B04AF0;
-                    __asm__("" : "+r"(a0) :  : "$22"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     /* The relocated symbol immediately follows the eight particle objects. */
                     p42f0 = (P6PartObj *)((u32)a0 - 8 * sizeof(P6PartObj));
                 }

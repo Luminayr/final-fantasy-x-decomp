@@ -59,7 +59,7 @@ void func_01B03A78(ParticleModel *s2)
                 float sz = (func_002B3DB0(0.2f) + 1.0f) * 0.15f;
                 register float half __asm__("$f2") = 0.5f; /* DEBT(REG): pin to match ee-gcc allocation */
                 p->delay = 0;
-                __asm__("" : "+f"(half) : "f"(sz)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "+f"(half), "+r"(s2) : "f"(sz)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 *(volatile float *)&p->scaleFactor = half;
                 *(volatile s32 *)&p->scaleDuration = 0x40;
                 *(volatile s32 *)&p->scaleFrame = 0;
@@ -72,7 +72,6 @@ void func_01B03A78(ParticleModel *s2)
     }
 
     n = s2->frame;
-    __asm__ volatile("" : "+r"(s2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     if (n < 0xB) {
         float *pos = s2->position;
         for (i = 0; i < 2; i++) {

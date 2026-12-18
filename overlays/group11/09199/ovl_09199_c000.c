@@ -722,7 +722,6 @@ retry:
     case 51: {
         func_0014D3F0(7, 1, func_002B49A0(D_01B00848, 5, 0));
         /* DEBT(FAKE): Reserve s1 for resource setup so the header base stays in s2. */
-        asm("" ::: "$17");
         {
             void **stop;
             /* DEBT(ORDER): The single iteration keeps the scale node in s6 across the restart. */
@@ -731,7 +730,7 @@ retry:
                 stop = &m84;
                 /* DEBT(FAKE): The empty output delays the stop argument until after the
                    signal setup. The node assignment below supplies the actual value. */
-                asm("" : "=m"(m84), "+r"(stop));
+                __asm__("" : "=m"(m84), "+r"(stop) :  : "$17");
                 p7270->v.x = 1.0f;
                 p7270->v.y = 1.0f;
                 p7270->v.z = 1.0f;

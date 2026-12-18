@@ -112,7 +112,7 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
                         func_0015BF00(a0_p2, a1_z, r6, a3_z, r8, t1_z, t2_q);
                         data += stride;
                     }
-                    __asm__("");
+                    __asm__ volatile("" :  : "g"(pad) : "memory");
                     p2 += 0x60;
                 }
                 if (step_y != 0) {
@@ -122,7 +122,6 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
             } while (y < mbh);
         }
     }
-    __asm__("" : : "g"(pad));
     func_0015BF00((u64 *)p, 0, 0, 0, 7, 0, 0);
     func_002F8660(0);
 }
