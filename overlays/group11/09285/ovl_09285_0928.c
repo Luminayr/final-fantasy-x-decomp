@@ -1,6 +1,7 @@
 #include "p8_motion.h"
 #include "p8_particle_setup.h"
 #include "ovl_msg_types.h"
+#include "vu0.h"
 /* Shared 09285-family effect initializer (732 B, 5 containers). */
 
 typedef unsigned int u128 __attribute__((mode(TI)));
@@ -96,16 +97,8 @@ int ovl_09285_0928(void)
     q = p + 0x140040;
     fn_ovl_3228(q, g_ovl_res, g_ovl_dat_0498);
     ctx->attachment = q;
-    /* DEBT(ORDER): keep pos_p materialized in s1 across calls instead of folding 208(s2). */
-    __asm__ volatile("" : "+r"(pos_p));
-    {
-        /* DEBT(REG): pin quadword copy temporary to a3 ($7) to match lq/sq register. */
-        register u128 _t __asm__("$7");
-        _t = *pos_p;
-        arc->src = _t;
-    }
-    /* DEBT(ORDER): keep quadword store before arc->delay/idx/t stores. */
-    __asm__("");
+    MMI_COPY_LQ_A3(&arc->src, pos_p);
+    MMI_COPY_SQ_A3(&arc->src);
     arc->delay = delay;
     arc->idx = idx;
     arc->t = 0.0f;
