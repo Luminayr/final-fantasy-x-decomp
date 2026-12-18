@@ -1637,8 +1637,8 @@ int MsSetChrMimic(int id, BtlChr *c, BattleCommand *ent) {
         *ent = D_003172F0.mimicCommand;
         {
             register int one __asm__("$16") = 1; /* DEBT(REG): keep the failure code in s0 across MsUseItem */
-            register int a0_id __asm__("$4"); /* DEBT(REG): pass the caster in a0 before changing the command owner */
-            register BattleCommand *a1_ent __asm__("$5"); /* DEBT(REG): retain the copied command in a1 for MsUseItem */
+            int a0_id;
+            BattleCommand *a1_ent;
             int a2_m1;
             int actionCount;
             __asm__("" : "+r"(one) : "m"(*ent)); /* DEBT(ORDER): finish copying the command before setting the failure code */

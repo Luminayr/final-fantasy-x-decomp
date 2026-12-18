@@ -589,9 +589,8 @@ again:
         for (i = 0; i < 20; i++)
             func_01B07730(&w->children[i], &w->actor, i, w->tracking.position, w->matrix);
         {
+            float initialX = 2.0f;
             float finalX = 5.0f;
-            /* DEBT(REG): Hold the starting horizontal scale in f4 through the target load. */
-            register float initialX asm("$f4") = 2.0f;
             float initialY = 6.0f;
             float finalY = 14.0f;
             float initialGain = 1.0f;

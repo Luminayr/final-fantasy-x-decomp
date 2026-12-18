@@ -144,10 +144,10 @@ CtbListEntry *MsGetCTBlist(s32 *out_cnt)
     u8 spd[0x20];
     u8 slw[0x20];
     s32 order_cnt;
-    register u8 *ord_list __asm__("$18"); /* DEBT(REG): pin ord_list to $s2 */
+    int act_id = -1;
     int ord_idx;
     int cost = 3;
-    int act_id = -1;
+    u8 *ord_list;
     int i, slot;
     GameState *gs = &D_003172F0;
 

@@ -132,7 +132,7 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
     register s16 *r_v1 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc allocation */
     register s32 r_a3 __asm__("$7"); /* DEBT(REG): pin to match ee-gcc allocation */
     register s32 r_t0 __asm__("$8"); /* DEBT(REG): pin to match ee-gcc allocation */
-    register s32 r_t1 __asm__("$9"); /* DEBT(REG): pin to match ee-gcc allocation */
+    s32 r_t1;
     register s32 r_t2 __asm__("$10"); /* DEBT(REG): pin to match ee-gcc allocation */
     register s32 alpha_scale __asm__("$23") = alpha_scale_arg; /* DEBT(REG): pin to match ee-gcc allocation */
     float rot_mtx[16] __attribute__((aligned(16)));
@@ -153,10 +153,10 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
     if (*(u32 *)model & 4) {
         tex_mode = 0;
     }
+    r_t1 = *(u32 *)(model + 4);
     fp = model + *(u32 *)(model + 8);
     s6 = model + *(u32 *)(model + 12);
     {
-        r_t1 = *(u32 *)(model + 4);
         s3 = model + (u32)r_t1;
     }
     s2 = (u8 *)*(u32 *)&g_pkt_cur;
