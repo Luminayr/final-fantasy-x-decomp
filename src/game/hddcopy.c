@@ -1237,13 +1237,13 @@ int func_00168090(int fd)
         int sz = hdr.ent[i].sz;
         {
             register int tmp __asm__("$3") = (sz + 0x1FF) / 0x200;
-            __asm__("" : "+r"(tmp));
             len = tmp * 0x200;
         }
 
         func_002EF0D0(buf, 0, len);
         {
-            if (i == 1) {
+            register int one __asm__("$2") = 1;
+            if (i == one) {
                 goto case1; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             if (i < 2) {
