@@ -76,7 +76,8 @@ extern u8 SCENE_FORMATION_PARTICLES[], SCENE_FORMATION_SCRIPT[], SCENE_FORMATION
 extern Sprite SCENE_SPRITES[];
 extern Trail SCENE_TRAILS[];
 extern Marker SCENE_MARKERS[];
-extern void SCENE_SET_CENTER(float *, int), func_002D02E8(int, int, int, int);
+extern void SCENE_SET_CENTER(float *, int);
+extern int func_002D02E8(int, int, int, int);
 extern int SCENE_SET_MOTION(Actor *, int);
 extern void SCENE_RESET_SPRITES(void), SCENE_CIRCLE_PARTY(Actor *, int, float *, u16, u16, float);
 extern void _pppAllFreePObject(void *), SCENE_START_SCRIPT(void *);
@@ -377,8 +378,6 @@ int UPDATE_FORMATION_SCENE(void)
             SCENE_SELECT_VIEW(0);
             func_002D02E8(SCENE_FORMATION_SOUND, 0, 29, 256);
 #ifdef SCENE_MODEL_PARTS
-            /* DEBT(ORDER): Keep v0 free for the flag load so its address uses v1. */
-            __asm__("" ::: "$2");
             if (SCENE_ENABLE_PART_A) {
                 SET_MODEL_PARTS(1);
             } else if (SCENE_ENABLE_PART_B) {
