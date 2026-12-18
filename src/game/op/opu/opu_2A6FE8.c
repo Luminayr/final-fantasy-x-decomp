@@ -3337,11 +3337,11 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
     OpuMimicWork *w;
     ScriptSub *partSub;
     MimicPart *p;
-    register int k __asm__("$17"); /* DEBT(REG): keep the model loop index in s1 */
+    int nb;
     u8 *m40;
     MdcModelEntry *slot;
     int i;
-    int nb;
+    int k; /* DEBT(REG): keep the model loop index in s1 */
     u8 *v50;
     u8 *t2C0;
     int spd;
@@ -3374,7 +3374,7 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
         chr = (Chr *)r2;
         a0v = (void *)r2;
         r3p = (u8 *)((volatile OpCharacterStatus *)r3p)->chr;
-        __asm__(""); /* DEBT(ORDER): load the destination character before saving its pointer */
+        __asm__ volatile("" :  : "r"(k) : "memory"); /* DEBT(ORDER): load the destination character before saving its pointer */
         chr2 = (Chr *)r3p;
         spd = Ch_GetMotionSpeed(a0v);
     }
