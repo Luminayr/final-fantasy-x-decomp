@@ -1,4 +1,3 @@
-#include "effect_vector_copy.h"
 #include "blur_track.h"
 #include "color_track.h"
 #include "vu0.h"
@@ -47,11 +46,7 @@ void INIT_EMITTER(void)
     int end;
     int start;
 
-    /* DEBT(ORDER): Keep dst, src live across this point. */
-    __asm__("" : "+r"(dst), "+r"(src));
-    copyEffectVector(&dst->quad, &src->quad);
-    /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-    __asm__("");
+    MMI_COPY_VEC_A3(&dst->quad, &src->quad);
     angle[0] = 0.0f;
     angle[1] = s->angle;
     angle[2] = 0.0f;

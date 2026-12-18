@@ -1,3 +1,4 @@
+#include "vu0.h"
 #include "particle_shake.h"
 #include "color_track.h"
 #include "p8_task_vector.h"
@@ -201,11 +202,7 @@ void func_01B03138(void)
     i = 0;
     v[3] = 1.0f;
     do {
-        /* DEBT(REG): Keep t in $7 to avoid an extra move. */
-        register u_long128 t __asm__("$7") = *(const volatile u_long128 *)vp;
-        p->q00 = t;
-        /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
-        __asm__("");
+        MMI_COPY_VEC_A3(&p->q00, vp);
         p->w28 = one;
         p->f20 = 0.0f;
         p->w30 = 0;

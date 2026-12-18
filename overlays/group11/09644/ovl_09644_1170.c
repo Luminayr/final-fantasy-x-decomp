@@ -1,4 +1,3 @@
-#include "effect_vector_copy.h"
 #include "vu0.h"
 #include "p8_motion.h"
 #include "p9_vm.h"
@@ -39,13 +38,6 @@ extern void func_01B05AA8(void);
 extern void func_01B062D0(void);
 extern int func_01B07CD0(P9Vm *);
 
-static __inline__ void copy_q(u_long128 *dst, u_long128 *src)
-{
-    u_long128 _t;
-    _t = *src;
-    *dst = _t;
-}
-
 void ovl_09644_1170(void *s2)
 {
     Ovl09644Work *s1 = D_01B08A90;
@@ -59,36 +51,22 @@ void ovl_09644_1170(void *s2)
         {
             u_long128 *dst = &s1->vB00;
             u_long128 *src = &s1->vC60;
-            /* DEBT(ORDER): Materialize the destination address before the vector load. */
-            /* DEBT(ORDER): Materialize the source address before the vector load. */
-            MMI_COPY_LQ_A3(dst, src);
-            MMI_COPY_SQ_A3(dst);
+            MMI_COPY_VEC_A3(dst, src);
         }
         {
             u_long128 *dst = &s1->vB40;
             u_long128 *src = &s1->vC80;
-            /* DEBT(ORDER): Materialize the destination address before the vector load. */
-            /* DEBT(ORDER): Materialize the source address before the vector load. */
-            MMI_COPY_LQ_A3(dst, src);
-            MMI_COPY_SQ_A3(dst);
+            MMI_COPY_VEC_A3(dst, src);
         }
         {
             u_long128 *dst = &s1->vB80;
             u_long128 *src = &s1->vCA0;
-            /* DEBT(ORDER): Materialize the destination address before the vector load. */
-            /* DEBT(ORDER): Materialize the source address before the vector load. */
-            MMI_COPY_LQ_A3(dst, src);
-            MMI_COPY_SQ_A3(dst);
+            MMI_COPY_VEC_A3(dst, src);
         }
         {
             u_long128 *dst = &s1->vBC0;
-            /* DEBT(REG): Keep the vector source in a0 through the quadword copy. */
-            register u_long128 *src __asm__("$4") = &s1->vCC0;
-            /* DEBT(ORDER): Materialize both vector addresses before the vector load. */
-            __asm__("" : "+r"(src), "+r"(dst));
-            copyEffectVector(dst, src);
-            /* DEBT(ORDER): Finish this vector copy before the next memory access. */
-            __asm__("");
+            u_long128 *src = &s1->vCC0;
+            MMI_COPY_VEC_A3(dst, src);
         }
         func_01B038A0(&D_01B08A50);
         func_01B038A0(&D_01B08A70);

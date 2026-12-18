@@ -1,4 +1,3 @@
-#include "effect_vector_copy.h"
 #include "vu0.h"
 
 #include "ovl_resident.h"
@@ -21,7 +20,6 @@ void func_01B01830(AttachmentEffect *effect)
     QuadVector origin;
     QuadVector offset;
     /* DEBT(REG): preserve the EE allocation across matrix operations and the quadword copy. */
-    /* DEBT(REG): Keep saved in $19 for the assignment from &origin. */
     register QuadVector *saved __asm__("$19");
     QuadVector *delta;
 
@@ -33,11 +31,7 @@ void func_01B01830(AttachmentEffect *effect)
     saved = &origin;
     {
         QuadVector *source = &transform[3];
-        /* DEBT(ORDER): Keep saved, source live across this point. */
-        __asm__("" : "+r"(saved), "+r"(source));
-        copyEffectVector(&saved->quad, &source->quad);
-        /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-        __asm__("");
+        MMI_COPY_VEC_A3(&saved->quad, &source->quad);
     }
     offset.vector[0] = 0.0f;
     offset.vector[1] = 2.0f;

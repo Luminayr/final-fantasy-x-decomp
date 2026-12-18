@@ -1,4 +1,4 @@
-#include "effect_vector_copy.h"
+#include "vu0.h"
 #include "ffx/model_work.h"
 #include "p8_motion.h"
 #include "p8_types.h"
@@ -169,9 +169,7 @@ void func_01B02178(void)
     u_long128 *s = D_01B00690;
 
     for (i = 0; i < 6; i++) {
-        copyEffectVector(&d->q00, s);
-        /* DEBT(ORDER): Keep d live at this point to preserve instruction scheduling. */
-        __asm__("");
+        MMI_COPY_VEC_A3(&d->q00, s);
         d->w28 = 1;
         s++;
         d->f20 = 0.0f;

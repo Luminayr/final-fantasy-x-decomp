@@ -1,4 +1,4 @@
-#include "effect_vector_copy.h"
+#include "vu0.h"
 #include "p8_particle_setup.h"
 #include "animated_particle_slot.h"
 #include "ovl_resident.h"
@@ -27,9 +27,7 @@ void func_01B05238(int a0, int a1, float f12)
             break;
         }
         g_fn_cfb8(&p->animation, func_002B49A0(g_sym_67a0, 9, 1));
-        copyEffectVector((u_long128 *)&p->pos, (const u_long128 *)&pos);
-        /* DEBT(ORDER): Keep the vector copy ahead of the following updates. */
-        __asm__("");
+        MMI_COPY_VEC_A3(&p->pos, &pos);
         {
             float f20 = -0.01f;
             float f23 = 0.01f;
@@ -55,9 +53,7 @@ void func_01B05238(int a0, int a1, float f12)
                 break;
             }
             g_fn_cfb8(&p->animation, func_002B49A0(g_sym_67a0, 9, 2));
-            copyEffectVector((u_long128 *)&p->pos, (const u_long128 *)&pos);
-            /* DEBT(ORDER): Keep the vector copy ahead of the following updates. */
-            __asm__("");
+            MMI_COPY_VEC_A3(&p->pos, &pos);
             i++;
             p->pos[0] += func_002B3DB0(2.0f);
             p->pos[1] += func_002B3DB0(2.0f);
