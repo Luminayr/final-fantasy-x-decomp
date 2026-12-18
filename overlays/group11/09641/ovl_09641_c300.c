@@ -1,6 +1,10 @@
 #include "common.h"
+#define func_001CE050 _hdr_func_001CE050
 #include "ovl_resident.h"
+#undef func_001CE050
 #include "externs.h"
+
+extern void func_001CE050(int, int); /* DEBT(TYPE): overlay saw void return, keeping $v0 free after call */
 
 typedef struct {
     u8 pad00[0x18];
@@ -783,7 +787,6 @@ loop:
         D_01B04F70.w = 1.0f;
         p51B0_91->x = 0;
         func_001CE050(D_01B00B84, 179);
-        __asm__("" ::: "$3"); /* DEBT(ORDER): form the character address in v0 after the call. */
         func_00110A88(ptr_char(&D_01B04B90_8)->p58, 0);
         w->w2C = 0;
         w->state++;
