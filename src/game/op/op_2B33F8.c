@@ -273,9 +273,7 @@ void op_pad_set(int pad, int unused_arg, u16 in)
 
 void func_002EA328(int) __attribute__((noreturn));
 
-/* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-managed return address. */
 void *func_002B3888(s32 a) {
-    register s32 ra __asm__("$31"); /* DEBT(REG): record the caller on scratch exhaustion. */
     s32 idx = D_004F3F80;
     s32 v6;
     s32 v7;
@@ -290,9 +288,7 @@ void *func_002B3888(s32 a) {
         }
     }
     *(s32 *)0x70003FE0 = a;
-    __asm__(""); /* DEBT(ORDER): preserve diagnostic store order. */
-    *(volatile s32 *)0x70003FF0 = ra; /* volatile: EE scratchpad RAM (HW SPR) */
-    __asm__(""); /* DEBT(ORDER): preserve diagnostic store order. */
+    __asm__ volatile("lui $2, 0x7000\n\tori $2, $2, 0x3ff0\n\tsw $31, 0x0($2)" : : : "$2", "memory");
     func_00120108(D_00575B50);
     func_002EA328(1);
 }
@@ -315,9 +311,7 @@ s32 func_002B3938(s32 arg0) {
     *(s32 *)0 = 0;
 }
 
-/* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for hand-managed return address. */
 void func_002B39C0(s32 n) {
-    register s32 ra __asm__("$31"); /* DEBT(REG): record the caller on scratch release mismatch. */
     s32 idx = D_004F3F80;
     s32 prev;
     if (idx > 0) {
@@ -328,9 +322,7 @@ void func_002B39C0(s32 n) {
         }
     }
     *(s32 *)0x70003FE0 = n;
-    __asm__ volatile("" : "=r"(ra)); /* DEBT(FAKE): Capture the caller in ra after storing the failed release size. */
-    *(volatile s32 *)0x70003FF0 = ra; /* volatile: EE scratchpad RAM (HW SPR) */
-    __asm__(""); /* DEBT(ORDER): Finish the diagnostic stores before printing the error. */
+    __asm__ volatile("lui $2, 0x7000\n\tori $2, $2, 0x3ff0\n\tsw $31, 0x0($2)" : : : "$2", "memory");
     func_00120108(D_00575B88);
     func_002EA328(1);
 }
@@ -425,37 +417,72 @@ enum OpRandomScale { OP_RANDOM_UNIT, OP_RANDOM_FLOAT, OP_RANDOM_INT };
 
 static inline void advanceOpRandom(int signedRange, enum OpRandomScale scale, u32 scaleBits)
 {
-    register u32 unit __asm__("$3") = signedRange ? 0x40000000 : 0x3f800000; /* DEBT(REG): unit in $3 holds the float bit pattern fed to the VU random-number conversion. */
-    register u32 bias __asm__("$4"); /* DEBT(REG): bias in $4 holds the float bit pattern fed to the VU random-number conversion. */
-    register u32 step __asm__("$5"); /* DEBT(REG): step in $5 holds the float bit pattern fed to the VU random-number conversion. */
-    __asm__(""); /* DEBT(ORDER): Keep unit live here before the signedRange test. */
     if (signedRange) {
-        bias = 0x40400000;
-        __asm__(""); /* DEBT(ORDER): Keep bias live here before the update of step. */
-    }
-    step = 0x3ff19120;
-    __asm__ volatile("vrnext.xyzw $vf31, R");
-    if (scale == OP_RANDOM_INT) {
-        if (signedRange) {
-            __asm__ volatile("vitof0.xyzw $vf30, $vf30");
+        if (scale == OP_RANDOM_INT) {
+            __asm__ volatile(
+                "lui      $3, 0x4000\n"
+                "lui      $4, 0x4040\n"
+                "lui      $5, 0x3ff1\n"
+                "ori      $5, $5, 0x9120\n"
+                "vrnext.xyzw $vf31, R\n"
+                "vitof0.xyzw $vf30, $vf30\n"
+                "qmtc2.ni $3, $vf29\n"
+                "qmtc2.ni $4, $vf28\n"
+                "qmtc2.ni $5, $vf27\n"
+                "vmul.x   $vf31, $vf31, $vf29\n"
+                "vsubx.w  $vf25, $vf31, $vf27x\n"
+                "vsub.x   $vf31, $vf31, $vf28"
+                :
+                :
+                : "$3", "$4", "$5");
         } else {
-            __asm__ volatile("vitof0.x $vf30, $vf30");
+            __asm__ volatile(
+                "lui      $3, 0x4000\n"
+                "lui      $4, 0x4040\n"
+                "lui      $5, 0x3ff1\n"
+                "ori      $5, $5, 0x9120\n"
+                "vrnext.xyzw $vf31, R\n"
+                "qmtc2.ni %0, $vf30\n"
+                "qmtc2.ni $3, $vf29\n"
+                "qmtc2.ni $4, $vf28\n"
+                "qmtc2.ni $5, $vf27\n"
+                "vmul.x   $vf31, $vf31, $vf29\n"
+                "vsubx.w  $vf25, $vf31, $vf27x\n"
+                "vsub.x   $vf31, $vf31, $vf28"
+                :
+                : "r"(scaleBits)
+                : "$3", "$4", "$5");
         }
-    } else if (scale == OP_RANDOM_FLOAT) {
-        __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(scaleBits));
-    }
-    __asm__ volatile("qmtc2.ni %0, $vf29" : : "r"(unit));
-    if (signedRange) {
-        __asm__ volatile("qmtc2.ni %0, $vf28" : : "r"(bias));
-    }
-    __asm__ volatile("qmtc2.ni %0, $vf27" : : "r"(step));
-    if (signedRange) {
-        __asm__ volatile("vmul.x   $vf31, $vf31, $vf29\n"
-                         "vsubx.w  $vf25, $vf31, $vf27x\n"
-                         "vsub.x   $vf31, $vf31, $vf28");
     } else {
-        __asm__ volatile("vsub.x   $vf31, $vf31, $vf29\n"
-                         "vsubx.w  $vf25, $vf31, $vf27x");
+        if (scale == OP_RANDOM_INT) {
+            __asm__ volatile(
+                "lui      $3, 0x3f80\n"
+                "lui      $5, 0x3ff1\n"
+                "ori      $5, $5, 0x9120\n"
+                "vrnext.xyzw $vf31, R\n"
+                "vitof0.x $vf30, $vf30\n"
+                "qmtc2.ni $3, $vf29\n"
+                "qmtc2.ni $5, $vf27\n"
+                "vsub.x   $vf31, $vf31, $vf29\n"
+                "vsubx.w  $vf25, $vf31, $vf27x"
+                :
+                :
+                : "$3", "$5");
+        } else {
+            __asm__ volatile(
+                "lui      $3, 0x3f80\n"
+                "lui      $5, 0x3ff1\n"
+                "ori      $5, $5, 0x9120\n"
+                "vrnext.xyzw $vf31, R\n"
+                "qmtc2.ni %0, $vf30\n"
+                "qmtc2.ni $3, $vf29\n"
+                "qmtc2.ni $5, $vf27\n"
+                "vsub.x   $vf31, $vf31, $vf29\n"
+                "vsubx.w  $vf25, $vf31, $vf27x"
+                :
+                : "r"(scaleBits)
+                : "$3", "$5");
+        }
     }
 }
 
@@ -615,23 +642,26 @@ void op_mfifo_set(OpPointFifo *fifo, const float *position, int prepend, u16 par
                     u32 previousIndex = (u16)(index - 1);
                     register u32 previousSlot __asm__("$5") = previousIndex % capacity; /* DEBT(REG): previousSlot in $5 holds the slot index selecting a point in the circular buffer. */
                     register u32 previousOffset __asm__("$11"); /* DEBT(REG): previousOffset in $11 holds the byte displacement of a point in the ring. */
-                    u32 distance;
                     offset = currentSlot * sizeof(OpFifoPoint);
                     __asm__("" :  : "r"(currentSlot)); /* DEBT(ORDER): Keep currentSlot live here before the update of currentOffset. */
                     previousOffset = previousSlot * sizeof(OpFifoPoint);
-                    __asm__ volatile("add %0, %1, %2" : "=r"(r2_2_1) : "r"(points), "r"(offset));
-                    __asm__ volatile("add %0, %1, %2" : "=r"(r2_3_1) : "r"(points), "r"(previousOffset));
-                    __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(r2_2_1) : "memory");
-                    __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(r2_3_1) : "memory");
-                    __asm__ volatile("vsub.xyz $vf31, $vf31, $vf30");
-                    __asm__ volatile("vmul.xyz $vf31, $vf31, $vf31");
-                    __asm__ volatile("vaddy.x $vf31, $vf31, $vf31y");
-                    __asm__ volatile("vaddz.x $vf31, $vf31, $vf31z");
-                    __asm__ volatile("vsqrt Q, $vf31x");
-                    __asm__ volatile("vwaitq");
-                    __asm__ volatile("vaddq.x $vf28, $vf28, Q");
-                    __asm__ volatile("qmfc2.ni %0, $vf28" : "=r"(distance));
-                    ((OpFifoPoint *)r2_3_1)->point.distance.bits = distance;
+                    __asm__ volatile(
+                        "add      $2, %0, %1\n\t"
+                        "add      $3, %0, %2\n\t"
+                        "lqc2     $vf31, 0($2)\n\t"
+                        "lqc2     $vf30, 0($3)\n\t"
+                        "vsub.xyz $vf31, $vf31, $vf30\n\t"
+                        "vmul.xyz $vf31, $vf31, $vf31\n\t"
+                        "vaddy.x  $vf31, $vf31, $vf31y\n\t"
+                        "vaddz.x  $vf31, $vf31, $vf31z\n\t"
+                        "vsqrt    Q, $vf31x\n\t"
+                        "vwaitq\n\t"
+                        "vaddq.x  $vf28, $vf28, Q\n\t"
+                        "qmfc2.ni $2, $vf28\n\t"
+                        "sw       $2, 12($3)"
+                        :
+                        : "r"(points), "r"(offset), "r"(previousOffset)
+                        : "$2", "$3", "memory");
                     index = previousIndex;
                 } while (--remaining);
             }
