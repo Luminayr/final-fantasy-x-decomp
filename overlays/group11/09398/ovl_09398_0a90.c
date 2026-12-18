@@ -3,7 +3,7 @@
 #include "p8_effects.h"
 #include "vu0.h"
 
-#define VEC_COPY(dst, src) do { MMI_COPY_LQ_A3((dst), (src)); MMI_COPY_SQ_A3((dst)); } while (0)
+#define VEC_COPY(dst, src) { MMI_COPY_LQ_A3((dst), (src)); MMI_COPY_SQ_A3((dst)); }
 
 extern u8 D_01B00040[];
 extern u8 D_01B005E0[];
@@ -97,8 +97,6 @@ int ovl_09398_0a90(void)
     {
         float f1 = eff->trans.v.y;
         P8SoundFollower *o6420 = &D_01B06420;
-        /* DEBT(ORDER): Keep f1, o6420 live at this point to preserve instruction scheduling. */
-        __asm__("" : "+f"(f1) : "r"(o6420));
         f1 -= 0.5f;
         eff->trans.v.y = f1;
         eff->rot.v.y = v2.v.y;

@@ -4,7 +4,7 @@
 #include "common.h"
 #include "vu0.h"
 
-#define VEC_COPY(dst, src) do { MMI_COPY_LQ_A3((dst), (src)); MMI_COPY_SQ_A3((dst)); } while (0)
+#define VEC_COPY(dst, src) { MMI_COPY_LQ_A3((dst), (src)); MMI_COPY_SQ_A3((dst)); }
 
 typedef struct {
     float x, y, z, w;
@@ -77,8 +77,6 @@ void ovl_09640_1250(void)
         float f3;
         float f9;
         a48c = &s1->sub48C;
-        /* DEBT(ORDER): Form the blur address before the transform constants. */
-        __asm__("");
         f2 = 2.0f;
         n40 = 40;
         f3 = s1->f740;

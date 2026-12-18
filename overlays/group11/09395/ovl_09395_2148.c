@@ -41,17 +41,17 @@ s32 func_01B02148(Slot80 *s3)
     if (D_01B00F60[idx] == 0) {
         return 0;
     }
+    i = idx;
     {
-        /* DEBT(REG): Keep p11d0 in $6 to avoid an extra move. */
-        register float *p11d0 __asm__("$6") = &D_01B011D0[idx];
-        *p11d0 += D_01B011E0[idx];
+        float *p11d0 = &D_01B011D0[idx];
+        *p11d0 += D_01B011E0[i];
         if (*p11d0 > 1.0f) {
             *p11d0 = 1.0f;
         }
-        func_002B5FE8(&D_01B01020[idx], &D_01B01110[idx], &D_01B01050[idx], 4, *p11d0);
+        func_002B5FE8(&D_01B01020[idx], &D_01B01110[idx], &D_01B01050[i], 4, *p11d0);
     }
-    D_01B01020[idx].v[3] = 1.0f;
-    func_002DD0B0(&s3->pose.position.x, &D_01B01020[idx]);
+    D_01B01020[i].v[3] = 1.0f;
+    func_002DD0B0(&s3->pose.position.x, &D_01B01020[i]);
     f = D_01B00958;
     s3->pose.scale[2] = s3->pose.scale[1] = s3->pose.scale[0] = f;
     s3->pose.scale[3] = 1.0f;
@@ -68,8 +68,9 @@ s32 func_01B02148(Slot80 *s3)
         if (func_00267FA0(s3, PARTICLE_STEP_CALLBACKS) != 0) {
             *p6a = p9d8;
             func_00267530(s3);
+            idx = 0x1000;
             *p6a = p9d8;
-            func_00267658(s3, 0x1000, D_01B009D0->parts[3], 1);
+            func_00267658(s3, idx, D_01B009D0->parts[3], 1);
         }
     }
     for (i = 0; i < 3; i++) {
