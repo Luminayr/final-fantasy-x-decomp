@@ -83,9 +83,9 @@ void func_00119F90(char *filename)
     Elf32Ehdr_119F30 *eh;
     void *phdr;
     Elf32Shdr_119F30 *shdr;
-    /* DEBT(REG): Keep the load address in s1 across section processing. */
-    register u8 *addr __asm__("$17") = (u8 *)0x05F01000;
+    u8 *addr = (u8 *)0x05F01000;
     Elf32Shdr_119F30 *str_shdr = 0;
+    Elf32Shdr_119F30 *sym_shdr = 0;
     s32 num_syms;
     s32 i;
 
@@ -123,10 +123,11 @@ void func_00119F90(char *filename)
     num_syms = 0;
     for (i = 0; i < eh->e_shnum; i++) {
         if (shdr[i].sh_type == 2) {
-            num_syms = shdr[i].sh_size / shdr[i].sh_entsize;
+            sym_shdr = &shdr[i];
+            num_syms = sym_shdr->sh_size / sym_shdr->sh_entsize;
             D_005804DC = (Rec16_119F30 *)addr;
-            Sg_PcReadL(filename, addr, shdr[i].sh_offset, shdr[i].sh_size);
-            addr += shdr[i].sh_size;
+            Sg_PcReadL(filename, addr, sym_shdr->sh_offset, sym_shdr->sh_size);
+            addr += sym_shdr->sh_size;
             while ((u32)addr & 0xF) {
                 addr++;
             }
