@@ -737,70 +737,70 @@ static inline void opParallelLights(OpMdDrawReq *req, ScriptThread *thread, Opus
     u32 scratchAddr;
     s32 i;
 
-    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(colors) : "memory");
-    __asm__ volatile("sq $0, 0x10(%0)" : : "r"(colors) : "memory");
-    __asm__ volatile("sq $0, 0x20(%0)" : : "r"(colors) : "memory");
-    __asm__ volatile("sq $0, 0x30(%0)" : : "r"(colors) : "memory");
-    __asm__ volatile("sq $0, 0x0(%0)" : : "r"(positions) : "memory");
-    __asm__ volatile("sq $0, 0x10(%0)" : : "r"(positions) : "memory");
-    __asm__ volatile("sq $0, 0x20(%0)" : : "r"(positions) : "memory");
-    __asm__ volatile("sq $0, 0x30(%0)" : : "r"(positions) : "memory");
+    __asm__ volatile("sq       $0, 0x0(%0)\n"
+                     "sq       $0, 0x10(%0)\n"
+                     "sq       $0, 0x20(%0)\n"
+                     "sq       $0, 0x30(%0)\n"
+                     "sq       $0, 0x0(%1)\n"
+                     "sq       $0, 0x10(%1)\n"
+                     "sq       $0, 0x20(%1)\n"
+                     "sq       $0, 0x30(%1)"
+                     :
+                     : "r"(colors), "r"(positions)
+                     : "memory");
     scratchAddr = 0x70003F00;
     i = 3;
     do {
         if (*p != 0) {
             register ScriptSub *t __asm__("$4") = opus_no_get(lightPool, source, *p); /* DEBT(REG): keep the target in a0 for VU loads */
-            u32 v0;
-            u_long128 q;
-            register s32 zero __asm__("$0"); /* DEBT(REG): preserve the unconditional branch before the dead nop */
 
-            __asm__ volatile("lqc2 $vf31, 0x90(%0)" : : "r"(source) : "memory");
-            __asm__ volatile("lqc2 $vf30, 0x90(%0)" : : "r"(t) : "memory");
-            __asm__ volatile("vsub.xyzw $vf29, $vf30, $vf31");
-            __asm__ volatile("sqc2 $vf29, 0x0(%0)" : : "r"(positions) : "memory");
-            v0 = *(u32 *)&t->params[1].w;
-            if (v0 == 0) {
-                __asm__ volatile("nop");
-                v0 = 0x3F800000;
-                __asm__ volatile("qmtc2.ni %0, $vf28" : : "r"(v0));
-                /* DEBT(FAKE): the original asm block has an explicit (dead) nop after its `b`; an always-taken
-                 * branch on $zero (same encoding as `b`) keeps the nop reachable for the compiler */
-                if (zero == 0) {
-                    goto join;
-                }
-                __asm__ volatile("nop");
-            }
-            {
-                __asm__ volatile("vmul.xyz $vf28, $vf29, $vf29");
-                __asm__ volatile("vaddy.x $vf28, $vf28, $vf28y");
-                __asm__ volatile("vaddz.x $vf28, $vf28, $vf28z");
-                __asm__ volatile("vsqrt Q, $vf28x");
-                __asm__ volatile("qmtc2.ni %0, $vf27" : : "r"(v0));
-                __asm__ volatile("vwaitq");
-                __asm__ volatile("vaddq.x $vf28, $vf0, Q");
-                __asm__ volatile("vdiv Q, $vf27x, $vf28x");
-                __asm__ volatile("vwaitq");
-                __asm__ volatile("vaddq.x $vf28, $vf0, Q");
-            }
-        join:
+            __asm__ volatile(".set noreorder\n\t"
+                             "lqc2     $vf31, 0x90(%0)\n\t"
+                             "lqc2     $vf30, 0x90(%1)\n\t"
+                             "vsub.xyzw $vf29, $vf30, $vf31\n\t"
+                             "sqc2     $vf29, 0x0(%2)\n\t"
+                             "lw       $2, 0x4c(%1)\n\t"
+                             "bnez     $2, 1f\n\t"
+                             "nop\n\t"
+                             "nop\n\t"
+                             "lui      $2, 0x3f80\n\t"
+                             "b        2f\n\t"
+                             "qmtc2.ni $2, $vf28\n\t"
+                             "nop\n"
+                             "1:\n\t"
+                             "vmul.xyz $vf28, $vf29, $vf29\n\t"
+                             "vaddy.x  $vf28, $vf28, $vf28y\n\t"
+                             "vaddz.x  $vf28, $vf28, $vf28z\n\t"
+                             "vsqrt    Q, $vf28x\n\t"
+                             "qmtc2.ni $2, $vf27\n\t"
+                             "vwaitq\n\t"
+                             "vaddq.x  $vf28, $vf0, Q\n\t"
+                             "vdiv     Q, $vf27x, $vf28x\n\t"
+                             "vwaitq\n\t"
+                             "vaddq.x  $vf28, $vf0, Q\n"
+                             "2:\n\t"
+                             "lui      $2, 0x3b80\n\t"
+                             "qmtc2.ni $2, $vf26\n\t"
+                             "lw       $2, 0x3c(%1)\n\t"
+                             "qmtc2.ni $2, $vf25\n\t"
+                             "vmulx.x  $vf28, $vf28, $vf26x\n\t"
+                             "vmulx.x  $vf28, $vf28, $vf25x\n\t"
+                             "qmfc2.ni $2, $vf28\n\t"
+                             "sw       $2, 0xc(%2)\n\t"
+                             "lw       $2, 0xc8(%1)\n\t"
+                             "pextlb   $2, $0, $2\n\t"
+                             "pextlh   $2, $0, $2\n\t"
+                             "qmtc2.ni $2, $vf31\n\t"
+                             "vitof0.xyzw $vf31, $vf31\n\t"
+                             "lui      $2, 0x3c80\n\t"
+                             "qmtc2.ni $2, $vf30\n\t"
+                             "vmulx.xyzw $vf31, $vf31, $vf30x\n\t"
+                             "sqc2     $vf31, 0x0(%3)\n\t"
+                             ".set reorder"
+                             :
+                             : "r"(source), "r"(t), "r"(positions), "r"(colors)
+                             : "$2", "memory");
             __asm__ volatile("" : "+r"(scratchAddr) : "r"(fp)); /* DEBT(ORDER): keep the scratch address and frame value live through the light loop */
-            v0 = 0x3B800000;
-            __asm__ volatile("qmtc2.ni %0, $vf26" : : "r"(v0));
-            v0 = *(u32 *)&t->params[0].w;
-            __asm__ volatile("qmtc2.ni %0, $vf25" : : "r"(v0));
-            __asm__ volatile("vmulx.x $vf28, $vf28, $vf26x");
-            __asm__ volatile("vmulx.x $vf28, $vf28, $vf25x");
-            __asm__ volatile("qmfc2.ni %0, $vf28" : "=r"(v0));
-            *(u32 *)&positions->w = v0;
-            v0 = t->data.draw.color.word;
-            __asm__ volatile("pextlb %0, $0, %1" : "=r"(q) : "r"(v0));
-            __asm__ volatile("pextlh %0, $0, %1" : "=r"(q) : "r"(q));
-            __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(q));
-            __asm__ volatile("vitof0.xyzw $vf31, $vf31");
-            v0 = 0x3C800000;
-            __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(v0));
-            __asm__ volatile("vmulx.xyzw $vf31, $vf31, $vf30x");
-            __asm__ volatile("sqc2 $vf31, 0x0(%0)" : : "r"(colors) : "memory");
         }
         colors++;
         positions++;
@@ -1137,8 +1137,6 @@ int func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Script
         if (*p != 0) {
             ScriptSub *t = opus_no_get(lightPool, source, *p);
             u32 v0;
-            register u32 v1 __asm__("$3"); /* DEBT(REG): load the intensity bits through v1 */
-            register u_long128 q __asm__("$2"); /* DEBT(REG): unpack the colour channels in v0 */
 
             __asm__ volatile("lqc2     $vf30, 0x90(%0)\n"
                              "sqc2     $vf30, 0x0(%1)"
@@ -1155,28 +1153,30 @@ int func_002B0DC8(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Script
             __asm__ volatile("qmfc2.ni %0, $vf28"
                              : "=r"(v0));
             *(u32 *)&positions->w = v0;
-            v0 = t->data.draw.color.word;
-            __asm__ volatile("pextlb   %0, $0, %1\n"
-                             "pextlh   %0, $0, %0\n"
-                             "qmtc2.ni %0, $vf31"
-                             : "=r"(q)
-                             : "r"(v0));
-            v1 = *(u32 *)&t->params[0].w;
-            __asm__ volatile("qmtc2.ni %0, $vf29\n"
+            __asm__ volatile("lw       $2, 0xc8(%0)\n"
+                             "pextlb   $2, $0, $2\n"
+                             "pextlh   $2, $0, $2\n"
+                             "qmtc2.ni $2, $vf31"
+                             :
+                             : "r"(t)
+                             : "$2", "memory");
+            __asm__ volatile("lw       $3, 0x3c(%0)\n"
+                             "qmtc2.ni $3, $vf29\n"
                              "vitof0.xyzw $vf31, $vf31"
                              :
-                             : "r"(v1));
+                             : "r"(t)
+                             : "$3", "memory");
             v0 = 0x3B800000;
-            __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(v0));
-            v1 = 0x38000000;
-            __asm__ volatile("qmtc2.ni %0, $vf28\n"
+            __asm__ volatile("qmtc2.ni %0, $vf30\n"
+                             "lui      $3, 0x3800\n"
+                             "qmtc2.ni $3, $vf28\n"
                              "vmulx.w  $vf31, $vf31, $vf30x\n"
                              "vmulx.xyz $vf31, $vf31, $vf29x\n"
                              "vmulx.xyz $vf31, $vf31, $vf28x\n"
                              "sqc2     $vf31, 0x0(%1)"
                              :
-                             : "r"(v1), "r"(colors)
-                             : "memory");
+                             : "r"(v0), "r"(colors)
+                             : "$3", "memory");
         }
         colors++;
         positions++;
