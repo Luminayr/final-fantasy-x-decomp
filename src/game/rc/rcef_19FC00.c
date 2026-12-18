@@ -324,13 +324,16 @@ void func_001A0308(RcefMainCtx *ctx)
                          : "memory");
     } else {
         Vec4 *pE0 = &ctx->color.end;
-        register Vec4 *pD0 __asm__("$2") = &ctx->color.start; /* DEBT(REG): pD0 in $2 holds the starting vector of the transition. */
+        Vec4 *pD0 = &ctx->color.start;
         float t = (float)cur / (float)ctx->color.duration;
 
-        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(pE0) : "memory");
-        __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(pD0) : "memory");
-        __asm__ volatile("vsub.xyzw $vf31, $vf31, $vf30");
-        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
+        __asm__ volatile("lqc2 $vf31, 0(%0)\n"
+                         "lqc2 $vf30, 0(%1)\n"
+                         "vsub.xyzw $vf31, $vf31, $vf30\n"
+                         "sqc2 $vf31, 0(%2)"
+                         :
+                         : "r"(pE0), "r"(pD0), "r"(col)
+                         : "memory");
         __asm__ volatile("lqc2 $vf31, 0(%0)\n"
                          "qmtc2.ni %1, $vf30\n"
                          "vmulx.xyzw $vf31, $vf31, $vf30x\n"
@@ -338,10 +341,13 @@ void func_001A0308(RcefMainCtx *ctx)
                          :
                          : "r"(col), "r"(t)
                          : "memory");
-        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
-        __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(pD0) : "memory");
-        __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
-        __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(col) : "memory");
+        __asm__ volatile("lqc2 $vf31, 0(%0)\n"
+                         "lqc2 $vf30, 0(%1)\n"
+                         "vadd.xyzw $vf31, $vf31, $vf30\n"
+                         "sqc2 $vf31, 0(%0)"
+                         :
+                         : "r"(col), "r"(pD0)
+                         : "memory");
     }
     a = (u32)(s32)col[3] & 0xFF;
     if (a != 0) {

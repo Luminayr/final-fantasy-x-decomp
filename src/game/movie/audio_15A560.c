@@ -413,11 +413,8 @@ void null_ac3_data_ten(int frames, S58FE54 *s0)
         if (SqsStraightStreamingDataEnableStatus() != 0) {
             func_0015A790((int)pcm, (int)ac3, 0, s->w50720, s0);
             i++;
-            SndDataSendSync(1);
-            {
-                register int t __asm__("$3") = s->w50720;
-                s->w50720 = t + 1;
-            }
+            ((int (*)(int))SndDataSendSync)(1);
+            s->w50720++;
         }
         func_0015A828((int)s);
         func_0015A858(s0);
