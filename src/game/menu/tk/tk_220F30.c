@@ -976,15 +976,15 @@ void func_00246348(char *s, int x, int y, int a);
 
 void func_00222820(Rec0E *r, int x)
 {
-    register int x_r __asm__("$17") = x;
     int a;
-    register int px __asm__("$18");
+    int px;
+    int y0;
     int py;
     int x2;
-    int y0;
     u16 h;
 
-    x2 = x_r + 0xD8;
+    px = 0xD8;
+    x2 = x + px;
     y0 = r->h0;
     h = r->h0;
     if (r->b0A > 0) {
@@ -995,12 +995,12 @@ void func_00222820(Rec0E *r, int x)
         if (a < 0) {
             a = 0;
         }
-        func_00247408(x_r + 0xE0, y0 + 3, 0x10 + a);
+        func_00247408(x + 0xE0, y0 + 3, 0x10 + a);
         r->b0A--;
         h = r->h0;
     }
-    func_00247300(x_r + 0xB2, (s16)h - 2);
-    px = x_r + 0x26;
+    func_00247300(x + 0xB2, (s16)h - 2);
+    px = x + 0x26;
     py = r->h0 + 4;
     func_00246348((char *)TOGetSaveChrName(r->h6), px, py, (s8)r->pad8[0]);
     px = x2;
