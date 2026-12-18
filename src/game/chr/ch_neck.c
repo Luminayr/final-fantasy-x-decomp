@@ -316,7 +316,7 @@ void chr_texanim_main(s32 a);
 
 void Ch_CalcMiddle_Batch(void)
 {
-    u32 t0 = *(volatile u32 *)0x10000000;
+    u32 t0 = *(volatile u32 *)0x10000000; /* volatile: EE T0_COUNT (HW MMIO) */
     s32 pass;
     Chr *p;
 
@@ -364,5 +364,5 @@ void Ch_CalcMiddle_Batch(void)
         }
     }
     func_00107D60();
-    D_0057E9B0[2] = *(volatile u32 *)0x10000000 - t0;
+    D_0057E9B0[2] = *(volatile u32 *)0x10000000 - t0; /* volatile: EE T0_COUNT (HW MMIO) */
 }

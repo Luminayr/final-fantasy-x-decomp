@@ -51,7 +51,7 @@ extern OpScratchStack D_00703F20;
 extern OpScratchStack D_00764130;
 extern s8 D_004F3F80;
 extern s8 D_004F4110;
-#define GIF_CHCR (*(volatile u32 *)0x1000A000)
+#define GIF_CHCR (*(volatile u32 *)0x1000A000) /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
 
 int op_mdc_size_get_main(int a, int b, int c, int d);
 void func_002B1E30(void);

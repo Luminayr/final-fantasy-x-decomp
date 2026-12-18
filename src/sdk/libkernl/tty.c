@@ -416,7 +416,7 @@ void func_002F8860(void)
 {
     volatile u32 *p;
 
-    p = (volatile u32 *)0x1000F000;
+    p = (volatile u32 *)0x1000F000; /* volatile: INTC_STAT (HW MMIO) */
     *p = 4;
     while (!(*p & 4)) {
     }
@@ -431,7 +431,7 @@ long func_002F88A0(void)
 
     flag = 0;
     func_002F8750(&flag, &val);
-    p = (volatile u32 *)0x1000F000;
+    p = (volatile u32 *)0x1000F000; /* volatile: INTC_STAT (HW MMIO) */
     *p = 4;
     while (!(*p & 4) && flag == 0) {
     }

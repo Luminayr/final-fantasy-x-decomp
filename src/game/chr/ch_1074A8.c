@@ -1130,7 +1130,7 @@ void Ch_CalcMain(void)
         }
         }
     }
-    t0 = *(volatile u32 *)0x10000000;
+    t0 = *(volatile u32 *)0x10000000; /* volatile: EE T0_COUNT (HW MMIO) */
     for (p = D_00300664; p != (D_00300664 + D_00300668); p++) {
         if (!p->active) {
             continue;
@@ -1147,7 +1147,7 @@ void Ch_CalcMain(void)
             }
         }
     }
-    D_0057E9B0[1] = *(volatile u32 *)0x10000000 - t0;
+    D_0057E9B0[1] = *(volatile u32 *)0x10000000 - t0; /* volatile: EE T0_COUNT (HW MMIO) */
 }
 
 void func_00109B80(void) {

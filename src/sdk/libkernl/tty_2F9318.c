@@ -344,9 +344,9 @@ int func_002F9B08(void)
 
 int func_002F9BC8(int c)
 {
-    while (*(volatile u32 *)0x1000F130 & 0x8000) {
+    while (*(volatile u32 *)0x1000F130 & 0x8000) { /* volatile: EE SIO_ISR (HW MMIO) */
     }
-    *(volatile u8 *)0x1000F180 = c;
+    *(volatile u8 *)0x1000F180 = c; /* volatile: EE SIO_TXFIFO (HW MMIO) */
     return c;
 }
 
@@ -780,10 +780,10 @@ void func_002FA5B8(void)
     D_007923C0[1].data = &D_00792398;
     func_003002C8();
     func_002F8660(0);
-    if (*(volatile u32 *)0x1000E010 & 0x20) {
-        *(volatile u32 *)0x1000E010 = 0x20;
+    if (*(volatile u32 *)0x1000E010 & 0x20) { /* volatile: DMA D_STAT (HW MMIO) */
+        *(volatile u32 *)0x1000E010 = 0x20; /* volatile: DMA D_STAT (HW MMIO) */
     }
-    if ((*(volatile u32 *)0x1000C000 & 0x100) == 0) {
+    if ((*(volatile u32 *)0x1000C000 & 0x100) == 0) { /* volatile: DMA D5_CHCR (SIF0) (HW MMIO) */
         func_002F87C0();
     }
     D_00792394 = func_002F80F0(5, func_002FAAB0, 0);

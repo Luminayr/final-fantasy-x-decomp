@@ -285,7 +285,7 @@ void func_002B22F8(s32 x0, s32 n)
             addr = 0x80000100;
             addr = (u32)buf + addr;
             __asm__ volatile("" : "+r"(addr));
-            d = (volatile u32 *)0x10008000;
+            d = (volatile u32 *)0x10008000; /* volatile: DMA D0_CHCR (VIF0) (HW MMIO) */
             __asm__ volatile("" : "+r"(d));
             j = 4;
             __asm__ volatile("" : "+r"(j));
@@ -412,7 +412,7 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
             addr = 0x80000100;
             addr = (u32)buf + addr;
             __asm__ volatile("" : "+r"(addr));
-            d = (volatile u32 *)0x10008000;
+            d = (volatile u32 *)0x10008000; /* volatile: DMA D0_CHCR (VIF0) (HW MMIO) */
             __asm__ volatile("" : "+r"(d));
             j = 4;
             chcr = 0x105;
@@ -493,7 +493,7 @@ void func_002B2810(void) {
     D_003F3828 = 0;
     D_003F3824 = 0;
     func_002B2D38();
-    temp_18 = *(volatile s32 *)0x10000000 & 0xFFFF;
+    temp_18 = *(volatile s32 *)0x10000000 & 0xFFFF; /* volatile: EE T0_COUNT (HW MMIO) */
     func_002D0940();
     func_002D09E0();
     func_002DA610(0, 0);
@@ -519,7 +519,7 @@ void func_002B2810(void) {
     func_002DBA28(D_003F395C, D_00703C60);
     func_002DA610(0, 0);
     _m2c_func_002B2810_func_002B2D50();
-    D_00551C88 = *(volatile s32 *)0x10000000 - temp_18;
+    D_00551C88 = *(volatile s32 *)0x10000000 - temp_18; /* volatile: EE T0_COUNT (HW MMIO) */
 }
 
 
@@ -671,8 +671,8 @@ void func_002B2B88(void)
             func_00120108(D_00575B00);
             func_00120108(D_00575B18, prev);
             func_00120108(D_00575B30, p);
-            *(volatile OpChain10 **)0x70003F80 = prev;
-            *(volatile OpChain10 **)0x70003F90 = p;
+            *(volatile OpChain10 **)0x70003F80 = prev; /* volatile: EE scratchpad RAM (HW SPR) */
+            *(volatile OpChain10 **)0x70003F90 = p; /* volatile: EE scratchpad RAM (HW SPR) */
             __asm__ volatile("sw $0, 0x0($0)");
         }
         prev = p;

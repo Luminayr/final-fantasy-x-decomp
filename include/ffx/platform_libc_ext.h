@@ -9,8 +9,8 @@
 /* ---- VU0 micro memory / VIF0 helpers (c_2DB640, c_2DC650) ---- */
 
 /* VIF0 registers, accessed as volatile hardware registers (cf. func_002DCB68) */
-#define V7_VIF0_FBRST (*(volatile u32 *)0x10003810)
-#define V7_VIF0_ERR (*(volatile u32 *)0x10003820)
+#define V7_VIF0_FBRST (*(volatile u32 *)0x10003810) /* volatile: VIF0_FBRST (HW MMIO) */
+#define V7_VIF0_ERR (*(volatile u32 *)0x10003820) /* volatile: VIF0_ERR (HW MMIO) */
 
 /* one VU0 data-memory qword as read back by func_002DC5F0 */
 typedef union V7VuQword {
@@ -24,8 +24,8 @@ V7VuQword func_002DC5F0(u16 addr);
 
 /* DMAC control registers (hardware, volatile). The final D_STAT mask store of func_002DB700
    is a plain store (it sits in a jal delay slot, which gcc never fills with a volatile access) */
-#define V7_D_CTRL (*(volatile u32 *)0x1000E000)
-#define V7_D_STAT (*(volatile u32 *)0x1000E010)
+#define V7_D_CTRL (*(volatile u32 *)0x1000E000) /* volatile: DMA D_CTRL (HW MMIO) */
+#define V7_D_STAT (*(volatile u32 *)0x1000E010) /* volatile: DMA D_STAT (HW MMIO) */
 #define V7_D_STAT_W (*(u32 *)0x1000E010) /* DEBT(FAKE): non-volatile alias of D_STAT */
 
 extern DmaChannel *D_00566250[10]; /* channel register blocks */

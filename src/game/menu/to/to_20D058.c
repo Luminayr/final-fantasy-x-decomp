@@ -126,7 +126,7 @@ int func_0020D468(void)
         pmode.AMOD = 1;
         pmode.SLBG = 0;
         pmode.ALP = 0x80;
-        *(volatile u64 *)0x12000000 = *(u64 *)&pmode;
+        *(volatile u64 *)0x12000000 = *(u64 *)&pmode; /* volatile: GS PMODE (HW MMIO) */
         if (_to_D_003238CA == 1) {
             TOTransImageHL(D_0068F42C, 0x2100, 0x1B, 0, 0, 0x200, 0x80);
         }

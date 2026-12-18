@@ -137,7 +137,7 @@ void func_002B39C0(s32 size);
 static inline void d2_wait(void)
 {
 wait:
-    if (*(volatile u32 *)0x1000A000 & 0x100) {
+    if (*(volatile u32 *)0x1000A000 & 0x100) { /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
         goto wait;
     }
 }
@@ -309,7 +309,7 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
             u32 c128 = 128;
             s32 neg1 = -1;
             u32 tag_hi = 0x70000000;
-            volatile u32 *d2_chcr = (volatile u32 *)0x1000A000;
+            volatile u32 *d2_chcr = (volatile u32 *)0x1000A000; /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
             u32 kseg;
             kseg = 0x80000000U;
             /* DEBT(ORDER): Prepare the DMA address and control constants before entering the loop. */

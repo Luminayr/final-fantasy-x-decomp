@@ -507,7 +507,7 @@ extern fp_number_sf D_00791620; /* libgcc fp-bit.c __thenan_sf, the single-preci
 extern HwRegs2008250 D_2008250;
 
 /* DMA from scratchpad channel control register; hardware clears STR (bit 8). */
-#define DMA_FROM_SPR_CHCR (*(volatile u32 *)0x1000D000)
+#define DMA_FROM_SPR_CHCR (*(volatile u32 *)0x1000D000) /* volatile: DMA D8_CHCR (fromSPR) (HW MMIO) */
 
 extern s32 D_0031D1E0;
 

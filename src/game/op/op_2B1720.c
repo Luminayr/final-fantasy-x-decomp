@@ -31,7 +31,7 @@ void func_002B17C8(void) {
 
 extern s16 D_00551C98;
 
-#define EE_T0_COUNT (*(volatile u32 *)0x10000000)
+#define EE_T0_COUNT (*(volatile u32 *)0x10000000) /* volatile: EE T0_COUNT (HW MMIO) */
 
 void func_002B17D0(void)
 {
@@ -92,7 +92,7 @@ void op_effect_run_after(void)
         D_003F3944 = o->packetCursor;
     }
     {
-        volatile u32 *t0p = (volatile u32 *)0x10000000;
+        volatile u32 *t0p = (volatile u32 *)0x10000000; /* volatile: EE T0_COUNT (HW MMIO) */
         D_003F3948 = 0;
         D_00551CA0 = *t0p - t0;
     }

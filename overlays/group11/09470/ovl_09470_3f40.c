@@ -78,10 +78,10 @@ void func_01B03F40(void *ctxArg)
                 spr->tri_cnt = tri_cnt;
                 if ((tri_cnt << 16) > 0) {
                     /* DEBT(REG): hoist DMA MMIO base pointers and constant 4 into $s3-$s6, $s8. */
-                    register volatile u32 *d_stat __asm__("$22") = (volatile u32 *)0x1000E010;
-                    register volatile u32 *d2_madr __asm__("$21") = (volatile u32 *)0x1000A010;
-                    register volatile u32 *d2_qwc __asm__("$20") = (volatile u32 *)0x1000A020;
-                    register volatile u32 *d2_chcr __asm__("$19") = (volatile u32 *)0x1000A000;
+                    register volatile u32 *d_stat __asm__("$22") = (volatile u32 *)0x1000E010; /* volatile: DMA D_STAT (HW MMIO) */
+                    register volatile u32 *d2_madr __asm__("$21") = (volatile u32 *)0x1000A010; /* volatile: DMA D2_MADR (GIF) (HW MMIO) */
+                    register volatile u32 *d2_qwc __asm__("$20") = (volatile u32 *)0x1000A020; /* volatile: DMA D2_QWC (GIF) (HW MMIO) */
+                    register volatile u32 *d2_chcr __asm__("$19") = (volatile u32 *)0x1000A000; /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
                     u32 c4 = 4;
                     goto tri_loop_entry; /* DEBT(GOTO): preserve ee-gcc CFG */
                     do {
@@ -120,7 +120,7 @@ void func_01B03F40(void *ctxArg)
                                 v1 = tri->v1;
                                 u2 = tri->u2;
                                 v2 = tri->v2;
-                                while (*(volatile u32 *)0x1000A000 & 0x100) {
+                                while (*(volatile u32 *)0x1000A000 & 0x100) { /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
                                 }
                                 __asm__("" : "+r"(buf_start), "+r"(i0), "+r"(i1), "+r"(i2)); /* DEBT(ORDER): compute buf_start-0x10 after wait */
                                 r3 = (u32)(buf_start - 0x10);
@@ -213,21 +213,21 @@ flush_cur_live:
         u8 *buf_start = spr->buf_start;
         if (cur != buf_start) {
             *(unsigned long *)cur = 0x8000UL;
-            while (*(volatile u32 *)0x1000A000 & 0x100) {
+            while (*(volatile u32 *)0x1000A000 & 0x100) { /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
             }
             __asm__("" : "+r"(buf_start) : : "memory");
             r6 = buf_start - 0x10;
             __asm__("" : "+r"(r6));
             {
                 u32 v_stat = 4;
-                volatile u32 *r_madr = (volatile u32 *)0x1000A010;
+                volatile u32 *r_madr = (volatile u32 *)0x1000A010; /* volatile: DMA D2_MADR (GIF) (HW MMIO) */
                 u32 v_madr = (u32)buf_start | 0x80000000U;
-                *((volatile u32 *)0x1000E010) = v_stat;
+                *((volatile u32 *)0x1000E010) = v_stat; /* volatile: DMA D_STAT (HW MMIO) */
                 *r_madr = v_madr;
             }
-            *(volatile u32 *)0x1000A020 = (u32)(cur - r6) >> 4;
-            *(volatile u32 *)0x1000A000 = 0x100;
-            while (*(volatile u32 *)0x1000A000 & 0x100) {
+            *(volatile u32 *)0x1000A020 = (u32)(cur - r6) >> 4; /* volatile: DMA D2_QWC (GIF) (HW MMIO) */
+            *(volatile u32 *)0x1000A000 = 0x100; /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
+            while (*(volatile u32 *)0x1000A000 & 0x100) { /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
             }
         }
     }

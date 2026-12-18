@@ -34,7 +34,7 @@ typedef char *va_list;
 #define va_end(ap)
 #endif
 /* EE timer 0 counter (hardware register) */
-#define T0_COUNT (*(volatile u32 *)0x10000800)
+#define T0_COUNT (*(volatile u32 *)0x10000800) /* volatile: EE T1_COUNT (HW MMIO) */
 void func_2035A80(void);
 void func_20318A8(void);
 void Ch_EffectPacketSetPtr(int v);

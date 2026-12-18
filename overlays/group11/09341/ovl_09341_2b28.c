@@ -423,7 +423,7 @@ void func_01B02B28(Visitor *visitor)
                                         v1 = tri->v1;
                                         u2 = tri->u2;
                                         v2 = tri->v2;
-                                        while (*(volatile u32 *)0x1000A000 & 0x100) {
+                                        while (*(volatile u32 *)0x1000A000 & 0x100) { /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
                                         }
                                         __asm__("" : "+r"(buf_start), "+r"(i0), "+r"(i1), "+r"(i2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                                         r_3 = (s32)(buf_start - 0x10);
@@ -516,21 +516,21 @@ void func_01B02B28(Visitor *visitor)
                 u8 *buf_start = spr->buf_start;
                 if ((u8 *)r_8 != buf_start) {
                     *(unsigned long *)r_8 = 0x8000UL;
-                    while (*(volatile u32 *)0x1000A000 & 0x100) {
+                    while (*(volatile u32 *)0x1000A000 & 0x100) { /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
                     }
                     __asm__("" : "+r"(buf_start) : : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     r_6 = (s32)(buf_start - 0x10);
                     __asm__("" : "+r"(r_6)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {
                         u32 v_stat = 4;
-                        volatile u32 *r_madr = (volatile u32 *)0x1000A010;
+                        volatile u32 *r_madr = (volatile u32 *)0x1000A010; /* volatile: DMA D2_MADR (GIF) (HW MMIO) */
                         u32 v_madr = (u32)buf_start | 0x80000000U;
-                        *((volatile u32 *)0x1000E010) = v_stat;
+                        *((volatile u32 *)0x1000E010) = v_stat; /* volatile: DMA D_STAT (HW MMIO) */
                         *r_madr = v_madr;
                     }
-                    *(volatile u32 *)0x1000A020 = (u32)((u8 *)r_8 - (u8 *)r_6) >> 4;
-                    *(volatile u32 *)0x1000A000 = 0x100;
-                    while (*(volatile u32 *)0x1000A000 & 0x100) {
+                    *(volatile u32 *)0x1000A020 = (u32)((u8 *)r_8 - (u8 *)r_6) >> 4; /* volatile: DMA D2_QWC (GIF) (HW MMIO) */
+                    *(volatile u32 *)0x1000A000 = 0x100; /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
+                    while (*(volatile u32 *)0x1000A000 & 0x100) { /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
                     }
                 }
             }

@@ -18,7 +18,7 @@ void func_002F9090(void)
 {
     unsigned int i;
 
-    if (!(*(volatile unsigned int *)0x10001810 & 0x100)) {
+    if (!(*(volatile unsigned int *)0x10001810 & 0x100)) { /* volatile: EE T3_MODE (HW MMIO) */
         func_002F9028(D_00568DA0[0].id, D_00568DA0[0].value);
         func_002F9038((void *)0x80076000, D_00568638, 0x740);
         func_002F9038((void *)0x82000, D_00568D78, 0x28);

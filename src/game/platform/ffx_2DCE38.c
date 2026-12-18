@@ -704,13 +704,13 @@ void func_002DDAE8(void)
 {
     register u32 t0 __asm__("$8");
 
-    *(volatile u32 *)0x10003830 = 0;
-    *(volatile u32 *)0x10003820 = 0;
-    *(volatile u32 *)0x10003810 = 1;
+    *(volatile u32 *)0x10003830 = 0; /* volatile: VIF0_MARK (HW MMIO) */
+    *(volatile u32 *)0x10003820 = 0; /* volatile: VIF0_ERR (HW MMIO) */
+    *(volatile u32 *)0x10003810 = 1; /* volatile: VIF0_FBRST (HW MMIO) */
     __asm__ volatile("cfc2.ni %0, $vi28" : "=r"(t0));
     t0 |= 2;
     __asm__ volatile("ctc2.ni %0, $vi28" : : "r"(t0));
     SYNC_P();
-    *(volatile u_long128 *)0x10004000 = _ffx_D_00566310[0];
+    *(volatile u_long128 *)0x10004000 = _ffx_D_00566310[0]; /* volatile: VIF0_FIFO (HW MMIO) */
     *(u_long128 *)0x10004000 = _ffx_D_00566310[1];
 }

@@ -14,12 +14,12 @@ void func_0011FC58(SgDispEnv *env)
 
     if (D_00580B24 != 0) {
         pmode |= (D_00580B20 << 8) | 0x21;
-        *(volatile u64 *)0x12000000 = pmode;
-        *(volatile u64 *)0x12000070 = env->dispfb.value;
-        *(volatile u64 *)0x12000090 = env->dispfb.value;
-        *(volatile u64 *)0x120000A0 = display;
+        *(volatile u64 *)0x12000000 = pmode; /* volatile: GS PMODE (HW MMIO) */
+        *(volatile u64 *)0x12000070 = env->dispfb.value; /* volatile: GS DISPFB1 (HW MMIO) */
+        *(volatile u64 *)0x12000090 = env->dispfb.value; /* volatile: GS DISPFB2 (HW MMIO) */
+        *(volatile u64 *)0x120000A0 = display; /* volatile: GS DISPLAY2 (HW MMIO) */
         display -= (D_00580B1C << 12) | D_00580B18;
-        *(volatile u64 *)0x12000080 = display;
+        *(volatile u64 *)0x12000080 = display; /* volatile: GS DISPLAY1 (HW MMIO) */
     }
 }
 

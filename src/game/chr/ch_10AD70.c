@@ -1193,7 +1193,7 @@ void func_0010CA88(void)
         goto end; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
 
-    timer = *(volatile u32 *)0x10000000;
+    timer = *(volatile u32 *)0x10000000; /* volatile: EE T0_COUNT (HW MMIO) */
     for (p = D_00300664; p != D_00300664 + D_00300668; p++) {
         if (!p->active) {
             continue;
@@ -1219,7 +1219,7 @@ void func_0010CA88(void)
             func_002984D8(p);
         }
     }
-    func_001074C0(3, *(volatile u32 *)0x10000000 - timer);
+    func_001074C0(3, *(volatile u32 *)0x10000000 - timer); /* volatile: EE T0_COUNT (HW MMIO) */
 
     for (p = D_00300664; p != D_00300664 + D_00300668; p++) {
         if (!p->active) {
@@ -1279,8 +1279,8 @@ void func_0010CA88(void)
     ((Chr *)list[count - 1])->drawNext = 0;
 
     func_00107D80();
-    *(volatile u32 *)0x10000000 = 0;
-    timer = *(volatile u32 *)0x10000000;
+    *(volatile u32 *)0x10000000 = 0; /* volatile: EE T0_COUNT (HW MMIO) */
+    timer = *(volatile u32 *)0x10000000; /* volatile: EE T0_COUNT (HW MMIO) */
     pkt = func_0010F060(Sg_GetSpadPtr());
     if (sum != 0 || D_003036A6 != 0) {
         pkt = func_00117700(pkt);
@@ -1314,5 +1314,5 @@ void func_0010CA88(void)
     }
 
 end:
-    func_001074C0(4, *(volatile u32 *)0x10000000 - timer);
+    func_001074C0(4, *(volatile u32 *)0x10000000 - timer); /* volatile: EE T0_COUNT (HW MMIO) */
 }

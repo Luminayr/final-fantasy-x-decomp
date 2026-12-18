@@ -869,10 +869,10 @@ QwPkt *Ch_CreateVu1Packet(ChrEnt *arg)
             sub = (ChrStripBlock *)part->data;
             for (j = 0; j < part->count; j++) {
                 spad = (u8 *)Sg_GetSpadPtr() + 0x1C00;
-                *(volatile s32 *)0x1000D480 = (s32)spad & 0x3FF0;
-                *(volatile s32 *)0x1000D410 = (s32)sub;
-                *(volatile s32 *)0x1000D420 = sub->quadwords;
-                *(volatile s32 *)0x1000D400 = 0x100;
+                *(volatile s32 *)0x1000D480 = (s32)spad & 0x3FF0; /* volatile: DMA D9_SADR (toSPR) (HW MMIO) */
+                *(volatile s32 *)0x1000D410 = (s32)sub; /* volatile: DMA D9_MADR (toSPR) (HW MMIO) */
+                *(volatile s32 *)0x1000D420 = sub->quadwords; /* volatile: DMA D9_QWC (toSPR) (HW MMIO) */
+                *(volatile s32 *)0x1000D400 = 0x100; /* volatile: DMA D9_CHCR (toSPR) (HW MMIO) */
                 m = sub->vertexCount * 3;
                 pkt->w[2] = first ? 0x11000000 : 0;
                 pkt->d[0] = 0x10000000 | (m + 2);
@@ -882,7 +882,7 @@ QwPkt *Ch_CreateVu1Packet(ChrEnt *arg)
                 ((Vu1Tag *)pkt)->bf.NLOOP = sub->vertexCount;
                 pkt++;
                 sub = (ChrStripBlock *)((u8 *)sub + (sub->quadwords << 4));
-                while (*(volatile s32 *)0x1000D400 & 0x100) {
+                while (*(volatile s32 *)0x1000D400 & 0x100) { /* volatile: DMA D9_CHCR (toSPR) (HW MMIO) */
                     wait++;
                 }
                 first = next;

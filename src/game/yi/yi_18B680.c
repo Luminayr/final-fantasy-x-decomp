@@ -111,7 +111,7 @@ void func_0018B950(Sys597F00 *p)
         q += sizeof(YiPaletteRow);
         i--;
     } while (i >= 0);
-    *(volatile int *)0x10000000;
+    *(volatile int *)0x10000000; /* volatile: EE T0_COUNT (HW MMIO) */
 }
 
 extern float D_00312EC0[4];

@@ -45,8 +45,8 @@ extern char D_00576468[];
 void FFXSetVideoMode(int a);
 
 /* ---- #97 c_2DB640 ---- */
-#define G4_DMAC_ENABLER (*(volatile u32 *)0x1000F520)
-#define G4_DMAC_ENABLEW (*(volatile u32 *)0x1000F590)
+#define G4_DMAC_ENABLER (*(volatile u32 *)0x1000F520) /* volatile: DMA D_ENABLER (HW MMIO) */
+#define G4_DMAC_ENABLEW (*(volatile u32 *)0x1000F590) /* volatile: DMA D_ENABLEW (HW MMIO) */
 void func_002DC110(volatile u32 *p);
 
 /* ---- #98 c_2E9828 ---- */

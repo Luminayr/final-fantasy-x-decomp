@@ -37,18 +37,18 @@ typedef struct {
 void func_002E22F0(IpuDmaEnv *env)
 {
     func_002E2288(1);
-    env->d9_madr = *(volatile u32 *)0x1000B410;
-    env->d9_tadr = *(volatile u32 *)0x1000B430;
-    env->d9_qwc = *(volatile u32 *)0x1000B420;
-    env->d9_chcr = *(volatile u32 *)0x1000B400;
-    while ((*(volatile u32 *)0x10002010 & 0xF0) != 0) {
+    env->d9_madr = *(volatile u32 *)0x1000B410; /* volatile: DMA D4_MADR (toIPU) (HW MMIO) */
+    env->d9_tadr = *(volatile u32 *)0x1000B430; /* volatile: DMA D4_TADR (toIPU) (HW MMIO) */
+    env->d9_qwc = *(volatile u32 *)0x1000B420; /* volatile: DMA D4_QWC (toIPU) (HW MMIO) */
+    env->d9_chcr = *(volatile u32 *)0x1000B400; /* volatile: DMA D4_CHCR (toIPU) (HW MMIO) */
+    while ((*(volatile u32 *)0x10002010 & 0xF0) != 0) { /* volatile: IPU_CTRL (HW MMIO) */
     }
     func_002E2220(0);
-    env->d8_madr = *(volatile u32 *)0x1000B010;
-    env->d8_qwc = *(volatile u32 *)0x1000B020;
-    env->d8_chcr = *(volatile u32 *)0x1000B000;
-    env->bp = *(volatile u32 *)0x10002020;
-    env->ctrl = *(volatile u32 *)0x10002010;
+    env->d8_madr = *(volatile u32 *)0x1000B010; /* volatile: DMA D3_MADR (fromIPU) (HW MMIO) */
+    env->d8_qwc = *(volatile u32 *)0x1000B020; /* volatile: DMA D3_QWC (fromIPU) (HW MMIO) */
+    env->d8_chcr = *(volatile u32 *)0x1000B000; /* volatile: DMA D3_CHCR (fromIPU) (HW MMIO) */
+    env->bp = *(volatile u32 *)0x10002020; /* volatile: IPU_BP (HW MMIO) */
+    env->ctrl = *(volatile u32 *)0x10002010; /* volatile: IPU_CTRL (HW MMIO) */
 }
 
 void func_002E23D8(IpuDmaEnv *env)
@@ -62,19 +62,19 @@ void func_002E23D8(IpuDmaEnv *env)
     u32 bit = bp & 0x7F;
 
     if (env->d8_madr != 0 && env->d8_qwc != 0) {
-        *(volatile u32 *)0x1000B010 = env->d8_madr;
-        *(volatile u32 *)0x1000B020 = env->d8_qwc;
+        *(volatile u32 *)0x1000B010 = env->d8_madr; /* volatile: DMA D3_MADR (fromIPU) (HW MMIO) */
+        *(volatile u32 *)0x1000B020 = env->d8_qwc; /* volatile: DMA D3_QWC (fromIPU) (HW MMIO) */
         func_002E2220(env->d8_chcr | 0x100);
     }
-    while (*(volatile s32 *)0x10002010 < 0) {
+    while (*(volatile s32 *)0x10002010 < 0) { /* volatile: IPU_CTRL (HW MMIO) */
     }
-    *(volatile u32 *)0x10002000 = bit;
-    while (*(volatile s32 *)0x10002010 < 0) {
+    *(volatile u32 *)0x10002000 = bit; /* volatile: IPU_CMD (HW MMIO) */
+    while (*(volatile s32 *)0x10002010 < 0) { /* volatile: IPU_CTRL (HW MMIO) */
     }
     if (madr != 0 && qwc != 0) {
-        *(volatile u32 *)0x1000B410 = madr;
-        *(volatile u32 *)0x1000B430 = env->d9_tadr;
-        *(volatile u32 *)0x1000B420 = qwc;
+        *(volatile u32 *)0x1000B410 = madr; /* volatile: DMA D4_MADR (toIPU) (HW MMIO) */
+        *(volatile u32 *)0x1000B430 = env->d9_tadr; /* volatile: DMA D4_TADR (toIPU) (HW MMIO) */
+        *(volatile u32 *)0x1000B420 = qwc; /* volatile: DMA D4_QWC (toIPU) (HW MMIO) */
         func_002E2288(env->d9_chcr | 0x100);
     }
 }
@@ -85,12 +85,12 @@ u32 func_002E2528(int mode)
 
     switch (mode) {
     case 0:
-        while (*(volatile s32 *)0x10002010 < 0) {
+        while (*(volatile s32 *)0x10002010 < 0) { /* volatile: IPU_CTRL (HW MMIO) */
         }
         ret = 0;
         break;
     case 1:
-        ret = *(volatile u32 *)0x10002010 >> 31;
+        ret = *(volatile u32 *)0x10002010 >> 31; /* volatile: IPU_CTRL (HW MMIO) */
         break;
     default:
         break;
@@ -113,38 +113,38 @@ extern u_long128 D_00567E90[];
 void func_002E25F8(void)
 {
     func_002E2590(1);
-    *(volatile u32 *)0x10002010 = 0x40000000;
-    while (*(volatile s32 *)0x10002010 < 0) {
+    *(volatile u32 *)0x10002010 = 0x40000000; /* volatile: IPU_CTRL (HW MMIO) */
+    while (*(volatile s32 *)0x10002010 < 0) { /* volatile: IPU_CTRL (HW MMIO) */
     }
-    *(volatile u32 *)0x10002000 = 0;
-    while (*(volatile s32 *)0x10002010 < 0) {
+    *(volatile u32 *)0x10002000 = 0; /* volatile: IPU_CMD (HW MMIO) */
+    while (*(volatile s32 *)0x10002010 < 0) { /* volatile: IPU_CTRL (HW MMIO) */
     }
-    *(volatile u_long128 *)0x10007010 = D_00567E40[0];
-    *(volatile u_long128 *)0x10007010 = D_00567E40[1];
-    *(volatile u_long128 *)0x10007010 = D_00567E40[2];
-    *(volatile u_long128 *)0x10007010 = D_00567E40[3];
-    *(volatile u_long128 *)0x10007010 = D_00567E40[4];
-    *(volatile u_long128 *)0x10007010 = D_00567E40[4];
-    *(volatile u_long128 *)0x10007010 = D_00567E40[4];
-    *(volatile u_long128 *)0x10007010 = D_00567E40[4];
-    *(volatile u32 *)0x10002000 = 0x50000000;
-    while (*(volatile s32 *)0x10002010 < 0) {
+    *(volatile u_long128 *)0x10007010 = D_00567E40[0]; /* volatile: IPU_in_FIFO (HW MMIO) */
+    *(volatile u_long128 *)0x10007010 = D_00567E40[1]; /* volatile: IPU_in_FIFO (HW MMIO) */
+    *(volatile u_long128 *)0x10007010 = D_00567E40[2]; /* volatile: IPU_in_FIFO (HW MMIO) */
+    *(volatile u_long128 *)0x10007010 = D_00567E40[3]; /* volatile: IPU_in_FIFO (HW MMIO) */
+    *(volatile u_long128 *)0x10007010 = D_00567E40[4]; /* volatile: IPU_in_FIFO (HW MMIO) */
+    *(volatile u_long128 *)0x10007010 = D_00567E40[4]; /* volatile: IPU_in_FIFO (HW MMIO) */
+    *(volatile u_long128 *)0x10007010 = D_00567E40[4]; /* volatile: IPU_in_FIFO (HW MMIO) */
+    *(volatile u_long128 *)0x10007010 = D_00567E40[4]; /* volatile: IPU_in_FIFO (HW MMIO) */
+    *(volatile u32 *)0x10002000 = 0x50000000; /* volatile: IPU_CMD (HW MMIO) */
+    while (*(volatile s32 *)0x10002010 < 0) { /* volatile: IPU_CTRL (HW MMIO) */
     }
-    *(volatile u32 *)0x10002000 = 0x58000000;
-    while (*(volatile s32 *)0x10002010 < 0) {
+    *(volatile u32 *)0x10002000 = 0x58000000; /* volatile: IPU_CMD (HW MMIO) */
+    while (*(volatile s32 *)0x10002010 < 0) { /* volatile: IPU_CTRL (HW MMIO) */
     }
-    *(volatile u_long128 *)0x10007010 = D_00567E90[0];
-    *(volatile u_long128 *)0x10007010 = D_00567E90[1];
-    *(volatile u32 *)0x10002000 = 0x60000000;
-    while (*(volatile s32 *)0x10002010 < 0) {
+    *(volatile u_long128 *)0x10007010 = D_00567E90[0]; /* volatile: IPU_in_FIFO (HW MMIO) */
+    *(volatile u_long128 *)0x10007010 = D_00567E90[1]; /* volatile: IPU_in_FIFO (HW MMIO) */
+    *(volatile u32 *)0x10002000 = 0x60000000; /* volatile: IPU_CMD (HW MMIO) */
+    while (*(volatile s32 *)0x10002010 < 0) { /* volatile: IPU_CTRL (HW MMIO) */
     }
-    *(volatile u32 *)0x10002000 = 0x90000000;
-    while (*(volatile s32 *)0x10002010 < 0) {
+    *(volatile u32 *)0x10002000 = 0x90000000; /* volatile: IPU_CMD (HW MMIO) */
+    while (*(volatile s32 *)0x10002010 < 0) { /* volatile: IPU_CTRL (HW MMIO) */
     }
-    *(volatile u32 *)0x10002010 = 0x40000000;
-    while (*(volatile s32 *)0x10002010 < 0) {
+    *(volatile u32 *)0x10002010 = 0x40000000; /* volatile: IPU_CTRL (HW MMIO) */
+    while (*(volatile s32 *)0x10002010 < 0) { /* volatile: IPU_CTRL (HW MMIO) */
     }
-    *(volatile u32 *)0x10002000 = 0;
-    while (*(volatile s32 *)0x10002010 < 0) {
+    *(volatile u32 *)0x10002000 = 0; /* volatile: IPU_CMD (HW MMIO) */
+    while (*(volatile s32 *)0x10002010 < 0) { /* volatile: IPU_CTRL (HW MMIO) */
     }
 }

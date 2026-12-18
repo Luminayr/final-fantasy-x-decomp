@@ -1259,7 +1259,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             goto tail_6; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         tail_0:
-            if (*(volatile u32 *)0x1000D000 & 0x100) {
+            if (*(volatile u32 *)0x1000D000 & 0x100) { /* volatile: DMA D8_CHCR (fromSPR) (HW MMIO) */
                 goto tail_0; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             OP_MD_RESTORE_S012(spr2);
@@ -1274,7 +1274,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         tail_2:
-            if (*(volatile u32 *)0x1000D000 & 0x100) {
+            if (*(volatile u32 *)0x1000D000 & 0x100) { /* volatile: DMA D8_CHCR (fromSPR) (HW MMIO) */
                 goto tail_2; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             OP_MD_RESTORE_S012(spr2);
@@ -1289,7 +1289,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         tail_4:
-            if (*(volatile u32 *)0x1000D000 & 0x100) {
+            if (*(volatile u32 *)0x1000D000 & 0x100) { /* volatile: DMA D8_CHCR (fromSPR) (HW MMIO) */
                 goto tail_4; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             OP_MD_RESTORE_S012(spr2);
@@ -1304,7 +1304,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             goto next_prim; /* DEBT(GOTO): preserve ee-gcc CFG */
 
         tail_6:
-            if (*(volatile u32 *)0x1000D000 & 0x100) {
+            if (*(volatile u32 *)0x1000D000 & 0x100) { /* volatile: DMA D8_CHCR (fromSPR) (HW MMIO) */
                 goto tail_6; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
             OP_MD_RESTORE_S012(spr2);
@@ -1555,28 +1555,28 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
 
         tail_0:
             do {
-            } while (*(volatile u32 *)0x1000D000 & 0x100);
+            } while (*(volatile u32 *)0x1000D000 & 0x100); /* volatile: DMA D8_CHCR (fromSPR) (HW MMIO) */
             OP_MD_RESTORE_S012(spr2);
             OP_MD_KEEP_PTBYTE(ptByte);
             goto next_prim;
 
         tail_2:
             do {
-            } while (*(volatile u32 *)0x1000D000 & 0x100);
+            } while (*(volatile u32 *)0x1000D000 & 0x100); /* volatile: DMA D8_CHCR (fromSPR) (HW MMIO) */
             OP_MD_RESTORE_S012(spr2);
             OP_MD_KEEP_PTBYTE(ptByte);
             goto next_prim;
 
         tail_4:
             do {
-            } while (*(volatile u32 *)0x1000D000 & 0x100);
+            } while (*(volatile u32 *)0x1000D000 & 0x100); /* volatile: DMA D8_CHCR (fromSPR) (HW MMIO) */
             OP_MD_RESTORE_S012(spr2);
             OP_MD_KEEP_PTBYTE(ptByte);
             goto next_prim;
 
         tail_6:
             do {
-            } while (*(volatile u32 *)0x1000D000 & 0x100);
+            } while (*(volatile u32 *)0x1000D000 & 0x100); /* volatile: DMA D8_CHCR (fromSPR) (HW MMIO) */
             OP_MD_RESTORE_S012(spr2);
             OP_MD_KEEP_PTBYTE(ptByte);
             goto next_prim;

@@ -50,7 +50,7 @@ typedef struct R4Pmode {
     u64 pad : 48;
 } R4Pmode;
 
-#define GS_PMODE (*(volatile u64 *)0x12000000)
+#define GS_PMODE (*(volatile u64 *)0x12000000) /* volatile: GS PMODE (HW MMIO) */
 
 typedef struct R4Obj {
     s32 w[0x20]; /* DEBT(NAME): 0x206EB0 indexes it as w[i - 19] */

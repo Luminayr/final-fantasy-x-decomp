@@ -180,9 +180,9 @@ void func_0015C058(int *p, u32 b) {
 
 void func_0015C068(int a)
 {
-    *(volatile int *)0x1000A030 = a;
-    *(volatile int *)0x1000A020 = 0;
-    *(volatile int *)0x1000A000 = 0x105;
+    *(volatile int *)0x1000A030 = a; /* volatile: DMA D2_TADR (GIF) (HW MMIO) */
+    *(volatile int *)0x1000A020 = 0; /* volatile: DMA D2_QWC (GIF) (HW MMIO) */
+    *(volatile int *)0x1000A000 = 0x105; /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
 }
 
 void func_0015C098(u32 tag, u32 data, int stride, int w, int h, int tbp, int psm, int flag)

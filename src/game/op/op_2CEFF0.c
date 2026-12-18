@@ -225,7 +225,7 @@ void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
             volatile u32 *r;
             u32 v;
         wait:
-            r = (volatile u32 *)0x1000A000;
+            r = (volatile u32 *)0x1000A000; /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
             v = *r;
             v &= 0x100;
             __asm__ volatile("nop");
@@ -243,7 +243,7 @@ void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
             tadr = 0x80000100;
             tadr = (u32)buf + tadr;
             ORD(tadr);
-            d = (volatile u32 *)0x10008000;
+            d = (volatile u32 *)0x10008000; /* volatile: DMA D0_CHCR (VIF0) (HW MMIO) */
             __asm__ volatile("addiu %0, $0, 4" : "=r"(four));
             chcr = 0x105;
             ORD(chcr);

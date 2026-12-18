@@ -356,7 +356,7 @@ s32 Sg_GetFuka(int i)
 
 void func_0011ACD8(void)
 {
-    D_005808AC = D_00580838.counters[0] + *(volatile s32 *)0x10000800;
+    D_005808AC = D_00580838.counters[0] + *(volatile s32 *)0x10000800; /* volatile: EE T1_COUNT (HW MMIO) */
 }
 
 s32 func_0011AD00(int i)

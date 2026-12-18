@@ -289,7 +289,7 @@ void *func_002B3888(s32 a) {
     }
     *(s32 *)0x70003FE0 = a;
     __asm__(""); /* DEBT(ORDER): preserve diagnostic store order. */
-    *(volatile s32 *)0x70003FF0 = ra;
+    *(volatile s32 *)0x70003FF0 = ra; /* volatile: EE scratchpad RAM (HW SPR) */
     __asm__(""); /* DEBT(ORDER): preserve diagnostic store order. */
     func_00120108(D_00575B50);
     func_002EA328(1);
@@ -327,7 +327,7 @@ void func_002B39C0(s32 n) {
     }
     *(s32 *)0x70003FE0 = n;
     __asm__ volatile("" : "=r"(ra)); /* DEBT(FAKE): Capture the caller in ra after storing the failed release size. */
-    *(volatile s32 *)0x70003FF0 = ra;
+    *(volatile s32 *)0x70003FF0 = ra; /* volatile: EE scratchpad RAM (HW SPR) */
     __asm__(""); /* DEBT(ORDER): Finish the diagnostic stores before printing the error. */
     func_00120108(D_00575B88);
     func_002EA328(1);

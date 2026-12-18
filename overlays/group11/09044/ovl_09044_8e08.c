@@ -134,7 +134,7 @@ void func_002B39C0(s32 size);
 static inline void d2_wait(void)
 {
 wait:
-    if (*(volatile u32 *)0x1000A000 & 0x100) {
+    if (*(volatile u32 *)0x1000A000 & 0x100) { /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
         goto wait;
     }
 }

@@ -68,7 +68,7 @@ void func_01B00A30(void)
 {
     OvlR6Obj *o = D_0054D5E8[1];
 
-    (void)*(volatile u32 *)0x10000000;
+    (void)*(volatile u32 *)0x10000000; /* volatile: EE T0_COUNT (HW MMIO) */
     if (o != 0) {
         if (o->w58 == 0) {
             o->w54 = D_003F3944;

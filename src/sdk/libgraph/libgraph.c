@@ -25,10 +25,10 @@ void func_002D98A8(int mode, int interlace, int omode, int ffmode)
     switch (mode) {
     case 0:
         gp = &func_002D9A38()->fields;
-        *(volatile unsigned long *)0x12001000 = 0x200;
+        *(volatile unsigned long *)0x12001000 = 0x200; /* volatile: GS CSR (HW MMIO) */
         gp->interlace = interlace;
         gp->omode = omode;
-        gp->version = (s16)((*(volatile unsigned long *)0x12001000 >> 16) & 0xFF);
+        gp->version = (s16)((*(volatile unsigned long *)0x12001000 >> 16) & 0xFF); /* volatile: GS CSR (HW MMIO) */
         func_002F8720(0xFF00);
         gp->ffmode = (ffmode != 0);
         if (gp->vimode != 0) {
@@ -40,14 +40,14 @@ void func_002D98A8(int mode, int interlace, int omode, int ffmode)
         func_002F7FE0(interlace & 1, omode & 0xFF, ffmode & 1);
         break;
     case 1:
-        *(volatile unsigned long *)0x12001000 = 0x100;
+        *(volatile unsigned long *)0x12001000 = 0x100; /* volatile: GS CSR (HW MMIO) */
         break;
     case 5:
         gp = &func_002D9A38()->fields;
         gp->ffmode = (ffmode != 0);
         gp->interlace = interlace;
         gp->omode = omode;
-        gp->version = (s16)((*(volatile unsigned long *)0x12001000 >> 16) & 0xFF);
+        gp->version = (s16)((*(volatile unsigned long *)0x12001000 >> 16) & 0xFF); /* volatile: GS CSR (HW MMIO) */
         func_002F7FE0(interlace & 1, omode & 0xFF, ffmode & 1);
         break;
     }
@@ -64,16 +64,16 @@ void func_002D9A48(void)
 {
     register u32 a0 __asm__("$4") = 0;
 
-    *(volatile u32 *)0x10003C10 = 1;
-    *(volatile u32 *)0x10003C20 = 2;
+    *(volatile u32 *)0x10003C10 = 1; /* volatile: VIF1_FBRST (HW MMIO) */
+    *(volatile u32 *)0x10003C20 = 2; /* volatile: VIF1_ERR (HW MMIO) */
     SYNC();
     __asm__ volatile("cfc2.ni %0, $vi28" : "+r"(a0));
     a0 |= 0x200;
     __asm__ volatile("ctc2.ni %0, $vi28" : : "r"(a0));
     SYNC_P();
-    *(volatile u_long128 *)0x10005000 = _lg_D_00566220[0];
-    *(volatile u_long128 *)0x10005000 = _lg_D_00566220[1];
-    *(volatile u32 *)0x10003000 = 1;
+    *(volatile u_long128 *)0x10005000 = _lg_D_00566220[0]; /* volatile: VIF1_FIFO (HW MMIO) */
+    *(volatile u_long128 *)0x10005000 = _lg_D_00566220[1]; /* volatile: VIF1_FIFO (HW MMIO) */
+    *(volatile u32 *)0x10003000 = 1; /* volatile: GIF_CTRL (HW MMIO) */
 }
 
 /*
@@ -221,16 +221,16 @@ void func_002D9AB0(SgDispEnv *env, s16 psm, s16 w, s16 h, s16 dx, s16 dy)
 
 void func_002D9D20(SgDispEnv *env) {
     if (func_002D9A38()->fields.version == 1) {
-        *(volatile unsigned long *)0x12000000 = env->pmode;
-        *(volatile unsigned long *)0x12000070 = env->dispfb.value;
-        *(volatile unsigned long *)0x12000080 = env->display;
-        *(volatile unsigned long *)0x120000C0 = env->bgcolor;
+        *(volatile unsigned long *)0x12000000 = env->pmode; /* volatile: GS PMODE (HW MMIO) */
+        *(volatile unsigned long *)0x12000070 = env->dispfb.value; /* volatile: GS DISPFB1 (HW MMIO) */
+        *(volatile unsigned long *)0x12000080 = env->display; /* volatile: GS DISPLAY1 (HW MMIO) */
+        *(volatile unsigned long *)0x120000C0 = env->bgcolor; /* volatile: GS EXTDATA (HW MMIO) */
     } else {
-        *(volatile unsigned long *)0x12000000 = env->pmode;
-        *(volatile unsigned long *)0x12000020 = env->smode2.value;
-        *(volatile unsigned long *)0x12000090 = env->dispfb.value;
-        *(volatile unsigned long *)0x120000A0 = env->display;
-        *(volatile unsigned long *)0x120000E0 = env->bgcolor;
+        *(volatile unsigned long *)0x12000000 = env->pmode; /* volatile: GS PMODE (HW MMIO) */
+        *(volatile unsigned long *)0x12000020 = env->smode2.value; /* volatile: GS SMODE2 (HW MMIO) */
+        *(volatile unsigned long *)0x12000090 = env->dispfb.value; /* volatile: GS DISPFB2 (HW MMIO) */
+        *(volatile unsigned long *)0x120000A0 = env->display; /* volatile: GS DISPLAY2 (HW MMIO) */
+        *(volatile unsigned long *)0x120000E0 = env->bgcolor; /* volatile: GS BGCOLOR (HW MMIO) */
     }
 }
 
@@ -308,19 +308,19 @@ extern char D_005764B8[];
 int func_002DA198(void *packet) {
     /* DEBT(CAST): EE hardware registers and packet addresses. */
     unsigned int timeout = 0;
-    while (*(volatile unsigned int *)0x1000A000 & 0x100) {
+    while (*(volatile unsigned int *)0x1000A000 & 0x100) { /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
         if (timeout++ > 0x1000000U) {
             func_002EF240(D_005764B8);
             return -1;
         }
     }
-    *(volatile unsigned int *)0x1000A020 = (int)(*(unsigned long *)packet & 0x7fff) + 1;
+    *(volatile unsigned int *)0x1000A020 = (int)(*(unsigned long *)packet & 0x7fff) + 1; /* volatile: DMA D2_QWC (GIF) (HW MMIO) */
     if (((unsigned int)packet & 0x70000000) == 0x70000000) {
-        *(volatile unsigned int *)0x1000A010 = ((unsigned int)packet & 0xfffffff) | 0x80000000;
+        *(volatile unsigned int *)0x1000A010 = ((unsigned int)packet & 0xfffffff) | 0x80000000; /* volatile: DMA D2_MADR (GIF) (HW MMIO) */
     } else {
-        *(volatile unsigned int *)0x1000A010 = (unsigned int)packet & 0xfffffff;
+        *(volatile unsigned int *)0x1000A010 = (unsigned int)packet & 0xfffffff; /* volatile: DMA D2_MADR (GIF) (HW MMIO) */
     }
-    *(volatile unsigned int *)0x1000A000 = 0x101;
+    *(volatile unsigned int *)0x1000A000 = 0x101; /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
     return 0;
 }
 
@@ -383,7 +383,7 @@ int func_002DA578(void)
     if (state->fields.vimode == 0) {
         func_002F8860();
         if (state->fields.interlace == 1) {
-            return (int)((*(volatile unsigned long *)0x12001000 >> 13) & 1);
+            return (int)((*(volatile unsigned long *)0x12001000 >> 13) & 1); /* volatile: GS CSR (HW MMIO) */
         }
     } else {
         long bit = (func_002F88A0() >> 13) & 1;
@@ -588,32 +588,32 @@ int func_002DAC50(void *packet, void *src)
 {
     unsigned int timeout = 0;
 
-    while (*(volatile unsigned int *)0x1000A000 & 0x100) {
+    while (*(volatile unsigned int *)0x1000A000 & 0x100) { /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
         if (timeout++ > 0x1000000U) {
             func_002EF240(D_005767A0);
             return -1;
         }
     }
-    *(volatile unsigned int *)0x1000A020 = 6;
+    *(volatile unsigned int *)0x1000A020 = 6; /* volatile: DMA D2_QWC (GIF) (HW MMIO) */
     if (((unsigned int)packet & 0x70000000) == 0x70000000) {
-        *(volatile unsigned int *)0x1000A010 = ((unsigned int)packet & 0xfffffff) | 0x80000000;
+        *(volatile unsigned int *)0x1000A010 = ((unsigned int)packet & 0xfffffff) | 0x80000000; /* volatile: DMA D2_MADR (GIF) (HW MMIO) */
     } else {
-        *(volatile unsigned int *)0x1000A010 = (unsigned int)packet & 0xfffffff;
+        *(volatile unsigned int *)0x1000A010 = (unsigned int)packet & 0xfffffff; /* volatile: DMA D2_MADR (GIF) (HW MMIO) */
     }
-    *(volatile unsigned int *)0x1000A000 = 0x101;
-    while (*(volatile unsigned int *)0x1000A000 & 0x100) {
+    *(volatile unsigned int *)0x1000A000 = 0x101; /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
+    while (*(volatile unsigned int *)0x1000A000 & 0x100) { /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
         if (timeout++ > 0x1000000U) {
             func_002EF240(D_005767A0);
             return -1;
         }
     }
-    *(volatile unsigned int *)0x1000A020 = (int)(*((unsigned long *)packet + 10) & 0x7fff);
+    *(volatile unsigned int *)0x1000A020 = (int)(*((unsigned long *)packet + 10) & 0x7fff); /* volatile: DMA D2_QWC (GIF) (HW MMIO) */
     if (((unsigned int)src & 0x70000000) == 0x70000000) {
-        *(volatile unsigned int *)0x1000A010 = ((unsigned int)src & 0xfffffff) | 0x80000000;
+        *(volatile unsigned int *)0x1000A010 = ((unsigned int)src & 0xfffffff) | 0x80000000; /* volatile: DMA D2_MADR (GIF) (HW MMIO) */
     } else {
-        *(volatile unsigned int *)0x1000A010 = (unsigned int)src & 0xfffffff;
+        *(volatile unsigned int *)0x1000A010 = (unsigned int)src & 0xfffffff; /* volatile: DMA D2_MADR (GIF) (HW MMIO) */
     }
-    *(volatile unsigned int *)0x1000A000 = 0x101;
+    *(volatile unsigned int *)0x1000A000 = 0x101; /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
     return 0;
 }
 
@@ -750,7 +750,7 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
             (unsigned long)(int)(sp->gif.trxreg.value & 0xFFF) | ((unsigned long)h_aligned << 32);
     }
 
-    while (*(volatile u32 *)0x10009000 & 0x100) {
+    while (*(volatile u32 *)0x10009000 & 0x100) { /* volatile: DMA D1_CHCR (VIF1) (HW MMIO) */
         if (timeout++ > 0x1000000U) {
             func_002EF240(D_005767E0);
             return -1;
@@ -758,48 +758,48 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
     }
 
     old_imr = _libgraph_func_002F8720(func_002F8700() | 0x200);
-    *(volatile unsigned long *)0x12001000 = 2;
-    *(volatile u32 *)0x10009020 = 7;
+    *(volatile unsigned long *)0x12001000 = 2; /* volatile: GS CSR (HW MMIO) */
+    *(volatile u32 *)0x10009020 = 7; /* volatile: DMA D1_QWC (VIF1) (HW MMIO) */
     if (((u32)sp & 0x70000000) == 0x70000000) {
-        *(volatile u32 *)0x10009010 = ((u32)sp & 0x0FFFFFFF) | 0x80000000;
+        *(volatile u32 *)0x10009010 = ((u32)sp & 0x0FFFFFFF) | 0x80000000; /* volatile: DMA D1_MADR (VIF1) (HW MMIO) */
     } else {
-        *(volatile u32 *)0x10009010 = (u32)sp & 0x0FFFFFFF;
+        *(volatile u32 *)0x10009010 = (u32)sp & 0x0FFFFFFF; /* volatile: DMA D1_MADR (VIF1) (HW MMIO) */
     }
-    *(volatile u32 *)0x10009000 = 0x101;
+    *(volatile u32 *)0x10009000 = 0x101; /* volatile: DMA D1_CHCR (VIF1) (HW MMIO) */
 
-    while (*(volatile u32 *)0x10009000 & 0x100) {
+    while (*(volatile u32 *)0x10009000 & 0x100) { /* volatile: DMA D1_CHCR (VIF1) (HW MMIO) */
         if (timeout++ > 0x1000000U) {
             func_002EF240(D_005767E0);
             return -1;
         }
     }
 
-    while ((*(volatile unsigned long *)0x12001000 & 2) == 0) {
+    while ((*(volatile unsigned long *)0x12001000 & 2) == 0) { /* volatile: GS CSR (HW MMIO) */
         if (timeout++ > 0x1000000U) {
             func_002EF240(D_00576818);
-            *(volatile u_long128 *)0x10005000 = D_00566240;
+            *(volatile u_long128 *)0x10005000 = D_00566240; /* volatile: VIF1_FIFO (HW MMIO) */
             return -1;
         }
     }
 
-    *(volatile u32 *)0x10003C00 = 0x800000;
-    *(volatile unsigned long *)0x12001040 = 1;
+    *(volatile u32 *)0x10003C00 = 0x800000; /* volatile: VIF1_STAT (HW MMIO) */
+    *(volatile unsigned long *)0x12001040 = 1; /* volatile: GS BUSDIR (HW MMIO) */
 
     if (dma_qwc != 0) {
-        *(volatile u32 *)0x10009020 = dma_qwc;
+        *(volatile u32 *)0x10009020 = dma_qwc; /* volatile: DMA D1_QWC (VIF1) (HW MMIO) */
         if (((u32)dstaddr & 0x70000000) == 0x70000000) {
-            *(volatile u32 *)0x10009010 = ((u32)dstaddr & 0x0FFFFFFF) | 0x80000000;
+            *(volatile u32 *)0x10009010 = ((u32)dstaddr & 0x0FFFFFFF) | 0x80000000; /* volatile: DMA D1_MADR (VIF1) (HW MMIO) */
         } else {
-            *(volatile u32 *)0x10009010 = (u32)dstaddr & 0x0FFFFFFF;
+            *(volatile u32 *)0x10009010 = (u32)dstaddr & 0x0FFFFFFF; /* volatile: DMA D1_MADR (VIF1) (HW MMIO) */
         }
-        *(volatile u32 *)0x10009000 = 0x100;
-        while (*(volatile u32 *)0x10009000 & 0x100) {
+        *(volatile u32 *)0x10009000 = 0x100; /* volatile: DMA D1_CHCR (VIF1) (HW MMIO) */
+        while (*(volatile u32 *)0x10009000 & 0x100) { /* volatile: DMA D1_CHCR (VIF1) (HW MMIO) */
             if (timeout++ > 0x1000000U) {
                 func_002EF240(D_00576848);
-                *(volatile unsigned long *)0x12001000 = 0x100;
-                *(volatile unsigned long *)0x12001040 = 0;
-                *(volatile u32 *)0x10003000 = 1;
-                *(volatile u32 *)0x10003C10 = 1;
+                *(volatile unsigned long *)0x12001000 = 0x100; /* volatile: GS CSR (HW MMIO) */
+                *(volatile unsigned long *)0x12001040 = 0; /* volatile: GS BUSDIR (HW MMIO) */
+                *(volatile u32 *)0x10003000 = 1; /* volatile: GIF_CTRL (HW MMIO) */
+                *(volatile u32 *)0x10003C10 = 1; /* volatile: VIF1_FBRST (HW MMIO) */
                 return -1;
             }
         }
@@ -808,58 +808,58 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
     h_aligned = 0;
     if (rem_qwc != 0) {
         do {
-            while ((*(volatile u32 *)0x10003C00 & 0x1F000000) == 0) {
+            while ((*(volatile u32 *)0x10003C00 & 0x1F000000) == 0) { /* volatile: VIF1_STAT (HW MMIO) */
                 if (timeout++ > 0x1000000U) {
                     func_002EF240(D_00576888);
-                    *(volatile unsigned long *)0x12001000 = 0x100;
-                    *(volatile unsigned long *)0x12001040 = 0;
-                    *(volatile u32 *)0x10003000 = 1;
-                    *(volatile u32 *)0x10003C10 = 1;
+                    *(volatile unsigned long *)0x12001000 = 0x100; /* volatile: GS CSR (HW MMIO) */
+                    *(volatile unsigned long *)0x12001040 = 0; /* volatile: GS BUSDIR (HW MMIO) */
+                    *(volatile u32 *)0x10003000 = 1; /* volatile: GIF_CTRL (HW MMIO) */
+                    *(volatile u32 *)0x10003C10 = 1; /* volatile: VIF1_FBRST (HW MMIO) */
                     return -1;
                 }
             }
-            dstaddr[dma_qwc + h_aligned] = *(volatile u_long128 *)0x10005000;
+            dstaddr[dma_qwc + h_aligned] = *(volatile u_long128 *)0x10005000; /* volatile: VIF1_FIFO (HW MMIO) */
             h_aligned++;
         } while (h_aligned < rem_qwc);
     }
 
     if (rem_bytes != 0) {
-        while ((*(volatile u32 *)0x10003C00 & 0x1F000000) == 0) {
+        while ((*(volatile u32 *)0x10003C00 & 0x1F000000) == 0) { /* volatile: VIF1_STAT (HW MMIO) */
             if (timeout++ > 0x1000000U) {
                 func_002EF240(D_00576888);
-                *(volatile unsigned long *)0x12001000 = 0x100;
-                *(volatile unsigned long *)0x12001040 = 0;
-                *(volatile u32 *)0x10003000 = 1;
-                *(volatile u32 *)0x10003C10 = 1;
+                *(volatile unsigned long *)0x12001000 = 0x100; /* volatile: GS CSR (HW MMIO) */
+                *(volatile unsigned long *)0x12001040 = 0; /* volatile: GS BUSDIR (HW MMIO) */
+                *(volatile u32 *)0x10003000 = 1; /* volatile: GIF_CTRL (HW MMIO) */
+                *(volatile u32 *)0x10003C10 = 1; /* volatile: VIF1_FBRST (HW MMIO) */
                 return -1;
             }
         }
-        tmp.q = *(volatile u_long128 *)0x10005000;
+        tmp.q = *(volatile u_long128 *)0x10005000; /* volatile: VIF1_FIFO (HW MMIO) */
         for (h_aligned = 0; h_aligned < rem_bytes; h_aligned++) {
             ((u8 *)&dstaddr[dma_qwc + rem_qwc])[h_aligned] = tmp.b[h_aligned];
         }
         for (h_aligned = 0; h_aligned < pad_qwc; h_aligned++) {
-            while ((*(volatile u32 *)0x10003C00 & 0x1F000000) == 0) {
+            while ((*(volatile u32 *)0x10003C00 & 0x1F000000) == 0) { /* volatile: VIF1_STAT (HW MMIO) */
                 if (timeout++ > 0x1000000U) {
                     func_002EF240(D_00576888);
-                    *(volatile unsigned long *)0x12001000 = 0x100;
-                    *(volatile unsigned long *)0x12001040 = 0;
-                    *(volatile u32 *)0x10003000 = 1;
-                    *(volatile u32 *)0x10003C10 = 1;
+                    *(volatile unsigned long *)0x12001000 = 0x100; /* volatile: GS CSR (HW MMIO) */
+                    *(volatile unsigned long *)0x12001040 = 0; /* volatile: GS BUSDIR (HW MMIO) */
+                    *(volatile u32 *)0x10003000 = 1; /* volatile: GIF_CTRL (HW MMIO) */
+                    *(volatile u32 *)0x10003C10 = 1; /* volatile: VIF1_FBRST (HW MMIO) */
                     return -1;
                 }
             }
-            tmp.q = *(volatile u_long128 *)0x10005000;
+            tmp.q = *(volatile u_long128 *)0x10005000; /* volatile: VIF1_FIFO (HW MMIO) */
         }
     }
 
-    *(volatile u32 *)0x10003C00 = 0;
-    *(volatile unsigned long *)0x12001040 = 0;
+    *(volatile u32 *)0x10003C00 = 0; /* volatile: VIF1_STAT (HW MMIO) */
+    *(volatile unsigned long *)0x12001040 = 0; /* volatile: GS BUSDIR (HW MMIO) */
     _libgraph_func_002F8720(old_imr);
     {
         u_long128 flush = D_00566240;
-        *(volatile unsigned long *)0x12001000 = 2;
-        *(volatile u_long128 *)0x10005000 = flush;
+        *(volatile unsigned long *)0x12001000 = 2; /* volatile: GS CSR (HW MMIO) */
+        *(volatile u_long128 *)0x10005000 = flush; /* volatile: VIF1_FIFO (HW MMIO) */
     }
     return 0;
 }
@@ -986,11 +986,11 @@ int func_002DB7F0(void *arg)
     DmaEnv *env = arg;
     u32 ctrl, pcr, sqwc, rbsiz, rbadr;
 
-    ctrl = *(volatile u32 *)0x1000E000;
-    pcr = *(volatile u32 *)0x1000E020;
-    sqwc = *(volatile u32 *)0x1000E030;
-    rbadr = *(volatile u32 *)0x1000E050;
-    rbsiz = *(volatile u32 *)0x1000E040;
+    ctrl = *(volatile u32 *)0x1000E000; /* volatile: DMA D_CTRL (HW MMIO) */
+    pcr = *(volatile u32 *)0x1000E020; /* volatile: DMA D_PCR (HW MMIO) */
+    sqwc = *(volatile u32 *)0x1000E030; /* volatile: DMA D_SQWC (HW MMIO) */
+    rbadr = *(volatile u32 *)0x1000E050; /* volatile: DMA D_RBOR (HW MMIO) */
+    rbsiz = *(volatile u32 *)0x1000E040; /* volatile: DMA D_RBSR (HW MMIO) */
     if (env->sts >= 10) {
         return -1;
     }
@@ -1016,11 +1016,11 @@ int func_002DB7F0(void *arg)
     sqwc = (env->tqwc << 16) | env->sqwc;
     rbadr = (u32)env->rbadr;
     rbsiz = env->rbsiz;
-    *(volatile u32 *)0x1000E000 = ctrl;
-    *(volatile u32 *)0x1000E020 = pcr;
-    *(volatile u32 *)0x1000E030 = sqwc;
-    *(volatile u32 *)0x1000E050 = rbadr;
-    *(volatile u32 *)0x1000E040 = rbsiz;
+    *(volatile u32 *)0x1000E000 = ctrl; /* volatile: DMA D_CTRL (HW MMIO) */
+    *(volatile u32 *)0x1000E020 = pcr; /* volatile: DMA D_PCR (HW MMIO) */
+    *(volatile u32 *)0x1000E030 = sqwc; /* volatile: DMA D_SQWC (HW MMIO) */
+    *(volatile u32 *)0x1000E050 = rbadr; /* volatile: DMA D_RBOR (HW MMIO) */
+    *(volatile u32 *)0x1000E040 = rbsiz; /* volatile: DMA D_RBSR (HW MMIO) */
     D_005662E8 = *(R7Blk20 *)env;
     return 0;
 }

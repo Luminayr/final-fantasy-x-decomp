@@ -26,7 +26,7 @@ extern volatile int D_003036F4;
 
 int func_0010D048(void)
 {
-    if ((*(volatile u32 *)0x10009000 & 0xFFFF0000) == 0xF0000000) {
+    if ((*(volatile u32 *)0x10009000 & 0xFFFF0000) == 0xF0000000) { /* volatile: DMA D1_CHCR (VIF1) (HW MMIO) */
         D_003036F4++;
         func_0011ACD8();
     }
@@ -158,11 +158,11 @@ void func_0010D3D0(Chr *chr) {
                 temp_2[0] = 0x70000000;
                 func_002F8660(0);
                 do {
-                } while (*(volatile s32 *)0x10009000 & 0x100);
+                } while (*(volatile s32 *)0x10009000 & 0x100); /* volatile: DMA D1_CHCR (VIF1) (HW MMIO) */
                 func_002DBA28(D_00307F4C, sp);
                 do {
 
-                } while (*(volatile s32 *)0x10009000 & 0x100);
+                } while (*(volatile s32 *)0x10009000 & 0x100); /* volatile: DMA D1_CHCR (VIF1) (HW MMIO) */
             }
         }
     }
