@@ -442,34 +442,25 @@ void func_0027ABB0(Particle *p, PtEmitter *k, T6_PSysW *s)
 void func_0027AD60(struct T6_PObj *o, struct PtEmitter *k, T6_PrEnt *ctx)
 {
     T6_PSysW *s = SLOT_WORK(T6_PSysW, o, ctx, 0);
-    register int i __asm__("$19"); /* DEBT(REG): keep the burst counter in s3 across calls */
+    int i;
 
-    if (s->delay == 0) {
-        i = 0;
-        if (k->draw.burst != 0) {
-            do {
-                Particle *p = &s->parts[s->next];
-                u32 idx;
-                func_0027ABB0(p, k, s);
-                __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->position.x) : "memory");
-                func_00270E40(&p->position.x, k->spread, k->spreadMode);
-                idx = s->next + 1;
-                s->next = idx;
-                if (idx >= (u32)k->count) {
-                    s->next = 0;
-                }
-                {
-                    register int lim __asm__("$2") = k->draw.burst; /* DEBT(REG): compare the reloaded burst limit in v0 */
-                    if (++i >= lim) {
-                        break;
-                    }
-                }
-            } while (1);
-        }
-        s->delay = k->draw.interval - 1;
-    } else {
+    if (s->delay != 0) {
         s->delay--;
+        return;
     }
+    for (i = 0; i < k->draw.burst; i++) {
+        Particle *p = &s->parts[s->next];
+        u32 idx;
+        func_0027ABB0(p, k, s);
+        __asm__ volatile("sqc2 $vf0, 0(%0)" : : "r"(&p->position.x) : "memory");
+        func_00270E40(&p->position.x, k->spread, k->spreadMode);
+        idx = s->next + 1;
+        s->next = idx;
+        if (idx >= (u32)k->count) {
+            s->next = 0;
+        }
+    }
+    s->delay = k->draw.interval - 1;
 }
 
 

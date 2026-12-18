@@ -784,41 +784,32 @@ void func_0027DF48(T6_PObj *o, ParticleAccelKey *k, T6_PrEnt *ctx)
 {
     ParticleAccelWork *s = SLOT_WORK(ParticleAccelWork, o, ctx, 0);
     float mat[4][4];
-    register int i __asm__("$19"); /* DEBT(REG): keep the burst counter in s3 across the randomization calls */
+    int i;
 
-    if (s->delay == 0) {
-        func_002DD0C0(mat, &D_006A3930);
-        mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
-        i = 0;
-        if (k->draw.burst != 0) {
-            do {
-                ParticleExt *p = &s->parts[s->next];
-                Vec4 *q;
-                func_0027DE20(p, k, s);
-                q = &p->position;
-                __asm__ volatile("lqc2     $vf31, 0(%0)\n"
-                                 "sqc2     $vf31, 0(%1)"
-                                 :
-                                 : "r"(D_006A3960), "r"(q)
-                                 : "memory");
-                func_00270E40(&q->x, k->spread, k->spreadMode);
-                func_002DCE08(&p->vel, mat, &p->vel);
-                func_002DCE08(&p->acceleration, mat, &p->acceleration);
-                if (++s->next >= (u32)k->count) {
-                    s->next = 0;
-                }
-                {
-                    register int lim __asm__("$2") = k->draw.burst; /* DEBT(REG): compare the reloaded burst limit in v0 */
-                    if (++i >= lim) {
-                        break;
-                    }
-                }
-            } while (1);
-        }
-        s->delay = k->draw.interval - 1;
-    } else {
+    if (s->delay != 0) {
         s->delay--;
+        return;
     }
+    func_002DD0C0(mat, &D_006A3930);
+    mat[3][0] = mat[3][1] = mat[3][2] = 0.0f;
+    for (i = 0; i < k->draw.burst; i++) {
+        ParticleExt *p = &s->parts[s->next];
+        Vec4 *q;
+        func_0027DE20(p, k, s);
+        q = &p->position;
+        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
+                         "sqc2     $vf31, 0(%1)"
+                         :
+                         : "r"(D_006A3960), "r"(q)
+                         : "memory");
+        func_00270E40(&q->x, k->spread, k->spreadMode);
+        func_002DCE08(&p->vel, mat, &p->vel);
+        func_002DCE08(&p->acceleration, mat, &p->acceleration);
+        if (++s->next >= (u32)k->count) {
+            s->next = 0;
+        }
+    }
+    s->delay = k->draw.interval - 1;
 }
 
 
