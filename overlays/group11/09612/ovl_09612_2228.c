@@ -22,12 +22,10 @@ void func_01B02228(void)
     f2 = 65.0f;
     f6 = 47.0f;
     f5 = f3;
-    /* DEBT(ORDER): Load the center offset before copying its base height. */
-    __asm__("" :  : "f"(f5));
     f4 = f3;
-    f5 += f2;
-    /* DEBT(ORDER): Preserve the center height before shifting the first side. */
     __asm__("" : "+f"(f3), "+f"(f4) :  : "$f1");
+    /* DEBT(ORDER): Preserve the center height before shifting the first side. */
+    f5 += f2;
     f3 += f2;
     f1 = s->phase;
     f4 += f6;

@@ -66,12 +66,10 @@ retry:
         {
             s32 next;
             __asm__("" : "+r"(st)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            next = st + 1;
             __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             o->timer = 0x23;
-            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             tmr = 0x23;
-            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            next = st + 1;
             o->state = next;
         }
         goto done;

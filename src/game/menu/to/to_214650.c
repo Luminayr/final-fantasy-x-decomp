@@ -326,12 +326,11 @@ int TOBtlSetNextAction(int id, int cmd_arg)
             for (i = 0; i < D_00692008; i++) {
                 if (MsGetChrStatDeath(D_00692010[i]) == 1) {
                     toTarget.groupCount = toTarget.allyCount;
-                    toTarget.selectedMask = toTarget.allyGroups[i];
                     toTarget.selectedId = D_00692010[i];
                     toTarget.activeGroups = toTarget.allyGroups;
                     toTarget.side = 0;
-                    __asm__(""); /* DEBT(ORDER): store the reset flag before the target index */
                     toTarget.cursor = i;
+                    toTarget.selectedMask = toTarget.allyGroups[i];
                     break;
                 }
             }

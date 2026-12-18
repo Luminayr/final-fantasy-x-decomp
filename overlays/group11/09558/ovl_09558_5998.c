@@ -21,9 +21,8 @@ void func_01B05998(MeshInit *arg)
         vt += 0x3650;
         col |= 0x8080;
         n->node.vt = (P6NodeVt *)vt;
-        draw->color = col;
         draw->transform = transform;
-        __asm__("" : "+r"(mesh) : "m"(draw->color), "m"(n->node.vt));
         draw->mesh = mesh;
+        draw->color = col;
     }
 }

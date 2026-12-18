@@ -85,11 +85,10 @@ void ovl_09662_3cc8(Work9662_09662 *w, void *target, float scale)
         __asm__("" : "+f"(f0) : "r"(v1) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         __asm__("" :  : "r"(p670)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         *(volatile float *)&w->scale2A0.w = scale;
-        *(volatile float *)&w->scale2A0.z = f0;
         __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        *(volatile float *)&w->scale2A0.z = f0;
         p6a0 = g_ovl_dat_6a0;
         v1[4] = p670;
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         *(void *volatile *)&p[9] = sub280;
         {
             void **a0_ = v1;

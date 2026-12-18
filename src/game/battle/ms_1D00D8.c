@@ -832,12 +832,10 @@ int MsInsertChrCommand(int id, int target, int mode) {
         e.actions[0].commandIds[0] = v0_cmd;
         a1_zero = 0;
         e.actions[0].targets = v1_mask;
-        e.actionIndex = 0;
         /* DEBT(ORDER): finish the entry index store before clearing flags. */
         __asm__ volatile("" : "+r"(a1_zero));
         flag = 0;
-        /* DEBT(ORDER): clear the cue flags before the command lookup. */
-        __asm__("");
+        e.actionIndex = 0;
         e.actions[0].commandIds[1] = 0;
         cmd = MsGetRomPlyCommand(a0_cmd, (void *)a1_zero);
     }

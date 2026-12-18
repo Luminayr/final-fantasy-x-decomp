@@ -178,12 +178,11 @@ void Sg_FilterAdd(int a, int b, int c, int d)
     s->kind = 7;
     D_00580428 |= 8;
     if (d != 0) {
-        s->b1 = a;
         s->h4 = 1;
         s->b2 = b;
         s->b3 = c;
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         s->h6 = d;
+        s->b1 = a;
     } else {
         s->h4 = 0;
     }
