@@ -202,7 +202,7 @@ int func_002DF478(int fd, int offset, int origin)
     return ret;
 }
 
-void func_002DF550(volatile void *p)
+void func_002DF550(volatile void *p) /* volatile: SIF RPC async completion callback arg */
 {
     SifReadCompletion *u = UNCACHED(p);
     u8 *dst;
@@ -329,7 +329,7 @@ int func_002DF8F0(int mode, int *cmd, int *result)
     return ret;
 }
 
-void func_002DF9D0(volatile void *arg)
+void func_002DF9D0(volatile void *arg) /* volatile: SIF RPC async completion callback arg */
 {
     u32 *r = (u32 *)((u32)arg | 0x20000000);
 
@@ -420,7 +420,7 @@ int func_002DFBB0(int port, int slot, const char *name, int flags, int maxent, M
     return ret;
 }
 
-void func_002DFD08(volatile void *arg)
+void func_002DFD08(volatile void *arg) /* volatile: SIF RPC async completion callback arg */
 {
     char *dst = (char *)arg;
     u32 n;

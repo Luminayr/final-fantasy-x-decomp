@@ -410,7 +410,7 @@ extern char D_00576588[];
 extern char D_00576598[];
 extern char D_005765B0[];
 
-#define GS_REG(a) (*(volatile u32 *)(a))
+#define GS_REG(a) (*(volatile u32 *)(a)) /* volatile: GS privileged HW MMIO register */
 
 /* sceGsSyncPath: wait for (mode 0) or report (mode != 0) the PATH1/2/3 transfers */
 int func_002DA610(int mode, int timeout)
@@ -746,7 +746,7 @@ int func_002DADD0(GsStoreImage *sp, void *destination)
 
 
     if (0 != rem_bytes) {
-        *(volatile unsigned long *)(((u32)&sp->gif.trxreg.value) | 0x20000000) =
+        *(volatile unsigned long *)(((u32)&sp->gif.trxreg.value) | 0x20000000) = /* volatile: uncached EE memory alias (0x20000000) */
             (unsigned long)(int)(sp->gif.trxreg.value & 0xFFF) | ((unsigned long)h_aligned << 32);
     }
 

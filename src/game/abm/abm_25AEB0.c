@@ -2441,10 +2441,10 @@ void func_0025F2A0(void)
                 /* DEBT(ORDER): addresses and constants are named before the stores so that the same ones as in the
                  * original stay in registers across the loops */
                 {
-                    volatile u32 *stat = &DMA_STATUS;
-                    volatile u32 *madr = &DMA_GIF_MADR;
-                    volatile u32 *cp = &GIF_CHCR;
-                    volatile u32 *qp = &DMA_GIF_QWC;
+                    volatile u32 *stat = &DMA_STATUS; /* volatile: DMA D_STAT (HW MMIO) */
+                    volatile u32 *madr = &DMA_GIF_MADR; /* volatile: DMA D2_MADR (GIF) (HW MMIO) */
+                    volatile u32 *cp = &GIF_CHCR; /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
+                    volatile u32 *qp = &DMA_GIF_QWC; /* volatile: DMA D2_QWC (GIF) (HW MMIO) */
                     u32 four = 4;
                     u32 hi = 0x80000000;
 
@@ -2797,7 +2797,7 @@ void func_0025F898(void)
             while (GIF_CHCR & 0x100) {
             }
             {
-                volatile u32 *madr = &DMA_GIF_MADR;
+                volatile u32 *madr = &DMA_GIF_MADR; /* volatile: DMA D2_MADR (GIF) (HW MMIO) */
                 DMA_STATUS = DMA_GIF_COMPLETE;
                 *madr = DMA_SCRATCHPAD_ADDR(p);
             }

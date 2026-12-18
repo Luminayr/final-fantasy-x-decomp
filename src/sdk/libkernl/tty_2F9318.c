@@ -19,7 +19,7 @@ void func_002F8360(void);
 
 int func_002F9318(int c)
 {
-    register int r __asm__("$2");
+    register int r __asm__("$2"); /* ABI(syscall): EE kernel returns result in $v0 */
     int i, t;
 
     __asm__ volatile("addiu $3, $0, -0x2F" : :  : "$3");
@@ -56,7 +56,7 @@ int func_002F93B0(u32 c)
 
 int func_002F9430(int c)
 {
-    register int r __asm__("$2");
+    register int r __asm__("$2"); /* ABI(syscall): EE kernel returns result in $v0 */
     int i, t;
 
     __asm__ volatile("addiu $3, $0, -0x2F" : :  : "$3");
@@ -180,10 +180,10 @@ void func_002F9710(W11Ring *q)
 }
 
 typedef struct TtyState {
-    volatile int sid;
-    volatile int tx_rem;
-    volatile int rx_pos;
-    volatile int busy;
+    volatile int sid; /* volatile: shared with SIF/TTY IRQ callback func_002F9750 */
+    volatile int tx_rem; /* volatile: updated by SIF/TTY IRQ callback func_002F9750 */
+    volatile int rx_pos; /* volatile: updated by SIF/TTY IRQ callback func_002F9750 */
+    volatile int busy; /* volatile: cleared by SIF/TTY IRQ callback func_002F9750 */
     u8 *tx_ptr;
     u8 *rx_buf;
     W11Ring *ring;
@@ -296,7 +296,7 @@ int func_002F9A38(void *buf, int n)
 
     for (i = 0; i < n; i++) {
         while (1) {
-            int cnt = *(volatile int *)&D_00791F90.ring->count;
+            int cnt = *(volatile int *)&D_00791F90.ring->count; /* volatile: ring count updated by SIF/TTY IRQ callback */
             __asm__ volatile("nop");
             __asm__ volatile("nop");
             __asm__ volatile("nop");
@@ -946,7 +946,7 @@ int func_002FAAB0(void)
 {
     u_long128 packet[7];
     SifCmdState *st;
-    volatile SifCmdHeader *header;
+    volatile SifCmdHeader *header; /* volatile: uncached SIF DMA command buffer */
     u_long128 *p;
     SifCmdHandler handler;
     int n; /* packet size, quad count, then the command id */
@@ -954,7 +954,7 @@ int func_002FAAB0(void)
 
     func_003002C8();
     st = &D_00792398;
-    header = (volatile SifCmdHeader *)st->sendbuf;
+    header = (volatile SifCmdHeader *)st->sendbuf; /* volatile: uncached SIF DMA command buffer */
     n = header->psize;
     if (n == 0) {
         return 0;
@@ -966,7 +966,7 @@ int func_002FAAB0(void)
         packet[i] = *p++;
     }
     func_002F87D0();
-    header = (volatile SifCmdHeader *)packet;
+    header = (volatile SifCmdHeader *)packet; /* volatile: SIF DMA command packet */
     if ((int)header->cid < 0) {
         n = header->cid & 0x7FFFFFFF;
         if (n < st->nsys) {

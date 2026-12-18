@@ -27,7 +27,7 @@ int func_00251178(int cmd, int nowait)
     }
 }
 
-void func_00251260(int cmd, int nowait, SifRpcEndFunc endfunc, volatile void *efarg)
+void func_00251260(int cmd, int nowait, SifRpcEndFunc endfunc, volatile void *efarg) /* volatile: SIF RPC async callback arg */
 {
     int i;
 
@@ -178,9 +178,9 @@ int func_002517A8(int a, int wait)
     return r;
 }
 
-void func_00251828(volatile void *unused)
+void func_00251828(volatile void *unused) /* volatile: SIF RPC async completion callback */
 {
-    volatile s32 *cnt = T6_REQ_CNT;
+    volatile s32 *cnt = T6_REQ_CNT; /* volatile: SIF RPC pending request counter updated in IRQ callback */
 
     cnt[1] = *D_00327024;
     if (D_0069C8F4 != 0) {
