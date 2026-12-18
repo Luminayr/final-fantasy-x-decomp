@@ -197,7 +197,7 @@ u8 *func_002AE840(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
     OppCmdRandomJump *p = (OppCmdRandomJump *)pc;
     register s32 n256 __asm__("$7") = 0x100; /* DEBT(REG): n256 in $7 holds the 256-valued bound for the randomized command. */
     register s64 r __asm__("$6"); /* DEBT(REG): r in $6 holds the random vector result transferred into the integer assignment. */
-    register s32 lim __asm__("$8"); /* DEBT(REG): lim in $8 holds the animation command scalar passed to the random vector calculation. */
+    s32 lim; /* DEBT(REG): lim in $8 holds the animation command scalar passed to the random vector calculation. */
     s32 rv;
     int off; /* DEBT(REG): off in $2 holds the animation channel selector used to index the destination offsets. */
 
@@ -205,7 +205,7 @@ u8 *func_002AE840(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
     oppRandomScaled();
     __asm__ volatile("qmfc2.ni %0, $vf30\n"
                      "vrinit   R, $vf25w"
-                     : "=r"(r));
+        : "=r"(r), "+r"(lim));
     rv = r;
     lim = p->threshold;
     off = sizeof(*p);

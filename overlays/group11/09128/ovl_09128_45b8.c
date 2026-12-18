@@ -261,7 +261,6 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         s2 += 0x10;
                         LOAD_VTX_NORM(s6 + *(u16 *)(s0 + 0x20) * stride6, 22, n_out, t3, r_v0);
                         zero_f = 0.0f;
-                        __asm__ volatile("" : "+f"(zero_f)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         if (n_out[2] > zero_f) {
                             s5 = 1;
                         }
@@ -270,11 +269,11 @@ void ovl_09128_45b8(u8 *model, void *mtx, u_long64 arg2, s32 alpha_scale_arg, s3
                         *(u32 *)(s2 + 4) = s0[1];
                         *(u32 *)(s2 + 8) = s0[2];
                         *(s32 *)(s2 + 12) = div_alpha(s0[3] * alpha_scale, 128);
-                        __asm__ volatile("lq       $7, 0(%1)\n"
-                                         "sq       $7, 0(%0)"
-                                         :
-                                         : "r"(t3), "r"(s2)
-                                         : "$7", "memory");
+                        __asm__ volatile("lq       $7, 0(%2)\n"
+                                         "sq       $7, 0(%1)"
+                            : "+f"(zero_f)
+                            : "r"(t3), "r"(s2)
+                            : "$7", "memory");
                         t3 += 0x10;
                         s2 += 0x10;
                         __asm__ volatile("vftoi4.xyzw $vf31, $vf22\n"

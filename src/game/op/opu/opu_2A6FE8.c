@@ -537,13 +537,13 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
                 e->verticalSpeed += e->verticalAccel;
                 e->distance += e->radialSpeed;
                 e->verticalOffset += e->verticalSpeed;
-                __asm__ volatile("lqc2     $vf24, 0x90(%0)\n"
-                                 "lqc2     $vf25, 0xA0(%0)\n"
+                __asm__ volatile("lqc2     $vf24, 0x90(%1)\n"
+                                 "lqc2     $vf25, 0xA0(%1)\n"
                                  "vadd.xyz $vf31, $vf24, $vf25\n"
-                                 "sqc2     $vf31, 0x90(%0)"
-                                 :
-                                 : "r"(e)
-                                 : "memory");
+                                 "sqc2     $vf31, 0x90(%1)"
+                    : "+r"(z0)
+                    : "r"(e), "r"(i)
+                    : "memory");
                 frames = e->framesLeft - 1;
                 if (frames <= 0) {
                     frames = 0;
@@ -552,7 +552,6 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
                 }
                 e->framesLeft = frames;
                 i++;
-                __asm__ volatile("" : "+r"(z0) : "r"(i)); /* DEBT(ORDER): keep the hoisted zero live across the loop increment */
                 frames <<= 3;
                 if (frames >= 0x80) {
                     frames = 0x80;
@@ -2114,20 +2113,19 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
                 n = n / 2;
             }
             n += 0x200;
-            __asm__("" : "+r"(n), "+r"(vertexOffset)); /* DEBT(ORDER): finish the angle before reading the sine table. */
             c = sinb[n];
             c2 = c * c;
             /* DEBT(FAKE): the square root is moved to $f5 and never read; one instruction, no C equivalent */
-            __asm__ volatile("mfc1     %0, %1\n"
+            __asm__ volatile("mfc1     %0, %3\n"
                              "qmtc2.ni %0, $vf31\n"
                              "vsqrt    Q, $vf31x\n"
                              "vwaitq\n"
                              "vaddq.x  $vf31, $vf0, Q\n"
                              "qmfc2.ni %0, $vf31\n"
                              "mtc1     %0, $f5"
-                             : "=r"(bits)
-                             : "f"(c2)
-                             : "$f5");
+                : "=r"(bits), "+r"(n), "+r"(vertexOffset)
+                : "f"(c2)
+                : "$f5");
             one = 1.0f;
             for (j = ENC_SECTORS; j >= 0; j--) {
                 q->z = y;
