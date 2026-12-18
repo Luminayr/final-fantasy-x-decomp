@@ -67,26 +67,24 @@ u8 *opp_anmm_scale(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
  * exit. After reading it, the caller reseeds R from vf25.w. */
 static inline void oppRandomScaled(void)
 {
-    register u32 c2 __asm__("$3"); /* DEBT(REG): c2 in $3 holds one of the float bit patterns transferred into the VU random-value calculation. */
-    register u32 c3 __asm__("$4"); /* DEBT(REG): c3 in $4 holds one of the float bit patterns transferred into the VU random-value calculation. */
-    register u32 c4 __asm__("$5"); /* DEBT(REG): c4 in $5 holds one of the float bit patterns transferred into the VU random-value calculation. */
-
-    c2 = 0x40000000;
-    c3 = 0x40400000;
-    __asm__(""); /* DEBT(ORDER): Keep c3 live here before the update of c4. */
-    c4 = 0x3FF19120;
-    __asm__ volatile("vrnext.xyzw $vf31, R\n"
-                     "vitof0.xyzw $vf30, $vf30\n"
-                     "qmtc2.ni %0, $vf29\n"
-                     "qmtc2.ni %1, $vf28\n"
-                     "qmtc2.ni %2, $vf27\n"
-                     "vmul.x   $vf31, $vf31, $vf29\n"
-                     "vsubx.w  $vf25, $vf31, $vf27x\n"
-                     "vsub.x   $vf31, $vf31, $vf28\n"
-                     "vmul.x   $vf30, $vf31, $vf30\n"
-                     "vftoi0.x $vf30, $vf30"
-                     :
-                     : "r"(c2), "r"(c3), "r"(c4));
+    __asm__ volatile(
+        "lui      $3, 0x4000\n"
+        "lui      $4, 0x4040\n"
+        "lui      $5, 0x3ff1\n"
+        "ori      $5, $5, 0x9120\n"
+        "vrnext.xyzw $vf31, R\n"
+        "vitof0.xyzw $vf30, $vf30\n"
+        "qmtc2.ni $3, $vf29\n"
+        "qmtc2.ni $4, $vf28\n"
+        "qmtc2.ni $5, $vf27\n"
+        "vmul.x   $vf31, $vf31, $vf29\n"
+        "vsubx.w  $vf25, $vf31, $vf27x\n"
+        "vsub.x   $vf31, $vf31, $vf28\n"
+        "vmul.x   $vf30, $vf31, $vf30\n"
+        "vftoi0.x $vf30, $vf30"
+        :
+        :
+        : "$3", "$4", "$5");
 }
 
 static inline OppCmd16 *oppAddRandomScale(ScriptThread *o, OppCmd16 *p, AnimWork *w)
@@ -285,24 +283,25 @@ u8 *func_002AE9E0(ScriptThread *o, OpusPool *r, u8 *pc, AnimWork *w)
         cnt = r2 >> 16;
     }
     if (cnt != 0) {
-        register u32 c2 __asm__("$5"); /* DEBT(REG): c2 in $5 holds the constants transferred to VU registers for generating the random offset. */
         register s32 res __asm__("$10"); /* DEBT(REG): res in $10 holds the randomized integer index offset returned by the VU. */
         __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(cnt));
         r3 = 0x3F800000;
-        __asm__(""); /* DEBT(ORDER): Keep r3 live here before the update of c2. */
-        c2 = 0x3FF19120;
-        __asm__ volatile("vrnext.xyzw $vf31, R\n"
-                         "vitof0.x $vf30, $vf30\n"
-                         "qmtc2.ni %1, $vf29\n"
-                         "qmtc2.ni %2, $vf27\n"
-                         "vsub.x   $vf31, $vf31, $vf29\n"
-                         "vsubx.w  $vf25, $vf31, $vf27x\n"
-                         "vmul.x   $vf30, $vf31, $vf30\n"
-                         "vftoi0.x $vf30, $vf30\n"
-                         "qmfc2.ni %0, $vf30\n"
-                         "vrinit   R, $vf25w"
-                         : "=r"(res)
-                         : "r"(r3), "r"(c2));
+        __asm__ volatile(
+            "lui      $5, 0x3ff1\n"
+            "ori      $5, $5, 0x9120\n"
+            "vrnext.xyzw $vf31, R\n"
+            "vitof0.x $vf30, $vf30\n"
+            "qmtc2.ni %1, $vf29\n"
+            "qmtc2.ni $5, $vf27\n"
+            "vsub.x   $vf31, $vf31, $vf29\n"
+            "vsubx.w  $vf25, $vf31, $vf27x\n"
+            "vmul.x   $vf30, $vf31, $vf30\n"
+            "vftoi0.x $vf30, $vf30\n"
+            "qmfc2.ni %0, $vf30\n"
+            "vrinit   R, $vf25w"
+            : "=r"(res)
+            : "r"(r3)
+            : "$5");
         cnt = res;
         __asm__("" :  : "r"(cnt)); /* DEBT(ORDER): Keep cnt live here before the update of cnt. */
         cnt = (s16)cnt;
