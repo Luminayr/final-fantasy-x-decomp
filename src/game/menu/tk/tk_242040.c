@@ -1,4 +1,5 @@
 /* tu_269 0x242040-0x2454c0: low; ~Tk (config/tu_map.tsv) */
+#define TOMenuAtelStart _hdr_TOMenuAtelStart
 #include "common.h"
 #include "ffx/gs_image.h"
 #include "ffx/menu_transition.h"
@@ -8,6 +9,9 @@
 #include "ffx/particle_tables.h"
 #include "ffx/tk_sprite.h"
 #include "ffx/menu_aeon.h"
+#undef TOMenuAtelStart
+
+int TOMenuAtelStart(void); /* DEBT(TYPE): implicit int in C89 reserves $v0 after call */
 
 extern GsStoreImage D_0069BC00;
 extern GsLoadImage D_0069BC70;

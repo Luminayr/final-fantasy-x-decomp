@@ -16,7 +16,7 @@
 #undef func_001F5E80
 int SndSepPlaySimple(u32 id);
 int func_001F5E80(int a, int b, int c, int d);
-void func_00241FB0(int a);
+int func_00241FB0(int a); /* DEBT(TYPE): implicit int in C89 reserves $v0 after call */
 int TkMenuGetCurrentPlayer(void);
 
 typedef struct {
@@ -116,7 +116,7 @@ int func_00249AA8(void)
     return r;
 }
 
-void TkMn2SetMainFrameRatioDiff(int a);
+int TkMn2SetMainFrameRatioDiff(int a); /* DEBT(TYPE): implicit int in C89 reserves $v0 after call */
 int func_0024AE50(int i);
 int func_0024AE78(int i);
 int func_0024AE68(void);

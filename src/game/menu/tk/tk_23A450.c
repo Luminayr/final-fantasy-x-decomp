@@ -1,4 +1,6 @@
 /* tu_264 0x23a450-0x23c658: medium; ~Tk (config/tu_map.tsv) */
+#define TOMenuCloseYesNoWindow _hdr_TOMenuCloseYesNoWindow
+#define TkMn2SetMainFrameRatioDiff _hdr_TkMn2SetMainFrameRatioDiff
 #include "common.h"
 #include "ffx/menu_transition.h"
 #include "ffx/menu_aeon.h"
@@ -10,6 +12,11 @@
 #include "ffx/menu_popup.h"
 #include "ffx/tk_sprite.h"
 #include "ffx/globals.h"
+#undef TOMenuCloseYesNoWindow
+#undef TkMn2SetMainFrameRatioDiff
+
+int TOMenuCloseYesNoWindow(void); /* DEBT(TYPE): implicit int in C89 reserves $v0 after call */
+int TkMn2SetMainFrameRatioDiff(int a); /* DEBT(TYPE): implicit int in C89 reserves $v0 after call */
 
 void TkMn2GetIShopPos(void)
 {

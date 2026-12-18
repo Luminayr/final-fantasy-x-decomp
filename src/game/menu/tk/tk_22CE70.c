@@ -1,4 +1,5 @@
 /* tu_255 0x22ce70-0x22fb30: high; ~Tk (config/tu_map.tsv) */
+#define SndSepPlaySimple _hdr_SndSepPlaySimple
 #include "common.h"
 #include "ffx/menu_aeon.h"
 #include "ffx/menu_queue.h"
@@ -7,6 +8,9 @@
 #include "ffx/menu_transition.h"
 #include "ffx/menu_popup.h"
 #include "ffx/tk_sprite.h"
+#undef SndSepPlaySimple
+
+int SndSepPlaySimple(u32 id); /* DEBT(TYPE): implicit int in C89 reserves $v0 after call */
 
 void func_0022CE70(void)
 {
