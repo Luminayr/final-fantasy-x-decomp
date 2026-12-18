@@ -385,7 +385,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
         k2 = 0x441EULL;
         sc = 0.0625f;
         t390 = (u8 *)t3->pos;
-        pt = *(u8 *volatile *)&targets[2].scratch;
+        pt = *(u8 * *)&targets[2].scratch;
         p100 = (u8 *)o->scratch.matrix[0];
         __asm__ volatile("" : "+r"(p100)); /* DEBT(ORDER): prepare the intersection buffer before the GIF registers */
         *(u64 *)(s0 + 0x18) = k2;

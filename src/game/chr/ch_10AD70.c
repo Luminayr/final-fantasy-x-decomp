@@ -1254,7 +1254,7 @@ void func_0010CA88(void)
         if (p->b193 != D_0057EAF8) {
             continue;
         }
-        ((void * volatile *)list)[count++] = p;
+        ((void * *)list)[count++] = p;
         {
             ChrParam *param = p->param;
             u64 fl = p->flags.raw;

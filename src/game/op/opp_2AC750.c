@@ -513,7 +513,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         *(u8 **)&th->result.shape.matrix = m80;
         *(u32 *)&th->result.shape.params.otIndex = r2;
         idx = res->head;
-        a1 = (s32)ACD_V(u8 *, sp.b);
+        a1 = (s32)sp.b;
         pkt = ((OpusPool *)a1)->packetCursor;
     }
     if (n0 > 0) {
@@ -541,7 +541,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
             goto other_path;
         }
         {
-            u32 kk = ACD_V(u32, sp.k);
+            u32 kk = sp.k;
             long z;
             r2 = idx % d;
             r2 *= sizeof(OpFifoPoint);
@@ -581,7 +581,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         n0 = (s32)th->scratch.bytes;
         m2C0 = (u8 *)th->m2C0;
         op_unit_m_scale((u8 *)n0, w->scale * 0.000244140625f);
-        func_002B5880((Vec4 *)th->scratch.matrix[3], ACD_V(void *, sp.l), (Vec4 *)th->mC0[3]);
+        func_002B5880((Vec4 *)th->scratch.matrix[3], sp.l, (Vec4 *)th->mC0[3]);
         {
             u8 *m80a = (u8 *)th;
             m80a += 0x80;
@@ -621,7 +621,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
             register float f3t __asm__("$f3"); /* DEBT(REG): Transfer the converted phase step through f3. */
             s32 sh;
             u32 e;
-            a1 = ACD_V(s32, sp.i);
+            a1 = sp.i;
             pkt = rv;
             a1 += 1;
             sp.i = a1;
@@ -634,7 +634,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
             e = w->phase;
             f0v -= f1;
             ACD_SEQ();
-            a2 = ACD_V(s32, sp.n);
+            a2 = sp.n;
             sh <<= 1;
             e -= sh;
             a0 = a1 < a2;
@@ -667,7 +667,7 @@ done:
         sub->data.draw.playback.yodare.phase += 0x200;
     }
     {
-        r3 = (u32)ACD_V(u8 *, sp.b);
+        r3 = (u32)sp.b;
         ((OpusPool *)r3)->packetCursor = pkt;
     }
 }

@@ -383,7 +383,7 @@ void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     s0 = s1 + 0xC0;
     func_002B7208((u8 *)(s1 + 0x80), (u8 *)s0, (u32 *)(s1 + 0x100));
     func_002D0AF0((Vec4 *)s0, (Vec4 *)s0, (Vec4 *)q1->localMatrix);
-    envp = (u32)_func_002D10D8_env; OPQ(envp);
+    envp = (u32)_func_002D10D8_env; 
     __asm__ volatile("lq       $2, 0x10(%0)\n"
                      "sq       $2, 0x280(%1)\n"
                      "lq       $2, 0x40(%0)\n"
@@ -391,16 +391,16 @@ void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      :
                      : "r"(envp), "r"(q2)
                      : "$2", "memory");
-    s0 = (u32)q0->vna; OPQ(s0);
-    s0 = s0 + (u32)q0; OPQ(s0);
+    s0 = (u32)q0->vna; 
+    s0 = s0 + (u32)q0; 
     s0 += 0x10; OPQ(s0);
-    c0 = q1->baseLevel; OPQ(c0);
+    c0 = q1->baseLevel; 
     c1 = q1->lightLevel; OPQ(c1);
     a0 = 0xFF; OPQ(a0);
-    a0 = a0 << 32; OPQ(a0); /* dsll32 */
-    c1 = c1 | a0; OPQ(c1);
+    a0 = a0 << 32; /* dsll32 */
+    c1 = c1 | a0; 
     __asm__ volatile("pextlw %0, %1, %2" : "=r"(c0) : "r"(c1), "r"(c0));
-    c1 = (s32)0x3C000000; OPQ(c1);
+    c1 = (s32)0x3C000000; 
     __asm__ volatile("qmtc2.ni %0, $vf3\n"
                      "qmtc2.ni %1, $vf31\n"
                      "vitof0.xyzw $vf3, $vf3\n"
@@ -408,7 +408,7 @@ void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      "vsub.xyzw $vf2, $vf2, $vf2"
                      :
                      : "r"(c0), "r"(c1));
-    mp = (s32)q1->matrix; OPQ(mp);
+    mp = (s32)q1->matrix; 
     __asm__ volatile("lqc2     $vf16, 0x0(%0)\n"
                      "lqc2     $vf17, 0x10(%0)\n"
                      "lqc2     $vf18, 0x20(%0)\n"
@@ -420,7 +420,7 @@ void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      :
                      : "r"(mp), "r"(q2)
                      : "memory");
-    mp = (s32)q1->lightColors; OPQ(mp);
+    mp = (s32)q1->lightColors; 
     __asm__ volatile("lqc2     $vf20, 0x0(%0)\n"
                      "lqc2     $vf21, 0x10(%0)\n"
                      "lqc2     $vf22, 0x20(%0)\n"
@@ -428,12 +428,12 @@ void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      :
                      : "r"(mp)
                      : "memory");
-    mp = (s32)q1->lightPositions; OPQ(mp);
+    mp = (s32)q1->lightPositions; 
     __asm__ volatile("lqc2 $vf24, 0x0(%0)" : : "r"(mp) : "memory");
     __asm__ volatile("lqc2 $vf25, 0x10(%0)" : : "r"(mp) : "memory");
     __asm__ volatile("lqc2 $vf26, 0x20(%0)" : : "r"(mp) : "memory");
     __asm__ volatile("lqc2 $vf27, 0x30(%0)" : : "r"(mp) : "memory");
-    mp = (s32)q1->localMatrix; OPQ(mp);
+    mp = (s32)q1->localMatrix; 
     __asm__ volatile("lqc2 $vf28, 0x0(%0)" : : "r"(mp) : "memory");
     __asm__ volatile("lqc2 $vf29, 0x10(%0)" : : "r"(mp) : "memory");
     __asm__ volatile("lqc2 $vf30, 0x20(%0)" : : "r"(mp) : "memory");
@@ -458,11 +458,11 @@ void func_002D10D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      :
                      : "r"(q2)
                      : "memory");
-    t3 = (u16)q0->vc; OPQ(t3);
+    t3 = (u16)q0->vc; 
     t4 = (u32)q1->geometry.tables.normals; OPQ(t4);
-    t5 = (u32)q2->normals; OPQ(t5);
-    t6 = (u32)q1->geometry.tables.points; OPQ(t6);
-    t7 = (u32)q2->vertices; OPQ(t7);
+    t5 = (u32)q2->normals; 
+    t6 = (u32)q1->geometry.tables.points; 
+    t7 = (u32)q2->vertices; 
 L_002D1288:
     if ((s32)t3 <= 0) {
         goto L_002D14B4;
@@ -546,14 +546,14 @@ L_002D1288:
     __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf14x");
     __asm__ volatile("vmadday.xyzw ACC, $vf17, $vf14y");
     __asm__ volatile("vmaddz.xyzw $vf14, $vf18, $vf14z");
-    t2 = *(u16 *)s0; OPQ(t2);
+    t2 = *(u16 *)s0; 
     s0 += 0x2; /* delay slot */
     if (t2 == 0) {
         goto L_002D14A4;
     }
 L_002D1414:
-    v0 = *(u16 *)s0; OPQ(v0);
-    v0 = v0 << 4; OPQ(v0); /* dsll */
+    v0 = *(u16 *)s0; 
+    v0 = v0 << 4; /* dsll */
     __asm__ volatile("add %0, %1, %2" : "=r"(v1) : "r"(v0), "r"(t4));
     __asm__ volatile("lqc2 $vf1, 0x0(%0)" : : "r"(v1) : "memory");
     __asm__ volatile("vmove.w $vf1, $vf0");
@@ -630,7 +630,7 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     t5 = p1;
     /* DEBT(REG): the original asm block clobbers the scratch registers, which moves the first argument to $s2 */
     __asm__("" : : "r"(t5) : "$4", "$5", "$7", "$8", "$9", "$12", "$24", "$25");
-    v0 = (u32)t5->matrix; OPQ(v0);
+    v0 = (u32)t5->matrix; 
     __asm__ volatile("lqc2     $vf16, 0x0(%0)\n"
                      "lqc2     $vf17, 0x10(%0)\n"
                      "lqc2     $vf18, 0x20(%0)\n"
@@ -638,7 +638,7 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      :
                      : "r"(v0)
                      : "memory");
-    v1 = (u32)t5->lightColors; OPQ(v1);
+    v1 = (u32)t5->lightColors; 
     __asm__ volatile("lqc2     $vf20, 0x0(%0)\n"
                      "lqc2     $vf21, 0x10(%0)\n"
                      "lqc2     $vf22, 0x20(%0)\n"
@@ -646,7 +646,7 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      :
                      : "r"(v1)
                      : "memory");
-    v0 = (u32)t5->lightPositions; OPQ(v0);
+    v0 = (u32)t5->lightPositions; 
     __asm__ volatile("lqc2     $vf24, 0x0(%0)\n"
                      "lqc2     $vf25, 0x10(%0)\n"
                      "lqc2     $vf26, 0x20(%0)\n"
@@ -654,7 +654,7 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      :
                      : "r"(v0)
                      : "memory");
-    v1 = (u32)t5->localMatrix; OPQ(v1);
+    v1 = (u32)t5->localMatrix; 
     __asm__ volatile("lqc2     $vf28, 0x0(%0)\n"
                      "lqc2     $vf29, 0x10(%0)\n"
                      "lqc2     $vf30, 0x20(%0)\n"
@@ -662,10 +662,10 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      :
                      : "r"(v1)
                      : "memory");
-    s1 = (u32)p2->normals; OPQ(s1);
-    s0 = t5->geometry.tables.points; OPQ(s0);
+    s1 = (u32)p2->normals; 
+    s0 = t5->geometry.tables.points; 
     t7 = (T6_LtPt *)t5->geometry.tables.normals; OPQ(t7);
-    t6 = (u32)p2->vertices; OPQ(t6);
+    t6 = (u32)p2->vertices; 
     OP_VECTOR_RECIPROCAL_LENGTH(28, 1);
     __asm__ volatile("vsub.xyzw $vf2, $vf0, $vf0");
     OP_SCALE_DIRECTION(12, 28);
@@ -676,9 +676,9 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     __asm__ volatile("vsub.xyzw $vf2, $vf0, $vf0");
     OP_SCALE_DIRECTION(14, 30);
     v0 = t5->baseLevel; OPQ(v0);
-    v1 = t5->lightLevel; OPQ(v1);
+    v1 = t5->lightLevel; 
     __asm__ volatile("pextlw %0, %1, %2" : "=r"(v0) : "r"(v1), "r"(v0));
-    v1 = (s32)0x3C000000; OPQ(v1);
+    v1 = (s32)0x3C000000; 
     __asm__ volatile("qmtc2.ni %0, $vf15\n"
                      "qmtc2.ni %1, $vf1\n"
                      "vitof0.xyzw $vf15, $vf15\n"
@@ -686,23 +686,23 @@ void func_002D14D8(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      :
                      : "r"(v0), "r"(v1));
     t3 = (s32)0xFFFF0000; OPQ(t3);
-    t3 = t3 >> 32; OPQ(t3); /* dsrl32 */
+    t3 = t3 >> 32; /* dsrl32 */
     t2 = 0x1; OPQ(t2);
     t2 = t2 << 32; OPQ(t2); /* dsll32 */
-    t4 = (u16)p0->vc; OPQ(t4);
+    t4 = (u16)p0->vc; 
 L_002D15FC:
     if ((s32)t4 <= 0) {
         goto L_002D17D8;
     }
     __asm__ volatile("addi %0, %0, -0x1" : "+r"(t4));
-    a2 = s0->z; OPQ(a2);
-    a3 = s0->y; OPQ(a3);
-    t0 = s0->x; OPQ(t0);
+    a2 = s0->z; 
+    a3 = s0->y; 
+    t0 = s0->x; 
     a2 = a2 & t3; OPQ(a2);
-    a2 = t2 | a2; OPQ(a2);
+    a2 = t2 | a2; 
     t0 = t0 & t3; OPQ(t0);
-    a3 = a3 << 32; OPQ(a3); /* dsll32 */
-    a3 = a3 | t0; OPQ(a3);
+    a3 = a3 << 32; /* dsll32 */
+    a3 = a3 | t0; 
     __asm__ volatile("pcpyld %0, %1, %2" : "=r"(a2) : "r"(a2), "r"(a3));
     __asm__ volatile("qmtc2.ni %0, $vf1" : : "r"(a2));
     __asm__ volatile("vitof0.xyzw $vf1, $vf1");
@@ -766,14 +766,14 @@ L_002D15FC:
     __asm__ volatile("vmulq.xyz $vf2, $vf2, Q");
     __asm__ volatile("vmulq.w $vf2, $vf0, Q");
     __asm__ volatile("sqc2 $vf2, 0x0(%0)" : : "r"(t6) : "memory");
-    a2 = t7->z; OPQ(a2);
-    a3 = t7->y; OPQ(a3);
-    t0 = t7->x; OPQ(t0);
+    a2 = t7->z; 
+    a3 = t7->y; 
+    t0 = t7->x; 
     a2 = a2 & t3; OPQ(a2);
-    a2 = t2 | a2; OPQ(a2);
+    a2 = t2 | a2; 
     t0 = t0 & t3; OPQ(t0);
-    a3 = a3 << 32; OPQ(a3); /* dsll32 */
-    a3 = a3 | t0; OPQ(a3);
+    a3 = a3 << 32; /* dsll32 */
+    a3 = a3 | t0; 
     __asm__ volatile("pcpyld %0, %1, %2" : "=r"(a2) : "r"(a2), "r"(a3));
     __asm__ volatile("qmtc2.ni %0, $vf1" : : "r"(a2));
     __asm__ volatile("vitof12.xyzw $vf1, $vf1");
@@ -791,9 +791,9 @@ L_002D15FC:
     __asm__ volatile("vmuly.xyzw $vf1, $vf1, $vf15y");
     __asm__ volatile("vaddx.xyzw $vf1, $vf1, $vf15x");
     __asm__ volatile("sqc2 $vf1, 0x0(%0)" : : "r"(s1) : "memory");
-    s0++; OPQ(s0);
-    t6 += 0x10; OPQ(t6);
-    t7++; OPQ(t7);
+    s0++; 
+    t6 += 0x10; 
+    t7++; 
     s1 += 0x10; /* delay slot */
     goto L_002D15FC;
 L_002D17D8:
@@ -827,7 +827,7 @@ void func_002D17F0(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     t5 = p1;
     /* DEBT(REG): the original asm block clobbers the scratch registers, which moves the first argument to $s2 */
     __asm__("" : : "r"(t5) : "$4", "$5", "$7", "$8", "$9", "$12", "$24", "$25");
-    v0 = (u32)t5->matrix; OPQ(v0);
+    v0 = (u32)t5->matrix; 
     __asm__ volatile("lqc2     $vf16, 0x0(%0)\n"
                      "lqc2     $vf17, 0x10(%0)\n"
                      "lqc2     $vf18, 0x20(%0)\n"
@@ -835,7 +835,7 @@ void func_002D17F0(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      :
                      : "r"(v0)
                      : "memory");
-    v1 = (u32)t5->lightColors; OPQ(v1);
+    v1 = (u32)t5->lightColors; 
     __asm__ volatile("lqc2     $vf20, 0x0(%0)\n"
                      "lqc2     $vf21, 0x10(%0)\n"
                      "lqc2     $vf22, 0x20(%0)\n"
@@ -843,7 +843,7 @@ void func_002D17F0(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      :
                      : "r"(v1)
                      : "memory");
-    v0 = (u32)t5->lightPositions; OPQ(v0);
+    v0 = (u32)t5->lightPositions; 
     __asm__ volatile("lqc2     $vf24, 0x0(%0)\n"
                      "lqc2     $vf25, 0x10(%0)\n"
                      "lqc2     $vf26, 0x20(%0)\n"
@@ -851,7 +851,7 @@ void func_002D17F0(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      :
                      : "r"(v0)
                      : "memory");
-    v1 = (u32)t5->localMatrix; OPQ(v1);
+    v1 = (u32)t5->localMatrix; 
     __asm__ volatile("lqc2     $vf28, 0x0(%0)\n"
                      "lqc2     $vf29, 0x10(%0)\n"
                      "lqc2     $vf30, 0x20(%0)\n"
@@ -859,10 +859,10 @@ void func_002D17F0(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
                      :
                      : "r"(v1)
                      : "memory");
-    s1 = (u32)p2->normals; OPQ(s1);
-    s0 = (u32)t5->geometry.vectors.points; OPQ(s0);
+    s1 = (u32)p2->normals; 
+    s0 = (u32)t5->geometry.vectors.points; 
     t7 = (u32)t5->geometry.vectors.normals; OPQ(t7);
-    t6 = (u32)p2->vertices; OPQ(t6);
+    t6 = (u32)p2->vertices; 
     OP_VECTOR_RECIPROCAL_LENGTH(28, 1);
     __asm__ volatile("vsub.xyzw $vf2, $vf0, $vf0");
     OP_SCALE_DIRECTION(12, 28);
@@ -873,9 +873,9 @@ void func_002D17F0(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     __asm__ volatile("vsub.xyzw $vf2, $vf0, $vf0");
     OP_SCALE_DIRECTION(14, 30);
     v0 = t5->baseLevel; OPQ(v0);
-    v1 = t5->lightLevel; OPQ(v1);
+    v1 = t5->lightLevel; 
     __asm__ volatile("pextlw %0, %1, %2" : "=r"(v0) : "r"(v1), "r"(v0));
-    v1 = (s32)0x3C000000; OPQ(v1);
+    v1 = (s32)0x3C000000; 
     __asm__ volatile("qmtc2.ni %0, $vf15\n"
                      "qmtc2.ni %1, $vf1\n"
                      "vitof0.xyzw $vf15, $vf15\n"
@@ -886,7 +886,7 @@ void func_002D17F0(OmdH *p0, OpMdDrawReq *p1, OpRenderScratch *p2)
     t3 = t3 >> 32; OPQ(t3); /* dsrl32 */
     t2 = 0x1; OPQ(t2);
     t2 = t2 << 32; OPQ(t2); /* dsll32 */
-    t4 = (u16)p0->vc; OPQ(t4);
+    t4 = (u16)p0->vc; 
 L_002D1914:
     if ((s32)t4 <= 0) {
         goto L_002D1AA4;
@@ -975,9 +975,9 @@ L_002D1914:
                      :
                      : "r"(t6), "r"(t7), "r"(s1)
                      : "memory");
-    s0 += 0x10; OPQ(s0);
-    t6 += 0x10; OPQ(t6);
-    t7 += 0x10; OPQ(t7);
+    s0 += 0x10; 
+    t6 += 0x10; 
+    t7 += 0x10; 
     s1 += 0x10; /* delay slot */
     goto L_002D1914;
 L_002D1AA4:
@@ -1051,7 +1051,7 @@ void func_002D1AB8(OmdH *p0, OpMdDrawReq *p1, u8 *p2, Vec4 *p3, int p4, u32 p5, 
                      : "memory");
     {
         u32 c0, c1, c3;
-        c0 = (s32)0x40400000; OPQ(c0);
+        c0 = (s32)0x40400000; 
         c1 = (s32)0x3F000000;
         __asm__ volatile("pextlw %0, %1, %0" : "+r"(c0) : "r"(c1));
         __asm__ volatile("qmtc2.ni %0, $vf18" : : "r"(c0));
@@ -1060,21 +1060,21 @@ void func_002D1AB8(OmdH *p0, OpMdDrawReq *p1, u8 *p2, Vec4 *p3, int p4, u32 p5, 
         __asm__ volatile("vitof0.xyzw $vf19, $vf19");
         __asm__ volatile("pcpyld %0, %1, %2" : "=r"(t6) : "r"(p6), "r"(p5));
         ORD(p2);
-        c3 = 0x1000; OPQ(c3);
+        c3 = 0x1000; 
         __asm__ volatile("pextlw %0, %0, %0" : "+r"(c3));
         __asm__ volatile("pextlw %0, %0, %0" : "+r"(c3));
         __asm__ volatile("pdivw %0, %1" : : "r"(c3), "r"(t6));
     }
     __asm__ volatile("pmflo %0" : "=r"(t7));
     t1 = (u32)p1->geometry.tables.points; OPQ(t1);
-    t3 = (u32)p1->geometry.tables.normals; OPQ(t3);
+    t3 = (u32)p1->geometry.tables.normals; 
     t4 = (u32)p0->vna; OPQ(t4);
     if (t4 == 0) {
         goto L_002D1C9C;
     }
     __asm__ volatile("add %0, %1, %2" : "=r"(t4) : "r"(t4), "r"(p0));
     t4 += 0x10; OPQ(t4);
-    t0 = (u16)p0->vc; OPQ(t0);
+    t0 = (u16)p0->vc; 
 L_002D1BE4:
     if ((s32)t0 <= 0) {
         goto L_002D1D38;
@@ -1092,23 +1092,23 @@ L_002D1BE4:
                      : "r"(t1)
                      : "memory");
     v0 = v0 << 32; OPQ(v0); /* dsll32 */
-    v1 = v1 << 32; OPQ(v1); /* dsll32 */
+    v1 = v1 << 32; /* dsll32 */
     v0 = (s64)v0 >> 32; OPQ(v0); /* dsra32 */
-    v1 = (s64)v1 >> 32; OPQ(v1); /* dsra32 */
+    v1 = (s64)v1 >> 32; /* dsra32 */
     __asm__ volatile("pcpyld %0, %1, %2" : "=r"(v0) : "r"(v1), "r"(v0));
     __asm__ volatile("pdivw %0, %1" : : "r"(v0), "r"(t6));
     __asm__ volatile("pmfhi %0" : "=r"(t5));
     __asm__ volatile("pmultw %0, %1, %2" : "=r"(t5) : "r"(t5), "r"(t7));
     __asm__ volatile("pmflo %0" : "=r"(t5));
     __asm__ volatile("pexcw %0, %1" : "=r"(t5) : "r"(t5));
-    t2 = *(u16 *)t4; OPQ(t2);
+    t2 = *(u16 *)t4; 
     t4 += 0x2; /* delay slot */
     if (t2 == 0) {
         goto L_002D1C90;
     }
 L_002D1C44:
-    v0 = *(u16 *)t4; OPQ(v0);
-    v0 = v0 << 4; OPQ(v0); /* dsll */
+    v0 = *(u16 *)t4; 
+    v0 = v0 << 4; /* dsll */
     __asm__ volatile("add %0, %1, %2" : "=r"(v1) : "r"(v0), "r"(t3));
     __asm__ volatile("lqc2 $vf1, 0x0(%0)" : : "r"(v1) : "memory");
     __asm__ volatile("vmove.w $vf1, $vf0");
@@ -1134,7 +1134,7 @@ L_002D1C90:
     goto L_002D1BE4;
 L_002D1C9C:
     ORD(t4); /* DEBT(FAKE): keeps the load below out of the delay slot of the branch to here */
-    t0 = (u16)p0->vc; OPQ(t0);
+    t0 = (u16)p0->vc; 
 L_002D1CA0:
     if ((s32)t0 <= 0) {
         goto L_002D1D38;
@@ -1152,9 +1152,9 @@ L_002D1CA0:
                      : "r"(t1)
                      : "memory");
     v0 = v0 << 32; OPQ(v0); /* dsll32 */
-    v1 = v1 << 32; OPQ(v1); /* dsll32 */
+    v1 = v1 << 32; /* dsll32 */
     v0 = (s64)v0 >> 32; OPQ(v0); /* dsra32 */
-    v1 = (s64)v1 >> 32; OPQ(v1); /* dsra32 */
+    v1 = (s64)v1 >> 32; /* dsra32 */
     __asm__ volatile("pcpyld %0, %1, %2" : "=r"(v0) : "r"(v1), "r"(v0));
     __asm__ volatile("pdivw %0, %1" : : "r"(v0), "r"(t6));
     __asm__ volatile("pmfhi %0" : "=r"(t5));
@@ -1173,8 +1173,8 @@ L_002D1CA0:
     __asm__ volatile("qmfc2.ni %0, $vf17" : "=r"(a0));
     __asm__ volatile("paddw %0, %1, %2" : "=r"(a0) : "r"(a0), "r"(t5));
     __asm__ volatile("sq $4, 0x0(%0)" : : "r"(s1) : "memory");
-    s1++; OPQ(s1);
-    t1 += 0x10; OPQ(t1);
+    s1++; 
+    t1 += 0x10; 
     t3 += 0x10; /* delay slot */
     /* DEBT(FAKE): the original has an unreachable nop after this loop's closing `b`; branching on $zero == 0 gives
      * the same `beq $0, $0` encoding and keeps the nop reachable for the compiler */

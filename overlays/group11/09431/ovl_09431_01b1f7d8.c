@@ -499,7 +499,7 @@ last:
             *((volatile u32 *)&draw.color) = (u32)r3;
             r4 = (u32)h;
             r3 = (s32)&world;
-            pkt = *(void * volatile *)&D_01B00048;
+            pkt = D_01B00048;
             r6 = verts;
             r7 = (s32)&view;
             dp = drawPtr;

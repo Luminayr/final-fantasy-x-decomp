@@ -1593,7 +1593,7 @@ retry:
             float height = 2.5f;
             AnimationNodeInit *message = &m60.particle;
             /* DEBT(REG): Hold the animation table in t0 through the object and parent stores. */
-            register AnimationPrograms *programs asm("$8") = *(AnimationPrograms *volatile *)&D_01B1EB7C;
+            register AnimationPrograms *programs asm("$8") = D_01B1EB7C;
             r_7 = 8;
             r_18_p = p5210;
             r_5 = (s32)D_01B1EB50;
