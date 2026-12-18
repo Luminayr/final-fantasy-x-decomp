@@ -155,10 +155,7 @@ void func_00103D08(ChrTexture *tex, ChrTimHeader *tim_addr)
         tex->clut_buf = user_malloc(0x400, 6, D_005693C0, 0xC8);
     }
     cdst = tex->clut_buf;
-    {
-        register s16 *cs __asm__("$2") = rp.colors; /* DEBT(REG): place the TIM palette source in v0 before expansion. */
-        csrc = cs;
-    }
+    csrc = rp.colors;
     for (j = 0; j < clut_cnt; j++) {
         s32 idx = j & 0xE7;
         s8 *out;
@@ -172,7 +169,7 @@ void func_00103D08(ChrTexture *tex, ChrTimHeader *tim_addr)
         }
         out = (s8 *)cdst + idx;
         out[0] = (csrc[j] & 0x1F) << 3;
-        out[1] = (((u16)csrc[j] >> 5) & 0x1F) << 3;
+        out[1] = ((csrc[j] >> 5) & 0x1F) << 3;
         out[2] = (((u16)csrc[j] >> 10) & 0x1F) << 3;
         /* The unconditional alpha overwrite below is present even for transparent colors. */
         if (csrc[j] != 0) {

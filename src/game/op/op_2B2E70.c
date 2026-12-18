@@ -63,7 +63,7 @@ void func_002B2F28(u32 id) {
     (dst) = _q; \
 } while (0)
 
-#define MAKE_XYZ2_9000(dst) do { \
+#define MAKE_XYZ2_9000(dst) { \
     u_long128 _q; \
     __asm__ volatile("ori %0, $0, 0xFFFF\n\t" \
                      "dsll %0, %0, 16\n\t" \
@@ -73,7 +73,7 @@ void func_002B2F28(u32 id) {
                      "dsll32 %0, %0, 0\n\t" \
                      "ori %0, %0, 0x9000" : "=r"(_q)); \
     (dst) = _q; \
-} while (0)
+}
 
 void *func_002B2F30(u8 *p, u32 col, u8 a2, u8 a3)
 {
@@ -96,12 +96,8 @@ void *func_002B2F30(u8 *p, u32 col, u8 a2, u8 a3)
     MAKE_XYZ2_7000(v0);
     MAKE_XYZ2_9000(v1);
     *(u_long128 *)(p + 0x40) = v0;
-    {
-        u8 *arg0 = p;
-        __asm__ volatile("" : "+r"(arg0));
-        *(u_long128 *)(p + 0x50) = v1;
-        ((void (*)(void *, s32, s32, s32))func_002B2A80)(arg0, 6, 0x17, 0);
-    }
+    *(u_long128 *)(p + 0x50) = v1;
+    ((void (*)(void *, s32, s32, s32))func_002B2A80)(p, 6, 0x17, 0);
     return p + 0x60;
 }
 
@@ -130,13 +126,9 @@ void func_002B2FF0(s32 col, s32 a1, s32 a2)
     MAKE_XYZ2_7000(v0);
     MAKE_XYZ2_9000(v1);
     *(u_long128 *)(p + 0x50) = v0;
-    {
-        s32 z0 = 0;
-        __asm__ volatile("" : "+r"(z0));
-        *(u_long128 *)(p + 0x60) = v1;
-        *(u_long128 *)(p + 0x70) = gs->test.quad;
-        func_002DA610(z0, 0);
-    }
+    *(u_long128 *)(p + 0x60) = v1;
+    *(u_long128 *)(p + 0x70) = gs->test.quad;
+    func_002DA610(0, 0);
     func_002DBA28(D_003F395C, DMA_SCRATCHPAD_CHAIN(p));
     func_002DA610(0, 0);
     func_002B39C0(0x100);

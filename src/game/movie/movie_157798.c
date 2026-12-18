@@ -1055,11 +1055,9 @@ void func_001596C8(int a0, int a1)
         }
         i--;
         if ((u8)buf1[i] != '.') {
-            u8 *bp = (u8 *)buf1;
-            __asm__("" : "+r"(bp)); /* DEBT(ORDER): materialize the filename base before scanning backwards. */
             do {
                 i--;
-            } while (bp[i] != '.');
+            } while (((u8 *)buf1)[i] != '.');
         }
         buf1[i + 1] = 'd';
         buf1[i + 2] = 'a';

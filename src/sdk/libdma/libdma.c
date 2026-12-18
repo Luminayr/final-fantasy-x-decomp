@@ -10,8 +10,8 @@
 /* DEBT(CAST) */
 s32 func_002DBA00(s32 arg0) {
     s32 p;
-    /* DEBT(REG): Build the all-ones mask in v1 alongside the DMA address. */
-    register s32 m1 __asm__("$3");
+    s32 old;
+    s32 m1;
 
     p = 0x10000000;
     m1 = 0xFFFF0000;
@@ -19,11 +19,11 @@ s32 func_002DBA00(s32 arg0) {
     __asm__("" : "+r"(p), "+r"(m1));
     p |= 0xE060;
     m1 |= 0xFFFF;
-    p = *(s32 *)p;
+    old = *(s32 *)p;
     if (arg0 != m1) {
         *(s32 *)0x1000E060 = arg0;
     }
-    return p;
+    return old;
 }
 
 static inline int dmaActive(const DmaControl *control)

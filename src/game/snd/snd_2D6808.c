@@ -30,7 +30,6 @@ extern s32 D_0078B9C8[16];
 
 s32 *func_002D6818(s32 a, s32 b, s32 c)
 {
-    register s32 idx __asm__("$3");
     register s32 *base __asm__("$2");
 
     b = (b < 0) ? 0 : (b > 15 ? 15 : b);
@@ -47,17 +46,17 @@ s32 *func_002D6818(s32 a, s32 b, s32 c)
     case 15:
         return &D_0078B988[b];
     case 13:
-        idx = (c < 0) ? 0 : (c > 3 ? 3 : c);
+        c = (c < 0) ? 0 : (c > 3 ? 3 : c);
         base = D_0078B7C8[0];
-        return (s32 *)((b << 4) + (u32)(base + idx));
+        return (s32 *)((b << 4) + (u32)(base + c));
     case 9:
-        idx = (c < 0) ? 0 : (c > 3 ? 3 : c);
+        c = (c < 0) ? 0 : (c > 3 ? 3 : c);
         base = D_0078B6C8[0];
-        return (s32 *)((b << 4) + (u32)(base + idx));
+        return (s32 *)((b << 4) + (u32)(base + c));
     case 8:
-        idx = (c < 0) ? 0 : (c > 3 ? 3 : c);
+        c = (c < 0) ? 0 : (c > 3 ? 3 : c);
         base = D_0078B5C8[0];
-        return (s32 *)((b << 4) + (u32)(base + idx));
+        return (s32 *)((b << 4) + (u32)(base + c));
     case 2:
         return &D_0078B488[b];
     case 3:
@@ -69,18 +68,18 @@ s32 *func_002D6818(s32 a, s32 b, s32 c)
     case 7:
         return &D_0078B548[b];
     case 5:
-        idx = (c < 0) ? 0 : (c > 3 ? 3 : c);
+        c = (c < 0) ? 0 : (c > 3 ? 3 : c);
         base = D_0078B388[0];
-        return (s32 *)((b << 4) + (u32)(base + idx));
+        return (s32 *)((b << 4) + (u32)(base + c));
     case 1:
-        idx = (c < 0) ? 0 : (c > 3 ? 3 : c);
+        c = (c < 0) ? 0 : (c > 3 ? 3 : c);
         base = D_0078B288[0];
-        return (s32 *)((b << 4) + (u32)(base + idx));
+        return (s32 *)((b << 4) + (u32)(base + c));
     case 0:
     default:
-        idx = (c < 0) ? 0 : (c > 3 ? 3 : c);
+        c = (c < 0) ? 0 : (c > 3 ? 3 : c);
         base = D_0078B188[0];
-        return (s32 *)((b << 4) + (u32)(base + idx));
+        return (s32 *)((b << 4) + (u32)(base + c));
     }
 }
 
