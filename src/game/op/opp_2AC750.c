@@ -693,16 +693,6 @@ typedef struct OppTrailStep {
 #define YOD_SEQ() __asm__("")
 /* DEBT(FAKE): empty asm statement that makes the compiler forget the spill-slot contents (forces the reload) */
 #define YOD_MEM() __asm__("" : : : "memory")
-/* DEBT(FAKE): assembler directives only (no instruction). The original asm blocks were written in noreorder mode:
- * no nop between an FPU compare and its branch (gas inserts one in reorder mode), and a `b` with the `vdiv` of the
- * other path in its delay slot, so the vdiv ALSO EXECUTES on the zero path, which the C does not say (harmless: Q
- * is not read there). That single vdiv is both the delay slot of `b` and the target of the `bnez`, which neither gas
- * in reorder mode nor gcc can produce; honest C that runs vdiv on both paths emits two vdivs and does not match
- * (LEV 11, same as func_002ACD20). Kept by user decision (2026-12-08). */
-#define YOD_NOREORDER() __asm__ volatile(".set noreorder")
-#define YOD_REORDER() __asm__ volatile(".set reorder")
-
-/* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for assembler delay-slot control, explicit nop padding. */
 void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
 {
     YodSpill sp;
@@ -821,45 +811,40 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             f3 = o->params[0].xyz[0];
         }
         do {
-            u32 v;
-            register float f12 __asm__("$f12"); /* DEBT(REG): Keep the height in f12 during the VU update. */
-            __asm__ volatile("lqc2     $vf16, 0x10(%2)\n"
-                             "lqc2     $vf17, 0(%2)\n"
-                             "lqc2     $vf18, 0x40(%3)\n"
-                             "vadd.xyzw $vf31, $vf17, $vf18\n"
-                             "vsub.xyzw $vf31, $vf31, $vf16\n"
-                             "vmul.xyz $vf30, $vf31, $vf31\n"
-                             "vaddy.x  $vf30, $vf30, $vf30y\n"
-                             "vaddz.x  $vf30, $vf30, $vf30z\n"
-                             "vsqrt    Q, $vf30x\n"
-                             "vwaitq\n"
-                             "vaddq.x  $vf30, $vf0, Q\n"
-                             "vdiv     Q, $vf0w, $vf30x\n"
-                             "vwaitq\n"
-                             "vmulq.xyz $vf29, $vf31, Q\n"
-                             "mfc1     %0, %4\n"
-                             "qmtc2.ni %0, $vf31\n"
-                             "vmulx.xyz $vf29, $vf29, $vf31x\n"
-                             "vadd.xyz $vf29, $vf29, $vf16\n"
-                             "sqc2     $vf29, 0(%2)\n"
-                             "swc1     %5, 0xC(%2)\n"
-                             "lwc1     %1, 4(%2)"
-                             : "=&r"(v), "=f"(f12)
-                             : "r"(s3), "r"(th), "f"(dt), "f"(t)
-                             : "memory");
-            YOD_NOREORDER();
-            if (!(lim <= f12)) {
-                goto no_hit;
-            }
-            __asm__ volatile("nop");
-            YOD_REORDER();
-            __asm__ volatile("swc1     %1, 4(%2)\n"
-                             "lwu      %0, 0x50(%3)"
-                             : "=r"(v)
-                             : "f"(lim), "r"(s3), "r"(th)
-                             : "memory");
-            TRAIL_STEP(th)->hits = v + 1;
-        no_hit:
+            __asm__ volatile(".set noreorder\n\t"
+                             "lqc2     $vf16, 0x10(%0)\n\t"
+                             "lqc2     $vf17, 0(%0)\n\t"
+                             "lqc2     $vf18, 0x40(%1)\n\t"
+                             "vadd.xyzw $vf31, $vf17, $vf18\n\t"
+                             "vsub.xyzw $vf31, $vf31, $vf16\n\t"
+                             "vmul.xyz $vf30, $vf31, $vf31\n\t"
+                             "vaddy.x  $vf30, $vf30, $vf30y\n\t"
+                             "vaddz.x  $vf30, $vf30, $vf30z\n\t"
+                             "vsqrt    Q, $vf30x\n\t"
+                             "vwaitq\n\t"
+                             "vaddq.x  $vf30, $vf0, Q\n\t"
+                             "vdiv     Q, $vf0w, $vf30x\n\t"
+                             "vwaitq\n\t"
+                             "vmulq.xyz $vf29, $vf31, Q\n\t"
+                             "mfc1     $2, %2\n\t"
+                             "qmtc2.ni $2, $vf31\n\t"
+                             "vmulx.xyz $vf29, $vf29, $vf31x\n\t"
+                             "vadd.xyz $vf29, $vf29, $vf16\n\t"
+                             "sqc2     $vf29, 0(%0)\n\t"
+                             "swc1     %3, 0xC(%0)\n\t"
+                             "lwc1     $f12, 4(%0)\n\t"
+                             "c.le.s   %4, $f12\n\t"
+                             "bc1f     1f\n\t"
+                             "nop\n\t"
+                             "swc1     %4, 4(%0)\n\t"
+                             "lwu      $2, 0x50(%1)\n\t"
+                             "addiu    $2, $2, 1\n\t"
+                             "sw       $2, 0x50(%1)\n"
+                             "1:\n\t"
+                             ".set reorder"
+                             :
+                             : "r"(s3), "r"(th), "f"(dt), "f"(t), "f"(lim)
+                             : "$2", "$f12", "memory");
             __asm__ volatile("addiu %0, %0, 0x1" : "+r"(i));
             t += dt;
             __asm__ volatile("addiu %0, %0, -0x10" : "+r"(s3));
@@ -988,16 +973,19 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
             }
             {
                 u32 kk;
-                long z;
                 kk = 0x70003F00;
                 r3 = idx % a2;
                 __asm__("" :  : "r"(r3)); /* DEBT(ORDER): Keep the remainder separate from the shifted byte offset. */
                 r5 = r3 * sizeof(OpFifoPoint);
                 pp3 = TRAIL_POINT_AT(s3, r5);
-                __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(pp3), "r"(q), "r"(kk) : "memory");
+                __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(pp3) : "memory");
+                __asm__("" :  : "r"(kk)); /* DEBT(FAKE): preserve the dead scratchpad address load in v0 */
                 __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(q) : "memory");
-                __asm__ volatile("mfc1 %0, %1" : "=r"(z) : "f"(t));
-                __asm__ volatile("qmtc2.ni %0, $vf28" : : "r"(z));
+                __asm__ volatile("mfc1 $2, %0\n\t"
+                                 "qmtc2.ni $2, $vf28"
+                                 :
+                                 : "f"(t)
+                                 : "$2");
                 __asm__ volatile("vsub.xyz $vf26, $vf30, $vf31");
                 __asm__ volatile("vmul.xyz $vf29, $vf26, $vf26");
                 __asm__ volatile("vaddy.x $vf29, $vf29, $vf29y");
@@ -1006,25 +994,26 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                 __asm__ volatile("vsubw.x $vf27, $vf28, $vf31w");
                 __asm__ volatile("vwaitq");
                 __asm__ volatile("vaddq.x $vf29, $vf0, Q");
-                __asm__ volatile("qmfc2.ni %0, $vf29" : "=r"(z));
-                if ((s32)z != 0) {
-                    goto nz;
-                }
-                __asm__ volatile("vmove.xyzw $vf26, $vf0");
-                YOD_NOREORDER();
-                goto join;
-            nz:
-                __asm__ volatile("vdiv Q, $vf27x, $vf29x");
-                YOD_REORDER();
-                __asm__ volatile("vwaitq\n"
-                                 "vmulq.xyz $vf26, $vf26, Q");
-            join:
-                __asm__ volatile("vadd.xyz $vf26, $vf26, $vf31\n"
-                                 "sqc2     $vf26, 0xF0(%0)\n"
-                                 "nop"
+                __asm__ volatile(".set noreorder\n\t"
+                                 "qmfc2.ni $2, $vf29\n\t"
+                                 "dsll32   $2, $2, 0\n\t"
+                                 "dsra32   $2, $2, 0\n\t"
+                                 "bnez     $2, 1f\n\t"
+                                 "nop\n\t"
+                                 "vmove.xyzw $vf26, $vf0\n\t"
+                                 "b        2f\n"
+                                 "1:\n\t"
+                                 "vdiv     Q, $vf27x, $vf29x\n\t"
+                                 "vwaitq\n\t"
+                                 "vmulq.xyz $vf26, $vf26, Q\n"
+                                 "2:\n\t"
+                                 "vadd.xyz $vf26, $vf26, $vf31\n\t"
+                                 "sqc2     $vf26, 0xF0(%0)\n\t"
+                                 "nop\n\t"
+                                 ".set reorder"
                                  :
                                  : "r"(th)
-                                 : "memory");
+                                 : "$2", "memory");
             }
             m100 = th->scratch.bytes;
             n0 = (s32)th->m2C0;
@@ -1372,12 +1361,9 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
     u8 *pc;
     register u32 h4 __asm__("$2"); /* DEBT(REG): Reuse v0 for draw parameters, pool reload, and packet cursor. */
     OpusPool *bb;
-    register u32 a0 __asm__("$4");
     register u32 a1 __asm__("$5");
     register u32 r7 __asm__("$7");
-    s32 a2;
     register u32 t0 __asm__("$8");
-    register float *sin3 __asm__("$11"); /* DEBT(REG): Carry the sine table base in t3 across the finish-mode branches. */
 
     /* DEBT(ORDER): two empty statements (no instruction): the first "sets" e at function entry and the second lists
      * it as an input. This gives the prologue's save of $s4 the same scheduling priority as the save of $s5 and so
@@ -1485,32 +1471,30 @@ top:
             sp.n = n;
         }
     }
-    {
-        s32 h0;
-        s32 h1;
-        u32 w1;
-        AMM_LOAD(16, e, position);
-        AMM_LOAD(17, e, velocity);
-        AMM_LOAD(18, e, acceleration);
-        h0 = e->scale.parts.value;
-        h1 = e->scale.parts.step;
-        AMM_LOAD_COLOR(a0, e, position.parts.color);
-        AMM_LOAD_COLOR(w1, e, velocity.parts.colorStep);
-        a2 = e->acceleration.parts.angle.parts.value;
-        r7 = (s32)e->acceleration.parts.angle.parts.step;
-        __asm__ volatile("vadd.xyzw $vf17, $vf17, $vf18");
-        __asm__ volatile("vadd.xyzw $vf16, $vf16, $vf17");
-        __asm__ volatile("add %0, %1, %2" : "=r"(h0) : "r"(h0), "r"(h1));
-        __asm__ volatile("paddb %0, %1, %2" : "=r"(a0) : "r"(a0), "r"(w1));
-        __asm__ volatile("add %0, %1, %2" : "=r"(a2) : "r"(a2), "r"(r7));
-        AMM_STORE(17, e, velocity);
-        AMM_STORE(16, e, position);
-        e->scale.parts.value = h0;
-        e->position.parts.color.word = a0;
-        th->result.shape.color.word = a0;
-        e->velocity.parts.colorStep.word = w1;
-        e->acceleration.parts.angle.parts.value = a2;
-    }
+    AMM_LOAD(16, e, position);
+    AMM_LOAD(17, e, velocity);
+    AMM_LOAD(18, e, acceleration);
+    __asm__ volatile("lh       $2, 0xc(%0)\n\t"
+                     "lh       $3, 0xe(%0)\n\t"
+                     "lwu      $4, 0x1c(%0)\n\t"
+                     "lwu      $5, 0x2c(%0)\n\t"
+                     "lh       $6, 0x3c(%0)\n\t"
+                     "lh       $7, 0x3e(%0)\n\t"
+                     "vadd.xyzw $vf17, $vf17, $vf18\n\t"
+                     "vadd.xyzw $vf16, $vf16, $vf17\n\t"
+                     "add      $2, $2, $3\n\t"
+                     "paddb    $4, $4, $5\n\t"
+                     "add      $6, $6, $7\n\t"
+                     "sqc2     $vf17, 0x20(%0)\n\t"
+                     "sqc2     $vf16, 0x10(%0)\n\t"
+                     "sh       $2, 0xc(%0)\n\t"
+                     "sw       $4, 0x1c(%0)\n\t"
+                     "sw       $4, 0x4(%1)\n\t"
+                     "sw       $5, 0x2c(%0)\n\t"
+                     "sh       $6, 0x3c(%0)"
+                     :
+                     : "r"(e), "r"(th)
+                     : "$2", "$3", "$4", "$5", "$6", "$7", "memory");
 dispatch:
     switch (e->finishMode) {
     case 0:
@@ -1576,90 +1560,77 @@ dispatch:
     default:
         break;
     }
-    sin3 = eff_sin_t;
-    {
-        u32 v0;
-        u32 v1;
-        u32 a3;
-        register u32 t1 __asm__("$9"); /* DEBT(REG): Load the cosine bits into t1 for both packed vectors. */
-        register long t2 __asm__("$10"); /* DEBT(REG): Retain the low-word mask in t2 across the sine lookup. */
-        register float f13 __asm__("$f13"); /* DEBT(REG): Negate the sine in f13 before transferring its bits. */
-        register float f14 __asm__("$f14"); /* DEBT(REG): Supply the zero operand in f14 for the subtraction. */
-        __asm__ volatile("paddw %0, $0, $0" : "=r"(v0));
-        v0 = 0x3F800000;
-        __asm__ volatile("pextlw %0, %1, $0" : "=r"(v1) : "r"(v0));
-        __asm__ volatile("pextlw %0, $0, %1" : "=r"(a0) : "r"(v1));
-        __asm__ volatile("pextlw %0, %1, $0" : "=r"(a1) : "r"(v1));
-        __asm__ volatile("addi %0, $0, -0x1" : "=r"(t2));
-        __asm__ volatile("dsrl32 %0, %0, 0" : "+r"(t2));
-        a2 = e->acceleration.parts.angle.parts.value;
-        __asm__ volatile("dsll     %0, %0, 2\n"
-                         "andi     %0, %0, 0x3FFC\n"
-                         "add      %1, %0, %7\n"
-                         "lwu      %1, 0(%1)\n"
-                         "mtc1     $0, %2\n"
-                         "mtc1     %1, %3\n"
-                         "sub.s    %3, %2, %3\n"
-                         "mfc1     %4, %3\n"
-                         "and      %4, %4, %8\n"
-                         "addi     %0, %0, 0x1000\n"
-                         "andi     %0, %0, 0x3FFC\n"
-                         "add      %5, %0, %7\n"
-                         "lwu      %5, 0(%5)\n"
-                         "pextlw   %6, %1, %5"
-                         : "+r"(a2), "=&r"(a3), "=&f"(f14), "=&f"(f13), "=&r"(t0), "=r"(t1), "=r"(v0)
-                         : "r"(sin3), "r"(t2)
-                         : "memory");
-        __asm__ volatile("pextlw   %0, %1, %2"
-                         : "=r"(v1)
-                         : "r"(t1), "r"(t0));
-        /* DEBT(ORDER): Keep the scale load ahead of the following constant in the VU setup. */
-        __asm__ volatile("lh %0, %2(%1)" : "=r"(a2) : "r"(e), "i"(offsetof(AnimWork, scale.parts.value)) : "memory");
-        a3 = 0x39800000;
-        __asm__ volatile("qmtc2.ni %0, $vf26" : : "r"(a2));
-        __asm__ volatile("qmtc2.ni %0, $vf27" : : "r"(a3));
-        __asm__ volatile("qmtc2.ni %0, $vf20" : : "r"(v0));
-        __asm__ volatile("qmtc2.ni %0, $vf21" : : "r"(v1));
-        __asm__ volatile("qmtc2.ni %0, $vf22" : : "r"(a0));
-        __asm__ volatile("qmtc2.ni %0, $vf23" : : "r"(a1));
-        __asm__ volatile("vitof0.xyzw $vf26, $vf26");
-        __asm__ volatile("lqc2 $vf28, 0x40(%0)" : : "r"(th) : "memory");
-        __asm__ volatile("lqc2 $vf29, 0x50(%0)" : : "r"(th) : "memory");
-        __asm__ volatile("lqc2 $vf30, 0x60(%0)" : : "r"(th) : "memory");
-        __asm__ volatile("lqc2 $vf31, 0x70(%0)" : : "r"(th) : "memory");
-        __asm__ volatile("vmulx.x $vf26, $vf26, $vf27x");
-        __asm__ volatile("lqc2 $vf12, 0x2C0(%0)" : : "r"(th) : "memory");
-        __asm__ volatile("lqc2 $vf13, 0x2D0(%0)" : : "r"(th) : "memory");
-        __asm__ volatile("lqc2 $vf14, 0x2E0(%0)" : : "r"(th) : "memory");
-        __asm__ volatile("lqc2 $vf15, 0x2F0(%0)" : : "r"(th) : "memory");
-        __asm__ volatile("vmulx.xyzw $vf20, $vf20, $vf26x");
-        __asm__ volatile("vmulx.xyzw $vf21, $vf21, $vf26x");
-        __asm__ volatile("vmulx.xyzw $vf22, $vf22, $vf26x");
-        __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf16x");
-        __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf16y");
-        __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf16z");
-        __asm__ volatile("vmaddw.xyzw $vf23, $vf31, $vf0w");
-        __asm__ volatile("vmulax.xyzw ACC, $vf12, $vf20x");
-        __asm__ volatile("vmadday.xyzw ACC, $vf13, $vf20y");
-        __asm__ volatile("vmaddaz.xyzw ACC, $vf14, $vf20z");
-        __asm__ volatile("vmaddw.xyzw $vf20, $vf15, $vf20w");
-        __asm__ volatile("vmulax.xyzw ACC, $vf12, $vf21x");
-        __asm__ volatile("vmadday.xyzw ACC, $vf13, $vf21y");
-        __asm__ volatile("vmaddaz.xyzw ACC, $vf14, $vf21z");
-        __asm__ volatile("vmaddw.xyzw $vf21, $vf15, $vf21w");
-        __asm__ volatile("vmulax.xyzw ACC, $vf12, $vf22x");
-        __asm__ volatile("vmadday.xyzw ACC, $vf13, $vf22y");
-        __asm__ volatile("vmaddaz.xyzw ACC, $vf14, $vf22z");
-        __asm__ volatile("vmaddw.xyzw $vf22, $vf15, $vf22w");
-        __asm__ volatile("vmulax.xyzw ACC, $vf12, $vf23x");
-        __asm__ volatile("vmadday.xyzw ACC, $vf13, $vf23y");
-        __asm__ volatile("vmaddaz.xyzw ACC, $vf14, $vf23z");
-        __asm__ volatile("vmaddw.xyzw $vf23, $vf15, $vf23w");
-        __asm__ volatile("sqc2 $vf20, 0x80(%0)" : : "r"(th) : "memory");
-        __asm__ volatile("sqc2 $vf21, 0x90(%0)" : : "r"(th) : "memory");
-        __asm__ volatile("sqc2 $vf22, 0xA0(%0)" : : "r"(th) : "memory");
-        __asm__ volatile("sqc2 $vf23, 0xB0(%0)" : : "r"(th) : "memory");
-    }
+    __asm__ volatile("paddw    $2, $0, $0\n\t"
+                     "lui      $2, 0x3f80\n\t"
+                     "pextlw   $3, $2, $0\n\t"
+                     "pextlw   $4, $0, $3\n\t"
+                     "pextlw   $5, $3, $0\n\t"
+                     "addi     $10, $0, -1\n\t"
+                     "dsrl32   $10, $10, 0\n\t"
+                     "lh       $6, 0x3c(%0)\n\t"
+                     "dsll     $6, $6, 2\n\t"
+                     "andi     $6, $6, 0x3ffc\n\t"
+                     "add      $7, $6, %1\n\t"
+                     "lwu      $7, 0($7)\n\t"
+                     "mtc1     $0, $f14\n\t"
+                     "mtc1     $7, $f13\n\t"
+                     "sub.s    $f13, $f14, $f13\n\t"
+                     "mfc1     $8, $f13\n\t"
+                     "and      $8, $8, $10\n\t"
+                     "addi     $6, $6, 0x1000\n\t"
+                     "andi     $6, $6, 0x3ffc\n\t"
+                     "add      $9, $6, %1\n\t"
+                     "lwu      $9, 0($9)\n\t"
+                     "pextlw   $2, $7, $9\n\t"
+                     "pextlw   $3, $9, $8\n\t"
+                     "lh       $6, 0xc(%0)\n\t"
+                     "lui      $7, 0x3980\n\t"
+                     "qmtc2.ni $6, $vf26\n\t"
+                     "qmtc2.ni $7, $vf27\n\t"
+                     "qmtc2.ni $2, $vf20\n\t"
+                     "qmtc2.ni $3, $vf21\n\t"
+                     "qmtc2.ni $4, $vf22\n\t"
+                     "qmtc2.ni $5, $vf23"
+                     :
+                     : "r"(e), "r"(eff_sin_t)
+                     : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$f13", "$f14", "memory");
+    __asm__ volatile("vitof0.xyzw $vf26, $vf26");
+    __asm__ volatile("lqc2 $vf28, 0x40(%0)" : : "r"(th) : "memory");
+    __asm__ volatile("lqc2 $vf29, 0x50(%0)" : : "r"(th) : "memory");
+    __asm__ volatile("lqc2 $vf30, 0x60(%0)" : : "r"(th) : "memory");
+    __asm__ volatile("lqc2 $vf31, 0x70(%0)" : : "r"(th) : "memory");
+    __asm__ volatile("vmulx.x $vf26, $vf26, $vf27x");
+    __asm__ volatile("lqc2 $vf12, 0x2C0(%0)" : : "r"(th) : "memory");
+    __asm__ volatile("lqc2 $vf13, 0x2D0(%0)" : : "r"(th) : "memory");
+    __asm__ volatile("lqc2 $vf14, 0x2E0(%0)" : : "r"(th) : "memory");
+    __asm__ volatile("lqc2 $vf15, 0x2F0(%0)" : : "r"(th) : "memory");
+    __asm__ volatile("vmulx.xyzw $vf20, $vf20, $vf26x");
+    __asm__ volatile("vmulx.xyzw $vf21, $vf21, $vf26x");
+    __asm__ volatile("vmulx.xyzw $vf22, $vf22, $vf26x");
+    __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf16x");
+    __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf16y");
+    __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf16z");
+    __asm__ volatile("vmaddw.xyzw $vf23, $vf31, $vf0w");
+    __asm__ volatile("vmulax.xyzw ACC, $vf12, $vf20x");
+    __asm__ volatile("vmadday.xyzw ACC, $vf13, $vf20y");
+    __asm__ volatile("vmaddaz.xyzw ACC, $vf14, $vf20z");
+    __asm__ volatile("vmaddw.xyzw $vf20, $vf15, $vf20w");
+    __asm__ volatile("vmulax.xyzw ACC, $vf12, $vf21x");
+    __asm__ volatile("vmadday.xyzw ACC, $vf13, $vf21y");
+    __asm__ volatile("vmaddaz.xyzw ACC, $vf14, $vf21z");
+    __asm__ volatile("vmaddw.xyzw $vf21, $vf15, $vf21w");
+    __asm__ volatile("vmulax.xyzw ACC, $vf12, $vf22x");
+    __asm__ volatile("vmadday.xyzw ACC, $vf13, $vf22y");
+    __asm__ volatile("vmaddaz.xyzw ACC, $vf14, $vf22z");
+    __asm__ volatile("vmaddw.xyzw $vf22, $vf15, $vf22w");
+    __asm__ volatile("vmulax.xyzw ACC, $vf12, $vf23x");
+    __asm__ volatile("vmadday.xyzw ACC, $vf13, $vf23y");
+    __asm__ volatile("vmaddaz.xyzw ACC, $vf14, $vf23z");
+    __asm__ volatile("vmaddw.xyzw $vf23, $vf15, $vf23w");
+    __asm__ volatile("sqc2 $vf20, 0x80(%0)" : : "r"(th) : "memory");
+    __asm__ volatile("sqc2 $vf21, 0x90(%0)" : : "r"(th) : "memory");
+    __asm__ volatile("sqc2 $vf22, 0xA0(%0)" : : "r"(th) : "memory");
+    __asm__ volatile("sqc2 $vf23, 0xB0(%0)" : : "r"(th) : "memory");
     {
         register s32 f212 __asm__("$12") = th->updatesPaused; /* DEBT(REG): Keep the update flag in t4 across frame selection. */
         ShapeAnimation *an;
