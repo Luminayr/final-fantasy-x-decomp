@@ -179,7 +179,6 @@ void func_00103D08(ChrTexture *tex, ChrTimHeader *tim_addr)
         }
         out[3] = -0x80;
     }
-    __asm__("" : : : "$3"); /* DEBT(ORDER): keep the final palette reload out of v1. */
     tex->clut_buf[3] = 0;
     func_002DA928(&tex->img_dma, (s16)tex->tbp, tex->stride >> 6, (s16)psm, 0, 0, (s16)tex->tex_w, (s16)tex->tex_h);
     func_002DA928(&tex->clut_dma, (s16)tex->cbp, 1, 0, 0, 0, 0x10, tex->clut_h);
