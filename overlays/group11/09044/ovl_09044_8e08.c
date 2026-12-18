@@ -360,7 +360,6 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                         d *= sc;
                     }
                     {
-                        /* DEBT(REG): Convert the third vertex alpha in t3 before its byte store. */
                         a2v = (s32)d;
                         tr->a2 = (s8)a2v;
                     }
@@ -546,7 +545,6 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                     ir = r9;
                     tr = next_tr;
                     {
-                        /* DEBT(REG): Test the loop index against the reloaded count in v0. */
                         s32 cmp = ((s32)ir < (s32)tri_cnt);
                         if (cmp) {
                             continue;

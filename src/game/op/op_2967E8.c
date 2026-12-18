@@ -222,7 +222,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     /* DEBT(FAKE): reproduce the handwritten four-list clear with explicit MMI stores, trapping increments and two nops per iteration. */
     OpusPoolHeader *header = (OpusPoolHeader *)obj;
     u_long128 *p;
-    u8 *q0; /* DEBT(REG): retain the first list base across the header clear. */
+    u8 *q0;
     register u8 *q1 __asm__("$8"); /* DEBT(REG): advance the second list in t0. */
     register u8 *q2 __asm__("$7"); /* DEBT(REG): advance the third list in a3. */
     u8 *q3;
@@ -308,7 +308,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         u16 *w;
         u8 *base;
         u32 ff;
-        OpEffectStatus *st; /* DEBT(REG): reuse v1 for the scaled status address. */
+        OpEffectStatus *st;
         u32 b;
         D_00551F00 = sub;
         w = obj->slots.entryPc;

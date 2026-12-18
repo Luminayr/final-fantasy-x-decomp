@@ -493,7 +493,6 @@ again:
         {
             /* DEBT(REG): Form the address in place to avoid a pointer copy. */
             /* DEBT(REG): Form the address in place to avoid a pointer copy. */
-            /* DEBT(REG): Pass the message without a late move into a0. */
             u8 *par;
             u8 *dat;
             /* DEBT(FAKE): Reserve output registers before the following assignments. */
@@ -1058,7 +1057,6 @@ again:
             func_002D02E8(D_01B0070C, 21, 25, 2);
             {
                 float f200 = 200.0f;
-                /* DEBT(REG): Pass the message without a late move into a0. */
                 Blur_09621_89b8 *bl;
                 float f128;
                 float f02;

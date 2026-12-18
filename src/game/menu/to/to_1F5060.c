@@ -691,7 +691,6 @@ void *func_001F78F8(void *list, u8 *a, int b, int c, int d, int e)
 
 void *func_001F7920(void *list, u8 *s, int x, int y, int style, int r, int g, int b, int a)
 {
-    /* DEBT(REG): preserve the line origin in s5 across glyph and control-code calls. */
     int rx = x;
     R4CharInfo *glyph = &D_00323930;
     TextItem *it = &D_00323918;

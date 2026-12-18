@@ -142,7 +142,6 @@ static inline void make_rot_zxy(void *dst, s32 *rot) {
     m0[2][3] = 0.0f;
 
     {
-        /* DEBT(REG): The second multiply passes the temporary matrix from s1. */
         void *r_s1 = m0;
         func_01B118E0(dst, r_s1, m1);
     }
@@ -171,7 +170,6 @@ void func_01B11280(Ovl09114Ctx1280_09114_11280 *ctx) {
     }
 
     if (ctx->dirty & 1) {
-        /* DEBT(REG): The vector base stays in s3 across the interpolation calls. */
         float *base;
         s32 i;
 

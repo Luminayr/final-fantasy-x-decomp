@@ -472,7 +472,7 @@ u16 *opu_part_run(ScriptThread *th, u16 *pc)
     float *f = th->result.values[0];
     s8 r;
     void *loc;
-    u8 *base; /* DEBT(REG): form the entry address from v1 */
+    u8 *base;
 
     if (sub->drawSelector == OPUS_PARTICLE_DRAW) {
         if (th->updatesPaused != 0) {

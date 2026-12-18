@@ -172,7 +172,6 @@ again:
                                  :
                                  : "r"(sc), "r"(mat)
                                  : "memory");
-                /* DEBT(ORDER): Keep offset16 live across this point with st available. */
                 func_002DCE38(mtx, D_01B009A0, mat);
                 draw_batch_frame(&st->batch, i * sizeof(SpriteFrameCursor), &spr);
                 {

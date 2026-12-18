@@ -98,7 +98,6 @@ void func_01B01C90(void) {
                     float *dst;
                     Item2258 *base = it;
                     dst = base->motion.translated;
-                    /* DEBT(ORDER): Keep dst live across this point. */
                     copy_vec(dst, saved);
                 }
             }

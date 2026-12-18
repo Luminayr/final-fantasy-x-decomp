@@ -51,7 +51,6 @@ void CENTER_FUNCTION(CenterCommand *cmd)
     buffers.sum[3] = 1.0f;
     for (; i < group->count; i++) {
         Target *target = &group->targets[i];
-        /* DEBT(ORDER): Keep target live across this point. */
         MsGetChrBtlPos(target->actor, buffers.position);
         OVL_VEC3_OP("vsub", buffers.position, buffers.position, frame->origin);
         OVL_VEC3_OP("vadd", buffers.sum, buffers.sum, buffers.position);

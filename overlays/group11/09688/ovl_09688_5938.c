@@ -37,7 +37,6 @@ void func_01B05938(void)
 void func_01B05950(void)
 {
     Scene9688 *base = D_01B0DCA8;
-    /* DEBT(REG): Keep the particle manager in s1 across setup calls. */
     P8PppMgr *dbe0;
     P8PObj *w = &base->items[5];
 

@@ -100,7 +100,6 @@ static __inline__ void init_battle_effect(ArgB708 *a0, int prepare)
             void *p0C = a0->p0C;
             void **mp = m;
             void *p10 = a0->p10;
-            /* DEBT(REG): Keep p08 in $5 for the update p08 = a0->p08. */
             void *p08;
             void *p14;
             a2->p140 = p0C;

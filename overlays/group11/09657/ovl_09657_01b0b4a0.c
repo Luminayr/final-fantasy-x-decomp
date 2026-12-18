@@ -662,7 +662,6 @@ retry:
             {
                 SceneTranslation *target;
                 Msg50 *m = &m50;
-                /* DEBT(REG): Keep the first resource node in s1 until its countdown starts. */
                 ResourceNode *restartNode;
                 int resourceIndex;
                 struct Oef2Hdr *header;

@@ -410,7 +410,7 @@ void func_01B0AA28(ControllerTask *a0)
         }
         for (i = 0; i < frame.count; p++, i++) {
             int id = *p;
-            r2_5_1 = (u8 *)0x01B00000; /* DEBT(REG): Keep p0908 in $5 to reproduce the original argument-register allocation. */
+            r2_5_1 = (u8 *)0x01B00000;
             __asm__("" : "+r"(r2_5_1)); /* DEBT(ORDER): Keep r2_5_1 live in a register at this instruction boundary. */
             if (id != *(int *)(r2_5_1 + 0x908)) {
                 n = group->count;

@@ -123,7 +123,6 @@ void ovl_09315_01b00c28(P8Task *arg0) {
         b1f00 = w->attachment;
         v = w->fades[1].start;
         {
-            /* DEBT(REG): Keep the target index in a0 before the position lookup. */
             s32 z = 0;
             /* DEBT(ORDER): Materialize the fade address before the position lookup. */
             func_01B01D10(z, s0->trans.f, 0);

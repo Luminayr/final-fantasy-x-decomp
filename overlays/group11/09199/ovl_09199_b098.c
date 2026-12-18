@@ -178,7 +178,6 @@ void func_01B0B098(ArgB098 *s0)
     Obj7750Elem *p7750 = &D_01B07750[0];
     u8 *p7090 = D_01B07090;
     CameraTargetState *p5300 = &D_01B05300;
-    /* DEBT(REG): Keep the controller in s1 across callbacks and the common timer epilogue. */
     ObjB098 *s1 = s0->obj;
     BlurNode *p6eb0 = &D_01B06EB0;
     u8 *p6df0 = D_01B06DF0;
@@ -411,11 +410,8 @@ next_chr:
                 float z;
                 s32 k1000;
                 float fm10;
-                /* DEBT(REG): Keep -1.0f in f2 across the vector stores. */
                 float fm1;
-                /* DEBT(REG): Keep the vector address in v1 for the ED18 message. */
                 float *vp;
-                /* DEBT(REG): Use a0 for the ED18 message address while initializing the vectors. */
                 Msg70 *a0b;
                 p7420->coord[0] = 0.0f;
                 k1000 = -0x1000;
@@ -523,7 +519,6 @@ next_chr:
         vec40[0] = 0.0f;
         m->cameraPosition.position = vec40;
         {
-            /* DEBT(REG): Use v1 for the -0x800 y rotation stored during state 151 setup. */
             float v24 = s1->f24;
             k800 = -0x800;
             /* DEBT(ORDER): Keep the rotation update after the f24 reset. */
@@ -699,10 +694,8 @@ next_chr:
         func_002DD0B0(p71d0[1].translation, p52c0->position);
         {
             float fm40 = -40.0f;
-            /* DEBT(REG): Use a1 for the vector address stored in the state 410 ED18 message. */
             float fm14;
             s32 k3000;
-            /* DEBT(REG): Use v1 for the 0x1000 y rotation in state 410. */
             void *p53;
             Msg70 *a0;
 
@@ -764,10 +757,8 @@ next_chr:
         Msg70 *m = &m70;
         {
             float fm80 = -80.0f;
-            /* DEBT(REG): Use a1 for the vector address stored in the state 400 ED18 message. */
             float fm14;
             s32 k3000;
-            /* DEBT(REG): Use v1 for the 0x1000 y rotation in state 400. */
             void *p53;
             Msg70 *a0;
             /* DEBT(ORDER): Materialize the state 400 message address before preparing the -80.0 displacement. */

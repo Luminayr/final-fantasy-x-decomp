@@ -8,7 +8,6 @@ void func_01B05C40(void) {
 }
 
 void func_01B05C58(void) {
-    /* DEBT(REG): Retain the manager in s1 across both particle starts. */
     P8PppMgr *d;
     FlightScene *s = D_01B0DF78;
     P8PObj *w = &s->objects[5];

@@ -30,7 +30,6 @@ void SHARED_FN(void)
     SHARED_S5(-1, s0 + 0x9C0, s0 + 0xAA0);
     SHARED_S6(SHARED_S3, s2, 2, 0x15, 0, 0, 0.15f);
     {
-        /* DEBT(REG): Keep the third object translation destination in v1. */
         u8 *dst = s0 + 0x330;
         MMI_COPY_LQ_A3(dst, s3);
         MMI_COPY_SQ_A3(dst);
@@ -39,7 +38,6 @@ void SHARED_FN(void)
     *(float *)(s2 + 0xD4) = *(float *)(s0 + 0xAB4) - 120.0f;
     SHARED_S6(SHARED_S3, s0, 0, 0x3A, 0, 0, 0.22500001f);
     {
-        /* DEBT(REG): Keep the first object translation destination in v1. */
         u8 *dst = s0 + 0xD0;
         MMI_COPY_LQ_A3(dst, s3);
         MMI_COPY_SQ_A3(dst);

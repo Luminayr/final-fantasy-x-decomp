@@ -17,7 +17,6 @@ extern void func_01B06018(PathTask *);
     addStart(out, start); \
 } while (0)
 
-/* DEBT(ORDER): Keep the floating constants live across the transform calls. */
 #define MAKE_PATH(type, sign, narrow, qreg, mreg, treg) do { \
     float *objectPosition; \
     /* DEBT(ORDER): Require 18.0f, 3.0f, 1.0f, 10.0f at this point to constrain instruction scheduling. */ \

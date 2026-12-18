@@ -52,7 +52,7 @@ static inline void build_strip(Strip *s) {
     TrailHeader *header;
     P6Vec *vertices;
     TrailPrim *primitive;
-    TrailQuad *quad; /* DEBT(REG): retail allocates the walking packet pointer before the quad cursor */
+    TrailQuad *quad;
     float t, step = 1.0f;
     int row, index;
     /* DEBT(REG): Load the 255.0f bit pattern in v0 for the transfer to vf31. */

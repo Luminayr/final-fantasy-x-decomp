@@ -44,7 +44,6 @@ extern void func_01B09A68(ParticleShake *, int);
 
 void func_01B02328(void)
 {
-    /* DEBT(REG): Preserve the scene pointer in s2 across object setup. */
     PartScene9348 *s;
     int id;
     float half;

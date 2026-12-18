@@ -286,7 +286,6 @@ again:
         func_01B15AE8(&p->effect);
 
         {
-            /* DEBT(REG): Pass the ramp in a0 while s0 remains the base for the duration store. */
             Args *rampArgs;
             /* DEBT(ORDER): Form the actor address before storing the initial ramp value. */
             asm("" : : "r"(&w->actor));
@@ -473,7 +472,6 @@ again:
         register float *base asm("$23");
         /* DEBT(REG): Accumulate the accepted actor count in s4 across calls. */
         register int count asm("$20");
-        /* DEBT(REG): Keep the actor index in s2 across calls in the center loop. */
         int i;
         float *start;
         float *center;

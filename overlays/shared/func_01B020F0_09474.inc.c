@@ -12,7 +12,6 @@ void SHARED_FN(void)
     {
         u_long128 *dst = &s0->transform.q[3];
         u_long128 *src = &s1->vC60;
-        /* DEBT(REG): Carry the camera translation through a3. */
         /* DEBT(ORDER): Materialize both vector addresses before the load. */
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);

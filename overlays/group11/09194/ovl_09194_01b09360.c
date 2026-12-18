@@ -257,7 +257,6 @@ void func_01B09360(void *node, void *unused)
         i--;
         if (n_s1 > 0)
         {
-          /* DEBT(REG): Use a2 for the loop termination test. */
           do
           {
             n = --n_s1;
@@ -306,7 +305,6 @@ void func_01B09360(void *node, void *unused)
   {
     u32 v1_c = 0x80808080U;
     u32 t0_3550;
-    /* DEBT(REG): Keep the draw flags in a2 until the request store. */
     void *packet;
     u32 a3_48;
     ((TrailPrim *)strip)->ptype = -1;

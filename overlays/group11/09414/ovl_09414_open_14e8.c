@@ -59,9 +59,7 @@ int func_01B014E8(void)
         /* DEBT(ORDER): Keep f2, D_01B00BD0[0] live across the preceding stores. */
         __asm__("" : "+f"(f2), "+f"(f4) : "m"(D_01B00BD0[0]), "m"(D_01B00530.pose.position.x));
         D_01B00530.pose.position.x = f2;
-        /* DEBT(ORDER): Keep f4, D_01B00530.pose.position.x live across the preceding stores. */
         D_01B00530.pose.position.y = f4;
-        /* DEBT(ORDER): Keep f1, f0 live across the preceding stores. */
         D_01B00530.pose.position.w = f1;
         D_01B00530.pose.scale[0] = f0;
         /* DEBT(ORDER): Keep f0, f1 live across the preceding stores. */

@@ -289,7 +289,6 @@ retry:
             msg.bind.scale = s0;
             func_01B0CB78(a0p);
         }
-        /* DEBT(ORDER): Keep s4 live across this scheduling point. */
 
         {
             s32 arg = D_01B00580_b;

@@ -798,7 +798,6 @@ retry:
                     m->particle.index = r_3;
                 }
                 func_01B1C790(&m->particle);
-                /* DEBT(ORDER): Both barriers keep the transform and particle live past the constructor. */
             }
             s8->stateFrames = 0;
             s8->state = 50;
@@ -1041,7 +1040,6 @@ retry:
             (&m60.w)->p0 = trail;
             (&m->w)->w4 = 0x21;
             func_01B1C6B0(m);
-            /* DEBT(REG): Keep D_01B00D00 from CSEing into s1/s2 across the joint setup. */
             asm("" : "+m"(m60.w.p0) : "X"(p0ca0_93) : "$17", "$18");
             {
                 JointAttachment *joint = &D_01B046B0[0];
@@ -1192,7 +1190,6 @@ retry:
 
     case 70:
         if (s8->stateFrames >= 40) {
-            /* DEBT(REG): Carry the effect in s1 across both message calls. */
             struct Oef2Hdr *header;
             D_01B0ACA8.state = 700;
             op_et_bindeff(p4b90->chr);
@@ -1544,7 +1541,6 @@ retry:
                     void *owner = &D_01B00FB0;
                     u8 *data = D_01B1EB50;
                     {
-                        /* DEBT(REG): Use v0 for activation before loading the animation data address. */
                         r_2 = 1;
                         *(u8 *)&transform->state = r_2;
                     }
@@ -1605,7 +1601,6 @@ retry:
             r_5 = (s32)D_01B1EB50;
             r_6 = (s32)&D_01B061D0[0];
             r_2 = (s32)&D_01B04DC0[1];
-            /* DEBT(REG): Keep width in f1 while f0 supplies the unit size. */
             r_f1_1 = 0.122499995f;
 
             *(volatile float *)&p4cd0->translation[1] = height;

@@ -104,14 +104,12 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
     register int i __asm__("$21") = 0, count;
     register Word *setup __asm__("$16");
 
-    /* DEBT(ORDER): Keep vertices live across this point. */
     {
         Mesh *model = mesh;
         /* DEBT(ORDER): Keep model live across this point. */
         __asm__("" : "+r"(i) : "r"(model));
         mesh = model;
     }
-    /* DEBT(ORDER): Keep i live across this point. */
     func_002DA610(0, 0);
     {
         u_long128 empty;
@@ -120,7 +118,6 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
         register unsigned long gifTag __asm__("$4");
         setup = SETUP;
         endTag = 0x70000000;
-        /* DEBT(ORDER): Keep endTag live across this point. */
         empty = 0;
         /* DEBT(ORDER): Require empty at this point to constrain instruction scheduling. */
         setup->q = empty;
@@ -176,14 +173,11 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                 } PacketSlot;
                 u32 address;
                 reg3 = (u32)(setup + 3);
-                /* DEBT(ORDER): Keep row live across this point. */
                 address = reg3;
-                /* DEBT(ORDER): Keep address live across this point. */
                 slots = 19;
                 do {
                     Word *gif_tag;
                     slots--;
-                    /* DEBT(ORDER): Keep slots live across this point with row, address available. */
                     gif_tag = (Word *)(address - 2 * sizeof(Word));
                     gif_tag->q = 0;
                     gif_tag->d[0] = header;
@@ -191,11 +185,9 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                     ((PacketSlot *)reg3)->rgba0.w[3] = alpha;
                     ((PacketSlot *)reg3)->rgba1.w[3] = alpha;
                     ((PacketSlot *)address)->rgba2.w[3] = alpha;
-                    /* DEBT(ORDER): Keep address live across this point. */
                     address += sizeof(PacketSlot);
                     reg3 = address;
                 } while (slots >= 0);
-                /* DEBT(ORDER): Keep next live across this point with row, slots available. */
             }
             i = reg5;
         } while (i < 2);
@@ -354,14 +346,12 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                             {
                                 u32 mask = 0x80000000;
                                 out = SETUP;
-                                /* DEBT(ORDER): Keep out live across this point. */
                                 out = (Word *)((u32)out | 0x2100);
                                 side ^= 1;
                                 /* DEBT(ORDER): Keep side live across this point. */
                                 __asm__("" : "+r"(side));
                                 func_002DBA28(channel, (void *)((u32)bank | mask));
                                 {
-                                    /* DEBT(REG): Clear the next packet with the quadword in t1. */
                                     emptyGif = 0;
                                     count = 0;
                                     /* DEBT(FAKE): Handwritten movz reproduces the bank selection.
@@ -410,7 +400,6 @@ void DRAW_LIT_MESH(Mesh *mesh, Matrix *world, Vec *vertices, int alpha)
                 out = (Word *)((u32)out | 0x2100);
                 /* DEBT(ORDER): Keep the bank selection ahead of the tag merge. */
                 __asm__ volatile("" : "+r"(wait_mode));
-                /* DEBT(ORDER): Keep wait_mode live across this point. */
                 size |= reg3;
                 if (!side) out = first;
                 bank->w[0] = size;

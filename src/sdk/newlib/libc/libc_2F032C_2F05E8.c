@@ -22,7 +22,7 @@ char *func_002F072C(char *dst, const char *source)
 {
     const char *src = source;
     char *result = dst;
-    char *tail; /* DEBT(REG): tail in $3 holds the advancing destination cursor. */
+    char *tail;
     register unsigned alignment __asm__("$8"); /* DEBT(REG): alignment in $8 holds the source and destination alignment bits selecting the widest safe copy. */
     unsigned char byte;
     unsigned nonzero;
@@ -33,7 +33,7 @@ char *func_002F072C(char *dst, const char *source)
         register unsigned long offset16 __asm__("$2") = alignment & 15; /* DEBT(REG): offset16 in $2 holds alignment bits and later the complemented word in the 8-byte loop. */
         register unsigned long ones __asm__("$9") = 0x0101010101010101UL; /* DEBT(REG): ones in $9 holds the repeated 0x01 lanes subtracted to detect zero bytes. */
         unsigned long signs = 0x8080808080808080UL;
-        char *out; /* DEBT(REG): out in $6 holds the advancing destination cursor. */
+        char *out;
 
         if (!offset16) {
             register u_long128 quadOnes __asm__("$10"), quadSigns __asm__("$8"); /* DEBT(REG): quadOnes in $10 holds the 16 one-byte lanes subtracted by psubb in the terminator test and quadSigns in $8 holds the 16 sign bits selecting zero-byte candidates after psubb. */

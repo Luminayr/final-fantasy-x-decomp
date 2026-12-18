@@ -82,11 +82,9 @@ void INIT_EMITTER(void)
     /* DEBT(ORDER): Require y, blur at this point to constrain instruction scheduling. */
     delta = 10.0f;
     start = 50;
-    /* DEBT(ORDER): Keep start live across this point with delta available. */
     ClearBlurCallback(blur);
     end = 100;
     y -= delta;
-    /* DEBT(ORDER): Keep y live across this point. */
     blur->start = start;
     blur->end = end;
     blur->delay = 0;

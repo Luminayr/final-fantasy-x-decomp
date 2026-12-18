@@ -24,7 +24,6 @@ static inline void copy_vec(void *dst, void *src)
 {
     u_long128 *d = (u_long128 *)dst;
     u_long128 *s = (u_long128 *)src;
-    /* DEBT(ORDER): Keep d, s live across this instruction boundary. */
     MMI_COPY_LQ_A3(d, s);
     MMI_COPY_SQ_A3(d);
     /* DEBT(ORDER): Prevent the compiler from moving adjacent memory accesses across this point. */

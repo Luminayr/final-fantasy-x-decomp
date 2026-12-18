@@ -395,7 +395,6 @@ void ovl_09646_1940(void)
     copy_vec(w->v1A00, w->v19A0);
     {
         float *d = w->v1A10;
-        /* DEBT(ORDER): Keep d live across this instruction boundary. */
         copy_vec(d, w->v19B0);
     }
     w->v1A10[1] -= 1.0f;
@@ -407,7 +406,6 @@ void ovl_09646_1940(void)
     copy_vec(w->v1A20, w->v19C0);
     {
         float *d = w->v1A30;
-        /* DEBT(ORDER): Keep d live across this instruction boundary. */
         copy_vec(d, w->v19D0);
     }
     w->v1A30[1] -= 1.0f;
@@ -419,7 +417,6 @@ void ovl_09646_1940(void)
     copy_vec(w->v1A40, w->v19E0);
     {
         float *d = w->v1A50;
-        /* DEBT(ORDER): Keep d live across this instruction boundary. */
         copy_vec(d, w->v19F0);
     }
     w->v1A50[1] -= 1.0f;

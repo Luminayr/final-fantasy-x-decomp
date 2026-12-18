@@ -40,7 +40,6 @@ extern void func_01B00CF0(Vec *, Vec *, int);
     VU0_SQC2(30, 0, dst)
 
 /* Tier 1: sign flags of the three corners against the 0..4096 guard band. */
-/* DEBT(REG): retail reads the clip flags through a3 and masks them inside the block. */
 #define CLIP_FLAGS(flags)                                                                          \
     VU0_OP("vnop");                                                                                \
     VU0_OP("ctc2 $0, $vi16");                                                                      \

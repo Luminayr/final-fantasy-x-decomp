@@ -157,7 +157,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         }
       }
       {
-        /* DEBT(REG): Hold the node parent in v1 during lead setup. */
         u32 id;
         {
           /* DEBT(REG): Reserve a1 during actor selection. */
@@ -187,7 +186,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
       p = MsGetBattleList(0xB, &st.count);
       {
         void *r5;
-        /* DEBT(REG): Use v0 for the second address in each cache group. */
         void *r3;
         void *r4;
         r5 = &obj->leadPosition;
@@ -255,7 +253,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
       {
         {
           s32 r_res = func_001B4E18(*p);
-          /* DEBT(REG): Carry the other actor ID in a1 through the lookup. */
           r_5_1 = st.target_id;
           if (r_res == r_5_1)
           {
@@ -497,7 +494,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
           asm volatile("" : "+r"(t3), "+r"(t2) : "r"(t4));
           *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
           {
-            /* DEBT(REG): Keep the attachment offset in s0 across both setup calls. */
             u32 attachmentAddress = offsetof(OvlObjC098, attachment);
             attachmentAddress = (u32) (((u8 *) obj) + attachmentAddress);
             a0p = mp;
@@ -607,7 +603,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
       /* DEBT(REG): Use v1 for the outer terms of the completion mask. */
       /* DEBT(REG): Keep the completion mask in s1 through the cleanup branch. */
       register u32 flags asm("$17");
-      /* DEBT(REG): Accumulate the inner completion terms in v0. */
       u32 secondSequence;
       scratch = obj->effects[0].state;
       r_3_1 = obj->sequences[0].common.state;

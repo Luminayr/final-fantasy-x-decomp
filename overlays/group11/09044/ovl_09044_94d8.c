@@ -320,8 +320,6 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
                 if (pr->h00 != 0) {
                     /* DEBT(REG): Keep the particle angle in t2 before its table lookup. */
                     register s32 ang __asm__("$10");
-                    /* DEBT(REG): Load the sine table word into v0 for the packed VU transfer. */
-                    /* DEBT(REG): Load the quarter-turn table word into v1 for the packed VU transfer. */
                     u32 v1;
                     u_long64 sc;
                     u_long128 qcol;

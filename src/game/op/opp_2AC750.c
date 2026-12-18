@@ -1373,7 +1373,7 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
     u32 cnt;
     u8 *pc;
     register u32 h4 __asm__("$2"); /* DEBT(REG): Reuse v0 for draw parameters, pool reload, and packet cursor. */
-    OpusPool *bb; /* DEBT(REG): Reuse v1 for pool reloads. */
+    OpusPool *bb;
     register u32 a0 __asm__("$4");
     register u32 a1 __asm__("$5");
     register u32 r7 __asm__("$7");

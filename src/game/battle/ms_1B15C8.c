@@ -158,7 +158,7 @@ void MsAtelRequestAdd(int a, int b, int c, int d) {
 
 MsAtelTarget *func_001B1BD8(MsAtelRequestTable *p, int idx, int *out) {
     register u8 *base __asm__("$7") = (u8 *)p; /* DEBT(REG): preserve the table base in a3 while a0 becomes the map count. */
-    u8 *tbl = base + offsetof(MsAtelRequestTable, map); /* DEBT(REG): compute the map address in v0 in the null check delay slot. */
+    u8 *tbl = base + offsetof(MsAtelRequestTable, map);
 
     if (base != 0) {
         int val = *out;

@@ -8,7 +8,6 @@ void func_01B04B80(P8Task *task) {
     float pos[4];
     TrailFlight *item = task->arg.work;
     TrailVolley *blk = &D_01B0DF78->volley;
-    /* DEBT(REG): Keep the angle vector in s2 across interpolation and impact calls. */
     float *p280;
     float t;
     float u;

@@ -1251,7 +1251,7 @@ int func_00159EC8(Actor *a0, AtelOpState *unused, ScriptCtx *a2)
     D_0058FE5C = (s32)user_malloc(size + 0x3F, 10, D_0056B5C0, 0x782);
     {
         s32 buf = D_0058FE5C;
-        r_3_1 = (MovieWork *)((D_0058FE58 + 0x3F) & 0xFFFFFFC0U); /* DEBT(REG): keep the aligned allocation in v1 for the initial stores. */
+        r_3_1 = (MovieWork *)((D_0058FE58 + 0x3F) & 0xFFFFFFC0U);
         D_0058FE60 = r_3_1;
         r_3_1->stop = 0;
         r_3_1->bytes = size;

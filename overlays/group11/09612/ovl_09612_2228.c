@@ -16,7 +16,6 @@ void func_01B02228(void)
     /* DEBT(REG): Keep the second object height in f5. */
     register float f5 __asm__("$f5");
     float f4;
-    /* DEBT(REG): Keep phase in f1 between the height updates. */
     float f1;
 
     f3 = s->vec1510[1];

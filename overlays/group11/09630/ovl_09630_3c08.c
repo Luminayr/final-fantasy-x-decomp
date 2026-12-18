@@ -12,7 +12,6 @@ void func_01B03C08(void) {
     MeshEffect09630 *s0 = D_01B0C0B0;
     P8PObj *s1 = &s0->objects[2];
     float *s3;
-    /* DEBT(REG): Retain the second matrix in s2 across transform calls. */
     P8Vec *s2;
 
     func_01B076C8(&D_01B0BF48, s1, 2, 0, 0, 0, 0.2f);

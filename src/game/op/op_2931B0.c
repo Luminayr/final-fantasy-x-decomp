@@ -99,7 +99,6 @@ void op_init_ffx(void)
                          : "r"(seed));
     }
     {
-        /* DEBT(REG): test the first initialization flag in v1 */
         if (D_00764990.mirror != 0) {
             if (d2->b8 != 0) {
                 D_00764990.b3F = 1;

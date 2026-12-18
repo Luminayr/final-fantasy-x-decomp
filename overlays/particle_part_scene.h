@@ -58,7 +58,6 @@ typedef struct {
 static inline void SetPartShake(volatile ParticleShake *shake)
 {
     float high = 4.0f;
-    /* DEBT(REG): Keep the second control in f1 for both curves. */
     float low = 2.0f;
     /* DEBT(REG): Preserve the flag load in v0 until both controls are ready. */
     u32 flags = shake->flags;

@@ -82,17 +82,13 @@ static inline void flush(ArcBuffer *buf, int vertex_count, int swap_buffers)
         s32 neg1;
         s32 qwc;
         u32 hi;
-        /* DEBT(REG): only the mid-buffer path holds the comparison value in v0. */
         if (swap_buffers) {
             s32 loop_neg1 = -1;
-            /* DEBT(ORDER): Keep loop_neg1 live across this point. */
             neg1 = loop_neg1;
         } else {
             neg1 = -1;
-            /* DEBT(ORDER): Keep neg1 live across this point. */
         }
         qwc = diff + 15;
-        /* DEBT(ORDER): Keep qwc live across this point. */
         hi = 0x70000000;
         if (diff > neg1)
             qwc = diff;
@@ -170,7 +166,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
         u_long64 line;
         u_long64 reglist;
         r7 = (s32)&buf->point_tag;
-        /* DEBT(ORDER): Keep point, tags live across this point. */
         *(u_long64 *)&buf->point_tag = point;
         reglist = 0x41;
         /* DEBT(ORDER): Keep reglist live across this point. */
@@ -223,7 +218,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                     buf->alpha = arc->lifetime * 8;
                 else {
                     int full = 128;
-                    /* DEBT(ORDER): Keep full live across this point. */
                     buf->alpha = full;
                 }
                 if (!paused)
@@ -238,7 +232,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                 register int rounded __asm__("$3");
                 int negative = -1;
                 sweep = arc->sweep;
-                /* DEBT(ORDER): Keep negative live across this point. */
                 {
                     int nonnegative = sweep > negative;
                     rounded = sweep + 15;
@@ -266,7 +259,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                     buf->angle_step = step;
                     /* DEBT(ORDER): Require step, delta at this point to constrain instruction scheduling. */
                     delta = 128 / subdivision;
-                    /* DEBT(ORDER): Keep delta live across this point with buf->angle_step available. */
                     buf->alpha_step = -delta;
                 }
             }
@@ -292,7 +284,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                 {
                     __asm__ volatile("lqc2 $vf28, 0(%0)" : : "r"(arc) : "memory");
                     r7 = buf->angle_step;
-                    /* DEBT(ORDER): Keep angle_step live across this point. */
                     do {
                         int alpha;
                         /* DEBT(ORDER): Keep angle live across this point with angle_step available. */

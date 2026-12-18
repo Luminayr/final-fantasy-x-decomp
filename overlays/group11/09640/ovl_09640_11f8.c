@@ -72,10 +72,8 @@ void ovl_09640_1250(void)
     VEC_COPY(&s1->eff260.vD0, &s1->v450);
     {
         float f0 = s2->vD0.y;
-        /* DEBT(REG): Use f2 for the vertical offset. */
         float f2;
         s32 n40;
-        /* DEBT(REG): Hold rotation in f3 until the transform store. */
         float f3;
         float f9;
         a48c = &s1->sub48C;

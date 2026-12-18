@@ -49,7 +49,6 @@ void ovl_09348_20a0(void) {
     float v1[4];
     float v2[4];
     PartScene9348 *s1 = D_01B0AB88;
-    /* DEBT(REG): Keep the rotation vector in s2 across transform calls. */
 
     fn_01b03990(0, v0, 0);
     copy_vec(s1->vec1570, v0);
@@ -68,7 +67,6 @@ void ovl_09348_20a0(void) {
     copy_vec(s1->vec1560, v0);
     s1->vec1560[1] += 47.0f;
     {
-        /* DEBT(REG): Preserve the second buffer in s0 across setup calls. */
         u8 *b14f0;
         b14f0 = s1->buf14F0;
         fn_01b04c00(-1, b14f0);

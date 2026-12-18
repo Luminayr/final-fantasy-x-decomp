@@ -73,7 +73,6 @@ void func_01B03928(void)
     func_01B08CB8(&v1, &s->restorePosition, &v2);
     func_01B012B0();
     {
-        /* DEBT(REG): Keep the first motion address in a0 during reset. */
         MotionControl *motion0 = D_01B0C808;
         MotionControl *motion1 = D_01B0C828;
         /* DEBT(REG): Keep the third motion address in a2 while clearing rotations. */

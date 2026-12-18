@@ -89,7 +89,6 @@ void func_01B021B0(Work09464 *work)
         __asm__ volatile("" : "+r"(r_3));
         r_3 = (void *)(r_3 + 0x07F8);
         a0m = p;
-        /* DEBT(ORDER): Keep r_3, a0m live across the adjacent argument stores. */
         p->p[1] = r_3;
         func_01B06E18(a0m);
     }
@@ -368,7 +367,6 @@ void func_01B021B0(Work09464 *work)
         __asm__ volatile("" : "+r"(a0m), "+r"(hv1), "+r"(de18));
         r_3 = (void *)(hv1 + 0x07F8);
         p->p[3] = d540;
-        /* DEBT(ORDER): Keep de18 live across the adjacent argument stores. */
         p->p[1] = r_3;
         dde0_r = de18 - 0x38;
         u.s10.u10.w[5] = 0;

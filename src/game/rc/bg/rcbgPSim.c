@@ -58,7 +58,7 @@ void rcbgModelDump(void *dst, void *src, int n, float scale);
 
 void func_00197E10(R2ObjA8 *o, S2Vt *model)
 {
-    Vec4 *pos; /* DEBT(REG): retain the vertex array in s6 during spring construction */
+    Vec4 *pos;
     R2Obj1A44 *part;
     RcModelHdr *hdr;
     RcfxSpring *spring;
@@ -164,8 +164,8 @@ void func_00197E10(R2ObjA8 *o, S2Vt *model)
         if (dup[i] == 0) {
             int a = edges[i].a;
             int b = edges[i].b;
-            Vec4 *pa = &pos[a]; /* DEBT(REG): feed the first spring endpoint to VU0 through a0 */
-            Vec4 *pb = &pos[b]; /* DEBT(REG): feed the second spring endpoint to VU0 through v0 */
+            Vec4 *pa = &pos[a];
+            Vec4 *pb = &pos[b];
             dst->a = a;
             dst->b = b;
             __asm__ volatile("lqc2     $vf31, 0(%0)\n"

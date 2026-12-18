@@ -40,8 +40,6 @@ void func_01B00DB8(void *a0)
     int r2;
     int r1;
     Work09393 *w = D_01B07C10;
-    /* DEBT(REG): Keep the VM result in s4 across motion updates. */
-    /* DEBT(REG): Preserve the first motion result in s3 until the completion test. */
     int i;
 
     r1 = func_01B074C0(&D_01B07B30);

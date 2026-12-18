@@ -583,7 +583,6 @@ retry:
             m->p.p4 = &D_01B00D30;
             func_01B10498(m);
             {
-                /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
                 initWhiteFadeOut(p6f30);
                 orderWhiteFade(&m50.color, p6f30, &p6f30->current.a);
                 step = 1.0f / 24.0f;
@@ -903,7 +902,6 @@ retry:
     case 63:
         if (s7->w2C >= 30) {
             Msg50 *m = &m50;
-            /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
             initWhiteFade(p6f30);
             orderWhiteFade(&m50.color, p6f30, &p6f30->target.a);
             step = 1.0f / 30.0f;
@@ -970,7 +968,6 @@ retry:
     case 72:
         if (s7->w2C >= 2) {
             Msg50 *m = &m50;
-            /* DEBT(REG): Keep the step in f2 while f0 and f1 hold the two color values. */
             initWhiteFadeOut(p6f30);
             orderWhiteFade(&m50.color, p6f30, &p6f30->current.a);
             step = 0.1f;

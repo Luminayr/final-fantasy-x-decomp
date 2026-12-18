@@ -77,7 +77,6 @@ void func_01B02F58(P8Task *task) {
         func_002DD128(mat);
         func_002DD318(mat, mat, elem->angle);
         {
-            /* DEBT(REG): Preserve the rotated offset address in s2 across matrix calls. */
             func_002DCE08(v1, mat, v0);
             func_01B079E8(i, elem->matrix, elem->rotation);
             func_002DD998(&elem->matrix[0], &elem->matrix[0], elem->scale[0]);

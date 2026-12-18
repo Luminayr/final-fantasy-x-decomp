@@ -46,7 +46,6 @@ void ovl_09111_0da0(void)
     float v70[4];
     float v80[4];
     float *dst;
-    /* DEBT(REG): Keep the shared v70 destination in s5 across both transforms. */
     int i;
     OvlTask9111 *t;
 

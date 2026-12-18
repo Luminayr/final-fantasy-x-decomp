@@ -390,7 +390,6 @@ void DRAW_SHARDS_FUNC(P4Thread *thread, P4List *argument)
         __asm__ volatile("sw %0, 0x20(%1)" : : "r"(out), "r"(s) : "memory");
         __asm__ volatile("sw %0, 0x28(%1)" : : "r"(drawn), "r"(s) : "memory");
     }
-    /* DEBT(REG): The statistics base reuses the packet cursor variable, which keeps it in a3. */
     out = (ShardPacket *)D_006F2E60;
     ((s32 *)out)[1] += (u32)count;
     ((s32 *)out)[4] += (u32)s->drawn;

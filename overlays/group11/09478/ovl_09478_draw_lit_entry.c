@@ -45,7 +45,6 @@ extern void func_01B050F8(Vec *, Vec *, int);
                      : "memory")
 
 /* Tier 1.5: sign flags of the three corners against the 0..4096 guard band. */
-/* DEBT(REG): retail reads the clip flags through a3 and masks them inside the block. */
 #define CLIP_FLAGS(flags)                                                                          \
     VU0_OP("vnop");                                                                                \
     VU0_OP("ctc2 $0, $vi16");                                                                      \

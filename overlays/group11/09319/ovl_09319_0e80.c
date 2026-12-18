@@ -74,7 +74,6 @@ void ovl_09319_0e80(void *task)
         } else {
             float f2 = (float)cnt;
             float f3 = 60.0f;
-            /* DEBT(REG): Keep zero in f1 before interpolation. */
             float f1 = 0.0f;
             float f0;
             f2 = f2 / f3;

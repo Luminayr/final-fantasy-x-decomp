@@ -128,7 +128,6 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
             /* DEBT(ORDER): Keep floating constants live across the burst loop. */
             __asm__("" : "+f"(f2_b), "+r"(i) : "f"(f1_b));
             i = 0;
-            /* DEBT(ORDER): Keep the loop index live across particle initialization. */
             six = 6;
             do {
                 ShapeParticle *p = func_01B05BC8();

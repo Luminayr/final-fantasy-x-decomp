@@ -301,7 +301,6 @@ void func_01B037B8(void)
     float *p19D0 = w->v19D0;
     /* DEBT(REG): Keep the first work vector in t1. */
     register float *p19F0 __asm__("$9") = w->v19F0;
-    /* DEBT(REG): Use t0 for the third vector. */
     float *v2 = v[2];
     float (*vp)[4] = v;
     s32 i;

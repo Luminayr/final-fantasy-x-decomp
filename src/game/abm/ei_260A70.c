@@ -95,7 +95,6 @@ void func_00260C08(void)
             w->scale[0] = v;
         } else {
             int angle = ((30 - w->zoomFrames) * 0x4000) / 30;
-            /* DEBT(REG): keep the sine and final zoom in f2 while f0 holds the scaled difference. */
             float v = eff_sin_t[((u32)angle >> 4) & 0xFFF];
             v = (w->zoom.target - w->zoom.start) * v + w->zoom.start;
             w->scale[2] = v;
@@ -146,7 +145,6 @@ void func_00260DD8(void)
             w->rotation[0] = (int)w->tilt.target;
         } else {
             int angle = ((30 - w->tiltFrames) * 0x4000) / 30;
-            /* DEBT(REG): keep the sine and final tilt in f2 while f0 holds the scaled difference. */
             float v = eff_sin_t[((u32)angle >> 4) & 0xFFF];
             v = (w->tilt.target - w->tilt.start) * v + w->tilt.start;
             w->rotation[0] = (int)v;

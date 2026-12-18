@@ -6,7 +6,6 @@ void func_01B03380(void) {
 }
 
 void func_01B03398(void) {
-    /* DEBT(REG): reuse s1 for the manager across both object starts. */
     P8PppMgr *d;
     TrailScene *s = D_01B0B398;
     P8PObj *w = &s->objects[6];

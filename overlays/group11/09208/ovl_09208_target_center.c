@@ -55,7 +55,6 @@ void func_01B100E8(CenterCommand *cmd)
     } else {
         i = 0;
         func_002DD0B0(frame->origin, command->origin);
-        /* DEBT(ORDER): Keep frame live across this point. */
         frame = &buffers;
         buffers.sum[0] = 0.0f;
         buffers.sum[1] = 0.0f;

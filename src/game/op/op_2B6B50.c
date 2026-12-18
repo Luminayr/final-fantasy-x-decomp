@@ -1001,8 +1001,8 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     spIdx = D_004F3F80;
     {
-        u8 **spTab = D_00703F20.cursor; /* DEBT(REG): Keep the scratch stack base live through the cursor update. */
-        u8 *nextSpr; /* DEBT(REG): Reuse v1 for the next scratch cursor before publishing it. */
+        u8 **spTab = D_00703F20.cursor;
+        u8 *nextSpr;
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
@@ -1130,7 +1130,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             }
             {
                 u64 c8 = 8ULL;
-                ModelClipData *clipTab = &D_004F43A0; /* DEBT(REG): Pass the shared bounds address in the VU setup register. */
+                ModelClipData *clipTab = &D_004F43A0;
                 MODEL_FULL(spr)->clamp.reg = c8;
                 OP_MD_LOAD_CLIP_BOUNDS(clipTab);
                 MODEL_RENDER(spr)->orderingTable = D_006F3B20;
@@ -1156,7 +1156,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
                     MODEL_RENDER(spr)->primitiveTag.registers = reglist;
                 }
                 {
-                    OpDrawStats *st = &D_006F2E60; /* DEBT(REG): retain the counter base in $5 during primitive setup. */
+                    OpDrawStats *st = &D_006F2E60;
                     s32 c = st->submittedTriangles;
                     s32 litVal = OMD_G3L;
                     s32 pt;
@@ -1189,7 +1189,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             }
             count = prim->pc;
             {
-                OpDrawStats *st = &D_006F2E60; /* DEBT(REG): retain the counter base in $9 during primitive setup. */
+                OpDrawStats *st = &D_006F2E60;
                 st->submittedTriangles += count;
             }
             {
@@ -1238,7 +1238,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             count = prim->pc;
             {
                 register s32 c __asm__("$3") = D_006F2E60.submittedQuads; /* DEBT(REG): keep the submitted count in $3 across the adjacent packet operations. */
-                volatile u32 *savePtr = &savedPacket; /* DEBT(REG): Keep the saved packet address in a0. */
+                volatile u32 *savePtr = &savedPacket;
                 u32 packetWord;
                 s32 pt;
                 s32 litVal;
@@ -1325,7 +1325,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
 
     {
         s32 s1e0 = MODEL_RENDER(spr)->triangles;
-        OpDrawStats *st = &D_006F2E60; /* DEBT(REG): retain the counter base in $5 during primitive setup. */
+        OpDrawStats *st = &D_006F2E60;
         s32 c4 = st->drawnTriangles;
         s32 idx = D_004F3F80;
         c4 += s1e0;
@@ -1455,7 +1455,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
     }
 
     {
-        ModelClipData *clipTab = &D_004F43A0; /* DEBT(REG): Pass the shared bounds address in the VU setup register. */
+        ModelClipData *clipTab = &D_004F43A0;
         OP_MD_LOAD_CLIP_BOUNDS(clipTab);
     }
     MODEL_RENDER(spr)->orderingTable = D_006F3B20;
@@ -2720,7 +2720,7 @@ next_prim:
         }
         count = prim->pc;
         {
-            OpDrawStats *st = &D_006F2E60; /* DEBT(REG): retain the counter base in $9 during primitive setup. */
+            OpDrawStats *st = &D_006F2E60;
             st->submittedTriangles += count;
         }
         if (prim->ptype == OMD_GT3L) {
@@ -3092,7 +3092,7 @@ u8 *func_002C9B78(OmdH *omdArg, OpMdDrawReq *reqArg)
     fogVal = func_002B7320();
     {
         u32 fog = fogVal;
-        u32 *specPtr = &reqBuf->specular; /* DEBT(REG): unpack the specular word through the original argument register. */
+        u32 *specPtr = &reqBuf->specular;
         u32 alpha = reqBuf->baseLevel;
         OP_MD_INIT_FOG_SPECULAR(specPtr, alpha, fog, spr2);
     }

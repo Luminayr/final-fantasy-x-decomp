@@ -658,8 +658,8 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
     ScriptThread *p1 = arg1;
     u32 c80 = 0x80;
     void *pC0 = p1->mC0;
-    void *p40 = p1->m40; /* DEBT(REG): keep light positions in t1 */
-    void *p80 = p1->m80; /* DEBT(REG): retain the local matrix in a3 */
+    void *p40 = p1->m40;
+    void *p80 = p1->m80;
     register u32 v0 __asm__("$2"); /* DEBT(REG): alternate colour and packet loads through v0 */
     register u32 v1 __asm__("$3"); /* DEBT(REG): pair draw flags and ID loads in v1 */
 
@@ -820,7 +820,7 @@ void func_002B0228(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, Scrip
 void func_002B0400(OpMdDrawReq *req, ScriptThread *thread, OpusPool *pool, ScriptSub *sub, const s16 *args)
 {
     register OpusPool *lightPool __asm__("$23") = pool; /* DEBT(REG): retain the pool across light lookups */
-    OpMdDrawReq *draw = req; /* DEBT(REG): retain the request across light lookups */
+    OpMdDrawReq *draw = req;
     ScriptSub *source = sub;
     Vec4 *colors = draw->lightColors;
     register Vec4 *positions __asm__("$17") = draw->lightPositions; /* DEBT(REG): advance the position vector in s1 */

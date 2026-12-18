@@ -34,7 +34,6 @@ void ovl_09493_1018(void)
     src = &s0->vF70;
     {
         u_long128 *dst = &s1->trans.q;
-        /* DEBT(REG): Carry the quadword from LQ to SQ in a3. */
         /* DEBT(ORDER): Compute copy addresses before the load. */
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
@@ -54,7 +53,6 @@ void ovl_09493_1018(void)
     func_01B03EE8(-1, s0->fD10, s0->fF50);
     {
         u_long128 *dst = &s0->vD40;
-        /* DEBT(REG): Carry the quadword from LQ to SQ in a3. */
         /* DEBT(ORDER): Compute copy addresses before the load. */
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
@@ -62,7 +60,6 @@ void ovl_09493_1018(void)
     }
     {
         u_long128 *dst = &s0->vF60;
-        /* DEBT(REG): Carry the quadword from LQ to SQ in a3. */
         /* DEBT(ORDER): Compute copy addresses before the load. */
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);

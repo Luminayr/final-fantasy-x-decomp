@@ -45,7 +45,6 @@ void func_01B072D0(P6Iter *arg)
 
         center = 0.99f;
         scale = 0.1f;
-        /* DEBT(ORDER): Keep center live across this point. */
         for (k = 0; k < 2; k++) {
             SpriteParticle *p = SpriteSegment(spawn.segments[k]);
             for (i = 0; i < (s32)spawn.lengths[k]; i++, p++) {

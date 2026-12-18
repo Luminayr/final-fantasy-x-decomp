@@ -11,7 +11,7 @@
 
 u16 *func_002B0FC0(ScriptThread *thread, u16 *pc)
 {
-    float *base; /* DEBT(REG): base in $6 anchors the relative VU loads and stores. */
+    float *base;
     register u32 scaleBits __asm__("$3"); /* DEBT(REG): scaleBits in $3 holds the 1/16 scalar transferred to the vector unit. */
     u16 *ret;
     base = thread->sub->params[0].xyz;

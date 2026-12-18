@@ -5,7 +5,6 @@
 
 void func_01B118E0(void *dst, void *m1, void *m2) {
     void *r_dst = dst;
-    /* DEBT(REG): Keep the first matrix in s1 across the VU setup call. */
     void *r_m1 = m1;
     void *r_m2 = m2;
 

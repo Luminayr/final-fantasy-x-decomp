@@ -47,7 +47,6 @@ int func_01B00A00(void)
     int i;
     s32 *tbl;
     ParticleProjectile *proj;
-    /* DEBT(REG): Hold the orbit offset in s5 across transform calls. */
     float *v50;
     P8Task *p;
 

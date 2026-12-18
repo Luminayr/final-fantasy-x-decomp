@@ -119,7 +119,6 @@ void func_01B0AE80(P6Iter *visit)
                             {
                                 float c30 = 30.0f;
                                 float *a2p;
-                                /* DEBT(REG): Use a1 for the world transform passed to the vector helper. */
                                 void *a1p;
                                 float f20;
                                 a2p = frame.delta;

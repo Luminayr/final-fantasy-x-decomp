@@ -16,7 +16,6 @@ void func_01B030C8(P9Vm *arg0) {
     BounceGroup *sub;
     BounceFlight *obj;
     P9Vec *destinationPtr;
-    /* DEBT(REG): preserve the position pointer in s3 across vector calls. */
     P9Vec *positionPtr;
     P8Task *task;
 

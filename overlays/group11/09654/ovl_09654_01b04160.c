@@ -27,7 +27,6 @@ void ovl_09654_01b04160(void)
     Scene9654 *base = g_state_ptr;
     P8Vec *matrix;
     float *position;
-    /* DEBT(REG): Preserve the rotation vector in s2 across the matrix calls. */
     float *p_v1;
 
     g_fn_65a0(-1, v0, 0);

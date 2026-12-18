@@ -150,7 +150,6 @@ void INIT_SPLINES(void) {
         body->points[0][3] = 1.0f;
         copy_vec(s->body.points[1], (float *)body);
 
-        /* DEBT(ORDER): Keep body live across this point. */
 #ifndef SPLINE_HEIGHT_JITTER
         /* DEBT(ORDER): Require color at this point to constrain instruction scheduling. */
 #endif

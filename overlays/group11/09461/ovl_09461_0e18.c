@@ -87,7 +87,6 @@ void ovl_09461_0e18(void)
     for (i = 0; i < 2; i++) {
         {
             ScaledImpactParticle *p1 = func_1B01440();
-            /* DEBT(REG): Keep the animation in s1 across the motion setup calls. */
             float sc;
             if (p1 == 0) {
                 return;
@@ -123,7 +122,6 @@ void ovl_09461_0e18(void)
 
         {
             ScaledImpactParticle *p2 = func_1B01440();
-            /* DEBT(REG): Keep the animation in s1 across the motion setup calls. */
             float sc;
             if (p2 == 0) {
                 return;
@@ -158,7 +156,6 @@ void ovl_09461_0e18(void)
 
     {
         ScaledImpactParticle *p3 = func_1B01440();
-        /* DEBT(REG): Keep the animation in s1 across the motion setup calls. */
         float sc;
         if (p3 == 0) {
             return;

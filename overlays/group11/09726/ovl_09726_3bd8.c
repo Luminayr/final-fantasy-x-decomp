@@ -78,7 +78,6 @@ void ovl_09726_3bd8(void **arg) {
 
             p1072 = eff->b430;
             {
-                /* DEBT(ORDER): The barriers keep the vector values live while interleaving node and command stores. */
                 ComponentTransformInit *command;
                 float f0 = eff->f584;
                 float f2 = 0.3f;

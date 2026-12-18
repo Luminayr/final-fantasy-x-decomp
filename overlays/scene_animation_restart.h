@@ -11,11 +11,8 @@ static inline void prepareProgram10(AnimationNodeInit *command, AnimationNodeIni
                                     AnimationNode *object, void *data, AnimationPrograms *programs,
                                     ComponentTransformNode *transform, ParticleNode *owner)
 {
-    /* DEBT(REG): Load the resource in a1 before reusing a1 for the object. */
     AnimationPrograms *resource = programs;
-    /* DEBT(REG): Keep the transform in a3 until the last stack-relative store. */
     ComponentTransformNode *node = transform;
-    /* DEBT(REG): Build the data address in v0 alongside the resource load. */
     void *table = data;
     message->parent = owner;
     message->index = 10;
@@ -49,7 +46,6 @@ static inline void prepareRestart(AnimationNodeInit *command, AnimationNodeInit 
                                   AnimationNode *object, ComponentTransformNode *transform,
                                   AnimationPrograms *programs, void *table, ParticleNode *owner, int index)
 {
-    /* DEBT(REG): Hold the program pointer in a2 until the resource store. */
     AnimationPrograms *resource = programs;
     /* DEBT(REG): Keep the data address in a1 through the transform store. */
     void *data = table;
@@ -67,7 +63,6 @@ static inline void prepareRestart(AnimationNodeInit *command, AnimationNodeInit 
 static inline void restartSceneResource(ResourceNodeInit *message, ResourceNode *node,
                                         void (*start)(ResourceNodeInit *))
 {
-    /* DEBT(REG): Put the command pointer in a0 before the final object store. */
     ResourceNodeInit *arg;
     /* DEBT(ORDER): Finish forming the node address before passing the command. */
     asm("" : "+m"(message->index) : "r"(node));

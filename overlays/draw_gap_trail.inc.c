@@ -61,7 +61,6 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
     Vec *verts;
     TrailPrim *group;
     QuadPair *faces;
-    /* DEBT(REG): Keep the shared vertex index in s1 for both face strips. */
     int vi;
     /* DEBT(REG): Keep the sample cursor in s2 across the vector copies. */
     Vec *cursor;
@@ -77,7 +76,6 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
     Vec *firstPoint;
     Vec *worldPtr, *viewPtr, *prevPtr;
     register int c0 asm("$4");
-    /* DEBT(REG): Retain the next sample address in s5 across vector copies. */
     Vec *nextPtr;
     trail = &e->trail->ring;
     if (trail->count < 2)

@@ -219,7 +219,7 @@ void func_01B0CE38(EffectUpdate *update)
         R1(p9560); /* DEBT(FAKE): Weight this pointer during register allocation. */
 
         {
-            r_5_1 = (u8 *)0x01B10000; /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
+            r_5_1 = (u8 *)0x01B10000;
             __asm__ volatile("" : "+r"(r_5_1) : "g"(p9230b), "g"(sp3)); /* DEBT(ORDER): Keep p9230b and sp3 live before setting up the next message. */
             m0_101->p[1] = d10;
             r_5_1 -= 0x6EC0;
@@ -252,7 +252,7 @@ void func_01B0CE38(EffectUpdate *update)
 
         {
             u8 *ta0 = (u8 *)0x01B10000;
-            u8 *ta1 = (u8 *)0x01B10000; /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
+            u8 *ta1 = (u8 *)0x01B10000;
             u8 *tv1;
             __asm__("" : "+r"(ta0)); /* DEBT(ORDER): Keep ta0 live in a register at this instruction boundary. */
             __asm__("" : "+r"(ta1)); /* DEBT(ORDER): Keep ta1 live in a register at this instruction boundary. */
@@ -304,7 +304,7 @@ void func_01B0CE38(EffectUpdate *update)
         for (i = 0; i < count; p++, i++) {
             {
                 s32 id = *p;
-                r_5_1 = (u8 *)0x01B00000; /* DEBT(REG): Keep p0904 in $5 to reproduce the original argument-register allocation. */
+                r_5_1 = (u8 *)0x01B00000;
                 __asm__("" : "+r"(r_5_1)); /* DEBT(ORDER): Keep r_5_1 live in a register at this instruction boundary. */
                 if (id != *(int *)(r_5_1 + 0x904)) {
                     n = p7240->count;
@@ -335,7 +335,7 @@ void func_01B0CE38(EffectUpdate *update)
     case_101_body: {
         u8 *d10;
         {
-            r_4_2 = (u8 *)0x01B00000; /* DEBT(REG): Keep ta0 in $4 to reproduce the original argument-register allocation. */
+            r_4_2 = (u8 *)0x01B00000;
             __asm__("" : "+r"(r_4_2)); /* DEBT(ORDER): Keep r_4_2 live in a register at this instruction boundary. */
             frame.u.m0.p[0] = p9230;
             d10 = r_4_2 + 0xD10;
@@ -346,7 +346,7 @@ void func_01B0CE38(EffectUpdate *update)
         {
             float f0;
             float f3;
-            r_5_1 = (u8 *)0x01B20000; /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
+            r_5_1 = (u8 *)0x01B20000;
             f0 = -10.0f;
             f3 = *(float *)(r_5_1 - 0x1CC8);
             r_4_2 = (u8 *)m0_101;
@@ -403,7 +403,7 @@ void func_01B0CE38(EffectUpdate *update)
         {
             float x;
             r_f2_1 = p9230->f28;
-            r_5_1 = (u8 *)0x01B10000; /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
+            r_5_1 = (u8 *)0x01B10000;
             __asm__("" : "+r"(r_5_1) : "f"(r_f2_1)); /* DEBT(ORDER): Keep r_f2_1 live in a register at this instruction boundary. */
             x = p9230->f20;
             r_5_1 -= 0x6110;
@@ -449,7 +449,7 @@ void func_01B0CE38(EffectUpdate *update)
         }
 
         {
-            r_5_1 = (u8 *)0x01B00000; /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
+            r_5_1 = (u8 *)0x01B00000;
             __asm__("" : "+r"(r_5_1)); /* DEBT(ORDER): Keep r_5_1 live in a register at this instruction boundary. */
             frame.u.m0.p[1] = p9030;
             r_5_1 += 0x7100;
@@ -510,7 +510,7 @@ void func_01B0CE38(EffectUpdate *update)
         {
             float f20 = 1.0f;
             float f0;
-            void *arg0 = m0; /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
+            void *arg0 = m0;
             float f1;
             float f2;
             f0 = 128.0f;
@@ -605,7 +605,7 @@ void func_01B0CE38(EffectUpdate *update)
     case 151: {
         int tv0;
         float f3;
-        r_4_2 = (u8 *)0x01B10000; /* DEBT(REG): Keep ta0 in $4 to reproduce the original argument-register allocation. */
+        r_4_2 = (u8 *)0x01B10000;
         __asm__("" : "+r"(r_4_2)); /* DEBT(ORDER): Keep r_4_2 live in a register at this instruction boundary. */
         r_f2_1 = -20.0f;
         tv0 = 1;
@@ -655,7 +655,7 @@ void func_01B0CE38(EffectUpdate *update)
         vec_152 = frame.vec;
     case_152_body: {
         int tv1;
-        void *arg0; /* DEBT(REG): Keep arg0 in $4 to reproduce the original argument-register allocation. */
+        void *arg0;
         float f1;
         u8 *pv1;
         register u8 *sp_reg __asm__("$29"); /* DEBT(REG): Keep sp_reg in $29 to reproduce the original temporary-register allocation. */
@@ -978,7 +978,7 @@ void func_01B0CE38(EffectUpdate *update)
         }
 
         {
-            r_5_1 = (u8 *)0x01B00000; /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
+            r_5_1 = (u8 *)0x01B00000;
             __asm__ volatile("" : "+r"(r_5_1)); /* DEBT(ORDER): Keep r_5_1 live in a register at this instruction boundary. */
             r_4_2 = (u8 *)m0;
             r_5_1 += 0x7100;
@@ -1022,7 +1022,7 @@ void func_01B0CE38(EffectUpdate *update)
         float f20;
         {
             CallMsg *m_first;
-            r_5_1 = (u8 *)0x01B00000; /* DEBT(REG): Keep ta1 in $5 to reproduce the original argument-register allocation. */
+            r_5_1 = (u8 *)0x01B00000;
             m_first = &frame.u.m0;
             __asm__ volatile("" : "+r"(r_5_1), "+r"(m_first)); /* DEBT(ORDER): Keep r_5_1 live in a register at this instruction boundary. */
             r_5_1 += 0x7100;

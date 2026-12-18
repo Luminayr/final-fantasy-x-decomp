@@ -49,7 +49,6 @@ static __inline__ void submit(PacketWord *buffer, int count)
         busy &= 0x100;
         buffer[1].b[0] = count;
     } while (zero != busy);
-    /* DEBT(ORDER): Keep busy live across this point. */
     {
         /* DEBT(REG): Keep words in $4 for the MIPS_ASM_DSLL_TO operands. */
         /* DEBT(FAKE): MIPS_ASM_DSLL_TO explicitly selects the instruction for words, count, 1. */

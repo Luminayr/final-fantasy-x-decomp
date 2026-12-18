@@ -162,7 +162,6 @@ void ovl_09491_1218(void)
                          : "$7", "memory");
     }
     {
-        /* DEBT(REG): Load the frame count in a0 before the stores. */
         int c;
         c = 30;
         w->f7f8 = c;

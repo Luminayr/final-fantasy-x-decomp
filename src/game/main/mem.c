@@ -411,7 +411,7 @@ retry:
                 }
             }
             {
-                s32 diff = (u8 *)blk->end - (u8 *)blk; /* DEBT(REG): Compute the block span in v0 before subtracting the header. */
+                s32 diff = (u8 *)blk->end - (u8 *)blk;
                 r_3_1 = diff - 0x10;
                 rem = r_3_1 - aligned_sz;
             }
@@ -850,7 +850,7 @@ s32 func_0011CDE8(void **ptr, s32 *moved_bytes)
                 func_0011C838(blk);
                 cur->next = prev_blk;
                 {
-                    ne = (R0Blk *)((u8 *)cur + (data_sz + 0x10)); /* DEBT(REG): Keep the split boundary in v1 across the link update. */
+                    ne = (R0Blk *)((u8 *)cur + (data_sz + 0x10));
                     new_end = ne;
                 }
                 cur->end = new_end;
@@ -874,7 +874,7 @@ s32 func_0011CDE8(void **ptr, s32 *moved_bytes)
     prev_blk = cur->next;
     func_002EEFCC(cur, blk, blk_sz);
     {
-        ne = (R0Blk *)((u8 *)cur + blk_sz); /* DEBT(REG): Compute the new end in v1 before updating the merged block. */
+        ne = (R0Blk *)((u8 *)cur + blk_sz);
         *ptr = cur + 1;
         cur->next = prev_blk;
         cur->end = ne;

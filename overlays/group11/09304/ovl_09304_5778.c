@@ -31,7 +31,6 @@ void ovl_09304_5778(P8Task *t)
 {
     float mat[16];
     float tmp[4];
-    /* DEBT(REG): Preserve the projectile in s0 across move and impact callbacks. */
     ParticleProjectile *o;
     o = t->arg.work;
 

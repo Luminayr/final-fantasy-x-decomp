@@ -20,7 +20,6 @@ void func_01B04570(P8Task *task) {
     if (item->remaining >= 0) {
         float t = (float)item->remaining / (float)item->duration;
         float u = 1.0f - t;
-        /* DEBT(REG): Keep the angle vector in s5 across transfer and impact calls. */
         float *p280;
         s32 i;
 

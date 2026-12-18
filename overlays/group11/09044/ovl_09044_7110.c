@@ -101,11 +101,8 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                 if (tbl[tri_idx] == -1) {
                     u32 i0 = tri->vertex[0];
                     u32 i1 = tri->vertex[1];
-                    /* DEBT(REG): The indexed vertex loads form their addresses from the transformed buffer in t0. */
                     float (*vb)[4];
-                    /* DEBT(REG): The third vertex index is scaled in a0 while loading the first two heights. */
                     u32 i2;
-                    /* DEBT(REG): The center and relative-coordinate calculations both read the first vertex through t3. */
                     float *v0;
                     float *v1;
                     float *v2;
@@ -113,7 +110,6 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                     register float y0 __asm__("$f3");
                     float y1;
                     float y2;
-                    /* DEBT(REG): The mean-height division takes its divisor from f2. */
 
                     /* DEBT(ORDER): Fetch the first two vertex indices before forming their byte offsets. */
                     vb = vbuf;
@@ -132,7 +128,6 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                     y0 = y0 / 3.0f;
                     if (y0 <= f12) {
                         P3FadeEnt *ent;
-                        /* DEBT(REG): The VU center calculation transfers the float bits for one third from v0. */
                         u32 third;
                         /* DEBT(REG): The optional particle-emission test uses v1 after updating the slot. */
                         void *a2_chk;
@@ -210,7 +205,6 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
     next_i:
         i++;
         {
-            /* DEBT(REG): The outer loop reloads the model count through t0 at its back edge. */
             S7110A0 *a0_t0 = a0;
             /* DEBT(ORDER): Keep the model pointer and updated loop index available together at the count test. */
             if (i >= (s32)a0_t0->count) {

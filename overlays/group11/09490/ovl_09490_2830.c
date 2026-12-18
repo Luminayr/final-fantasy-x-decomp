@@ -13,10 +13,8 @@ extern void func_01B081D0(void *, void *, void *);
 void func_01B02830(void) {
     TrailScene *s = D_01B0B398;
     P8PObj *w = &s->objects[16];
-    /* DEBT(REG): keep the translation address in a0 for the quadword copy. */
     P8Vec *dst;
     P8Vec *src;
-    /* DEBT(REG): use v1 for the high scene offset after the copy. */
     u8 *hi;
 
     func_01B07360(&D_01B0B2D0, w, 0x10, 0, 0, 0, 0.5f);
@@ -194,7 +192,6 @@ void func_01B02CD0(P8Task *arg0) {
     BounceGroup *sub;
     P9Vec *v270;
     P9Vec *v260;
-    /* DEBT(REG): preserve the angle pointer in s0 across the impact call. */
     P9Vec *anglesPtr;
     float t;
     s32 i;
