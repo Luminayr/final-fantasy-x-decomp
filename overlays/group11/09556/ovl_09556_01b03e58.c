@@ -71,13 +71,13 @@ void ovl_09556_01b03e58(Arg3E58 *arg)
                 void *ptr500 = g_ptr_0500;
                 float f1 = 1.0f;
                 u8 *s6c0 = (u8 *)0x01B00000;
-                register void **p1 __asm__("$2") = m1;
+                void **p1 = m1;
                 __asm__ volatile("" : "+r"(s6c0), "+r"(p1));
                 s6c0 += 0x6C0;
                 o->v50[3] = f1;
                 {
                     void **a0r = p1;
-                    __asm__ volatile("" : "+r"(a0r)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                    __asm__ volatile("" : "+r"(a0r), "+r"(p1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     p1[1] = g_sym_08e8;
                     p1[2] = s6c0;
                     m1[3] = sub30;

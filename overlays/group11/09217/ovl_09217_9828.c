@@ -337,10 +337,10 @@ void ovl_09217_9828(OvlCtx9828 *ctx)
             float f20;
             u8 *p8db0;
             u32 *p1;
-            register u32 *p2 __asm__("$21");
+            u32 *p2;
             ha1 = 0x01B10000;
             f20 = 1.0f;
-            __asm__("" : "+r"(ha1));
+            __asm__("" : "+r"(ha1) : "r"(p2));
             p8db0 = (u8 *)(ha1 - 0x7250);
             __asm__("" :  : "r"(j)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             p1 = msg.s.m1;

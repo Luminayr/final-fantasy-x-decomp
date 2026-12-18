@@ -126,7 +126,7 @@ void func_01B01790(State9435_1790 *s1)
         float *pvec2_0 = vec2;
         register float *pvec2 __asm__("$23") = pvec2_0;
         float *pvec6;
-        register float *pvec7 __asm__("$21");
+        float *pvec7;
         COPY_VEC4_B(pvec2, pvec1);
         {
             float d = ADD7(func_01B02F48(s2));
@@ -161,7 +161,7 @@ void func_01B01790(State9435_1790 *s1)
         {
             int w974 = s1->w974;
             int _c1 = 1;
-            __asm__("" : "+r"(_c1) : "r"(w974));
+            __asm__("" : "+r"(_c1), "+r"(pvec7) : "r"(w974));
             if (w974 == _c1 && func_01B06410(pvec7, pvec2_0) > s1->f950) {
                 float f20;
                 COPY_VEC4(pvec2_0, pvec1);
@@ -190,7 +190,7 @@ void func_01B01790(State9435_1790 *s1)
                     float dist;
                     COPY_VEC4(pvec2_0, pvec1);
                     {
-                        register int a0_s2 __asm__("$4") = s2;
+                        int a0_s2 = s2;
                         vec6[0] = 0.0f;
                         vec6[1] = 0.0f;
                         {
@@ -198,7 +198,7 @@ void func_01B01790(State9435_1790 *s1)
                             float s7 = 7.0f;
                             float *a0 = SP_OFF(0x40);
                             vec6[3] = f20;
-                            __asm__("" : "+f"(s7) : "r"(a0));
+                            __asm__("" : "+f"(s7), "+r"(a0_s2) : "r"(a0));
                             vec6[2] = r + s7;
                             func_01B06330(a0, pvec2_0, pvec6);
                         }

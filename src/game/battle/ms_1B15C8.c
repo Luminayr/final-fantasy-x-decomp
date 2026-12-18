@@ -157,12 +157,12 @@ void MsAtelRequestAdd(int a, int b, int c, int d) {
 }
 
 MsAtelTarget *func_001B1BD8(MsAtelRequestTable *p, int idx, int *out) {
-    register u8 *base __asm__("$7") = (u8 *)p; /* DEBT(REG): preserve the table base in a3 while a0 becomes the map count. */
+    u8 *base = (u8 *)p; /* DEBT(REG): preserve the table base in a3 while a0 becomes the map count. */
     u8 *tbl = base + offsetof(MsAtelRequestTable, map);
 
     if (base != 0) {
         int val = *out;
-        register u8 *ent_p __asm__("$8"); /* DEBT(REG): keep the indexed map address in t0 before the slot load. */
+        u8 *ent_p; /* DEBT(REG): keep the indexed map address in t0 before the slot load. */
         u32 ent_idx;
 
         ent_p = tbl + idx;
@@ -202,7 +202,7 @@ MsAtelTarget *func_001B1BD8(MsAtelRequestTable *p, int idx, int *out) {
 store:
                     {
                         MsAtelTarget *ret = ent;
-                        __asm__("" : "+r"(r)); /* DEBT(ORDER): keep the return pointer live before the output store. */
+                        __asm__("" : "+r"(r), "+r"(base), "+r"(ent_p)); /* DEBT(ORDER): keep the return pointer live before the output store. */
                         *out = r;
                         return ret;
                     }
@@ -820,11 +820,11 @@ void MsAtelCamInit(void) {
     MsAtelRegistry *registry;
     s32 v0 = 0x660000;
     register s32 a1 __asm__("$5") = 0x660000; /* DEBT(REG): address the camera active byte through a1. */
-    register s32 v1 __asm__("$3") = 0x660000; /* DEBT(REG): use v1 for the camera script pointer store. */
+    s32 v1 = 0x660000; /* DEBT(REG): use v1 for the camera script pointer store. */
 
     __asm__("" : "+r"(v0)); /* DEBT(ORDER): issue three independent high-half loads before the registry adjustment. */
     registry = (MsAtelRegistry *)(v0 - 120); /* DEBT(CAST): address of D_0065FF88. */
-    __asm__("" :  : "r"(registry)); /* DEBT(ORDER): finish the registry adjustment before clearing the active byte. */
+    __asm__ volatile("" : "+r"(v1) : "r"(registry)); /* DEBT(ORDER): finish the registry adjustment before clearing the active byte. */
     *(u8 *)(a1 + 6416) = 0;
     *(ScrBlobQ **)(v1 + 6420) = 0;
     D_00661918 = 0;

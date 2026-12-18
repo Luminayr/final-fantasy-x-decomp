@@ -141,14 +141,14 @@ retry:
                 {
                     float f0 = 1.0f;
                     {
-                        register void *e __asm__("$2") = D_01B008C0; /* DEBT(REG): pin to match ee-gcc register allocation */
+                        void *e = D_01B008C0; /* DEBT(REG): pin to match ee-gcc register allocation */
                         float f1 = 0.8f;
                         {
                             register Args6 *q __asm__("$3") = &arg.u.q; /* DEBT(REG): pin to match ee-gcc register allocation */
                             __asm__("" : "+r"(q) : "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             arg.u.q.a = s5;
                             *(float *)(s + 0xE8) = f0;
-                            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                            __asm__ volatile("" : "+r"(e) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                             c8f0 = D_01B008F0;
                             *(float *)(s + 0xEC) = f1;
                             q->e = r2;

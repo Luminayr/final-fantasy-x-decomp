@@ -49,7 +49,7 @@ void ovl_09729_2ab8(Ovl9729Eff *eff, void *tgt, float scale) {
     u8 *p384 = eff->b180;
     u8 *p740 = eff->b2E4;
     /* DEBT(REG): Hold the parent in s1 so component data stays in s2. */
-    register u8 *p998 __asm__("$17");
+    u8 *p998;
 
     message.words[0] = eff;
     message.words[1] = (void *)fn_ovl_2968;
@@ -73,7 +73,7 @@ void ovl_09729_2ab8(Ovl9729Eff *eff, void *tgt, float scale) {
         /* DEBT(ORDER): The barriers keep the vector values live while interleaving node and command stores. */
         ComponentTransformInit *init;
         float f0 = 1.0f;
-        __asm__("" : "+f"(f0));
+        __asm__("" : "+f"(f0) : "r"(p998));
         {
             void *v0 = g_ovl_dat_0740;
             *(ComponentTransformNode *volatile *)&message.setup.transform.object = (ComponentTransformNode *)p384;

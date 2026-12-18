@@ -545,7 +545,7 @@ retry:
             func_01B16A10(command);
             {
                 /* DEBT(REG): Load the width into f0 while f20 holds the unit scale. */
-                register float width asm("$f0");
+                float width;
 
                 m60.h.link.object = component;
                 r_5 = (u32)D_01B05120;
@@ -556,7 +556,7 @@ retry:
                 m60.h.link.rotation = (SceneRotationNode *)r_5;
                 m60.h.link.position = p4e20;
                 /* DEBT(ORDER): Store position and rotation before publishing the scale pointer. */
-                asm("" : "+r"(p4e50) : "m"(m60.h.link.position), "m"(m60.h.link.rotation));
+                __asm__("" : "+r"(p4e50) : "m"(m60.h.link.position), "m"(m60.h.link.rotation), "f"(width));
             }
             m60.h.link.scale = p4e50;
             p4e50->vector[1] = 1.0f;

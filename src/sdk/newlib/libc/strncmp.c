@@ -18,7 +18,7 @@ int func_002F0A58(const char *left, const char *right, unsigned count)
     u32 alignment = (u32)left | (u32)right;
     unsigned long ones;
     register const char *first __asm__("$7"); /* DEBT(REG): first in $7 holds the two read cursors used to compare corresponding bytes. */
-    register const char *second __asm__("$8"); /* DEBT(REG): second in $8 holds the two read cursors used to compare corresponding bytes. */
+    const char *second; /* DEBT(REG): second in $8 holds the two read cursors used to compare corresponding bytes. */
     if (count)
         goto compare; /* DEBT(GOTO): preserve ee-gcc CFG */
 equal:
@@ -78,13 +78,13 @@ compare:
                     __asm__ volatile("psubw %0, %1, %2" : "=r"(value) : "r"(value), "r"(other));
                 } while (!foldQuadword(value, left));
             } else {
-                register unsigned long signs __asm__("$10"); /* DEBT(REG): signs in $10 holds the repeated 0x80 mask selecting each byte's borrow bit. */
+                unsigned long signs; /* DEBT(REG): signs in $10 holds the repeated 0x80 mask selecting each byte's borrow bit. */
                 second = right;
                 if (count >= 8) {
                     if (*(const unsigned long *)left != *(const unsigned long *)right)
                         goto scalar; /* DEBT(GOTO): preserve ee-gcc CFG */
                     count -= 8;
-                    __asm__("" : "+r"(count)); /* DEBT(ORDER): Retain the comparison bound while loading the repeated byte masks. */
+                    __asm__("" : "+r"(count), "+r"(second) : "r"(signs)); /* DEBT(ORDER): Retain the comparison bound while loading the repeated byte masks. */
                     signs = 0x8080808080808080UL;
                     for (;;) {
                         unsigned long value;

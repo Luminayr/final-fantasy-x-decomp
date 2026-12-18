@@ -72,7 +72,7 @@ int func_002EEE88(const void *src1, const void *src2, int size)
             register unsigned long high __asm__("$10"), different __asm__("$9"); /* DEBT(REG): high in $10 holds the upper doubleword folded into the scalar mask and different in $9 holds the difference mask deciding whether scalar comparison must locate the first mismatch. */
             const u8 *next;
             unsigned long low;
-            register u_long128 left __asm__("$3") = *(const u_long128 *)a; /* DEBT(REG): left in $3 holds one of the two quadwords compared by packed XOR. */
+            u_long128 left = *(const u_long128 *)a; /* DEBT(REG): left in $3 holds one of the two quadwords compared by packed XOR. */
             register u_long128 right __asm__("$2") = *(const u_long128 *)b; /* DEBT(REG): right in $2 holds one of the two quadwords compared by packed XOR. */
 
             a += 16;
@@ -85,7 +85,7 @@ int func_002EEE88(const void *src1, const void *src2, int size)
             different = high | low;
             if (!different)
                 b = next;
-            __asm__("" :  : "r"(b)); /* DEBT(ORDER): Materialize the conditional advance of the right-hand cursor before branching on a differing block. */
+            __asm__ volatile("" : "+r"(left) : "r"(b)); /* DEBT(ORDER): Materialize the conditional advance of the right-hand cursor before branching on a differing block. */
             if (different)
                 goto mismatch; /* DEBT(GOTO): preserve ee-gcc CFG */
             n -= 16;

@@ -51,7 +51,7 @@ void func_01B02188(u8 *s1)
     u8 *part_ptr = s1 + 0x100;
     u8 *p160;
     u8 *p2f0;
-    register u8 *p320 __asm__("$20"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    u8 *p320; /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *p130;
     u8 *p350;
     void *res;
@@ -85,7 +85,7 @@ void func_01B02188(u8 *s1)
         f1 = -10.0f;
         a0p = s1 + 0x120;
         u.v0[3] = f20;
-        __asm__("" : "+r"(ha1) : "f"(f0), "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : "+r"(ha1), "+r"(p320) : "f"(f0), "f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         a1p = (void *)(ha1 + 0x09B0);
         __asm__("" :  : "f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         u.v0[1] = f0;

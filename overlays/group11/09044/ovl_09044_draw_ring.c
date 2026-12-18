@@ -173,7 +173,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
             /* DEBT(REG): Keep frame in $6 for the assignment from particle->velocity.frame. */
             register int frame __asm__("$6");
             /* DEBT(REG): Keep active in $3 for the assignment from frame < 32. */
-            register int active __asm__("$3");
+            int active;
 
             /* DEBT(FAKE): Retail reads the next frame in the BLEZ delay slot,
              * even on exhaustion. The register value is discarded on exit. */
@@ -186,7 +186,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
                 register int alpha __asm__("$2");
                 u_long128 color;
                 /* DEBT(REG): Keep factor in $4 for the assignment from frame < 16. */
-                register int factor __asm__("$4");
+                int factor;
                 factor = frame < 16;
                 if (factor) {
                     factor = 8;
@@ -212,7 +212,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
             alpha_ready:
                 /* DEBT(ORDER): Keep the age increment at the join so GCC
                  * does not duplicate it in the rising-ramp branch slot. */
-                __asm__("");
+                __asm__ volatile("" : "+r"(active) :  : "memory");
                 particle->velocity.frame = frame + 1;
                 __asm__ volatile("lqc2 $vf24, 0(%0)" : : "r"(particle) : "memory");
                 __asm__ volatile("lqc2 $vf31, 16(%0)" : : "r"(particle) : "memory");
@@ -235,7 +235,7 @@ void func_01B06D28(Ring *ring, float matrix[4][4])
                 out->b[12] = alpha;
                 out += 2;
                 /* DEBT(ORDER): Keep count, out live across this point. */
-                __asm__("");
+                __asm__ volatile("" : "+r"(factor) :  : "memory");
                 count++;
                 if (count >= 16) goto full; /* DEBT(GOTO): preserve ee-gcc CFG */
             }

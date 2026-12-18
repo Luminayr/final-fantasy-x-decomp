@@ -39,12 +39,12 @@ void func_01B07788(Ovl9689Ctx *a0)
     /* DEBT(REG): Keep the message address in v1 while filling its matrix slot. */
     register void **pmsg __asm__("$3") = msg;
     /* DEBT(REG): Pass the completed request in a0. */
-    register void **a0m __asm__("$4");
+    void **a0m;
 
     pmsg[1] = m1;
     a0m = pmsg;
     /* DEBT(ORDER): Keep the message base live until the attachment store. */
-    __asm__("" : : "r"(pmsg));
+    __asm__("" : "+r"(a0m) : "r"(pmsg));
     msg[0] = st->attachment;
     func_01B0A708(a0m);
 

@@ -558,7 +558,7 @@ again:
             register OrbitNode *p4bf0 __asm__("$19");
             P6Obj150 *p3fa0;
             /* DEBT(REG): Preserve the particle cursor across the cleanup calls. */
-            register P6PartObj *p42f0 __asm__("$23");
+            P6PartObj *p42f0;
             s32 i;
             {
                 s32 arg1 = -5;
@@ -581,7 +581,7 @@ again:
                 p2ca0 = D_01B02CA0;
                 p3fa0 = &D_01B03FA0;
                 p4bf0 = (OrbitNode *)((u8 *)p4bf0 + 0x4BF0);
-                __asm__ volatile("" : "+r"(a0) :  : "$22", "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__ volatile("" : "+r"(a0), "+r"(p42f0) :  : "$22", "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p[1].p = r3_b;
                 func_01B0CFA0(p);
             }

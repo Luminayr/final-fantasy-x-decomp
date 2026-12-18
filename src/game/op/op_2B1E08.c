@@ -203,9 +203,9 @@ void func_002B22F8(s32 x0, s32 n)
     u16 x;
     u8 *buf;
     u8 *p;
-    register u32 k0 __asm__("$4");
+    u32 k0;
     u8 *tex;
-    register u8 *qb __asm__("$20"); /* DEBT(REG) */
+    u8 *qb; /* DEBT(REG) */
     u8 *c;
     s32 k;
     s32 i;
@@ -224,12 +224,12 @@ void func_002B22F8(s32 x0, s32 n)
         p = buf + 0x100;
         tex = buf + k1;
         k0 |= 5;
-        __asm__("" : "+r"(k1), "+r"(k0), "+r"(p));
+        __asm__("" : "+r"(k1), "+r"(k0), "+r"(p) : "r"(qb));
         *(u32 *)p = k0;
         __asm__("");
     }
     *(u32 *)(p + 4) = (u32)(buf - (u8 *)0x80000000);
-    __asm__(""); /* DEBT(ORDER) */
+    __asm__ volatile("" : "+r"(k0) :  : "memory"); /* DEBT(ORDER) */
     c = (u8 *)(((s32)tex & 0x7FFFFFFF) + 0x3F0);
     for (k = 0x3F0; k >= 0; k -= 0x10) {
         *(u_long128 *)c = 0;
@@ -609,7 +609,7 @@ static inline void link_ordered_packet(OpChain10 *pkt, int priority, OpChain10 *
     /* DEBT(REG): Form the bucket address in v0. */
     register OpChain10 *head __asm__("$2");
     /* DEBT(REG): Reuse a1 for the tail once the packet length is stored. */
-    register OpChain10 *last __asm__("$5");
+    OpChain10 *last;
 
     head = table;
     if (p >= limit) {
@@ -621,7 +621,7 @@ static inline void link_ordered_packet(OpChain10 *pkt, int priority, OpChain10 *
     last = head->last;
     last->next = pkt;
     /* DEBT(ORDER): Link the previous tail before setting the new packet link. */
-    __asm__("");
+    __asm__ volatile("" :  : "r"(last) : "memory");
     pkt->next = head + 1;
     /* DEBT(ORDER): Set the successor before publishing the new tail. */
     __asm__("");

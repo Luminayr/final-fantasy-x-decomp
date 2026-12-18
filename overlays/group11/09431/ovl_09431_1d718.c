@@ -75,7 +75,7 @@ again:
         if (obj->timer > 0)
             break;
         {
-            register void **updateArgs __asm__("$19");
+            void **updateArgs;
             u8 *first;
             register u8 *resourceTemplate __asm__("$21"); /* DEBT(REG): pin to match ee-gcc register allocation */
             u8 *matrixType;
@@ -127,7 +127,7 @@ again:
                 joint = r5 * matrixStride + effect + 0x330;
                 msg.p[4] = joint;
                 sizeNode = r5 * 0x30 + effect;
-                __asm__("" : "+r"(sizeNode)::"memory");
+                __asm__("" : "+r"(sizeNode), "+r"(updateArgs) :  : "memory");
                 r2 = (int)EFFECT_OVERLAY_BASE;
                 __asm__("" : "+r"(r2));
                 r5 = (int)sizeNode;

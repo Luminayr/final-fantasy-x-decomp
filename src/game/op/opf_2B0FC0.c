@@ -128,7 +128,7 @@ u16 *func_002B1170(ScriptThread *th, u16 *pc)
     register float sc __asm__("$f4"); /* DEBT(REG): Keep the scale in f4 through the distance check. */
     register float r __asm__("$f5"); /* DEBT(REG): Preserve the radius in f5 for the final comparison. */
     u32 bits;
-    register float d __asm__("$f20"); /* DEBT(REG): Transfer the VU distance to the saved f20 register. */
+    float d; /* DEBT(REG): Transfer the VU distance to the saved f20 register. */
 
     s1 = opus_no_get(&th->pool, sub, sub->motion.id[0]);
     s2 = opus_no_get(&th->pool, sub, sub->motion.id[1]);
@@ -138,7 +138,7 @@ u16 *func_002B1170(ScriptThread *th, u16 *pc)
     ang &= 0xFFF;
     off = ang << 2;
     r = sub->params[1].xyz[0];
-    __asm__(""); /* DEBT(ORDER): Load the radius before computing the sine address. */
+    __asm__ volatile("" : "+f"(d) :  : "memory"); /* DEBT(ORDER): Load the radius before computing the sine address. */
     p3 = (float *)((u8 *)sin_tbl + off);
     sc = 0.0625f;
     f0 = *p3;

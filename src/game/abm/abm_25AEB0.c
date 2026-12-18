@@ -2550,7 +2550,7 @@ void func_0025F898(void)
     int i, n;
     float z;
     float z4;
-    register u32 hi16 __asm__("$22"); /* DEBT(REG): reuse the high offset across both rendering passes */
+    u32 hi16; /* DEBT(REG): reuse the high offset across both rendering passes */
     int alpha;
 
     w = &func_0025D750(0xC1, 0x7000)->plain;
@@ -2609,7 +2609,7 @@ void func_0025F898(void)
 
         x = w->projected[0];
         c = 0x24;
-        __asm__("" :  : "r"(x), "r"(c), "r"(ang)); /* DEBT(ORDER): no instruction; both temporaries are set up first */
+        __asm__("" :  : "r"(x), "r"(c), "r"(ang), "r"(hi16)); /* DEBT(ORDER): no instruction; both temporaries are set up first */
         /* DEBT(FAKE): the original loads the two halves of the table address apart (lui here, addiu before the loop) */
         __asm__("lui %0, %%hi(D_003278F0)" : "=r"(thi));
         __asm__(""); /* DEBT(ORDER): keep flags live through the split table address load */

@@ -35,17 +35,17 @@ u16 *func_002A2220(ScriptThread *th, u16 *instruction)
 {
     s16 *pc = (s16 *)instruction;
     /* DEBT(REG): Preserve the script slot in s2 across character calls. */
-    register ScriptSub *sub __asm__("$18") = th->sub;
+    ScriptSub *sub = th->sub;
     /* DEBT(REG): Reuse v0 for overlay limit, flag mask, status index, and bytecode offset. */
     register s32 r2 __asm__("$2") = 0x01AFFFFF;
     /* DEBT(REG): Keep the opcode flags in t0 across dispatch. */
-    register u16 flags __asm__("$8") = th->flags;
+    u16 flags = th->flags;
     /* DEBT(REG): Retain the address comparison in t1 until the shared color path. */
     register u32 is_hi __asm__("$9") = (u32)sub > (u32)r2;
     /* DEBT(REG): Use a0 for the character table lookup and status entry. */
     register Chr **hd __asm__("$4") = owu_chr_hd;
     Chr *chr = hd[sub->characterId];
-    register u32 rgba7 __asm__("$7"); /* DEBT(REG): Pack the color in a3 before passing it to the character helpers. */
+    u32 rgba7; /* DEBT(REG): Pack the color in a3 before passing it to the character helpers. */
     s32 a1;
     float f;
 
@@ -70,7 +70,7 @@ u16 *func_002A2220(ScriptThread *th, u16 *instruction)
             OP_CLAMP_RGBA(rgba, sub, 0x40, r2);
             st->secondaryRgba = rgba;
             /* DEBT(ORDER): Store the packed color before reloading the thread flag. */
-            __asm__("");
+            __asm__ volatile("" :  : "r"(sub) : "memory");
             a1 = th->inBattle;
             goto call_rgb_set; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
@@ -79,7 +79,7 @@ u16 *func_002A2220(ScriptThread *th, u16 *instruction)
             u32 rgba;
             OpCharacterStatus *st;
             /* DEBT(ORDER): Keep is_hi live here to preserve instruction scheduling. */
-            __asm__("" : "+r"(is_hi));
+            __asm__("" : "+r"(is_hi), "+r"(flags));
             r2 = opus_get_chr_status_index(chr, 0, 0);
             hd = (Chr **)owu_chr_status;
             r2 *= sizeof(*st);
@@ -115,7 +115,7 @@ u16 *func_002A2220(ScriptThread *th, u16 *instruction)
             s32 o2 = pc[2];
             r2 = (s32)OPUS_FLOAT_AT(sub, o2);
             /* DEBT(ORDER): Keep r2 live here to preserve instruction scheduling. */
-            __asm__("" : "+r"(r2), "+r"(pc));
+            __asm__("" : "+r"(r2), "+r"(pc), "+r"(rgba7));
             f = *(float *)r2;
             a1 = pc[1];
         }
@@ -498,7 +498,7 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
     u32 mask = 0x80000000U;
     Oef2Hdr *src = o->pool.resources[t->resourceIndex].effect;
     /* DEBT(REG): Preserve the resource index in s3 across loader calls. */
-    register int idx __asm__("$19");
+    int idx;
     /* DEBT(REG): Reuse a0 for the odd-slot offset and slot scan counter. */
     register int r4 __asm__("$4");
 
@@ -551,7 +551,7 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
                 u8 *clut_b = (u8 *)D_00703E20.clut;
                 u8 *tex_b = (u8 *)D_00703E20.tex;
                 /* DEBT(ORDER): Keep base, clut_b, tex_b live here to preserve instruction scheduling. */
-                __asm__ volatile("" : "+r"(base));
+                __asm__ volatile("" : "+r"(base), "+r"(idx));
                 base = base + idx;
                 {
                     int off0_c = off0;

@@ -50,7 +50,7 @@ void func_01B021B0(Work09464 *work)
     /* DEBT(REG): Keep the position node live across both model setups. */
     register u8 *secondaryPosition __asm__("$22");
     /* DEBT(REG): Preserve the scale node through the rotation setup. */
-    register u8 *secondaryScale __asm__("$20");
+    u8 *secondaryScale;
     u8 *scale;
     u8 *rotationInput;
     void *res;
@@ -102,7 +102,7 @@ void func_01B021B0(Work09464 *work)
         work->scale.value.f[0] = f20;
         hv1 = 0x01B00000;
         /* DEBT(ORDER): Keep r_5, hv1 separate from the following address calculation. */
-        __asm__ volatile("" : "+r"(r_5), "+r"(hv1));
+        __asm__ volatile("" : "+r"(r_5), "+r"(hv1) : "r"(secondaryScale));
         effect = r_5;
         r_2 = (u8 *)&u.s20.u20;
         work->scale.value.f[1] = f20;

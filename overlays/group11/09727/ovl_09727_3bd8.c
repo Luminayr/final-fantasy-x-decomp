@@ -85,7 +85,7 @@ void ovl_09727_3bd8(void **arg)
                 void **m16;
                 float f0 = eff->f584;
                 void *p9c0;
-                register float f1 __asm__("$f1"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                float f1; /* DEBT(REG): pin to match ee-gcc register allocation */
                 void **v0;
                 float f2;
                 void *p990;
@@ -104,7 +104,7 @@ void ovl_09727_3bd8(void **arg)
                 *(volatile float *)&eff->f2D0 = 1.0f;
                 f0 = f0 * f2;
                 *(volatile float *)&eff->f2D4 = 1.0f;
-                __asm__ volatile("" : "+f"(f0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__ volatile("" : "+f"(f0), "+f"(f1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 *(void *volatile *)&v0[1] = g_ovl_dat_0be8;
                 {
                     void **a0 = v0;

@@ -1897,7 +1897,7 @@ int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData 
                   int ret_val, int *damage, int mask) {
     register int t2 __asm__("$3");
     int t1;
-    register BtlChr *c_r __asm__("$19") = c; /* DEBT(REG): keep the target in s3 across status checks */
+    BtlChr *c_r = c; /* DEBT(REG): keep the target in s3 across status checks */
     int i;
     int st;
     int resisted;
@@ -1931,7 +1931,7 @@ int func_001C4F40(int id, BtlChr *caster, int arg2, BtlChr *c, BattleActionData 
             resisted = 0;
 
             if (D_003172F0.f4F == 0) {
-                __asm__("" : "+r"(mask)); /* DEBT(ORDER): keep the mask live across the status branch */
+                __asm__("" : "+r"(mask), "+r"(c_r)); /* DEBT(ORDER): keep the mask live across the status branch */
                 if (!((out->statusFlags >> 2) & 1) ||
                     m8 || (mask & 1) || m1 || m2 ||
                     ((mask >> 3) & 1) || ((mask >> 4) & 1) || ((mask >> 5) & 1)) {

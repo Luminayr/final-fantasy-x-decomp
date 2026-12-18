@@ -156,12 +156,12 @@ skip:
 vu:
     {
         /* DEBT(REG): Keep the vector base live across VU loads and stores. */
-        register u8 *a3 __asm__("$7");
+        u8 *a3;
         /* DEBT(REG): Keep the flag address live across the vector update. */
-        register u8 *pb __asm__("$5");
+        u8 *pb;
         u32 b;
         /* DEBT(REG): Pass the update selector through a0 before dispatch. */
-        register u32 c __asm__("$4");
+        u32 c;
         u32 t;
         u32 i;
 
@@ -210,18 +210,18 @@ vu:
                              : "memory");
             c = sub->updateSelector;
             /* DEBT(ORDER): Separate command decoding from the table lookup. */
-            __asm__("" : "+r"(c));
+            __asm__("" : "+r"(c), "+r"(pb));
             i = c;
             if (c != 0) {
                 OpusUpdateHandler *tab = jtbl_00373518;
                 OpusUpdateHandler *entry;
                 /* DEBT(ORDER): materializes the table address here */
-                __asm__("");
+                __asm__ volatile("" : "+r"(c) :  : "memory");
                 i *= sizeof(*tab);
                 /* DEBT(CAST): direct indexing reverses the address operands and changes the call register. */
                 entry = (OpusUpdateHandler *)(i + (u32)tab);
                 /* DEBT(ORDER): Scale the index after forming the table address. */
-                __asm__("");
+                __asm__ volatile("" :  : "r"(a3) : "memory");
                 {
                     ScriptThread *a0 = th;
                     __asm__ volatile("" : "+r"(a0)); /* DEBT(ORDER): prepare the thread argument after the callback address. */
@@ -412,10 +412,10 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
     ScriptSub *sub = th->sub;
     ScriptSub *tgt;
     u16 flags = th->flags;
-    register u32 raw __asm__("$6"); /* DEBT(REG): Keep both packed offsets in a2 until dispatch. */
+    u32 raw; /* DEBT(REG): Keep both packed offsets in a2 until dispatch. */
     register s32 op1 __asm__("$3"); /* DEBT(REG): Extract the signed offset in v1 before reusing it for the destination. */
     s16 op2;
-    register u32 hi __asm__("$4"); /* DEBT(REG): Use a0 for the upper byte before resolving the target. */
+    u32 hi; /* DEBT(REG): Use a0 for the upper byte before resolving the target. */
     float *source;
     float temp;
     float v;
@@ -466,7 +466,7 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         op1 &= 0xFF;
         op1 = (s32)OPUS_FLOAT_AT(sub, op1);
         v = *source;
-        __asm__(""); /* DEBT(ORDER): Load the target value before advancing the cursor. */
+        __asm__ volatile("" : "+r"(hi) :  : "memory"); /* DEBT(ORDER): Load the target value before advancing the cursor. */
         pc += 2;
         goto storeValue; /* DEBT(GOTO): preserve ee-gcc CFG */
     }
@@ -476,7 +476,7 @@ u16 *func_00295560(ScriptThread *th, u16 *pc)
         hi = raw >> 24;
         src = OPUS_FLOAT_AT(sub, op1);
         pc += 2;
-        __asm__("" :  : "r"(op1)); /* DEBT(ORDER): Mask the local offset before using the target offset. */
+        __asm__ volatile("" : "+r"(raw) : "r"(op1)); /* DEBT(ORDER): Mask the local offset before using the target offset. */
         v = *src;
         op1 = (s32)OPUS_FLOAT_AT(tgt, hi);
         goto storeValue;
@@ -705,12 +705,12 @@ u16 *opu_gw_etc(ScriptThread *th, u16 *pc)
         break;
     }
     case 0x4000: {
-        register s32 lo_i __asm__("$3") = (s16)pc[2]; /* DEBT(REG): Load the lower bound in v1 before conversion. */
+        s32 lo_i = (s16)pc[2]; /* DEBT(REG): Load the lower bound in v1 before conversion. */
         float cur = *dp;
         float lo = (float)lo_i;
         s32 hi_i;
         register float hi __asm__("$f0"); /* DEBT(REG): Compare the upper bound in f0. */
-        __asm__(""); /* DEBT(ORDER): Read the current value and lower bound before the upper bound. */
+        __asm__ volatile("" :  : "r"(lo_i) : "memory"); /* DEBT(ORDER): Read the current value and lower bound before the upper bound. */
         hi_i = (s16)pc[3];
         hi = (float)hi_i;
         __asm__(".set mips3"); /* DEBT(ORDER): Keep the original MIPS III floating point comparisons. */

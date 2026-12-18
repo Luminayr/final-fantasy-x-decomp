@@ -379,10 +379,10 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
     register ScriptThread *th __asm__("$17") = th_; /* DEBT(REG): Keep the thread in s1 across matrix and draw calls. */
     ScriptSub *sub;
     OpPointFifo *res;
-    register OppTrailDrawState *w __asm__("$19"); /* DEBT(REG): Keep the scale and color state in s3 throughout the loop. */
+    OppTrailDrawState *w; /* DEBT(REG): Keep the scale and color state in s3 throughout the loop. */
     register s32 n0 __asm__("$16"); /* DEBT(REG): Keep the initial sample count and segment matrix in s0. */
     register u8 *m2C0 __asm__("$18"); /* DEBT(REG): Hold the projection matrix in s2 across calls. */
-    register u32 idx __asm__("$21"); /* DEBT(REG): Keep the ring index in s5 across draws. */
+    u32 idx; /* DEBT(REG): Keep the ring index in s5 across draws. */
     s32 s7;
     u8 *pkt; /* not pinned: $30 (frame pointer) liveness is not tracked for explicit register variables */
     float t;
@@ -459,7 +459,7 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
         s = sub->params[0].xyz[1];
         x = (x + 1) & 0xFFFF;
         a0 = x % r3;
-        __asm__("" : "+r"(a0)); /* DEBT(ORDER): Keep the division remainder separate from the byte offset. */
+        __asm__("" : "+r"(a0), "+r"(w), "+r"(idx)); /* DEBT(ORDER): Keep the division remainder separate from the byte offset. */
         dt = s * 0.00390625f;
         zero = 0.0f;
         t = dt * f3;
@@ -1356,7 +1356,7 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
 {
     AmmSpill sp;
     ScriptThread *th = th_;
-    register OppAnimList *hd __asm__("$22"); /* DEBT(REG): retain the list in s6 across dispatch. */
+    OppAnimList *hd; /* DEBT(REG): retain the list in s6 across dispatch. */
     AnimWork *e;
     ScriptSub *r;
     AnimWork *next; /* not pinned: $30 liveness is not tracked for explicit register variables */
@@ -1381,7 +1381,7 @@ void opp_anmm(ScriptThread *th_, OpusPool *b_)
      * the original order (sd s5, sd s4, move s5,a0, ...).
      * DEBT(REG): the second one also keeps the argument copy in the pinned register. */
     __asm__("" : "=r"(e));
-    __asm__ volatile("" : "+r"(th) : "r"(e));
+    __asm__ volatile("" : "+r"(th), "+r"(hd) : "r"(e));
     sp.b = b_;
     {
         ScriptSub *sub = th->sub;

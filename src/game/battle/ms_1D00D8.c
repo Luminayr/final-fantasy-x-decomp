@@ -804,7 +804,7 @@ int MsInsertChrCommand(int id, int target, int mode) {
     int ret;
     PlayerCommandData *cmd;
     /* DEBT(REG): keep the cue flags in s6 across calls. */
-    register int flag __asm__("$22");
+    int flag;
 
     c = MsGetChr(id);
     ret = func_001D1510(id, 0x3100, mode, &val_a, &val_b);
@@ -817,7 +817,7 @@ int MsInsertChrCommand(int id, int target, int mode) {
     c->fAB2 = 0;
     e.actionCount = 1;
     /* DEBT(ORDER): store the entry count before forming the target mask. */
-    __asm__("");
+    __asm__ volatile("" :  : "r"(flag) : "memory");
     {
         int v1_mask = 1 << target;
         int v0_cmd;

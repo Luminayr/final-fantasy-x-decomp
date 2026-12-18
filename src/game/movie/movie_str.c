@@ -275,12 +275,12 @@ void func_0015CB00(void)
     int prev;
 
     {
-        register u32 off5 __asm__("$16") = 0x50000;
+        u32 off5 = 0x50000;
         hdd_rmode_get(*(s8 *)((u8 *)D_0030DDF0 + off5 + 0x764));
         *(s8 *)((u8 *)D_0030DDF0 + off5 + 0x75D) = 0;
         if (*(s8 *)&D_005661F4 != 0) {
             int rm = hdd_rmode_get(*(s8 *)((u8 *)D_0030DDF0 + off5 + 0x764));
-            __asm__("" : : : "$17", "$18");
+            __asm__("" : "+r"(off5) :  : "$17", "$18");
             if (rm != 0) {
                 *(s8 *)((u8 *)D_0030DDF0 + off5 + 0x75D) = 1;
             }

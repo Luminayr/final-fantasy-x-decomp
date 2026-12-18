@@ -72,7 +72,7 @@ void *func_002EEF1C(void *dst, const void *source, int count)
 void *func_002EEFCC(void *dst, const void *source, int count)
 {
     void *result = dst;
-    register u8 *bytes __asm__("$3"); /* DEBT(REG): bytes in $3 holds the byte destination cursor for the remainder after aligned copies. */
+    u8 *bytes; /* DEBT(REG): bytes in $3 holds the byte destination cursor for the remainder after aligned copies. */
     const u8 *src = source;
     int remaining = count;
 
@@ -112,7 +112,7 @@ void *func_002EEFCC(void *dst, const void *source, int count)
             return result;
         }
     }
-    __asm__("" : "+r"(src), "+r"(remaining)); /* DEBT(ORDER): Hold the source cursor and byte count at entry to the forward-copy path. */
+    __asm__("" : "+r"(src), "+r"(remaining), "+r"(bytes)); /* DEBT(ORDER): Hold the source cursor and byte count at entry to the forward-copy path. */
     forwardCount = remaining;
     if ((unsigned)forwardCount >= 32 && !(((u32)src | (u32)bytes) & 15)) {
         const u_long128 *in = (const u_long128 *)src;

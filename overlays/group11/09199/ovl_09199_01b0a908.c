@@ -153,7 +153,7 @@ case_21:
                 u8 *p92B0 = D_01B092B0 + (i << 8);
                 int stride;
                 int one;
-                register u8 *s4 __asm__("$20") = D_01B00CF0; /* DEBT(REG): pin to match ee-gcc register allocation */
+                u8 *s4 = D_01B00CF0; /* DEBT(REG): pin to match ee-gcc register allocation */
 
                 u.m0[0] = s0;
                 u.m0[1] = s4;
@@ -183,7 +183,7 @@ case_21:
                     float inv60 = (1.0f / 60.0f);
                     u8 *d750;
                     Msg6A908 *a0_p;
-                    __asm__("" : "+f"(inv60) :  : "memory");
+                    __asm__("" : "+f"(inv60) : "r"(s4) : "memory");
                     r3 = &u.s.m1;
                     u.s.m1.w[0] = s2;
                     w = w * inv60;

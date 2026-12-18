@@ -110,7 +110,7 @@ void func_01B1F7D8(TrailEffect_09431 *e)
     QuadPair *faces;
     int left;
     /* DEBT(REG): Keep the shared vertex index in s6 across both face strips. */
-    register int vi __asm__("$22");
+    int vi;
     float drop;
 
     int prevCenter;
@@ -133,7 +133,7 @@ void func_01B1F7D8(TrailEffect_09431 *e)
          * while the original pointer stays live across the first call. */
         {
             void *a2 = m980;
-            __asm__("" : "+r"(a2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(a2), "+r"(vi)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             func_002DCE38(world, D_01B00AB0, a2);
         }
         {

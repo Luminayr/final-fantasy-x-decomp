@@ -285,21 +285,21 @@ u16 *opu_unit_etc(ScriptThread *th, u16 *pc)
         s = redirect->slotOffset;
         s = (s16)*OPUS_HALFWORDS_AT(sub, s);
         if (s != 0) {
-            register int sh __asm__("$5") = s * (int)sizeof(ScriptSub); /* DEBT(REG): Scale the slot number in a1 before adding the pool base. */
+            int sh = s * (int)sizeof(ScriptSub); /* DEBT(REG): Scale the slot number in a1 before adding the pool base. */
             int task = redirect->task;
-            register ScriptSub *first __asm__("$4") = pool->slots.subs; /* DEBT(REG): Load the first slot in a0 before reusing it for the old task. */
+            ScriptSub *first = pool->slots.subs; /* DEBT(REG): Load the first slot in a0 before reusing it for the old task. */
             u32 mask = 0x80000000;
             int off = redirect->jump;
-            register ScriptSub *base __asm__("$2") = (ScriptSub *)((u8 *)first + sh); /* DEBT(REG): Keep the target slot base in v0 for both task fields. */
+            ScriptSub *base = (ScriptSub *)((u8 *)first + sh); /* DEBT(REG): Keep the target slot base in v0 for both task fields. */
             register u8 *bp __asm__("$6"); /* DEBT(REG): Keep the per-task byte address in a2 until the final store. */
             u32 old;
             int one;
             u32 nv;
             s = task & (OPUS_TASK_COUNT - 1);
             v1_ptr = &base->tasks.tagged[s];
-            __asm__(""); /* DEBT(ORDER): Compute the command address before the counter address. */
+            __asm__ volatile("" : "+r"(first) : "r"(sh) : "memory"); /* DEBT(ORDER): Compute the command address before the counter address. */
             bp = (u8 *)base + s;
-            __asm__ volatile("" : "+r"(v1_ptr) : "r"(bp)); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
+            __asm__ volatile("" : "+r"(v1_ptr), "+r"(base) : "r"(bp)); /* DEBT(ORDER): Keep both task addresses and the branch operands live before the load. */
             old = *(int *)v1_ptr;
             one = 1;
             nv = old & mask;

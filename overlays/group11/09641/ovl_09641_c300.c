@@ -688,11 +688,11 @@ static inline CamTargetObj_09641_c300 *call_func_01B13958_c0(void) {
         u8 pad[0x38];
     } u;
     void *p2 = D_01B05600;
-    register void *p1 __asm__("$2") = D_01B00F70;
+    void *p1 = D_01B00F70;
     void **mp = (void **)&u.m;
     u32 s0_hi;
     CamTargetObj_09641_c300 *c80;
-    __asm__ volatile("" : "+r"(mp));
+    __asm__ volatile("" : "+r"(mp), "+r"(p1));
     u.m.a2 = p2;
     s0_hi = 0x01B00000;
     mp[1] = p1;
@@ -748,7 +748,7 @@ void func_01B0C300(ArgC300 *arg)
     CharObj_09641_c300 *p4AF0 = &D_01B04AF0;
     RotObj_09641_c300 *p51B0_91 = &D_01B051B0;
     FadeObj_09641_c300 *p4330 = &D_01B04330;
-    register WorkC300 *w __asm__("$30") = arg->work;
+    WorkC300 *w = arg->work;
 
     (void)pad10;
     (void)pad50;
@@ -783,7 +783,7 @@ loop:
         D_01B04F70.w = 1.0f;
         p51B0_91->x = 0;
         func_001CE050(D_01B00B84, 179);
-        __asm__("" ::: "$3"); /* DEBT(ORDER): form the character address in v0 after the call. */
+        __asm__ volatile("" : "+r"(w) :  : "$3"); /* DEBT(ORDER): form the character address in v0 after the call. */
         func_00110A88(ptr_char(&D_01B04B90_8)->p58, 0);
         w->w2C = 0;
         w->state++;

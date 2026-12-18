@@ -71,7 +71,7 @@ retry:
             u8 *s3;
             u8 *s2;
             register u8 *s4 __asm__("$20"); /* DEBT(REG): pin to match ee-gcc register allocation */
-            register u8 *s6 __asm__("$22"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            u8 *s6; /* DEBT(REG): pin to match ee-gcc register allocation */
             u8 *pf50;
             u8 *s1;
             {
@@ -138,7 +138,7 @@ retry:
                     arg.p.c = c;
                     p->d = d;
                     {
-                        __asm__ volatile("" : "+r"(a0p) :  : "$21", "$23");
+                        __asm__ volatile("" : "+r"(a0p) : "r"(s6) : "$21", "$23");
                         r3 = pf50;
                         *(void * volatile *)&arg.p.a = r3;
                         p->b = s1;
@@ -183,7 +183,7 @@ retry:
                 u8 *s6;
                 u8 *s7;
                 u8 *p590;
-                register u8 *s5 __asm__("$21"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                u8 *s5; /* DEBT(REG): pin to match ee-gcc register allocation */
                 u8 *s3;
 
                 {
@@ -234,7 +234,7 @@ retry:
                         float f20 = -0.14f;
                         float f0 = -0.4f;
                         Args6 *a0p = p;
-                        __asm__ volatile("" : "+r"(a0p)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__ volatile("" : "+r"(a0p), "+r"(s5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         *(volatile float *)(s + 0x570) = f21;
                         *(volatile float *)(s + 0x574) = f20;
                         *(volatile float *)(s + 0x578) = f0;

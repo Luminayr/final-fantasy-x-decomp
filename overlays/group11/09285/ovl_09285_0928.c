@@ -56,7 +56,7 @@ int ovl_09285_0928(void)
     float pos[4];
     int idx;
     /* DEBT(REG): pin delay to s4 ($20) to match original callee-saved reg allocation. */
-    register int delay __asm__("$20");
+    int delay;
     int i;
     int found = 0;
 
@@ -97,7 +97,7 @@ int ovl_09285_0928(void)
     fn_ovl_3228(q, g_ovl_res, g_ovl_dat_0498);
     ctx->attachment = q;
     /* DEBT(ORDER): keep pos_p materialized in s1 across calls instead of folding 208(s2). */
-    __asm__ volatile("" : "+r"(pos_p));
+    __asm__ volatile("" : "+r"(pos_p) : "r"(delay));
     {
         /* DEBT(REG): pin quadword copy temporary to a3 ($7) to match lq/sq register. */
         register u128 _t __asm__("$7");

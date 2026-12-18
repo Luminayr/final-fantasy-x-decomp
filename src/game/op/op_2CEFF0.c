@@ -438,9 +438,9 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     int x;
     int y;
     /* DEBT(REG): preserve the width across GS packet setup. */
-    register u32 bw __asm__("$21");
+    u32 bw;
     /* DEBT(REG): Preserve the height across GS packet setup. */
-    register u32 bh __asm__("$22");
+    u32 bh;
     u64 km;
     int w;
     int h;
@@ -481,7 +481,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         k58 = 0x14;
         k68 = 8;
         k78 = 0x42;
-        __asm__("" : : "r"(k10), "r"(k18), "r"(k28), "r"(k38), "r"(k48), "r"(k50), "r"(k58), "r"(k68), "r"(k78));
+        __asm__("" :  : "r"(k10), "r"(k18), "r"(k28), "r"(k38), "r"(k48), "r"(k50), "r"(k58), "r"(k68), "r"(k78), "r"(bw));
         *(u64 *)(pkt + 0x10) = k10;
         *(u64 *)(pkt + 0x18) = k18;
         __asm__ volatile("por %0, $0, %1" : "=r"(q) : "r"(r));
@@ -518,7 +518,7 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
                          : "r"(ci));
         *(u_long128 *)(pkt + 0xA0) = cc;
     }
-    __asm__("");
+    __asm__ volatile("" :  : "r"(bh) : "memory");
     km = 0xFFFFFFFE;
     *(u64 *)(pkt + 0xB8) = km;
     *(int *)(pkt + 0xB0) = x;

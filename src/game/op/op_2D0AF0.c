@@ -1009,11 +1009,11 @@ void func_002D1AB8(OmdH *p0, OpMdDrawReq *p1, u8 *p2, Vec4 *p3, int p4, u32 p5, 
     register u32 t0 __asm__("$8");
     register u32 t1 __asm__("$9");
     register u32 t2 __asm__("$10");
-    register u32 t3 __asm__("$11");
+    u32 t3;
     register u32 t4 __asm__("$12");
     register u32 t5 __asm__("$13");
-    register u32 t6 __asm__("$14");
-    register u32 t7 __asm__("$15");
+    u32 t6;
+    u32 t7;
     register u32 s0 __asm__("$16");
     register Vec4 *s1 __asm__("$17");
 
@@ -1021,7 +1021,7 @@ void func_002D1AB8(OmdH *p0, OpMdDrawReq *p1, u8 *p2, Vec4 *p3, int p4, u32 p5, 
         /* DEBT(REG)/DEBT(ORDER): the second argument is loaded first and the matrix pointer is formed last (in the
          * delay slot); the empty asm statements keep that order and the prologue order */
         void *a1;
-        __asm__("");
+        __asm__ volatile("" : "+r"(t3), "+r"(t6), "+r"(t7) :  : "memory");
         a1 = p1->localMatrix;
         s0 = (u32)&p3[4];
         func_002DCEC8(p3, a1);

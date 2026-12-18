@@ -1270,7 +1270,7 @@ void func_002243C0(int, int, int);
 
 void func_00223468(int x)
 {
-    register int px __asm__("$18");
+    int px;
     int y;
     int i;
     s32 buf;
@@ -1282,7 +1282,7 @@ void func_00223468(int x)
     TOMenuDrawKickTmp();
     {
         int a0 = 0xE;
-        __asm__("" : "+r"(a0));
+        __asm__("" : "+r"(a0), "+r"(px));
         func_002243C0(a0, x + 0x117, 0x2D);
     }
     TOMenuOpenPktBuffTmp();

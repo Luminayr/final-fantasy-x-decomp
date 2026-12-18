@@ -534,7 +534,7 @@ retry:
                                 register void *xf __asm__("lo") = transformBytes + i * sizeof(P6Obj150);
                                 void *v1_b;
                                 void *a2_p;
-                                register int a3_1 __asm__("$7");
+                                int a3_1;
                                 void *t0_p;
                                 int v0_1;
                                 r4 = (u32)D_01B01B80;
@@ -547,7 +547,7 @@ retry:
                                 stk.u.part.transform = (void *)r2;
                                 __asm__ volatile("" : "+r"(a2_p));
                                 t0_p = D_01B0CB7C;
-                                __asm__("" :  : "r"(a3_1), "l"(xf), "r"(r4));
+                                __asm__ volatile("" : "+r"(a3_1) : "l"(xf), "r"(r4));
                                 r4 = (u32)*(P6Obj150 *volatile *)&stk.u.part.transform;
                                 v0_1 = 1;
                                 ((P6Obj150 *)r4)->order = v0_1;

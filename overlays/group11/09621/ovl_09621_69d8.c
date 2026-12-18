@@ -57,7 +57,7 @@ retry:
 
                 {
                     float f1 = 1.0f;
-                    register Args6 *q __asm__("$2") = &arg.u.q; /* DEBT(REG): pin to match ee-gcc register allocation */
+                    Args6 *q = &arg.u.q; /* DEBT(REG): pin to match ee-gcc register allocation */
                     float f0 = 15.75f;
                     __asm__ volatile("" : "+f"(f0) : "r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                     {
@@ -65,7 +65,7 @@ retry:
                         void *c = *(void **)(s + 0x1AC);
                         void *d = *(void **)(s + 0x1C0);
                         Args6 *a0q = q;
-                        __asm__ volatile("" : "+r"(a0q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                        __asm__ volatile("" : "+r"(a0q), "+r"(q)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                         *(volatile float *)(s + 0x78) = f1;
                         *(float *)(s + 0x7C) = f0;
                         q->b = D_01B00BB0;

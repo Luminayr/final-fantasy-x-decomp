@@ -178,7 +178,7 @@ static inline void call_7d10_pb(ObjVec *pb, void *a1, ObjVec *pa, float one) {
 }
 static inline void call_8e98_51(void *a0, void *a1, void *a3, ObjVec *pb, float one, float f2C) {
     Call6_09387_20b8 c;
-    register Call6_09387_20b8 *p __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    Call6_09387_20b8 *p; /* DEBT(REG): pin to match ee-gcc register allocation */
     void *r2;
     register void *r4 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
     float w = f2C;
@@ -188,7 +188,7 @@ static inline void call_8e98_51(void *a0, void *a1, void *a3, ObjVec *pb, float 
     c.a0 = a0;
     __asm__("" : "+r"(r2) : "r"(p) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     pb->f28 = one;
-    __asm__("" : "+f"(w) : "r"(p) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__("" : "+f"(w), "+r"(p) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     pb->f2C = w;
     __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     r4 = g_7f0;

@@ -96,7 +96,7 @@ void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
   p0[1] = D_01B008E8;
   func_01B0B7B0(p0);
   {
-    register float f0 asm("$f0") = (float) s6; /* DEBT(REG): pin to match ee-gcc register allocation */
+    float f0 = (float) s6; /* DEBT(REG): pin to match ee-gcc register allocation */
     float f1;
     float f2;
     float f3;
@@ -112,7 +112,7 @@ void ovl_09556_01b05200(Obj5200 *s0, u8 *a1, Arg5200_A2 *s7, s32 s6, s32 t0)
     v1 = msg + 4;
     f0 = f0 + f0;
     f3 = 0.82f;
-    asm(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    __asm__ volatile("" : "+f"(f0) :  : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     s0->v340[1] = f1;
     a0p = v1;
     s0->v340[2] = f2;

@@ -398,7 +398,7 @@ case_10000:
         u32 a;
         s32 b;
         /* DEBT(REG): Keep c in $6 to match the original register allocation. */
-        register s32 c __asm__("$6");
+        s32 c;
         /* DEBT(REG): Keep p in $2 to match the original register allocation. */
         register u8 *p __asm__("$2");
         u8 *s0;
@@ -407,7 +407,7 @@ case_10000:
         c = 15;
         a = D_01B005B8;
         /* DEBT(ORDER): Keep a live at this point to preserve instruction scheduling. */
-        __asm__("" :  : "r"(a));
+        __asm__("" : "+r"(c) : "r"(a));
         p = (u8 *)&D_01B009F0;
         s0 = p - 0x20;
         b = *src;

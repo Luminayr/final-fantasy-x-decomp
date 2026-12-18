@@ -529,7 +529,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
         e = work->pieces;
         i = 0;
         if (work->count > 0) {
-            register s32 z0 __asm__("$4") = 0; /* DEBT(REG): preserve dead hoisted 0 in $a0 so 0x80 uses $a1 */
+            s32 z0 = 0; /* DEBT(REG): preserve dead hoisted 0 in $a0 so 0x80 uses $a1 */
             do {
                 s32 frames;
 
@@ -552,7 +552,7 @@ void func_002A7BA8(MdcBreakWork *work, ScriptSub *sub, void *local, void *camera
                 }
                 e->framesLeft = frames;
                 i++;
-                __asm__("" :  : "r"(z0), "r"(i)); /* DEBT(ORDER): keep the hoisted zero live across the loop increment */
+                __asm__ volatile("" : "+r"(z0) : "r"(i)); /* DEBT(ORDER): keep the hoisted zero live across the loop increment */
                 frames <<= 3;
                 if (frames >= 0x80) {
                     frames = 0x80;
@@ -1933,7 +1933,7 @@ void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
     Oef2TextureCopy buf;
     EncSurface *surface;
     register ScriptThread *mem __asm__("$19") = func_002B3888(0x400); /* DEBT(REG): retain the temporary thread in s3 across setup calls */
-    register EncSurfaceCommand *command __asm__("$22") = w->command; /* DEBT(REG): keep the command stream in s6 across resource lookup */
+    EncSurfaceCommand *command = w->command; /* DEBT(REG): keep the command stream in s6 across resource lookup */
     OpMdDrawReq *request = &mem->scratch.draw;
     ScriptSub *source = w->sub;
     register void *scaleMatrix __asm__("$23") = mem->m80; /* DEBT(REG): reserve s7 for the scale matrix */
@@ -1949,7 +1949,7 @@ void func_002B2730(s32);void op_ota_encount1_draw(void *arg0, void *slot)
         EncWork *_t0 = w;
         Oef2TextureHeader *_a2 = &buf.packed;
         EncSurface *m = surface;
-        __asm__("" : "+r"(_a1) : "r"(surface)); /* DEBT(ORDER): prepare the target after loading the model */
+        __asm__("" : "+r"(_a1) : "r"(surface), "r"(command)); /* DEBT(ORDER): prepare the target after loading the model */
         __asm__("" : "+r"(_a0) : "r"(_a1)); /* DEBT(ORDER): prepare the source script after the target */
         __asm__("" : "+r"(_t0) : "r"(_a0)); /* DEBT(ORDER): pass the work record after the source */
         __asm__("" : "+r"(_a2), "+r"(m) : "r"(_t0)); /* DEBT(ORDER): set the texture descriptor after the work record */

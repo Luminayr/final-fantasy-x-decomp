@@ -80,10 +80,10 @@ retry:
     switch (o->state) {
     case 0:
         if (o->uBF8 >= 0x50) {
-            register void *ptr __asm__("$8") = g_ptr_2e0d4; /* DEBT(REG): pin to match ee-gcc register allocation */
+            void *ptr = g_ptr_2e0d4; /* DEBT(REG): pin to match ee-gcc register allocation */
             void *sub5c0 = o->sub5C0;
             u8 *s0b28 = (u8 *)0x01B00000;
-            register void **p1 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            void **p1; /* DEBT(REG): pin to match ee-gcc register allocation */
             register void *sub470 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
             u8 *s2e0a8;
             register void *c1 __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -94,14 +94,14 @@ retry:
             sub470 = o->sub470;
             p1[1] = s0b28;
             s2e0a8 = (u8 *)0x01B30000;
-            __asm__ volatile("" : "+r"(s2e0a8)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(s2e0a8), "+r"(p1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             *(void * volatile *)&u.m0[2] = sub470;
             s2e0a8 -= 0x1F58;
             *(void * volatile *)&u.m0[3] = ptr;
             c1 = (void *)1;
             {
                 void **a0r = p1;
-                __asm__ volatile("" : "+r"(a0r), "+r"(c1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__ volatile("" : "+r"(a0r), "+r"(c1), "+r"(ptr)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 p1[5] = c1;
                 p1[4] = s2e0a8;
                 func_01B2BC98(a0r);

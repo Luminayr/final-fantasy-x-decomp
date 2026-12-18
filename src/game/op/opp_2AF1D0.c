@@ -222,7 +222,7 @@ void func_002AF648(ScriptThread *o, OpusPool *b)
     void *p40 = arg0->m40;
     register void *p90 __asm__("$22") = arg0->m80[1]; /* DEBT(REG): keep the endpoint address in s6 across projection calls */
     register u_long128 *p80 __asm__("$30") = (u_long128 *)(arg0->m80); /* DEBT(REG): hold the first endpoint in fp until projection */
-    register void *v1p __asm__("$3"); /* DEBT(REG): hold translation and pool pointers in v1 */
+    void *v1p; /* DEBT(REG): hold translation and pool pointers in v1 */
     void *loc;
 
     b_slot = b;
@@ -243,7 +243,7 @@ void func_002AF648(ScriptThread *o, OpusPool *b)
     v1p = arg0->translation;
     __asm__("" : "+r"(p90), "+r"(v1p)); /* DEBT(ORDER): prepare scratch addresses before the character lookup */
     *p80 = *(u_long128 *)v1p;
-    __asm__(""); /* DEBT(ORDER): copy translation before computing the second endpoint */
+    __asm__ volatile("" : "+r"(v1p) :  : "memory"); /* DEBT(ORDER): copy translation before computing the second endpoint */
     func_002B5880(p90, arg0, pC0);
     loc = opus_local_get(arg0, t);
     func_002B56D8(arg0, arg0->m2C0, loc);
@@ -314,7 +314,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     u8 *pt;
     register int i __asm__("$17"); /* DEBT(REG): reuse s1 for both marker counters */
     int n;
-    register int col __asm__("$23"); /* DEBT(REG): keep the circle colour in s7 across rotation calls */
+    int col; /* DEBT(REG): keep the circle colour in s7 across rotation calls */
     register s32 r4 __asm__("$4"); /* DEBT(REG): reuse a0 for rotated point address and blend mode */
 
     targets[0].endpoint = opus_no_get(pool, t, pA8[1]);
@@ -343,7 +343,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     {
         register ScriptSub *g __asm__("$2"); /* DEBT(REG): address the line endpoints through v0 */
         line->color0.packed = oppLineColor(0xF0F0F0F0);
-        __asm__(""); /* DEBT(ORDER): finish the colour store before loading the endpoint */
+        __asm__ volatile("" :  : "r"(col) : "memory"); /* DEBT(ORDER): finish the colour store before loading the endpoint */
         g = targets[0].endpoint;
         func_002B58B0(&line->position0, o, g->pos);
         line->color1.packed = oppLineColor(0xF00000F0);

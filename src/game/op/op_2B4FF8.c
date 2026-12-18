@@ -523,7 +523,7 @@ int func_002B6278(float *a, void *b, float *c)
     float m[4][4];
     float t[4];
     /* DEBT(REG): Count the nonzero test in a3 and keep a and b in s2/s3. */
-    register int nz asm("$7");
+    int nz;
     int x0, x2;
     float *pa = a;
     void *pb = b;
@@ -531,7 +531,7 @@ int func_002B6278(float *a, void *b, float *c)
     x0 = ((int *)c)[0];
     x2 = ((int *)c)[2];
     /* DEBT(ORDER): Clear the counter only after both loads. */
-    __asm__("");
+    __asm__ volatile("" : "+r"(nz) :  : "memory");
     nz = 0;
     if (x0 | x2) {
         /* DEBT(FAKE): The two nops and the opaque counter keep the original's explicit flag test. */
@@ -690,15 +690,15 @@ int op_point_get_line_circle(Vec4 *out0, Vec4 *out1, float cx, float cy, float r
     float dist2;
     float sy1 = y1;
     float sy0 = y0;
-    register float sx0 __asm__("$f21") = x0;
-    register float sx1 __asm__("$f20") = x1;
+    float sx0 = x0;
+    float sx1 = x1;
     int n;
     register Vec4 *pp0 __asm__("$4"); /* DEBT(REG): keep &p0 in $a0 across sq/lq */
 
     n = func_002B69A8(rx, ry, cx, cy, r, sx0, sy0, sx1, sy1);
     pp0 = &p0;
     __asm__ volatile("sq $0, 0(%0)" : : "r"(pp0) : "memory");
-    __asm__("" : "+r"(pp0)); /* DEBT(ORDER): keep pp0 ($a0) for lq 0($a0) */
+    __asm__("" : "+r"(pp0), "+f"(sx0), "+f"(sx1)); /* DEBT(ORDER): keep pp0 ($a0) for lq 0($a0) */
     __asm__ volatile("sq $0, 0(%0)" : : "r"(&p1) : "memory");
     p0.x = rx[0];
     p0.z = ry[0];

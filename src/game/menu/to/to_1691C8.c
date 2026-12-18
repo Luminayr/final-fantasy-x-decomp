@@ -1063,7 +1063,7 @@ void func_0016AC00(void)
     int count;
     int i;
     u8 *pkt;
-    register DmaChannel *ch __asm__("$23"); /* DEBT(REG): retain GIF channel in s7 across packet draws. */
+    DmaChannel *ch; /* DEBT(REG): retain GIF channel in s7 across packet draws. */
     To16AC00Ent *ent;
 
     pkt = Sg_PacketGetPtr();
@@ -1122,7 +1122,7 @@ void func_0016AC00(void)
                 x = fx + ox;
                 y = fy + oy;
             }
-            __asm__("" : : "m"(flag), "m"(mw), "m"(mh));
+            __asm__ volatile("" : "+r"(ch) : "m"(flag), "m"(mw), "m"(mh));
             w = ent->h08;
             h = ent->h0A;
             switch (ent->b110) {
