@@ -117,8 +117,7 @@ void func_0018B950(Sys597F00 *p)
 extern float D_00312EC0[4];
 extern u64 D_00312ED0;
 
-/* RGBA8 -> (hue, saturation, lightness, alpha) floats, n pixels. Tier 1: the VU0 block is one macro per instruction
- * with its branches written as C control flow. */
+/* RGBA8 -> (hue, saturation, lightness, alpha) floats, n pixels. */
 void func_0018BA08(float *dst, u32 *src, int n)
 {
     float v[4];
@@ -126,13 +125,6 @@ void func_0018BA08(float *dst, u32 *src, int n)
     float l[4];
     float h[4];
     int i;
-    register u32 t0 __asm__("$8"); /* DEBT(REG): scratch registers named by the original VU0 block */
-    register u32 t1 __asm__("$9"); /* DEBT(REG): as above */
-    /* DEBT(FAKE): $0 as a variable. The original block's hand-written branches are `bne $zero, $tN` (zero first) and
-     * unconditional `b`; `zero != tN` gives the operand order, and `if (zero == 0) goto` gives a `b` that keeps the
-     * dead nop after it reachable for the compiler (the assembler moves the preceding VU0 instruction into the delay
-     * slot, as in the original). */
-    register s32 zero __asm__("$0");
 
     VU0_LOAD_VF1_I(D_00312EC0, &D_00312ED0);
     for (i = 0; i < n; i++) {
@@ -142,65 +134,57 @@ void func_0018BA08(float *dst, u32 *src, int n)
         v[0] = (c << 4) & 0xFF0;
         v[1] = (c >> 4) & 0xFF0;
         v[2] = (c >> 12) & 0xFF0;
-        __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(v) : "memory");
-        __asm__ volatile("vitof12.xyz $vf4, $vf4");
-        __asm__ volatile("vmaxy.x $vf8, $vf4, $vf4y");
-        __asm__ volatile("vminiy.x $vf9, $vf4, $vf4y");
-        __asm__ volatile("vmaxz.x $vf8, $vf8, $vf4z");
-        __asm__ volatile("vminiz.x $vf9, $vf9, $vf4z");
-        __asm__ volatile("vadd.x $vf16, $vf8, $vf9");
-        __asm__ volatile("vmuly.x $vf16, $vf16, $vf1y");
-        __asm__ volatile("sqc2 $vf16, 0(%0)" : : "r"(l) : "memory");
-        __asm__ volatile("vsub.x $vf11, $vf8, $vf9");
-        __asm__ volatile("vadd.x $vf12, $vf8, $vf9");
-        __asm__ volatile("vdiv Q, $vf11x, $vf12x");
-        __asm__ volatile("vmulx.xyz $vf13, $vf4, $vf1x");
-        __asm__ volatile("vaddx.xyz $vf13, $vf13, $vf8x");
-        __asm__ volatile("vwaitq");
-        __asm__ volatile("vaddq.xyzw $vf14, $vf0, Q");
-        __asm__ volatile("sqc2 $vf14, 0(%0)" : : "r"(s) : "memory");
-        __asm__ volatile("vdiv Q, $vf0w, $vf11x");
-        __asm__ volatile("vsubx.x $vf0, $vf8, $vf4x");
-        __asm__ volatile("vsuby.x $vf0, $vf8, $vf4y");
-        __asm__ volatile("vnop");
-        __asm__ volatile("vnop");
-        __asm__ volatile("vnop");
-        __asm__ volatile("vnop");
-        __asm__ volatile("cfc2.ni %0, $vi16" : "=r"(t0));
-        __asm__ volatile("cfc2.ni %0, $vi16" : "=r"(t1));
-        __asm__ volatile("vmulq.xyz $vf13, $vf13, Q");
-        __asm__ volatile("andi %0, %0, 0x1" : "+r"(t0));
-        if (zero != t0) {
-            goto case_g; /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
-        __asm__ volatile("andi %0, %0, 0x1" : "+r"(t1));
-        if (zero != t1) {
-            goto case_b; /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
-        __asm__ volatile("nop\n"
+        __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                         "vitof12.xyz $vf4, $vf4\n"
+                         "vmaxy.x  $vf8, $vf4, $vf4y\n"
+                         "vminiy.x $vf9, $vf4, $vf4y\n"
+                         "vmaxz.x  $vf8, $vf8, $vf4z\n"
+                         "vminiz.x $vf9, $vf9, $vf4z\n"
+                         "vadd.x   $vf16, $vf8, $vf9\n"
+                         "vmuly.x  $vf16, $vf16, $vf1y\n"
+                         "sqc2     $vf16, 0(%1)\n"
+                         "vsub.x   $vf11, $vf8, $vf9\n"
+                         "vadd.x   $vf12, $vf8, $vf9\n"
+                         "vdiv     Q, $vf11x, $vf12x\n"
+                         "vmulx.xyz $vf13, $vf4, $vf1x\n"
+                         "vaddx.xyz $vf13, $vf13, $vf8x\n"
+                         "vwaitq\n"
+                         "vaddq.xyzw $vf14, $vf0, Q\n"
+                         "sqc2     $vf14, 0(%2)\n"
+                         "vdiv     Q, $vf0w, $vf11x\n"
+                         "vsubx.x  $vf0, $vf8, $vf4x\n"
+                         "vsuby.x  $vf0, $vf8, $vf4y\n"
+                         "vnop\n"
+                         "vnop\n"
+                         "vnop\n"
+                         "vnop\n"
+                         "cfc2.ni  $8, $vi16\n"
+                         "cfc2.ni  $9, $vi16\n"
+                         "vmulq.xyz $vf13, $vf13, Q\n"
+                         "andi     $8, $8, 0x1\n"
+                         "bne      $0, $8, 1f\n"
+                         "andi     $9, $9, 0x1\n"
+                         "bne      $0, $9, 2f\n"
+                         "nop\n"
                          "vsubx.y  $vf15, $vf13, $vf13x\n"
                          "vaddz.y  $vf15, $vf13, $vf0z\n"
-                         "vaddy.x  $vf15, $vf0, $vf15y");
-        if (zero == 0) {
-            goto join; /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
-        __asm__ volatile("nop");
-    case_g:
-        __asm__ volatile("vsuby.z  $vf15, $vf13, $vf13y\n"
-                         "vaddz.x  $vf15, $vf0, $vf15z");
-        if (zero == 0) {
-            goto join; /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
-        __asm__ volatile("nop");
-    case_b:
-        __asm__ volatile("vsubz.x  $vf15, $vf13, $vf13z\n"
-                         "vaddz.x  $vf15, $vf13, $vf0z");
-    join:
-        __asm__ volatile("vmuli.x  $vf15, $vf15, I\n"
-                         "sqc2     $vf15, 0(%0)"
+                         "vaddy.x  $vf15, $vf0, $vf15y\n"
+                         "b        3f\n"
+                         "nop\n"
+                         "1:\n"
+                         "vsuby.z  $vf15, $vf13, $vf13y\n"
+                         "vaddz.x  $vf15, $vf0, $vf15z\n"
+                         "b        3f\n"
+                         "nop\n"
+                         "2:\n"
+                         "vsubz.x  $vf15, $vf13, $vf13z\n"
+                         "vaddz.x  $vf15, $vf13, $vf0z\n"
+                         "3:\n"
+                         "vmuli.x  $vf15, $vf15, I\n"
+                         "sqc2     $vf15, 0(%3)"
                          :
-                         : "r"(h)
-                         : "memory");
+                         : "r"(v), "r"(l), "r"(s), "r"(h)
+                         : "$8", "$9", "memory");
         dst[0] = h[0];
         dst[1] = s[0];
         dst[2] = l[0];
@@ -217,8 +201,7 @@ void func_0018BA08(float *dst, u32 *src, int n)
 extern float D_00312EE0[4];
 extern u64 D_00312EF0;
 
-/* RGBA8 -> (hue, saturation, value, alpha) floats, n pixels. Tier 1: the VU0 block is one macro per instruction with
- * its branches written as C control flow. */
+/* RGBA8 -> (hue, saturation, value, alpha) floats, n pixels. */
 void func_0018BC00(void *dst_p, void *src_p, int n)
 {
     float *dst;
@@ -231,11 +214,6 @@ void func_0018BC00(void *dst_p, void *src_p, int n)
     int f1;
     int f2;
     int i;
-    register u32 t0 __asm__("$8"); /* DEBT(REG): scratch registers named by the original VU0 block */
-    register u32 t1 __asm__("$9"); /* DEBT(REG): as above */
-    register u32 t2 __asm__("$10"); /* DEBT(REG): as above */
-    /* DEBT(FAKE): $0 as a variable, see func_0018BA08 */
-    register s32 zero __asm__("$0");
 
     VU0_LOAD_VF1_I(D_00312EE0, &D_00312EF0);
     dst = (float *)dst_p;
@@ -250,63 +228,57 @@ void func_0018BC00(void *dst_p, void *src_p, int n)
         v[0] = r;
         v[1] = (c >> 4) & 0xFF0;
         v[2] = (c >> 12) & 0xFF0;
-        __asm__ volatile("lqc2 $vf4, 0(%0)" : : "r"(v) : "memory");
-        __asm__ volatile("vitof12.xyz $vf4, $vf4");
-        __asm__ volatile("vmaxy.x $vf8, $vf4, $vf4y");
-        __asm__ volatile("vminiy.x $vf9, $vf4, $vf4y");
-        __asm__ volatile("vmaxz.x $vf8, $vf8, $vf4z");
-        __asm__ volatile("vminiz.x $vf9, $vf9, $vf4z");
-        __asm__ volatile("sqc2 $vf8, 0(%0)" : : "r"(m) : "memory");
-        __asm__ volatile("vsub.x $vf10, $vf8, $vf9");
-        __asm__ volatile("vdiv Q, $vf10x, $vf8x");
-        __asm__ volatile("vwaitq");
-        __asm__ volatile("vaddq.x $vf11, $vf0, Q");
-        __asm__ volatile("sqc2 $vf11, 0(%0)" : : "r"(s) : "memory");
-        __asm__ volatile("vdiv Q, $vf0w, $vf10x");
-        __asm__ volatile("vsubx.x $vf0, $vf8, $vf4x");
-        __asm__ volatile("vsuby.x $vf0, $vf8, $vf4y");
-        __asm__ volatile("vsubz.x $vf0, $vf8, $vf4z");
-        __asm__ volatile("vnop");
-        __asm__ volatile("vnop");
-        __asm__ volatile("cfc2.ni %0, $vi17" : "=r"(t0));
-        __asm__ volatile("cfc2.ni %0, $vi17" : "=r"(t1));
-        __asm__ volatile("cfc2.ni %0, $vi17" : "=r"(t2));
-        __asm__ volatile("andi %0, %0, 0x8" : "+r"(t0));
-        __asm__ volatile("andi %0, %0, 0x8" : "+r"(t1));
-        __asm__ volatile("andi %0, %1, 0x8" : "=r"(t2) : "r"(t1));
-        if (zero != t0) {
-            goto case_g; /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
-        if (zero != t1) {
-            goto case_b; /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
-        __asm__ volatile("nop\n"
+        __asm__ volatile("lqc2     $vf4, 0(%0)\n"
+                         "vitof12.xyz $vf4, $vf4\n"
+                         "vmaxy.x  $vf8, $vf4, $vf4y\n"
+                         "vminiy.x $vf9, $vf4, $vf4y\n"
+                         "vmaxz.x  $vf8, $vf8, $vf4z\n"
+                         "vminiz.x $vf9, $vf9, $vf4z\n"
+                         "sqc2     $vf8, 0(%1)\n"
+                         "vsub.x   $vf10, $vf8, $vf9\n"
+                         "vdiv     Q, $vf10x, $vf8x\n"
+                         "vwaitq\n"
+                         "vaddq.x  $vf11, $vf0, Q\n"
+                         "sqc2     $vf11, 0(%2)\n"
+                         "vdiv     Q, $vf0w, $vf10x\n"
+                         "vsubx.x  $vf0, $vf8, $vf4x\n"
+                         "vsuby.x  $vf0, $vf8, $vf4y\n"
+                         "vsubz.x  $vf0, $vf8, $vf4z\n"
+                         "vnop\n"
+                         "vnop\n"
+                         "cfc2.ni  $8, $vi17\n"
+                         "cfc2.ni  $9, $vi17\n"
+                         "cfc2.ni  $10, $vi17\n"
+                         "andi     $8, $8, 0x8\n"
+                         "andi     $9, $9, 0x8\n"
+                         ".set noreorder\n"
+                         "bne      $0, $8, 1f\n"
+                         "andi     $10, $9, 0x8\n"
+                         ".set reorder\n"
+                         "bne      $0, $9, 2f\n"
+                         "nop\n"
                          "vsuby.x  $vf12, $vf4, $vf4y\n"
                          "vmulq.x  $vf12, $vf12, Q\n"
-                         "vaddw.x  $vf12, $vf12, $vf1w");
-        if (zero == 0) {
-            goto join; /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
-        __asm__ volatile("nop");
-    case_g:
-        __asm__ volatile("vsubz.y  $vf12, $vf4, $vf4z\n"
+                         "vaddw.x  $vf12, $vf12, $vf1w\n"
+                         "b        3f\n"
+                         "nop\n"
+                         "1:\n"
+                         "vsubz.y  $vf12, $vf4, $vf4z\n"
                          "vaddy.x  $vf12, $vf0, $vf12y\n"
-                         "vmulq.x  $vf12, $vf12, Q");
-        if (zero == 0) {
-            goto join; /* DEBT(GOTO): preserve ee-gcc CFG */
-        }
-        __asm__ volatile("nop");
-    case_b:
-        __asm__ volatile("vsubx.z  $vf12, $vf4, $vf4x\n"
+                         "vmulq.x  $vf12, $vf12, Q\n"
+                         "b        3f\n"
+                         "nop\n"
+                         "2:\n"
+                         "vsubx.z  $vf12, $vf4, $vf4x\n"
                          "vaddz.x  $vf12, $vf0, $vf12z\n"
                          "vmulq.x  $vf12, $vf12, Q\n"
-                         "vaddz.x  $vf12, $vf12, $vf1z");
-    join:
-        __asm__ volatile("vmulx.x  $vf12, $vf12, $vf1x\n"
-                         "sqc2     $vf12, 0(%0)"
+                         "vaddz.x  $vf12, $vf12, $vf1z\n"
+                         "3:\n"
+                         "vmulx.x  $vf12, $vf12, $vf1x\n"
+                         "sqc2     $vf12, 0(%3)"
                          :
-                         : "r"(h), "r"(&f0), "r"(&f1), "r"(&f2)
-                         : "memory");
+                         : "r"(v), "r"(m), "r"(s), "r"(h), "r"(&f0), "r"(&f1), "r"(&f2)
+                         : "$8", "$9", "$10", "memory");
         dst[0] = h[0];
         dst[1] = s[0];
         dst[2] = m[0];
