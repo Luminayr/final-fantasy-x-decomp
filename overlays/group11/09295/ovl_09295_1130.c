@@ -5,17 +5,16 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 static inline void copy_vec(void *dst, void *src)
 {
     __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory");
 }
 
-extern u8 D_01B0DC20[];
 
 extern int func_001B6E48(s32, void *);
 extern ShapeParticle *func_01B05DB0(void);
 extern BounceParticle *func_01B061F8(void);
-extern void func_01B05118(void *, void *, void *);
 extern void func_01B056A8(ShapePlayer *, ShapeAnimation *);
 
 void ovl_09295_1130(P8CharacterPath *arg)

@@ -1,3 +1,4 @@
+#include "externs.h"
 typedef struct {
     unsigned char pad0[0x124];
     unsigned short flags;
@@ -7,8 +8,6 @@ typedef struct {
 } OvlPoolItem_09382_4530;
 
 extern OvlPoolItem_09382_4530 *g_ovl_pool;
-extern int g_ovl_pool_idx;
-extern int g_ovl_pool_max;
 
 void ovl_09382_4530(OvlPoolItem_09382_4530 *pool, int count) {
     int i;

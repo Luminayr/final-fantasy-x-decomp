@@ -1,5 +1,6 @@
 #include "p8_motion.h"
 #include "p8_particle_setup.h"
+#include "externs.h"
 /* Shared 09391/09535 effect init (564 B). */
 
 typedef struct {
@@ -20,13 +21,11 @@ extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
 extern P8MotCmd g_ovl_dat_04e0[];
-extern int g_ovl_6430;
 extern P8Motion g_ovl_6438;
 extern u8 g_ovl_6460[];
 extern void *g_ovl_ptr_64e0;
 extern P8PppMgr g_ovl_mgr;
 extern void *g_ovl_ptr_6528;
-extern void *g_ovl_ptr_652c;
 
 extern u8 *func_001E58F8(int, int *);
 extern void fn_ovl_0b98(void);

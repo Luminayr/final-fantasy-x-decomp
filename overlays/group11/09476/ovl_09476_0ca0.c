@@ -1,10 +1,9 @@
 #include "common.h"
 
 #include "../../types/Ovl09476Work.h"
+#include "externs.h"
 
 extern int D_01B08798;
-extern u8 D_01B087A0[];
-extern void *D_01B087E4;
 extern Ovl09476Work *D_01B08868;
 
 extern void func_001CDDD8(int);

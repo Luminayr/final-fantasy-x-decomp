@@ -3,10 +3,9 @@
 #include "ffx/types.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern ShapeDrawParams D_01B00720;
 extern ScaledImpactParticle *D_01B06D68;
-extern s32 D_01B06D70;
-extern s32 D_01B06D74;
 
 void func_01B03408(float *, float *);
 void *func_002CD590(void *, ShapeDrawParams *);

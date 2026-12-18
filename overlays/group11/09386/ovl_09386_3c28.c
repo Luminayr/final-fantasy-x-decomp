@@ -1,5 +1,4 @@
-extern int g_ovl_state_44;
-extern void *g_ovl_ptr_374;
+#include "externs.h"
 extern int fn_sys_29b830(int);
 extern int fn_sys_2d0570(int);
 extern int fn_sys_294578(int);

@@ -1,5 +1,6 @@
 #include "three_pass_mesh_state.h"
 #include "vu0.h"
+#include "externs.h"
 
 extern s32 D_01B0C064;
 extern s32 D_01B0C084;
@@ -9,11 +10,9 @@ extern MeshEffect09630 *D_01B0C0B0;
 extern void func_01B04DA8(s32, void *, s32);
 extern float func_01B04C80(s32);
 extern void func_01B06018(s32, void *);
-extern void func_01B06598(s32, void *, void *);
 extern void func_01B05B10(s32, s32);
 extern void func_01B05A70(s32, s32);
 extern void func_01B059E8(s32, s32);
-extern void func_01B08500(void *, void *, void *);
 extern void func_01B01060(void);
 
 void func_01B036E8(void) {

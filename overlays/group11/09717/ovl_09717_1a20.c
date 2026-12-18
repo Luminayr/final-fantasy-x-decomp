@@ -8,6 +8,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x60];
     float f60;
@@ -94,7 +95,6 @@ typedef struct {
     int w38;
 } OvlEvt;
 
-extern int g_ovl_9880;
 extern P8PppMgr g_ovl_9888;
 extern void *g_ovl_98c8;
 extern void *g_ovl_98cc;
@@ -102,7 +102,6 @@ extern P9Vm g_ovl_98d0;
 extern P9Vm g_ovl_9930;
 extern Ovl09717Work *g_ovl_998c;
 extern void *g_ovl_9990;
-extern u8 g_ovl_f140[];
 extern u8 g_work_1beb540[];
 extern int g_ovl_1540[2];
 extern void *g_ovl_1754;

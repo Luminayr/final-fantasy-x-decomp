@@ -2,6 +2,7 @@
 #include "ffx/oef2.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     void *p00;
     int w04;
@@ -13,10 +14,7 @@ typedef struct {
 
 extern u8 D_01C17FD0[];
 extern u8 D_01B009A0[];
-extern u8 D_01B009B8[];
-extern u8 D_01B009D8[];
 extern u8 D_01B00050[];
-extern u8 D_01B0DEC0[];
 extern u8 D_01B97FD0[];
 extern u8 D_01B01460[];
 extern void *D_01B0004C;

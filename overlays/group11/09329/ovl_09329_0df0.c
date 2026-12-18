@@ -2,6 +2,7 @@
 #include "vu0.h"
 
 #include "ovl_vec.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0xD0];
     Vec4 vecD0;
@@ -25,11 +26,9 @@ typedef struct {
     u8 pad29A[0x6];
 } Work2A0_09329;
 
-extern u8 D_01B07358[];
 extern Obj130_09329 D_01B062E0[];
 
 extern void func_01B03F88(void *, void *, s32, s32, s32, s32, float);
-extern void func_01B010B8(void *);
 
 void ovl_09329_0df0(Work2A0_09329 *s2)
 {

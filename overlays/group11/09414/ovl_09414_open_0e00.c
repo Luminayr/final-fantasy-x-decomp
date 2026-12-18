@@ -4,14 +4,13 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x70];
 } PartPool70;
 
 extern int D_01B00454;
-extern int D_01B00458;
 extern void *D_01B0045C;
-extern void *D_01B0046C;
 extern HeapCfg *D_01B00474;
 extern HeapMgr D_01B00478;
 extern Slot80 D_01B004B0;

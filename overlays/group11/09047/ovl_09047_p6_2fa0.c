@@ -4,10 +4,9 @@
 #include "p6_overlay.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern void *D_01B0004C;
 extern T6_PrOps D_01B00050;
-extern void *D_01B004D8;
-extern u8 D_01B008A0[];
 extern P6Node D_01B008B8;
 extern P6Node D_01B008D8;
 extern u8 D_01B02580[];

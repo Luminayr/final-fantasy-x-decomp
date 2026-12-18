@@ -1,6 +1,7 @@
 #include "p8_motion.h"
 #include "p9_vm.h"
 #include "common.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad000[0x260];
@@ -14,8 +15,6 @@ typedef struct {
     int w5D0;           /* 0x5D0 */
 } Obj9716;
 
-extern int D_01B07E00;
-extern u8 D_01B07E08[];
 extern int D_01B07E4C;
 extern P9Vm D_01B07E50;
 extern P8Motion D_01B07EB0;
@@ -24,7 +23,6 @@ extern Obj9716 *D_01B07ED0;
 
 extern int func_01B07AB0(P9Vm *);
 extern int func_01B03D30(P8Motion *);
-extern void func_01B048D0(void *);
 extern int func_01B04C90(void *, int);
 extern void func_01B01778(void);
 extern void func_001CDDD8(int);

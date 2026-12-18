@@ -2,19 +2,18 @@
 #include "flight.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
+#include "externs.h"
 
 extern u8 D_01B82540[];
 extern u8 *D_01B06320;
 extern u8 *D_01B06324;
 extern u8 *D_01B06070;
-extern u8 D_01B0B910[];
 extern u8 D_01B00040[];
 extern u8 D_01B05FF0[];
 extern u8 D_01B003D8[];
 extern Flight D_01B05D50;
 extern void D_01B00C48(Flight *);
 extern void D_01B00DA0(Flight *);
-extern s32 D_01B06074;
 extern P8Motion D_01B05D28;
 extern const P8MotCmd D_01B00418[];
 extern void D_01B00B88(P8Task *);
@@ -23,7 +22,6 @@ extern void D_01B00BB8(P8Task *);
 extern void func_01B03AA8(void *, void *, void *, s32);
 extern void func_01B01260(s32, void *, s32);
 extern float func_01B01138(s32);
-extern void func_01B03308(void *, void *, void *);
 extern void func_01B048B0(void *, void *, void *);
 extern void func_01B049B8(void *, void *, void *);
 extern void func_01B05128(AnimatedTrail *, ShapeAnimation *, P9Vec *);

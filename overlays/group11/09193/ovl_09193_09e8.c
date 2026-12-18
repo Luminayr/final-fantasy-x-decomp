@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "p8_motion.h"
 #include "p8_effects.h"
+#include "externs.h"
 
 extern unsigned char g_ovl_buf[];
 extern unsigned char g_ovl_dat_0040[];
@@ -11,8 +12,6 @@ extern unsigned char g_ovl_dat_40f0[];
 extern P8Motion g_ovl_dat_5048;
 extern P8PObj g_ovl_obj_5070;
 extern P8SoundFollower g_ovl_cam;
-extern int g_ovl_t0;
-extern int g_ovl_t1;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_objs[];
 extern unsigned char *g_ovl_ptr_5970;

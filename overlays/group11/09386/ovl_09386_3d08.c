@@ -1,12 +1,10 @@
 typedef unsigned char u8;
 typedef unsigned short u16;
 #include "../../types/Msg1_09386.h"
+#include "externs.h"
 typedef struct { void *a; u8 b04; u8 b05; u8 pad[2]; } MsgStep;
 
-extern int g_ovl_state_44;
 extern void *g_ovl_ptr_48;
-extern void *g_ovl_ptr_4c;
-extern void *g_ovl_ptr_374;
 extern u8 g_ovl_b_754;
 extern u8 g_ovl_dat_740[];
 extern u8 g_ovl_dat_530[];

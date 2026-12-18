@@ -1,9 +1,8 @@
 #include "ovl_resident.h"
+#include "externs.h"
 typedef unsigned char u8;
 
-extern int g_ovl_9880;
 extern int g_ovl_9884;
-extern u8 g_ovl_f140[];
 
 extern void func_01B04710(void);
 extern void func_01B04DF8(void);

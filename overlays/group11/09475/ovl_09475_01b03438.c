@@ -1,10 +1,9 @@
 #include "triangle_scene.h"
 #include "vu0.h"
+#include "externs.h"
 
-extern u8 D_01B09F20[];
 
 extern void func_01B03E48(s32, s32, float *, void *);
-extern void func_01B062C8(void *, void *, s32, s32, s32, void *, float);
 
 void func_01B03438(void) {
     float vec[4];

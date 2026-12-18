@@ -4,6 +4,7 @@
 
 #include "ovl_vec.h"
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x4];
     s32 w04;
@@ -28,11 +29,9 @@ extern Work62B0_09249_1068 *D_01B062B0;
 extern Obj5E8 D_01B005E8;
 extern P8Motion D_01B06290;
 extern const P8MotCmd D_01B00560[];
-extern u8 D_01B0BA10[];
 
 extern s32 func_01B02D00(s32);
 extern float func_01B015D0(s32);
-extern void func_01B016F8(s32, void *, s32);
 extern void func_01B02968(s32, void *);
 extern void func_01B02EE8(s32, void *, void *);
 extern void func_01B03150(int, P8Motion *, const P8MotCmd *);

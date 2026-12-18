@@ -3,6 +3,7 @@
 #include "p8_types.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x10];
     float f10;
@@ -43,12 +44,9 @@ typedef struct {
 
 extern int D_01B006F8[];
 extern int D_01B00708[];
-extern u8 D_01B09D38[];
 extern Obj9397_B *D_01B09E00;
 extern void func_01B02788(P8Task *);
 
-extern void func_01B08FF0(void *, int);
-extern void func_01B09440(void *, int, int, float, float);
 extern void func_01B099B8(void *, int, float *, int);
 extern void func_01B09988(void *, int, float *, int);
 extern P8Task *func_01B05C90(P8TaskFn);

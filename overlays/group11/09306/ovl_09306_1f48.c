@@ -1,5 +1,6 @@
 #include "effect_character.h"
 #include "ovl_resident.h"
+#include "externs.h"
 /* PAL 0x01B01F48: effect state machine (particle setup, fades, target messages). */
 
 typedef struct Obj1F48 {
@@ -53,10 +54,8 @@ typedef struct Sub1040_09306_1f48 {
     s32 w28; /* 0x28 */
 } Sub1040_09306_1f48;
 
-extern s32 D_01B005A8;
 extern u8 D_01B005B8;
 extern u8 D_01B00760[];
-extern u8 D_01B00988[];
 extern P5Chr D_01B009F0;
 extern P5Chr D_01B009F0_b;
 extern P5Chr D_01B009F0_c;
@@ -66,9 +65,7 @@ extern void *D_01B00F68;
 extern u8 D_01B00FB0[];
 extern Sub0FF0 D_01B00FF0;
 extern Sub1040_09306_1f48 D_01B01040;
-extern u8 D_01B011E0[];
 extern u8 D_01B01230[];
-extern u8 D_01B01270[];
 extern Sub12E0 D_01B012E0;
 extern Sub1340 D_01B01340;
 extern Sub14F0 D_01B014F0;

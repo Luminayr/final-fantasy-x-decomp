@@ -3,16 +3,15 @@
 
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern P8PObj g_slots_6c20[];
 extern void g_data_4210(P8PObj *);
 extern P8PppMgr g_mgr_7258;
 extern u8 g_buf_7210[];
-extern u8 g_buf_c960[];
 extern u8 g_data_0570[];
 
 extern P8PObj *func_01B03C70(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
-extern void func_01B033F8(void *, void *, void *);
 
 void ovl_09304_0e78(ParticleProjectile *o)
 {

@@ -1,8 +1,7 @@
 #include "impact_particle.h"
+#include "externs.h"
 extern ScaledImpactParticle *D_01B06D68;
 extern s32 D_01B06D6C;
-extern s32 D_01B06D70;
-extern s32 D_01B06D74;
 extern void D_01B014D8(P8Task *);
 
 extern P8Task *func_1B042F8(P8TaskFn);

@@ -4,6 +4,7 @@
 #include "p8_types.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct Slot9397_D {
     u8 pad00[0xC4];
     float fC4;
@@ -62,13 +63,10 @@ typedef struct {
     void *p1440;
 } Obj9397_D;
 
-extern u8 D_01B09D38[];
 extern Obj9397_D *D_01B09E00;
-extern u8 *D_01B09E04;
 extern void func_01B02D48(Slot9397_D *);
 
 extern void func_01B05FF0(void *, void *, int, int, int, void *, float);
-extern void func_01B08FF0(void *, int);
 extern void func_01B09160(ParticleShake *, int);
 extern float func_01B06AD8(float, float, float, float);
 extern void func_01B03C20(int, void *);
@@ -81,7 +79,6 @@ extern P8Task *func_01B05C90(P8TaskFn);
 extern void func_01B05E58(P8Task *);
 extern void func_01B09988(void *, int, void *, int);
 extern void func_01B099B8(void *, int, void *, int);
-extern void func_01B09440(void *, int, int, float, float);
 extern void func_01B06460(void *, void *);
 
 void func_01B02D90(Slot9397_D *a0)

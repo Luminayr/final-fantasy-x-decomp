@@ -1,6 +1,5 @@
-extern void *D_006A3924;
+#include "externs.h"
 extern unsigned char D_01B007B8[];
-extern void func_00267530(void *);
 
 int func_01B03D88(void *a0)
 {

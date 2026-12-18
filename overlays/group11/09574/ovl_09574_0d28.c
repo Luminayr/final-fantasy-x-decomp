@@ -1,7 +1,6 @@
 #include "particle_runtime.h"
+#include "externs.h"
 
-extern float D_01B0079C;
-extern void *D_01B007D4;
 extern HeapCfg *D_01B007D8;
 extern HeapMgr D_01B007E0;
 extern void *D_01B00920;

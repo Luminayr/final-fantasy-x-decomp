@@ -7,10 +7,9 @@ typedef unsigned long u64;
 
 #include "../../types/SprQword.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern SprQword D_006F2D40;
-extern u8 g_ovl_mgr[];
-extern void *g_ovl_ptr_6b94;
 
 extern void fn_ovl_3a88(void *, void *);
 

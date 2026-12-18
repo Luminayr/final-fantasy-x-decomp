@@ -3,16 +3,15 @@
 #include "particle_flight.h"
 #include "vu0.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern P8Motion D_01B064B8;
-extern u8 D_01B064E0[];
 extern P8PppMgr D_01B06528;
 extern void *D_01B0656C;
 extern void D_01B00880(P8Task *);
 extern void D_01B04650(P8PObj *);
 
 extern int func_01B03210(P8Motion *);
-extern void func_01B01770(s32, void *, s32);
 extern void func_01B03A10(void *, void *);
 extern s32 func_01B03870(void *);
 extern s32 func_01B04170(void *, void *);

@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "p9_vm.h"
 #include "scene.h"
+#include "externs.h"
 
 extern u8 D_01B00040[];
 extern P9Word D_01B00458[];
@@ -9,8 +10,6 @@ extern void D_01B016F0(P8Task *);
 extern void *D_01B08FD0;
 extern P9Vm D_01B08FD8;
 extern void *D_01B0905C;
-extern void *D_01B09060;
-extern u8 D_01B0F660[];
 extern u8 D_01B84980[];
 
 extern void func_01B01760(void);

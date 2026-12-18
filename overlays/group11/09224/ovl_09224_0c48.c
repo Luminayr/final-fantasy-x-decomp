@@ -1,13 +1,11 @@
 #include "flight.h"
 #include "ovl_resident.h"
+#include "externs.h"
 extern void D_01B04120(P8PObj *);
 extern u8 D_01B06030[];
-extern u8 D_01B0B910[];
 extern u8 D_01B00400[];
-extern s32 D_01B06074;
 
 extern FlightParticle *func_01B05650(void);
-extern void func_01B03308(void *, void *, void *);
 
 void ovl_09224_0c48(Flight *flight)
 {

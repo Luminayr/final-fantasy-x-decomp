@@ -1,11 +1,9 @@
 #include "p8_types.h"
+#include "externs.h"
 /* 09724 main update (236 B). */
 
 extern int g_ovl_52fc;
-extern void *g_ovl_ptr_5310;
-extern float g_ovl_ang;
 extern u8 g_ovl_mgr[];
-extern void *g_ovl_ptr_7964;
 
 extern void fn_ovl_09d0(P8Task *);
 extern int fn_ovl_3d50(void *, void *);

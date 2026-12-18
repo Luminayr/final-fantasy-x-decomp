@@ -1,6 +1,7 @@
 /* PAL 0x01B02500, container 09306 (1,292 B). */
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct Obj2500 {
     u8 pad00[0x18];
@@ -64,11 +65,9 @@ typedef struct Sub1740 {
 
 extern void *D_01B005A0;
 extern void *D_01B005A0_b;
-extern s32 D_01B005A8;
 extern u8 D_01B006D0[];
 extern u8 D_01B00700[];
 extern u8 D_01B00730[];
-extern u8 D_01B00988[];
 extern u8 D_01B00988_c[];
 extern u8 D_01B00988_d[];
 extern u8 D_01B00988_e[];
@@ -78,8 +77,6 @@ extern Sub0F10 D_01B00F10;
 extern Sub0FB0 D_01B00FB0;
 extern Sub1040 D_01B01040;
 extern Sub1080 D_01B01080;
-extern u8 D_01B011E0[];
-extern u8 D_01B01270[];
 extern Sub12B0 D_01B012B0;
 extern Sub1310 D_01B01310;
 extern Sub1740 D_01B01740[2];

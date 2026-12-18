@@ -2,6 +2,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x80];
     float mat80[16];
@@ -37,8 +38,6 @@ typedef struct {
 } Work9434_09434;
 
 extern Work9434_09434 *g_work;
-extern u8 g_mgr[];
-extern u8 g_res_data[];
 extern u8 g_6a8[];
 extern u8 g_6c0[];
 extern u8 g_4778[];
@@ -46,8 +45,6 @@ extern u8 g_4778[];
 extern int ovl_get_se(int);
 extern void ovl_1d58(int, int, int, void *);
 extern void ovl_1e78(int, int, void *);
-extern void ovl_get_pos(int, void *, int);
-extern float ovl_get_scale(int);
 extern float ovl_get_dist(int);
 extern void ovl_cam_set(void *, void *, void *);
 extern void ovl_spawn(void *, void *, int, int, int, void *, float);

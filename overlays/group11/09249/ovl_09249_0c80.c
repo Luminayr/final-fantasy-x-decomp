@@ -4,6 +4,7 @@
 #include "ffx/chr_shade.h"
 #include "vu0.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     P8PObj objs[3];     /* 0x000..0x38F */
@@ -30,8 +31,6 @@ typedef struct {
 } Work62B0_09249;
 
 extern Work62B0_09249 *D_01B062B0;
-extern u8 D_01B062C0[];
-extern u8 D_01B0BA10[];
 extern u8 D_01B00518[];
 extern u8 D_01B00548[];
 extern u8 D_01B045B8[];
@@ -42,7 +41,6 @@ extern void func_01B01068(void);
 extern void func_01B05A98(void *, float, float, s32, s32);
 extern P8PObj *func_01B04018(void *, void *, s32, s32, s32, void *, float);
 extern void func_01B037A0(void *, void *, void *);
-extern void func_01B016F8(s32, void *, s32);
 extern float func_01B04B38(float, float, float, float, float);
 extern struct Chr *func_01B01540(s32);
 extern void func_01B03438(P8Motion *, s32);

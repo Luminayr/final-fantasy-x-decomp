@@ -5,13 +5,10 @@
 #include "p9_vm.h"
 #include "common.h"
 #include "ffx/op_timed.h"
+#include "externs.h"
 
 extern int D_01B081A8;
-extern int D_01B081AC;
 extern int D_01B081B0;
-extern int D_01B081B4;
-extern int D_01B081B8;
-extern int D_01B080D0;
 
 void func_01B00FF8(void *arg0, void *arg1);
 int func_01B01ED0(int a0);

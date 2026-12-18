@@ -5,6 +5,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 static inline void copy_vec(void *dst, void *src)
 {
     __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory");
@@ -16,11 +17,9 @@ extern u8 *D_01B06568;
 extern u8 *D_01B0656C;
 extern u8 *D_01B06520;
 extern P8PppMgr D_01B06528;
-extern u8 D_01B0B8E0[];
 extern u8 D_01B00040[];
 extern float D_01B003D8[];
 extern P8Targets D_01B00478;
-extern u8 D_01B064E0[];
 extern u8 D_01B003F0[];
 extern P8Motion D_01B064B8;
 extern const P8MotCmd D_01B00420[];
@@ -28,7 +27,6 @@ extern const P8MotCmd D_01B00420[];
 extern void func_01B03FB8(void *, void *, void *, s32);
 extern void func_01B063C8(void *, s32);
 extern float func_01B01648(s32);
-extern void func_01B01770(s32, void *, s32);
 extern void func_01B04EC8(void *, void *, void *);
 extern P8PObj *func_01B06418(void);
 extern P8PObj *func_01B04090(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);

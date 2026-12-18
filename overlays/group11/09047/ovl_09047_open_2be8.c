@@ -2,6 +2,7 @@
  * .text: 0x01B02BE8..0x01B02F34 (1 function).
  */
 #include "p6_character_group.h"
+#include "externs.h"
 
 typedef struct {
     void *w00;
@@ -10,8 +11,6 @@ typedef struct {
     float f0C;
 } ArgRot;
 
-extern void *D_01B004D8;
-extern int D_01B004DC;
 extern u8 D_01B00600[];
 extern P6RotNode30 D_01B00660;
 extern P6Obj150 D_01B00690;

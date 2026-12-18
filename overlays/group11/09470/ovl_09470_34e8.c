@@ -25,6 +25,7 @@ typedef struct {
 } Call1;
 
 #include "../../types/Call2.h"
+#include "externs.h"
 
 typedef struct {
     void *p00;
@@ -80,8 +81,6 @@ extern void func_1B048E0(Call8 *);
 extern void func_1B04A90(Call1 *);
 
 extern u8 D_01B00880;
-extern u8 D_01B00898;
-extern u8 D_01B00670;
 extern u8 D_01B00610;
 extern u8 D_01B008B8;
 

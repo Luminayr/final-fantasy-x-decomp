@@ -3,6 +3,7 @@
 /* 09290 effect init (616 B). */
 
 #include "vu0.h"
+#include "externs.h"
 
 typedef struct {
     float p0[4];
@@ -21,7 +22,6 @@ extern const P8MotCmd g_ovl_dat_0600[];
 extern u8 g_ovl_dat_42e8[];
 extern P8Motion g_ovl_50e8;
 extern Ovl09290Arc g_ovl_5110;
-extern int g_ovl_5f9c;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_5fe0[];
 extern void *g_ovl_ptr_64a0;
@@ -30,13 +30,11 @@ extern void *g_ovl_ptr_64a4;
 extern void fn_ovl_0cb8(P8Task *);
 extern void fn_ovl_0d48(P8Task *);
 extern float fn_ovl_1300(int);
-extern void fn_ovl_1428(int, void *, int);
 extern void fn_ovl_2e10(int, P8Motion *, const P8MotCmd *);
 extern void fn_ovl_34d0(void *, void *, void *);
 extern P8Task *fn_ovl_39e8(P8TaskFn);
 extern void fn_ovl_3bb0(P8Task *);
 extern void fn_ovl_3c70(void *, void *, void *, int);
-extern int fn_ovl_3d48(void *, void *, float, int, int, int, void *);
 extern void fn_ovl_4b80(void *, void *, void *);
 
 static inline void copy_vec(float *dst, float *src)

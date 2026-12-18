@@ -3,6 +3,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef union {
     u_long128 q;
     float f[4];
@@ -12,8 +13,6 @@ typedef struct {
     VecQ row[4];
 } Mat4;
 
-extern s32 D_01B10478;
-extern s32 D_01B1047C;
 
 extern void func_01B06120(void *, void *);
 

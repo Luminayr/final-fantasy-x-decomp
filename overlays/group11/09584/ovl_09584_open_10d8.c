@@ -5,15 +5,11 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
-extern void *D_006A3BCC;
+#include "externs.h"
 
-extern void *D_01B00910;
 extern HeapCfg *D_01B00920;
 extern HeapMgr D_01B00928;
 extern Slot80 D_01B00C60[];
-extern int D_01B00D60;
-extern int D_01B00D68[9];
-extern u8 D_01B00DA0[];
 extern char D_01B02788[];
 extern char D_01B027A0[];
 extern char D_01B027B0[];

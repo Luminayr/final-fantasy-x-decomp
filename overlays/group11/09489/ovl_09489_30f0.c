@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad000[0x20];
     u8 sub020[0x100];   /* 0x020 */
@@ -17,14 +18,9 @@ typedef struct {
     u8 sub2E4[4];       /* 0x2E4 */
 } Work30F0;
 
-extern void *D_01B00708;
 extern u8 D_01B008A0[];
 extern u8 D_01B008D0[];
-extern u8 D_01B00AE0[];
-extern u8 D_01B00AF8[];
-extern u8 D_01B00B18[];
 extern u8 D_01B0EA60[];
-extern void *D_01B0EA8C;
 
 extern void func_01B02F78(void *);
 extern void func_01B093D8(void *);

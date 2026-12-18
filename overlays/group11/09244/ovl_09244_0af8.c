@@ -5,11 +5,10 @@
 #include "task_transition.h"
 
 #include "ovl_vec.h"
+#include "externs.h"
 extern P8Motion D_01B05128;
 extern P8CharacterPath D_01B05610[2];
-extern int D_01B057F0;
 extern u8 D_01B057F8[];
-extern void *D_01B0583C;
 
 extern void func_01B00800(P8Task *);
 

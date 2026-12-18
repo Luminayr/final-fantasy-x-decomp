@@ -3,6 +3,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x18];
     u8 prio;
@@ -20,16 +21,12 @@ extern float g_4b0[5][4];
 extern float g_500[5][4];
 extern int g_590c;
 extern float g_5900;
-extern int g_5914;
 extern P8Motion g_5718;
 extern const P8MotCmd g_568[];
 extern Sub58a0 g_58a0;
-extern u8 g_res_data[];
 extern u8 g_550[];
 
 extern int ovl_1a28(int);
-extern void ovl_15b0(int, void *, int);
-extern void ovl_4c00(void *, void *, void *);
 extern float ovl_1488(int);
 extern void ovl_2f98(int, P8Motion *, const P8MotCmd *);
 extern void ovl_5580(void *, void *, void *, int);

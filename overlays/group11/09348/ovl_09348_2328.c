@@ -1,6 +1,7 @@
 #include "particle_part_scene.h"
 #include "vu0.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 static __inline__ void copy_first_position(float *dest, float *src)
 {
@@ -34,8 +35,6 @@ extern PartScene9348 *D_01B0AB88;
 extern int D_01B01008[];
 extern u8 D_01B01028[];
 extern void D_01B022B8(P8PObj *);
-extern u8 D_01B0A9C0[];
-extern u8 D_01C00590[];
 
 extern P8PObj *func_01B062B0(void *, P8PObj *, int, int, int, P8PObjFn, float);
 extern void func_01B05A38(void *, void *, void *);

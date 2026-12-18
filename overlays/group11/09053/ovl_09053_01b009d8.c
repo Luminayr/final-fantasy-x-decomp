@@ -1,6 +1,7 @@
 #include "rotating_beam.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
+#include "externs.h"
 
 extern u8 D_01B00040[];
 extern u8 D_01B00540[];
@@ -8,14 +9,12 @@ extern void D_01B00CB8(P8Task *);
 extern void D_01B00CE8(P8Task *);
 extern void D_01B00F30(P8Task *);
 extern u8 D_01B046C8[];
-extern u8 D_01B05B60[];
 extern u8 *D_01B05BA0;
 extern P8PppMgr D_01B05BA8;
 extern P8PObj D_01B05BF0;
 extern P8PObj D_01B05D20;
 extern u8 *D_01B05E50;
 extern u8 *D_01B05E54;
-extern u8 D_01B0B670[];
 extern u8 D_01B5BE40[];
 
 void func_01B00D40(void *a0, void *a1, void *a2);

@@ -1,6 +1,7 @@
 /* 09411 dual slot setup (248 B, 09411 @ 0x01B00D20). */
 
 #include "common.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0xE0];
@@ -12,10 +13,8 @@ typedef struct {
     u8 pad108[0x28];
 } EffSlot_09411_0d20;
 
-extern u8 g_mgr_7f50[];
 extern EffSlot_09411_0d20 g_slots_7c90[2];
 
-extern void func_01B03F08(void *, void *, int, int, int, int, float);
 extern void ovl_09411_0cc8(void *);
 
 void ovl_09411_0d20(void)

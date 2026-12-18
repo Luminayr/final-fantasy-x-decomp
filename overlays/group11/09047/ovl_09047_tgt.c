@@ -1,4 +1,5 @@
 #include "p6_overlay.h"
+#include "externs.h"
 
 /* F14 (docs/overlay-families.tsv): effect target-list setup, linked into 116 containers.
  * The TU starts with func_01B02898 (a switch on func_001B4E18(id) - 4209 with a 28-entry
@@ -11,8 +12,6 @@ typedef struct P6NodeArg {
     int flag;
 } P6NodeArg;
 
-extern int D_01B00040;
-extern int D_01B004DC;
 extern int D_01B004E0;
 extern int D_01B004E4;
 extern float D_01B004E8;

@@ -5,17 +5,15 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
 
-extern u16 g_5328;
 extern int g_5394;
 extern int g_5398;
-extern u8 g_b410[];
 
 extern void fn_3458(void);
-extern void fn_1840(int, int);
 extern void fn_1318(int, int, Vec4 *);
 extern AnimatedParticleSlot *fn_4b40(void);
 extern void fn_4438(ShapePlayer *, ShapeAnimation *);

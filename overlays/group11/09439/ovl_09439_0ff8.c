@@ -6,10 +6,9 @@
 
 #include "ovl_qword.h"
 #include "ovl_resident.h"
+#include "externs.h"
 typedef unsigned long u64;
 
-extern int D_01B081AC;
-extern int D_01B081B8;
 extern u64 D_006F2D40;
 
 void func_01B00B18(void);

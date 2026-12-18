@@ -1,15 +1,14 @@
 #include "p9_vm.h"
 #include "p8_particle_setup.h"
 #include "triangle_scene.h"
+#include "externs.h"
 
 extern u8 D_01B00040[];
 extern P9Word D_01B00508[];
-extern u8 D_01B09F20[];
 extern s32 D_01B09F60;
 extern u8 *D_01B09F64;
 extern P9Vm D_01B09F68;
 extern u8 *D_01B0A06C;
-extern u8 D_01B0FCB0[];
 extern u8 D_01B91140[];
 
 extern void func_01B061F0(void *, void *, void *, s32);

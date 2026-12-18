@@ -7,15 +7,13 @@
 #include "paths.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern void *D_01B00974;
 extern void *D_01B0A2C8;
 extern u8 *D_01B0A23C;
-extern int D_01B0A1F0;
 extern int D_01B0A2B4;
-extern int D_01B0A2D8;
 extern P9Vm D_01B0A240;
 extern P8Motion D_01B0A2A0;
-extern u8 D_01B10910[];
 extern u8 D_01B00658[];
 extern void D_01B06750(P8PObj *);
 

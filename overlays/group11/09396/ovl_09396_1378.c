@@ -2,6 +2,7 @@
 #include "color_track.h"
 #include "p8_types.h"
 #include "ovl_qword.h"
+#include "externs.h"
 /* EE Battle-Effect Overlay: group 0x11, file 09396 (0x01B01378..0x01B01798)
  * Load base: 0x01B00000, .text: 0x01B01378..0x01B01798 (1 function)
  */
@@ -55,12 +56,9 @@ typedef struct Work09396 {
     int wC08;         /* 0xC08 */
 } Work09396;
 
-extern u64 D_006F2CE0[];
-extern u8 D_01B07AA0[];
 extern Work09396 *D_01B07B68;
 extern void *D_01B07B6C;
 
-extern void func_01B00FB0(void);
 extern void func_01B01030(void);
 extern void func_01B01110(P8Task *);
 

@@ -1,13 +1,11 @@
 #include "p8_motion.h"
 #include "p8_types.h"
+#include "externs.h"
 /* 09484 main update (272 B). */
 
 extern P8Motion g_ovl_52e8;
 extern int g_ovl_537c;
-extern void *g_ovl_ptr_5390;
-extern float g_ovl_ang;
 extern u8 g_ovl_mgr[];
-extern void *g_ovl_ptr_79e4;
 
 extern void fn_ovl_09e0(P8Task *);
 extern int fn_ovl_2e48(P8Motion *);

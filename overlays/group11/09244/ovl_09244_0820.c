@@ -7,6 +7,7 @@
 #include "vu0.h"
 
 #include "ovl_vec.h"
+#include "externs.h"
 typedef struct Ovl09244Ctx {
     u8 pad00[0xC0];
     float fC0;
@@ -30,10 +31,8 @@ extern P8Motion D_01B05128;
 extern Ovl09244Ctx D_01B05150[4];
 extern P8CharacterPath D_01B05610[2];
 extern P8SoundFollower D_01B05790;
-extern int D_01B057F0;
 extern P8PppMgr D_01B057F8;
 extern void *D_01B05838;
-extern void *D_01B0583C;
 extern Oef2Hdr D_01B0B1B0;
 extern u8 D_01B76600[];
 

@@ -2,6 +2,7 @@
 #include "p9_vm.h"
 #include "common.h"
 #include "vu0.h"
+#include "externs.h"
 
 static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("lq       $7, 0(%1)\n"
@@ -18,15 +19,12 @@ extern P8Motion D_01B0A400;
 extern P8Motion D_01B0A420;
 extern P8Motion D_01B0A440;
 extern P8Motion D_01B0A460;
-extern u8 *D_01B0A480;
-extern u8 *D_01B0A484;
 
 extern void func_01B07458(void);
 extern s32 func_01B09680(P9Vm *);
 extern int func_01B05250(P8Motion *);
 extern void func_01B07C80(void);
 extern void func_01B02160(void);
-extern void func_01B05DF0(void *);
 
 void func_01B01DB8(void *a0) {
     u8 *s = D_01B0A480;

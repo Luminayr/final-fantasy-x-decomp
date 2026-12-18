@@ -5,6 +5,7 @@
 #include "shape_particle.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct Ovl09293Sub {
     u8 pad00[0x14];
     s16 h14;
@@ -27,11 +28,8 @@ extern void D_01B00B38(P8Task *);
 extern P8Motion D_01B074D8;
 extern Ovl09293Node D_01B07E80[];
 extern int D_01B08180;
-extern int D_01B08188;
-extern int D_01B0818C;
 extern u8 D_01B08190[];
 extern int D_01B081D4;
-extern u8 D_01B0D520[];
 
 struct Chr;
 

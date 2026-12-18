@@ -1,10 +1,9 @@
 #include "particle_runtime.h"
+#include "externs.h"
 
 extern float D_01B00798;
-extern void *D_01B007D0;
 extern HeapCfg *D_01B007D8;
 extern HeapMgr D_01B007E0;
-extern void *D_01B00918;
 
 struct Chr;
 extern void *Ch_GetRootGlobalMatrix(struct Chr *chr, void *src);

@@ -3,6 +3,7 @@
 
 #include "../../types/QVec.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0xC4];
@@ -36,9 +37,7 @@ typedef struct {
 
 extern u8 D_01B00568[];
 extern Work638 D_01B00638;
-extern u8 D_01B087A0[];
 extern Work8868 *D_01B08868;
-extern u8 D_01B0EB10[];
 
 extern void func_01B01E70(int, QVec *, int);
 extern void func_01B016C8(void);

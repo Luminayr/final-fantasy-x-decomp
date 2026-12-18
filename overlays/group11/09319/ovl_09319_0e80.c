@@ -3,6 +3,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 #define VEC_COPY(dst, src) { MMI_COPY_LQ_A3((dst), (src)); MMI_COPY_SQ_A3((dst)); }
 
 typedef struct {
@@ -22,14 +23,12 @@ typedef struct {
 extern u8 D_01B006C0[];
 extern u8 D_01B04770[];
 extern Work09319_09319 *D_01B056EC;
-extern u8 D_01B056F8[];
 extern P8PObj D_01B05740[];
 extern u8 D_01B0B310[];
 
 
 extern void func_01B01360(P8Vec *, int);
 extern int func_01B016F8(int);
-extern float func_01B01788(int);
 extern void func_01B018B0(int, P8Vec *, int);
 extern void func_01B030A0(int, P8Vec *, Work09319_09319 *);
 extern void func_01B03958(void *, void *, void *);

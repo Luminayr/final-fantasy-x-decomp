@@ -1,13 +1,12 @@
 #include "scene.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern int func_001B5D38(int, float, int);
-extern int func_001B6BB0(int, float *);
 /* DEBT(TYPE): This overlay tail call supplies five arguments. The
  * resident MsSetChrDirTarget also reads t1, left untouched here. */
 extern int func_001B7178(int, int, int, int, int);
 
-extern int D_01B0062C;
 
 void func_01B012C8(int a0, int a1, float f)
 {

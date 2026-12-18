@@ -3,6 +3,7 @@
 #include "p8_effects.h"
 #include "p8_particle_setup.h"
 #include "vu0.h"
+#include "externs.h"
 
 typedef struct Ovl09293Fade {
     u8 pad00[0x04];
@@ -34,12 +35,9 @@ extern Ovl09293Fade D_01B080A0[];
 extern P8SoundFollower D_01B08120;
 extern u8 *D_01B08180;
 extern u8 *D_01B08184;
-extern int D_01B08188;
-extern int D_01B0818C;
 extern P8PppMgr D_01B08190;
 extern u8 *D_01B081D0;
 extern u8 *D_01B081D4;
-extern u8 D_01B0D520[];
 extern u8 D_01BB65C0[];
 
 void func_01B02178(void);

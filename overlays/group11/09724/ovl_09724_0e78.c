@@ -1,4 +1,5 @@
 #include "ovl_resident.h"
+#include "externs.h"
 /* Shared 09724/09484 callback pair (140 B + 132 B). */
 
 typedef unsigned char u8;
@@ -30,8 +31,6 @@ typedef struct {
 } OvlCbObj;
 
 extern OvlSys *D_006A3924;
-extern float g_ovl_ang;
-extern u8 g_ovl_res[];
 
 extern void fn_ovl_4770(float, float);
 extern void fn_ovl_4868(void *, void *, long, int, int);

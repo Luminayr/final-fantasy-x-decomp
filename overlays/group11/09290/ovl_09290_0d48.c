@@ -3,6 +3,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     float p0[4];
     float p1[4];
@@ -37,7 +38,6 @@ extern OvlCbTbl g_ovl_dat_0568;
 extern OvlArc_09290_0d48 g_ovl_5110;
 extern float g_ovl_5140;
 extern u8 g_ovl_5f90[12];
-extern int g_ovl_5f9c;
 extern u8 g_ovl_mgr[];
 extern OvlCtx_09290_0d48 g_ovl_6110;
 extern OvlCtx_09290_0d48 g_ovl_6240;
@@ -48,9 +48,7 @@ extern void func_002DD968(float *, float *, float *, float);
 
 extern void fn_ovl_0ee8(OvlPart_09290_0d48 *);
 extern OvlCtx_09290_0d48 *fn_ovl_1020(void);
-extern void fn_ovl_1428(int, void *, int);
 extern void fn_ovl_3a68(void *);
-extern int fn_ovl_3d48(void *, void *, float, int, int, int, void *);
 extern float fn_ovl_4830(float, float, float, float);
 
 void ovl_09290_0d48(void *task)

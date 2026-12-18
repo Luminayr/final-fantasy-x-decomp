@@ -3,12 +3,11 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern void *D_01B0004C;
 extern u8 D_01CC0330[];
 extern u8 D_01BC0330[];
 extern u8 D_01B009C0[];
-extern u8 D_01B009D8[];
-extern u8 D_01B009F8[];
 extern void *D_01B005F0;
 extern HeapCfg *D_01B106CC;
 extern T6_PrOps D_01B00050;

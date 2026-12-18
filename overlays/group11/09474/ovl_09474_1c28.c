@@ -2,6 +2,7 @@
 #include "p8_particle_setup.h"
 #include "vu0.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 static inline void copy_vec(void *dst, void *src) {
     __asm__ volatile("lq       $7, 0(%1)\n"
@@ -20,8 +21,6 @@ extern s32 D_01B0A338;
 extern u8 *D_01B0A33C;
 extern P9Vm D_01B0A340;
 extern P9Vm D_01B0A3A0;
-extern u8 *D_01B0A480;
-extern u8 *D_01B0A484;
 extern u8 *D_01B0A488;
 extern s32 D_01B0A48C;
 extern u8 D_01B0FA30[];

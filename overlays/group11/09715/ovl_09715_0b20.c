@@ -5,6 +5,7 @@
 #include "ffx/op_timed.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     float x, y, z, w;
 } __attribute__((aligned(16))) Vec4;
@@ -25,10 +26,7 @@ typedef struct {
     u8 b126;
 } Ovl09715Ctx;
 
-extern u8 g_ovl_mgr[];
 extern Ovl09715Ctx g_ovl_ctx;
-extern int g_ovl_w6a14;
-extern int g_ovl_w6a18;
 
 extern void fn_ovl_2758(void *, void *);
 extern float fn_ovl_5510(void);

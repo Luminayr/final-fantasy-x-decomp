@@ -2,6 +2,7 @@
 #include "p9_vm.h"
 #include "common.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 typedef struct {
     u8 pad00[0x54];
@@ -26,10 +27,8 @@ typedef struct {
 extern Work9434_09434_0d38 *g_work;
 extern P9Vm g_seq;
 extern P8Motion g_77e8;
-extern u8 g_mgr[];
 extern void *g_ptr1;
 extern int g_eff_handle;
-extern u8 g_res_data[];
 extern u8 g_680[];
 extern int g_77fc;
 
@@ -38,8 +37,6 @@ extern int ovl_check_77e8(P8Motion *);
 extern void ovl_0ed0(void);
 extern void ovl_kill_task(void *);
 extern int ovl_mgr_step(void *, void *);
-extern void ovl_get_pos(int, void *, int);
-extern float ovl_get_scale(int);
 extern int ovl_get_chr(int);
 extern void ovl_init_bf0(void *, void *, void *, int);
 

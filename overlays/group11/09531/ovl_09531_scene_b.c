@@ -8,17 +8,14 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
+#include "externs.h"
 extern T6_PrOps D_01B00040[];
 extern TtEnt D_01B00400[];
 extern TtEnt D_01B00418[];
 extern float D_01B00430[4];
-extern int D_01B0044C;
-extern void *D_01B00450;
 extern void *D_01B00454;
-extern int D_01B00458;
 extern void *D_01B0045C;
 extern u8 *D_01B00460;
-extern u8 *D_01B00464;
 extern HeapCfg *D_01B00468;
 extern HeapMgr D_01B00470;
 extern Slot80 D_01B00520;

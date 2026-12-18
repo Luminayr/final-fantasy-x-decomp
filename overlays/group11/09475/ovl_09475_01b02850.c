@@ -1,4 +1,5 @@
 #include "triangle_scene.h"
+#include "externs.h"
 
 typedef unsigned long u64;
 
@@ -12,7 +13,6 @@ typedef struct {
 } SceneResources;
 
 extern SceneResources D_01B00628;
-extern u8 D_01B0FCB0[];
 
 extern int func_00110648(s32, s32);
 extern u64 *func_002B49A0(void *, s32, s32);
@@ -25,7 +25,6 @@ extern void func_01B00CE8(struct Chr *, MdcHdr *, Matrix, float (*)[4], u64, s32
 extern void func_01B017C8(void);
 extern void func_01B022E0(void);
 extern void *func_01B037F0(s32);
-extern float func_01B03880(s32);
 extern void func_01B03EF8(s32, void *);
 extern void func_01B046E0(s32, s32);
 extern void func_01B04C18(s32, void *);

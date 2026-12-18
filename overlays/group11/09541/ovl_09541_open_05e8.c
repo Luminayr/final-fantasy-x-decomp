@@ -3,12 +3,11 @@
  */
 #include "particle_runtime.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern float D_01B003B8;
 extern HeapCfg *D_01B003D8;
 extern HeapMgr D_01B003E0;
-extern int D_01B00490;
-extern void *D_01B00494;
 extern float D_01B004A0[4];
 extern char D_01B022B8[];
 extern char D_01B022D0[];

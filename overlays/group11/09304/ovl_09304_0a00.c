@@ -5,6 +5,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern u8 g_data_0040[];
 extern u8 g_data_0540[];
 extern s32 g_tbl_0558[];
@@ -19,20 +20,17 @@ extern P8PObj g_slot_73d0;
 extern float g_vec_74a0[4];
 extern u8 *g_ptr_7630;
 extern u8 *g_ptr_7634;
-extern u8 g_buf_c960[];
 extern u8 g_buf_01B58C00[];
 
 extern void func_01B00E78(ParticleProjectile *);
 extern float func_01B01228(int);
 extern void func_01B01350(int, float *, int);
 extern void func_01B02D38(int, P8Motion *, const P8MotCmd *);
-extern void func_01B033F8(void *, void *, void *);
 extern P8Task *func_01B03910(P8TaskFn);
 extern void func_01B03AD8(void *);
 extern void func_01B03B98(void *, void *, void *, int);
 extern P8PObj *func_01B03C70(P8PppMgr *, P8PObj *, int, int, int, P8PObjFn, float);
 extern ShapeAnimation **func_01B04200(P8PppMgr *, int);
-extern void func_01B049A0(float *, float *, float *);
 extern void func_01B04AA8(float *, float *, float *);
 extern void func_01B05218(AnimatedTrail *, ShapeAnimation *, float *);
 extern void func_01B056A8(void *, int, float);

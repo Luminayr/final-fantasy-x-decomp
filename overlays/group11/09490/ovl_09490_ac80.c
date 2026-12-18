@@ -1,8 +1,7 @@
 #include "trail_scene.h"
+#include "externs.h"
 
 extern s32 D_01B10474;
-extern s32 D_01B10478;
-extern s32 D_01B1047C;
 
 P8Task *func_01B0AC80(AnimatedParticleSlot *slots, s32 count) {
     s32 i;

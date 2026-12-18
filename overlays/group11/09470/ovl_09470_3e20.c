@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     void *p00;
     u8 pad04;
@@ -33,8 +34,6 @@ extern u32 D_006A3924;
 extern u8 D_01B101A0;
 extern Obj880 D_01B00880;
 extern u8 D_01B00894;
-extern u8 D_01B00670;
-extern u8 D_01B00898;
 extern Obj8B8 D_01B008B8;
 extern u32 D_01B004B4;
 

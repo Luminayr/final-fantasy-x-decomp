@@ -3,6 +3,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 typedef struct {
     u8 pad00[0x2C];
     int w2C;
@@ -28,7 +29,6 @@ typedef struct {
     int w5C8;
 } Obj9716_2;
 
-extern u8 D_01B07E08[];
 extern Obj9716_2 *D_01B07ED0;
 extern void *D_01B07ED8;
 
@@ -36,7 +36,6 @@ extern Part9716 *func_01B07D70(void);
 extern void func_01B04BB0(void *, void *, int, int, int, int, float);
 extern int func_01B020D8(int);
 extern void func_002A3CA0(int, void *, int, int, int, int);
-extern void func_01B048D0(void *);
 extern void func_01B07BB0(void *, int);
 struct Chr;
 extern void func_00117D58(struct Chr *chr, int value);

@@ -1,0 +1,10 @@
+#ifndef OVL_09099_EXTERNS_H
+#define OVL_09099_EXTERNS_H
+
+/* Shared extern declarations for overlay container 09099. */
+extern int g_5914;
+extern unsigned char g_res_data[];
+extern void ovl_15b0(int, void *, int);
+extern void ovl_4c00(void *, void *, void *);
+
+#endif /* OVL_09099_EXTERNS_H */

@@ -2,6 +2,7 @@
 #include "trail_scene.h"
 #include "ffx/oef2.h"
 #include "ovl_resident.h"
+#include "externs.h"
 
 extern u8 D_01BF1130[];
 extern u8 D_01C334C0[];
@@ -12,13 +13,11 @@ extern void *D_01B00F34;
 extern s32 D_01B0B310;
 extern u8 *D_01B0B314;
 extern P9Vm D_01B0B318;
-extern u8 D_01B0B378[];
 extern u8 *D_01B0B3A0;
 
 extern void func_01B01210(P8Task *);
 extern void func_01B03D78(void);
 extern void func_01B03DD8(void);
-extern void func_01B060C8(void *, s32, s32);
 extern void func_01B064C0(void *);
 extern void func_01B06860(s32);
 extern void func_01B07288(P8PppMgr *, void *, void *, s32);

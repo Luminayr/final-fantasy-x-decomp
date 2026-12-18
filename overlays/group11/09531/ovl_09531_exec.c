@@ -6,11 +6,8 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
+#include "externs.h"
 extern int D_01B00448;
-extern int D_01B0044C;
-extern void *D_01B00450;
-extern int D_01B00458;
-extern u8 *D_01B00464;
 extern HeapMgr D_01B00470;
 extern float D_01B005A0[][4];
 extern TtRing D_01B00640;

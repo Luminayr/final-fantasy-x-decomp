@@ -7,6 +7,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 static inline void copy_vec(void *dst, void *src)
 {
     __asm__ volatile("lq       $7, 0(%1)\n"
@@ -68,14 +69,12 @@ typedef struct {
     s32 w228C;
 } Work9633;
 
-extern u8 D_01BEB920[];
 extern u8 D_01C501C0[];
 extern u8 D_01B00040[];
 extern P9Word D_01B007D0[];
 extern P9Word D_01B00C20[];
 extern ObjF98 D_01B00F98;
 extern u8 *D_01B011A4;
-extern s32 D_01B0A0E0;
 extern P8PppMgr D_01B0A0E8;
 extern s32 D_01B0A128;
 extern u8 *D_01B0A12C;
@@ -91,7 +90,6 @@ extern P8Motion D_01B0A250;
 extern s32 D_01B0A264;
 extern Work9633 *D_01B0A270;
 extern u8 *D_01B0A274;
-extern u8 D_01B0F9E0[];
 
 extern s32 func_01B03098(s32);
 extern void func_01B05B30(void *, void *, void *, s32);

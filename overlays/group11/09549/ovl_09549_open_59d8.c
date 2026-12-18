@@ -3,15 +3,11 @@
 #include "animated_particle.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern T6_PrOps D_01B00040;
 extern u8 D_01B00450;
 extern u8 D_01B00468;
 extern void *D_01B004A4;
-extern void *D_01B004A8;
-extern void *D_01B004AC;
-extern void *D_01B004B0;
-extern void *D_01B004B4;
-extern void *D_01B004B8;
 extern HeapCfg *D_01B004BC;
 extern HeapMgr D_01B004C0;
 extern void *D_01B005F0;
@@ -19,8 +15,6 @@ extern ShapeDrawWork D_01B00600;
 extern u8 D_01B00630;
 extern u8 D_01B05130;
 extern struct Chr *D_01B051A0;
-extern u8 D_01B051A8;
-extern u8 D_01B052B8;
 extern char D_01B07068[];
 extern char D_01B07078[];
 extern char D_01B07088[];

@@ -1,12 +1,10 @@
 #include "ovl_resident.h"
 #include "ovl_globals.h"
-extern int D_01B00690;
+#include "externs.h"
 extern void *D_01B00698;
 extern void *D_01B0069C;
-extern unsigned char D_01B006B0[];
 extern int D_01B00768;
 extern unsigned char D_01B00770[];
-extern void *D_006A3924;
 extern void *D_006A3BCC;
 extern void func_01B013B0(int, int);
 extern int func_01B01450(void *);

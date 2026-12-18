@@ -6,6 +6,7 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern u8 g_ovl_buf[];
 extern u8 g_ovl_res[];
 extern u8 g_ovl_dat_0040[];
@@ -17,12 +18,9 @@ extern P8Targets g_ovl_dat_0608;
 extern void g_ovl_dat_4288(P8PObj *);
 extern P8Motion g_ovl_52e8;
 extern P8Fade g_ovl_5310[];
-extern void *g_ovl_ptr_5390;
-extern float g_ovl_ang;
 extern P8PppMgr g_ovl_mgr;
 extern P8PObj g_ovl_53e0[];
 extern void *g_ovl_ptr_79e0;
-extern void *g_ovl_ptr_79e4;
 
 extern void fn_ovl_0dc0(P8Task *);
 extern void fn_ovl_0ed0(struct ScriptWork *, int);

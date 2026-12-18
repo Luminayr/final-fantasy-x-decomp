@@ -1,9 +1,8 @@
 #include "common.h"
 
 #include "ovl_resident.h"
-extern int D_01B0BF40;
+#include "externs.h"
 extern int D_01B0BF44;
-extern u8 D_01B11810[];
 extern u8 D_01BCD340[];
 
 extern void func_01B049E8(void);

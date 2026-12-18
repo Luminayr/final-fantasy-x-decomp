@@ -1,9 +1,8 @@
 #include "p8_motion.h"
 #include "p8_types.h"
+#include "externs.h"
 
 extern P8Motion g_ovl_dat_5048;
-extern int g_ovl_t0;
-extern int g_ovl_t1;
 extern char g_ovl_mgr[];
 extern void *g_ovl_ptr_5974;
 extern char g_ovl_res[];

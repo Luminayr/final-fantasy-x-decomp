@@ -5,14 +5,12 @@
 
 #include "ovl_resident.h"
 #include "ovl_globals.h"
+#include "externs.h"
 extern void *D_006A3924;
 extern void *D_006A3BCC;
-extern int D_01B003C4;
 extern void *D_01B003CC;
 extern void *D_01B003D0;
 extern u8 D_01B003E0[];
-extern int D_01B00490;
-extern u8 D_01B004B0[];
 extern char D_01B02338[];
 
 extern int func_01B010B8(const char *, int);

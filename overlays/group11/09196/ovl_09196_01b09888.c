@@ -1,6 +1,7 @@
 #include "p8_particle_setup.h"
 #include "particle_runtime.h"
 #include "common.h"
+#include "externs.h"
 
 typedef struct Ovl09196FlagObj {
     u8 pad00[0x1B];
@@ -25,13 +26,10 @@ extern void *D_01B0004C;
 extern T6_PrOps D_01B00050;
 extern struct Oef2Hdr *D_01B00730;
 extern struct Oef2Hdr *D_01B00734;
-extern s32 D_01B00740;
 extern u8 D_01B00750;
 extern u8 D_01B00890[];
 extern u8 D_01B008C0[];
 extern u8 D_01B008F0[];
-extern u8 D_01B00B00[];
-extern u8 D_01B00B18[];
 extern Ovl09196FlagObj D_01B00B30;
 extern Ovl09196FlagObj D_01B00B50;
 extern u8 D_01B00B70[];
@@ -50,13 +48,11 @@ extern Ovl09196VecObj D_01B01F90;
 extern Ovl09196VecObj D_01B01FC0;
 extern Ovl09196VecObj D_01B01FF0;
 extern Ovl09196Node D_01B02020;
-extern s32 D_01B02410;
 extern Ovl09196VecObj D_01B02420;
 extern Ovl09196VecObj D_01B02450;
 extern Ovl09196VecObj D_01B02480;
 extern Ovl09196Node D_01B024B0;
 extern u8 D_01B02600[];
-extern s32 D_01B02650;
 extern Ovl09196VecObj D_01B02660;
 extern Ovl09196VecObj D_01B02690;
 extern Ovl09196VecObj D_01B026C0;

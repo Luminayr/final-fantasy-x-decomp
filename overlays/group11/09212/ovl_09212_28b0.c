@@ -3,11 +3,10 @@
 #include "vu0.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 #define MMI_COPY_LQ_A3_V0(src, dst) __asm__ volatile("lq $7, 0(%1)" : : "r"(dst), "r"(src) : "$7", "memory")
 #define MMI_COPY_SQ_A3_V1(dst) __asm__ volatile("sq $7, 0(%0)" : "=r"(dst) : "0"(dst) : "memory")
 
-extern u8 *D_01B0A8E8;
-extern u8 D_01B0A7A0[];
 
 void func_01B05388(int a0, void *a1, void *a2);
 void func_002DD128(void *a0);

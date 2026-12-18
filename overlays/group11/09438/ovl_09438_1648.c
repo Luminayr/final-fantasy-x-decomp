@@ -8,13 +8,12 @@
 #include "animated_particle_slot.h"
 
 #include "ovl_resident.h"
+#include "externs.h"
 extern void *D_01B00764;
-extern void *D_01B09060;
 extern int D_01B08F88;
 extern int D_01B0904C;
 extern P9Vm D_01B08FD8;
 extern P8Motion D_01B09038;
-extern u8 D_01B0F660[];
 extern u8 D_01B00428[];
 
 void func_01B063F0(void);

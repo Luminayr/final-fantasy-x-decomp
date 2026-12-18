@@ -6,9 +6,8 @@
 #include "scene.h"
 
 #include "ovl_resident.h"
-extern int D_01B080D0;
+#include "externs.h"
 extern int D_01B08194;
-extern int D_01B081B4;
 extern P9Vm D_01B08120;
 extern P8Motion D_01B08180;
 extern u8 D_01B0DF70[];

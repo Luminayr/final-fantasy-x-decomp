@@ -2,6 +2,7 @@
  * Load base: 0x01B00000, .text: 0x01B00FC0..0x01B01030 (1 function)
  */
 #include "common.h"
+#include "externs.h"
 
 typedef struct Ovl09396Ctx {
     u8 pad00[0x104];
@@ -10,10 +11,8 @@ typedef struct Ovl09396Ctx {
     u8 b126;
 } Ovl09396Ctx;
 
-extern u8 D_01B07AA0[];
 extern u8 *D_01B07B68;
 
-extern void func_01B00FB0(void);
 
 float func_01B00EF0(void);
 int func_01B04488(void *, void *, int, int, float, int, void *);
