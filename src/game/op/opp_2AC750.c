@@ -1764,11 +1764,10 @@ u8 *func_002AE238(ScriptThread *o, OpusPool *b, u8 *p, AnimWork *w)
     register int out __asm__("$9"); /* DEBT(REG): receive the converted result in t1. */
 
     u32 one;
-    register u32 seedOffset __asm__("$5"); /* DEBT(REG): seedOffset in $5 holds the constants transferred to the VU random calculation. */
+    register u64 seedOffset __asm__("$5"); /* DEBT(REG): seedOffset in $5 holds the constants transferred to the VU random calculation. */
 
     __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(v) : "$2", "$4");
     one = 0x3f800000;
-    __asm__(""); /* DEBT(ORDER): Prepare 1.0 before materializing the seed offset. */
     seedOffset = 0x3FF19120;
     __asm__ volatile("vrnext.xyzw $vf31, R");
     __asm__ volatile("vitof0.x $vf30, $vf30");

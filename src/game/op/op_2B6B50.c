@@ -677,7 +677,7 @@ int func_002B7CE8(MdcHdr *mdc, OpMdDrawReq *req, void *m2, void *m3, void *m4, c
 
 int func_002B7E18(MdcHdr *mdc)
 {
-    register int n __asm__("$2") = mdc->count; /* DEBT(REG): read the model count in v0 */
+    int n = mdc->count;
     int i = 0;
     MdcModelEntry *e = mdc->entries;
     register int total __asm__("$6") = 0; /* DEBT(REG): accumulate triangle counts in a2 */
@@ -700,7 +700,8 @@ int func_002B7E18(MdcHdr *mdc)
                     int k = p->count;
 
                     total += k;
-                    p = (MdcTriangleGroup *)((u8 *)p + k * stride);
+                    n = k * stride;
+                    p = (MdcTriangleGroup *)((u8 *)p + n);
                     p++;
                 } while (p->type == triangleType);
                 i = next_i;

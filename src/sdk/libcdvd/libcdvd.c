@@ -40,13 +40,14 @@ void func_002E0790(volatile void *arg) /* volatile: CDVD SIF RPC async callback 
     D_00566418 = D_00566414;
     if (D_00566414 == 0xB) {
         D_00566414 = 0;
-        *(volatile int *)&D_005663F0 = 0;
+        *(volatile int *)&D_005663F0 = 0; /* volatile: CDVD SIF RPC async semaphore/busy state */
         return;
     }
     func_002F8410(*(volatile int *)&D_005663E8); /* volatile: CDVD SIF RPC async semaphore/busy state */
     if (D_005663D4 != 0 && D_0078D600 != 0) {
         func_002F8410(*(volatile int *)&D_005663E0); /* volatile: CDVD SIF RPC async semaphore/busy state */
     } else {
+        __asm__(""); /* DEBT(ORDER): keep busy flag clear at loop back-edge rather than hoisted into if delay slot */
         D_005663F0 = 0;
     }
     D_00566414 = 0;
@@ -57,7 +58,8 @@ void func_002E0830(void *arg)
     while (1) {
         func_002F8420(D_005663E0);
         if (D_00566414 == -1) {
-            D_005663F0 = 0;
+            __asm__(""); /* DEBT(ORDER): keep busy flag clear at loop back-edge rather than hoisted into if delay slot */
+        D_005663F0 = 0;
             D_00566414 = 0;
             D_005663D4 = 0;
             D_0078D60C = 0;
@@ -71,7 +73,7 @@ void func_002E0830(void *arg)
                 D_0078D600(*(int *)&D_00566418);
             }
         }
-        __asm__("");
+        __asm__(""); /* DEBT(ORDER): keep busy flag clear at loop back-edge rather than hoisted into if delay slot */
         D_005663F0 = 0;
     }
 }
@@ -126,19 +128,18 @@ void func_002E0A68(void)
         sema.initCount = 1;
         sema.maxCount = 1;
         sema.option = 0;
-        *(volatile int *)&D_005663E8 = func_002F83E0(&sema);
+        *(volatile int *)&D_005663E8 = func_002F83E0(&sema); /* volatile: CDVD SIF RPC async semaphore/busy state */
         D_005663EC = func_002F83E0(&sema);
         sema.initCount = 0;
-        *(volatile int *)&D_005663E0 = func_002F83E0(&sema);
-        *(volatile int *)&D_005663F0 = 0;
+        *(volatile int *)&D_005663E0 = func_002F83E0(&sema); /* volatile: CDVD SIF RPC async semaphore/busy state */
+        *(volatile int *)&D_005663F0 = 0; /* volatile: CDVD SIF RPC async semaphore/busy state */
     }
 }
 
 void func_002E0B00(void) {
     if (D_005663D4 != 0) {
         D_00566414 = -1;
-        __asm__("");
-        func_002F8400(D_005663E0);
+        func_002F8400(*(volatile int *)&D_005663E0); /* volatile: CDVD SIF RPC async semaphore/busy state */
     }
     func_002F83F0(D_005663E8);
     func_002F83F0(D_005663EC);
@@ -483,7 +484,7 @@ int func_002E1420(int mode)
     }
     func_002FAC88(0);
     D_0078D610 = func_002F82D0();
-    *(volatile int *)&D_005663E4 = 1;
+    *(volatile int *)&D_005663E4 = 1; /* volatile: CDVD SIF RPC async init/busy flag */
     /* DEBT(ORDER): D_005663FC is reset after D_0056640C to match the original's store schedule */
     D_00566400 = -1;
     D_005663F8 = -1;
@@ -491,7 +492,7 @@ int func_002E1420(int mode)
     D_00566404 = -1;
     D_0056640C = -1;
     D_005663FC = -1;
-    /* DEBT(FAKE): volatile only so that this store keeps its place in the first scheduling pass */ /* volatile: CDVD SIF RPC async callback arg */
+    /* DEBT(FAKE): volatile only so that this store keeps its place in the first scheduling pass */
     *(volatile int *)&D_005663F4 = 0;
     D_00566410++;
     while (1) {
@@ -511,7 +512,7 @@ int func_002E1420(int mode)
             func_002FABD8(D_0078D880, 4);
             p = D_005675C0;
             if (func_002FB4C8(&D_0078D828, 0, 0, D_0078D880, 4, p, 16, 0, 0) < 0) {
-                *(volatile int *)&D_005663E4 = 0;
+                *(volatile int *)&D_005663E4 = 0; /* volatile: CDVD SIF RPC async init/busy flag */
                 return 0;
             }
             break;
@@ -530,16 +531,16 @@ int func_002E1420(int mode)
     } else if (v1 / 256 < 2 || v2 / 256 < 2) {
         ver = 2;
     }
-    *(volatile int *)&D_005663E4 = 0;
+    *(volatile int *)&D_005663E4 = 0; /* volatile: CDVD SIF RPC async init/busy flag */
     switch (mode) {
     case 5:
         if (D_005663D0 > 0) {
             func_002FA4E0(D_00576D20);
         }
         func_002E0B00();
-        *(volatile int *)&D_005663E8 = -1;
-        *(volatile int *)&D_005663EC = -1;
-        *(volatile int *)&D_005663E0 = -1;
+        *(volatile int *)&D_005663E8 = -1; /* volatile: CDVD SIF RPC async semaphore/busy state */
+        *(volatile int *)&D_005663EC = -1; /* volatile: CDVD SIF RPC async semaphore/busy state */
+        *(volatile int *)&D_005663E0 = -1; /* volatile: CDVD SIF RPC async semaphore/busy state */
         break;
     case 0:
     case 1:
@@ -674,15 +675,14 @@ int func_002E19C0(int lbn, int sectors, void *buf, R7CdMode *mode)
     {
         s32 one = 1;
         D_00566414 = one;
-        *(volatile s32 *)&D_005663F0 = one;
+        *(volatile s32 *)&D_005663F0 = one; /* volatile: CDVD SIF RPC async semaphore/busy state */
     }
     {
         void *p74c0 = D_005674C0;
         if (func_002FB4C8(&D_00567590, 1, 1, req, sizeof(D_005664C0), 0, 0, func_002E09C8, p74c0) < 0) {
             D_00566414 = 0;
-            __asm__("" : : : "$3");
-            D_005663F0 = 0;
-            func_002F8400(D_005663E8);
+            *(volatile int *)&D_005663F0 = 0; /* volatile: CDVD SIF RPC async semaphore/busy state */
+            func_002F8400(*(volatile int *)&D_005663E8); /* volatile: CDVD SIF RPC async semaphore/busy state */
             return 0;
         }
     }
@@ -706,73 +706,52 @@ int func_002E1BA0(int lbn)
     func_002FABD8(req, 4);
     {
         D_00566414 = 4;
-        *(volatile s32 *)&D_005663F0 = 1;
+        *(volatile s32 *)&D_005663F0 = 1; /* volatile: CDVD SIF RPC async semaphore/busy state */
         if (func_002FB4C8(&D_00567590, 5, 1, req, 4, 0, 0, func_002E0790, &D_00566414) < 0) {
             D_00566414 = 0;
-            __asm__("" : : : "$3");
-            D_005663F0 = 0;
-            func_002F8400(D_005663E8);
+            *(volatile int *)&D_005663F0 = 0; /* volatile: CDVD SIF RPC async semaphore/busy state */
+            func_002F8400(*(volatile int *)&D_005663E8); /* volatile: CDVD SIF RPC async semaphore/busy state */
             return 0;
         }
     }
     return 1;
 }
 
-/* DEBT(GOTO) */
-s32 func_002E1C70(void) {
-    if (func_002E1108() != 6) {
-        if (func_002E0F98(0xA) != 0) {
-            s32 *p414;
-            D_00566414 = 5;
-            /* DEBT(FAKE): Tie the command address to its input while excluding v0. */
-            __asm__ volatile("" : "=r"(p414) : "0"(&D_00566414) : "$2");
-            D_005663F0 = 1;
-            if (func_002FB4C8(&D_00567590, 6, 1, 0, 0, 0, 0, func_002E0790, p414) >= 0) {
-                goto ret1; /* DEBT(GOTO): preserve ee-gcc CFG */
-            }
-            {
-                s32 r2;
-            }
-            D_00566414 = 0;
-            /* DEBT(FAKE): Clobber v1 after resetting the command state. */
-            __asm__("" : : : "$3");
-            D_005663F0 = 0;
-            func_002F8400(D_005663E8);
-            return 0;
-        }
+s32 func_002E1C70(void)
+{
+    if (func_002E1108() == 6) {
         return 0;
     }
-    return 0;
-ret1:
+    if (func_002E0F98(0xA) == 0) {
+        return 0;
+    }
+    D_00566414 = 5;
+    *(volatile s32 *)&D_005663F0 = 1; /* volatile: CDVD SIF RPC async semaphore/busy state */
+    if (func_002FB4C8(&D_00567590, 6, 1, 0, 0, 0, 0, func_002E0790, (void *)&D_00566414) < 0) {
+        D_00566414 = 0;
+        *(volatile int *)&D_005663F0 = 0; /* volatile: CDVD SIF RPC async semaphore/busy state */
+        func_002F8400(*(volatile int *)&D_005663E8); /* volatile: CDVD SIF RPC async semaphore/busy state */
+        return 0;
+    }
     return 1;
 }
 
-/* DEBT(GOTO) */
-s32 func_002E1D20(void) {
-    if (func_002E1108() != 6) {
-        if (func_002E0F98(0xC) != 0) {
-            s32 *p414;
-            D_00566414 = 7;
-            /* DEBT(FAKE): Tie the command address to its input while excluding v0. */
-            __asm__ volatile("" : "=r"(p414) : "0"(&D_00566414) : "$2");
-            D_005663F0 = 1;
-            if (func_002FB4C8(&D_00567590, 8, 1, 0, 0, 0, 0, func_002E0790, p414) >= 0) {
-                goto ret1; /* DEBT(GOTO): preserve ee-gcc CFG */
-            }
-            {
-                s32 r2;
-            }
-            D_00566414 = 0;
-            /* DEBT(FAKE): Clobber v1 after resetting the command state. */
-            __asm__("" : : : "$3");
-            D_005663F0 = 0;
-            func_002F8400(D_005663E8);
-            return 0;
-        }
+s32 func_002E1D20(void)
+{
+    if (func_002E1108() == 6) {
         return 0;
     }
-    return 0;
-ret1:
+    if (func_002E0F98(0xC) == 0) {
+        return 0;
+    }
+    D_00566414 = 7;
+    *(volatile s32 *)&D_005663F0 = 1; /* volatile: CDVD SIF RPC async semaphore/busy state */
+    if (func_002FB4C8(&D_00567590, 8, 1, 0, 0, 0, 0, func_002E0790, (void *)&D_00566414) < 0) {
+        D_00566414 = 0;
+        *(volatile int *)&D_005663F0 = 0; /* volatile: CDVD SIF RPC async semaphore/busy state */
+        func_002F8400(*(volatile int *)&D_005663E8); /* volatile: CDVD SIF RPC async semaphore/busy state */
+        return 0;
+    }
     return 1;
 }
 

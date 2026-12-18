@@ -555,16 +555,13 @@ void func_00229F98(int chr, int x)
         px += _s16_D_006938B8[0];
         py = cy + _s16_D_006938B8[1];
         msg = func_00220A78(5);
-        {
-            int a0_arg = px;
-            __asm__("" : "+r"(a0_arg));
-            func_00226350(a0_arg, py, msg, 0);
-        }
+        func_00226350(px, py, msg, 0);
         cy = _fr_D_006939A8.rect[1];
         cx = _fr_D_006939A8.rect[0];
         px = x + cx;
         px += _s16_D_006938B8[0];
-        py = cy + _s16_D_006938B8[1];
+        py = _s16_D_006938B8[1];
+        py = cy + py;
         func_00226350(px, py, func_00220A78(6), 0);
         w = TkMenuGetWeapon(chr);
         cx = _fr_D_00693978.rect[0];
