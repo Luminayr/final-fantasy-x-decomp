@@ -64,8 +64,8 @@ int func_01B01A48(void)
     P8PppMgr *mgr;
     /* DEBT(REG): Keep ctx in s1 to avoid an extra move. */
     register P8PObj *ctx __asm__("s1");
-    /* DEBT(REG): Keep d0 in s2 to avoid an extra move. */
-    register float *d0 __asm__("s2");
+    float (*trans)[4];
+    float *d0;
     OvlWork65C0 *w;
     P8Task *t;
 
@@ -81,8 +81,9 @@ int func_01B01A48(void)
     func_01B04FB8(mgr, D_01B00040, D_01B069D0, 0x40000);
 
     ctx = D_01B06770;
+    trans = &ctx->trans.f;
     func_01B05090(mgr, ctx, 0, 0.55f, 0, 0, 0);
-    d0 = ctx->trans.f;
+    d0 = *trans;
     func_01B02770(-1, d0, 0);
     ctx->rot.v.y = func_01B02648(-1);
     ctx->trans.f[1] += 35.0f;

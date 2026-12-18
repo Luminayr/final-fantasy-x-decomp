@@ -61,18 +61,16 @@ void ovl_09374_30c58(void **arg) {
                 void *p510 = g_ovl_dat_510;
                 /* DEBT(REG): Build the transform address in a0 before filling the command. */
                 register void *slot __asm__("$4") = ctx + st * 336 + 1488;
-                /* DEBT(REG): Keep the indexed vector base in v1 until both pointers are formed. */
-                register u8 *p __asm__("$3") = ctx + st * 48;
+                u8 *p = ctx + st * 48;
                 words[4] = slot;
                 {
                     ComponentTransformInit *init = (ComponentTransformInit *)(words + 4);
-                    void *p1056 = p + 1056;
                     /* DEBT(REG): Keep the scale pointer in t0 while setting the position. */
                     register void *p1248 __asm__("$8") = p + 1248;
                     *(volatile float *)(p + 1292) = s;
                     init->parent = p768;
                     init->componentData = p540;
-                    *(void *volatile *)&words[7] = p1056;
+                    *(void *volatile *)&words[7] = p + 1056;
                     init->rotation = p510;
                     words[9] = p1248;
                     fn_ovl_36a58(init);

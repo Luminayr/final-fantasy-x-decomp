@@ -26,7 +26,7 @@ void func_01B00E10(W3Task *t)
     float e;
     float a;
     register float g __asm__("$f2"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register float dy __asm__("$f3"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    float dy;
     int i;
     int n;
     register int v __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -78,12 +78,13 @@ void func_01B00E10(W3Task *t)
     }
     g = *(float *)&t->frame[t->sp].arg2;
     *(float *)&t->frame[t->sp].arg2 = y;
+    x = g;
     __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                      "sqc2     $vf31, 0(%1)"
                      :
                      : "r"(o->pos), "r"(p)
                      : "memory");
-    dy = y - g;
+    dy = y - x;
     p[1] += dy;
     o->pos[0] = p[0];
     o->pos[2] = p[2];

@@ -82,15 +82,14 @@ void ovl_09194_01b087d0(Ovl09194Ctx87D0 *ctx) {
         VU0_OP("vaddq.x $vf31, $vf0, Q");
         VU0_QMFC2(len, 31);
         {
-            float f32k = 32768.0f;
             __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
-                register float *p __asm__("$4") = vec; /* DEBT(REG): pin to match ee-gcc register allocation */
+                float *p = vec;
                 __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 vec[3] = len;
-                ang[0] = (s32)(fn_01b17470(p) * f32k / 3.1415927410125732421875f);
+                ang[0] = (s32)(fn_01b17470(p) * 32768.0f / 3.1415927410125732421875f);
             }
-            ang[1] = (s32)((4.7123889923095703125f - fn_01b16f08(vec)) * f32k / 3.1415927410125732421875f);
+            ang[1] = (s32)((4.7123889923095703125f - fn_01b16f08(vec)) * 32768.0f / 3.1415927410125732421875f);
         }
         ang[2] = 0;
 

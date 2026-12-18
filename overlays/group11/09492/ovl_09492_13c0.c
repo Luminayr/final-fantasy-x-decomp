@@ -2,10 +2,10 @@
 #include "vu0.h"
 #include "externs.h"
 
-#define COPY_VEC4(dst, src) do { \
+#define COPY_VEC4(dst, src) { \
     __asm__ volatile("lq $7, 0(%0)" : : "r"(src) : "$7", "memory"); \
     __asm__ volatile("sq $7, 0(%0)" : : "r"(dst) : "memory"); \
-} while (0)
+}
 
 #define COPY_VEC4_BOTH(dst, src) do { \
     MMI_COPY_LQ_A3(dst, src); \
@@ -63,8 +63,6 @@ void func_01B013C0(TargetMotion_09492 *s2)
         register float *a0 __asm__("$4") = v3;
         float *a2 = pv1;
         float *a1 = v0;
-        /* DEBT(ORDER): Preserve the operand lifetimes during setup. */
-        __asm__("" : "+f"(one) : "r"(a0));
         v1[3] = one;
         func_01B06080(a0, a1, a2);
         v3[0] = 0.0f;
