@@ -1200,7 +1200,7 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
         register u32 v1 __asm__("$3"); /* DEBT(REG): Reuse v1 for the two dimensions and texture selector. */
         float f0;
         register float f1 __asm__("$f1"); /* DEBT(REG): Scale height in f1 while width remains in f2. */
-        register float f2 __asm__("$f2"); /* DEBT(REG): Retain width in f2 across the height conversion. */
+        float f2;
         register float f3 __asm__("$f3"); /* DEBT(REG): Keep the Z offset in f3 until the flags store. */
         register float f4 __asm__("$f4"); /* DEBT(REG): Keep the shared fixed-point conversion factor in f4. */
 
@@ -1233,7 +1233,10 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
         f2 *= f0;
         f2 *= f4;
         w->width = f2;
-        f0 = sub->params[0].w;
+        {
+            float scaleY = sub->params[0].w;
+            f0 = scaleY;
+        }
         f1 *= f0;
         f1 *= f4;
         w->height = f1;

@@ -47,7 +47,8 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
     float ph;
     int c;
     int i;
-    register float *pv __asm__("$19"); /* DEBT(REG) */
+    float *pv;
+    int dmaEnd;
 
     *(u64 *)(pkt + 0x10) = (u64)((n + 0x32) | 0x8000) | 0x3003400000000000ULL;
     *(u64 *)(pkt + 0x18) = 0x441;
@@ -132,6 +133,7 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
             }
         }
     }
+    dmaEnd = 0x70000000;
     c = D_00551BD0 & 0x1F;
     pv = spl;
     if (c >= 0x10) {
@@ -189,7 +191,7 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
         i = q - 1;
     }
     __asm__ volatile("sq $0, 0x0(%0)" : : "r"(head) : "memory");
-    *(u32 *)pkt = i + 0x70000000;
+    *(u32 *)pkt = i + dmaEnd;
     func_002F8660(0);
     ((void (*)(int, int))func_002DA610)(0, 0);
     func_002DBA28(D_003F395C, pkt);

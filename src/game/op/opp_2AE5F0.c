@@ -474,7 +474,7 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
     u32 t2;
     s32 k13;
     u32 w0;
-    register u32 k42 __asm__("$4"); /* DEBT(REG): k42 in $4 holds the packet field constant retained across GS stores. */
+    u32 k42;
     u32 t3;
     float f0;
     float f1;
@@ -546,7 +546,10 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
                          : "r"(w));
         __asm__ volatile("qmfc2.ni %0, $vf31"
                          : "=r"(w));
-        w0 = t->data.draw.mode.alpha.low;
+        {
+        u8 alphaLow = t->data.draw.mode.alpha.low;
+        w0 = alphaLow;
+    }
         a1 = 6;
         f2 = 16.0f;
         w <<= 4;
@@ -643,7 +646,7 @@ void func_002AEFB8(ScriptSub *a)
     u32 t2;
     s32 k13;
     u32 w0;
-    register u32 k42 __asm__("$4"); /* DEBT(REG): k42 in $4 holds the packet field constant retained across GS stores. */
+    u32 k42;
     u32 t3;
     float f0;
     float f1;
@@ -695,7 +698,10 @@ void func_002AEFB8(ScriptSub *a)
     t3 = 0x8000;
     f1 = 0.8125f;
     a1 = 6;
-    w0 = t->data.draw.mode.alpha.low;
+    {
+        u8 alphaLow = t->data.draw.mode.alpha.low;
+        w0 = alphaLow;
+    }
     {
         register s32 w __asm__("$6"); /* DEBT(REG): w in $6 holds the scalar bits transferred into the packet's VU calculation. */
         s32 x;
