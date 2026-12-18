@@ -15,7 +15,7 @@ void func_001715D8(u32, int);
 
 void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, int tbp, int step_y, int psm_mode, int flag)
 {
-    register u32 data __asm__("$22") = data_arg;
+    u32 data = data_arg;
     int mbw = w >> 4;
     int mbh = h >> 4;
     int qwc;
@@ -30,8 +30,8 @@ void func_0015BBF8(u32 tag, u32 data_arg, int x0, int y0, int w, int h, int bw, 
     int cur_y;
     int pad;
 
-    __asm__("" : "+r"(data));
     func_002F8660(0);
+    __asm__("" : "+r"(data));
     stride = 0x200;
     if (psm_mode == 0) {
         stride = 0x400;

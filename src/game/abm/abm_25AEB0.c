@@ -2543,7 +2543,7 @@ void func_0025F898(void)
     u32 *tblp;
     u32 ang;
     u32 ang0;
-    register int flags __asm__("$6"); /* DEBT(REG): materialize the work buffer address before packet setup */
+    int flags; /* DEBT(REG): materialize the work buffer address before packet setup */
     int k = sizeof(AbmGridPoint);
     int i, n;
     float z;
@@ -2609,7 +2609,7 @@ void func_0025F898(void)
         c = 0x24;
         __asm__("" :  : "r"(x), "r"(c), "r"(ang), "r"(hi16)); /* DEBT(ORDER): no instruction; both temporaries are set up first */
         /* DEBT(FAKE): the original loads the two halves of the table address apart (lui here, addiu before the loop) */
-        __asm__("lui %0, %%hi(D_003278F0)" : "=r"(thi));
+        __asm__("lui %0, %%hi(D_003278F0)" : "=r"(thi), "+r"(flags) : );
         __asm__(""); /* DEBT(ORDER): keep flags live through the split table address load */
         vp = x;
         z = 0.0f;

@@ -64,13 +64,13 @@ void func_01B04F20(void) {
     {
         /* DEBT(REG): Keep callback/phase in $3, position in $2, tag in $4. */
         register u32 v1_tmp __asm__("$3") = (u32)func_01B04ED8;
-        register float *position __asm__("$2");
+        float *position;
         a0_tmp = 2;
         model->mode = (u8)a0_tmp;
         model->update = (ParticleModelUpdate)v1_tmp;
         /* DEBT(ORDER): Keep model->update store before model->position address setup. */
-        __asm__("");
         position = model->position;
+        __asm__ volatile("" : "+r"(position) :  : "memory");
         __asm__ volatile("lq       $7, 0(%1)\n"
                          "sq       $7, 0(%0)"
                          :

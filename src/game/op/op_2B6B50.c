@@ -191,11 +191,11 @@ void func_002B6E40(OmdH *a0, u16 a1, u16 a2, u16 a3, u16 a4) {
     u32 _a2 = a2; /* DEBT(REG): keep the extended palette base in a2 */
     register u64 t0 __asm__("$2"); /* DEBT(REG): mask TBP into v0 before the palette shift */
     register u64 t1 __asm__("$3"); /* DEBT(REG): shift CBP in v1 without clobbering a2 */
-    register u64 res __asm__("$9"); /* DEBT(REG): stage TEX0 in t1 before moving it to a1 */
+    u64 res; /* DEBT(REG): stage TEX0 in t1 before moving it to a1 */
     __asm__("" :  : "r"(_a2)); /* DEBT(ORDER): prevent folding the halfword extensions into the address masks */
     t0 = _a1 & 0x3FFF;
-    __asm__(""); /* DEBT(ORDER): mask the texture base before the palette base */
     t1 = _a2 & 0x3FFF;
+    __asm__ volatile("" : "+r"(res) :  : "memory"); /* DEBT(ORDER): mask the texture base before the palette base */
     res = t0 | (t1 << 37);
     __asm__ volatile("" : "+r"(_a2) : "r"(res)); /* DEBT(ORDER): finish packing before the tail call argument moves */
     op_md_tex0_change_limit(a0, res, a3, a4);
