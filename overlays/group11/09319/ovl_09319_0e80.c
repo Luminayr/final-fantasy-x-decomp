@@ -77,11 +77,8 @@ void ovl_09319_0e80(void *task)
             float f1 = 0.0f;
             float f0;
             f2 = f2 / f3;
-            /* DEBT(ORDER): Keep both factors live before loading one. */
             f0 = 1.0f;
-            /* DEBT(ORDER): Form the vector address before multiplying. */
             f0 = f0 - f2;
-            /* DEBT(ORDER): Finish the product before subtraction. */
             f1 = f2 * f1;
             s = s * (f0 + f1);
             scale[0] = s;

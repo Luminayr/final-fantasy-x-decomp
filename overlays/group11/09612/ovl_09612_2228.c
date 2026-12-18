@@ -29,11 +29,8 @@ void func_01B02228(void)
     /* DEBT(ORDER): Preserve the center height before shifting the first side. */
     __asm__("" : "+f"(f3), "+f"(f4) :  : "$f1");
     f3 += f2;
-    /* DEBT(ORDER): Release f1 before loading phase. */
     f1 = s->phase;
-    /* DEBT(ORDER): Load phase before adding the center offset. */
     f4 += f6;
-    /* DEBT(ORDER): Release f2 for the phase increment. */
     f2 = 0.1f;
     /* DEBT(ORDER): Load the phase increment before adding the second displacement. */
     __asm__("" :  : "f"(f2) : "$f2");

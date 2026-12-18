@@ -44,12 +44,10 @@ void ovl_09476_1590(void)
     {
         u_long128 *dst = (u_long128 *)&s0->fD0;
         u_long128 *src;
-        /* DEBT(ORDER): Keep dst live at this point to preserve instruction scheduling. */
         src = &s1->vF70;
         /* DEBT(ORDER): Keep src live at this point to preserve instruction scheduling. */
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
-        /* DEBT(ORDER): Preserve the boundary between the preceding and following updates. */
     }
     s0->fC0 = -0.174532935f;
     ang = s1->f3380 + 3.45575213f;

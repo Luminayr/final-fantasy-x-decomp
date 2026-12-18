@@ -83,7 +83,6 @@ void ovl_09640_1250(void)
         n40 = 40;
         f3 = s1->f740;
         n50 = 50;
-        /* DEBT(ORDER): Load the position and offset before the blur constants. */
         f0 = f0 - f2;
         f9 = 9.0f;
         s0 = &s1->sub4D8;

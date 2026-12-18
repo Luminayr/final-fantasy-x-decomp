@@ -185,16 +185,13 @@ static inline void initialize_target_group(TargetGroup *group, void *parent, s32
     TargetGroupInit message;
     TargetGroupInit *command;
 
-    /* DEBT(ORDER): Set up a0 before the resource and ID stores. */
     command = &message;
     __asm__ volatile("" : "+r"(command));
     message.parent = parent;
     message.sourceId = sourceId;
-    /* DEBT(ORDER): Schedule the byte flag before the scalar store at offset 0x14. */
     message.flags = flags; 
     /* DEBT(ORDER): Preserve the scalar store before setting the message owner. */
     *(float volatile *)&message.heightOffset = heightOffset;
-    /* DEBT(ORDER): Schedule the owner store before writing the last integer argument. */
     message.group = group; 
     message.w0C = groupArg;
     func_01B0D728(command);

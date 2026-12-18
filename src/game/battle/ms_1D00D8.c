@@ -831,7 +831,6 @@ int MsInsertChrCommand(int id, int target, int mode) {
         __asm__ volatile("" : "+r"(a0_cmd));
         e.actions[0].commandIds[0] = v0_cmd;
         a1_zero = 0;
-        /* DEBT(ORDER): keep the null argument live through entry initialization. */
         e.actions[0].targets = v1_mask;
         e.actionIndex = 0;
         /* DEBT(ORDER): finish the entry index store before clearing flags. */

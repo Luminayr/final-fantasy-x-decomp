@@ -990,7 +990,6 @@ retry:
         m50.lightFade.fade.object = p6d30;
         ((Msg50 *)r3)->lightFade.fade.rate = 0.1f;
         ((Msg50 *)r3)->lightFade.endThreshold = 1.0f;
-        /* DEBT(ORDER): Signal the first companion before resetting the light channels. */
         *(u32 *)&D_01B09DC0.state = 10000;
         /* DEBT(ORDER): Keep the message pointer live across the first shutdown signal. */
         asm("" : "+r"(r3) : "m"(D_01B09DC0.state));

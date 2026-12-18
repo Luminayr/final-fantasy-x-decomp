@@ -31,6 +31,5 @@ void func_01B07960(Arg7960 *a)
     a->obj->h24 = 0;
     a->obj->h28 = 0;
     a->obj->h26 = 0;
-    /* DEBT(ORDER): Complete the read index store before clearing the count. */
     a->obj->h22 = h0E;
 }

@@ -56,7 +56,6 @@ int ovl_09053_pppcalc(P8PppMgr *manager, void *arg1)
     func_002DD128(punit);
     m1 = &m.r[1];
     m2 = &m.r[2];
-    /* DEBT(ORDER): Hoist row pointers across the loop and fill the branch delay slot with m3. */
     m3 = &m.r[3];
 
     while ((node = fn_ovl_4130(list)) != 0) {

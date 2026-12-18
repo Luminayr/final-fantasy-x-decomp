@@ -23,7 +23,6 @@ typedef struct {
 
 void func_01B0B1A0(TransitionCommand *command)
 {
-    /* DEBT(REG): retain the original EE operand allocation for the two vector deltas. */
     VectorTransition *transition = command->transition;
     int enabled = command->enabled;
     transition->duration = command->duration;

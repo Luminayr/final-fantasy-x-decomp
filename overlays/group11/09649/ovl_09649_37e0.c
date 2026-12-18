@@ -89,7 +89,6 @@ void func_01B037E0(void) {
         p->colorDuration = 0;
         p->delay = 0;
         {
-            /* DEBT(REG): Keep c40 in $2 for the RGB stores. */
             s32 c40;
             /* DEBT(REG): Keep c80 in $3 for the lifetime store. */
             register s32 c80 __asm__("$3") = 80;

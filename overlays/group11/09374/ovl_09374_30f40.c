@@ -41,7 +41,6 @@ static __inline__ void call_32858(void *a, void *b) {
 }
 
 static __inline__ void call_38348(void *a, void *b, void *c, void *d, void *e, void *f) {
-    /* DEBT(FAKE): pin v0 for 38348 message at 16(sp) */
     void *m[6];
     register void **v0 __asm__("$2") = m;
     *(void *volatile *)&m[0] = a;

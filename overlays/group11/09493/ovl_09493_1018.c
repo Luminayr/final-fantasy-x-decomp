@@ -37,7 +37,6 @@ void ovl_09493_1018(void)
         /* DEBT(ORDER): Compute copy addresses before the load. */
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
-        /* DEBT(ORDER): Keep stores from moving across this vector copy. */
     }
     {
         float y = s1->trans.v.y - 2.0f;
@@ -56,14 +55,12 @@ void ovl_09493_1018(void)
         /* DEBT(ORDER): Compute copy addresses before the load. */
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
-        /* DEBT(ORDER): Keep stores from moving across this vector copy. */
     }
     {
         u_long128 *dst = &s0->vF60;
         /* DEBT(ORDER): Compute copy addresses before the load. */
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
-        /* DEBT(ORDER): Keep stores from moving across this vector copy. */
     }
     func_01B03968(-1, s0->fD10);
 }

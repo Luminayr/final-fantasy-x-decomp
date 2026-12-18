@@ -79,7 +79,6 @@ void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_
     field404 = state->field404;
     __asm__ volatile("vmove.xyzw $vf28, $vf0");
     wordMask = 0xffffffffUL;
-    /* DEBT(ORDER): Require wordMask at this point to constrain instruction scheduling. */
     matrix = part->matrix;
     __asm__ volatile("lqc2     $vf24, 0(%0)\n"
                      "lqc2     $vf25, 16(%0)\n"

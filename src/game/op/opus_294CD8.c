@@ -118,7 +118,6 @@ loop:
     th->taskIndex = 0;
     th->sub = sub;
 inner:
-    /* DEBT(FAKE): see the note at the top */
     if (th->skipFirstPass != 0 && (s8)flag == 0) {
         goto vu; /* DEBT(GOTO): preserve ee-gcc CFG */
     }

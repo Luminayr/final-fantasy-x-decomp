@@ -79,7 +79,6 @@ void INIT_EMITTER(void)
 
     y = s->position.v[1];
     blur = &s->blur;
-    /* DEBT(ORDER): Require y, blur at this point to constrain instruction scheduling. */
     delta = 10.0f;
     start = 50;
     ClearBlurCallback(blur);

@@ -17,7 +17,6 @@ extern void INIT_BURST(Burst *, int);
 
 void EMIT_PARTICLES(void) {
     float matrix[4][4], point[4];
-    /* DEBT(REG): Keep effect in $17 for the assignment to Emitter *emitter. */
     PARTICLE_SCENE *effect = EFFECT;
     Emitter *emitter = &effect->emitter;
     Particle *p;
@@ -40,7 +39,6 @@ void EMIT_PARTICLES(void) {
     func_002DCE38(effect->emitter.matrix, effect->emitter.matrix, matrix);
     /* DEBT(ORDER): Keep effect live across this point. */
     __asm__ volatile("" : "+r"(effect));
-    /* DEBT(ORDER): Keep effect, emitter live across this point. */
     if (--emitter->countdown == 0) {
     register u32 c_2_0 __asm__("$2");
         float position_scale;
@@ -100,7 +98,6 @@ void EMIT_PARTICLES(void) {
                 /* DEBT(ORDER): Require c_2_0 at this point to constrain instruction scheduling. */
                 model->mode = c_2_0;
             }
-            /* DEBT(ORDER): Prevent memory operations from moving across this point. */
             model->update = callback;
             c_2_0 = (u32)refs[0];
             __asm__ volatile("lq       $7, 0(%1)\n"

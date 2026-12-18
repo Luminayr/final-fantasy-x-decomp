@@ -522,7 +522,6 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     __asm__("");
     km = 0xFFFFFFFE;
     *(u64 *)(pkt + 0xB8) = km;
-    /* DEBT(ORDER): Store the mask before the two coordinates. */
     *(int *)(pkt + 0xB0) = x;
     *(int *)(pkt + 0xB4) = y;
     /* DEBT(ORDER): Write the coordinates before expanding the vector constant. */
@@ -693,11 +692,9 @@ int func_002CFE38(void *arg0, int mask, int kind)
                 x1 = 0;
                 y1 = 0;
                 bw1 = 16;
-                /* DEBT(ORDER): Keep q live here to preserve the original instruction order. */
                 w1 = 15;
                 psm1 = q->format;
                 h1 = 15;
-                /* DEBT(ORDER): load the palette format before the height constant. */
                 tbp1 = q->address;
             }
 

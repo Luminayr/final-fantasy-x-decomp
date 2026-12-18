@@ -68,7 +68,6 @@ void func_01B01CD8(Sub1CD8 *s)
         }
         frames++;
         s->f964 = frames;
-        /* DEBT(ORDER): Store the first frame count before the second. */
         s->f960 = frames;
         copy_vec4_a3(p770, p760);
         {
@@ -92,7 +91,6 @@ void func_01B01CD8(Sub1CD8 *s)
         __asm__("");
         f1 = -3.5f;
         a0 = v20;
-        /* DEBT(ORDER): Schedule the scalar and vector address together before clearing v780. */
         f0 = 1.0f;
         a2 = v10;
         /* DEBT(ORDER): Schedule the scalar and vector address together before clearing v780. */

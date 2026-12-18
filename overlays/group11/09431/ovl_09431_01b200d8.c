@@ -144,7 +144,6 @@ static __inline__ void update_particles(Visit_09431_01b200d8 *ctx)
         } else {
             limit = req.count;
         }
-        /* DEBT(ORDER): Finish clamping the sample count before entering the draw loop. */
 
         for (i = 0; i < limit; i++) {
             ShapeAnimation *sheet = node->sheet;

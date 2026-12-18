@@ -47,7 +47,6 @@ void func_01B01090(P8Task *task)
                 /* DEBT(ORDER): Form both addresses before copying the endpoint. */
                 MMI_COPY_LQ_A3(dst, src);
                 MMI_COPY_SQ_A3(dst);
-                /* DEBT(ORDER): Finish the endpoint copy before loading the countdown. */
             }
             {
                 /* DEBT(REG): Hold the expired countdown in v1 across the yaw store. */

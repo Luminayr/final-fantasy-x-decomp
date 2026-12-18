@@ -111,7 +111,6 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                     float y1;
                     float y2;
 
-                    /* DEBT(ORDER): Fetch the first two vertex indices before forming their byte offsets. */
                     vb = vbuf;
                     i0 <<= 4;
                     i1 <<= 4;
@@ -129,7 +128,6 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
                     if (y0 <= f12) {
                         P3FadeEnt *ent;
                         u32 third;
-                        /* DEBT(REG): The optional particle-emission test uses v1 after updating the slot. */
                         void *a2_chk;
 
                         tbl[tri_idx] = a1->nextSlot;
@@ -206,7 +204,6 @@ void func_01B07110(S7110A0 *a0, P3FadePool *a1, void *a2, void *a3, float (*vbuf
         i++;
         {
             S7110A0 *a0_t0 = a0;
-            /* DEBT(ORDER): Keep the model pointer and updated loop index available together at the count test. */
             if (i >= (s32)a0_t0->count) {
                 break;
             }

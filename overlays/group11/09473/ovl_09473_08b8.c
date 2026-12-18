@@ -35,7 +35,6 @@ int ovl_09473_08b8(Slot80 *a0) {
         float f1 = 1.0f;
         /* DEBT(REG): hold the rotation flag in v0 until the last angle store. */
         register int one __asm__("$2");
-        /* DEBT(REG): stage the position in a1 for the sound call. */
         float *pa1;
         /* DEBT(ORDER): materialize unit scale before loading the rotation flag. */
         __asm__("" : "+f"(f1) : : "$2");

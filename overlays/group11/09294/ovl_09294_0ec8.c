@@ -74,7 +74,6 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
 
     {
         float f1 = 1.0f;
-        /* DEBT(REG): Preserve the loop constant across random number calls. */
         float f2;
         /* DEBT(REG): Keep the frame count in s5 across allocator calls. */
         register s32 six __asm__("$21");
@@ -89,7 +88,6 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
                 return;
             }
             f10 = 10.0f;
-            /* DEBT(ORDER): Delay the constant until the particle allocation. */
             v20[0] = func_002B3DB0(20.0f);
             v20[1] = 0.0f;
             v20[2] = func_002B3DB0(5.0f) - f10;
@@ -120,7 +118,6 @@ void ovl_09294_0ec8(P8CharacterPath *arg)
 
         {
             float f2_b = f2;
-            /* DEBT(REG): Preserve the loop constant across random number calls. */
             float f1_b = 1.0f;
             /* DEBT(REG): Preserve the loop constant across random number calls. */
             register float f10_b __asm__("$f21") = f10;

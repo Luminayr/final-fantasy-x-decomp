@@ -553,7 +553,6 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
                 /* DEBT(ORDER): Keep base, clut_b, tex_b live here to preserve instruction scheduling. */
                 __asm__ volatile("" : "+r"(base));
                 base = base + idx;
-                /* DEBT(ORDER): Finish computing the used-byte address before storing the mask. */
                 {
                     int off0_c = off0;
                     /* DEBT(ORDER): Keep base, off0_c live here to preserve instruction scheduling. */
@@ -633,10 +632,8 @@ u16 *opu_tc_load(ScriptThread *o, u16 *instruction)
                     u8 *tex_p;
                     Oef2Texture **tp;
                     Oef2Texture **tp_cur;
-                    /* DEBT(ORDER): Keep pool live here to preserve instruction scheduling. */
                     off = idx * sizeof(D_00703E20.tex[0]);
                     tex_p = (u8 *)((HandlePool *)pool)->tex;
-                    /* DEBT(ORDER): Keep tex_p live here to preserve instruction scheduling. */
                     p_next = p + 2;
                     tp = (Oef2Texture **)((u32)off + (u32)tex_p);
                     /* DEBT(ORDER): Keep tp live here to preserve instruction scheduling. */

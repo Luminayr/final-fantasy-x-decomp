@@ -63,7 +63,6 @@ void ovl_09644_1170(void *s2)
             /* DEBT(ORDER): Materialize the source address before the vector load. */
             MMI_COPY_LQ_A3(dst, src);
             MMI_COPY_SQ_A3(dst);
-            /* DEBT(ORDER): Finish this vector copy before the next memory access. */
         }
         {
             u_long128 *dst = &s1->vB40;
@@ -72,7 +71,6 @@ void ovl_09644_1170(void *s2)
             /* DEBT(ORDER): Materialize the source address before the vector load. */
             MMI_COPY_LQ_A3(dst, src);
             MMI_COPY_SQ_A3(dst);
-            /* DEBT(ORDER): Finish this vector copy before the next memory access. */
         }
         {
             u_long128 *dst = &s1->vB80;
@@ -81,7 +79,6 @@ void ovl_09644_1170(void *s2)
             /* DEBT(ORDER): Materialize the source address before the vector load. */
             MMI_COPY_LQ_A3(dst, src);
             MMI_COPY_SQ_A3(dst);
-            /* DEBT(ORDER): Finish this vector copy before the next memory access. */
         }
         {
             u_long128 *dst = &s1->vBC0;

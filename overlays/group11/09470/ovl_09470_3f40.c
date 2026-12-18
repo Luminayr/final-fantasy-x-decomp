@@ -6,7 +6,6 @@ extern u_long128 D_01B02E30[];
 
 void func_01B03F40(void *ctxArg)
 {
-    /* DEBT(REG): preserve spr, nrm_base, and loop registers across VU0 macro blocks. */
     ChrSpr *spr;
     u8 *nrm_base;
     register u8 *cur __asm__("$8");

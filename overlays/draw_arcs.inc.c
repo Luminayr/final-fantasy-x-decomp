@@ -59,7 +59,6 @@ static inline void scale_arc(void)
 /* Finalize the GIF packet and submit its DMA chain. Full buffers alternate between scratch pages. */
 static inline void flush(ArcBuffer *buf, int vertex_count, int swap_buffers)
 {
-    /* DEBT(REG): Keep start in $7 for the assignment from buf->last. */
     u8 *start;
     /* DEBT(REG): Keep cur in $2 for the update cur = buf->cur. */
     register u8 *cur __asm__("$2");
@@ -75,7 +74,6 @@ static inline void flush(ArcBuffer *buf, int vertex_count, int swap_buffers)
     start = buf->start;
     cur = buf->cur;
     diff = cur - start;
-    /* DEBT(ORDER): Keep diff live across this point. */
     start -= 16;
     __asm__ volatile("sq $0, 0(%0)" : : "r"(start) : "memory");
     {
@@ -138,7 +136,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
     /* DEBT(REG): the VU loop carries its arc, packet cursor, and counts in these registers. */
     /* DEBT(REG): Keep arc_index in ARC_INDEX_REG for the assignment from 0. */
     register u32 arc_index __asm__(ARC_INDEX_REG);
-    /* DEBT(REG): Keep vertex_count in VERTEX_COUNT_REG for the assignment from 0. */
     int vertex_count;
     /* DEBT(REG): Keep tags/angle_step in $7. */
     register s32 r7 __asm__("$7");
@@ -173,7 +170,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
         line = 0x2025400000000001UL;
         /* DEBT(ORDER): Keep line live across this point. */
         __asm__("" : "+r"(line));
-        /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile u_long64 *)r7)[3]. */
         ((u_long64 *)r7)[3] = reglist;
         /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile u_long64 *)r7)[2]. */
         ((volatile u_long64 *)r7)[2] = line;
@@ -199,7 +195,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
             register int segments __asm__("$8");
             /* DEBT(REG): Keep subdivision in $6 for the assignment from rounded >> 4. */
             register int subdivision __asm__("$6");
-            /* DEBT(REG): Keep sweep in $5 for the update sweep = arc->sweep. */
             int sweep;
             /* DEBT(REG): Keep sines in $4 for the assignment from D_004F4610. */
             register float *sines __asm__("$4");
@@ -226,7 +221,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
             if (!paused)
                 arc->phase += arc->phase_step;
             {
-                /* DEBT(REG): Keep phase in $4 for the assignment from 0xfff. */
                 int phase = (u16)arc->phase;
                 /* DEBT(REG): Keep rounded in $3 for the assignment from sweep + 15. */
                 register int rounded __asm__("$3");
@@ -257,7 +251,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                     buf->segments = subdivision;
                     step = sweep / subdivision;
                     buf->angle_step = step;
-                    /* DEBT(ORDER): Require step, delta at this point to constrain instruction scheduling. */
                     delta = 128 / subdivision;
                     buf->alpha_step = -delta;
                 }
@@ -351,7 +344,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
                         __asm__("");
                     } while (--segments);
                 }
-                /* DEBT(ORDER): Keep out live across this point. */
             } else {
                 /* DEBT(ORDER): Keep segments, angle live across this point. */
                 __asm__("" : "+r"(segments));
@@ -408,7 +400,6 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
             /* DEBT(ORDER): Keep arc_index and arc live across this point. */
             __asm__("" : "+r"(arc_index), "+r"(arc));
             buf->cur = out;
-            /* DEBT(ORDER): Prevent memory operations from moving across this point. */
             {
                 /* DEBT(REG): Keep below_batch_size in $5 for the test (!below_batch_size). */
                 register int below_batch_size __asm__("$5") = vertex_count < 32;

@@ -517,14 +517,12 @@ retry:
             p4e20 = &D_01B04DC0[2];
             /* DEBT(ORDER): Form the command address after the position address. */
             asm("" : "+r"(command));
-            /* DEBT(ORDER): Finish the parent address before storing the position. */
             (&m60.h.p)->p0 = p4e20;
             /* DEBT(ORDER): Keep the position store ahead of the state update. */
             asm("");
             *(u32 *)&D_01B0ACA8.state = 160;
             r_4 = (u32)command;
             component = &D_01B05210[1];
-            /* DEBT(ORDER): Reserve v0 while forming the component address and first argument. */
             (&command->vectorNode)->parent = parent;
             /* DEBT(ORDER): Leave the next position calculation in the call delay slot. */
             asm("");
@@ -930,7 +928,6 @@ retry:
         if (s->timer >= 2) {
             {
                 MsgU *first = &m60.h;
-                /* DEBT(ORDER): Form the first call argument directly in a0. */
                 m60.h.p.p0 = p62d0;
                 /* DEBT(ORDER): Store slot 1 before forming the call argument. */
                 asm("" : "+r"(first) : "m"(m60.h.p.p0));

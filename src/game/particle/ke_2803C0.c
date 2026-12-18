@@ -2557,7 +2557,6 @@ void func_002830A0(KeHazeArg *a)
 int func_002832F0(KeHazeArg *arg)
 {
     s32 pos[4];
-    /* DEBT(REG): $a2 (input), $a1/$a0 (results) and $v0 (scratch) are the registers the original VU0 block names */
     u8 *out = arg->out;
     register s32 clip __asm__("$5");
     register s32 rejected __asm__("$4");

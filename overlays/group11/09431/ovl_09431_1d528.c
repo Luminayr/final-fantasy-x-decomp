@@ -45,7 +45,6 @@ void ovl_09431_1d528(u8 *obj, void *source, void *target)
     {
         void *parent = D_01B00B08;
         void *node = ring;
-        /* DEBT(REG): Keep the 64-slot capacity in v1 for its halfword store in the ring request. */
         u16 capacity;
         /* DEBT(REG): Keep the 16-byte stride in a1 while preparing the ring request. */
         register u16 stride __asm__("$5") = 0x10;

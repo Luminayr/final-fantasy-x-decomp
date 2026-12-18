@@ -173,7 +173,6 @@ void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
             func_002DD998(&mat0[1], &basis[1], scale);
             func_002DD998(&mat0[2], &basis[2], scale);
             func_002DD1C8(mat0, mat0, ((float)(seed - 0x7FFF) * (1.0f / 32768.0f)) * 3.1415927f);
-            /* DEBT(ORDER): Require mat0 at this point to constrain instruction scheduling. */
             func_002DCE08(&mat0[3], m2, interp);
             __asm__ volatile("lq       $7, 0(%1)\n"
                              "sq       $7, 0(%0)"

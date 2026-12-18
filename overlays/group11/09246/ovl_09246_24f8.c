@@ -185,7 +185,6 @@ retry:
             /* DEBT(REG): Keep s8 in $30 across adjacent calculations. */
             register int s8 __asm__("$30");
             float f20;
-            /* DEBT(REG): Build a0 directly in the argument register during call setup. */
             {
                 register u32 s4_h __asm__("$20");
                 u32 s1_h;

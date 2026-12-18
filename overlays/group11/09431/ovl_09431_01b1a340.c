@@ -103,7 +103,6 @@ retry:
             u8 *sub720;
             u8 *sub8d0;
             sub6f0 = o->sub6F0;
-            /* DEBT(ORDER): Keep sub6f0 live at this point to preserve instruction scheduling. */
             s0b08 = (u8 *)0x01B00000;
             /* DEBT(ORDER): Keep s0b08 live at this point to preserve instruction scheduling. */
             __asm__ volatile("" : "+r"(s0b08));
@@ -160,7 +159,6 @@ retry:
                 /* DEBT(ORDER): Keep s8b0 live at this point to preserve instruction scheduling. */
                 __asm__("" :  : "r"(p2) : "$3", "$4");
                 {
-                    /* DEBT(REG): Keep a0r in $4 to match the original register allocation. */
                     r_4_1 = p2;
                     /* DEBT(ORDER): Keep r_4_1 live at this point to preserve instruction scheduling. */
                     __asm__ volatile("" : "+r"(r_4_1));
@@ -175,23 +173,17 @@ retry:
             {
                 void *ptr = g_ptr_2e0d4;
                 u8 *s0b28 = g_sym_0b28;
-                /* DEBT(REG): Keep subb20 in $2 to match the original register allocation. */
                 u8 *subb20;
                 u8 *s2e0a8;
                 /* DEBT(REG): Keep c3 in $6 to match the original register allocation. */
                 register void *c3 __asm__("$6");
-                /* DEBT(ORDER): Keep ptr, s0b28 live at this point to preserve instruction scheduling. */
                 subb20 = o->subB20;
-                /* DEBT(ORDER): Keep subb20, s0b28 live at this point to preserve instruction scheduling. */
                 s2e0a8 = (u8 *)0x01B30000;
                 __asm__ volatile("" : "+r"(ptr), "+r"(s0b28), "+r"(subb20), "+r"(s2e0a8) : "m"(p1[1]));
                 m1[0] = subb20;
-                /* DEBT(ORDER): Keep s2e0a8 live through the access to m1[0]. */
                 s2e0a8 -= 0x1F58;
                 p1[1] = s0b28;
-                /* DEBT(ORDER): Keep p1[1] live through the access to p1[1]. */
                 m1[2] = sub8d0;
-                /* DEBT(ORDER): Keep c3 live at this point to preserve instruction scheduling. */
                 c3 = (void *)3;
                 m1[3] = ptr;
                 p1[4] = s2e0a8;

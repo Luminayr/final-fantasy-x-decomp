@@ -938,7 +938,6 @@ void func_0028D2F0(ScriptWork *base, ParticleClutKey *key, T6_PrEnt *ctx)
 
         f0 = w->value;
         q = src->quad[0];
-        /* DEBT(ORDER): Read the palette index after position and the first stride quadword. */
         idx = key->resIdx;
         buf->steps.quad[0] = q;
         col1 = key->startColor;

@@ -91,7 +91,6 @@ void ovl_09718_3cc8(Work9718 *w, P5Chr *target, float scale)
             __asm__("" : "+f"(f1));
             p[4] = sub2E0;
             v0 = &p[4];
-            /* DEBT(ORDER): Keep f1, v0 live at this point to preserve instruction scheduling. */
             {
                 void *p6a0 = g_ovl_dat_6a0;
                 /* DEBT(ORDER): Keep p670 live at this point to preserve instruction scheduling. */

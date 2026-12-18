@@ -63,7 +63,6 @@ void func_01B100E8(CenterCommand *cmd)
         for (; i < group->count; i++) {
             frame = &buffers;
             {
-                /* DEBT(REG): retain the EE query setup and target stride scheduling. */
                 int stride = sizeof(Target_09208);
                 int offset;
                 TargetGroup_09208 *entry;

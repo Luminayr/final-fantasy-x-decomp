@@ -64,14 +64,12 @@ void func_01B00DB8(void *a0)
                              : "r"(dp), "r"(src)
                              : "$7", "memory");
             i++;
-            /* DEBT(ORDER): Advance the loop count before updating the vector pointers. */
             src++;
             dp += 0x40;
             /* DEBT(ORDER): Form both vector addresses before the quadword load. */
             __asm__("" :  : "r"(i));
         }
     }
-    /* DEBT(ORDER): Finish the copy loop before testing the script result. */
     if (1 == r1 && r2 == r1) {
         w->unk1C60 = 1;
         func_01B00FB0();

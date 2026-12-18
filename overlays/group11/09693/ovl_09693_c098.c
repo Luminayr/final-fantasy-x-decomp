@@ -108,12 +108,10 @@ void func_01B0C098(OvlCtxC098 *ctx)
       {
         s32 r_10ad = func_001B4E18(D_01B0059C);
         /* DEBT(REG): Reserve a1 during actor selection. */
-        /* DEBT(FAKE): Dummy a1 output delays the actor setup stores. */
         if (r_10ad == 0x10AD)
         {
           u32 id = D_01B0059C;
           /* DEBT(REG): Carry the other actor ID in a1 through the lookup. */
-          /* DEBT(REG): Keep the initialization message in argument register a0. */
           mp = msg.w;
           *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
           /* DEBT(ORDER): Form the actor address before filling the next message field. */
@@ -135,7 +133,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         {
           u32 id = D_01B0059C;
           /* DEBT(REG): Carry the other actor ID in a1 through the lookup. */
-          /* DEBT(REG): Keep the initialization message in argument register a0. */
           mp = msg.w;
           *((volatile u32 *) (&mp[1])) = (u32) D_01B00978;
           /* DEBT(ORDER): Keep the parent store and a1 live through actor selection. */
@@ -176,7 +173,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
           asm("");
           *((volatile u32 *) (&msg.w[0])) = (u32) &obj->lead;
           i = 0;
-          /* DEBT(ORDER): Reset the search index before dispatching the lead message. */
           msg.b[12] = 0;
           func_01B0EFC8(a0p);
         }
@@ -261,7 +257,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
 
       if (st.target_id == 0x10AE)
       {
-        /* DEBT(REG): Reserve a1 during actor selection. */
         u32 id;
         /* DEBT(FAKE): Dummy a1 output delays the actor setup stores. */
         asm volatile("" : "=r"(r_5_1));
@@ -304,7 +299,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         asm("");
         /* DEBT(ORDER): Load the parent address before initializing the lead nodes. */
         asm("" : : "r"(D_01B00978));
-        /* DEBT(FAKE): Dummy output preserves the order of the two parent loads. */
         msg.w[0] = t3;
         /* DEBT(ORDER): Load the parent address before initializing the lead nodes. */
         asm("" : : "r"(D_01B00750), "r"(t4));
@@ -480,7 +474,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         }
         {
           void *a0p;
-          /* DEBT(REG): Reserve v0 after the void setup call to match the resource load schedule. */
           func_01B0B430(st.slots[SECOND_SEQUENCE], &obj->actors[1], 1, st.slots[SECOND_ORIGIN], st.slots[SECOND_TRANSFORM]);
           /* DEBT(FAKE): Dummy dependency models register pressure after B430 without reading a return value. */
           asm volatile("" : "=r"(scratch));
@@ -549,12 +542,10 @@ void func_01B0C098(OvlCtxC098 *ctx)
         obj->color.rgba[1] = f255;
         obj->color.secondary[1] = fz;
         obj->color.secondary[0] = fz;
-        /* DEBT(ORDER): Keep the color stores in the original channel order. */
         obj->color.secondary[2] = fz;
         f05 = 0.05f;
         msg.w[0] = (u32) &obj->color;
         mp[2] = 1;
-        /* DEBT(ORDER): Store the step before writing the mode word. */
         ((float *) mp)[1] = f05;
         func_01B0CDF0(a0p);
       }

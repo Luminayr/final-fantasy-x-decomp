@@ -213,7 +213,6 @@ void func_00254730(float *a0, int a1, int a2, S58FE54 *a3)
     float sx;
 
     {
-        /* DEBT(REG): load the angle into the argument register. */
         float fov = a0[9];
         float prod = fov * pi;
         fov = prod / d180;

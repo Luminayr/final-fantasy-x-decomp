@@ -151,7 +151,6 @@ void INIT_SPLINES(void) {
         copy_vec(s->body.points[1], (float *)body);
 
 #ifndef SPLINE_HEIGHT_JITTER
-        /* DEBT(ORDER): Require color at this point to constrain instruction scheduling. */
 #endif
         frames = func_002EFD78() % 6 + 20;
         body->duration = frames;

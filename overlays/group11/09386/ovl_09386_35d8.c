@@ -112,7 +112,6 @@ again:
         func_01B07F18(&args);
 
         {
-            /* DEBT(FAKE): pin f0/f1/v0/v1/a0 for 9650 message at 16(sp) */
             float f0 = 1.0f;
             float f1 = 0.2f;
             register Args24 *v1 __asm__("$3");

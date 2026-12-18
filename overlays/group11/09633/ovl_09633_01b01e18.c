@@ -461,7 +461,6 @@ void func_01B02C48(void)
     func_01B05C08(D_01B0A0E8, s, 0xD, 0x13, 0, 0, 0.015f);
     {
         d = s->pos;
-        /* DEBT(ORDER): Form the destination in v1 before loading the vector. */
         copy_vec(d, w->q1A40[0]);
     }
     s->fC4 = w->f2270;

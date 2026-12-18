@@ -168,7 +168,6 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
     register u32 r9 __asm__("$9");
     register s32 a2v __asm__("$11");
     F4bSub *sub = sub_arg;
-    /* DEBT(REG): Keep the first transform across the initial GIF submission and matrix callbacks. */
     void *mtx1 = mtx1_arg;
     void *mtx2 = mtx2_arg;
     F4bBuf *buf;
@@ -481,7 +480,6 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                     __asm__("");
 
                     {
-                        /* DEBT(REG): Branch on the eight-triangle bank limit using t3. */
                         a2v = ((s32)nvert_r < 8);
                         if (!a2v) {
                             s32 qwc;
@@ -529,7 +527,6 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                                 u32 next = (u32)buf->pkt.bank[(u32)r6];
                                 nvert_r = 0;
                                 buf->pkt_cur = next;
-                                /* DEBT(ORDER): Publish the new bank start before its current cursor. */
                                 buf->pkt_start = next;
                             }
                             goto next_tri;

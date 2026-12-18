@@ -42,7 +42,6 @@ void ovl_09622_d6f8(ParticleNodeInit *args)
                 {
                     void *p50r = ap->pool;
                     node->p4C = p4Cr;
-                    /* DEBT(ORDER): Store the offset-0x4C field before the adjacent pointers. */
                     node->p44 = p44r;
                     node->p48 = p48r;
                     node->pool = p50r;

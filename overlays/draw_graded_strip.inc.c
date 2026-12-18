@@ -220,7 +220,6 @@ static inline void build_strip(Strip *s) {
         ((u_long128 *)previous)[4] = ((u_long128 *)next)[4];
     }
     {
-        /* DEBT(REG): Round the end pointer via v1 without updating the quad cursor. */
         u32 tail = (u32)quad + 3;
         p = (u8 *)(tail & ~3);
     }

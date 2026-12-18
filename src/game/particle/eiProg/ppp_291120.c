@@ -197,9 +197,7 @@ void pppKeOfsMatXYZ(ScriptWork *base, PropertyEvent *event, T6_PrEnt *ctx)
     Vec4 *sum;
     Vec4 *center;
 
-    /* DEBT(ORDER): compute both work offsets before adding the object base. */
     scale = (Vec4 *)((char *)base + scaleOffset);
-    /* DEBT(ORDER): form the rotation address in the delay slot of the call. */
     work = (KeOfsPtWork *)((char *)base + workOffset);
     __asm__("" : "+r"(angleOffset) : "r"(scale), "r"(work)); /* DEBT(ORDER): finish resolving the pivot first. */
     pppGetRotMatrixXYZ(matrix, (s32 *)((char *)base + angleOffset));

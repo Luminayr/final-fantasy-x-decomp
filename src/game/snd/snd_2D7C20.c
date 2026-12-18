@@ -96,7 +96,6 @@ void SndStandbyBattleWaveBlock(SqsBankHdr *bank, int size)
     }
 }
 
-/* DEBT(ORDER): the two busy flags share the original chained assignment. */
 void SndStandbyBattleWave(SqsBankHdr *bank, int size)
 {
     u32 pending;

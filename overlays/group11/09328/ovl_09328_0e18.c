@@ -49,7 +49,6 @@ void ovl_09328_0ed8(Flight *s0)
             s0->pos.z -= s0->vel.z * t;
         }
         s0->pos.y = 0.0f;
-        /* DEBT(ORDER): Commit the vertical clamp before preparing the copy. */
         {
             u_long128 *dst = (u_long128 *)&s0->target;
             u_long128 *src = (u_long128 *)&s0->pos;

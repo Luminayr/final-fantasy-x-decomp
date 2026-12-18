@@ -284,16 +284,13 @@ loop:
         goto loop;
     case 10000:
         {
-            /* DEBT(REG): Preserve the alternating v0/v1 mask reduction for child completion. */
             u32 t;
             {
-                /* DEBT(REG): Preserve the alternating v0/v1 mask reduction for child completion. */
                 r_3_1 = fp->animation.state & 20000;
                 t = r_3_1 & fp->attached.state;
             }
             t &= fp->emitter.state;
             {
-                /* DEBT(REG): Preserve the alternating v0/v1 mask reduction for child completion. */
                 r_3_1 = t & fp->model.state;
                 if (r_3_1 != 0) {
                     u8 *s0 = fp->actor;

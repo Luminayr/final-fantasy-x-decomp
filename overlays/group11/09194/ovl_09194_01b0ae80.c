@@ -130,7 +130,6 @@ void func_01B0AE80(P6Iter *visit)
                                     register float c10 __asm__("$f1") = 10.0f;
                                     a1p = ((TrailTransform *)a1p)->world;
                                     frame.delta[2] = 0.0f;
-                                    /* DEBT(ORDER): Store Z before Y and X as the transform argument becomes live. */
                                     frame.delta[1] = height;
                                     frame.delta[0] = c10;
                                     /* DEBT(ORDER): Finish the XYZ stores before writing the homogeneous coordinate. */

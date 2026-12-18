@@ -80,7 +80,6 @@ void func_01B021B0(Work09464 *work)
     }
 
     {
-        /* DEBT(REG): Build the node table address in the same register as its low half. */
         Param *a0m;
         work->position.value.f[3] = f20;
         r_3 = (u8 *)0x01B00000;
@@ -94,7 +93,6 @@ void func_01B021B0(Work09464 *work)
     }
 
     {
-        /* DEBT(REG): Keep the next node address available while filling the argument block. */
         u32 hv1;
         void *v1;
         float f0;
@@ -145,7 +143,6 @@ void func_01B021B0(Work09464 *work)
     func_01B0D3C0(p);
 
     {
-        /* DEBT(REG): Materialize the overlay base before loading the resource arguments. */
         s32 a2v;
         void *a0p;
         s32 a1v;
@@ -167,7 +164,6 @@ void func_01B021B0(Work09464 *work)
 
     {
         u_long128 q = work->position.value.quad;
-        /* DEBT(REG): Build the node table address in the same register as its low half. */
         Param *a0m;
         r_3 = (u8 *)0x01B00000;
         /* DEBT(ORDER): Keep r_3 separate from the following address calculation. */
@@ -185,7 +181,6 @@ void func_01B021B0(Work09464 *work)
     {
         float f0 = 0.0015f;
         u32 ha1;
-        /* DEBT(REG): Keep the next node address available while filling the argument block. */
         Param *a0m;
         ha1 = 0x01B00000;
         work->secondaryScale.value.f[2] = f20;
@@ -222,7 +217,6 @@ void func_01B021B0(Work09464 *work)
         s32 v1c;
         Param *a0m;
         s32 v0c;
-        /* DEBT(REG): Build the node table address in the same register as its low half. */
         v1c = 0x1000;
         a0m = p;
         u.s10.u10.p[0] = v0e;
@@ -251,7 +245,6 @@ void func_01B021B0(Work09464 *work)
     fval = func_00110180(func_001B4E58(D_01B00428));
 
     {
-        /* DEBT(REG): Keep the reference vector live until the motion arguments are stored. */
         u8 *v0p;
         float f2;
         u8 *v1p;
@@ -298,7 +291,6 @@ void func_01B021B0(Work09464 *work)
     }
 
     {
-        /* DEBT(REG): Load the link before the first callback address. */
         Param *a0m;
         r_4 = link;
         r_2 = (u8 *)0x01B00000;
@@ -338,7 +330,6 @@ void func_01B021B0(Work09464 *work)
         /* DEBT(REG): Preserve the base for the paired effect descriptors. */
         register u32 hs2 __asm__("$18");
         void *v1p;
-        /* DEBT(REG): Retain the shared resource table across the two setup calls. */
         u32 hs3;
         Param *a0m;
         u32 hv1;
@@ -362,7 +353,6 @@ void func_01B021B0(Work09464 *work)
         u.s10.u10.p[4] = v1p;
         a0m = p;
         hv1 = 0x01B00000;
-        /* DEBT(ORDER): Keep a0m, hv1 separate from the following address calculation. */
         u.s10.u10.p[0] = de18;
         __asm__ volatile("" : "+r"(a0m), "+r"(hv1), "+r"(de18));
         r_3 = (void *)(hv1 + 0x07F8);

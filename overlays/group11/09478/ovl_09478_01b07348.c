@@ -19,7 +19,6 @@ void func_01B07348(void)
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
     }
-    /* DEBT(ORDER): Finish this vector copy before the next memory access. */
     {
         u_long128 *dst = &s0->scene.poses[1].position.q;
         u_long128 *src = &s0->scene.poses[0].position.q;
@@ -27,7 +26,6 @@ void func_01B07348(void)
         MMI_COPY_LQ_A3(dst, src);
         MMI_COPY_SQ_A3(dst);
     }
-    /* DEBT(ORDER): Finish this vector copy before the next memory access. */
     func_01B0A560(0, s0->scene.transforms[1].r);
     p = s0->scene.poseTask;
     if (p != 0) {

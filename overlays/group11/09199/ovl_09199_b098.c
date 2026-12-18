@@ -419,19 +419,12 @@ next_chr:
                 fm10 = -10.0f;
 
                 z = p7420->coord[0];
-                /* DEBT(ORDER): Materialize -1.0f after reloading the cleared x coordinate. */
 
-                /* DEBT(ORDER): Form the vector address after materializing -1.0f. */
                 vp = vec40;
-                /* DEBT(ORDER): Finish the vector address before storing the height. */
                 p71d0->translation[2] = fm10;
-                /* DEBT(ORDER): Materialize the ED18 message address between the height and vector stores. */
                 a0b = m;
-                /* DEBT(ORDER): Keep the message pointer live until the ED18 call. */
                 p7220->translation[1] = fm1;
-                /* DEBT(ORDER): Write target Z after target Y. */
                 p7220->translation[2] = fm10;
-                /* DEBT(ORDER): Finish the target before setting effect Y. */
                 p7420->coord[1] = fm1;
                 /* DEBT(ORDER): Write effect Z after effect Y. */
                 __asm__("" : "+f"(fm10) : "f"(fm1) : "memory");
@@ -628,9 +621,7 @@ next_chr:
             Msg70 *a0;
 
             /* DEBT(ORDER): Make the integer 1000 depend on the materialized 200.0 height. */
-            /* DEBT(ORDER): Order the 40.0 scale after the integer 1000. */
             m = &m70;
-            /* DEBT(ORDER): Form the message address after the 40.0 scale. */
             f100 = 100.0f;
 
             vp = vec40;
@@ -862,7 +853,6 @@ next_chr:
         p71d0->translation[1] = 0.0f;
         p71d0->translation[0] = 0.0f;
         s1->state++;
-        /* DEBT(ORDER): Separate the state increment from the final y-coordinate clear. */
         break;
     }
     case 701:

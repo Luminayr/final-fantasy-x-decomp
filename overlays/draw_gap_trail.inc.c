@@ -62,12 +62,10 @@ void DRAW_GAP_TRAIL(TrailEffect *e, int unused)
     TrailPrim *group;
     QuadPair *faces;
     int vi;
-    /* DEBT(REG): Keep the sample cursor in s2 across the vector copies. */
     Vec *cursor;
     register Vec *out0 asm("$19");
     /* DEBT(REG): Keep the remaining sample count in s4 through the span switch. */
     register int left asm("$20");
-    /* DEBT(REG): Reuse the opacity-adjusted center color in s6 across spans. */
     u32 centerColor;
     /* DEBT(REG): Preserve the edge color in s7 across both quad writes. */
     register u32 edgeColor asm("$23");

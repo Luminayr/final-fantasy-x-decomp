@@ -1220,7 +1220,6 @@ retry:
             Msg60 *initial = &m60;
             m60.p.p4 = 0;
             m60.p.p0 = p4b90;
-            /* DEBT(ORDER): Pass this message in a0 before saving the next address in s1. */
             func_01B13808(initial);
             asm("" : "+r"(initial));
             {

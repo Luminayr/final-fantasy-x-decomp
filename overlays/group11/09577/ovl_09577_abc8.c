@@ -20,6 +20,5 @@ void func_01B0ABC8(ArgABC8 *a)
     a->obj->ring.stride = a->stride;
     a->obj->ring.usedCount = 0;
     a->obj->ring.writeIndex = 0;
-    /* DEBT(ORDER): Clear the write index after the used count. */
     a->obj->ring.readIndex = 0;
 }

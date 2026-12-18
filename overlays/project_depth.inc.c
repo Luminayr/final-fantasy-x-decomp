@@ -4,7 +4,6 @@
 
 void PROJECT_DEPTH(float *matrix, float *src, float *dst, int count,
                    float *secondary, float *secondaryMatrix, unsigned *depth) {
-    /* DEBT(REG): a3 is reused for each depth result after the count moves to v0. */
     int n = count;
     /* DEBT(REG): Keep value in $7 for the VU0_QMFC2_NI operands. */
     register unsigned value __asm__("$7");

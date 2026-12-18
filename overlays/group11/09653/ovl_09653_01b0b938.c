@@ -634,7 +634,6 @@ retry:
                     /* DEBT(ORDER): Two independent empty memory asms after the animation call fill the post-call scheduling slots without polluting the call's LOG_LINKS. */
                     asm("" : "=r"(r2_4_2) :: "memory");
                     asm("" : "+m"(m50.animation.index));
-                    /* DEBT(ORDER): Volatile loads and stores pin the resource header, parent, target, and resource field order before the index and object stores. */
                     restartNode = &D_01B09B30[0];
                     header = *(struct Oef2Hdr *volatile *)&D_01B00848;
                     resourceIndex = 2;
@@ -877,7 +876,6 @@ retry:
             }
             break;
         case 10000:
-            /* DEBT(ORDER): Keep the 9DD0 shutdown store last in the EE schedule. */
             D_01B09DD0.state = 10000;
             D_01B09BD8.state = 10000;
             D_01B09E08.state = 10000;

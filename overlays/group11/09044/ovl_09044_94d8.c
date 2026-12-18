@@ -310,7 +310,6 @@ void func_01B094D8(F7Pool *pool_arg, F7EmitList *emit, F7Sub *sub, F7Node *node_
             s32 neg1 = -1;
             u32 tag_hi = 0x70000000;
             volatile u32 *d2_chcr = (volatile u32 *)0x1000A000;
-            /* DEBT(REG): Keep the address translation constant across all full-bank submissions. */
             u32 kseg;
             kseg = 0x80000000U;
             /* DEBT(ORDER): Prepare the DMA address and control constants before entering the loop. */

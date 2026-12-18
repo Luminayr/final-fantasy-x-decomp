@@ -75,7 +75,6 @@ void func_01B05238(int a0, int a1, float f12)
                 p->life = 0x1B;
                 p->endColor.rgba[3] = a1;
                 p->colorDuration = 0;
-                /* DEBT(ORDER): Keep the scale store before the color duration reset. */
                 p->baseScale = s;
             }
         }

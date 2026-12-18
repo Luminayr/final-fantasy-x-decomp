@@ -53,7 +53,6 @@ void func_00188E98(Sys597F00 *s) {
 s32 func_00188F10(s32 arg0) {
     s32 a0 = arg0;
     s32 var_2;
-    /* DEBT(REG): Advance the bit index in v1. */
     s32 var_3;
     /* DEBT(REG): Track the highest set bit in a1, starting at minus one. */
     register s64 var_5 __asm__("$5");

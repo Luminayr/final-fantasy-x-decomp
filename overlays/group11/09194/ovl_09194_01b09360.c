@@ -83,7 +83,6 @@ void func_01B09360(void *node, void *unused)
       }
       {
         TrailTransform *tip = effect->tip;
-        /* DEBT(REG): Stage the tip destination in the first copy argument. */
         float *a1_d0;
         /* DEBT(ORDER): Load the tip before converting the sample count. */
         asm("");
@@ -145,7 +144,6 @@ void func_01B09360(void *node, void *unused)
     r2_4_1 = 1;
     ((volatile TrailHeader *)pkt_v0)->pc = (u16)r2_4_1;
     prim_v1 = (TrailPrim *) (((u8 *) n_a2) + 0x110);
-    /* DEBT(ORDER): Set the primitive address before dividing the slope. */
     f2_div = f2_div / sample;
     a0_vtx = *((float * volatile *) (&vtx_base));
     /* DEBT(ORDER): Reload the vertex pointer before clearing the model flags. */
@@ -173,7 +171,6 @@ void func_01B09360(void *node, void *unused)
     ((TrailPrim *)prim_v1)->flag = 0;
     ((volatile TrailPrim *)prim_v1)->tex0 = 0;
     f1_255 = 255.0f;
-    /* DEBT(ORDER): Keep the blue scale live through color setup. */
     f0_1 = 1.0f;
     /* DEBT(ORDER): Separate the unit scale load from the segment count reload. */
     asm volatile("" : "+f"(f0_1) : "f"(f1_255) : "$17");
@@ -348,7 +345,6 @@ void func_01B09360(void *node, void *unused)
         ((volatile TrailDraw *)&draw)->zero40 = 0;
         ((volatile TrailDraw *)&draw)->projection[0] = v1_m60;
         draw.projection[1] = v1_m60;
-        /* DEBT(ORDER): Complete the override store before the final two matrix stores. */
         draw.projection[2] = v1_m60;
         ((volatile TrailDraw *)&draw)->override = v1_m60;
         D_01B00048 = func_002B7B20(a0_pkt, (TrailDraw *)r2_5_1);

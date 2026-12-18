@@ -66,7 +66,6 @@ static __inline__ void submit(PacketWord *buffer, int count)
     }
 
     {
-        /* DEBT(REG): Keep clearMode in $4 for the assignment from busy. */
         words = 0xFFFFFFF3;
         /* DEBT(ORDER): Keep words live across this point. */
         __asm__("" : "+r"(busy), "+r"(words));
