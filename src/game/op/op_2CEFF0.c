@@ -163,6 +163,28 @@ typedef struct OpClutTransfer {
     OpChain10 reference;
 } OpClutTransfer;
 
+/* INLINE_ASM: Kick GIF DMA channel 2 in chain mode from uncached buffer `buf + 0x100`.
+ * Evidence (docs/ASM_POLICY.md §6 rule 2): dead `li $3, 4` (unused channel-2 mask) emitted
+ * verbatim in op_2CEFF0 and op_2B1E08 — impossible from C at -O2 — plus fixed
+ * $5=(buf + 0x80000100), $2=0x10008000 base with 0x2020/0x2030/0x2000 offsets, and $4=0x105.
+ * Consumes: buf (u8 *, DMA buffer base).
+ * Produces: writes D2_QWC=0, D2_TADR=(buf + 0x80000100), D2_CHCR=0x105. */
+#define OP_GIF_DMA_KICK(buf) \
+    __asm__ volatile( \
+        "lui   $5, 0x8000\n\t" \
+        "ori   $5, $5, 0x100\n\t" \
+        "addu  $5, %0, $5\n\t" \
+        "lui   $2, 0x1000\n\t" \
+        "ori   $2, $2, 0x8000\n\t" \
+        "li    $3, 4\n\t" \
+        "li    $4, 0x105\n\t" \
+        "sw    $0, 0x2020($2)\n\t" \
+        "sw    $5, 0x2030($2)\n\t" \
+        "sw    $4, 0x2000($2)" \
+        : \
+        : "r"(buf) \
+        : "$2", "$3", "$4", "$5", "memory")
+
 void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
 {
     int n = n_;
@@ -233,24 +255,7 @@ void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
                 goto wait; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         }
-        {
-            u32 tadr;
-            volatile u32 *d;
-            /* DEBT(REG): Keep the loop constant in v1 during DMA setup. */
-            register u32 four __asm__("$3");
-            /* DEBT(REG): Reuse a0 for the DMA channel control word. */
-            register u32 chcr __asm__("$4");
-            tadr = 0x80000100;
-            tadr = (u32)buf + tadr;
-            ORD(tadr);
-            d = (volatile u32 *)0x10008000; /* volatile: DMA D0_CHCR (VIF0) (HW MMIO) */
-            __asm__ volatile("addiu %0, $0, 4" : "=r"(four));
-            chcr = 0x105;
-            ORD(chcr);
-            d[0x2020 / 4] = 0;
-            d[0x2030 / 4] = tadr;
-            d[0x2000 / 4] = chcr;
-        }
+        OP_GIF_DMA_KICK(buf);
         if (flag != 0) {
             func_002DA610(0, 0);
             func_002B2788();
@@ -446,7 +451,6 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     u64 r;
     /* DEBT(REG): Keep the quadword in a0 through packet setup. */
     register u_long128 q __asm__("$4");
-    u32 one;
 
     uv = (u16)uv;
     s0_ = (u8)s0_;
@@ -523,14 +527,19 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
     *(int *)(pkt + 0xB4) = y;
     /* DEBT(ORDER): Write the coordinates before expanding the vector constant. */
     __asm__("");
-    one = 0x3F800000;
-    __asm__ volatile("pextlw %0, %1, %2" : "=r"(one) : "r"(one), "r"(one));
-    __asm__ volatile("qmtc2.ni %0, $vf31" : : "r"(q));
-    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(one));
-    __asm__ volatile("vadd.xyzw $vf31, $vf31, $vf30");
-    __asm__ volatile("sqc2 $vf31, 0xC0(%0)" : : "r"(pkt) : "memory");
+    /* INLINE_ASM: Add (1.0f, 1.0f, 1.0f, 1.0f) to vector q in VU0 and store at pkt+0xC0. */
+    __asm__ volatile(
+        "lui       $2, 0x3f80\n\t"
+        "pextlw    $2, $2, $2\n\t"
+        "qmtc2.ni  %0, $vf31\n\t"
+        "qmtc2.ni  $2, $vf30\n\t"
+        "vadd.xyzw $vf31, $vf31, $vf30\n\t"
+        "sqc2      $vf31, 0xC0(%1)"
+        :
+        : "r"(q), "r"(pkt)
+        : "$2", "memory");
     {
-        register u_long128 t __asm__("$3") = env->frame.quad; /* DEBT(REG): Keep FRAME in v1 while scaling the sprite dimensions. */
+        u_long128 t = env->frame.quad;
         bw <<= 8;
         bh <<= 8;
         x += bw;
