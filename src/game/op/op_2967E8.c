@@ -249,7 +249,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
         *p++ = 0;
     }
     /* DEBT(ORDER): keeps the table pointer arithmetic after the clear loop (gcse would hoist it) */
-    __asm__ volatile("" : "+r"(half), "+r"(sh) :  : "$12"); /* DEBT(ORDER): Reserve the fill register until after the list address calculations. */
+    __asm__ volatile("" : "+r"(half), "+r"(sh));
     q1 = q0 + half;
     cnt = sh & 0xFFFF;
     q2 = q1 + half;
@@ -259,6 +259,7 @@ OpusPool *opu_init(int poolKind, u16 *entryPc, struct Oef2Hdr *effect, OpusPool 
     p = (u_long128 *)(q3 + half);
     obj->slots.lists[2] = (s16 *)q2;
     obj->slots.subs = (ScriptSub *)p;
+    __asm__ volatile("" : : : "memory"); /* DEBT(ORDER): keep quadword fill setup after slots stores */
     ones = -1;
     obj->slots.draw_list = (s16 *)q3;
     i = 0;

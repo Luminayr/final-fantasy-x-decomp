@@ -348,8 +348,9 @@ void func_00255238(void)
                     } else {
                         int lsn = req->lsn;
                         int bytes = 0x800;
-                        __asm__("" : "+r"(bytes) : "r"(lsn) : "$18");
+                        __asm__("" : "+r"(bytes) : "r"(lsn)); /* DEBT(ORDER): keep argument setup order for Sa_CdRead_task */
                         Sa_CdRead_task(lsn, bytes, scratch, read_mode, req->file_type);
+                        __asm__(""); /* DEBT(ORDER): keep remainder mask after Sa_CdRead_task delay slot */
                         remainder = total & 0x7FF;
                     }
                     func_002F8660(0);

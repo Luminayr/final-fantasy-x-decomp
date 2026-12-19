@@ -1195,9 +1195,15 @@ int func_001836E0(void *a0, u8 *node, YiOmdHdr *dst, u32 *size, float *mtx, floa
     YiVifCtx *ctx;
 
     p = (u8 *)dst;
-    for (t = node; t != 0; t = *(u8 **)(t + 0x54)) {
+    t = node;
+    if (t != 0) {
+        first = p + 0x20;
+        do {
+            t = *(u8 **)(t + 0x54);
+        } while (t != 0);
+    } else {
+        first = p + 0x20;
     }
-    first = p + 0x20;
     func_00180B70((R2Big4000 *)&yiSplit_ctx);
     ctx = &yiSplit_ctx;
     vout = Sg_PacketGetPtr();
@@ -1330,12 +1336,10 @@ int func_001836E0(void *a0, u8 *node, YiOmdHdr *dst, u32 *size, float *mtx, floa
                     uv_idx += 3;
                     pv = (YiVuQ *)(pos_idx * 0x10 + (u32)vu); /* DEBT(ORDER): &vu[pos_idx] */
                     if (yiSplit_clip(pts, min, max, mtx, pv, 0)) {
-                        u8 *e;
-
                         tt.idx[0] = dst->h12++;
                         tt.idx[1] = dst->h12++;
                         tt.idx[2] = dst->h12++;
-                        for (j = 0, e = p + 0x20; j < 3; j++) {
+                        for (j = 0, first = p + 0x20; j < 3; j++) {
                             if (((vout - vbase) >> 4) > 0xFFFF) {
                                 BREAK();
                             }
@@ -1346,9 +1350,6 @@ int func_001836E0(void *a0, u8 *node, YiOmdHdr *dst, u32 *size, float *mtx, floa
                             pos_idx++;
                             vout += 0x10;
                         }
-                        /* DEBT(REG): emits nothing; marking t0-t7 as clobbered here makes the allocator keep `e` in
-                         * s0 as the original does (it would otherwise pick t0). */
-                        __asm__("" : : : "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15");
                         if (started == 0) {
                             subp = (YiOmdSub2 *)p;
                             if (*size < (u32)((p - (u8 *)dst) + 0x20)) {
@@ -1356,12 +1357,12 @@ int func_001836E0(void *a0, u8 *node, YiOmdHdr *dst, u32 *size, float *mtx, floa
                             }
                             dst->h10++;
                             memcpy(p, &sub, 0x20);
-                            p = e;
+                            p = first;
                             if (*size < (u32)((u32 *)p - (u32 *)dst)) {
                                 BREAK();
                             }
                             started = 1;
-                            e = p + 0x20;
+                            first = p + 0x20;
                         }
                         if (*size < (u32)((p - (u8 *)dst) + 0x20)) {
                             BREAK();
@@ -1369,7 +1370,7 @@ int func_001836E0(void *a0, u8 *node, YiOmdHdr *dst, u32 *size, float *mtx, floa
                         dst->h10++;
                         subp->h02++;
                         memcpy(p, &tt, 0x20);
-                        p = e;
+                        p = first;
                         if (*size < (u32)((u32 *)p - (u32 *)dst)) {
                             BREAK();
                         }
