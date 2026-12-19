@@ -7,10 +7,9 @@ typedef struct {
     void (*visit)(void *);
 } VTable;
 
-typedef struct Chr Chr;
 typedef struct {
     u8 pad[0x58];
-    Chr *chr;
+    P1Chr *chr;
 } EffectOwner;
 
 typedef struct Node {
@@ -101,7 +100,7 @@ extern Copy16 D_01B0DEF0;
 
 extern void Sg_LightGetDir(s32, float *);
 extern void Sg_LightGetColor(s32, float *);
-extern float func_00110AF0(Chr *);
+extern float func_00110AF0(P1Chr *);
 extern void *func_002B3888(s32 size);
 extern void func_002B39C0(s32 size);
 extern void func_002DA928(void *, s32, s32, s32, s32, s32, s32, s32);
@@ -119,33 +118,31 @@ extern void func_01B03920(Node **);
 /* Keep repeated stack addresses local to each vector-library call. */
 static __inline__ DrawFrame *draw_frame(DrawFrame *frame)
 {
-    register DrawFrame *base __asm__("$29") = frame; /* DEBT(REG): pin to match ee-gcc allocation */
-    __asm__("" : "+r"(base)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    register DrawFrame *base __asm__("$29") = frame; /* DEBT(REG): pin to $sp to block cross-call CSE */
+    __asm__ volatile("" : "+r"(base)); /* DEBT(ORDER): keep stack address local to each call */
     return base;
 }
 
 #define NORMALIZE_ROW(stack, index)                                                                \
     {                                                                                              \
-        float *row = draw_frame(stack)->mtx[index];                         \
+        float *row = draw_frame(stack)->mtx[index];                                                \
         func_002DCEC8(row, row);                                                                   \
     }
 
 #define NEGATE_ROW(stack, index)                                                                   \
     {                                                                                              \
-        float *row = draw_frame(stack)->mtx[index];                         \
-        __asm__("" :  :  : "$f12"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+        float *row = draw_frame(stack)->mtx[index];                                                \
         {                                                                                          \
-            register float factor __asm__("$f12") = -1.0f; /* DEBT(REG): pin to match ee-gcc allocation */ \
-                                                      \
+            float factor = -1.0f;                                                                  \
+            __asm__ volatile("" : "+f"(factor)); /* DEBT(ORDER): keep -1.0f local to each call */  \
             func_002DD068(row, row, factor);                                                       \
         }                                                                                          \
     }
 
 #define TRANSFORM_LIGHT(stack, index)                                                              \
     {                                                                                              \
-        float *row = draw_frame(stack)->light_dir[index];                   \
-        DrawFrame *fm = (stack);                                           \
-        __asm__("" :  :  : "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */ \
+        float *row = draw_frame(stack)->light_dir[index];                                          \
+        DrawFrame *fm = (stack);                                                                   \
         func_002DCE08(row, fm->mtx, row);                                                          \
     }
 
@@ -207,9 +204,8 @@ void func_01B02B28(Visitor *visitor)
         }
     }
 
-    frame.v130.copy = D_01B0DEF0;
-    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-    frame.v120.copy = frame.v130.copy;
+    frame.v120.copy = D_01B0DEF0;
+    frame.v130.copy = frame.v120.copy;
 
     if (node->flags & 2) {
         Ch_TextureLoadImage(node->owner->chr, -1);
@@ -275,24 +271,15 @@ void func_01B02B28(Visitor *visitor)
 
     Sg_LightGetDir(0, draw_frame(&frame)->light_dir[0]);
     draw_frame(&frame)->light_dir[0][3] = 0.0f;
-    __asm__("" :  :  : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     Sg_LightGetDir(1, draw_frame(&frame)->light_dir[1]);
     draw_frame(&frame)->light_dir[1][3] = 0.0f;
-    __asm__("" :  :  : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     Sg_LightGetDir(2, draw_frame(&frame)->light_dir[2]);
     draw_frame(&frame)->light_dir[2][3] = 0.0f;
 
     func_002DCF48(frame.mtx, node->transform->matrix);
 
     NORMALIZE_ROW(&frame, 0);
-    {
-        float factor = -1.0f;
-        __asm__("" : "+f"(factor)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        {
-            float *row = draw_frame(&frame)->mtx[0];
-            func_002DD068(row, row, factor);
-        }
-    }
+    NEGATE_ROW(&frame, 0);
     NORMALIZE_ROW(&frame, 1);
     NEGATE_ROW(&frame, 1);
     NORMALIZE_ROW(&frame, 2);
@@ -333,26 +320,28 @@ void func_01B02B28(Visitor *visitor)
             spr = func_002B3888(0x39F0);
 
             {
-                r_8 = (s32)D_01B014C0;
+                void *mtx;
+                void *col;
+                void *scl;
                 spr->tex0_reg = 6UL;
                 spr->buf_toggle = 0;
                 spr->buf_start = spr->dma_buf[0];
                 spr->buf_end = spr->dma_buf[1];
                 spr->cur = spr->dma_buf[0];
-                spr->gif_tag = *(u_long128 *)r_8;
-                r_8 -= 16;
+                spr->gif_tag = D_01B014C0[0];
                 spr->fog_tex0 = frame.ctx.q08;
                 spr->fog_reg = 6UL;
-                tbl = (u_long128 *)r_8;
-                r_5 = (s32)frame.ctx.vector4C;
-                prim = (ChrPrim *)frame.ctx.matrix;
-                CHR_VU0_INIT_STATE(spr, ctx, tbl, prim, (void *)r_5, frame.ctx.vector30);
+                tbl = D_01B014C0 - 1;
+                mtx = frame.ctx.matrix;
+                col = frame.ctx.vector30;
+                scl = frame.ctx.vector4C;
+                CHR_VU0_INIT_STATE(spr, ctx, tbl, mtx, scl, col);
             }
 
             {
-                r_7 = (s32)frame.ctx.payload;
-                spr->mesh = ((ChrPayload *)r_7)->meshes;
-                init_cnt = (spr->mesh_cnt = ((ChrPayload *)r_7)->mesh_cnt);
+                ChrPayload *pl = frame.ctx.payload;
+                spr->mesh = pl->meshes;
+                init_cnt = (spr->mesh_cnt = pl->mesh_cnt);
             }
 
             if (init_cnt != 0) {
@@ -382,6 +371,7 @@ void func_01B02B28(Visitor *visitor)
                         tri_cnt = prim->tri_cnt;
                         spr->tri_cnt = tri_cnt;
                         if ((tri_cnt << 16) > 0) {
+                            /* volatile: EE DMA GIF channel & D_STAT MMIO registers (HW MMIO) */
                             register volatile u32 *d_stat __asm__("$22") = (volatile u32 *)0x1000E010; /* DEBT(REG): pin to match ee-gcc allocation */
                             register volatile u32 *d2_madr __asm__("$21") = (volatile u32 *)0x1000A010; /* DEBT(REG): pin to match ee-gcc allocation */
                             register volatile u32 *d2_qwc __asm__("$20") = (volatile u32 *)0x1000A020; /* DEBT(REG): pin to match ee-gcc allocation */
