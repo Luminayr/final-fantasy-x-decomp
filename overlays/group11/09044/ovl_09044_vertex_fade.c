@@ -22,145 +22,111 @@ typedef struct {
     u32 field394;
     u8 pad398[0x68];
     float (*output)[4];
-    volatile u32 field404;
+    u32 field404;
     u8 pad408[0x0C];
     float center;
     u8 pad418[8];
     float slope;
     u8 pad424[4];
-    volatile float field428;
+    float field428;
 } FadeState_09044_vertex_fade;
+
+/* INLINE_ASM: Transform model vertices by part->matrix in VU0 and compute per-vertex
+ * planar Y-fade weights (weight, weight * 256.0f) into state->output.
+ * Evidence (docs/ASM_POLICY.md §6 rule 2): COP2 macro-mode instructions; handwritten lwu
+ * pointer loads; lui+mtc1 float constant materialization; unused scratchpad/mask loads
+ * ($13=0x70003f00, $9=0xffffffff, $12, $7, $f14) from the shared transform-macro template;
+ * .set noreorder with explicit nop delay slots on every branch; trapping addi $10, $10, -1;
+ * and fixed scratch registers ($2, $7-$13, $f0-$f2, $f12-$f16) carried across the loop.
+ * Consumes: mesh (FadeMesh *), part (FadePart *), state (FadeState_09044_vertex_fade *).
+ * Produces: updated part->activeSource and per-vertex fade pairs in state->output. */
+#define TRANSFORM_VERTEX_FADE(mesh, part, state) \
+    __asm__ volatile( \
+        ".set noreorder\n\t" \
+        "lui      $13, 0x7000\n\t" \
+        "ori      $13, $13, 0x3f00\n\t" \
+        "lw       $11, 0x400(%2)\n\t" \
+        "lw       $12, 0x404(%2)\n\t" \
+        "vmove.xyzw $vf28, $vf0\n\t" \
+        "lui      $9, 0xffff\n\t" \
+        "dsrl32   $9, $9, 0\n\t" \
+        "lw       $2, 0x2c(%1)\n\t" \
+        "lqc2     $vf24, 0x0($2)\n\t" \
+        "lqc2     $vf25, 0x10($2)\n\t" \
+        "lqc2     $vf26, 0x20($2)\n\t" \
+        "lqc2     $vf27, 0x30($2)\n\t" \
+        "lhu      $10, 0x12(%0)\n\t" \
+        "lwu      $8, 0x38(%1)\n\t" \
+        "lwu      $7, 0x394(%2)\n\t" \
+        "lwc1     $f12, 0x414(%2)\n\t" \
+        "lwc1     $f13, 0x420(%2)\n\t" \
+        "lwc1     $f14, 0x428(%2)\n\t" \
+        "mtc1     $0, $f0\n\t" \
+        "lui      $2, 0x3f80\n\t" \
+        "mtc1     $2, $f1\n\t" \
+        "lui      $2, 0x4380\n\t" \
+        "mtc1     $2, $f2\n\t" \
+        "lw       $2, 0x20(%1)\n\t" \
+        "sw       $2, 0x44(%1)\n\t" \
+        "blez     $10, 9f\n\t" \
+        "nop\n" \
+        "0:\n\t" \
+        "lqc2     $vf28, 0x0($8)\n\t" \
+        "vmulax.xyzw ACC, $vf24, $vf28x\n\t" \
+        "vmadday.xyzw ACC, $vf25, $vf28y\n\t" \
+        "vmaddaz.xyzw ACC, $vf26, $vf28z\n\t" \
+        "vmaddw.xyzw $vf31, $vf27, $vf0w\n\t" \
+        "qmfc2    $2, $vf31\n\t" \
+        "dsra32   $2, $2, 0\n\t" \
+        "mtc1     $2, $f15\n\t" \
+        "c.le.s   $f15, $f12\n\t" \
+        "bc1f     2f\n\t" \
+        "nop\n\t" \
+        "sub.s    $f15, $f15, $f12\n\t" \
+        "mul.s    $f15, $f15, $f13\n\t" \
+        "add.s    $f15, $f1, $f15\n\t" \
+        "c.le.s   $f15, $f0\n\t" \
+        "bc1f     1f\n\t" \
+        "nop\n\t" \
+        "mtc1     $0, $f15\n" \
+        "1:\n\t" \
+        "mul.s    $f16, $f15, $f2\n\t" \
+        "b        4f\n\t" \
+        "nop\n" \
+        "2:\n\t" \
+        "sub.s    $f15, $f12, $f15\n\t" \
+        "mul.s    $f15, $f15, $f13\n\t" \
+        "add.s    $f15, $f1, $f15\n\t" \
+        "c.le.s   $f15, $f0\n\t" \
+        "bc1f     3f\n\t" \
+        "nop\n\t" \
+        "mtc1     $0, $f15\n" \
+        "3:\n\t" \
+        "mul.s    $f16, $f15, $f2\n\t" \
+        "add.s    $f15, $f0, $f1\n" \
+        "4:\n\t" \
+        "swc1     $f15, 0x0($11)\n\t" \
+        "swc1     $f16, 0x4($11)\n\t" \
+        "addi     $10, $10, -1\n\t" \
+        "addiu    $8, $8, 0x10\n\t" \
+        "addiu    $11, $11, 0x10\n\t" \
+        "bgtz     $10, 0b\n\t" \
+        "nop\n" \
+        "9:\n\t" \
+        ".set reorder" \
+        : \
+        : "r"(mesh), "r"(part), "r"(state) \
+        : "$2", "$7", "$8", "$9", "$10", "$11", "$12", "$13", \
+          "$f0", "$f1", "$f2", "$f12", "$f13", "$f14", "$f15", "$f16", "memory")
 
 void func_01B02E48(FadeMesh *meshArg, FadePart *partArg, FadeState_09044_vertex_fade *stateArg)
 {
-    /* DEBT(REG): Keep mesh in $16 for the assignment from meshArg. */
-    register FadeMesh *mesh __asm__("$16");
-    /* DEBT(REG): Keep part in $15 for the assignment from partArg. */
-    register FadePart *part __asm__("$15");
-    /* DEBT(REG): Keep state in $14 for the assignment from stateArg. */
-    register FadeState_09044_vertex_fade *state __asm__("$14");
-    /* DEBT(REG): Advance the destination weight cursor in t3 through the fade loop. */
-    register float (*output)[4] __asm__("$11");
-    /* DEBT(REG): Advance the source vertex cursor in t0 between VU loads. */
-    register float (*vertex)[4] __asm__("$8");
-    float *matrix;
-    /* DEBT(REG): Keep center in $f12 for the update center = state->center. */
-    register float center __asm__("$f12");
-    /* DEBT(REG): Keep slope in $f13 for the update slope = state->slope. */
-    register float slope __asm__("$f13");
-    /* DEBT(REG): Keep count in $10 for the assignment from mesh->vertexCount. */
-    register int count __asm__("$10");
+    /* DEBT(REG): Original macro likely clobbered $3-$6 alongside $2/$7-$13, pushing inputs to $16/$15/$14. */
+    register FadeMesh *mesh __asm__("$16") = meshArg;
+    /* DEBT(REG): Keep part in $15 to match original operand allocation. */
+    register FadePart *part __asm__("$15") = partArg;
+    /* DEBT(REG): Keep state in $14 to match original operand allocation. */
+    register FadeState_09044_vertex_fade *state __asm__("$14") = stateArg;
 
-    /* DEBT(REG): Keep field404 in $12 for the update field404 = state->field404. */
-    register u32 field404 __asm__("$12");
-    /* DEBT(REG): Keep field394 in $7 for the MIPS_ASM_LWU operands. */
-    register unsigned long field394 __asm__("$7");
-    /* DEBT(REG): Keep field428 in $f14 for the update field428 = state->field428. */
-    register float field428 __asm__("$f14");
-    int bits;
-    float zero;
-    /* DEBT(REG): Keep one in $f1 for the MIPS_MTC1 operands. */
-    register float one __asm__("$f1");
-    float scale;
-    /* DEBT(REG): Keep scratch in $13 for the assignment from 0x70003f00. */
-    register unsigned long scratch __asm__("$13");
-    /* DEBT(REG): Keep wordMask in $9 for the assignment from 0xffffffffUL. */
-    register unsigned long wordMask __asm__("$9");
-
-    part = partArg;
-    state = stateArg;
-    mesh = meshArg;
-    /* DEBT(ORDER): Keep mesh, part, state live across this point. */
-    __asm__("");
-    scratch = 0x70003f00;
-    output = state->output;
-    /* DEBT(ORDER): Require scratch at this point to constrain instruction scheduling. */
-    __asm__("" : : "r"(scratch));
-    field404 = state->field404;
-    __asm__ volatile("vmove.xyzw $vf28, $vf0");
-    wordMask = 0xffffffffUL;
-    matrix = part->matrix;
-    __asm__ volatile("lqc2     $vf24, 0(%0)\n"
-                     "lqc2     $vf25, 16(%0)\n"
-                     "lqc2     $vf26, 32(%0)\n"
-                     "lqc2     $vf27, 48(%0)"
-                     :
-                     : "r"(matrix)
-                     : "memory");
-    count = mesh->vertexCount;
-    /* DEBT(FAKE): MIPS_ASM_LWU explicitly selects the instruction for vertex, 0x38, part. */
-    /* DEBT(FAKE): MIPS_ASM_LWU explicitly selects the instruction for field394, 0x394, state. */
-    __asm__ volatile("lwu      %0, 0x38(%2)\n"
-                     "lwu      %1, 0x394(%3)"
-                     : "=&r"(vertex), "=r"(field394)
-                     : "r"(part), "r"(state)
-                     : "memory");
-    center = state->center;
-    slope = state->slope;
-    field428 = state->field428;
-    /* DEBT(FAKE): MIPS_ASM_MTC1_ZERO explicitly selects the instruction for zero. */
-    __asm__ volatile("mtc1 $0, %0" : "=f"(zero));
-    bits = 0x3f800000;
-    /* DEBT(FAKE): MIPS_MTC1 explicitly selects the instruction for one, bits. */
-    __asm__ volatile("mtc1 %1, %0" : "=f"(one) : "r"(bits));
-    bits = 0x43800000;
-    /* DEBT(FAKE): MIPS_MTC1 explicitly selects the instruction for scale, bits. */
-    __asm__ volatile("mtc1 %1, %0" : "=f"(scale) : "r"(bits));
-    part->activeSource = part->source;
-    /* DEBT(ORDER): Keep count live across this point. The memory clobber also constrains loads and stores. */
-    __asm__("" :  : "r"(wordMask));
-    while (count > 0) {
-        unsigned long transformed;
-        union { u32 bits; float y; } coordinate;
-        /* DEBT(REG): Keep weight in $f15 for the assignment from coordinate.y. */
-        register float weight __asm__("$f15");
-        /* DEBT(REG): Keep scaled in $f16 for the assignment from weight * scale. */
-        register float scaled __asm__("$f16");
-
-        __asm__ volatile("lqc2     $vf28, 0(%1)\n"
-                         "vmulax.xyzw ACC, $vf24, $vf28x\n"
-                         "vmadday.xyzw ACC, $vf25, $vf28y\n"
-                         "vmaddaz.xyzw ACC, $vf26, $vf28z\n"
-                         "vmaddw.xyzw $vf31, $vf27, $vf0w\n"
-                         "qmfc2    %0, $vf31"
-                         : "=r"(transformed)
-                         : "r"(vertex)
-                         : "memory");
-        coordinate.bits = transformed >> 32;
-        weight = coordinate.y;
-        if (weight <= center) {
-            weight = one + (weight - center) * slope;
-            if (weight <= zero) {
-                weight = 0.0f;
-            }
-            /* DEBT(ORDER): Keep weight live across this point. */
-            __asm__("");
-            scaled = weight * scale;
-            /* DEBT(ORDER): Keep scaled live across this point. */
-            __asm__("");
-        } else {
-            /* DEBT(ORDER): Keep weight live across this point. */
-            __asm__("");
-            weight = one + (center - weight) * slope;
-            if (weight <= zero) {
-                weight = 0.0f;
-            }
-            /* DEBT(ORDER): Keep weight live across this point. */
-            __asm__("");
-            scaled = weight * scale;
-            weight = zero + one;
-        }
-        /* DEBT(ORDER): Keep weight, scaled live across this point. The memory clobber also constrains loads and stores. */
-        __asm__("");
-        (*output)[0] = weight;
-        (*output)[1] = scaled;
-        /* DEBT(FAKE): MIPS_ADDI explicitly selects the instruction for count, -1. */
-        __asm__ volatile("addi %0, %0, -1" : "+r"(count));
-        vertex++;
-        output++;
-        /* DEBT(ORDER): Keep output, vertex, count live across this point. */
-        __asm__("");
-    }
-    /* DEBT(ORDER): Require mesh at this point to constrain instruction scheduling. The memory clobber also constrains loads and stores. */
-    __asm__("" :  : "r"(mesh));
+    TRANSFORM_VERTEX_FADE(mesh, part, state);
 }

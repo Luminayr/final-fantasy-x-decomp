@@ -83,7 +83,7 @@ static inline void section(Vec *delta, Vec *side, const Vec *next, const Vec *pr
         : "=&r"(tmp) : "r"(side), "r"(delta), "r"(prev), "r"(next) : "memory");
 }
 
-void func_01B1F7D8(TrailEffect_09431 *e)
+void func_01B1F7D8(void *arg)
 {
     register void *r2 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register s32 r3 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -100,10 +100,10 @@ void func_01B1F7D8(TrailEffect_09431 *e)
     Draw_09431_01b1f7d8 draw;
     TrailRing *trail;
     OmdH *h;
-    Vec *volatile cursor;
-#define CUR (*(Vec **)&cursor)
-    Vec *volatile verts;
-    Vec *firstPoint;
+    Vec *cursor;
+    Vec *verts;
+    TrailEffect_09431 *e;
+    register Vec *firstPoint __asm__("$19"); /* DEBT(REG): pin to match ee-gcc register allocation */
     Vec *out0;
     u32 edgeColor, centerColor;
     Prim *group;
@@ -114,14 +114,14 @@ void func_01B1F7D8(TrailEffect_09431 *e)
     float drop;
 
     int prevCenter;
-    /* DEBT(REG): Keep the previous left vertex in s3 across the tangent calculation. */
-    register int prevLeft __asm__("$19");
+    int prevLeft;
     int leftIndex;
     /* DEBT(REG): Keep the previous right vertex in s5 until the second face is written. */
     register int prevRight __asm__("$21");
     /* DEBT(REG): Use s1 for the new right vertex of the second face. */
     register int rightIndex __asm__("$17");
 
+    e = (TrailEffect_09431 *)arg;
     trail = e->trail;
     if (trail->count < 2)
         return;
@@ -147,61 +147,60 @@ void func_01B1F7D8(TrailEffect_09431 *e)
         float f1_0;
         OmdH *h0 = (OmdH *)D_01B2E100;
         u32 cnt = trail->count;
-        OmdH *h1;
-        u16 pc1;
-        volatile OmdH *h2;
+        OmdH *h2;
         h = (OmdH *)D_01B2E100;
         r3 = 0xffff0000u;
-        __asm__("" : "+r"(h0), "+r"(r3) : "r"(cnt) : "$4", "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : "+r"(h0), "+r"(r3) : "r"(cnt)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         r5 = cnt << 1;
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         r4 = (u32)h0 + offsetof(OmdH, prim) + 15;
+        __asm__("" : "+r"(r4) : "r"(h0), "r"(r5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         r3 |= 0xfff0u;
         firstPoint = (Vec *)(r4 & (u32)r3);
         r5 += cnt;
         verts = firstPoint;
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : "+r"(firstPoint)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
             s32 off = ((s32)(s16)r5) << 4;
             __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            *((volatile s32 *)&((OmdH *)D_01B2E100)->flag) = 0;
-            r2 = (Prim *)((u8 *)firstPoint + off);
+            ((OmdH *)D_01B2E100)->flag = 0;
+            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            group = (Prim *)((u8 *)firstPoint + off);
             f1_0 = 1.0f;
-            __asm__("" :  : "r"(r2), "f"(f1_0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            group = (Prim *)r2;
-            __asm__("" : : : "$2"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : : "f"(f1_0) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         }
         {
             OmdH *h1_loc = (OmdH *)D_01B2E100;
-            volatile OmdH *ha;
+            OmdH *ha;
+            u32 pa;
             r4 = (u32)group;
-            __asm__ volatile("" : "+r"(h1_loc), "+r"(r4) :  : "$3", "$6", "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__ volatile("" : "+r"(h1_loc), "+r"(r4)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             va = (u32)firstPoint - (u32)h1_loc;
             ha = (OmdH *)D_01B2E100;
-            __asm__("" :  : "r"(ha)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            r3 = (s32)(r4 - (u32)h1_loc);
+            __asm__("" : : "r"(ha)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            pa = r4 - (u32)h1_loc;
             r2 = (void *)0x44;
-            pc1 = 1;
+            r4 = 1;
             ha->blend.bytes.alpha = (u8)(u32)r2;
-            __asm__("" : "+r"(r3) : "r"(pc1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(pa) : "r"(r4)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            h2 = (OmdH *)D_01B2E100;
+            r7 = 4;
+            h2->pa = pa;
         }
-        h2 = (OmdH *)D_01B2E100;
-        r7 = 4;
-        h2->pa = (u32)r3;
         r3 = (s32)group;
         h2->blend.bytes.alphafix = 0;
+        __asm__("" : : "m"(h2->blend.bytes.alphafix)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         h2->va = va;
         faces = (QuadPair *)((Prim *)r3 + 1);
-        __asm__ volatile("" : "+r"(r3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        h2->pc = pc1;
+        __asm__("" : "+r"(r3), "+m"(h2->va) : "m"(h2->blend.bytes.alphafix)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        h2->pc = (u16)r4;
         h2->vc = r5;
         h2->na = 0;
         h2->nc = 0;
         h2->vna = 0;
-        *((volatile s8 *)&((Prim *)r3)->ptype) = (s8)r7;
-        *((volatile s8 *)&((Prim *)r3)->flag) = 0;
-        *((volatile s16 *)&((Prim *)r3)->pc) = 0;
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        ((Prim *)r3)->ptype = (s8)r7;
+        ((Prim *)r3)->flag = 0;
+        __asm__("" : : "m"(((Prim *)r3)->flag)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        ((Prim *)r3)->pc = 0;
         {
             int c0;
             int c1;
@@ -226,7 +225,7 @@ void func_01B1F7D8(TrailEffect_09431 *e)
     {
         r6 = (Vec *)q.points[0];
         __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        CUR = r6;
+        cursor = r6;
         __asm__ volatile("lqc2     $vf31, 0(%0)\n"
                          "sqc2     $vf31, 0(%1)"
                          :
@@ -266,8 +265,9 @@ void func_01B1F7D8(TrailEffect_09431 *e)
             r7 = (s32)&older;
             {
                 register u_long128 z0 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
-                r4 = (u32)CUR;
-                __asm__ volatile("" : "+r"(r5), "+r"(r6), "+r"(r7) : "r"(r4)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__ volatile("" : "+r"(r5), "+r"(r6), "+r"(r7)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                r4 = (u32)cursor;
+                __asm__ volatile("" : "+r"(r4)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 edgePtr = (Vec *)r3;
                 f_edge = (Vec *)r3;
                 __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
@@ -279,14 +279,15 @@ void func_01B1F7D8(TrailEffect_09431 *e)
                 vi = 3;
                 __asm__ volatile("" : "+r"(z0) : "r"(r4)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 r5 = (int)verts;
+                __asm__ volatile("" : "+r"(r5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 r6 = verts;
-                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 r7 = (s32)group;
+                __asm__ volatile("" : "+r"(r6), "+r"(r7)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 r5 += sizeof(Vec);
-                __asm__("" :  : "r"(r5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                *((volatile u_long128 *)&delta) = z0;
+                __asm__ volatile("" : "+r"(r5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                *(u_long128 *)&delta = z0;
                 r6 += 2;
-                CUR = (Vec *)r4;
+                cursor = (Vec *)r4;
                 r7 += 64;
                 r3 = (s32)verts;
                 r4 = 1;
@@ -302,9 +303,10 @@ void func_01B1F7D8(TrailEffect_09431 *e)
                 span = (int)r4;
             }
         for (;;) {
-            if ((left = *(volatile int *)sz0) > 0) {
-                func_002DD0B0(f_next, CUR);
-                { r5 = (int)sidePtr; __asm__("" : "+r"(r5)); section((Vec *)rightIndex, (Vec *)r5, f_next, &prev); }
+            __asm__("" : "+r"(sz0)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            if ((left = *sz0) > 0) {
+                func_002DD0B0(f_next, cursor);
+                { r5 = (int)sidePtr; __asm__("" : "+r"(r5)); section((Vec *)rightIndex, (Vec *)r5, f_next, &prev); } /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 center.x = prev.x;
                 center.z = prev.z;
                 center.w = prev.w;
@@ -319,7 +321,7 @@ void func_01B1F7D8(TrailEffect_09431 *e)
                 func_002DD0B0(out2, f_edge);
                 goto tail;
             }
-            { r6 = (Vec *)q.points[1];  CUR = r6; }
+            { r6 = (Vec *)q.points[1]; __asm__("" : "+r"(r6)); cursor = r6; } /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         }
     }
     do {
@@ -338,8 +340,8 @@ void func_01B1F7D8(TrailEffect_09431 *e)
             prevRight = vi - 1;
             rightIndex = vi + 2;
 main:
-            func_002DD0B0(nextPtr, CUR);
-            section(deltaPtr, sidePtr, nextPtr, &prev);
+            func_002DD0B0(nextPtr, cursor);
+            { r3 = (s32)sidePtr; r4 = (u32)deltaPtr; r5 = (int)nextPtr; __asm__("" : "+r"(r3), "+r"(r4), "+r"(r5)); section((Vec *)r4, (Vec *)r3, (Vec *)r5, &prev); } /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
                 Vec *a0_o0;
                 r5 = (int)e;
@@ -384,10 +386,13 @@ tail:
             left--;
             func_002DD0B0(olderPtr, &prev);
             {
-                r4 = (u32)CUR;
-                CUR = (Vec *)r4 + 1;
+                r4 = (u32)cursor;
+                r5 = (int)nextPtr;
+                __asm__("" : "+r"(r4), "+r"(r5)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                r4 += sizeof(Vec);
+                cursor = (Vec *)r4;
+                func_002DD0B0(&prev, (Vec *)r5);
             }
-            func_002DD0B0(&prev, nextPtr);
             /* DEBT(ORDER): Recompute edge addresses and face indices after copying prev. */
             __asm__ volatile("" : "+r"(out0), "+r"(vi));
         } while (left > 0);
@@ -419,10 +424,10 @@ check_span:
                 if (r3 >= 2)
                     goto last;
                 {
-                    Vec *q1 = (Vec *)q.points[1];
                     int off = r3 << 2;
                     int *sz = sizes;
-                    CUR = q1;
+                    r4 = (u32)q.points[1];
+                    cursor = (Vec *)r4;
                     {
                         int *lp = (int *)((u8 *)sz + off);
                         __asm__("" : "+r"(r3), "+r"(lp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
@@ -437,7 +442,7 @@ check_span:
         } while (1);
     } while (1);
 last:
-    { Vec *c_last = CUR; __asm__ volatile("" : "+r"(c_last)); func_002DD0B0(nextPtr, c_last); }
+    func_002DD0B0(nextPtr, cursor);
     {
         r6 = sidePtr;
         r7 = (s32)deltaPtr;
@@ -482,51 +487,58 @@ last:
 
     {
         s8 m1 = -1;
-        u32 ctx;
+        void *ctx;
         void *pkt;
         Draw_09431_01b1f7d8 *dp;
         r3 = 0x80800000;
-        *((volatile s8 *)&((Prim *)faces)->ptype) = m1;
+        ((Prim *)faces)->ptype = m1;
         r3 |= 0x8080;
-        va = 0x404;
+        r6 = (Vec *)0x404;
         r7 = 0x44;
-        __asm__("" :  : "r"(va), "r"(r7)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        __asm__("" : : "r"(r6), "r"(r7)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
         {
-            ctx = *(volatile u32 *)&D_00303550;
-            *((volatile u32 *)&draw.flags) = va;
-            *((volatile u8 *)&draw.material) = (u8)r7;
-            *((volatile u32 *)&draw.color) = (u32)r3;
+            ctx = D_00303550;
+            __asm__("" : "+r"(r6) : "r"(ctx)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            draw.flags = (u32)r6;
+            __asm__("" : "+r"(r7) : "m"(draw.flags)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            draw.material = (u8)r7;
+            __asm__("" : "+r"(r3) : "m"(draw.material)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            draw.color = (u32)r3;
+            __asm__("" : "+m"(draw.color) : "m"(draw.flags), "m"(draw.material), "r"(r6), "r"(r7) : "memory"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             r4 = (u32)h;
             r3 = (s32)&world;
+            __asm__("" : "+r"(r3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             pkt = D_01B00048;
+            __asm__("" : "+r"(pkt) : "r"(r3)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             r6 = verts;
             r7 = (s32)&view;
             dp = drawPtr;
             __asm__ volatile("" : "+r"(r7), "+r"(dp)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            *((Vec * volatile *)&draw.vertices) = r6;
-            *((volatile u32 *)&draw.context) = ctx;
-            *((void * volatile *)&draw.light) = (void *)r7;
-            *((void * volatile *)&draw.projection[3]) = (void *)r3;
-            *((void * volatile *)&draw.packet) = pkt;
-            *((volatile u32 *)&draw.zero1C) = 0;
-            *((void * volatile *)&draw.normals) = 0;
-            *((volatile u32 *)&draw.zeroC) = 0;
-            *((volatile unsigned long *)&draw.offset) = 0;
-            *((volatile u32 *)&draw.zero40) = 0;
-            *((void * volatile *)&draw.projection[0]) = (void *)r3;
-            *((void * volatile *)&draw.override) = 0;
-            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            draw.vertices = r6;
+            __asm__("" : : "m"(draw.vertices)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            draw.context = (u32)ctx;
+            draw.light = (Matrix *)r7;
+            draw.projection[3] = (Matrix *)r3;
+            __asm__("" : : "m"(draw.projection[3])); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            draw.packet = pkt;
+            draw.zero1C = 0;
+            draw.normals = 0;
+            draw.zeroC = 0;
+            draw.offset = 0;
+            draw.zero40 = 0;
+            draw.projection[0] = (Matrix *)r3;
+            draw.override = 0;
+            __asm__("" : : "m"(draw.override)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             draw.projection[2] = (Matrix *)r3;
             draw.projection[1] = (Matrix *)r3;
             {
                 r2 = (void *)op1_md_draw((int)r4, (struct OpMdDrawReq *)dp);
-                __asm__("" : "=r"(r3), "=r"(r7), "+r"(r2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : "=r"(r3), "=r"(r7), "+r"(r2)); /* DEBT(ORDER): pre-existing HEAD barrier for lui a0, %hi(D_01B00048) */
                 D_01B00048 = r2;
-                __asm__("" :  : "r"(r3), "r"(r7)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+                __asm__("" : : "r"(r3), "r"(r7)); /* DEBT(ORDER): pre-existing HEAD barrier for lui a0, %hi(D_01B00048) */
             }
         }
     }
     }
 }
 
-#undef CUR
