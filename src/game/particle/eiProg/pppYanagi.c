@@ -74,8 +74,7 @@ void func_00270CD8(struct W3Whole *arg0) {
 }
 
 int func_00270DD8(char *m, char *v, int n) {
-    register int f __asm__("$2"); /* DEBT(REG): accumulate the clip mask in the return register. */
-    int c;
+    int f;
 
     __asm__ volatile("lqc2     $vf4, 0(%0)\n"
                      "lqc2     $vf5, 0x10(%0)\n"
@@ -86,7 +85,7 @@ int func_00270DD8(char *m, char *v, int n) {
                      : "memory");
     f = 0x3F;
 loop:
-    __asm__ volatile("lqc2     $vf8, 0(%2)\n"
+    __asm__ volatile("lqc2     $vf8, 0(%0)\n"
                      "addi     %0, %0, 0x10\n"
                      "vmulax.xyzw ACC, $vf4, $vf8x\n"
                      "vmadday.xyzw ACC, $vf5, $vf8y\n"
@@ -98,11 +97,11 @@ loop:
                      "vnop\n"
                      "vnop\n"
                      "vnop\n"
-                     "cfc2.ni  %1, $vi18"
-                     : "+r"(v), "=r"(c)
-                     : "r"(v)
-                     : "memory");
-    f &= c;
+                     "cfc2.ni  $3, $vi18\n"
+                     "and      %1, %1, $3"
+                     : "+r"(v), "+r"(f)
+                     :
+                     : "$3", "memory");
     if (f != 0) {
         __asm__ volatile("addi %0, %0, -1" : "+r"(n));
         if (n > 0) {
@@ -1901,37 +1900,37 @@ void func_002754F8(void) {
 }
 
 
-#define MUL_COL_275500(dst_p, src_p, mng_p) { \
-        void *_s = (src_p); \
-        void *_m = (mng_p); \
-        void *_d = (dst_p); \
-        __asm__ volatile("ld $8, 0(%0)" : : "r"(_s), "r"(_m), "r"(_d) : "$8", "memory"); \
-        __asm__ volatile("ld $9, 0(%0)" : : "r"(_m), "r"(_s) : "$9", "memory"); \
-        __asm__ volatile("pextlh $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("pextlh $9, $0, $9" : : : "$9"); \
-        __asm__ volatile("pmulth $8, $8, $9" : : : "$8"); \
-        __asm__ volatile("psrlw $8, $8, 19" : : : "$8"); \
-        __asm__ volatile("ppach $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("ppacb $8, $0, $8" : : : "$8"); \
-        __asm__ volatile("sw $8, 0(%0)" : : "r"(_d), "r"(_s), "r"(_m) : "memory"); \
-    }
+#define MUL_COL_275500(dst_p, src_p, mng_p) \
+    __asm__ volatile("ld       $8, 0(%0)\n\t" \
+                     "ld       $9, 0(%1)\n\t" \
+                     "pextlh   $8, $0, $8\n\t" \
+                     "pextlh   $9, $0, $9\n\t" \
+                     "pmulth   $8, $8, $9\n\t" \
+                     "psrlw    $8, $8, 19\n\t" \
+                     "ppach    $8, $0, $8\n\t" \
+                     "ppacb    $8, $0, $8\n\t" \
+                     "sw       $8, 0(%2)" \
+                     : \
+                     : "r"(src_p), "r"(mng_p), "r"(dst_p) \
+                     : "$8", "$9", "memory")
 
 #define VU0_LEN_275500(src, tmp) \
-    do { \
-        VU0_LQC2(10, 0, src); \
-        VU0_OP("vmul.xyz $vf10, $vf10, $vf10"); \
-        VU0_OP("vmove.xyz $vf9, $vf10"); \
-        VU0_OP("vaddx.y $vf9, $vf9, $vf9x"); \
-        VU0_OP("vaddy.z $vf9, $vf9, $vf9y"); \
-        VU0_OP("vsqrt Q, $vf9z"); \
-        VU0_OP("vwaitq"); \
-        VU0_OP("vaddq.x $vf10, $vf0, Q"); \
-        VU0_SQC2(10, 0, tmp); \
-    } while (0)
+    __asm__ volatile("lqc2     $vf10, 0(%0)\n\t" \
+                     "vmul.xyz $vf10, $vf10, $vf10\n\t" \
+                     "vmove.xyz $vf9, $vf10\n\t" \
+                     "vaddx.y  $vf9, $vf9, $vf9x\n\t" \
+                     "vaddy.z  $vf9, $vf9, $vf9y\n\t" \
+                     "vsqrt    Q, $vf9z\n\t" \
+                     "vwaitq\n\t" \
+                     "vaddq.x  $vf10, $vf0, Q\n\t" \
+                     "sqc2     $vf10, 0(%1)" \
+                     : \
+                     : "r"(src), "r"(tmp) \
+                     : "memory")
 
 void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
 {
-    register Vec4 *b20 __asm__("$3");
+    register Vec4 *b20 __asm__("$3"); /* DEBT(REG): stage the second and third basis rows in v1 */
     OpMdDrawReq draw;
     float rot[4] __attribute__((aligned(16)));
     float trans[4] __attribute__((aligned(16)));
@@ -2000,8 +1999,6 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
     len = tmp[0];
     {
         b20 = &base->m10[1];
-        /* DEBT(ORDER): form the second basis address before storing scale[0]. */
-        __asm__("");
         scale[0] = len;
         VU0_LEN_275500(b20, tmp_p);
     }
@@ -2011,7 +2008,7 @@ void func_00275500(ScriptWork *base, YanagiMotionKey *k, T6_PrEnt *ctx)
         VU0_LEN_275500(b20, tmp_p);
     }
     {
-        register float one __asm__("$f1") = 1.0f; /* DEBT(REG): keep the unit scale in f1 and the measured length in f0 */
+        float one = 1.0f;
         scale[2] = len;
         scale[3] = one;
     }
