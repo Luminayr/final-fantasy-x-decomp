@@ -17,25 +17,30 @@ void func_002A26B0(Chr *a0, int a1, s32 a2);
 void opus_chara_status_rgb_set(Chr *, s32);
 void func_00110C30(Chr *, s32, float);
 
+/* INLINE_ASM: Clamp float RGBA vector at off(base) to [0, 255] via VU0 and pack to 32-bit RGBA via MMI.
+ * Evidence (docs/ASM_POLICY.md §6 rule 2): COP2 macro-mode instructions + MMI ppach/ppacb.
+ * Consumes: base, off, tmp (0x437F0000); produces: out (packed u32 RGBA). */
 #define OP_CLAMP_RGBA(out, base, off, tmp) \
     { \
         VU0_LQC2(31, off, base); \
         tmp = 0x437F0000U; \
-        VU0_CTC2_NI(21, tmp); \
-        VU0_OP("vsub.xyzw $vf30, $vf0, $vf0"); \
-        VU0_OP("vminii.xyzw $vf31, $vf31, I"); \
-        VU0_OP("vmax.xyzw $vf31, $vf31, $vf30"); \
-        VU0_OP("vftoi0.xyzw $vf31, $vf31"); \
-        VU0_QMFC2_NI(out, 31); \
-        MMI_OP2Z("ppach", out, out); \
-        MMI_OP2Z("ppacb", out, out); \
+        __asm__ volatile( \
+            "ctc2.ni %1, $vi21\n\t" \
+            "vsub.xyzw $vf30, $vf0, $vf0\n\t" \
+            "vminii.xyzw $vf31, $vf31, I\n\t" \
+            "vmax.xyzw $vf31, $vf31, $vf30\n\t" \
+            "vftoi0.xyzw $vf31, $vf31\n\t" \
+            "qmfc2.ni %0, $vf31\n\t" \
+            "ppach %0, $0, %0\n\t" \
+            "ppacb %0, $0, %0" \
+            : "=r"(out) \
+            : "r"(tmp)); \
     }
 
 u16 *func_002A2220(ScriptThread *th, u16 *instruction)
 {
     s16 *pc = (s16 *)instruction;
-    /* DEBT(REG): Preserve the script slot in s2 across character calls. */
-    register ScriptSub *sub __asm__("$18") = th->sub;
+    ScriptSub *sub = th->sub;
     /* DEBT(REG): Reuse v0 for overlay limit, flag mask, status index, and bytecode offset. */
     register s32 r2 __asm__("$2") = 0x01AFFFFF;
     /* DEBT(REG): Keep the opcode flags in t0 across dispatch. */
@@ -299,9 +304,8 @@ u16 *opu_ffxlight(ScriptThread *o, u16 *instruction)
 {
     s16 *p = (s16 *)instruction;
     OpusPool *pool = &o->pool;
-    register ScriptSub *t __asm__("$20") = o->sub; /* DEBT(REG): hold the current slot in s4 across light updates. */
-    /* DEBT(REG): Preserve the light cursor in s0 across lighting calls. */
-    register SavedLight *buf __asm__("$16");
+    ScriptSub *t = o->sub;
+    SavedLight *buf;
 
     switch (o->flags & 0xF000) {
     case 0x0000: {
@@ -910,9 +914,11 @@ u16 *func_002A3678(ScriptThread *o, u16 *instruction)
 #define A38_S() __asm__("")
 #define A38_FTOI(r, off) \
     r = *(u32 *)(t + off); \
-    VU0_QMTC2_NI(31, r); \
-    VU0_OP("vftoi0.xyzw $vf31, $vf31"); \
-    VU0_QMFC2_NI(r, 31)
+    __asm__ volatile( \
+        "qmtc2.ni %0, $vf31\n\t" \
+        "vftoi0.xyzw $vf31, $vf31\n\t" \
+        "qmfc2.ni %0, $vf31" \
+        : "+r"(r))
 #define A38_Q(off) (*(u64 *)((u8 *)p + (off)))
 #define A38_W(off) (*(u32 *)((u8 *)p + (off)))
 #define A38_F(off) (*(float *)((u8 *)p + (off)))
@@ -1077,9 +1083,12 @@ void func_002A38A0(ScriptThread *p, u8 *t, int flag)
     A38_W(0xEC) = 0;
     A38_W(0x10C) = 0;
     r2 = *(u32 *)(t + 0xC8);
-    __asm__ volatile("pextlb %0, $0, %1" : "=r"(r2) : "r"(r2));
-    __asm__ volatile("pextlh %0, $0, %1" : "=r"(r2) : "r"(r2));
-    __asm__ volatile("sq $2, 0xD0(%0)" : : "r"(p) : "memory");
+    __asm__ volatile("pextlb %0, $0, %0\n\t"
+                     "pextlh %0, $0, %0\n\t"
+                     "sq %0, 0xD0(%1)"
+                     : "+r"(r2)
+                     : "r"(p)
+                     : "memory");
     t3 = g->frame.quad;
     q2 = 0x5000000000008001UL;
     A38_Q(0x110) = q2;
