@@ -63,29 +63,31 @@ u8 *opp_anmm_scale(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
     return pc + sizeof(*p);
 }
 
-/* vf30.x holds the integer scale on entry and the signed random result on
- * exit. After reading it, the caller reseeds R from vf25.w. */
-static inline void oppRandomScaled(void)
-{
-    __asm__ volatile(
-        "lui      $3, 0x4000\n"
-        "lui      $4, 0x4040\n"
-        "lui      $5, 0x3ff1\n"
-        "ori      $5, $5, 0x9120\n"
-        "vrnext.xyzw $vf31, R\n"
-        "vitof0.xyzw $vf30, $vf30\n"
-        "qmtc2.ni $3, $vf29\n"
-        "qmtc2.ni $4, $vf28\n"
-        "qmtc2.ni $5, $vf27\n"
-        "vmul.x   $vf31, $vf31, $vf29\n"
-        "vsubx.w  $vf25, $vf31, $vf27x\n"
-        "vsub.x   $vf31, $vf31, $vf28\n"
-        "vmul.x   $vf30, $vf31, $vf30\n"
-        "vftoi0.x $vf30, $vf30"
-        :
-        :
-        : "$3", "$4", "$5");
-}
+/* INLINE_ASM: Scale VU0 RNG into signed integer in $vf30.x and reseed R from $vf25.w.
+ * Evidence (docs/ASM_POLICY.md §6 rule 2): COP2 macro-mode instructions (vrnext/vitof0/qmtc2/vmul/vsub/vftoi0/qmfc2/vrinit).
+ * Consumes: scale (int); produces: out (s64); clobbers: $3, $4, $5 (explicitly written by lui/ori). */
+#define OPP_RANDOM_SCALED(out, scale) \
+    __asm__ volatile( \
+        "qmtc2.ni %1, $vf30\n\t" \
+        "lui      $3, 0x4000\n\t" \
+        "lui      $4, 0x4040\n\t" \
+        "lui      $5, 0x3ff1\n\t" \
+        "ori      $5, $5, 0x9120\n\t" \
+        "vrnext.xyzw $vf31, R\n\t" \
+        "vitof0.xyzw $vf30, $vf30\n\t" \
+        "qmtc2.ni $3, $vf29\n\t" \
+        "qmtc2.ni $4, $vf28\n\t" \
+        "qmtc2.ni $5, $vf27\n\t" \
+        "vmul.x   $vf31, $vf31, $vf29\n\t" \
+        "vsubx.w  $vf25, $vf31, $vf27x\n\t" \
+        "vsub.x   $vf31, $vf31, $vf28\n\t" \
+        "vmul.x   $vf30, $vf31, $vf30\n\t" \
+        "vftoi0.x $vf30, $vf30\n\t" \
+        "qmfc2.ni %0, $vf30\n\t" \
+        "vrinit   R, $vf25w" \
+        : "=r"(out) \
+        : "r"(scale) \
+        : "$3", "$4", "$5")
 
 static inline OppCmd16 *oppAddRandomScale(ScriptThread *o, OppCmd16 *p, AnimWork *w)
 {
@@ -97,11 +99,7 @@ static inline OppCmd16 *oppAddRandomScale(ScriptThread *o, OppCmd16 *p, AnimWork
     u16 *dst;
 
     __asm__("" : "+r"(arg)); /* DEBT(ORDER): Keep idx, tbl, arg live here before VU0_QMTC2_NI. */
-    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(arg));
-    oppRandomScaled();
-    __asm__ volatile("qmfc2.ni %0, $vf30\n"
-                     "vrinit   R, $vf25w"
-                     : "=r"(r));
+    OPP_RANDOM_SCALED(r, arg);
     rv = r;
     __asm__(""); /* DEBT(ORDER): Keep idx, rv live here before the update of idx. */
     idx >>= 11;
@@ -199,11 +197,7 @@ u8 *func_002AE840(ScriptThread *o, OpusPool *b, u8 *pc, AnimWork *w)
     s32 rv;
     register int off __asm__("$2"); /* DEBT(REG): off in $2 holds the animation channel selector used to index the destination offsets. */
 
-    __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(n256));
-    oppRandomScaled();
-    __asm__ volatile("qmfc2.ni %0, $vf30\n"
-                     "vrinit   R, $vf25w"
-                     : "=r"(r));
+    OPP_RANDOM_SCALED(r, n256);
     rv = r;
     lim = p->threshold;
     off = sizeof(*p);
@@ -467,7 +461,7 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
     register u64 a0 __asm__("$4"); /* DEBT(REG): Keep a0 in $4 for the store to p->clamp.data. */
     register u64 a1 __asm__("$5"); /* DEBT(REG): Keep a1 in $5 for the store to p->clamp.reg. */
     u64 a2;
-    register s32 a3 __asm__("$7"); /* DEBT(REG): a3 in $7 holds the scalar bits transferred into the packet's VU calculation. */
+    s32 a3;
     register u64 t0 __asm__("$8"); /* DEBT(REG): Keep t0 in $8 for the store to p->test.reg. */
     register u64 t1 __asm__("$9"); /* DEBT(REG): Keep t1 in $9 for the store to p->texa.reg. */
     u32 t2;
@@ -505,12 +499,10 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
     p->clamp.reg = a1;
     OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing a3. */
     a3 = *(s32 *)&t->params[0].xyz[1];
-    __asm__ volatile("qmtc2.ni %0, $vf31\n"
-                     "vftoi0.xyzw $vf31, $vf31"
-                     :
-                     : "r"(a3));
-    __asm__ volatile("qmfc2.ni %0, $vf31"
-                     : "=r"(a3));
+    __asm__ volatile("qmtc2.ni %0, $vf31\n\t"
+                     "vftoi0.xyzw $vf31, $vf31\n\t"
+                     "qmfc2.ni %0, $vf31"
+                     : "+r"(a3));
     p->test.data = a2;
     OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing a3. */
     a3 = a3 * k13;
@@ -539,12 +531,10 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
         u_long128 e;
 
         w = *(s32 *)&t->params[0].xyz[0];
-        __asm__ volatile("qmtc2.ni %0, $vf31\n"
-                         "vftoi0.xyzw $vf31, $vf31"
-                         :
-                         : "r"(w));
-        __asm__ volatile("qmfc2.ni %0, $vf31"
-                         : "=r"(w));
+        __asm__ volatile("qmtc2.ni %0, $vf31\n\t"
+                         "vftoi0.xyzw $vf31, $vf31\n\t"
+                         "qmfc2.ni %0, $vf31"
+                         : "+r"(w));
         {
         u8 alphaLow = t->data.draw.mode.alpha.low;
         w0 = alphaLow;
@@ -556,7 +546,6 @@ void func_002AEDC0(ScriptThread *o, OpusPool *b)
         t2 = 0xF;
         t0 = 0x602B400000008001ULL;
         t1 = 0xE42412;
-        OPP_SEQ(); /* DEBT(ORDER): Keep the preceding packet operations ahead of computing w0. */
         w0 = t->data.draw.mode.alpha.high;
         p->st1.f[1] = f1;
         p->st1.f[2] = f0;
@@ -639,7 +628,7 @@ void func_002AEFB8(ScriptSub *a)
     register u64 a0 __asm__("$4"); /* DEBT(REG): Keep a0 in $4 for the store to p->clamp.data. */
     register u64 a1 __asm__("$5"); /* DEBT(REG): Keep a1 in $5 for the store to p->clamp.reg. */
     u64 a2;
-    register s32 a3 __asm__("$7"); /* DEBT(REG): a3 in $7 holds the scalar bits transferred into the packet's VU calculation. */
+    s32 a3;
     register u64 t0 __asm__("$8"); /* DEBT(REG): Keep t0 in $8 for the store to p->test.reg. */
     register u64 t1 __asm__("$9"); /* DEBT(REG): Keep t1 in $9 for the store to p->texa.reg. */
     u32 t2;
@@ -675,12 +664,10 @@ void func_002AEFB8(ScriptSub *a)
     k13 = 0xD;
     p->clamp.reg = a1;
     a3 = *(s32 *)&t->params[0].xyz[1];
-    __asm__ volatile("qmtc2.ni %0, $vf31\n"
-                     "vftoi0.xyzw $vf31, $vf31"
-                     :
-                     : "r"(a3));
-    __asm__ volatile("qmfc2.ni %0, $vf31"
-                     : "=r"(a3));
+    __asm__ volatile("qmtc2.ni %0, $vf31\n\t"
+                     "vftoi0.xyzw $vf31, $vf31\n\t"
+                     "qmfc2.ni %0, $vf31"
+                     : "+r"(a3));
     p->test.data = a2;
     a3 = a3 * k13;
     p->test.reg = t0;
@@ -712,12 +699,10 @@ void func_002AEFB8(ScriptSub *a)
         u_long128 e;
 
         w = *(s32 *)&t->params[0].xyz[0];
-        __asm__ volatile("qmtc2.ni %0, $vf31\n"
-                         "vftoi0.xyzw $vf31, $vf31"
-                         :
-                         : "r"(w));
-        __asm__ volatile("qmfc2.ni %0, $vf31"
-                         : "=r"(w));
+        __asm__ volatile("qmtc2.ni %0, $vf31\n\t"
+                         "vftoi0.xyzw $vf31, $vf31\n\t"
+                         "qmfc2.ni %0, $vf31"
+                         : "+r"(w));
         f2 = 16.0f;
         w <<= 4;
         p->alpha.ui32[0] = w0;
