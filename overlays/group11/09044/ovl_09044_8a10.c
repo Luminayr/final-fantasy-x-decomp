@@ -30,298 +30,206 @@ void func_002B7EA0(void *a0, void *a1, void *a2, void *a3);
 
 void func_01B08A10(F4aOut *out, F4aList *list, void *mtx_arg)
 {
-    u8 *buf;
-    register u8 *dst __asm__("$20");
+    u8 *dst;
     F4aEntry *ent;
     s32 i;
-    register s32 total __asm__("$22");
-
-    void *p20;
-    void *mat_dst;
-    void *p30;
+    s32 total;
+    u8 *mesh;
+    u8 *verts;
+    u8 *cur;
+    s32 ntri;
+    s32 k;
+    u8 *tri;
+    u8 *p0;
+    u8 *p1;
+    u32 p2;
+    u8 *buf;
 
     buf = (u8 *)func_002B3888(0x100);
     __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
     dst = out->data;
     ent = list->ents;
-    i = 0;
     total = 0;
 
-    if (list->count != 0) {
-        mat_dst = buf + 0x40;
-        p20 = out->v20;
-        p30 = out->v30;
-        do {
-            u8 *mesh = ent->mesh;
-            void *a0_m = mat_dst;
-            u32 voff = *(u32 *)(mesh + 8);
-            u8 *cur = mesh + 0x20;
-            void *a2_m;
-            void *a1_m;
-            u8 *verts;
-            F4aEntry *next_ent;
-            u32 cnt_list;
-            s32 next_i;
-            s32 tag;
-            s32 neg1;
+    for (i = 0; i < list->count; ent++, i++) {
+        mesh = ent->mesh;
+        verts = mesh + *(u32 *)(mesh + 8);
+        cur = mesh + 0x20;
 
-            a2_m = ent->mtx;
-            a1_m = mtx_arg;
-            verts = mesh + voff;
-            func_002B56D8(a0_m, a1_m, a2_m);
-            __asm__ volatile("lqc2 $vf8, 0x40(%0)" : : "r"(buf) : "memory");
-            __asm__ volatile("lqc2 $vf9, 0x50(%0)" : : "r"(buf) : "memory");
-            __asm__ volatile("lqc2 $vf10, 0x60(%0)" : : "r"(buf) : "memory");
-            __asm__ volatile("lqc2 $vf11, 0x70(%0)" : : "r"(buf) : "memory");
+        func_002B56D8(buf + 0x40, mtx_arg, ent->mtx);
+        __asm__ volatile("lqc2 $vf8, 0x40(%0)\n"
+                         "lqc2 $vf9, 0x50(%0)"
+                         :
+                         : "r"(buf)
+                         : "memory");
+        __asm__ volatile("lqc2 $vf10, 0x60(%0)" : : "r"(buf) : "memory");
+        __asm__ volatile("lqc2 $vf11, 0x70(%0)" : : "r"(buf) : "memory");
 
-            tag = *(s8 *)(cur + 1);
-            neg1 = -1;
-            if (tag != neg1) {
-                next_ent = ent + 1;
-                cnt_list = list->count;
-                next_i = i + 1;
-                do {
-                    s16 ntri;
-                    u8 *tri;
+        while (*(s8 *)(cur + 1) != -1) {
+            *(u32 *)(buf + 0) = *(u32 *)(cur + 8);
+            *(u32 *)(buf + 4) = *(u32 *)(cur + 12);
+            ntri = *(s16 *)(cur + 2);
+            tri = cur + 0x20;
+            for (k = 0; k < ntri; k++) {
+                p0 = verts + (*(u16 *)(tri + 0) << 4);
+                p1 = verts + (*(u16 *)(tri + 2) << 4);
+                p2 = (u32)(verts + (*(u16 *)(tri + 4) << 4));
 
-                    *(u32 *)(buf + 0) = *(u32 *)(cur + 8);
-                    *(u32 *)(buf + 4) = *(u32 *)(cur + 12);
-                    ntri = *(s16 *)(cur + 2);
-                    tri = cur + 0x20;
-                    if (ntri > 0) {
-                        s32 k = ntri;
-                        do {
-                            register u8 *p0 __asm__("$7") = verts + (*(u16 *)(tri + 0) << 4);
-                            register u8 *p1 __asm__("$6") = verts + (*(u16 *)(tri + 2) << 4);
-                            register u32 r5 __asm__("$5") = (u32)(verts + (*(u16 *)(tri + 4) << 4));
-                            u32 v0;
-                            register u32 v1 __asm__("$3");
-                            register u32 a0 __asm__("$4");
-                            u_long64 hdr;
-                            u8 *outp;
+                __asm__ volatile("lqc2     $vf16, 0(%1)\n"
+                                 "lqc2     $vf17, 0(%2)\n"
+                                 "lqc2     $vf18, 0(%0)\n"
+                                 "vmulax.xyzw ACC, $vf8, $vf16x\n"
+                                 "vmadday.xyzw ACC, $vf9, $vf16y\n"
+                                 "vmaddaz.xyzw ACC, $vf10, $vf16z\n"
+                                 "vmaddw.xyzw $vf16, $vf11, $vf0w\n"
+                                 "vmulax.xyzw ACC, $vf8, $vf17x\n"
+                                 "vmadday.xyzw ACC, $vf9, $vf17y\n"
+                                 "vmaddaz.xyzw ACC, $vf10, $vf17z\n"
+                                 "vmaddw.xyzw $vf17, $vf11, $vf0w\n"
+                                 "vmulax.xyzw ACC, $vf8, $vf18x\n"
+                                 "vmadday.xyzw ACC, $vf9, $vf18y\n"
+                                 "vmaddaz.xyzw ACC, $vf10, $vf18z\n"
+                                 "vmaddw.xyzw $vf18, $vf11, $vf0w\n"
+                                 "lui      $2, 0x3f00\n"
+                                 "qmtc2    $2, $vf14\n"
+                                 "lui      $2, 0x3eaa\n"
+                                 "ori      $2, $2, 0xaaab\n"
+                                 "qmtc2    $2, $vf15\n"
+                                 "vadd.xyz $vf19xyz, $vf16xyz, $vf17xyz\n"
+                                 "vadd.xyz $vf19xyz, $vf19xyz, $vf18xyz\n"
+                                 "vmulx.xyz $vf19xyz, $vf19xyz, $vf15x\n"
+                                 "vadd.xyz $vf20xyz, $vf16xyz, $vf17xyz\n"
+                                 "vmulx.xyz $vf20xyz, $vf20xyz, $vf14x\n"
+                                 "vadd.xyz $vf21xyz, $vf17xyz, $vf18xyz\n"
+                                 "vmulx.xyz $vf21xyz, $vf21xyz, $vf14x\n"
+                                 "vadd.xyz $vf22xyz, $vf18xyz, $vf16xyz\n"
+                                 "vmulx.xyz $vf22xyz, $vf22xyz, $vf14x\n"
+                                 "lw       $2, 8(%3)\n"
+                                 "lw       $3, 12(%3)\n"
+                                 "lw       $4, 16(%3)\n"
+                                 "pextlh   $2, $0, $2\n"
+                                 "pextlh   $3, $0, $3\n"
+                                 "pextlh   $4, $0, $4\n"
+                                 "psllw    $2, $2, 0x10\n"
+                                 "psllw    $3, $3, 0x10\n"
+                                 "psllw    $4, $4, 0x10\n"
+                                 "psraw    $2, $2, 0x10\n"
+                                 "psraw    $3, $3, 0x10\n"
+                                 "psraw    $4, $4, 0x10\n"
+                                 "li       %0, 0x1000\n"
+                                 "pcpyld   $2, %0, $2\n"
+                                 "pcpyld   $3, %0, $3\n"
+                                 "pcpyld   $4, %0, $4\n"
+                                 "qmtc2    $2, $vf24\n"
+                                 "qmtc2    $3, $vf25\n"
+                                 "qmtc2    $4, $vf26\n"
+                                 "vitof12.xyz $vf24xyz, $vf24xyz\n"
+                                 "vitof12.xyz $vf25xyz, $vf25xyz\n"
+                                 "vitof12.xyz $vf26xyz, $vf26xyz\n"
+                                 "vmove.zw $vf27zw, $vf24zw\n"
+                                 "vmove.zw $vf28zw, $vf24zw\n"
+                                 "vmove.zw $vf29zw, $vf24zw\n"
+                                 "vmove.zw $vf30zw, $vf24zw\n"
+                                 "vadd.xy  $vf27xy, $vf24xy, $vf25xy\n"
+                                 "vadd.xy  $vf27xy, $vf27xy, $vf26xy\n"
+                                 "vmulx.xy $vf27xy, $vf27xy, $vf15x\n"
+                                 "vadd.xy  $vf28xy, $vf24xy, $vf25xy\n"
+                                 "vmulx.xy $vf28xy, $vf28xy, $vf14x\n"
+                                 "vadd.xy  $vf29xy, $vf25xy, $vf26xy\n"
+                                 "vmulx.xy $vf29xy, $vf29xy, $vf14x\n"
+                                 "vadd.xy  $vf30xy, $vf26xy, $vf24xy\n"
+                                 "vmulx.xy $vf30xy, $vf30xy, $vf14x\n"
+                                 "ld       $3, 0(%5)\n"
+                                 "move     $2, %4\n"
+                                 "sqc2     $vf19, 0x40($2)\n"
+                                 "sqc2     $vf16, 0x50($2)\n"
+                                 "sqc2     $vf20, 0x60($2)\n"
+                                 "sqc2     $vf27, 0x10($2)\n"
+                                 "sqc2     $vf24, 0x20($2)\n"
+                                 "sqc2     $vf28, 0x30($2)\n"
+                                 "vadd.xyz $vf31xyz, $vf19xyz, $vf16xyz\n"
+                                 "vadd.xyz $vf31xyz, $vf31xyz, $vf20xyz\n"
+                                 "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
+                                 "sqc2     $vf31, 0x70($2)\n"
+                                 "sd       $3, 0($2)\n"
+                                 "sw       $0, 8($2)\n"
+                                 "addiu    $2, $2, 0x80\n"
+                                 "sqc2     $vf19, 0x40($2)\n"
+                                 "sqc2     $vf20, 0x50($2)\n"
+                                 "sqc2     $vf17, 0x60($2)\n"
+                                 "sqc2     $vf27, 0x10($2)\n"
+                                 "sqc2     $vf28, 0x20($2)\n"
+                                 "sqc2     $vf25, 0x30($2)\n"
+                                 "vadd.xyz $vf31xyz, $vf19xyz, $vf20xyz\n"
+                                 "vadd.xyz $vf31xyz, $vf31xyz, $vf17xyz\n"
+                                 "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
+                                 "sqc2     $vf31, 0x70($2)\n"
+                                 "sd       $3, 0($2)\n"
+                                 "sw       $0, 8($2)\n"
+                                 "addiu    $2, $2, 0x80\n"
+                                 "sqc2     $vf19, 0x40($2)\n"
+                                 "sqc2     $vf17, 0x50($2)\n"
+                                 "sqc2     $vf21, 0x60($2)\n"
+                                 "sqc2     $vf27, 0x10($2)\n"
+                                 "sqc2     $vf25, 0x20($2)\n"
+                                 "sqc2     $vf29, 0x30($2)\n"
+                                 "vadd.xyz $vf31xyz, $vf19xyz, $vf17xyz\n"
+                                 "vadd.xyz $vf31xyz, $vf31xyz, $vf21xyz\n"
+                                 "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
+                                 "sqc2     $vf31, 0x70($2)\n"
+                                 "sd       $3, 0($2)\n"
+                                 "sw       $0, 8($2)\n"
+                                 "addiu    $2, $2, 0x80\n"
+                                 "sqc2     $vf19, 0x40($2)\n"
+                                 "sqc2     $vf21, 0x50($2)\n"
+                                 "sqc2     $vf18, 0x60($2)\n"
+                                 "sqc2     $vf27, 0x10($2)\n"
+                                 "sqc2     $vf29, 0x20($2)\n"
+                                 "sqc2     $vf26, 0x30($2)\n"
+                                 "vadd.xyz $vf31xyz, $vf19xyz, $vf21xyz\n"
+                                 "vadd.xyz $vf31xyz, $vf31xyz, $vf18xyz\n"
+                                 "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
+                                 "sqc2     $vf31, 0x70($2)\n"
+                                 "sd       $3, 0($2)\n"
+                                 "sw       $0, 8($2)\n"
+                                 "addiu    $2, $2, 0x80\n"
+                                 "sqc2     $vf19, 0x40($2)\n"
+                                 "sqc2     $vf18, 0x50($2)\n"
+                                 "sqc2     $vf22, 0x60($2)\n"
+                                 "sqc2     $vf27, 0x10($2)\n"
+                                 "sqc2     $vf26, 0x20($2)\n"
+                                 "sqc2     $vf30, 0x30($2)\n"
+                                 "vadd.xyz $vf31xyz, $vf19xyz, $vf18xyz\n"
+                                 "vadd.xyz $vf31xyz, $vf31xyz, $vf22xyz\n"
+                                 "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
+                                 "sqc2     $vf31, 0x70($2)\n"
+                                 "sd       $3, 0($2)\n"
+                                 "sw       $0, 8($2)\n"
+                                 "addiu    $2, $2, 0x80\n"
+                                 "sqc2     $vf19, 0x40($2)\n"
+                                 "sqc2     $vf22, 0x50($2)\n"
+                                 "sqc2     $vf16, 0x60($2)\n"
+                                 "sqc2     $vf27, 0x10($2)\n"
+                                 "sqc2     $vf30, 0x20($2)\n"
+                                 "sqc2     $vf24, 0x30($2)\n"
+                                 "vadd.xyz $vf31xyz, $vf19xyz, $vf22xyz\n"
+                                 "vadd.xyz $vf31xyz, $vf31xyz, $vf16xyz\n"
+                                 "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
+                                 "sqc2     $vf31, 0x70($2)\n"
+                                 "sd       $3, 0($2)\n"
+                                 "sw       $0, 8($2)"
+                                 : "+r"(p2)
+                                 : "r"(p0), "r"(p1), "r"(tri), "r"(dst), "r"(buf)
+                                 : "$2", "$3", "$4");
 
-                            __asm__ volatile("lqc2     $vf16, 0(%0)\n"
-                                             "lqc2     $vf17, 0(%1)\n"
-                                             "lqc2     $vf18, 0(%2)\n"
-                                             "vmulax.xyzw ACC, $vf8, $vf16x\n"
-                                             "vmadday.xyzw ACC, $vf9, $vf16y\n"
-                                             "vmaddaz.xyzw ACC, $vf10, $vf16z\n"
-                                             "vmaddw.xyzw $vf16, $vf11, $vf0w\n"
-                                             "vmulax.xyzw ACC, $vf8, $vf17x\n"
-                                             "vmadday.xyzw ACC, $vf9, $vf17y\n"
-                                             "vmaddaz.xyzw ACC, $vf10, $vf17z\n"
-                                             "vmaddw.xyzw $vf17, $vf11, $vf0w\n"
-                                             "vmulax.xyzw ACC, $vf8, $vf18x\n"
-                                             "vmadday.xyzw ACC, $vf9, $vf18y\n"
-                                             "vmaddaz.xyzw ACC, $vf10, $vf18z\n"
-                                             "vmaddw.xyzw $vf18, $vf11, $vf0w"
-                                             :
-                                             : "r"(p0), "r"(p1), "r"(r5)
-                                             : "memory");
-
-                            v0 = 0x3F000000;
-                            __asm__ volatile("qmtc2 %0, $vf14" : : "r"(v0));
-                            v0 = 0x3EAAAAAB;
-                            __asm__ volatile("qmtc2    %0, $vf15\n"
-                                             "vadd.xyz $vf19xyz, $vf16xyz, $vf17xyz\n"
-                                             "vadd.xyz $vf19xyz, $vf19xyz, $vf18xyz\n"
-                                             "vmulx.xyz $vf19xyz, $vf19xyz, $vf15x\n"
-                                             "vadd.xyz $vf20xyz, $vf16xyz, $vf17xyz\n"
-                                             "vmulx.xyz $vf20xyz, $vf20xyz, $vf14x\n"
-                                             "vadd.xyz $vf21xyz, $vf17xyz, $vf18xyz\n"
-                                             "vmulx.xyz $vf21xyz, $vf21xyz, $vf14x\n"
-                                             "vadd.xyz $vf22xyz, $vf18xyz, $vf16xyz\n"
-                                             "vmulx.xyz $vf22xyz, $vf22xyz, $vf14x"
-                                             :
-                                             : "r"(v0));
-
-                            v0 = *(u32 *)(tri + 8);
-                            v1 = *(u32 *)(tri + 12);
-                            a0 = *(u32 *)(tri + 16);
-                            __asm__ volatile("pextlh %0, $0, %1" : "=r"(v0) : "r"(v0));
-                            __asm__ volatile("pextlh %0, $0, %1" : "=r"(v1) : "r"(v1));
-                            __asm__ volatile("pextlh %0, $0, %1" : "=r"(a0) : "r"(a0));
-                            __asm__ volatile("psllw %0, %1, 0x10" : "=r"(v0) : "r"(v0));
-                            __asm__ volatile("psllw %0, %1, 0x10" : "=r"(v1) : "r"(v1));
-                            __asm__ volatile("psllw %0, %1, 0x10" : "=r"(a0) : "r"(a0));
-                            __asm__ volatile("psraw %0, %1, 0x10" : "=r"(v0) : "r"(v0));
-                            __asm__ volatile("psraw %0, %1, 0x10" : "=r"(v1) : "r"(v1));
-                            __asm__ volatile("psraw %0, %1, 0x10" : "=r"(a0) : "r"(a0));
-                            r5 = 0x1000;
-                            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(v0) : "r"(r5), "r"(v0));
-                            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(v1) : "r"(r5), "r"(v1));
-                            __asm__ volatile("pcpyld %0, %1, %2" : "=r"(a0) : "r"(r5), "r"(a0));
-                            __asm__ volatile("qmtc2    %0, $vf24\n"
-                                             "qmtc2    %1, $vf25\n"
-                                             "qmtc2    %2, $vf26\n"
-                                             "vitof12.xyz $vf24xyz, $vf24xyz\n"
-                                             "vitof12.xyz $vf25xyz, $vf25xyz\n"
-                                             "vitof12.xyz $vf26xyz, $vf26xyz\n"
-                                             "vmove.zw $vf27zw, $vf24zw\n"
-                                             "vmove.zw $vf28zw, $vf24zw\n"
-                                             "vmove.zw $vf29zw, $vf24zw\n"
-                                             "vmove.zw $vf30zw, $vf24zw\n"
-                                             "vadd.xy  $vf27xy, $vf24xy, $vf25xy\n"
-                                             "vadd.xy  $vf27xy, $vf27xy, $vf26xy\n"
-                                             "vmulx.xy $vf27xy, $vf27xy, $vf15x\n"
-                                             "vadd.xy  $vf28xy, $vf24xy, $vf25xy\n"
-                                             "vmulx.xy $vf28xy, $vf28xy, $vf14x\n"
-                                             "vadd.xy  $vf29xy, $vf25xy, $vf26xy\n"
-                                             "vmulx.xy $vf29xy, $vf29xy, $vf14x\n"
-                                             "vadd.xy  $vf30xy, $vf26xy, $vf24xy\n"
-                                             "vmulx.xy $vf30xy, $vf30xy, $vf14x"
-                                             :
-                                             : "r"(v0), "r"(v1), "r"(a0));
-
-                            hdr = *(u_long64 *)buf;
-                            outp = dst;
-
-                            __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
-                                             "sqc2     $vf16, 0x50(%0)\n"
-                                             "sqc2     $vf20, 0x60(%0)\n"
-                                             "sqc2     $vf27, 0x10(%0)\n"
-                                             "sqc2     $vf24, 0x20(%0)\n"
-                                             "sqc2     $vf28, 0x30(%0)\n"
-                                             "vadd.xyz $vf31xyz, $vf19xyz, $vf16xyz\n"
-                                             "vadd.xyz $vf31xyz, $vf31xyz, $vf20xyz\n"
-                                             "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
-                                             "sqc2     $vf31, 0x70(%0)"
-                                             :
-                                             : "r"(outp)
-                                             : "memory");
-                            *(u_long64 *)(outp + 0) = hdr;
-                            *(u32 *)(outp + 8) = 0;
-                            outp += 0x80;
-
-                            __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
-                                             "sqc2     $vf20, 0x50(%0)\n"
-                                             "sqc2     $vf17, 0x60(%0)\n"
-                                             "sqc2     $vf27, 0x10(%0)\n"
-                                             "sqc2     $vf28, 0x20(%0)\n"
-                                             "sqc2     $vf25, 0x30(%0)\n"
-                                             "vadd.xyz $vf31xyz, $vf19xyz, $vf20xyz\n"
-                                             "vadd.xyz $vf31xyz, $vf31xyz, $vf17xyz\n"
-                                             "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
-                                             "sqc2     $vf31, 0x70(%0)"
-                                             :
-                                             : "r"(outp)
-                                             : "memory");
-                            *(u_long64 *)(outp + 0) = hdr;
-                            *(u32 *)(outp + 8) = 0;
-                            outp += 0x80;
-
-                            __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
-                                             "sqc2     $vf17, 0x50(%0)\n"
-                                             "sqc2     $vf21, 0x60(%0)\n"
-                                             "sqc2     $vf27, 0x10(%0)\n"
-                                             "sqc2     $vf25, 0x20(%0)\n"
-                                             "sqc2     $vf29, 0x30(%0)\n"
-                                             "vadd.xyz $vf31xyz, $vf19xyz, $vf17xyz\n"
-                                             "vadd.xyz $vf31xyz, $vf31xyz, $vf21xyz\n"
-                                             "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
-                                             "sqc2     $vf31, 0x70(%0)"
-                                             :
-                                             : "r"(outp)
-                                             : "memory");
-                            *(u_long64 *)(outp + 0) = hdr;
-                            *(u32 *)(outp + 8) = 0;
-                            outp += 0x80;
-
-                            __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
-                                             "sqc2     $vf21, 0x50(%0)\n"
-                                             "sqc2     $vf18, 0x60(%0)\n"
-                                             "sqc2     $vf27, 0x10(%0)\n"
-                                             "sqc2     $vf29, 0x20(%0)\n"
-                                             "sqc2     $vf26, 0x30(%0)\n"
-                                             "vadd.xyz $vf31xyz, $vf19xyz, $vf21xyz\n"
-                                             "vadd.xyz $vf31xyz, $vf31xyz, $vf18xyz\n"
-                                             "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
-                                             "sqc2     $vf31, 0x70(%0)"
-                                             :
-                                             : "r"(outp)
-                                             : "memory");
-                            *(u_long64 *)(outp + 0) = hdr;
-                            *(u32 *)(outp + 8) = 0;
-                            outp += 0x80;
-
-                            __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
-                                             "sqc2     $vf18, 0x50(%0)\n"
-                                             "sqc2     $vf22, 0x60(%0)\n"
-                                             "sqc2     $vf27, 0x10(%0)\n"
-                                             "sqc2     $vf26, 0x20(%0)\n"
-                                             "sqc2     $vf30, 0x30(%0)\n"
-                                             "vadd.xyz $vf31xyz, $vf19xyz, $vf18xyz\n"
-                                             "vadd.xyz $vf31xyz, $vf31xyz, $vf22xyz\n"
-                                             "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
-                                             "sqc2     $vf31, 0x70(%0)"
-                                             :
-                                             : "r"(outp)
-                                             : "memory");
-                            *(u_long64 *)(outp + 0) = hdr;
-                            *(u32 *)(outp + 8) = 0;
-                            outp += 0x80;
-
-                            __asm__ volatile("sqc2     $vf19, 0x40(%0)\n"
-                                             "sqc2     $vf22, 0x50(%0)\n"
-                                             "sqc2     $vf16, 0x60(%0)\n"
-                                             "sqc2     $vf27, 0x10(%0)\n"
-                                             "sqc2     $vf30, 0x20(%0)\n"
-                                             "sqc2     $vf24, 0x30(%0)\n"
-                                             "vadd.xyz $vf31xyz, $vf19xyz, $vf22xyz\n"
-                                             "vadd.xyz $vf31xyz, $vf31xyz, $vf16xyz\n"
-                                             "vmulx.xyz $vf31xyz, $vf31xyz, $vf15x\n"
-                                             "sqc2     $vf31, 0x70(%0)"
-                                             :
-                                             : "r"(outp)
-                                             : "memory");
-                            *(u_long64 *)(outp + 0) = hdr;
-                            *(u32 *)(outp + 8) = 0;
-                            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-
-                            dst += 0x300;
-                            total += 6;
-                            tri += 0x1C;
-                            k--;
-                        } while (k != 0);
-                    }
-                    cur = tri;
-                    {
-                        s32 neg1_2 = -1;
-                        s32 tag2 = *(s8 *)(cur + 1);
-                        __asm__("" : "+r"(neg1_2) : "r"(tag2)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                        if (tag2 != neg1_2) {
-                            continue;
-                        }
-                    }
-                    break;
-                } while (1);
-            } else {
-                next_ent = ent + 1;
-                cnt_list = list->count;
-                next_i = i + 1;
+                dst += 0x300;
+                total += 6;
+                tri += 0x1C;
             }
-            i = next_i;
-            ent = next_ent;
-            {
-                s32 cmp = (i < (s32)cnt_list);
-                if (cmp) {
-                    continue;
-                }
-            }
-            break;
-        } while (1);
-        out->count = total;
-    } else {
-        p20 = out->v20;
-        p30 = out->v30;
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        out->count = total;
+            cur = tri;
+        }
     }
-
-    {
-        F4aList *a0_f = list;
-        __asm__ volatile("" : "+r"(a0_f)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-        func_002B7EA0(a0_f, mtx_arg, p20, p30);
-    }
+    out->count = total;
+    func_002B7EA0(list, mtx_arg, out->v20, out->v30);
     func_002B39C0(0x100);
 }

@@ -46,10 +46,10 @@ typedef struct S0fb8Obj {
     u16 h02;
     u32 u04;
     u_long64 u08;
-    void *p10;
-    void *p14;
+    u32 p10;
+    u32 p14;
     u32 u18;
-    void *p1C;
+    u32 p1C;
     u8 pad20[0x20];
     u8 mat40[0x40];
     float mat80[4][4];
@@ -66,7 +66,7 @@ typedef struct S0fb8Ctx {
     u8 pad24[4];
     float (*p28)[4];
     u8 pad2C[0x28];
-    void *p54;
+    u32 p54;
     u8 pad58[8];
     void *p60[1];
 } S0fb8Ctx;
@@ -80,24 +80,22 @@ S0fb8Node *func_002960D0(S0fb8Ctx *ctx, S0fb8Node *node, s32 idx);
 void func_002B5FE8(float *dst, void *p08, void *p0C, s32 h00, float t);
 void func_002B57D0(void *mat, float s);
 void func_002B5348(void *dst, void *src, void *p30, void *p90);
-void *func_002A48D8(S0fb8Obj *obj, S0fb8Node *node, void *mat40);
+void *func_002A48D8(S0fb8Obj *obj, S0fb8Node *node);
 void func_002B5978(void *p40, void *p90, float f);
 
 void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
 {
-    S0fb8Ctx *ctx = ctx_arg;
+    register S0fb8Ctx *ctx __asm__("$23") = ctx_arg; /* DEBT(REG): keep ctx in $23 over PRE p40 */
     S0fb8Node *node;
     S0fb8SubA8 *sub;
-    register S0fb8Node *tmp __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
     S0fb8Curve *curve;
     s32 count;
     float step;
     float t;
     s32 i;
     float (*pts)[4];
-    register void *matC0 __asm__("$22"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    S0fb8Node *node2;
-    void *p40;
+    register void *matC0 __asm__("$22"); /* DEBT(REG): keep matC0 in $22 across GCSE barrier */
+    register S0fb8Node *node2 __asm__("$17"); /* DEBT(REG): keep obj_arg in $18 after GCSE barrier */
     S0fb8Res *res;
     void *mtx_ret;
     void *res_data;
@@ -105,29 +103,21 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
     node = obj_arg->p220;
     sub = node->pA8;
     if (sub->h00 != 0) {
-        tmp = func_002960D0(ctx, node, sub->h00);
+        node2 = func_002960D0(ctx, node, sub->h00);
     } else {
-        tmp = node;
+        node2 = node;
     }
 
     count = (s32)node->f40;
-    i = 0;
     step = 1.0f / node->f48;
-    curve = tmp->pBC;
+    curve = node2->pBC;
     t = 0.0f;
     pts = ctx->p28;
-    if (count > 0) {
-        matC0 = obj_arg->matC0;
-        do {
-            func_002B5FE8(*pts, curve->p08, curve->p0C, curve->h00, t);
-            i++;
-            pts++;
-            t += step;
-        } while (i < count);
-    } else {
-        matC0 = obj_arg->matC0;
+    for (i = 0; i < count; i++, pts++, t += step) {
+        func_002B5FE8(*pts, curve->p08, curve->p0C, curve->h00, t);
     }
 
+    matC0 = obj_arg->matC0;
     node2 = func_002960D0(ctx, node, node->hB8);
     func_002B57D0(matC0, 1.0f);
     func_002B5348(matC0, matC0, (u8 *)node2 + 0x30, (u8 *)node2 + 0x90);
@@ -138,142 +128,68 @@ void func_01B00FB8(S0fb8Obj *obj_arg, S0fb8Ctx *ctx_arg)
 
     i = 0;
     {
-        u32 b1e = node->b1E;
-        u8 *p = (u8 *)ctx + (b1e << 2);
-        res = func_002B49A0(*(void **)(p + 0x60), 4, sub->h02);
+        register u32 b1e __asm__("$2") = node->b1E; /* DEBT(REG): keep index in $2 when ctx is pinned */
+        b1e <<= 2;
+        b1e = (u32)ctx + b1e;
+        res = func_002B49A0(*(void **)(b1e + 0x60), 4, sub->h02);
     }
     {
-        void *res_r = res;
-        s32 h10 = ((S0fb8Res *)res_r)->h10;
-        u16 c128 = 128;
-        register void *m40_init __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
-        void *rd;
-        obj_arg->h02 = c128;
-        m40_init = obj_arg->mat40;
-        rd = (void *)((u32)h10 + (u32)res_r);
-        res_data = rd;
-        {
-            void *a1_tmp = node;
-            void *a0_tmp;
-            a0_tmp = obj_arg;
-            __asm__ volatile("" : "+r"(a1_tmp), "+r"(a0_tmp));
-            {
-                u32 uc8 = node->uC8;
-                void *p54 = ctx->p54;
-                obj_arg->u08 = 0;
-                __asm__("");
-                obj_arg->u04 = uc8;
-                obj_arg->p10 = m40_init;
-                __asm__("");
-                obj_arg->p14 = p54;
-                obj_arg->p1C = m40_init;
-            }
-            mtx_ret = func_002A48D8(a0_tmp, a1_tmp, m40_init);
-        }
+        u32 m40;
+        S0fb8Obj *a0_tmp;
+        S0fb8Node *a1_tmp;
+        u32 uc8;
+        u32 p54;
+        res_data = (u8 *)res + res->h10;
+        obj_arg->h02 = 128;
+        m40 = (u32)obj_arg->mat40;
+        a1_tmp = node;
+        a0_tmp = obj_arg;
+        __asm__ volatile("" : "+r"(a1_tmp), "+r"(a0_tmp)); /* DEBT(ORDER): keep res_data/h02/m40/args before u08..p1C */
+        uc8 = node->uC8;
+        p54 = ctx->p54;
+        obj_arg->u08 = 0;
+        __asm__(""); /* DEBT(ORDER): keep u08 before u04/p10 */
+        obj_arg->u04 = uc8;
+        obj_arg->p10 = m40;
+        __asm__(""); /* DEBT(ORDER): keep p10 before p14/p1C */
+        obj_arg->p14 = p54;
+        obj_arg->p1C = m40;
+        mtx_ret = func_002A48D8(a0_tmp, a1_tmp);
     }
+    __asm__("" : "+r"(obj_arg)); /* DEBT(ORDER): prevent GCSE merging mat40 across loop */
 
     pts = ctx->p28;
     if (count > 0) {
-        register void *pos __asm__("$21") = (u8 *)obj_arg + 0xB0;
-        p40 = (u8 *)node2 + 0x40;
         do {
-            __asm__ volatile("lqc2     $vf27, 0(%0)\n"
-                             "lqc2     $vf28, 0(%1)\n"
-                             "lqc2     $vf29, 0x10(%1)\n"
-                             "lqc2     $vf30, 0x20(%1)\n"
-                             "lqc2     $vf31, 0x30(%1)\n"
-                             "vmulax.xyzw ACC, $vf28, $vf27x\n"
-                             "vmadday.xyzw ACC, $vf29, $vf27y\n"
-                             "vmaddaz.xyzw ACC, $vf30, $vf27z\n"
-                             "vmaddw.xyzw $vf26, $vf31, $vf0w\n"
-                             "sqc2     $vf26, 0(%2)"
-                             :
-                             : "r"(pts), "r"(matC0), "r"(pos)
-                             : "memory");
+            VU0_ABM_APPLY_POINT(obj_arg->mat80[3], matC0, pts);
 
             if (obj_arg->mat80[3][1] > node->f94) {
                 node->hB0 |= 0x1000;
                 node2->hB0 |= 0x1000;
-                goto after_loop; /* DEBT(GOTO): preserve ee-gcc CFG */
+                goto after_loop;
             }
 
             {
-                u32 *m80 = (u32 *)obj_arg->mat80;
-                float sc = node->f3C;
-                float c4096 = (1.0f / 4096.0f);
-                u32 sc_bits;
-                register u32 r2 __asm__("$2");
-                __asm__("" : "+r"(m80), "+f"(c4096));
-                sc *= c4096;
-                __asm__ volatile("mfc1 %0, %1" : "=r"(sc_bits) : "f"(sc));
-                r2 = 0x3F800000;
-                __asm__ volatile("sq       $0, 0(%0)\n"
+                float sc = node->f3C * (1.0f / 4096.0f);
+                __asm__ volatile("lui      $2, 0x3f80\n"
+                                 "sq       $0, 0x00(%0)\n"
                                  "sq       $0, 0x10(%0)\n"
                                  "sq       $0, 0x20(%0)\n"
-                                 "sq       $0, 0x30(%0)"
+                                 "sq       $0, 0x30(%0)\n"
+                                 "sw       %1, 0x00(%0)\n"
+                                 "sw       %1, 0x14(%0)\n"
+                                 "sw       %1, 0x28(%0)\n"
+                                 "sw       $2, 0x3c(%0)"
                                  :
-                                 : "r"(m80)
-                                 : "memory");
-                m80[0] = sc_bits;
-                m80[5] = sc_bits;
-                __asm__("" : "+r"(obj_arg) : "r"(p40) : "memory");
-                m80[10] = sc_bits;
-                m80[15] = r2;
-
-                {
-                    r2 = (u32)mtx_ret;
-                    __asm__ volatile("lqc2 $vf27, 0(%0)" : : "r"(pts) : "memory");
-                    __asm__ volatile("lqc2 $vf28, 0(%0)" : : "r"(r2) : "memory");
-                    __asm__ volatile("lqc2 $vf29, 0x10(%0)" : : "r"(r2) : "memory");
-                    __asm__ volatile("lqc2 $vf30, 0x20(%0)" : : "r"(r2) : "memory");
-                    __asm__ volatile("lqc2 $vf31, 0x30(%0)" : : "r"(r2) : "memory");
-                    __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf27x");
-                    __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf27y");
-                    __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf27z");
-                    __asm__ volatile("vmaddw.xyzw $vf26, $vf31, $vf0w");
-                    __asm__ volatile("sqc2 $vf26, 0(%0)" : : "r"(pos) : "memory");
-                }
-
-                {
-                    void *m40 = obj_arg->mat40;
-                    void *m2C0;
-                    m2C0 = obj_arg->mat2C0;
-                    __asm__ volatile("lqc2 $vf28, 0(%0)" : : "r"(m2C0) : "memory");
-                    __asm__ volatile("lqc2 $vf29, 0x10(%0)" : : "r"(m2C0) : "memory");
-                    __asm__ volatile("lqc2 $vf30, 0x20(%0)" : : "r"(m2C0) : "memory");
-                    __asm__ volatile("lqc2 $vf31, 0x30(%0)" : : "r"(m2C0) : "memory");
-                    __asm__ volatile("lqc2 $vf24, 0(%0)" : : "r"(m80) : "memory");
-                    __asm__ volatile("lqc2 $vf25, 0x10(%0)" : : "r"(m80) : "memory");
-                    __asm__ volatile("lqc2 $vf26, 0x20(%0)" : : "r"(m80) : "memory");
-                    __asm__ volatile("lqc2 $vf27, 0x30(%0)" : : "r"(m80) : "memory");
-                    __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf24x");
-                    __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf24y");
-                    __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf24z");
-                    __asm__ volatile("vmaddw.xyzw $vf24, $vf31, $vf24w");
-                    __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf25x");
-                    __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf25y");
-                    __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf25z");
-                    __asm__ volatile("vmaddw.xyzw $vf25, $vf31, $vf25w");
-                    __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf26x");
-                    __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf26y");
-                    __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf26z");
-                    __asm__ volatile("vmaddw.xyzw $vf26, $vf31, $vf26w");
-                    __asm__ volatile("vmulax.xyzw ACC, $vf28, $vf27x");
-                    __asm__ volatile("vmadday.xyzw ACC, $vf29, $vf27y");
-                    __asm__ volatile("vmaddaz.xyzw ACC, $vf30, $vf27z");
-                    __asm__ volatile("vmaddw.xyzw $vf27, $vf31, $vf27w");
-                    __asm__ volatile("sqc2 $vf24, 0(%0)" : : "r"(m40) : "memory");
-                    __asm__ volatile("sqc2 $vf25, 0x10(%0)" : : "r"(m40) : "memory");
-                    __asm__ volatile("sqc2 $vf26, 0x20(%0)" : : "r"(m40) : "memory");
-                    __asm__ volatile("sqc2 $vf27, 0x30(%0)" : : "r"(m40) : "memory");
-                }
+                                 : "r"(obj_arg->mat80), "r"(sc)
+                                 : "$2", "memory");
+                VU0_ABM_APPLY_POINT(obj_arg->mat80[3], mtx_ret, pts);
+                VU0_ABM_MUL_MATRIX(obj_arg->mat40, obj_arg->mat2C0, obj_arg->mat80);
             }
             obj_arg->p14 = func_002CD590(res_data, obj_arg);
             i++;
             pts++;
         } while (i < count);
-    } else {
-        p40 = (u8 *)node2 + 0x40;
     }
     pts--;
 
@@ -281,6 +197,6 @@ after_loop:
     node2->f90 = (*pts)[0];
     node2->f94 = (*pts)[1];
     node2->f98 = (*pts)[2];
-    func_002B5978(p40, (u8 *)node2 + 0x90, 16.0f);
+    func_002B5978((u8 *)node2 + 0x40, (u8 *)node2 + 0x90, 16.0f);
     ctx->p54 = obj_arg->p14;
 }

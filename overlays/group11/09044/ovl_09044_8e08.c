@@ -139,42 +139,40 @@ wait:
     }
 }
 
-static inline void d2_kick(void *tag)
-{
-    u32 tadr = (u32)tag + 0x80000000UL;
-    DmaRegisterMap *dma;
-    u32 dummy;
-    u32 chcr;
-    /* DEBT(ORDER): Form the DMA tag address before materializing the channel base. */
-    __asm__("" :  : "r"(tag));
-    dma = (DmaRegisterMap *)0x10008000;
-    /* DEBT(ORDER): Materialize the DMA channel base before the control word. */
-    __asm__ volatile("" : "+r"(dma));
-    dummy = 4;
-    chcr = 0x105;
-    /* DEBT(FAKE): Retain the unused literal 4 emitted alongside the DMA control word. */
-    __asm__("" : "+r"(dma), "+r"(dummy), "+r"(chcr));
-    dma->gif.qwc = 0;
-    dma->gif.tadr = tadr;
-    dma->gif.chcr.word = chcr;
-}
+/* INLINE_ASM: Kick a scratchpad DMA chain on GIF channel (D2).
+ * Evidence (docs/ASM_POLICY.md §6 rule 2): retains the unused `li $3, 4`
+ * immediate alongside the D2_CHCR setup and uses fixed scratch registers
+ * ($2-$5) so surrounding bank-index/vertex-count temporaries stay live in $6-$7.
+ * Consumes: tag (scratchpad address of the DMA chain tag). */
+#define D2_KICK(tag) \
+    __asm__ volatile( \
+        "lui    $5, 0x8000\n\t" \
+        "subu   $5, %0, $5\n\t" \
+        "lui    $2, 0x1000\n\t" \
+        "ori    $2, $2, 0x8000\n\t" \
+        "li     $3, 4\n\t" \
+        "li     $4, 0x105\n\t" \
+        "sw     $0, 0x2020($2)\n\t" \
+        "sw     $5, 0x2030($2)\n\t" \
+        "sw     $4, 0x2000($2)" \
+        : \
+        : "r"(tag) \
+        : "$2", "$3", "$4", "$5")
 
 void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg, void *mtx1_arg, void *mtx2_arg)
 {
-    register u32 r2 __asm__("$2");
-    register s32 r6 __asm__("$6");
-    register u32 r7 __asm__("$7");
-    register u8 *r8 __asm__("$8");
-    register u32 r9 __asm__("$9");
-    register s32 a2v __asm__("$11");
     F4bSub *sub = sub_arg;
     void *mtx1 = mtx1_arg;
     void *mtx2 = mtx2_arg;
     F4bBuf *buf;
     u_long128 *t_ce0;
     u_long128 *t_d90;
-    /* DEBT(REG): Keep the second scratch pointer across the matrix callback for the VU input loads. */
-    register F4bBuf *buf2 __asm__("$19");
+    long buf2;
+    register u32 r2 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc allocation */
+    register s32 r6 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc allocation */
+    register u8 *r8 __asm__("$8"); /* DEBT(REG): pin to match ee-gcc allocation */
+    register u32 r9 __asm__("$9"); /* DEBT(REG): pin to match ee-gcc allocation */
+    register s32 a2v __asm__("$11"); /* DEBT(REG): pin to match ee-gcc allocation */
 
     buf = (F4bBuf *)func_002B3888(0x1300);
     {
@@ -185,51 +183,43 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
         setup->gif_hi = 0xEEEEEEEEULL;
         t_ce0 = D_006F2CE0;
         t_d90 = D_006F2D90;
-        /* DEBT(ORDER): Keep a separate scratch pointer live across the matrix call. */
-        __asm__("" : "=r"(buf2) : "0"(buf));
+        buf2 = (long)(s32)buf;
         setup->alpha_lo = sub->bC2;
         setup->alpha_hi = sub->bC3;
         setup->alpha_reg = 0x42ULL;
     }
     func_002DA610(0, 0);
-    {
-        u32 a1_hi = 0x80000000;
-        DmaChannel *a0_arg = D_003F395C;
-        func_002DBA28(a0_arg, (void *)((u32)buf | a1_hi));
-    }
+    func_002DBA28(D_003F395C, (void *)((u32)buf | 0x80000000));
     func_002DA610(0, 0);
 
     {
         u_long128 q3 = t_ce0[3];
         u8 *p1100 = (u8 *)&buf->tags;
-        u_long64 tag_lo = 0xB02DC00000000001ULL;
-        register u_long64 tag_hi __asm__("$7") = 0x0412412412EEULL;
+        register u_long64 tag_lo __asm__("$2") = 0xB02DC00000000001ULL; /* DEBT(REG): keep tag_lo in $2 before jal */
+        register u_long64 tag_hi __asm__("$7") = 0x0412412412EEULL; /* DEBT(REG): keep tag_hi in $7 before jal */
         *(u_long128 *)(p1100 + 0x10) = q3;
         *(u_long64 *)&buf->tags.tag0.u64.lo = tag_lo;
-        *(u_long64 *)(p1100 + 0x08) = tag_hi;
+        *(u_long64 *)(p1100 + 8) = tag_hi;
         *(u_long128 *)(p1100 + 0x20) = t_d90[3];
     }
     func_002B56D8(buf, mtx2, mtx1);
-    {
-        void *v90p = &node->v90;
-        __asm__ volatile("lqc2     $vf12, 0x00(%0)\n"
-                         "lqc2     $vf13, 0x10(%0)\n"
-                         "lqc2     $vf14, 0x20(%0)\n"
-                         "lqc2     $vf15, 0x30(%0)\n"
-                         "lqc2     $vf16, 0x00(%1)\n"
-                         "lqc2     $vf17, 0x10(%1)\n"
-                         "lqc2     $vf18, 0x20(%1)\n"
-                         "lqc2     $vf19, 0x30(%1)\n"
-                         "lqc2     $vf20, 0x1200(%1)\n"
-                         "lqc2     $vf21, 0x00(%2)"
-                         :
-                         : "r"(mtx0_arg), "r"(buf2), "r"(v90p)
-                         : "memory");
-    }
+    __asm__ volatile("lqc2     $vf12, 0x00(%0)\n"
+                     "lqc2     $vf13, 0x10(%0)\n"
+                     "lqc2     $vf14, 0x20(%0)\n"
+                     "lqc2     $vf15, 0x30(%0)\n"
+                     "lqc2     $vf16, 0x00(%1)\n"
+                     "lqc2     $vf17, 0x10(%1)\n"
+                     "lqc2     $vf18, 0x20(%1)\n"
+                     "lqc2     $vf19, 0x30(%1)\n"
+                     "lqc2     $vf20, 0x1200(%1)\n"
+                     "lqc2     $vf21, 0x00(%2)"
+                     :
+                     : "r"(mtx0_arg), "r"(buf2), "r"(&node->v90)
+                     : "memory");
 
     buf->f1200 = node->f30;
     {
-        float diff = *(float *)&node->f30 - node->f34;
+        float diff = node->f30 - node->f34;
         if (diff < 0.0f) {
             diff = 0.0f;
         }
@@ -249,340 +239,231 @@ void func_01B08E08(F4bTris *tris, F4bSub *sub_arg, F4bNode *node, void *mtx0_arg
                      : "memory");
 
     {
-        /* DEBT(REG): Keep the triangle index in t6 across bank submissions. */
-        register u32 ir __asm__("$14") = 0;
-        /* DEBT(REG): The VU input loads use t4 as the current triangle address. */
-        register F4bTri *tr __asm__("$12");
+        register u32 ir __asm__("$14"); /* DEBT(REG): pin to match ee-gcc loop allocation */
+        register F4bTri *tr __asm__("$12"); /* DEBT(REG): pin to match ee-gcc loop allocation */
         u32 nvert_r;
-        F4bTris *tp = tris;
         u32 p10 = (u32)&buf->pkt.setup.gif_lo;
-        u32 cnt0;
 
-        *(volatile u32 *)&buf->pkt_cur = p10;
-        cnt0 = tp->count;
-        tr = tp->ents;
-        *(volatile u32 *)&buf->pkt_start = p10;
+        buf->pkt_start = p10;
+        ir = 0;
+        tr = tris->ents;
+        buf->pkt_cur = p10;
         nvert_r = 0;
-        if (cnt0 != 0) {
+        if (tris->count != 0) {
             do {
-                /* DEBT(REG): Retail clears a0 at triangle entry even though its value is unused. */
-                register u32 a0_z __asm__("$4") = 0;
-                /* DEBT(FAKE): Reproduce the unused zero assigned at each triangle entry. */
-                __asm__("" :  : "r"(a0_z));
+                register F4bTri *next_tr __asm__("$10"); /* DEBT(REG): pin to match ee-gcc allocation */
+                u32 tri_cnt;
 
-                __asm__ volatile("lqc2     $vf24, 0x40(%0)\n"
-                                 "vsub.xyz $vf24xyz, $vf24xyz, $vf21xyz\n"
-                                 "vmul.xyz $vf24xyz, $vf24xyz, $vf24xyz\n"
-                                 "vaddy.z  $vf24z, $vf24z, $vf24y\n"
-                                 "vsqrt    Q, $vf24z\n"
-                                 "vwaitq\n"
-                                 "vaddq.x  $vf24x, $vf0x, Q\n"
-                                 "sqc2     $vf24, 0x1280(%1)"
-                                 :
-                                 : "r"(tr), "r"(buf)
-                                 : "memory");
+                __asm__ volatile("move     $4, $0\n"
+                             "lqc2     $vf24, 0x40(%0)\n"
+                             "vsub.xyz $vf24xyz, $vf24xyz, $vf21xyz\n"
+                             "vmul.xyz $vf24xyz, $vf24xyz, $vf24xyz\n"
+                             "vaddy.z  $vf24z, $vf24z, $vf24y\n"
+                             "vsqrt    Q, $vf24z\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf24x, $vf0x, Q\n"
+                             "sqc2     $vf24, 0x1280(%1)\n"
+                             "lqc2     $vf25, 0x50(%0)\n"
+                             "vsub.xyz $vf25xyz, $vf25xyz, $vf21xyz\n"
+                             "vmul.xyz $vf25xyz, $vf25xyz, $vf25xyz\n"
+                             "vaddy.z  $vf25z, $vf25z, $vf25y\n"
+                             "vsqrt    Q, $vf25z\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf25x, $vf0x, Q\n"
+                             "sqc2     $vf25, 0x1290(%1)\n"
+                             "lqc2     $vf26, 0x60(%0)\n"
+                             "vsub.xyz $vf26xyz, $vf26xyz, $vf21xyz\n"
+                             "vmul.xyz $vf26xyz, $vf26xyz, $vf26xyz\n"
+                             "vaddy.z  $vf26z, $vf26z, $vf26y\n"
+                             "vsqrt    Q, $vf26z\n"
+                             "vwaitq\n"
+                             "vaddq.x  $vf26x, $vf0x, Q\n"
+                             "sqc2     $vf26, 0x12A0(%1)"
+                             :
+                             : "r"(tr), "r"(buf)
+                             : "$4", "memory");
 
-                __asm__ volatile("lqc2     $vf25, 0x50(%0)\n"
-                                 "vsub.xyz $vf25xyz, $vf25xyz, $vf21xyz\n"
-                                 "vmul.xyz $vf25xyz, $vf25xyz, $vf25xyz\n"
-                                 "vaddy.z  $vf25z, $vf25z, $vf25y\n"
-                                 "vsqrt    Q, $vf25z\n"
-                                 "vwaitq\n"
-                                 "vaddq.x  $vf25x, $vf0x, Q\n"
-                                 "sqc2     $vf25, 0x1290(%1)"
-                                 :
-                                 : "r"(tr), "r"(buf)
-                                 : "memory");
+            {
+                register float r0 __asm__("$f0") = buf->f1200; /* DEBT(REG): pin to match ee-gcc FPU allocation */
+                float r1 = buf->f1204;
+                float sc = buf->f1208;
+                float d0, d1, d2;
 
-                __asm__ volatile("lqc2     $vf26, 0x60(%0)\n"
-                                 "vsub.xyz $vf26xyz, $vf26xyz, $vf21xyz\n"
-                                 "vmul.xyz $vf26xyz, $vf26xyz, $vf26xyz\n"
-                                 "vaddy.z  $vf26z, $vf26z, $vf26y\n"
-                                 "vsqrt    Q, $vf26z\n"
-                                 "vwaitq\n"
-                                 "vaddq.x  $vf26x, $vf0x, Q\n"
-                                 "sqc2     $vf26, 0x12A0(%1)"
-                                 :
-                                 : "r"(tr), "r"(buf)
-                                 : "memory");
+                tr->b09 = 0;
 
-                {
-                    /* DEBT(REG): The three distance comparisons read the outer radius from f0. */
-                    register float r0 __asm__("$f0") = buf->f1200;
-                    float r1 = buf->f1204;
-                    float sc = buf->f1208;
-                    float d;
-
-                    tr->b09 = 0;
-
-                    d = buf->d0[0];
-                    if (d >= r0) {
-                        d = 0.0f;
-                    } else if (d <= r1) {
-                        d = 128.0f;
-                    } else {
-                        d = r0 - d;
-                        {
-                            u32 one = 1;
-                            tr->b09 = one;
-                        }
-                        d *= sc;
-                    }
-                    tr->a0 = (s8)(s32)d;
-
-                    d = buf->d1[0];
-                    if (d >= r0) {
-                        d = 0.0f;
-                    } else if (d <= r1) {
-                        d = 128.0f;
-                    } else {
-                        d = r0 - d;
-                        {
-                            u32 one = 1;
-                            tr->b09 = one;
-                        }
-                        d *= sc;
-                    }
-                    tr->a1 = (s8)(s32)d;
-
-                    d = buf->d2[0];
-                    if (d >= r0) {
-                        d = 0.0f;
-                    } else if (d <= r1) {
-                        d = 128.0f;
-                    } else {
-                        d = r0 - d;
-                        {
-                            u32 one = 1;
-                            tr->b09 = one;
-                        }
-                        d *= sc;
-                    }
-                    {
-                        a2v = (s32)d;
-                        tr->a2 = (s8)a2v;
-                    }
+                d0 = buf->d0[0];
+                if (d0 >= r0) {
+                    d0 = 0.0f;
+                } else if (d0 <= r1) {
+                    d0 = 128.0f;
+                } else {
+                    d0 = r0 - d0;
+                    tr->b09 = 1;
+                    d0 *= sc;
                 }
+                tr->a0 = (s8)(s32)d0;
 
-                {
-                    u_long128 qcol;
-                    s32 b0;
-                    s32 b1;
-                    s32 b2;
-                    /* DEBT(REG): Keep the following triangle address in t2 across the bank switch. */
-                    register F4bTri *next_tr __asm__("$10");
-                    u32 tri_cnt;
-
-                    r9 = buf->pkt_cur;
-                    buf->last_giftag = r9;
-                    /* DEBT(ORDER): Publish the last GIF tag address before filling that tag. */
-                    __asm__("");
-                    *(u_long128 *)r9 = buf->tags.tag0.q;
-                    /* DEBT(ORDER): Write the tag template before advancing the output cursor. */
-                    __asm__("");
-                    r9 += 0x10;
-
-                    __asm__ volatile("lqc2     $vf24, 0x40(%0)\n"
-                                     "lqc2     $vf25, 0x50(%0)\n"
-                                     "lqc2     $vf26, 0x60(%0)"
-                                     :
-                                     : "r"(tr)
-                                     : "memory");
-
-                    __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf24x\n"
-                                     "vmadday.xyzw ACC, $vf17, $vf24y\n"
-                                     "vmaddaz.xyzw ACC, $vf18, $vf24z\n"
-                                     "vmaddw.xyzw $vf24, $vf19, $vf0w\n"
-                                     "vdiv     Q, $vf0w, $vf24w\n"
-                                     "vwaitq\n"
-                                     "vmulq.xyz $vf24xyz, $vf24xyz, Q\n"
-                                     "vmulq.w  $vf24w, $vf0w, Q");
-
-                    __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf25x\n"
-                                     "vmadday.xyzw ACC, $vf17, $vf25y\n"
-                                     "vmaddaz.xyzw ACC, $vf18, $vf25z\n"
-                                     "vmaddw.xyzw $vf25, $vf19, $vf0w\n"
-                                     "vdiv     Q, $vf0w, $vf25w\n"
-                                     "vwaitq\n"
-                                     "vmulq.xyz $vf25xyz, $vf25xyz, Q\n"
-                                     "vmulq.w  $vf25w, $vf0w, Q");
-
-                    __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf26x\n"
-                                     "vmadday.xyzw ACC, $vf17, $vf26y\n"
-                                     "vmaddaz.xyzw ACC, $vf18, $vf26z\n"
-                                     "vmaddw.xyzw $vf26, $vf19, $vf0w\n"
-                                     "vdiv     Q, $vf0w, $vf26w\n"
-                                     "vwaitq\n"
-                                     "vmulq.xyz $vf26xyz, $vf26xyz, Q\n"
-                                     "vmulq.w  $vf26w, $vf0w, Q");
-
-                    __asm__ volatile("vftoi4.xyz $vf24xyz, $vf24xyz\n"
-                                     "vftoi4.xyz $vf25xyz, $vf25xyz\n"
-                                     "vftoi4.xyz $vf26xyz, $vf26xyz\n"
-                                     "sqc2     $vf24, 0x40(%0)\n"
-                                     "sqc2     $vf25, 0x70(%0)\n"
-                                     "sqc2     $vf26, 0xA0(%0)"
-                                     :
-                                     : "r"((u8 *)r9)
-                                     : "memory");
-                    ((F4bTriPkt *)r9)->v[0].xyz2.pad = 0;
-                    ((F4bTriPkt *)r9)->v[1].xyz2.pad = 0;
-                    ((F4bTriPkt *)r9)->v[2].xyz2.pad = 0;
-
-                    __asm__ volatile("lqc2     $vf28, 0x10(%0)\n"
-                                     "lqc2     $vf29, 0x20(%0)\n"
-                                     "lqc2     $vf30, 0x30(%0)\n"
-                                     "vmulw.xyz $vf28xyz, $vf28xyz, $vf24w\n"
-                                     "vmulw.xyz $vf29xyz, $vf29xyz, $vf25w\n"
-                                     "vmulw.xyz $vf30xyz, $vf30xyz, $vf26w\n"
-                                     "sqc2     $vf28, 0x20(%1)\n"
-                                     "sqc2     $vf29, 0x50(%1)\n"
-                                     "sqc2     $vf30, 0x80(%1)"
-                                     :
-                                     : "r"(tr), "r"((u8 *)r9)
-                                     : "memory");
-
-                    ((F4bTriPkt *)r9)->tex0_val = tr->tag00;
-                    /* DEBT(ORDER): Write the texture data before its register selector. */
-                    __asm__("");
-                    ((F4bTriPkt *)r9)->tex0_reg = 6;
-                    /* DEBT(ORDER): Write the register selector before the secondary tag. */
-                    __asm__("");
-                    {
-                        /* DEBT(REG): Copy the secondary packet tag through v1. */
-                        register u_long128 q2 __asm__("$3") = buf->tags.tag2;
-                        ((F4bTriPkt *)r9)->tag2 = q2;
-                    }
-                    /* DEBT(ORDER): Finish the secondary tag before the vertex color stores. */
-                    __asm__("");
-
-                    r2 = 0x80808080;
-                    __asm__ volatile("pextlb   %0, $0, %1\n"
-                                     "pextlh   %0, $0, %0"
-                                     : "=r"(qcol)
-                                     : "r"((u32)r2));
-                    ((F4bTriPkt *)r9)->v[1].rgba.q = qcol;
-                    ((F4bTriPkt *)r9)->v[2].rgba.q = qcol;
-                    ((F4bTriPkt *)r9)->v[0].rgba.q = qcol;
-
-                    b0 = tr->a0;
-                    b1 = tr->a1;
-                    b2 = tr->a2;
-                    ((F4bTriPkt *)r9)->v[0].rgba.b.a = b0;
-                    ((F4bTriPkt *)r9)->v[1].rgba.b.a = b1;
-                    ((F4bTriPkt *)r9)->v[2].rgba.b.a = b2;
-                    r9 += 0xB0;
-                    /* DEBT(ORDER): Compute the advanced packet cursor before storing it in scratch. */
-                    __asm__("");
-                    nvert_r++;
-                    buf->pkt_cur = r9;
-                    /* DEBT(ORDER): Publish the packet cursor before checking the batch limit. */
-                    __asm__("");
-
-                    {
-                        a2v = ((s32)nvert_r < 8);
-                        if (!a2v) {
-                            s32 qwc;
-                            u32 tot;
-
-                            r8 = (u8 *)buf->last_giftag;
-                            *(u32 *)r8 |= 0x8000;
-                            r8 = (u8 *)buf->pkt_start;
-                            r2 = buf->pkt_cur;
-                            r6 = (u8 *)r2 - r8;
-                            /* DEBT(ORDER): Compute the byte count before clearing the DMA header. */
-                            __asm__("");
-                            r8 -= 0x10;
-                            __asm__ volatile("sq $0, 0(%0)" : : "r"(r8) : "memory");
-                            {
-                                s32 neg1 = -1;
-                                u32 tag_hi;
-                                F4bTris *tp2;
-                                qwc = r6 + 15;
-                                tag_hi = 0x70000000;
-                                if (r6 > neg1) {
-                                    qwc = r6;
-                                }
-                                next_tr = tr + 1;
-                                qwc >>= 4;
-                                tp2 = tris;
-                                r6 = qwc + tag_hi;
-                                r9 = ir + 1;
-                                *(u32 *)r8 = (u32)r6;
-                                tri_cnt = *(u16 *)&tp2->count;
-                            }
-                            r6 = buf->buf_idx;
-                            tot = buf->total_verts;
-                            d2_wait();
-                            d2_kick(r8);
-                            /* DEBT(ORDER): Preserve the bank index and total across the DMA kick. */
-                            __asm__ volatile("" : "+r"(r6), "+r"(tot));
-                            r6 = (r6 + 1) & 1;
-                            {
-                                u32 new_tot = tot + nvert_r;
-                                buf->total_verts = new_tot;
-                            }
-                            buf->buf_idx = (u32)r6;
-                            {
-                                u32 next = (u32)buf->pkt.bank[(u32)r6];
-                                nvert_r = 0;
-                                buf->pkt_cur = next;
-                                buf->pkt_start = next;
-                            }
-                            goto next_tri;
-                        }
-                    }
-                    {
-                        F4bTris *tp_else = tris;
-                        next_tr = tr + 1;
-                        r9 = ir + 1;
-                        tri_cnt = tp_else->count;
-                    }
-                next_tri:
-                    ir = r9;
-                    tr = next_tr;
-                    {
-                        s32 cmp = ((s32)ir < (s32)tri_cnt);
-                        if (cmp) {
-                            continue;
-                        }
-                    }
-                    break;
+                d1 = buf->d1[0];
+                if (d1 >= r0) {
+                    d1 = 0.0f;
+                } else if (d1 <= r1) {
+                    d1 = 128.0f;
+                } else {
+                    d1 = r0 - d1;
+                    tr->b09 = 1;
+                    d1 *= sc;
                 }
-            } while (1);
+                tr->a1 = (s8)(s32)d1;
+
+                d2 = buf->d2[0];
+                if (d2 >= r0) {
+                    d2 = 0.0f;
+                } else if (d2 <= r1) {
+                    d2 = 128.0f;
+                } else {
+                    d2 = r0 - d2;
+                    tr->b09 = 1;
+                    d2 *= sc;
+                }
+                a2v = (s32)d2;
+                tr->a2 = (s8)a2v;
+            }
+
+            {
+                __asm__ volatile("lw       %0, 0x1044(%2)\n"
+                                 "sw       %0, 0x1048(%2)\n"
+                                 "lq       $2, 0x1100(%2)\n"
+                                 "sq       $2, 0(%0)\n"
+                                 "addiu    %0, %0, 0x10\n"
+                                 "lqc2     $vf24, 0x40(%1)\n"
+                                 "lqc2     $vf25, 0x50(%1)\n"
+                                 "lqc2     $vf26, 0x60(%1)\n"
+                                 "vmulax.xyzw ACC, $vf16, $vf24x\n"
+                                 "vmadday.xyzw ACC, $vf17, $vf24y\n"
+                                 "vmaddaz.xyzw ACC, $vf18, $vf24z\n"
+                                 "vmaddw.xyzw $vf24, $vf19, $vf0w\n"
+                                 "vdiv     Q, $vf0w, $vf24w\n"
+                                 "vwaitq\n"
+                                 "vmulq.xyz $vf24xyz, $vf24xyz, Q\n"
+                                 "vmulq.w  $vf24w, $vf0w, Q\n"
+                                 "vmulax.xyzw ACC, $vf16, $vf25x\n"
+                                 "vmadday.xyzw ACC, $vf17, $vf25y\n"
+                                 "vmaddaz.xyzw ACC, $vf18, $vf25z\n"
+                                 "vmaddw.xyzw $vf25, $vf19, $vf0w\n"
+                                 "vdiv     Q, $vf0w, $vf25w\n"
+                                 "vwaitq\n"
+                                 "vmulq.xyz $vf25xyz, $vf25xyz, Q\n"
+                                 "vmulq.w  $vf25w, $vf0w, Q\n"
+                                 "vmulax.xyzw ACC, $vf16, $vf26x\n"
+                                 "vmadday.xyzw ACC, $vf17, $vf26y\n"
+                                 "vmaddaz.xyzw ACC, $vf18, $vf26z\n"
+                                 "vmaddw.xyzw $vf26, $vf19, $vf0w\n"
+                                 "vdiv     Q, $vf0w, $vf26w\n"
+                                 "vwaitq\n"
+                                 "vmulq.xyz $vf26xyz, $vf26xyz, Q\n"
+                                 "vmulq.w  $vf26w, $vf0w, Q\n"
+                                 "vftoi4.xyz $vf24xyz, $vf24xyz\n"
+                                 "vftoi4.xyz $vf25xyz, $vf25xyz\n"
+                                 "vftoi4.xyz $vf26xyz, $vf26xyz\n"
+                                 "sqc2     $vf24, 0x40(%0)\n"
+                                 "sqc2     $vf25, 0x70(%0)\n"
+                                 "sqc2     $vf26, 0xA0(%0)\n"
+                                 "sw       $0, 0x4C(%0)\n"
+                                 "sw       $0, 0x7C(%0)\n"
+                                 "sw       $0, 0xAC(%0)\n"
+                                 "lqc2     $vf28, 0x10(%1)\n"
+                                 "lqc2     $vf29, 0x20(%1)\n"
+                                 "lqc2     $vf30, 0x30(%1)\n"
+                                 "vmulw.xyz $vf28xyz, $vf28xyz, $vf24w\n"
+                                 "vmulw.xyz $vf29xyz, $vf29xyz, $vf25w\n"
+                                 "vmulw.xyz $vf30xyz, $vf30xyz, $vf26w\n"
+                                 "sqc2     $vf28, 0x20(%0)\n"
+                                 "sqc2     $vf29, 0x50(%0)\n"
+                                 "sqc2     $vf30, 0x80(%0)\n"
+                                 "ld       $2, 0(%1)\n"
+                                 "sd       $2, 0(%0)\n"
+                                 "li       $2, 6\n"
+                                 "sd       $2, 8(%0)\n"
+                                 "lq       $3, 0x1120(%2)\n"
+                                 "sq       $3, 0x10(%0)\n"
+                                 "lui      $2, 0x8080\n"
+                                 "ori      $2, $2, 0x8080\n"
+                                 "pextlb   $2, $0, $2\n"
+                                 "pextlh   $2, $0, $2\n"
+                                 "sq       $2, 0x30(%0)\n"
+                                 "sq       $2, 0x60(%0)\n"
+                                 "sq       $2, 0x90(%0)\n"
+                                 "lb       $2, 0x1C(%1)\n"
+                                 "lb       $3, 0x2C(%1)\n"
+                                 "lb       $4, 0x3C(%1)\n"
+                                 "sb       $2, 0x3C(%0)\n"
+                                 "sb       $3, 0x6C(%0)\n"
+                                 "sb       $4, 0x9C(%0)"
+                                 : "=&r"(r9)
+                                 : "r"(tr), "r"(buf)
+                                 : "$2", "$3", "$4", "memory");
+                r9 += 0xB0;
+                nvert_r++;
+                buf->pkt_cur = r9;
+            }
+
+            __asm__(""); /* DEBT(ORDER): publish pkt_cur before batch limit branch */
+            a2v = ((s32)nvert_r < 8);
+            if (!a2v) {
+                u32 idx;
+                u32 next;
+
+                r8 = (u8 *)buf->last_giftag;
+                *(u32 *)r8 |= 0x8000;
+                r8 = (u8 *)buf->pkt_start;
+                r2 = buf->pkt_cur;
+                r6 = (u8 *)r2 - r8;
+                __asm__(""); /* DEBT(ORDER): compute diff before decrementing start */
+                r8 -= 0x10;
+                __asm__ volatile("sq $0, 0(%0)" : : "r"(r8) : "memory");
+                next_tr = tr + 1;
+                r9 = ir + 1;
+                r6 = (r6 / 16) + 0x70000000;
+                *(u32 *)r8 = (u32)r6;
+                tri_cnt = tris->count;
+
+                d2_wait();
+                D2_KICK(r8);
+                idx = (buf->buf_idx + 1) & 1;
+                buf->total_verts += nvert_r;
+                buf->buf_idx = idx;
+                next = (u32)buf->pkt.bank[idx];
+                nvert_r = 0;
+                buf->pkt_cur = next;
+                buf->pkt_start = next;
+            } else {
+                next_tr = tr + 1;
+                r9 = ir + 1;
+                tri_cnt = tris->count;
+            }
+            ir = r9;
+            tr = next_tr;
+            if ((s32)ir < (s32)tri_cnt) {
+                continue;
+            }
+            break;
+        } while (1);
         }
 
         if (nvert_r != 0) {
-            u8 *start;
-
-            start = (u8 *)buf->last_giftag;
-            *(u32 *)start |= 0x8000;
-            start = (u8 *)buf->pkt_start;
+            r8 = (u8 *)buf->last_giftag;
+            *(u32 *)r8 |= 0x8000;
+            r8 = (u8 *)buf->pkt_start;
             r2 = buf->pkt_cur;
-            r6 = (u8 *)r2 - start;
-            start -= 0x10;
-            __asm__ volatile("sq $0, 0(%0)" : : "r"(start) : "memory");
-            {
-                s32 neg1_f = -1;
-                s32 qwc;
-                u32 tag_hi_f;
-                qwc = r6 + 15;
-                tag_hi_f = 0x70000000;
-                if (r6 > neg1_f) {
-                    qwc = r6;
-                }
-                r6 = (qwc >> 4) + tag_hi_f;
-                *(u32 *)start = (u32)r6;
-            }
-            r7 = buf->total_verts;
+            r6 = (u8 *)r2 - r8;
+            __asm__(""); /* DEBT(ORDER): compute diff before decrementing start */
+            r8 -= 0x10;
+            __asm__ volatile("sq $0, 0(%0)" : : "r"(r8) : "memory");
+            r6 = (r6 / 16) + 0x70000000;
+            *(u32 *)r8 = (u32)r6;
             d2_wait();
-            d2_kick(start);
-            /* DEBT(ORDER): Keep the previous triangle total live through the partial-bank submission. */
-            __asm__ volatile("" : "+r"(r7));
-            {
-                r6 = r7 + nvert_r;
-                buf->total_verts = (u32)r6;
-            }
+            D2_KICK(r8);
+            buf->total_verts += nvert_r;
         }
         D_006F2E60[1] += buf->total_verts;
         D_006F2E60[4] += buf->total_verts;
