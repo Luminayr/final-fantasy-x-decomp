@@ -257,8 +257,6 @@ void func_00189040(Sys597F00 *s)
     func_00188D98((int)pkt, n);
 
     pkt = p;
-    /* DEBT(REG): with the z store scheduled first, the tag consts need a1/a2 pinned to keep the target's
-       registers */
     k1 = 0x10000000;
     k2 = 0xE;
     yi_gs_tag(p++, z, k1, k2);

@@ -280,7 +280,7 @@ out:
 
 /* NOTE: needs `-Btools/cc/ee-as-delay-r5900/` for this unit in config/cflags.txt (the period assembler moves the
  * `cvt.s.w` of the int->float conversions into the unfilled `jal` delay slots); the rest of the unit is unchanged by it.
- * DEBT(REG)/DEBT(ORDER): the record loop is written with gotos and pinned registers: in the original the -1 terminator
+ * DEBT(ORDER): the record loop is written with gotos: in the original the -1 terminator
  * constant was rematerialised by reload at both loop tests. */
 void opus_mdc_break_make_VitaSafe(MdcHdr *mdc, MdcBreakWork *out, MdcBreakParams *prm, void *m, u_long128 *center, float f)
 {
@@ -2148,7 +2148,7 @@ void *func_002A9F10(ScriptSub *A, ScriptSub *B, Oef2TextureHeader *src, EncSurfa
         register s32 off __asm__("$18"); /* DEBT(REG): retain the row offset across the angle call. */
         q = (Vec4 *)((u8 *)out + vertexOffset);
         {
-            /* DEBT(REG)/DEBT(ORDER): argument registers loaded in the order of the original */
+            /* DEBT(ORDER): argument loading in the order of the original */
             void *z = 0;
             float a15;
             a15 = q[1].z;

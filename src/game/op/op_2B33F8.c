@@ -94,7 +94,7 @@ void op_spline_draw_path3(float *spl, float *table, int n, void *mtx, u8 *pkt)
             p->b.q = r2_2_1;
         }
         {
-            /* DEBT(REG)/DEBT(ORDER): scratch registers and statement order of the original pinned */
+            /* DEBT(ORDER): statement order of the original preserved */
             int more;
             s32 c80;
             s32 cc;

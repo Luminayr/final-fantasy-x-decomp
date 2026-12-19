@@ -990,14 +990,14 @@ static inline float r778_cull(float *pos, float *dv, float *sc, float *c, float 
         return -1.0f;
     }
     {
-        nx = -c[0]; /* DEBT(REG) */
+        nx = -c[0];
 
         if (r[3] < _r778_D_0065B540 * (_r778_D_0065B530 * c[2] + nx)) {
             return -1.0f;
         }
     }
     {
-        nx = -c[1]; /* DEBT(REG) */
+        nx = -c[1];
 
         if (r[3] < _r778_D_0065B544 * (_r778_D_0065B534 * c[2] + nx)) {
             return -1.0f;

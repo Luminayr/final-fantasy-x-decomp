@@ -372,7 +372,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     }
     s0 = pool->packetCursor;
     {
-        /* DEBT(REG)/DEBT(ORDER): loop set-up in the original's registers and order */
+        /* DEBT(ORDER): loop set-up in the original's order */
         u64 k;
         u64 k2;
         float sc;
@@ -441,7 +441,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     }
     func_002B2AD8(pool->packetCursor, (s32)(s0 - pool->packetCursor) / 16, 0, 0);
     {
-        /* DEBT(REG)/DEBT(ORDER): argument preparation order of the original */
+        /* DEBT(ORDER): argument preparation order of the original */
         u8 *a1 = targets[2].scratch;
         ScriptSub *g;
         float f0v;
@@ -474,7 +474,7 @@ void opp_dbg_draw_line_circle(ScriptThread *o, int poolAddress)
     *(u64 *)(s0 + 0x18) = 0x441EULL;
     s0 += 0x20;
     if (n > 0) {
-        /* DEBT(REG)/DEBT(ORDER): second loop in the original's registers and order */
+        /* DEBT(ORDER): second loop in the original's order */
         u64 k42;
         s32 m10;
         k42 = 0x42ULL;

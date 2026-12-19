@@ -196,6 +196,29 @@ int func_002B22C0(int n)
     return i;
 }
 
+/* INLINE_ASM: Kick GIF DMA channel 2 in chain mode from uncached buffer `buf + 0x100`.
+ * Evidence (docs/ASM_POLICY.md §6 rule 2): dead `li $3, 4` (unused channel-2 mask) emitted
+ * verbatim in both func_002B22F8 and func_002B24F8 — impossible from C at -O2 — plus fixed
+ * $5=(buf + 0x80000100), $2=0x10008000 base with 0x2020/0x2030/0x2000 offsets, and $4=0x105
+ * (matching the inline DMA kick template in op_md_vu0.h).
+ * Consumes: buf (u8 *, DMA buffer base).
+ * Produces: writes D2_QWC=0, D2_TADR=(buf + 0x80000100), D2_CHCR=0x105. */
+#define OP_GIF_DMA_KICK(buf) \
+    __asm__ volatile( \
+        "lui   $5, 0x8000\n\t" \
+        "ori   $5, $5, 0x100\n\t" \
+        "addu  $5, %0, $5\n\t" \
+        "lui   $2, 0x1000\n\t" \
+        "ori   $2, $2, 0x8000\n\t" \
+        "li    $3, 4\n\t" \
+        "li    $4, 0x105\n\t" \
+        "sw    $0, 0x2020($2)\n\t" \
+        "sw    $5, 0x2030($2)\n\t" \
+        "sw    $4, 0x2000($2)" \
+        : \
+        : "r"(buf) \
+        : "$2", "$3", "$4", "$5", "memory")
+
 void func_002B22F8(s32 x0, s32 n)
 {
     u_long128 pad[12]; /* DEBT(FAKE): unused 0xC0-byte local area of the original frame */
@@ -216,7 +239,7 @@ void func_002B22F8(s32 x0, s32 n)
     x = xr;
     func_002DA928(buf, (s16)x, 1, 0, 0, 0, 0x10, 0x10);
     {
-        /* DEBT(REG)/DEBT(ORDER): the two constants are built interleaved in $3/$4 */
+        /* DEBT(ORDER): the two constants are built interleaved */
         u32 k1;
         k1 = 0x80000000;
         k0 = 0x30000000;
@@ -274,7 +297,7 @@ void func_002B22F8(s32 x0, s32 n)
         }
         __asm__ volatile("sq $0, 0(%0)" : : "r"(p) : "memory");
         {
-            /* DEBT(REG)/DEBT(ORDER): DMA channel kick of the original asm block: registers and order pinned,
+            /* DEBT(ORDER): DMA channel kick of the original asm block: order preserved,
              * including its unused `li $3, 4` */
             u32 addr;
             volatile u32 *d;
@@ -332,7 +355,7 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
 
     func_002DA928(buf, (s16)x, 1, (s16)y, 0, 0, 0x10, 0x10);
     {
-        /* DEBT(REG)/DEBT(ORDER): the two constants are built interleaved in $3/$2 */
+        /* DEBT(ORDER): the two constants are built interleaved */
         u32 k1;
         u32 k0;
         k1 = 0x80000000;
@@ -401,25 +424,9 @@ void func_002B24F8(s32 x, s32 n, s32 col, s32 y)
         }
         __asm__ volatile("sq $0, 0(%0)" : : "r"(q) : "memory");
         {
-            /* DEBT(REG)/DEBT(ORDER): DMA channel kick of the original asm block: registers and order pinned,
-             * including its unused `li $3, 4` */
-            u32 addr;
-            volatile u32 *d;
-            u32 chcr;
             k = 0x70000000;
             *(u32 *)q = k;
-            __asm__("");
-            addr = 0x80000100;
-            addr = (u32)buf + addr;
-            __asm__ volatile("" : "+r"(addr));
-            d = (volatile u32 *)0x10008000; /* volatile: DMA D0_CHCR (VIF0) (HW MMIO) */
-            __asm__ volatile("" : "+r"(d));
-            j = 4;
-            chcr = 0x105;
-            __asm__ volatile("" : "+r"(chcr) : "r"(j));
-            d[0x2020 / 4] = 0;
-            d[0x2030 / 4] = addr;
-            d[0x2000 / 4] = chcr;
+            OP_GIF_DMA_KICK(buf);
             {
                 /* DEBT(REG): n / 32 spelled out, with its -1 in $6 as in the original */
                 register s32 ge __asm__("$6");
@@ -602,29 +609,35 @@ static inline int init_ordered_packet(OpChain10 *pkt, int qwc, int prio)
     return p;
 }
 
-static inline void link_ordered_packet(OpChain10 *pkt, int priority, OpChain10 *table, int limit)
+typedef struct OpBucket10 {
+    u32 tag;
+    struct OpBucket10 *next;
+    struct OpBucket10 *last;
+    u32 pad;
+} OpBucket10;
+
+static inline void link_ordered_packet(OpChain10 *pkt_, int priority, OpChain10 *table, int limit)
 {
     /* DEBT(REG): Scale the bucket index in v1. */
     register int p __asm__("$3") = priority;
     /* DEBT(REG): Form the bucket address in v0. */
-    register OpChain10 *head __asm__("$2");
+    register OpBucket10 *head __asm__("$2");
     /* DEBT(REG): Reuse a1 for the tail once the packet length is stored. */
-    register OpChain10 *last __asm__("$5");
+    register OpBucket10 *last __asm__("$5");
+    OpBucket10 *pkt = (OpBucket10 *)pkt_;
 
-    head = table;
+    head = (OpBucket10 *)table;
     if (p >= limit) {
         p = limit - 1;
     }
     p <<= 4;
-    head = (OpChain10 *)(p + (int)head);
+    head = (OpBucket10 *)(p + (int)head);
 
     last = head->last;
     last->next = pkt;
     /* DEBT(ORDER): Link the previous tail before setting the new packet link. */
     __asm__("");
     pkt->next = head + 1;
-    /* DEBT(ORDER): Set the successor before publishing the new tail. */
-    __asm__("");
     head->last = pkt;
 }
 

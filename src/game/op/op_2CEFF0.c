@@ -415,7 +415,6 @@ u16 func_002CF8B8(Oef2Clut *clut, s32 value)
 s32 func_002CF8D0(Oef2Clut *clut, s32 arg1)
 {
     s32 result;
-    /* DEBT(REG): Keep the halfword in a1 while preparing the return value. */
     u16 address;
 
     /* DEBT(ORDER): Keep the flag store ahead of the header halfword update. */
@@ -507,7 +506,6 @@ u8 *func_002CFA20(u8 *pkt, u8 *tex, int v, int uv, int prio, int a5, int a6, int
         }
     }
     {
-        /* DEBT(REG): the colour is expanded in $v0 */
         u_long128 cc;
         /* DEBT(REG): Expand the color in v0 before packing it. */
         register int ci __asm__("$2");
