@@ -518,7 +518,8 @@ int func_002B6278(float *a, void *b, float *c)
     nz = 0;
     if (x0 | x2) {
         /* DEBT(FAKE): The two nops and the opaque counter keep the original's explicit flag test. */
-        __asm__ volatile("nop" : "+r"(nz));
+        __asm__ volatile("nop");
+        __asm__("" : "+r"(nz));
         nz++;
     }
     __asm__ volatile("nop");

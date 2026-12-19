@@ -153,7 +153,8 @@ int MsLimitUp(int a, BtlChr *c, int b) {
             b = 0;
             v = c->params.apMultiplier;
             /* DEBT(FAKE): reproduce the $at load before the dpmul delay slot, which holds the argument move. */
-            __asm__(".set noat\n\tlui $1, %%hi(D_0056F8D8)\n\tld %0, %%lo(D_0056F8D8)($1)\n\t.set at" : "=r"(k), "+r"(v));
+            __asm__("" : "+r"(v));
+            __asm__(".set noat\n\tlui $1, %%hi(D_0056F8D8)\n\tld %0, %%lo(D_0056F8D8)($1)\n\t.set at" : "=r"(k) : : "$1");
             c->params.apMultiplier = v * k;
         }
         old = c->params.overdrive;

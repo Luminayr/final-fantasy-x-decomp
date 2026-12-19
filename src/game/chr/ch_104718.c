@@ -848,7 +848,7 @@ s32 func_00105E48(Chr *chr)
     return chr->vm.sequence;
 }
 
-void Ch_ClothSetAtariJimenCheck(Chr *chr);
+int Ch_ClothSetAtariJimenCheck(Chr *chr); /* implicit-int cross-TU call in original file */
 
 int Ch_SetSequence(Chr *chr, u32 seq)
 {
@@ -925,7 +925,6 @@ int Ch_SetSequence(Chr *chr, u32 seq)
     Ch_ClothSetAtariJimenCheck(chr);
     seq &= 0xFFFF;
     {
-        __asm__ volatile("" : "=r"(v));
         hdl = D_0057E2A8;
         for (; hdl != 0; hdl = hdl->link) {
             if (hdl->h4 == (s32)grp) {

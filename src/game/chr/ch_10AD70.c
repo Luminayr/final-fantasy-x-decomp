@@ -1284,17 +1284,16 @@ void func_0010CA88(void)
     if (sum != 0 || D_003036A6 != 0) {
         pkt = func_00117700(pkt);
     }
+    __asm__("" : "+r"(pkt)); /* DEBT(ORDER): keep pkt move in func_0010E028 delay slot */
     func_0010E028(pkt);
     {
-        register s32 _s1 __asm__("$17");
-        __asm__("" : "=r"(_s1));
         D_0057EAC8 = D_0057EAC0 = 0x3C00;
         D_0057EAC4 = 0x4000;
         D_0057EAD4 = 0x2EE0;
         D_0057EADC = 0x2EE0;
         D_0057EAD8 = (D_0057EACC = (D_0057EAD0 = 0x4000) - 1, 0x2EF8);
         D_0057EAE0 = (D_0057EAE4 = 0x2EF8) - 1;
-        __asm__("" : "+r"(p) : "r"(_s1));
+        __asm__("" : "+r"(p) : "r"(pkt));
     }
 
     for (; p != 0; p = p->drawNext) {
