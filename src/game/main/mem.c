@@ -1034,8 +1034,7 @@ void *user_malloc(int size, int heap, const char *name, int line)
     void *p;
 
     __asm__ volatile("move $15, %0\n\tsw $31, 0($15)" : : "r"(&ra_save) : "$15", "memory");
-    func_0011BFE0(ra_save);
-    __asm__("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0011BFE0. */
+    ((int (*)(s32))func_0011BFE0)(ra_save); /* implicit-int cross-TU call in original file */
     func_002F0008(buf, D_00569D30, name != 0 ? (char *)name : D_00569D38, line);
     p = Sg_MemGet(0, 0, heap + 1, size, buf);
     func_0011BB08(p, (u8 *)name, line);
@@ -1064,8 +1063,7 @@ void *func_0011D4B8(s32 size, s32 heap, u8 *name, s32 line)
     void *p;
 
     __asm__ volatile("move $15, %0\n\tsw $31, 0($15)" : : "r"(&ra_save) : "$15", "memory");
-    func_0011BFE0(ra_save);
-    __asm__("" ::: "$2"); /* DEBT(ORDER): keep v0 unavailable after func_0011BFE0. */
+    ((int (*)(s32))func_0011BFE0)(ra_save); /* implicit-int cross-TU call in original file */
     func_002F0008(buf, D_00569D30, name != 0 ? (char *)name : D_00569D38, line);
     p = Sg_MemGet(1, 0, heap + 1, size, buf);
     func_0011BB08(p, name, line);

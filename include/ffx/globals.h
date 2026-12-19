@@ -236,7 +236,7 @@ extern SgPointLight *D_0057EAFC; /* entry array */
 extern s32 D_0057EB00; /* entry count */
 extern s32 D_0057EB30;
 extern s32 D_0057EB34;
-extern s32 D_0057EB38;
+extern volatile s32 D_0057EB38; /* volatile: DMA fromSPR busy-wait spin counter */
 extern s32 D_0057EB3C;
 extern s8 D_0057EB40;
 extern s8 D_0057EB41;

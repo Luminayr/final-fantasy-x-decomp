@@ -5,19 +5,19 @@
 #include "ffx/chr_fx_slot.h"
 #include "ffx/atel_actor_table.h"
 
-/* DEBT(FAKE): reproduce duplicate address materialization for the scratchpad globals. */
+/* DEBT(FAKE): ee-gcc 2.9 schedules D_0057EB34=a before D_0057EB38=0 and lui v0,0x7000 before D_0057EB30=0 when D_0057EB30 is non-volatile. */
 s32 func_0010DE98(s32 a) {
-    /* DEBT(REG): retain the first address base in a2 across the argument store. */
+    /* DEBT(REG): retain the D_0057EB30 base in a2 across the D_0057EB34 store. */
     register s32 hi2 __asm__("$6") = 0x580000;
-    /* DEBT(REG): the second clear uses a separate base in a1. */
+    /* DEBT(REG): D_0057EB3C clear uses a separate base in a1. */
     register s32 hi5 __asm__("$5");
     D_0057EB38 = 0;
-    /* DEBT(ORDER): keep the argument store between the two base loads. */
-    __asm__("" :  :  : "$2");
+    /* DEBT(ORDER): keep D_0057EB38=0 ahead of D_0057EB34=a and hi2 live in a2. */
+    __asm__("" : "+r"(a) : "r"(hi2) : "memory");
     D_0057EB34 = a;
     hi5 = 0x580000;
-    /* DEBT(FAKE): prevent folding the duplicate base into the first. */
-    __asm__("" :  : "r"(hi5));
+    /* DEBT(FAKE): prevent folding hi5 into hi2. */
+    __asm__("" : : "r"(hi5));
     *(s32 *)(hi2 - 0x14d0) = 0;
     *(s32 *)(hi5 - 0x14c4) = 0;
     return 0x70000000;
@@ -72,7 +72,7 @@ void *func_0010E028(void *addr)
             return addr;
         }
         while (*(volatile u32 *)0x1000D000 & 0x100) { /* volatile: DMA D8_CHCR (fromSPR) (HW MMIO) */
-            (*(volatile s32 *)&D_0057EB38)++;
+            D_0057EB38++;
         }
         bytes = qwc << 4;
         *(volatile u32 *)0x1000D080 = 0x2000; /* volatile: DMA D8_SADR (fromSPR) (HW MMIO) */
@@ -87,7 +87,7 @@ void *func_0010E028(void *addr)
             } else {
                 free_bytes = 0x200000;
             }
-            (*(volatile s32 *)&D_0057EB3C)++;
+            (*(volatile s32 *)&D_0057EB3C)++; /* volatile: VIF1/fromSPR ring-buffer wait spin counter */
         } while (bytes >= free_bytes);
         __asm__ volatile("sync.l; sync.p");
         *(volatile u32 *)0x1000D000 = 0x100; /* volatile: DMA D8_CHCR (fromSPR) (HW MMIO) */
@@ -99,7 +99,7 @@ void *func_0010E028(void *addr)
             return addr;
         }
         while (*(volatile u32 *)0x1000D000 & 0x100) { /* volatile: DMA D8_CHCR (fromSPR) (HW MMIO) */
-            (*(volatile s32 *)&D_0057EB38)++;
+            D_0057EB38++;
         }
         bytes = qwc << 4;
         *(volatile u32 *)0x1000D080 = 0; /* volatile: DMA D8_SADR (fromSPR) (HW MMIO) */
@@ -114,7 +114,7 @@ void *func_0010E028(void *addr)
             } else {
                 free_bytes = 0x200000;
             }
-            (*(volatile s32 *)&D_0057EB3C)++;
+            (*(volatile s32 *)&D_0057EB3C)++; /* volatile: VIF1/fromSPR ring-buffer wait spin counter */
         } while (bytes >= free_bytes);
         __asm__ volatile("sync.l; sync.p");
         *(volatile u32 *)0x1000D000 = 0x100; /* volatile: DMA D8_CHCR (fromSPR) (HW MMIO) */
@@ -139,7 +139,7 @@ void *func_0010E280(void *addr)
 void func_0010E2B0(void)
 {
     if (D_0057EB38 < 4) {
-        *(volatile s32 *)&D_0057EB3C;
+        *(volatile s32 *)&D_0057EB3C; /* volatile: VIF1/fromSPR ring-buffer wait spin counter */
     }
 }
 
