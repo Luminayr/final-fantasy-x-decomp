@@ -449,18 +449,19 @@ u16 *opu_part_init(ScriptThread *th, u16 *pc)
 
 void pppSetMatrix_p(void *) __asm__("pppSetMatrix");
 
-/* inlined op_m_copy: four quads loaded, then stored */
+/* Square inline op_m_copy: four 128-bit quadwords loaded then stored in strict 0..3 order
+ * (volatile: Square's op_m_copy helper uses volatile u_long128 * to preserve quadword order) */
 #define OPU_PART_M_COPY(d, s) \
     { \
         u_long128 q0, q1, q2, q3; \
-        q0 = ((volatile u_long128 *)(s))[0]; \
-        q1 = ((volatile u_long128 *)(s))[1]; \
-        q2 = ((volatile u_long128 *)(s))[2]; \
-        q3 = ((volatile u_long128 *)(s))[3]; \
-        ((volatile u_long128 *)(d))[0] = q0; \
-        ((volatile u_long128 *)(d))[1] = q1; \
-        ((volatile u_long128 *)(d))[2] = q2; \
-        ((volatile u_long128 *)(d))[3] = q3; \
+        q0 = ((volatile u_long128 *)(s))[0]; /* volatile: Square inline op_m_copy quadword order */ \
+        q1 = ((volatile u_long128 *)(s))[1]; /* volatile: Square inline op_m_copy quadword order */ \
+        q2 = ((volatile u_long128 *)(s))[2]; /* volatile: Square inline op_m_copy quadword order */ \
+        q3 = ((volatile u_long128 *)(s))[3]; /* volatile: Square inline op_m_copy quadword order */ \
+        ((volatile u_long128 *)(d))[0] = q0; /* volatile: Square inline op_m_copy quadword order */ \
+        ((volatile u_long128 *)(d))[1] = q1; /* volatile: Square inline op_m_copy quadword order */ \
+        ((volatile u_long128 *)(d))[2] = q2; /* volatile: Square inline op_m_copy quadword order */ \
+        ((volatile u_long128 *)(d))[3] = q3; /* volatile: Square inline op_m_copy quadword order */ \
     }
 
 u16 *opu_part_run(ScriptThread *th, u16 *pc)
@@ -892,12 +893,10 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         register u8 b __asm__("$3") = sub->flags.mode; /* DEBT(REG): keep the selector in v1 across the sine table address load */
 
         ang = *(u32 *)&sub->params[1].xyz[2];
-        __asm__ volatile("qmtc2.ni %0, $vf31\n"
-                         "vftoi0.xyzw $vf31, $vf31"
-                         :
-                         : "r"(ang));
-        __asm__ volatile("qmfc2.ni %0, $vf31"
-                         : "=r"(ang));
+        __asm__ volatile("qmtc2.ni %0, $vf31\n\t"
+                         "vftoi0.xyzw $vf31, $vf31\n\t"
+                         "qmfc2.ni %0, $vf31"
+                         : "+r"(ang));
         ang &= 0xFFF;
         {
             float *sin_tbl;
@@ -968,22 +967,25 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
             func_002B56D8(th->mC0[0], th, th->m40[3]);
             func_002B56D8(th->mC0[1], th, th->m80[3]);
             {
+                /* INLINE_ASM: Lerp weapon bone positions th->mC0[0..1] by f and scale by 16.0f into sub->pos.
+                 * Evidence (docs/ASM_POLICY.md §6 rule 2): COP2 macro-mode instructions (lqc2/qmtc2.ni/vsub/vmulx/vadd/sqc2).
+                 * Consumes: th (mC0[0..1] at +0xC0/+0xD0), f (lerp factor), sub (output at +0x40).
+                 * Clobbers: $3 (explicitly written by lui $3, 0x4180), memory. */
                 u32 fraction;
-                u32 scale;
-                __asm__ volatile("lqc2 $vf24, 0xC0(%0)" : : "r"(th) : "memory");
-                __asm__ volatile("lqc2 $vf25, 0xD0(%0)" : : "r"(th) : "memory");
-                __asm__ volatile("mfc1 %0, %1" : "=r"(fraction) : "f"(f));
-                __asm__ volatile("qmtc2.ni %0, $vf26" : : "r"(fraction));
-                scale = 0x41800000;
-                __asm__ volatile("qmtc2.ni %0, $vf27\n"
-                                 "vsub.xyz $vf31, $vf25, $vf24\n"
-                                 "vmulx.xyz $vf31, $vf31, $vf26x\n"
-                                 "vadd.xyz $vf31, $vf31, $vf24\n"
-                                 "vmulx.xyz $vf31, $vf31, $vf27x\n"
-                                 "sqc2     $vf31, 0x40(%1)"
-                                 :
-                                 : "r"(scale), "r"(sub)
-                                 : "memory");
+                __asm__ volatile("lqc2 $vf24, 0xC0(%1)\n\t"
+                                 "lqc2 $vf25, 0xD0(%1)\n\t"
+                                 "mfc1 %0, %2\n\t"
+                                 "qmtc2.ni %0, $vf26\n\t"
+                                 "lui $3, 0x4180\n\t"
+                                 "qmtc2.ni $3, $vf27\n\t"
+                                 "vsub.xyz $vf31, $vf25, $vf24\n\t"
+                                 "vmulx.xyz $vf31, $vf31, $vf26x\n\t"
+                                 "vadd.xyz $vf31, $vf31, $vf24\n\t"
+                                 "vmulx.xyz $vf31, $vf31, $vf27x\n\t"
+                                 "sqc2 $vf31, 0x40(%3)"
+                                 : "=&r"(fraction)
+                                 : "r"(th), "f"(f), "r"(sub)
+                                 : "$3", "memory");
             }
         }
         pc += 4;
