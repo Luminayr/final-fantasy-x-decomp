@@ -129,10 +129,8 @@ void func_001C8C80(void)
         }
         if (_d_00576479 == 1) {
             if ((pad & 0x800) && func_001C9138() != 0) {
-                volatile GameState *gm = &D_003172F0;
-                int v5 = 5;
-                gm->battleResult = v5;
-                gm->battlePhase = 1;
+                D_003172F0.battlePhase = 1;
+                D_003172F0.battleResult = 5;
             }
             if (D_003172F0.battlePhase == 1 && (pad & 0x4F) == 0x4F) {
                 opd_exit_from_ovl();
@@ -1113,15 +1111,12 @@ int func_001CAD60(void)
                         c->fAB0 = 2;
                         c->fAA9 = ret;
                         c->activeCommandSub = kind;
-                        {
-                            volatile GameState *gp = &D_003172F0;
-                            gp->effects.bytes.stoneEnabled = 0;
-                            gp->effects.bytes.f213F = ret;
-                            gp->f1753 = ret;
-                            gp->f210F = id;
-                            gp->f2110 = id;
-                            gp->f2112 = id;
-                        }
+                        D_003172F0.effects.bytes.f213F = ret;
+                        D_003172F0.f1753 = ret;
+                        D_003172F0.f210F = id;
+                        D_003172F0.f2110 = id;
+                        D_003172F0.f2112 = id;
+                        D_003172F0.effects.bytes.stoneEnabled = 0;
                         far_cnt = 0;
                         msResetHeadTarget(c);
                         func_001D9E70(id);

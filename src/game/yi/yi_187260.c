@@ -87,22 +87,21 @@ void func_00187578(YiAnimEnt *o) {
 extern s32 D_0065FD18; /* != 0: animation timing follows the vblank counter (Sg_GetKeepFps) */
 
 void yiAnimInfo_init(YiAnimInfo *info) {
-    /* DEBT(ORDER): preserve the interleaved clears across tables of different types. */
-    YiAnimHdr *volatile *headers;
-    YiAnimKey *volatile *keys;
-    volatile u32 *counts;
-    volatile u32 *d;
-    volatile u32 *e;
-    YiAnimHdr **headerBase;
-    YiAnimKey **keyBase;
+    u32 *headers;
+    u32 *keys;
+    u32 *counts;
+    u32 *d;
+    u32 *e;
+    u32 *headerBase;
+    u32 *keyBase;
     u32 *countBase;
     u32 *dBase;
     u32 *eBase;
     YiAnimEnt *entry;
     int i;
 
-    headerBase = info->headers;
-    keyBase = info->keys;
+    headerBase = (u32 *)info->headers;
+    keyBase = (u32 *)info->keys;
     countBase = info->keyCounts;
     dBase = info->aD0C;
     eBase = info->aE0C;

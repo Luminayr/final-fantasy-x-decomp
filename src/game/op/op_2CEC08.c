@@ -4,19 +4,21 @@
 #include "ffx/op_trail.h"
 #include "ffx/op_packed_resource.h"
 
-#define MMI_SQ_ZERO(off, p) __asm__ volatile("sq $0, " #off "(%0)" : : "r"(p) : "memory")
-
+/* INLINE_ASM: Zero 4x4 matrix at q via 128-bit sq $0 and write 1.0f diagonal (matches op_unit_m).
+ * Evidence (docs/ASM_POLICY.md §6 rule 2): 128-bit MMI sq $0 quadword stores interleaved with 1.0f diagonal setup.
+ * Consumes: q (4x4 float matrix base); clobbers: $2 (explicitly written by lui $2, 0x3f80), memory. */
 #define UNIT_MAT(q) do { \
-    /* DEBT(REG): load the diagonal constant into v0 before the four stores. */ \
-    register s32 _one __asm__("$2") = 0x3F800000; \
-    MMI_SQ_ZERO(0x0, q); \
-    MMI_SQ_ZERO(0x10, q); \
-    MMI_SQ_ZERO(0x20, q); \
-    MMI_SQ_ZERO(0x30, q); \
-    ((volatile s32 *)(q))[0] = _one; \
-    ((volatile s32 *)(q))[5] = _one; \
-    ((volatile s32 *)(q))[10] = _one; \
-    ((volatile s32 *)(q))[15] = _one; \
+    __asm__ volatile( \
+        "lui $2, 0x3f80\n\t" \
+        "sq $0, 0x0(%0)\n\t" \
+        "sq $0, 0x10(%0)\n\t" \
+        "sq $0, 0x20(%0)\n\t" \
+        "sq $0, 0x30(%0)\n\t" \
+        "sw $2, 0x0(%0)\n\t" \
+        "sw $2, 0x14(%0)\n\t" \
+        "sw $2, 0x28(%0)\n\t" \
+        "sw $2, 0x3c(%0)" \
+        : : "r"(q) : "$2", "memory"); \
 } while (0)
 
 extern s32 D_004F3FD0;

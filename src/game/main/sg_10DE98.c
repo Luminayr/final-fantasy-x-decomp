@@ -167,8 +167,8 @@ extern EffectVtx D_0057EB10[3];
 
 void Sg_MFIFOSync(void)
 {
-    volatile int cnt = 0x1234;
-    volatile int j;
+    volatile int cnt = 0x1234; /* volatile: Square busy-wait timeout counter (Sg_MFIFOSync) */
+    volatile int j; /* volatile: Square busy-wait delay loop counter (Sg_MFIFOSync) */
 
     while ((*(volatile s32 *)0x10009000 & 0x100) && cnt != 0) { /* volatile: DMA D1_CHCR (VIF1) (HW MMIO) */
         j = 0x4D2;

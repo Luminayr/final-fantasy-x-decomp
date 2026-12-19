@@ -185,7 +185,7 @@ void op_unit_m_scale2(int *m, int *s)
 
 void op_m_copy(void *dst_, void *src_)
 {
-    volatile u_long128 *dst = dst_, *src = src_;
+    volatile u_long128 *dst = dst_, *src = src_; /* volatile: Square op_m_copy 128-bit quadword copy order */
     u_long128 a = src[0], b = src[1], c = src[2], d = src[3];
     dst[0] = a;
     dst[1] = b;
@@ -583,7 +583,7 @@ float op_length_get(const Vec4 *a, const Vec4 *b)
     u32 bits;
     float r;
 
-    p = *(const u_long128 *)a; /* DEBT(ORDER): volatile keeps the two loads in source order */
+    p = *(const u_long128 *)a;
     q = *(const u_long128 *)b;
 
     /* vsqrt Q, $vf31x */
