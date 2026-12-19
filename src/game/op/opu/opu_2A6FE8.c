@@ -479,8 +479,8 @@ typedef struct {
     u32 batchPieces;
     u8 reserved20C[0x14];
     u32 packingMasks[2][4];
-    void *volatile base;
-    void *volatile cursor;
+    void *base;
+    void *cursor;
     u32 bufferIndex;
 } MdcBreakContext;
 
@@ -3322,7 +3322,7 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
     s16 buf[16];
     float pad[4];
     u8 root[0x40];
-    /* DEBT(FAKE): these nine pointers live in stack slots in the original and are reloaded at every
+    /* DEBT(FAKE): these eight pointers live in stack slots in the original and are reloaded at every
        use; volatile reproduces the slots, their order and the reloads */
     u8 *volatile pool;
     ScriptSub *volatile sub;
@@ -3332,7 +3332,7 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
     u8 *volatile rootp;
     u8 *volatile mdc;
     MimicPart *volatile p0;
-    u8 *volatile t280;
+    u8 *t280;
     register u8 *mC0 __asm__("$23"); /* DEBT(REG): retain the output matrix in s7 across both passes */
     register OpMdDrawReq *req __asm__("$22"); /* DEBT(REG): retain the request in s6 across matrix calls */
     OpuMimicWork *w;
@@ -3410,7 +3410,7 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
             }
             *(volatile u_long128 *)thread->m40[3] = *(u_long128 *)thread->m80[3];
             op_unit_m(m80);
-            *(volatile u_long128 *)thread->m80[3] = *(u_long128 *)thread->m40[3];
+            *(u_long128 *)thread->m80[3] = *(u_long128 *)thread->m40[3];
             __asm__("" :  : "r"(i)); /* DEBT(ORDER): restore translation before computing rotation */
             func_002B5978((float *)m40, p->pos, p->pos[3]);
             __asm__ volatile("sq $0, 0x50(%0)" : : "r"(thread) : "memory");
