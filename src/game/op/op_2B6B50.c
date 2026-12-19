@@ -1003,7 +1003,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
     spIdx = D_004F3F80;
     {
         u8 **spTab = D_00703F20.cursor;
-        u8 *nextSpr;
+        register u8 *nextSpr __asm__("$3"); /* DEBT(REG): Reuse v1 for the next scratch cursor before publishing it. */
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
@@ -2503,13 +2503,12 @@ next_prim:
     return MODEL_RENDER(spr)->state.request.packet;
 }
 
-u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
+u8 *op_md_one8(OmdH *omd, OpMdDrawReq *reqArg)
 {
     u32 stackPad[8]; /* DEBT(PADDING): preserve original 0x140 stack frame */
     u8 mtxBuf[0x80];
     u8 *reqPtr = (u8 *)reqArg;
-    register u8 *nbDst __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register OmdH *omd __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    u8 *nbDst;
     register u8 *spr2 __asm__("$19"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register u8 *vtxBuf __asm__("$20"); /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *spr;
@@ -2517,13 +2516,11 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
     u8 *normBuf;
     s32 count;
     OmdPrimH *prim;
-    register u32 keepS0 __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
     int spIdx;
 
     (void)stackPad;
-    __asm__("" : "=r"(omd) : "0"(omdArg));
 
-    if (op_md_packet_size_check(omdArg, reqArg->packet, 1) != 0) {
+    if (op_md_packet_size_check(omd, reqArg->packet, 1) != 0) {
         return reqArg->packet;
     }
     __asm__("");
@@ -2671,11 +2668,7 @@ u8 *op_md_one8(OmdH *omdArg, OpMdDrawReq *reqArg)
             MODEL_RENDER(spr)->adTag.control = 0x1000000000008001ULL;
             MODEL_RENDER(spr)->adTag.registers = 0xEULL;
             OP_MD_LOAD_CLIP_BOUNDS(&D_004F43A0);
-            {
-                register u8 *otPtr __asm__("$8") = D_006F3B20; /* DEBT(REG): pin to match ee-gcc register allocation */
-                MODEL_RENDER(spr)->orderingTable = otPtr;
-            }
-            __asm__("" : "=r"(keepS0) : "m"(D_006F3B20[0])); /* DEBT(ORDER): keep $s0 live */
+            MODEL_RENDER(spr)->orderingTable = D_006F3B20;
         }
     }
 
@@ -2775,7 +2768,6 @@ next_prim:
         s32 idx = D_004F3F80;
         D_004F3F80 = idx - 1;
     }
-    __asm__("" : : "r"(omd), "r"(nbDst), "r"(keepS0));
     return MODEL_RENDER(spr)->state.request.packet + 0x40;
 }
 
