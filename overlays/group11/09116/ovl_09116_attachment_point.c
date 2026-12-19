@@ -19,8 +19,7 @@ void func_01B01830(AttachmentEffect *effect)
     QuadVector transform[4];
     QuadVector origin;
     QuadVector offset;
-    /* DEBT(REG): preserve the EE allocation across matrix operations and the quadword copy. */
-    register QuadVector *saved __asm__("$19");
+    QuadVector *saved;
     QuadVector *delta;
 
     func_002DD128(rotation[0].vector);

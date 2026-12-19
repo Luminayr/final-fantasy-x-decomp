@@ -145,7 +145,7 @@ void func_01B03E98(CharacterTask *);
 void func_01B05BF8(CharacterDraw **);
 void func_01B05C78(ModelBuild *);
 void func_01B05E38(CharacterInit *);
-void func_01B05F48(CharacterDraw **);
+s32 func_01B05F48(CharacterDraw **);
 s32 func_0010D380(struct Chr *, s32, s32);
 s32 func_0010D3A8(struct Chr *, s32, s32);
 s32 func_00107BE8(struct Chr *, s32);

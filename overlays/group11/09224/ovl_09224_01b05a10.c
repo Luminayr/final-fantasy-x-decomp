@@ -39,8 +39,6 @@ void func_01B05AB8(P8Task *task)
     /* DEBT(REG): Preserve the flight in s0 across movement and draw callbacks. */
     register Flight *s __asm__("$16") = task->arg.work;
     P9Vec *target;
-    /* DEBT(REG): Transfer the VU distance through a3 before mtc1. */
-    register u32 len_i __asm__("$7");
     float len;
 
     if (s->delay > 0) {
@@ -58,18 +56,18 @@ void func_01B05AB8(P8Task *task)
     }
     target = &s->target;
     func_002DD038(diff, diff, (float *)target);
-    __asm__ volatile("lqc2     $vf1, 0(%2)\n"
+    __asm__ volatile("lqc2     $vf1, 0(%1)\n"
                      "vmul.xyz $vf1, $vf1, $vf1\n"
                      "vaddy.x  $vf1, $vf1, $vf1y\n"
                      "vaddz.x  $vf1, $vf1, $vf1z\n"
                      "vsqrt    Q, $vf1x\n"
                      "vwaitq\n"
                      "vaddq.x  $vf1, $vf0, Q\n"
-                     "qmfc2.ni %0, $vf1\n"
-                     "mtc1     %0, %1"
-                     : "=r"(len_i), "=f"(len)
+                     "qmfc2.ni $7, $vf1\n"
+                     "mtc1     $7, %0"
+                     : "=f"(len)
                      : "r"(diff)
-                     : "memory");
+                     : "$7", "memory");
 
     if (len > s->speed) {
         if (s->delay == 0) {

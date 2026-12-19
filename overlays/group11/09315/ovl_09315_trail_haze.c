@@ -104,8 +104,6 @@ void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
     for (i = 0; i < tr->steps; i++) {
         if (segLen <= acc) {
             int prev = idx - 1;
-            /* DEBT(REG): Keep lenBits in $7 for the VU0_QMFC2 operands. */
-            register u32 lenBits __asm__("$7");
             if (prev < 0) {
                 prev = 31;
             }
@@ -120,18 +118,18 @@ void func_01B01318(SeededTrail *tr, P9Vec *basis, P9Vec *curPos) {
                              : "$7", "memory");
             func_002DD038(&diff, &tr->position[prev], &p0);
             /* DEBT(FAKE): Handwritten template uses mtc1 to control the emitted instructions. */
-            __asm__ volatile("lqc2     $vf1, 0(%2)\n"
+            __asm__ volatile("lqc2     $vf1, 0(%1)\n"
                              "vmul.xyz $vf1, $vf1, $vf1\n"
                              "vaddy.x  $vf1, $vf1, $vf1\n"
                              "vaddz.x  $vf1, $vf1, $vf1\n"
                              "vsqrt    Q, $vf1x\n"
                              "vwaitq\n"
                              "vaddq.x  $vf1, $vf0, Q\n"
-                             "qmfc2    %0, $vf1\n"
-                             "mtc1     %0, %1"
-                             : "=r"(lenBits), "=f"(segLen)
+                             "qmfc2    $7, $vf1\n"
+                             "mtc1     $7, %0"
+                             : "=f"(segLen)
                              : "r"(&diff)
-                             : "memory");
+                             : "$7", "memory");
             idx--;
             if (idx < 0) {
                 idx = 31;

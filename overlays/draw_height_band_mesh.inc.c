@@ -169,20 +169,9 @@ void DRAW_HEIGHT_BAND_MESH(P1Chr *character, MdcHdr *mesh, Matrix world, Matrix 
     neutral[1] = 128.0f;
     neutral[2] = 128.0f;
     neutral[3] = 128.0f;
-    {
-        /* DEBT(REG): retail builds I = 255.0f in a3. */
-        register u32 unit __asm__("$7");
-
-        /* DEBT(ORDER): keeps the lui after the vector stores. */
-        __asm__ volatile("lui %0, 0x437f" : "=r"(unit));
-        __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
-    }
+    VU0_SET_I_255();
     __asm__ volatile("lqc2 $vf7, 0(%0)" : : "r"(depth) : "memory");
-    {
-        /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
-        register unsigned long guard __asm__("$7") = 0x4580000045800000UL;
-        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
-    }
+    VU0_SET_GUARD_BAND(20);
     __asm__ volatile("vsub.xyzw $vf21,$vf0,$vf0");
     /* Tier 1.5: light matrix rows into vf13..vf16. */
     __asm__ volatile("lqc2 $vf13, 0(%0)\n\tlqc2 $vf14, 16(%0)\n\tlqc2 $vf15, 32(%0)\n\tlqc2 $vf16, 48(%0)"

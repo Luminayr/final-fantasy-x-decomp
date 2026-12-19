@@ -10,13 +10,9 @@ extern int func_00294B70(void *, s32, s32);
 
 s32 func_01B02B18(Slot80 *s0) {
     float f;
-    /* DEBT(REG): keep the config in a2 until the part table is loaded. */
-    register HeapCfg *cfg __asm__("$6") = D_01B009D0;
-    /* DEBT(REG): stage the heap address in v1 alongside the config load. */
-    register HeapMgr *heap __asm__("$3") = &D_01B009D8;
-    PppPdt **parts = cfg->parts;
+    PppPdt **parts = D_01B009D0->parts;
 
-    D_006A3924 = heap;
+    SelectParticleHeap(&D_01B009D8);
     func_00267658(s0, 0x1000, parts[0], 1);
     s0->pose.angles[0] = 0;
     f = D_01B00968;

@@ -71,15 +71,14 @@ void ovl_09209_01b021a8(void)
 
     func_01B04D28(-1, v0, 0);
     {
-        register float *p9e0 __asm__("$20") = w->f9E0; /* DEBT(REG): pin to match ee-gcc register allocation */
+        float *p9e0 = w->f9E0;
         register u8 *p9c0 __asm__("$22") = w->f9C0; /* DEBT(REG): pin to match ee-gcc register allocation */
         register float *pv1 __asm__("$18") = v1; /* DEBT(REG): pin to match ee-gcc register allocation */
         register u8 *p9d0 __asm__("$19") = w->f9D0; /* DEBT(REG): pin to match ee-gcc register allocation */
         register u8 *p980 __asm__("$16") = w->f980; /* DEBT(REG): pin to match ee-gcc register allocation */
         float *p9f0 = w->f9F0;
 
-        MMI_COPY_LQ_A3(p9e0, v0);
-        MMI_COPY_SQ_A3(p9e0);
+        MMI_COPY_VEC_A3(p9e0, v0);
         v1[0] = 0.0f;
         v1[1] = func_01B04C00(-1);
         v1[2] = 0.0f;

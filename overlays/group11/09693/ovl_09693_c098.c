@@ -34,7 +34,7 @@ extern u8 D_01B005A8;
 extern u8 D_01B006C0[];
 extern u8 D_01B181D0[];
 extern u8 *MsGetBattleList(s32, s32 *);
-extern void func_01B0B430(P6Pair9693 *, P6PairActor *, s32, P6Node30 *, P6Obj150 *);
+extern int func_01B0B430(P6Pair9693 *, P6PairActor *, s32, P6Node30 *, P6Obj150 *);
 extern void func_01B0CB98(void *);
 extern void func_01B0CDF0(void *);
 extern void func_01B0E6D0(void *);
@@ -472,8 +472,6 @@ void func_01B0C098(OvlCtxC098 *ctx)
         {
           void *a0p;
           func_01B0B430(st.slots[SECOND_SEQUENCE], &obj->actors[1], 1, st.slots[SECOND_ORIGIN], st.slots[SECOND_TRANSFORM]);
-          /* DEBT(FAKE): Dummy dependency models register pressure after B430 without reading a return value. */
-          asm volatile("" : "=r"(scratch));
           t3 = D_01B004D8;
           /* DEBT(FAKE): Dummy dependency models register pressure after B430 without reading a return value. */
           asm("" : "=r"(t4) : "r"(scratch));

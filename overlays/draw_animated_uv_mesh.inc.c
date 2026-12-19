@@ -209,14 +209,7 @@ void DRAW_TEXTURED_MESH(int unused, MdcHdr *mesh, Matrix model, Matrix texture, 
     positionScale[3] = 0.0f;
 #endif
     cnt = 0;
-    {
-        /* DEBT(REG): retail builds I = 255.0f in a3 right before the ctc2. */
-        register u32 unit __asm__("$7");
-
-        /* DEBT(ORDER): keeps the lui after the vector stores. */
-        __asm__ volatile("lui %0, 0x437f" : "=r"(unit));
-        __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
-    }
+    VU0_SET_I_255();
     __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0");
     __asm__ volatile("lqc2 $vf25, 0(%0)" : : "r"(bias) : "memory");
     __asm__ volatile("lqc2 $vf19, 0(%0)" : : "r"(scale) : "memory");
@@ -225,11 +218,7 @@ void DRAW_TEXTURED_MESH(int unused, MdcHdr *mesh, Matrix model, Matrix texture, 
      * scale pointers land in the callee-saved registers retail uses. */
     __asm__ volatile("lqc2 $vf16, 0(%0)" : : "r"(positionScale), "r"(positionScale) : "memory"); /* DEBT(ORDER) */
 #endif
-    {
-        /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
-        register u64 guard __asm__("$7") = 0x4580000045800000ULL;
-        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
-    }
+    VU0_SET_GUARD_BAND(20);
     LOAD_TEXTURE_ROWS(texture);
     bias[0] = u;
     bias[1] = v;

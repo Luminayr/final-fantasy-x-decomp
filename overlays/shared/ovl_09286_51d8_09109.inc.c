@@ -42,8 +42,6 @@ void SHARED_FN(AnimatedTrail *tr, P9Vec *basis, P9Vec *curPos)
     for (i = 0; i < tr->steps; i++) {
         if (acc >= segLen) {
             int prev = idx - 1;
-            /* DEBT(REG): The VU length calculation returns its float bits through a3 before mtc1. */
-            register u32 lenBits __asm__("$7");
             if (prev < 0) {
                 prev = 31;
             }
@@ -58,8 +56,11 @@ void SHARED_FN(AnimatedTrail *tr, P9Vec *basis, P9Vec *curPos)
             VU0_OP("vsqrt Q, $vf1x");
             VU0_OP("vwaitq");
             VU0_OP("vaddq.x $vf1, $vf0, Q");
-            VU0_QMFC2(lenBits, 1);
-            MIPS_MTC1(segLen, lenBits);
+            __asm__ volatile("qmfc2    $7, $vf1\n"
+                             "mtc1     $7, %0"
+                             : "=f"(segLen)
+                             :
+                             : "$7");
             idx--;
             if (idx < 0) {
                 idx = 31;

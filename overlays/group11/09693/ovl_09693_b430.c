@@ -3,7 +3,7 @@
 
 extern void func_01B0B0C8(P6PairTask9693 *);
 
-void func_01B0B430(P6Pair9693 *w, P6PairActor *actor, int side, P6Node30 *origin, P6Obj150 *parent)
+int func_01B0B430(P6Pair9693 *w, P6PairActor *actor, int side, P6Node30 *origin, P6Obj150 *parent)
 {
     void *m[3];
     m[0] = w;

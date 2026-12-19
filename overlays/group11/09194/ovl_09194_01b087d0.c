@@ -85,7 +85,6 @@ void ovl_09194_01b087d0(Ovl09194Ctx87D0 *ctx) {
             __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             {
                 float *p = vec;
-                __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
                 vec[3] = len;
                 ang[0] = (s32)(fn_01b17470(p) * 32768.0f / 3.1415927410125732421875f);
             }

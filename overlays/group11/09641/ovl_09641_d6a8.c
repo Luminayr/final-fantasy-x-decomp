@@ -86,7 +86,7 @@ void func_01B11120(Arg1120_09641_d6a8 *a)
     }
 }
 
-void func_01B11168(Arg1168 *a)
+int func_01B11168(Arg1168 *a)
 {
     Node1168_09641_d6a8 *n = a->node;
     Node1168_09641_d6a8 *p = a->parent;
@@ -139,8 +139,5 @@ void func_01B11168(Arg1168 *a)
     n->fCC = f;
     func_001D9F08(1);
     func_001A9DB8(n->p134, 0);
-    {
-        int r = func_001A9DB8(n->p134, 1);
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-    }
+    return func_001A9DB8(n->p134, 1);
 }

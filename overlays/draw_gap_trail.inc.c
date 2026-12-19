@@ -449,9 +449,8 @@ last:
             asm("");
             ctx = D_00303550;
             col = 0x80808080;
-            asm("" :  : "r"(mat));
             proj = e->projected;
-            asm("");
+            asm("" :  : "r"(mat));
             draw.flags = fl;
             draw.material = mat;
             {

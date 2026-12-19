@@ -152,17 +152,9 @@ int func_01B01AD0(Mesh *mesh, Particle *part, Matrix model, int alpha)
     cnt = 0;
     func_01B04988(screen, view);
     func_002DD128(identity);
-    {
-        /* DEBT(REG): retail builds I = 255.0f in a3. */
-        register u32 unit __asm__("$7") = 0x437F0000;
-        __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
-    }
+    VU0_SET_I_255();
     __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0");
-    {
-        /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
-        register unsigned long guard __asm__("$7") = 0x4580000045800000ULL;
-        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
-    }
+    VU0_SET_GUARD_BAND(20);
     grp = (Group *)((u8 *)mesh + mesh->groups);
     vertices = (Vertex *)((u8 *)mesh + mesh->vertices);
     pkt = (Qword *)0x70000100;

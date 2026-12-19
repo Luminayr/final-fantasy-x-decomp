@@ -29,21 +29,20 @@ void func_01B00E10(W3Task *t)
     float dy;
     int i;
     int n;
-    register int v __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
     a = (float)t->frame[t->sp].arg1;
     e = D_01B013F0 * a / 255.0f;
     g = D_01B013F4;
     i = t->frame[t->sp].count;
     g = g + e;
-    MIPS_MFC1_NV(v, g);
-    __asm__ volatile("lqc2     $vf31, 0(%0)\n"
-                     "qmtc2    %2, $vf30\n"
+    __asm__ volatile("mfc1     $7, %2\n"
+                     "lqc2     $vf31, 0(%0)\n"
+                     "qmtc2    $7, $vf30\n"
                      "vmulx.xyz $vf31, $vf31, $vf30x\n"
                      "sqc2     $vf31, 0(%1)"
                      :
-                     : "r"(D_01B01400), "r"(tmp), "r"(v)
-                     : "memory");
+                     : "r"(D_01B01400), "r"(tmp), "f"(g)
+                     : "$7", "memory");
 
     if (i == 0) {
         o->acc[0] = tmp[0];

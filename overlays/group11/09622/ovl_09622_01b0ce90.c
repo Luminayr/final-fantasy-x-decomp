@@ -64,7 +64,7 @@ void func_01B0CEA8(MsgCEA8 *a0)
     n->f88 = a0->f10;
 }
 
-void func_01B0CEE0(MsgCEE0 *a0)
+int func_01B0CEE0(MsgCEE0 *a0)
 {
     NodeCE90 *s2 = a0->node;
     void *s1 = s2->p68->p58;
@@ -84,6 +84,5 @@ void func_01B0CEE0(MsgCEE0 *a0)
         func_002A72F8(a0->p04, s1, a0->f14, a0->work);
     }
     func_0010D380(s1, -1, -1);
-    func_0010D3A8(s1, -1, -1);
-    __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+    return func_0010D3A8(s1, -1, -1);
 }

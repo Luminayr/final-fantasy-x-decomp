@@ -58,8 +58,8 @@ void func_01B02BA0(void)
     float v20[4];
     Work2BA0 *s0 = D_01B0A310;
     u8 *s2 = D_01B0A228;
-    register float *s5 __asm__("$21"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register float *s4 __asm__("$20"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    float *s5;
+    float *s4;
     Ctx2BA0 *ctx;
 
     func_01B06578(s2, s0->unk5F0);

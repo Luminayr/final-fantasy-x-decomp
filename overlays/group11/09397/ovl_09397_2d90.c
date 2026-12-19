@@ -207,8 +207,6 @@ void func_01B03138(void)
         p->f20 = 0.0f;
         p->w30 = 0;
         p++;
-        /* DEBT(ORDER): Keep p live at this point to preserve instruction scheduling. */
-        __asm__("" : "+r"(p));
         i--;
     } while (i >= 0);
     s0->p1440 = func_01B05C90(func_01B03030);

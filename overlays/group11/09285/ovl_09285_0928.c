@@ -56,8 +56,7 @@ int ovl_09285_0928(void)
     register u8 *q __asm__("$16");
     float pos[4];
     int idx;
-    /* DEBT(REG): pin delay to s4 ($20) to match original callee-saved reg allocation. */
-    register int delay __asm__("$20");
+    int delay;
     int i;
     int found = 0;
 

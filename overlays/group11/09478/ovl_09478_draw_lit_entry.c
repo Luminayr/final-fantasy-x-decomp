@@ -153,19 +153,8 @@ void func_01B05138(P1Chr *chr, Entry *entry, Matrix model, Matrix normalMatrix, 
     opacity = (int)(alpha << 7) / (int)(short)full;
     st[2] = 1.0f;
     st[3] = 0.0f;
-    {
-        /* DEBT(REG): retail builds I = 255.0f in a3. */
-        register u32 unit __asm__("$7");
-
-        /* DEBT(ORDER): keeps the lui after the stores around it. */
-        __asm__ volatile("lui %0, 0x437f" : "=r"(unit));
-        __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
-    }
-    {
-        /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
-        register u64 guard __asm__("$7") = 0x4580000045800000ULL;
-        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
-    }
+    VU0_SET_I_255();
+    VU0_SET_GUARD_BAND(20);
     __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0");
     LOAD_ROWS(13, 14, 15, 16, light);
     color[0] = 128.0f;

@@ -204,24 +204,13 @@ void DRAW_SHARD(OmdH *mesh, OmdH *overlayMesh, ShardMatrix model, ShardMatrix no
     shift[1] = v;
     shift[2] = 0.0f;
     shift[3] = 0.0f;
-    {
-        /* DEBT(REG): retail builds I = 255.0f in a3 right before the ctc2. */
-        register u32 unit __asm__("$7");
-
-        /* DEBT(ORDER): keeps the lui after the vector stores. */
-        __asm__ volatile("lui %0, 0x437f" : "=r"(unit));
-        __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
-    }
+    VU0_SET_I_255();
     __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0\n\tlqc2 $vf25, 0(%0)\n\tlqc2 $vf12, 0(%1)\n\tlqc2 $vf19, 0(%2)"
                      :
                      : "r"(bias), "r"(scale), "r"(shift)
                      : "memory");
     __asm__ volatile("lqc2 $vf17, 0(%0)" : : "r"(fogParameters) : "memory");
-    {
-        /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
-        register u64 guard __asm__("$7") = 0x4580000045800000ULL;
-        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
-    }
+    VU0_SET_GUARD_BAND(20);
     __asm__ volatile("lqc2 $vf5, 0(%0)\n\tlqc2 $vf6, 16(%0)\n\tlqc2 $vf7, 32(%0)\n\tlqc2 $vf8, 48(%0)"
                      :
                      : "r"(normalMatrix)

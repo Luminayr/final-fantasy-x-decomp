@@ -59,12 +59,10 @@ void func_01B013C0(TargetMotion_09492 *s2)
     COPY_VEC4(v0, s2->pivot);
     {
         float one = 1.0f;
-        /* DEBT(REG): Keep a0 in $4 to avoid a register copy during setup. */
-        register float *a0 __asm__("$4") = v3;
         float *a2 = pv1;
         float *a1 = v0;
         v1[3] = one;
-        func_01B06080(a0, a1, a2);
+        func_01B06080(v3, a1, a2);
         v3[0] = 0.0f;
         {
             float *p760 = s2->approach;

@@ -46,7 +46,7 @@ typedef struct {
 
 #define ZERO_VF0(p, off) __asm__ volatile("sqc2 $vf0, " #off "(%0)" : : "r"(p) : "memory")
 
-void func_01B0C270(ArgC270 *arg) {
+int func_01B0C270(ArgC270 *arg) {
     Node_09621_c270 *s0 = arg->obj;
     Node_09621_c270 *parent = arg->parent;
     u8 *p;
@@ -95,13 +95,11 @@ void func_01B0C270(ArgC270 *arg) {
     {
         int a1 = 0;
         s32 a0 = s0->s134;
-        int r;
         f = arg->f8;
         s0->uEC = 0;
         s0->f68 = f;
         s0->fCC = f;
         func_001A9DB8(a0, a1);
-        r = func_001A9DB8(s0->s134, 1);
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        return func_001A9DB8(s0->s134, 1);
     }
 }

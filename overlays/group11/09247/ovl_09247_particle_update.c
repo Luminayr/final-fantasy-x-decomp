@@ -51,28 +51,27 @@ void func_01B04280(Update *ctx)
         u32 flags = o->flags;
         if (flags & 1) {
             int frames = o->remaining;
-            float *end = o->dst40;
-            /* DEBT(REG): Keep color in $6 for the VU0_LQC2_INPUTS operands. */
-            register float *color __asm__("$6") = o->color;
+            float *color = o->color;
             u16 previous = (u16)o->remaining;
-            /* DEBT(REG): Keep start in $4 for the VU0_LQC2_INPUTS operands. */
-            register float *start __asm__("$4") = o->col30;
-            /* DEBT(ORDER): Require previous at this point to constrain instruction scheduling. */
-            __asm__("");
+            float *start = o->col30;
+            float *end = o->dst40;
             framePair[0] = frames;
             framePair[1] = o->duration;
-            __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(color), "r"(start), "r"(end) : "memory"); /* DEBT(ORDER) */
-            __asm__ volatile("vitof0.xyzw $vf31xyzw, $vf31xyzw");
-            __asm__ volatile("vdiv Q, $vf31x, $vf31y");
-            __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(start) : "memory");
-            __asm__ volatile("lqc2 $vf29, 0(%0)" : : "r"(end) : "memory");
-            __asm__ volatile("vsub.xyzw $vf30xyzw, $vf30xyzw, $vf29xyzw");
-            __asm__ volatile("vwaitq");
-            __asm__ volatile("vmulq.xyzw $vf30xyzw, $vf30xyzw, Q");
-            __asm__ volatile("vadd.xyzw $vf29xyzw, $vf29xyzw, $vf30xyzw");
-            __asm__ volatile("vftoi12.xyzw $vf29xyzw, $vf29xyzw");
-            __asm__ volatile("vitof0.xyzw $vf29, $vf29");
-            __asm__ volatile("sqc2 $vf29, 0(%0)" : : "r"(color) : "memory");
+            __asm__ volatile("lqc2 $vf31, 0(%0)\n"
+                             "vitof0.xyzw $vf31xyzw, $vf31xyzw\n"
+                             "vdiv Q, $vf31x, $vf31y\n"
+                             "lqc2 $vf30, 0(%1)\n"
+                             "lqc2 $vf29, 0(%2)\n"
+                             "vsub.xyzw $vf30xyzw, $vf30xyzw, $vf29xyzw\n"
+                             "vwaitq\n"
+                             "vmulq.xyzw $vf30xyzw, $vf30xyzw, Q\n"
+                             "vadd.xyzw $vf29xyzw, $vf29xyzw, $vf30xyzw\n"
+                             "vftoi12.xyzw $vf29xyzw, $vf29xyzw\n"
+                             "vitof0.xyzw $vf29, $vf29\n"
+                             "sqc2 $vf29, 0(%0)"
+                             :
+                             : "r"(color), "r"(start), "r"(end)
+                             : "memory");
             if (frames == 0) {
                 o->flags &= ~1U;
             }

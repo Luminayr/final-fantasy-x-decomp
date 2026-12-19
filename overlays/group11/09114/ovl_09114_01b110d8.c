@@ -68,7 +68,7 @@ void func_01B11120(CameraFlag *a)
     }
 }
 
-void func_01B11168(CameraInit *a)
+int func_01B11168(CameraInit *a)
 {
     Node1168_09114_01b110d8 *n = a->object;
     Node1168_09114_01b110d8 *p = a->parent;
@@ -116,14 +116,11 @@ void func_01B11168(CameraInit *a)
     n->p134 = func_001CEA70(1, 0, 7);
     n->f6C = func_001AA038();
     {
-        int r;
         f = a->distance;
         n->fEC = 0.0f;
         n->fCC = n->f68 = f;
         func_001D9F08(1);
         func_001A9DB8(n->p134, 0);
-        r = func_001A9DB8(n->p134, 1);
-        /* DEBT(ORDER): Keep the second channel setup call before the function epilogue. */
-        __asm__("");
+        return func_001A9DB8(n->p134, 1);
     }
 }

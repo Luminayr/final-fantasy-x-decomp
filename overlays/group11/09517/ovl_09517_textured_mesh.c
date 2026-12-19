@@ -180,11 +180,7 @@ void func_01B00D40(void *unused, MdcHdr *mesh, Matrix model, Matrix texture, Mat
     __asm__ volatile("lqc2 $vf25, 0(%0)" : : "r"(bias) : "memory");
     __asm__ volatile("lqc2 $vf19, 0(%0)" : : "r"(scale) : "memory");
     __asm__ volatile("lqc2 $vf16, 0(%0)" : : "r"(positionScale) : "memory");
-    {
-        /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
-        register u64 guard __asm__("$7") = 0x4580000045800000ULL;
-        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
-    }
+    VU0_SET_GUARD_BAND(20);
     LOAD_ROWS(5, 6, 7, 8, texture);
     LOAD_ROWS(9, 10, 11, 12, texture2);
     bias[0] = u0;

@@ -9,8 +9,6 @@ extern void fn_5938(P8Task *);
 
 static inline float vu0_vec3_len(float *v)
 {
-    /* DEBT(REG): Transfer QMFC2 bits through a3 to MTC1. */
-    register u32 bits __asm__("$7");
     float f;
     __asm__ volatile("lqc2     $vf1, 0(%1)\n"
                      "vmul.xyz $vf1, $vf1, $vf1\n"
@@ -19,11 +17,11 @@ static inline float vu0_vec3_len(float *v)
                      "vsqrt    Q, $vf1x\n"
                      "vwaitq\n"
                      "vaddq.x  $vf1, $vf0, Q\n"
-                     "qmfc2    %0, $vf1"
-                     : "=r"(bits)
+                     "qmfc2    $7, $vf1\n"
+                     "mtc1     $7, %0"
+                     : "=f"(f)
                      : "r"(v)
-                     : "memory");
-    __asm__ volatile("mtc1 %1, %0" : "=f"(f) : "r"(bits));
+                     : "$7", "memory");
     return f;
 }
 

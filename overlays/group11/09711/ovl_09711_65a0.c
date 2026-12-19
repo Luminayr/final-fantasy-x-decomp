@@ -10,9 +10,9 @@ extern int D_01B1D4A4;
 extern int D_01B1D4A8;
 
 int func_01B060D0(void);
-void func_01B064B0(StepEnt *);
+int func_01B064B0(StepEnt *);
 
-void func_01B065A0(void)
+int func_01B065A0(void)
 {
     int v;
 
@@ -23,8 +23,7 @@ void func_01B065A0(void)
             D_01B1D4A0++;
             D_01B1D4A4 = 0;
             D_01B1D4A8++;
-            func_01B064B0(D_01B1D4A0);
-            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            return func_01B064B0(D_01B1D4A0);
         }
     }
 }

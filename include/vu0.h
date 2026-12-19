@@ -50,6 +50,11 @@
 #define MMI_COPY_VEC_A3(dst, src) \
     __asm__ volatile("lq $7, 0(%1)\n\tsq $7, 0(%0)" : : "r"(dst), "r"(src) : "$7", "memory")
 
+/* VU0 setup immediates built through $a3 ($7), as the inline asm blocks of the mesh renderers do:
+ * the I register = 255.0f, and the 4096.0f, 4096.0f guard band in a vector register. */
+#define VU0_SET_I_255() __asm__ volatile("lui $7, 0x437f\n\tctc2 $7, $vi21" : : : "$7")
+#define VU0_SET_GUARD_BAND(vf) __asm__ volatile("dli $7, 0x4580000045800000\n\tqmtc2 $7, $vf" #vf : : : "$7")
+
 /* DEBT(ORDER): prepare the other addresses of an inline VU operation together. */
 #define VU0_LQC2_INPUTS(vf, p, p1, p2) __asm__ volatile("lqc2 $vf" #vf ", 0(%0)" : : "r"(p), "r"(p1), "r"(p2) : "memory")
 /* MMI shift by immediate: MMI_OPI("psrlw", d, a, 7) is `psrlw d, a, 7` */

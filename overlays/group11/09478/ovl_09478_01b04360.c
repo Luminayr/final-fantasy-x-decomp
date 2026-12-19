@@ -215,20 +215,9 @@ void func_01B04360(int unused, Entry *entry, Matrix normalMatrix, Matrix model, 
     scale[1] = 2.0f;
     scale[2] = 0.0f;
     scale[3] = 0.0f;
-    {
-        /* DEBT(REG): retail builds I = 255.0f in a3 right before the ctc2. */
-        register u32 unit __asm__("$7");
-
-        /* DEBT(ORDER): keeps the lui after the vector stores. */
-        __asm__ volatile("lui %0, 0x437f" : "=r"(unit));
-        __asm__ volatile("ctc2 %0, $vi21" : : "r"(unit));
-    }
+    VU0_SET_I_255();
     __asm__ volatile("vsub.xyzw $vf21, $vf0, $vf0\n\tlqc2 $vf25, 0(%0)\n\tlqc2 $vf16, 0(%1)" : : "r"(v), "r"(scale) : "memory");
-    {
-        /* DEBT(REG): retail builds the 4096,4096 guard band in a3. */
-        register u64 guard __asm__("$7") = 0x4580000045800000ULL;
-        __asm__ volatile("qmtc2 %0, $vf20" : : "r"(guard));
-    }
+    VU0_SET_GUARD_BAND(20);
 
     pkt = (Qword *)0x70000000;
     p = (Qword *)0x70000010;

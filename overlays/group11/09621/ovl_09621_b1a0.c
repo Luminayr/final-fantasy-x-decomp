@@ -34,18 +34,21 @@ void func_01B0B1A0(TransitionCommand *command)
         float *delta = transition->delta;
         float *end = transition->end;
         float *start = transition->start;
-        /* DEBT(REG): Keep nextDelta in $3 for the VU0_SQC2_NR operands. */
-        register float *nextDelta __asm__("$3") = transition->delta2;
-        /* DEBT(REG): Keep nextEnd in $2 for the VU0_LQC2 operands. */
-        register float *nextEnd __asm__("$2") = transition->end2;
+        float *nextDelta = transition->delta2;
+        float *nextEnd = transition->end2;
         transition->flags &= ~1U;
-        VU0_KE_SUB_XYZW(delta, end, start);
-        __asm__ volatile("lqc2     $vf31, 0(%0)\n"
-                         "lqc2     $vf30, 0(%1)\n"
-                         "vsub.xyzw $vf31, $vf31, $vf30"
+        __asm__ volatile("lqc2     $vf31, 0(%1)\n"
+                         "lqc2     $vf30, 0(%2)\n"
+                         "vsub.xyzw $vf31, $vf31, $vf30\n"
+                         "sqc2     $vf31, 0(%0)\n"
+                         "lqc2     $vf31, 0(%4)\n"
+                         "lqc2     $vf30, 0(%5)\n"
+                         "vsub.xyzw $vf31, $vf31, $vf30\n"
+                         ".set noreorder\n"
+                         "sqc2     $vf31, 0(%3)\n"
+                         ".set reorder"
                          :
-                         : "r"(nextEnd), "r"(nextStart)
+                         : "r"(delta), "r"(end), "r"(start), "r"(nextDelta), "r"(nextEnd), "r"(nextStart)
                          : "memory");
-        __asm__ volatile(".set noreorder\n\tsqc2 $vf31, 0(%0)\n\t.set reorder" : : "r"(nextDelta) : "memory");
     }
 }
