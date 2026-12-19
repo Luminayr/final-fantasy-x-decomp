@@ -440,9 +440,10 @@ typedef char OmdDrawRecordCheck[
  * delay slots; trapping add/addi arithmetic; explicit nop padding. Borrows callee-saved $16-$18 as extra scratch:
  * saved to the scratchpad on entry and restored on exit. */
 #define OP_MD_DRAW_TRI_UNLIT(prim, count, spr, vtx_buf) \
-    __asm__ volatile( \
-        ".set noreorder\n\t" \
-        OP_MD_SAVE_S012_ASM(%2, %4) \
+    { \
+        __asm__ volatile(OP_MD_SAVE_S012_ASM(%0, %1) : : "r"(spr), "i"(offsetof(ModelRenderScratch, savedS2)) : "memory"); \
+        __asm__ volatile( \
+            ".set noreorder\n\t" \
         "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -664,17 +665,18 @@ typedef char OmdDrawRecordCheck[
         OP_MD_LOAD_S012_ASM(%2, %4) \
         ".set reorder\n\t" \
         : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), OP_MD_DRAW_OFFSETS \
-        : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
+        : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$16", "$17", "$18", "memory"); \
+    }
 
 /* INLINE_ASM: Clip, project, light and emit triangles as GIF packets. Evidence: vnop padding for VU0 pipeline
  * hazards; COP2 macro-mode instructions, which ee-gcc never emits; MMI/128-bit instructions; .set noreorder with
  * hand-filled delay slots; trapping add/addi arithmetic; explicit nop padding. Borrows callee-saved $16-$18 as extra
  * scratch: saved to the scratchpad on entry and restored on exit. */
 #define OP_MD_DRAW_TRI_LIT(prim, count, spr, vtx_buf, norm_buf) \
-    __asm__ volatile( \
-        ".set noreorder\n\t" \
-        "1:\n\t" \
-        OP_MD_SAVE_S012_ASM(%2, %5) \
+    { \
+        __asm__ volatile(OP_MD_SAVE_S012_ASM(%0, %1) : : "r"(spr), "i"(offsetof(ModelRenderScratch, savedS2)) : "memory"); \
+        __asm__ volatile( \
+            ".set noreorder\n\t" \
         "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -909,7 +911,8 @@ typedef char OmdDrawRecordCheck[
         OP_MD_LOAD_S012_ASM(%2, %5) \
         ".set reorder\n\t" \
         : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(norm_buf), OP_MD_DRAW_OFFSETS \
-        : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
+        : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$16", "$17", "$18", "memory"); \
+    }
 
 /* INLINE_ASM: Spin until GIF DMA (D2_CHCR.STR) is idle. Evidence: the D2_CHCR address is rebuilt inside the loop and
  * the delay slot holds an explicit nop; C hoists the address out of the loop (LEV 7/14). */
@@ -3143,9 +3146,10 @@ typedef char OmdDrawRecordCheck[
  * pipeline hazards; .set noreorder with hand-filled delay slots; trapping add/addi; MMI/128-bit and COP2 macro-mode
  * instructions. Borrows $16-$18 across the loop and saves/restores them at 0x3D0-0x3F0(spr). */
 #define OP_MD_DRAW_FOG_TRI_UNTEX(prim, count, spr, vtx_buf, fog_buf) \
-    __asm__ volatile( \
-        ".set noreorder\n\t" \
-        OP_MD_SAVE_S012_ASM(%2, %5) \
+    { \
+        __asm__ volatile(OP_MD_SAVE_S012_ASM(%0, %1) : : "r"(spr), "i"(offsetof(ModelRenderScratch, savedS2)) : "memory"); \
+        __asm__ volatile( \
+            ".set noreorder\n\t" \
         "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -3352,15 +3356,17 @@ typedef char OmdDrawRecordCheck[
         OP_MD_LOAD_S012_ASM(%2, %5) \
         ".set reorder\n\t" \
         : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_DRAW_OFFSETS \
-        : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
+        : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$16", "$17", "$18", "memory"); \
+    }
 
 /* INLINE_ASM: Clip, project and emit fogged textured triangles as GIF packets. Evidence: vnop padding for VU0 pipeline
  * hazards; .set noreorder with hand-filled delay slots; trapping add/addi; MMI/128-bit and COP2 macro-mode
  * instructions. Borrows $16-$18 across the loop and saves/restores them at 0x3D0-0x3F0(spr). */
 #define OP_MD_DRAW_FOG_TRI_TEX(prim, count, spr, vtx_buf, fog_buf) \
-    __asm__ volatile( \
-        ".set noreorder\n\t" \
-        OP_MD_SAVE_S012_ASM(%2, %5) \
+    { \
+        __asm__ volatile(OP_MD_SAVE_S012_ASM(%0, %1) : : "r"(spr), "i"(offsetof(ModelRenderScratch, savedS2)) : "memory"); \
+        __asm__ volatile( \
+            ".set noreorder\n\t" \
         "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -3599,15 +3605,17 @@ typedef char OmdDrawRecordCheck[
         OP_MD_LOAD_S012_ASM(%2, %5) \
         ".set reorder\n\t" \
         : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_DRAW_OFFSETS \
-        : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
+        : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$16", "$17", "$18", "memory"); \
+    }
 
 /* INLINE_ASM: Clip, project and emit fogged untextured quads as GIF packets. Evidence: vnop padding for VU0 pipeline
  * hazards; .set noreorder with hand-filled delay slots; trapping add/addi; MMI/128-bit and COP2 macro-mode
  * instructions. Borrows $16-$18 across the loop and saves/restores them at 0x3D0-0x3F0(spr). */
 #define OP_MD_DRAW_FOG_QUAD_UNTEX(prim, count, spr, vtx_buf, fog_buf) \
-    __asm__ volatile( \
-        ".set noreorder\n\t" \
-        OP_MD_SAVE_S012_ASM(%2, %5) \
+    { \
+        __asm__ volatile(OP_MD_SAVE_S012_ASM(%0, %1) : : "r"(spr), "i"(offsetof(ModelRenderScratch, savedS2)) : "memory"); \
+        __asm__ volatile( \
+            ".set noreorder\n\t" \
         "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -3843,15 +3851,17 @@ typedef char OmdDrawRecordCheck[
         OP_MD_LOAD_S012_ASM(%2, %5) \
         ".set reorder\n\t" \
         : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_DRAW_OFFSETS \
-        : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
+        : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$16", "$17", "$18", "memory"); \
+    }
 
 /* INLINE_ASM: Clip, project and emit fogged textured quads as GIF packets. Evidence: vnop padding for VU0 pipeline
  * hazards; .set noreorder with hand-filled delay slots; trapping add/addi; MMI/128-bit and COP2 macro-mode
  * instructions. Borrows $16-$18 across the loop and saves/restores them at 0x3D0-0x3F0(spr). */
 #define OP_MD_DRAW_FOG_QUAD_TEX(prim, count, spr, vtx_buf, fog_buf) \
-    __asm__ volatile( \
-        ".set noreorder\n\t" \
-        OP_MD_SAVE_S012_ASM(%2, %5) \
+    { \
+        __asm__ volatile(OP_MD_SAVE_S012_ASM(%0, %1) : : "r"(spr), "i"(offsetof(ModelRenderScratch, savedS2)) : "memory"); \
+        __asm__ volatile( \
+            ".set noreorder\n\t" \
         "lw $18, " OP_MD_SPR(flags) "(%2)\n\t" \
         "daddu $17, %3, $0\n\t" \
         "addiu $12, $0, 0x1000\n\t" \
@@ -4129,7 +4139,8 @@ typedef char OmdDrawRecordCheck[
         OP_MD_LOAD_S012_ASM(%2, %5) \
         ".set reorder\n\t" \
         : "+r"(prim), "+r"(count) : "r"(spr), "r"(vtx_buf), "r"(fog_buf), OP_MD_DRAW_OFFSETS \
-        : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "memory")
+        : "$2", "$3", "$4", "$5", "$6", "$7", "$8", "$9", "$10", "$11", "$12", "$13", "$14", "$15", "$16", "$17", "$18", "memory"); \
+    }
 
 /* INLINE_ASM: Scroll texture UVs for OT-buffered model primitives. Evidence: MMI/128-bit instructions (sq, dsll/dsra),
  * trapping add, and hand-scheduled 64-bit division sequence. */
