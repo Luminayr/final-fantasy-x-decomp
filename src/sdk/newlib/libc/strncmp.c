@@ -70,7 +70,7 @@ compare:
                     if (foldQuadword(value, left))
                         goto equal; /* DEBT(GOTO): preserve ee-gcc CFG */
                     first += 16;
-                    value = *(const volatile u_long128 *)first;
+                    value = *(const u_long128 *)first;
                     second += 16;
                     if (count < 16)
                         break;
@@ -139,7 +139,7 @@ scalar:
             register unsigned r __asm__("$2"); /* DEBT(REG): r in $2 holds the byte difference returned for the first mismatch. */
             unsigned l;
             r = *(const u8 *)right;
-            l = *(const volatile u8 *)left;
+            l = *(const u8 *)left;
             return l - r;
         }
     }
