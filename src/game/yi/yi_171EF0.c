@@ -851,7 +851,7 @@ int func_00173B30(u32 i)
     if (i >= D_00597F00.w687B8) {
         return -1;
     }
-    __asm__("" :  : "r"(i), "r"(&D_00597F00), "r"(k) : "$2", "$3");
+    __asm__("" :  : "r"(i), "r"(&D_00597F00), "r"(k)); /* DEBT(ORDER): keep branch and address setup instead of movn */
     return 0;
 }
 
