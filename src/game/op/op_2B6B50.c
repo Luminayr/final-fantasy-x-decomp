@@ -3300,16 +3300,16 @@ typedef struct {
 
 u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegArg)
 {
-    register OmdH *omd __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register s32 zVal __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register u32 alphaReg __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    OmdH *omd;
+    s32 zVal;
+    u32 alphaReg;
     register s32 count __asm__("$19"); /* DEBT(REG): pass the primitive count to the VU loop in $19. */
-    register u8 *spr2 __asm__("$20");
+    register u8 *spr2 __asm__("$20"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register u8 *spr __asm__("$21"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register OpMdDrawReq *reqBuf __asm__("$22"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    OpMdDrawReq *reqBuf;
     register u8 *normBuf __asm__("$23"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register OmdPrimH *prim __asm__("$24"); /* DEBT(REG): retain the advancing primitive cursor through the VU draw loop in $24. */
-    register u8 *vtxBuf __asm__("$25");
+    OmdPrimH *prim;
+    u8 *vtxBuf;
     u16 vertCnt;
     int spIdx;
     register s32 tmp3 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -3396,8 +3396,8 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
             w2 = *(u32 *)((u8 *)tmp3 + offsetof(GsEnvPacket, frame));
             q20 = *(u_long128 *)((u8 *)tmp3 + offsetof(GsEnvPacket, frame));
             MODEL_GS(spr)->setup.frame.low = w2;
-            MODEL_GS(spr)->setup.frame.high = alphaReg;
             __asm__("" : "+r"(q20) :  : "memory"); /* DEBT(ORDER): sw 0x434 before sd 0x438 */
+            MODEL_GS(spr)->setup.frame.high = alphaReg;
             MODEL_GS(spr)->setup.frame.reg = d28;
             MODEL_GS(spr)->restore.frame = q20;
 
@@ -3417,12 +3417,11 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
 
     prim = (OmdPrimH *)((u8 *)omd + omd->pa);
     vtxBuf = MODEL_RENDER(spr)->vertices;
-    __asm__("" : "=r"(zVal) : "r"(vtxBuf)); /* DEBT(ORDER): load vtxBuf before normBuf */
     normBuf = MODEL_RENDER(spr)->normals;
     OP_MD_LOAD_CLIP_BOUNDS(&D_004F43A0);
 
     {
-        register u32 r7 __asm__("$7"); /* DEBT(REG): pin to match ee-gcc register allocation */
+        register u32 r7 __asm__("$7"); /* DEBT(REG): ee-gcc 2.9 picks $7 over $8 for %hi(D_006F2E60) after OP_MD_KICK_STATE */
         register s64 r8 __asm__("$8"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
 next_prim:
@@ -3467,7 +3466,7 @@ next_prim:
             s32 c = D_006F2E60.submittedQuads;
             prim++;
             D_006F2E60.submittedQuads = c + count;
-            __asm__("" :  : "r"(r7)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : : "r"(r7)); /* DEBT(ORDER): reserve $7 so %hi(D_006F2E60) uses $8 */
         }
         OP_MD_DRAW_SHADOW_QUAD_UNTEX(prim, count, spr2, vtxBuf);
         goto next_prim;
@@ -3484,7 +3483,7 @@ next_prim:
             s32 c = D_006F2E60.submittedQuads;
             prim++;
             D_006F2E60.submittedQuads = c + count;
-            __asm__("" :  : "r"(r7), "r"(normBuf), "r"(omd), "r"(alphaReg), "r"(zVal));
+            __asm__("" : : "r"(r7), "r"(normBuf)); /* DEBT(ORDER): reserve $7 for %hi(D_006F2E60) and retain dead normBuf load in s7 */
         }
         OP_MD_DRAW_SHADOW_QUAD_TEX(prim, count, spr2, vtxBuf);
         goto next_prim;
