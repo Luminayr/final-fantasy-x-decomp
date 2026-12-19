@@ -300,7 +300,7 @@ void func_002B22F8(s32 x0, s32 n)
             /* DEBT(ORDER): DMA channel kick of the original asm block: order preserved,
              * including its unused `li $3, 4` */
             u32 addr;
-            volatile u32 *d;
+            volatile u32 *d; /* volatile: DMA D0_CHCR (VIF0) (HW MMIO) */
             u32 chcr;
             k0 = 0x70000000;
             *(u32 *)p = k0;

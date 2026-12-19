@@ -17,7 +17,7 @@ typedef struct Vu0RegisterState {
     u16 vi[16];
 } Vu0RegisterState;
 
-u32 func_002DC110(volatile u32 *p)
+u32 func_002DC110(volatile u32 *p) /* volatile: DMA CHCR register (HW MMIO) */
 {
     u32 old;
 

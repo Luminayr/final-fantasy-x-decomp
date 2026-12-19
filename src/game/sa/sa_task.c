@@ -17,7 +17,7 @@ INCLUDE_HASM("game/sa/sa_task", func_001715C0);
 
 
 /* Compact four 32-bit movie pixels to twelve RGB bytes in place. */
-void func_001715D8(const volatile u64 *src, u32 count);
+void func_001715D8(const u64 *src, u32 count);
 INCLUDE_HASM("game/sa/sa_task", func_001715D8);
 
 void func_00171648(s32 on)

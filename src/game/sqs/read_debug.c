@@ -240,7 +240,7 @@ typedef struct {
 extern char D_0078F330[][0x80];
 extern char D_006A3410[];
 extern char D_00573868[];
-extern volatile u8 D_0030DE34;
+extern volatile u8 D_0030DE34; /* volatile: CD/decode busy-wait completion flag */
 
 extern s32 func_00162D68(void);
 extern void func_00162E00(int);

@@ -36,7 +36,7 @@ void TkMenuCtrlHdd(Task *t)
         t->control.step = 1;
         break;
     case 1:
-        if (*(volatile s32 *)&D_00326FFC != 0) {
+        if (*(volatile s32 *)&D_00326FFC != 0) { /* volatile: async HDD copy task completion flag */
             TkMenuMainSleepMenu(0x14);
             TkMenuMainActiveMenu(1, 0);
         }

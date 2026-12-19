@@ -848,7 +848,7 @@ void func_00159148(char *a0, char *a1, int arg2)
     s0 = sa_task_buff_size_get(1);
     {
         SaTaskGroup *t = sa_task_init2(1, (void *)0x1B00000, 0);
-        s16 (*f10)(int) = *(s16 (*volatile *)(int))&D_0078E498.f10;
+        s16 (*f10)(int) = D_0078E498.f10;
         u8 *p68;
         register u8 *p6c __asm__("$3"); /* DEBT(REG): retain a separate v1 base for the second playback counter. */
         u8 *p50;

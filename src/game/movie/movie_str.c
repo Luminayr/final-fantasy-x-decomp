@@ -1030,7 +1030,7 @@ int func_0015E1D0(void *arg)
             *(u32 *)0x10002000 = 0x38000000;
             {
                 r2_5_1 = 0x10002010;
-                while (*(volatile s32 *)r2_5_1 < 0)
+                while (*(volatile s32 *)r2_5_1 < 0) /* volatile: IPU_CTRL (HW MMIO) */
                     ;
             }
             {
@@ -1043,7 +1043,7 @@ int func_0015E1D0(void *arg)
             func_0015F1F8(D_0030DDF4->decoded, 0x300);
             {
                 volatile u32 *p6 = (volatile u32 *)0x10002010; /* volatile: IPU_CTRL (HW MMIO) */
-                volatile u32 *p4;
+                volatile u32 *p4; /* volatile: IPU_CMD (HW MMIO) */
                 r2_3_1 = 0x01000000;
                 r2_3_1 = ctrl_flags + r2_3_1;
                 r2_5_1 = 0x20000000;

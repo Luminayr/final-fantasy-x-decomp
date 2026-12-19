@@ -721,7 +721,7 @@ QwPkt *cv_func_001239CC(QwPkt *, u8 *, s32) __asm__("func_001239CC");
 QwPkt *Ch_CreateVu1Packet(ChrEnt *arg)
 {
     u8 cur[3];
-    volatile s32 wait;
+    volatile s32 wait; /* volatile: Square DMA D9_CHCR busy-wait counter */
     s32 next;
     s32 last;
     ChrSlotData *hdr = arg->data;

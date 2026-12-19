@@ -22,7 +22,7 @@ int func_0010D008(void)
     return 0;
 }
 
-extern volatile int D_003036F4;
+extern volatile int D_003036F4; /* volatile: VIF1 interrupt counter */
 
 int func_0010D048(void)
 {

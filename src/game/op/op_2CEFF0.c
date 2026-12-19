@@ -244,7 +244,7 @@ void func_002CF388(u8 *addr, int n_, int tbp_, int flag)
         k = 0x70000000;
         p->count.tag = k;
         {
-            volatile u32 *r;
+            volatile u32 *r; /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
             u32 v;
         wait:
             r = (volatile u32 *)0x1000A000; /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */

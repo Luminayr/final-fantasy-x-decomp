@@ -325,8 +325,8 @@ void func_00107D80(void)
 void func_002DCF48(void *dst, void *src);
 void func_00123EC4(const u16 *records, Vec4 *dst, const Vec4 *matrix);
 void func_00123CD8(const u16 *records, Vec4 *dst, const Vec4 *matrix);
-void func_00124260(const volatile u16 *records, Vec4 *dst, const Vec4 *matrix);
-void func_00124058(const volatile u16 *records, Vec4 *dst, const Vec4 *matrix);
+void func_00124260(const u16 *records, Vec4 *dst, const Vec4 *matrix);
+void func_00124058(const u16 *records, Vec4 *dst, const Vec4 *matrix);
 struct Vec4;
 void func_001243E8(struct Vec4 *vectors, int count);
 

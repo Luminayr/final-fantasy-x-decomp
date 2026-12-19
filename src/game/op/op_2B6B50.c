@@ -527,7 +527,7 @@ void func_002B7590(void *model, void *matrix, void *local, void *transform, void
         q += 0x30;
     }
     _b7590_func_002B2A80((u8 *)m, (q - (u8 *)m) / 16, 0, 0);
-    _b7590_func_002DCF48((u_long128 *)local, (const volatile u_long128 *)local);
+    _b7590_func_002DCF48((u_long128 *)local, (const u_long128 *)local);
     block.request.flags = 0x41C;
     block.request.workBuffer = packet;
     block.request.drawId = 0x88;
@@ -1341,7 +1341,7 @@ u8 *func_002B7FB0(OmdH *omd, OpMdDrawReq *reqArg)
 
 u8 *func_002BAF68(OmdH *omd, OpMdDrawReq *reqArg)
 {
-    volatile u32 savedPacket; /* 0x0($sp) — used by OP_MD_DRAW_OT_FOG_QUAD_TEX */
+    volatile u32 savedPacket; /* volatile: 0x0($sp) slot read/written directly by OP_MD_DRAW_OT_FOG_QUAD_TEX asm */
     u8 *reqPtr = (u8 *)reqArg;
     register u8 *spr2 __asm__("$19"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register u8 *spr __asm__("$20"); /* DEBT(REG): pin to match ee-gcc register allocation */
@@ -1591,7 +1591,7 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
 {
     u32 stackPad[8]; /* DEBT(PADDING): 0x0..0x1F($sp) — preserve original 0x150 stack frame */
     u8 mtxBuf[0x80]; /* 0x20..0x9F($sp) */
-    volatile u_long128 savedT9; /* 0xA0..0xAF($sp) — spilled $t9 across func_002B37A0 */
+    volatile u_long128 savedT9; /* volatile: 0xA0..0xAF($sp) slot spilled/restored directly by inline asm across func_002B37A0 */
     register u32 vcnt __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
     u8 *nbS1;
     OmdH *omd;

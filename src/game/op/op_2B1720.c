@@ -55,7 +55,7 @@ void func_002B17D0(void)
         D_003F3944 = o->packetCursor;
     }
     {
-        volatile u32 *t0p = &EE_T0_COUNT;
+        volatile u32 *t0p = &EE_T0_COUNT; /* volatile: EE T0_COUNT (HW MMIO) */
         D_003F3948 = 0;
         D_00551C98 = *t0p - t0;
     }

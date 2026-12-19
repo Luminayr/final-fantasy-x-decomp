@@ -5,10 +5,10 @@
 #include "ffx/atel_chr_cmd.h"
 #include "ffx/atel_actor_table.h"
 
-void func_00124058(const volatile u16 *records, Vec4 *dst, const Vec4 *matrix);
+void func_00124058(const u16 *records, Vec4 *dst, const Vec4 *matrix);
 INCLUDE_HASM("game/chr/chr_124058", func_00124058);
 
-void func_00124260(const volatile u16 *records, Vec4 *dst, const Vec4 *matrix);
+void func_00124260(const u16 *records, Vec4 *dst, const Vec4 *matrix);
 INCLUDE_HASM("game/chr/chr_124058", func_00124260);
 
 __asm__(".align 3");
