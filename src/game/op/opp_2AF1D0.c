@@ -194,8 +194,10 @@ void func_002B56D8(void *a, void *b, void *c);
 static inline u_long128 oppLineColor(u32 rgba)
 {
     u_long128 color;
-    __asm__ volatile("pextlb %0, $0, %1" : "=r"(color) : "r"(rgba));
-    __asm__ volatile("pextlh %0, $0, %1" : "=r"(color) : "r"(color));
+    __asm__ volatile("pextlb %0, $0, %1\n\t"
+                     "pextlh %0, $0, %0"
+                     : "=r"(color)
+                     : "r"(rgba));
     return color;
 }
 
@@ -604,8 +606,8 @@ void func_002AFDC0(ScriptThread *o, OpusPool *b)
     __asm__("" : "+r"(a1), "+r"(params) :  : "memory"); /* DEBT(ORDER): Load the work buffer before clearing the specular color. */
     {
         /* DEBT(ORDER): fetch the cursor before publishing the draw parameters. */
-        volatile OpusPool *source = b;
-        volatile OpMdDrawReq *draw = req;
+        OpusPool *source = b;
+        OpMdDrawReq *draw = req;
         packet = source->packetCursor;
         draw->x40 = params;
     }
@@ -675,9 +677,9 @@ void *func_002B0178(OpMdDrawReq *d, ScriptThread *arg1, OpusPool *p2, ScriptSub 
     v1 = *(u16 *)&p3->data.draw.mode.drawId;
     *(u32 *)&d->packet = v0;
     d->drawId = v1;
-    *(volatile void **)&d->lightPositions = (Vec4 *)p40;
-    *(volatile void **)&d->localMatrix = p80;
-    *(volatile void **)&d->matrix = pC0;
+    d->lightPositions = (Vec4 *)p40;
+    d->localMatrix = p80;
+    d->matrix = pC0;
     d->secondMatrix = 0;
     d->textureOffsets.packed = 0;
     d->x40 = 0;
@@ -1023,16 +1025,16 @@ void *rcefChrDraw(OpMdDrawReq *a0, ScriptThread *a1, OpusPool *a2, ScriptSub *a3
     a0->x40 = params;
     *(volatile u32 *)&a0->packet = pkt;
     a0->drawId = v1;
-    *(volatile void **)&a0->lightPositions = (Vec4 *)p40;
-    *(volatile void **)&a0->localMatrix = p80;
-    *(volatile void **)&a0->matrix = pC0;
+    a0->lightPositions = (Vec4 *)p40;
+    a0->localMatrix = p80;
+    a0->matrix = pC0;
     a0->secondMatrix = 0;
     {
         unsigned long *pair = &a0->geometry.packed;
         *pair = 0;
     }
     __asm__("" : "+r"(a0)); /* DEBT(ORDER): clear point data before light colours */
-    *(volatile void **)&a0->lightColors = r_a1;
+    a0->lightColors = (Vec4 *)r_a1;
     hd = owu_chr_hd[a3->characterId];
     Ch_TextureLoadImage(hd, -1);
     func_0010D4D8(hd, -1);
