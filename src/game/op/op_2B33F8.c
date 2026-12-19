@@ -490,7 +490,7 @@ static inline int opRandomInteger(int range, int signedRange)
 {
     register s32 input __asm__("$6") = range; /* DEBT(REG): input in $6 holds the integer range transferred to the VU before scaling. */
     register s64 result __asm__("$7"); /* DEBT(REG): result in $7 holds the vector-unit result before narrowing it to a scalar integer. */
-    register s32 integer __asm__("$7"); /* DEBT(REG): integer in $7 holds the low word of the random result returned to the caller. */
+    s32 integer;
     __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(input));
     advanceOpRandom(signedRange, OP_RANDOM_INT, 0);
     __asm__ volatile("vmul.x   $vf30, $vf31, $vf30\n"
@@ -501,7 +501,7 @@ static inline int opRandomInteger(int range, int signedRange)
     if (signedRange) {
         result = (s32)result;
     }
-    __asm__("" : "=r"(integer) : "r"(result)); /* DEBT(FAKE): Expose integer from result without emitting a move. */
+    __asm__("" : "=r"(integer) : "0"(result)); /* DEBT(FAKE): Narrow s64 result to s32 without re-sign-extending. */
     return integer;
 }
 

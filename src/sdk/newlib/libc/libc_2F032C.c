@@ -65,7 +65,7 @@ char *func_002F0458(const char *string, int c)
                 MMI_OP3V("pand", inverse, inverse, quadSigns);
                 ones = 0x0101010101010101UL;
                 MMI_OP3V("pcpyud", matchHigh, inverse, target);
-                __asm__("" : "=r"(matchLow)); /* DEBT(FAKE): Expose matchLow from inverse without emitting a move. */
+                __asm__("" : "=r"(matchLow) : "0"(inverse)); /* DEBT(FAKE): Expose matchLow from inverse without emitting a move. */
                 matchLow = matchHigh | matchLow;
                 if (matchLow)
                     break;

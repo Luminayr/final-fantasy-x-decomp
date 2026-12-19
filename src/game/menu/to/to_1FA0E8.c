@@ -69,9 +69,8 @@ void func_001FA548(int x, int y, int w, int h)
         func_001FDD78(0xCA, xx, y + t->h, ww, h - t->h, D_003241C4, D_003241C4);
     } else {
         register int xx __asm__("$18") = rx;
-        int c8;
-        __asm__("" : "+r"(xx), "=r"(c8));
-        func_001FE298(c8, xx, y, 0, 0, D_003241C4, D_003241C4);
+        func_001FE298(0xC8, xx, y, 0, 0, D_003241C4, D_003241C4);
+        __asm__("" : "+r"(xx)); /* DEBT(ORDER): keep x copy in s2 across draw calls */
         {
             register int tw __asm__("$7") = t->w;
             func_001FE298(0xC9, xx + tw, y, w - tw, 0, D_003241C4, D_003241C8);
