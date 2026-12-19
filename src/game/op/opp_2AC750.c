@@ -16,28 +16,26 @@ extern float D_004F4010[];
 s32 Sg_GetCurExecFrames(void);
 
 #define OPP_M_COPY(d_, s_) \
-    do { \
-        MMI_ASM_LQ_IN2(2, 0, 1, d_, s_); \
-        MMI_ASM_LQ(3, 0x10, s_); \
-        MMI_ASM_LQ(4, 0x20, s_); \
-        MMI_ASM_LQ(5, 0x30, s_); \
-        MMI_ASM_SQ(2, 0, d_); \
-        MMI_ASM_SQ(3, 0x10, d_); \
-        MMI_ASM_SQ(4, 0x20, d_); \
-        MMI_ASM_SQ(5, 0x30, d_); \
-    } while (0)
+    __asm__ volatile("lq       $2, 0x00(%1)\n\t" \
+                     "lq       $3, 0x10(%1)\n\t" \
+                     "lq       $4, 0x20(%1)\n\t" \
+                     "lq       $5, 0x30(%1)\n\t" \
+                     "sq       $2, 0x00(%0)\n\t" \
+                     "sq       $3, 0x10(%0)\n\t" \
+                     "sq       $4, 0x20(%0)\n\t" \
+                     "sq       $5, 0x30(%0)" \
+                     : \
+                     : "r"(d_), "r"(s_) \
+                     : "$2", "$3", "$4", "$5", "memory")
 
 void func_002AC750(u16 id)
 {
     ScriptThread *th = func_002B3888(0x400);
-    /* DEBT(REG): Preserve the pool across draw calls. */
-    register OpusPool *r __asm__("$18");
+    OpusPool *r;
     /* DEBT(REG): Keep the slot base live across callbacks. */
     register ScriptSub *base __asm__("$21");
-    /* DEBT(REG): Reuse the matrix destination across copies. */
-    register float *m __asm__("$19");
-    /* DEBT(REG): Preserve the draw list across handlers. */
-    register s16 *seq __asm__("$20");
+    float *m;
+    s16 *seq;
     s32 i;
     ScriptSub *sub;
     u32 c;
@@ -95,9 +93,6 @@ void func_002AC750(u16 id)
                 tb[c](th, r);
             } else {
                 D_003736C0[c](th, r);
-                /* DEBT(FAKE): Extra uses make GCC prioritize the resident table over the alternate matrix. */
-                __asm__("" : : "r"(D_003736C0), "r"(D_003736C0), "r"(D_003736C0),
-                               "r"(D_003736C0), "r"(D_003736C0));
             }
             n = (u16)th->listCursor + 1;
             th->listCursor = n;
@@ -363,15 +358,6 @@ typedef struct {
 #define ACD_V(T, x) (*(T volatile *)&(x))
 /* DEBT(ORDER): empty asm statement, a scheduling barrier */
 #define ACD_SEQ() __asm__("")
-/* DEBT(FAKE): assembler directives only (no instruction). The original asm block was written in noreorder mode and
- * its `b` has the `vdiv` of the other path in the delay slot, so the vdiv ALSO EXECUTES on the zero path, which the
- * C below does not say (harmless: Q is not read on that path). That single vdiv is both the delay slot of `b` and the
- * target of the `bnez`; gas in reorder mode never emits that (it swaps to `b; vmove`, LEV 2) and gcc never puts an
- * asm statement or label in a filled slot, so honest C must run vdiv on both paths explicitly, which gives two
- * vdivs, 308 instead of 307 instructions (LEV 11). Kept by user decision (2026-12-08). */
-#define ACD_NOREORDER() __asm__ volatile(".set noreorder")
-#define ACD_REORDER() __asm__ volatile(".set reorder")
-
 /* DEBT(FAKE): This C reconstruction reproduces handwritten assembly for assembler delay-slot control, explicit nop padding. */
 void func_002ACD20(ScriptThread *th_, OpusPool *b_)
 {
@@ -541,36 +527,41 @@ void func_002ACD20(ScriptThread *th_, OpusPool *b_)
             r2 = idx % d;
             r2 *= sizeof(OpFifoPoint);
             r3 = (u32)TRAIL_POINT_AT(base, r2);
-            __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(r3), "r"(q), "r"(kk) : "memory");
-            __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(q) : "memory");
-            __asm__ volatile("mfc1 %0, %1" : "=r"(z) : "f"(t));
-            __asm__ volatile("qmtc2.ni %0, $vf28" : : "r"(z));
-            __asm__ volatile("vsub.xyz $vf26, $vf30, $vf31");
-            __asm__ volatile("vmul.xyz $vf29, $vf26, $vf26");
-            __asm__ volatile("vaddy.x $vf29, $vf29, $vf29y");
-            __asm__ volatile("vaddz.x $vf29, $vf29, $vf29z");
-            __asm__ volatile("vsqrt Q, $vf29x");
-            __asm__ volatile("vsubw.x $vf27, $vf28, $vf31w");
-            __asm__ volatile("vwaitq");
-            __asm__ volatile("vaddq.x $vf29, $vf0, Q");
-            __asm__ volatile("qmfc2.ni %0, $vf29" : "=r"(z));
-            if ((s32)z != 0) {
-                goto nz;
-            }
-            __asm__ volatile("vmove.xyzw $vf26, $vf0");
-            ACD_NOREORDER();
-            goto join;
-        nz:
-            __asm__ volatile("vdiv Q, $vf27x, $vf29x");
-            ACD_REORDER();
-            __asm__ volatile("vwaitq\n"
-                             "vmulq.xyz $vf26, $vf26, Q");
-        join:
-            __asm__ volatile("vadd.xyz $vf26, $vf26, $vf31\n"
-                             "sqc2     $vf26, 0xF0(%0)\n"
-                             "nop"
-                             :
-                             : "r"(th)
+            __asm__("" : : "r"(kk)); /* DEBT(FAKE): preserve dead scratchpad address load in a0 */
+            /* INLINE_ASM: Interpolate between adjacent trail FIFO points in VU0 and store result to th->mC0[3].
+             * Evidence (docs/ASM_POLICY.md §6 rule 2): `.set noreorder` branch `b 2f` shares `vdiv` in its
+             * delay slot with the `bnez` target `1:`, plus explicit trailing `nop`. */
+            __asm__ volatile(".set noreorder\n\t"
+                             "lqc2       $vf31, 0(%1)\n\t"
+                             "lqc2       $vf30, 0(%2)\n\t"
+                             "mfc1       %0, %3\n\t"
+                             "qmtc2.ni   %0, $vf28\n\t"
+                             "vsub.xyz   $vf26, $vf30, $vf31\n\t"
+                             "vmul.xyz   $vf29, $vf26, $vf26\n\t"
+                             "vaddy.x    $vf29, $vf29, $vf29y\n\t"
+                             "vaddz.x    $vf29, $vf29, $vf29z\n\t"
+                             "vsqrt      Q, $vf29x\n\t"
+                             "vsubw.x    $vf27, $vf28, $vf31w\n\t"
+                             "vwaitq\n\t"
+                             "vaddq.x    $vf29, $vf0, Q\n\t"
+                             "qmfc2.ni   %0, $vf29\n\t"
+                             "dsll32     %0, %0, 0\n\t"
+                             "dsra32     %0, %0, 0\n\t"
+                             "bnez       %0, 1f\n\t"
+                             "nop\n\t"
+                             "vmove.xyzw $vf26, $vf0\n\t"
+                             "b          2f\n"
+                             "1:\n\t"
+                             "vdiv       Q, $vf27x, $vf29x\n\t"
+                             "vwaitq\n\t"
+                             "vmulq.xyz  $vf26, $vf26, Q\n"
+                             "2:\n\t"
+                             "vadd.xyz   $vf26, $vf26, $vf31\n\t"
+                             "sqc2       $vf26, 0xF0(%4)\n\t"
+                             "nop\n\t"
+                             ".set reorder"
+                             : "=&r"(z)
+                             : "r"(r3), "r"(q), "f"(t), "r"(th)
                              : "memory");
         }
         n0 = (s32)th->scratch.bytes;
@@ -986,29 +977,32 @@ void opp_anm_yodare(ScriptThread *th_, OpusPool *b_)
                                  :
                                  : "f"(t)
                                  : "$2");
-                __asm__ volatile("vsub.xyz $vf26, $vf30, $vf31");
-                __asm__ volatile("vmul.xyz $vf29, $vf26, $vf26");
-                __asm__ volatile("vaddy.x $vf29, $vf29, $vf29y");
-                __asm__ volatile("vaddz.x $vf29, $vf29, $vf29z");
-                __asm__ volatile("vsqrt Q, $vf29x");
-                __asm__ volatile("vsubw.x $vf27, $vf28, $vf31w");
-                __asm__ volatile("vwaitq");
-                __asm__ volatile("vaddq.x $vf29, $vf0, Q");
+                /* INLINE_ASM: Interpolate between adjacent trail FIFO points in VU0 and store result to th->mC0[3].
+                 * Evidence (docs/ASM_POLICY.md §6 rule 2): `.set noreorder` branch `b 2f` shares `vdiv` in its
+                 * delay slot with the `bnez` target `1:`, plus explicit trailing `nop`. */
                 __asm__ volatile(".set noreorder\n\t"
-                                 "qmfc2.ni $2, $vf29\n\t"
-                                 "dsll32   $2, $2, 0\n\t"
-                                 "dsra32   $2, $2, 0\n\t"
-                                 "bnez     $2, 1f\n\t"
+                                 "vsub.xyz   $vf26, $vf30, $vf31\n\t"
+                                 "vmul.xyz   $vf29, $vf26, $vf26\n\t"
+                                 "vaddy.x    $vf29, $vf29, $vf29y\n\t"
+                                 "vaddz.x    $vf29, $vf29, $vf29z\n\t"
+                                 "vsqrt      Q, $vf29x\n\t"
+                                 "vsubw.x    $vf27, $vf28, $vf31w\n\t"
+                                 "vwaitq\n\t"
+                                 "vaddq.x    $vf29, $vf0, Q\n\t"
+                                 "qmfc2.ni   $2, $vf29\n\t"
+                                 "dsll32     $2, $2, 0\n\t"
+                                 "dsra32     $2, $2, 0\n\t"
+                                 "bnez       $2, 1f\n\t"
                                  "nop\n\t"
                                  "vmove.xyzw $vf26, $vf0\n\t"
-                                 "b        2f\n"
+                                 "b          2f\n"
                                  "1:\n\t"
-                                 "vdiv     Q, $vf27x, $vf29x\n\t"
+                                 "vdiv       Q, $vf27x, $vf29x\n\t"
                                  "vwaitq\n\t"
-                                 "vmulq.xyz $vf26, $vf26, Q\n"
+                                 "vmulq.xyz  $vf26, $vf26, Q\n"
                                  "2:\n\t"
-                                 "vadd.xyz $vf26, $vf26, $vf31\n\t"
-                                 "sqc2     $vf26, 0xF0(%0)\n\t"
+                                 "vadd.xyz   $vf26, $vf26, $vf31\n\t"
+                                 "sqc2       $vf26, 0xF0(%0)\n\t"
                                  "nop\n\t"
                                  ".set reorder"
                                  :
@@ -1103,19 +1097,21 @@ void *func_002B2F30(u8 *p, u32 col, u8 a2, u8 a3);
 void func_002AD890(ScriptThread *o, OpusPool *b)
 {
     ScriptSub *t = o->sub;
-    unsigned int limit;
     register int rgba __asm__("$6"); /* DEBT(REG): rgba in $6 holds the packed color returned by the vector calculation. */
 
-    __asm__ volatile("lqc2 $vf31, 0x40(%0)" : : "r"(t) : "memory");
-    limit = 0x437f0000;
-    __asm__ volatile("ctc2.ni %0, $vi21" : : "r"(limit));
-    __asm__ volatile("vsub.xyzw $vf30, $vf0, $vf0");
-    __asm__ volatile("vminii.xyzw $vf31, $vf31, I");
-    __asm__ volatile("vmax.xyzw $vf31, $vf31, $vf30");
-    __asm__ volatile("vftoi0.xyzw $vf31, $vf31");
-    __asm__ volatile("qmfc2.ni %0, $vf31" : "=r"(rgba));
-    __asm__ volatile("ppach %0, $0, %0" : "+r"(rgba));
-    __asm__ volatile("ppacb %0, $0, %0" : "+r"(rgba));
+    __asm__ volatile("lqc2        $vf31, 0x40(%1)\n\t"
+                     "lui         $2, 0x437f\n\t"
+                     "ctc2.ni     $2, $vi21\n\t"
+                     "vsub.xyzw   $vf30, $vf0, $vf0\n\t"
+                     "vminii.xyzw $vf31, $vf31, I\n\t"
+                     "vmax.xyzw   $vf31, $vf31, $vf30\n\t"
+                     "vftoi0.xyzw $vf31, $vf31\n\t"
+                     "qmfc2.ni    %0, $vf31\n\t"
+                     "ppach       %0, $0, %0\n\t"
+                     "ppacb       %0, $0, %0"
+                     : "=r"(rgba)
+                     : "r"(t)
+                     : "$2", "memory");
     b->packetCursor = func_002B2F30(b->packetCursor, rgba, t->a8.ub[0], t->a8.ub[1]);
 }
 
@@ -1136,7 +1132,6 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
     u8 *pkt;
     float one;
     float k;
-    float fx, fy;
     u32 c;
     s32 fl;
     u_long128 q;
@@ -1186,50 +1181,42 @@ void opp_dtt(ScriptThread *th, OpusPool *b)
     {
         u8 *v0p;
         u64 v0q;
-        register u32 v1 __asm__("$3"); /* DEBT(REG): Reuse v1 for the two dimensions and texture selector. */
-        float f0;
-        register float f1 __asm__("$f1"); /* DEBT(REG): Scale height in f1 while width remains in f2. */
+        u32 dim;
+        u32 t0;
+        float f1;
         float f2;
-        register float f3 __asm__("$f3"); /* DEBT(REG): Keep the Z offset in f3 until the flags store. */
-        register float f4 __asm__("$f4"); /* DEBT(REG): Keep the shared fixed-point conversion factor in f4. */
+        float f4;
 
         v0p = (u8 *)th->m2C0;
-        v1 = tp[1];
+        dim = tp[1];
         w->tbl = v0p;
         w->mtx = v0p;
         DTT_SEQ();
-        f2 = (float)(s32)v1;
+        f2 = (float)(s32)dim * k;
         f4 = 0.00390625f;
-        f0 = th->result.vectors[0].x;
-        f2 *= k;
-        DTT_SEQ();
-        v1 = tp[2];
-        w->offset[0] = f0;
-        f1 = (float)(s32)v1;
+        {
+            float ox = th->result.vectors[0].x;
+            DTT_SEQ();
+            dim = tp[2];
+            w->offset[0] = ox;
+        }
+        f1 = (float)(s32)dim;
         DTT_SEQ();
         v0q = g->frame.ad.data;
-        f0 = th->result.vectors[0].y;
-        v0q &= 0x1FF;
-        v1 = tp[0];
-        DTT_SEQ();
-        w->offset[1] = f0;
+        {
+            float oy = th->result.vectors[0].y;
+            v0q &= 0x1FF;
+            t0 = tp[0];
+            DTT_SEQ();
+            w->offset[1] = oy;
+        }
         f1 *= k;
         fl = (s32)v0q;
-        f3 = th->result.vectors[0].z;
+        w->offset[2] = th->result.vectors[0].z;
         w->offset[3] = 0.0f;
-        w->offset[2] = f3;
-        f0 = sub->params[0].w;
-        f2 *= f0;
-        f2 *= f4;
-        w->width = f2;
-        {
-            float scaleY = sub->params[0].w;
-            f0 = scaleY;
-        }
-        f1 *= f0;
-        f1 *= f4;
-        w->height = f1;
-        if (v1 != 0) {
+        w->width = f2 * sub->params[0].w * f4;
+        w->height = f1 * sub->params[0].w * f4;
+        if (t0 != 0) {
             if (fl == 0) {
                 fl = 0xD00;
             } else {
@@ -1308,12 +1295,10 @@ static inline void oppPolarPosition(ScriptThread *th, AnimWork *e)
 
     input.angle = e->position.parts.xyz[2];
     a = input.bits;
-    __asm__ volatile("qmtc2.ni %0, $vf31\n"
-                     "vftoi0.xyzw $vf31, $vf31"
-                     :
-                     : "r"(a));
-    __asm__ volatile("qmfc2.ni %0, $vf31"
-                     : "=r"(a));
+    __asm__ volatile("qmtc2.ni    %0, $vf31\n\t"
+                     "vftoi0.xyzw $vf31, $vf31\n\t"
+                     "qmfc2.ni    %0, $vf31"
+                     : "+r"(a));
     tb = eff_sin_t;
     /* DEBT(FAKE): hides the table address so that only its `lui` half is shared with the reload below */
     __asm__("" : "+r"(tb));
