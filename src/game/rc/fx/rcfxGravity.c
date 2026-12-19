@@ -52,10 +52,13 @@ void func_001A5358(RcfxForce *force, R2Obj1A44 *particles)
     if (nrm != 0) {
         for (i = 0; i < cnt; i++) {
             float f = func_0018F0E8(&t0, &nrm[i]);
-            __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(&nrm[i]), "r"(f), "r"(&t1) : "memory"); /* DEBT(ORDER) */
-            __asm__ volatile("qmtc2.ni %0, $vf30" : : "r"(f));
-            __asm__ volatile("vmulx.xyz $vf31, $vf31, $vf30x");
-            __asm__ volatile("sqc2 $vf31, 0(%0)" : : "r"(&t1) : "memory");
+            __asm__ volatile("lqc2     $vf31, 0(%0)\n\t"
+                             "qmtc2.ni %1, $vf30\n\t"
+                             "vmulx.xyz $vf31, $vf31, $vf30x\n\t"
+                             "sqc2     $vf31, 0(%2)"
+                             :
+                             : "r"(&nrm[i]), "r"(f), "r"(&t1)
+                             : "memory");
 
             __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(&dst[i]) : "memory");
             __asm__ volatile("lqc2 $vf30, 0(%0)" : : "r"(&t1) : "memory");

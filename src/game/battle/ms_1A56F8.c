@@ -1860,27 +1860,22 @@ ScriptSpline *func_001AA048(int side)
 /* DEBT(CAST) */
 void MsSetCameraMatrix(float f, s32 a, s32 b, s32 c, s32 d, s32 e) {
     s32 temp_4;
-    u_long128 *p;
-    /* DEBT(REG): Copy each camera quadword through t0. */
-    register u_long128 q __asm__("$8");
 
     temp_4 = a & 1;
     D_003142E0 = temp_4;
     if (temp_4 != 0) {
         func_002DD0C0(D_00314260, (void *) b);
         func_002DD0C0(D_003142A0, (void *) c);
-        p = D_0065FDD0;
-        /* DEBT(ORDER): Set the camera destination before reading the first quadword. */
-        __asm__("");
-        q = *(u_long128 *)d;
-        *p = q;
-        p++;
-        /* DEBT(ORDER): Complete the first copy before reading the second quadword. */
-        __asm__("");
-        q = *(u_long128 *)e;
-        *p = q;
-        /* DEBT(ORDER): Finish the camera stores before leaving this branch. */
-        __asm__("" :  : "r"(p));
+        __asm__ volatile("lq       $8, 0(%1)\n"
+                         "sq       $8, 0(%0)"
+                         :
+                         : "r"(&D_0065FDD0[0]), "r"(d)
+                         : "$8", "memory");
+        __asm__ volatile("lq       $8, 0(%1)\n"
+                         "sq       $8, 0(%0)"
+                         :
+                         : "r"(&D_0065FDD0[1]), "r"(e)
+                         : "$8", "memory");
         D_0065FDC0 = f;
     }
 }
@@ -1923,10 +1918,16 @@ int MsCameraReset(int id, int which) {
         rec = &cam->rec[which];
         ent = &cam->slotParams[k];
         area = &rec->area[k];
-        __asm__ volatile("lq $8, 0(%1)" : : "r"(rec->v20), "r"(area->v80) : "$8", "memory"); /* DEBT(ORDER) */
-        __asm__ volatile("sq $8, 0(%0)" : : "r"(rec->v20) : "memory");
-        __asm__ volatile("lq $8, 0(%1)" : : "r"(rec->v50), "r"(area->v80) : "$8", "memory"); /* DEBT(ORDER) */
-        __asm__ volatile("sq $8, 0(%0)" : : "r"(rec->v50) : "memory");
+        __asm__ volatile("lq       $8, 0(%1)\n\t"
+                         "sq       $8, 0(%0)"
+                         :
+                         : "r"(rec->v20), "r"(area->v80)
+                         : "$8", "memory");
+        __asm__ volatile("lq       $8, 0(%1)\n\t"
+                         "sq       $8, 0(%0)"
+                         :
+                         : "r"(rec->v50), "r"(area->v80)
+                         : "$8", "memory");
         if (which == 1) {
             cam->fC9C = ent->f1C;
             cam->fC98 = ent->f1C;
