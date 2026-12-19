@@ -716,14 +716,42 @@ int func_002B7E18(MdcHdr *mdc)
 }
 
 /* Transforms every vertex of every mesh of model and grows the box [min, max] (xyz) around them. */
+/* INLINE_ASM: Load 4x4 matrix m into $vf28-$vf31 and update min/max ($vf16/$vf17) across k vertices at v.
+ * Evidence (docs/ASM_POLICY.md §6 rule 2): COP2 macro-mode instructions, .set noreorder with trapping
+ * `addi %1, %1, -1` in the `blez` delay slot, and explicit alignment nop after the loop.
+ * Consumes: m (float[4][4]), v (Vec4 *, advanced in place), k (int, decremented in place).
+ * Produces: updated $vf16 (min xyz) and $vf17 (max xyz). */
+#define OP_MD_BBOX_TRANSFORM_VERTS(m, v, k) \
+    __asm__ volatile( \
+        ".set noreorder\n\t" \
+        "lqc2 $vf28, 0x0(%2)\n\t" \
+        "lqc2 $vf29, 0x10(%2)\n\t" \
+        "lqc2 $vf30, 0x20(%2)\n\t" \
+        "lqc2 $vf31, 0x30(%2)\n" \
+        "1:\n\t" \
+        "blez %1, 2f\n\t" \
+        "addi %1, %1, -1\n\t" \
+        "lqc2 $vf24, 0(%0)\n\t" \
+        "vmulax.xyzw ACC, $vf28, $vf24x\n\t" \
+        "vmadday.xyzw ACC, $vf29, $vf24y\n\t" \
+        "vmaddaz.xyzw ACC, $vf30, $vf24z\n\t" \
+        "vmaddw.xyzw $vf24, $vf31, $vf0w\n\t" \
+        "vmini.xyz $vf16, $vf16, $vf24\n\t" \
+        "vmax.xyz $vf17, $vf17, $vf24\n\t" \
+        "b 1b\n\t" \
+        "addiu %0, %0, 0x10\n\t" \
+        "nop\n" \
+        "2:\n\t" \
+        ".set reorder" \
+        : "+r"(v), "+r"(k) \
+        : "r"(m) \
+        : "memory")
+
 void func_002B7EA0(MdcHdr *model, void *view, float *min, float *max)
 {
     float m[4][4];
-    register OmdH *mesh __asm__("$16"); /* DEBT(REG): hold the OMD base while resolving the vertex table. */
-    register Vec4 *v __asm__("$17"); /* DEBT(REG): preserve the vertex cursor across the matrix call. */
-    register int k __asm__("$18"); /* DEBT(REG): count down vertices in the VU loop delay slot. */
-    register MdcModelEntry *part __asm__("$19"); /* DEBT(REG): retain the entry across matrix calls. */
     int n;
+    MdcModelEntry *part;
 
     min[2] = 16777216.0f;
     min[1] = 16777216.0f;
@@ -735,44 +763,14 @@ void func_002B7EA0(MdcHdr *model, void *view, float *min, float *max)
     VU0_LQC2(17, 0, max);
     n = model->count;
     part = model->entries;
-    if (n <= 0)
-        goto end; /* DEBT(GOTO): preserve ee-gcc CFG */
-next:
-    mesh = (OmdH *)part->pkt;
-    v = (Vec4 *)(mesh->va + (int)mesh);
-    k = mesh->vc;
-    func_002B56D8(m, view, part->mat);
-    VU0_LQC2(28, 0x0, m);
-    VU0_LQC2(29, 0x10, m);
-    VU0_LQC2(30, 0x20, m);
-    VU0_LQC2(31, 0x30, m);
-loop:
-    /* DEBT(FAKE): directives only. The original loop test was assembled in noreorder mode with the trapping
-     * decrement in the delay slot of the blez; gcc never puts an asm statement in a delay slot. */
-    __asm__ volatile(".set noreorder");
-    if (k <= 0)
-        goto done; /* DEBT(GOTO): preserve ee-gcc CFG */
-    __asm__ volatile("addi %0, %0, -1" : "+r"(k));
-    __asm__ volatile(".set reorder");
-    VU0_LQC2(24, 0, v);
-    VU0_OP("vmulax.xyzw ACC, $vf28, $vf24x");
-    VU0_OP("vmadday.xyzw ACC, $vf29, $vf24y");
-    VU0_OP("vmaddaz.xyzw ACC, $vf30, $vf24z");
-    VU0_OP("vmaddw.xyzw $vf24, $vf31, $vf0w");
-    VU0_OP("vmini.xyz $vf16, $vf16, $vf24");
-    VU0_OP("vmax.xyz $vf17, $vf17, $vf24");
-    v++;
-    goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
-    /* DEBT(FAKE): an empty loop; its loop note gives the label below the 8-byte loop alignment (the nop before it). */
-    do {
-    } while (0);
-done:
-    __asm__ volatile("" : "+r"(n)); /* DEBT(ORDER): count down after the inner loop, not in its exit delay slot. */
-    n--;
-    part++;
-    if (n > 0)
-        goto next; /* DEBT(GOTO): preserve ee-gcc CFG */
-end:
+    for (; n > 0; n--, part++) {
+        register OmdH *mesh __asm__("$16") = (OmdH *)part->pkt; /* DEBT(REG): retain mesh in s0 across the matrix call setup. */
+        Vec4 *v = (Vec4 *)(mesh->va + (int)mesh);
+        int k = mesh->vc;
+
+        func_002B56D8(m, view, part->mat);
+        OP_MD_BBOX_TRANSFORM_VERTS(m, v, k);
+    }
     VU0_SQC2(16, 0, min);
     VU0_SQC2(17, 0, max);
 }
@@ -1234,7 +1232,7 @@ u8 *func_002B7FB0(OmdH *omd, OpMdDrawReq *reqArg)
             count = prim->pc;
             {
                 register s32 c __asm__("$3") = D_006F2E60.submittedQuads; /* DEBT(REG): keep the submitted count in $3 across the adjacent packet operations. */
-                volatile u32 *savePtr = &savedPacket;
+                u32 *savePtr = &savedPacket;
                 u32 packetWord;
                 s32 pt;
                 s32 litVal;
@@ -3359,7 +3357,7 @@ u8 *func_002CBCC0(OmdH *omdArg, OpMdDrawReq *reqArg, s32 zValArg, u32 alphaRegAr
         if (n16 > 0) {
             count = 0;
             do {
-                *(volatile float *)(vp + 8) = zf;
+                *(float *)(vp + 8) = zf;
                 count++;
                 w2 = n16 >> 16;
                 vp += 0x10;
