@@ -214,9 +214,8 @@ extern void op_spline_xyz_table(void *, void *, int), op_spline_xyz(void *, floa
 extern s16 SCENE_GATHER_FRAME;
 /* VU0 square root of a float, as in VU0_ABM_SQRT; the float goes through a GPR in both directions.
  * DEBT(ORDER): memory clobber so memory reads keep the retail order around the block. */
-/* DEBT(FAKE): Inline VU0 square root sequence, including the encoded square root operation. */
 #define SQRT_FLOAT(r, x) \
-    __asm__ volatile("qmtc2.ni %1, $vf2\n\t.word 0x4A0203BD\n\tvwaitq\n\tvaddq.x $vf2, $vf0, Q\n\tqmfc2.ni %0, $vf2" \
+    __asm__ volatile("qmtc2.ni %1, $vf2\n\tvsqrt Q, $vf2x\n\tvwaitq\n\tvaddq.x $vf2, $vf0, Q\n\tqmfc2.ni %0, $vf2" \
                      : "=r"(r) \
                      : "r"(x) \
                      : "memory")
@@ -1111,7 +1110,6 @@ int UPDATE_FORMATION_SCENE(void)
             SCENE_SELECT_VIEW(1);
             SCENE_TARGET_CIRCLE(SCENE_TARGETS, SCENE_ACTOR_COUNT, formationCenter, 0, 0, 10.0f);
         }
-        do {} while (0); /* DEBT(FAKE): empty loop (likely an empty debug macro) gives retail's loop-align nop */
         if (!D_006A3BC4) {
             if (!SCENE_BURST_FRAME) {
     #ifndef SCENE_SHORT_OPENING

@@ -10,10 +10,17 @@ typedef struct {
     float fC;
 } Msg58F0;
 
+typedef struct Obj12E0_s Obj12E0;
+
+typedef struct {
+    Obj12E0 *p0;
+    Msg58F0 *p4;
+} Msg2_58F0;
+
 typedef struct {
     void *p0;
     void *p4;
-} Msg2_58F0;
+} Msg2V_58F0;
 
 typedef struct {
     u8 pad00[0x20];
@@ -114,10 +121,12 @@ void func_01B058F0(void **arg0)
         float v[4];
         Msg58F0 m;
     } u10;
-    union {
-        Msg2_58F0 m2;
-        Msg58F0 m4;
-    } u20;
+    struct {
+        Obj12E0 *p0;
+        Msg58F0 *p4;
+        float f8;
+        float fC;
+    } m20;
     void *m30[1];
     void *m34[1];
     void *m38[1];
@@ -165,8 +174,8 @@ retry:
                 u10.v[1] = func_001B5400(func_001CE940(D_01B00680));
             }
             {
-                Msg2_58F0 *p = &u20.m2;
-                u20.m2.p0 = p12e0;
+                Msg2V_58F0 *p = (Msg2V_58F0 *)&m20;
+                m20.p0 = (Obj12E0 *)p12e0;
                 p->p4 = u10.v;
                 func_01B0C420(p);
             }
@@ -204,55 +213,22 @@ retry:
             func_01B0F7C0(p);
         }
         {
-            float prod = invScale * -90000.0f;
             CamObj58F0 *cam = &D_01B00D10;
-            unsigned int flags = cam->b264;
-            register u32 hv1 __asm__("$3") = 0x01B00000; /* DEBT(REG): pin to match ee-gcc register allocation */
-            float offset = -12.0f;
-            float height;
-            u8 *resource;
-            int state;
-            int w200;
-            int w204;
-            u8 *p12e0;
-            Msg2_58F0 *p;
-            u32 ht1;
-            void *a0p;
-            __asm__("" :  :  : "$4", "$5"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            height = *(float *)(hv1 + 0x0670);
-            resource = (u8 *)0x01B00000;
-            state = D_01B01574;
-            __asm__ volatile("" : "+r"(resource) :  : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            flags &= 0xfc;
-            resource += 0x0B60;
-            w200 = 0x1c78;
-            w204 = 0x400;
-            {
-                register u32 hs1 __asm__("$17") = 0x01B00000; /* DEBT(REG): pin to match ee-gcc register allocation */
-                __asm__ volatile("" : "+r"(hs1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                cam->b264 = flags;
-                p12e0 = (u8 *)(hs1 + 0x12E0);
-            }
+            Msg2_58F0 *p = (Msg2_58F0 *)&m20;
+            int w200 = 0x1c78;
+            cam->b264 &= 0xfc;
+            cam->f1DC = D_01B00670[0];
+            cam->p15C = D_01B00B00 + 0x60;
+            cam->f1A4 = -12.0f;
+            cam->w204 = 0x400;
+            cam->f238 = invScale * -90000.0f;
             cam->w200 = w200;
-            __asm__("" :  :  : "$4"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            p = &u20.m2;
-            cam->w204 = w204;
-            __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            state++;
-            cam->f1DC = height;
-            ht1 = 0x01B00000;
-            __asm__("" :  :  : "$3", "$4", "$6", "$8"); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            cam->p15C = resource;
-            a0p = p;
-            cam->f1A4 = offset;
-            cam->f238 = prod;
-            __asm__ volatile("" : "+r"(a0p) : "m"(cam->f238)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            u20.m2.p0 = p12e0;
-            *(s32 *)(ht1 + 0x1578) = 0;
-            D_01B01574 = state;
+            D_01B01578 = 0;
+            D_01B01574++;
+            m20.p0 = (Obj12E0 *)D_01B012E0;
             p->p4 = &u10.m;
-            func_01B0C6C0(a0p);
-            u20.m2.p0 = p12e0;
+            func_01B0C6C0(p);
+            m20.p0 = (Obj12E0 *)D_01B012E0;
             p->p4 = &u10.m;
             func_01B0C420(p);
         }
@@ -284,8 +260,8 @@ retry:
         }
         func_002DCEC8(u10.v, D_01B00FC0);
         {
-            Msg2_58F0 *p = &u20.m2;
-            u20.m2.p0 = &D_01B00CE0;
+            Msg2V_58F0 *p = (Msg2V_58F0 *)&m20;
+            m20.p0 = (Obj12E0 *)&D_01B00CE0;
             p->p4 = D_01B00A98;
             func_01B10348(p);
         }
@@ -381,9 +357,9 @@ retry:
         float speed;
         func_002DCEC8(u10.v, D_01B00FC0);
         {
-            Msg2_58F0 *p = &u20.m2;
+            Msg2V_58F0 *p = (Msg2V_58F0 *)&m20;
             p->p4 = D_01B00A98;
-            u20.m2.p0 = &D_01B00CE0;
+            m20.p0 = (Obj12E0 *)&D_01B00CE0;
             func_01B10348(p);
         }
         func_002DD0B0(D_01B00CE0.pos, D_01B00CD0);
@@ -476,18 +452,18 @@ retry:
         func_002DD068(D_01B015B0, D_01B015B0, 0.95f);
         if (D_01B01580 >= 6.3f) {
             if (D_01B0157C != 0) {
-                Msg58F0 *p = &u20.m4;
-                u20.m4.p0 = &D_01B01220;
-                p->f8 = 0.02f;
-                p->fC = 1.0f;
+                Msg58F0 *p = (Msg58F0 *)&m20;
+                D_01B01220.f6C = 1.0f;
                 D_01B01220.f68 = 1.0f;
                 D_01B01220.f64 = 1.0f;
                 D_01B01220.f60 = 1.0f;
                 D_01B01220.f38 = 1.0f;
                 D_01B01220.f34 = 1.0f;
                 D_01B01220.f30 = 1.0f;
-                D_01B01220.f6C = 1.0f;
-                u20.m4.p4 = 0;
+                m20.p0 = (Obj12E0 *)&D_01B01220;
+                p->f8 = 0.02f;
+                p->fC = 1.0f;
+                m20.p4 = (Msg58F0 *)0;
                 func_01B0F8A0(p);
                 D_01B0157C = 0;
             }

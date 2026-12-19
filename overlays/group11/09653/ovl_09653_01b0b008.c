@@ -113,12 +113,12 @@ static inline void queryPosition(P5Chr *object, float *position) {
     func_01B10F60(&message);
 }
 
+typedef struct { SceneRotationNode *object; P6Node *parent; } TypedRotationInit;
 static inline void initRotation(SceneRotationNode *object, P6Node *parent) {
-    SceneCommand_09653 message;
-    SceneCommand_09653 *command = &message;
-    *(SceneRotationNode *volatile *)&message.rotation.object = object;
-    command->rotation.parent = parent;
-    func_01B156A8(command);
+    TypedRotationInit message;
+    message.object = object;
+    message.parent = parent;
+    func_01B156A8((SceneCommand_09653 *)&message);
 }
 typedef struct { P5Chr *character; s32 *angles; } CharacterRotation;
 static inline void queryRotation(P5Chr *p0, s32 *p4) {
@@ -190,8 +190,7 @@ static inline void initialize_target_group(TargetGroup *group, void *parent, s32
     message.parent = parent;
     message.sourceId = sourceId;
     message.flags = flags; 
-    /* DEBT(ORDER): Preserve the scalar store before setting the message owner. */
-    *(float volatile *)&message.heightOffset = heightOffset;
+    message.heightOffset = heightOffset;
     message.group = group; 
     message.w0C = groupArg;
     func_01B0D728(command);
@@ -364,8 +363,7 @@ void func_01B0B008(ArgB008 *s0)
         func_01B0A880(D_01B09DD0, p70a0);
         initVectorNode(p7340, &D_01B00D20);
         queryInitialPosition(p70a0, &p7340->vector[0]);
-        /* DEBT(ORDER): Constrain the scale store to occur between the output-vector and attachment calls. */
-        *(float volatile *)&p7340->vector[3] = f1_0;
+        p7340->vector[3] = f1_0;
         initRotation(&D_01B07760[0], &D_01B00D20);
         queryRotation(p70a0, &p7760->angles[0]);
         initialize_transform(p7fa0, &D_01B00D20, &D_01B00AC0, p7340, p7760, &D_01B00A60);
@@ -384,21 +382,10 @@ void func_01B0B008(ArgB008 *s0)
         call_15010_a(p7190, p6be0);
         set_translation(p7190, -0.55f, 15.0f, -0.1f);
         initVectorNode(p7430, &D_01B00D20);
-        {
-            float f28 = D_01B1B6E8;
-            float f1 = -10.0f;
-            float f0 = -18.0f;
-            /* DEBT(ORDER): Prepare all three spatial components before writing the four-component vector. */
-            __asm__("" : "+f"(f0) : "f"(f28));
-            /* DEBT(ORDER): Write the 7430 vector starting with the first spatial component. */
-            *(volatile float *)&p7430->vector[0] = f1;
-            /* DEBT(ORDER): Write the second component between the first and third. */
-            *(volatile float *)&p7430->vector[1] = f0;
-            /* DEBT(ORDER): Write the ROM-sourced third component before the homogeneous coordinate. */
-            *(volatile float *)&p7430->vector[2] = f28;
-            /* DEBT(ORDER): Finish the vector with its homogeneous coordinate before the attachment call. */
-            *(volatile float *)&p7430->vector[3] = f1_0;
-        }
+        p7430->vector[0] = -10.0f;
+        p7430->vector[1] = -18.0f;
+        p7430->vector[2] = D_01B1B6E8;
+        p7430->vector[3] = f1_0;
         initRotation(p7790, &D_01B00D20);
         initialize_transform2(&D_01B080F0, &D_01B00D20, p7fa0, p7430, p7790, &D_01B00A60);
         call_15010(p7230, &D_01B00D20, p7fa0);
