@@ -974,28 +974,24 @@ typedef struct {
     u64 primitive;
 } OmdExtendedGroup;
 
-u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
+u8 *func_002B7FB0(OmdH *omd, OpMdDrawReq *reqArg)
 {
     u32 stackPad[8]; /* DEBT(PADDING): 0x0..0x1F($sp) — preserve original 0x150 stack frame */
     u8 mtxBuf[0x80]; /* 0x20..0x9F($sp) */
     u32 savedPacket; /* 0xA0($sp) — used by OP_MD_DRAW_OT_QUAD_TEX* */
     u8 *reqPtr = (u8 *)reqArg;
-    register u32 keepS1 __asm__("$17");
-    register OmdH *omd __asm__("$18");
     u8 *spr2;
     u8 *vtxBuf;
-    register u8 *spr __asm__("$21");
+    register u8 *spr __asm__("$21"); /* DEBT(REG): pin to match ee-gcc register allocation */
     OpMdDrawReq *reqBuf;
     u8 *normBuf;
     s32 count;
     OmdPrimH *prim;
-    register u32 keepS0 __asm__("$16");
     int spIdx;
 
     (void)stackPad;
-    __asm__("" : "=r"(omd) : "0"(omdArg));
 
-    if (op_md_packet_size_check(omdArg, reqArg->packet, 1) != 0) {
+    if (op_md_packet_size_check(omd, reqArg->packet, 1) != 0) {
         return reqArg->packet;
     }
     __asm__("");
@@ -1003,7 +999,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
     spIdx = D_004F3F80;
     {
         u8 **spTab = D_00703F20.cursor;
-        register u8 *nextSpr __asm__("$3"); /* DEBT(REG): Reuse v1 for the next scratch cursor before publishing it. */
+        u8 *nextSpr;
         spr = spTab[spIdx];
         spIdx++;
         D_004F3F80 = spIdx;
@@ -1138,7 +1134,6 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
             }
         }
     }
-    __asm__("" : "=r"(keepS0));
 
     {
         u32 ptByte = (u8)prim->ptype;
@@ -1332,7 +1327,7 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
         c4 += s1e0;
         {
             s32 c3 = st->drawnQuads;
-            __asm__("" :  : "r"(omd), "r"(keepS1), "r"(keepS0), "r"(c3), "r"(idx)); /* DEBT(TYPE): keep lb instead of lbu & order before addu */
+            __asm__("" : : "r"(c3), "r"(idx)); /* DEBT(TYPE): keep lb instead of lbu & order before addu */
             st->drawnTriangles = c4;
             idx--;
             {
@@ -1346,31 +1341,29 @@ u8 *func_002B7FB0(OmdH *omdArg, OpMdDrawReq *reqArg)
     return MODEL_RENDER(spr)->state.request.packet;
 }
 
-u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
+u8 *func_002BAF68(OmdH *omd, OpMdDrawReq *reqArg)
 {
     volatile u32 savedPacket; /* 0x0($sp) — used by OP_MD_DRAW_OT_FOG_QUAD_TEX */
     u8 *reqPtr = (u8 *)reqArg;
-    register OmdH *omd __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register u32 keepS2 __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register u8 *spr2 __asm__("$19"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register u8 *spr __asm__("$20"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register u8 *vtxBuf __asm__("$21"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register OpMdDrawReq *reqBuf __asm__("$22"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register u8 *fogBuf __asm__("$23"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    OpMdDrawReq *reqBuf;
+    u8 *fogBuf;
     s32 count;
     OmdPrimH *prim;
     int spIdx;
     u8 *vbTmp;
     u8 *fbTmp;
     register s32 ptShift __asm__("$2"); /* DEBT(REG): hold aligned packet / submitted count in $2. */
-    register s32 r3 __asm__("$3");
+    register s32 r3 __asm__("$3"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register void *r5 __asm__("$5"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
 
-    if (op_md_packet_size_check(omdArg, reqArg->packet, 1) != 0) {
+    if (op_md_packet_size_check(omd, reqArg->packet, 1) != 0) {
         return reqArg->packet;
     }
-    __asm__ volatile("" : "=r"(omd) : "0"(omdArg));
+    __asm__(""); /* DEBT(ORDER): keep lui %hi(D_004F3F80) out of beqz delay slot */
 
     spIdx = D_004F3F80;
     {
@@ -1505,7 +1498,7 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
             }
             count = prim->pc;
             {
-                register OpDrawStats *st __asm__("$9") = &D_006F2E60; /* DEBT(REG): retain the counter base in $9 during primitive setup. */
+                OpDrawStats *st = &D_006F2E60;
                 ptShift = st->submittedTriangles;
                 st->submittedTriangles = ptShift + count;
             }
@@ -1593,7 +1586,6 @@ u8 *func_002BAF68(OmdH *omdArg, OpMdDrawReq *reqArg)
         s32 idx = D_004F3F80;
         D_004F3F80 = idx - 1;
     }
-    __asm__("" : : "r"(omd), "r"(reqPtr), "r"(keepS2));
     return MODEL_RENDER(spr)->state.request.packet + 0x40;
 }
 
