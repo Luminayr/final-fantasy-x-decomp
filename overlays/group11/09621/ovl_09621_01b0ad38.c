@@ -74,33 +74,33 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
         if (n->flags & 1) {
             float *v30;
             float *vD0;
-            register float *v60 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+            float *v60;
             v20 = n->v20;
             v30 = n->v30;
             vD0 = n->vD0;
             v50 = n->v50;
             v60 = n->v60;
-            __asm__("" :  : "r"(vD0), "r"(v50)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-            VU0_LQC2(31, 0x0, v20);
-            VU0_LQC2(30, 0x0, v30);
-            VU0_LQC2(29, 0x0, vD0);
-            VU0_OP("vsub.xyzw $vf30, $vf30, $vf31");
-            VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
-            VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0x0, v20);
-
-            VU0_LQC2(31, 0x0, v50);
-            VU0_LQC2(30, 0x0, v60);
-            VU0_OP("vsub.xyzw $vf30, $vf30, $vf31");
-            VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
-            VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-            VU0_SQC2(31, 0x0, v50);
-
-            VU0_OP("vsuby.w $vf31, $vf0, $vf29y");
-            VU0_OP("vmulw.x $vf31, $vf29, $vf31w");
-            VU0_OP("vaddx.y $vf29, $vf29, $vf31x");
-            VU0_SQC2(29, 0x0, vD0);
-            __asm__ volatile("nop");
+            __asm__ volatile("lqc2 $vf31, 0x0(%0)\n"
+                             "lqc2 $vf30, 0x0(%1)\n"
+                             "lqc2 $vf29, 0x0(%2)\n"
+                             "vsub.xyzw $vf30, $vf30, $vf31\n"
+                             "vmulx.xyzw $vf30, $vf30, $vf29x\n"
+                             "vadd.xyzw $vf31, $vf31, $vf30\n"
+                             "sqc2 $vf31, 0x0(%0)\n"
+                             "lqc2 $vf31, 0x0(%3)\n"
+                             "lqc2 $vf30, 0x0(%4)\n"
+                             "vsub.xyzw $vf30, $vf30, $vf31\n"
+                             "vmulx.xyzw $vf30, $vf30, $vf29x\n"
+                             "vadd.xyzw $vf31, $vf31, $vf30\n"
+                             "sqc2 $vf31, 0x0(%3)\n"
+                             "vsuby.w $vf31, $vf0, $vf29y\n"
+                             "vmulw.x $vf31, $vf29, $vf31w\n"
+                             "vaddx.y $vf29, $vf29, $vf31x\n"
+                             "sqc2 $vf29, 0x0(%2)\n"
+                             "nop"
+                             :
+                             : "r"(v20), "r"(v30), "r"(vD0), "r"(v50), "r"(v60)
+                             : "memory");
         } else {
             n->vD0[1] += n->vD0[0];
             if (n->vD0[1] >= 1.0f) {
@@ -111,34 +111,37 @@ void func_01B0AD38(Ovl9621Ctx *ctx) {
                 v30 = n->v30;
                 v50 = n->v50;
                 v60 = n->v60;
-                __asm__("" :  : "r"(v20), "r"(v30), "r"(v50), "r"(v60)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                VU0_LQC2(31, 0x0, v30);
-                VU0_LQC2(30, 0x0, v60);
-                VU0_SQC2(31, 0x0, v20);
-                VU0_SQC2(30, 0x0, v50);
-                __asm__ volatile("nop");
+                __asm__ volatile("lqc2 $vf31, 0x0(%0)\n"
+                                 "lqc2 $vf30, 0x0(%1)\n"
+                                 "sqc2 $vf31, 0x0(%2)\n"
+                                 "sqc2 $vf30, 0x0(%3)\n"
+                                 "nop"
+                                 :
+                                 : "r"(v30), "r"(v60), "r"(v20), "r"(v50)
+                                 : "memory");
             } else {
                 float *v40;
                 float *vD0;
-                register float *v70 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
+                float *v70;
                 v20 = n->v20;
                 v40 = n->v40;
                 vD0 = n->vD0;
                 v50 = n->v50;
                 v70 = n->v70;
-                __asm__("" : "+r"(vD0) : "r"(v20), "r"(v40)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
-                VU0_LQC2(31, 0x0, v20);
-                VU0_LQC2(30, 0x0, v40);
-                VU0_LQC2(29, 0x0, vD0);
-                VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
-                VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-                VU0_SQC2(31, 0x0, v20);
-
-                VU0_LQC2(31, 0x0, v50);
-                VU0_LQC2(30, 0x0, v70);
-                VU0_OP("vmulx.xyzw $vf30, $vf30, $vf29x");
-                VU0_OP("vadd.xyzw $vf31, $vf31, $vf30");
-                VU0_SQC2(31, 0x0, v50);
+                __asm__ volatile("lqc2 $vf31, 0x0(%0)\n"
+                                 "lqc2 $vf30, 0x0(%1)\n"
+                                 "lqc2 $vf29, 0x0(%2)\n"
+                                 "vmulx.xyzw $vf30, $vf30, $vf29x\n"
+                                 "vadd.xyzw $vf31, $vf31, $vf30\n"
+                                 "sqc2 $vf31, 0x0(%0)\n"
+                                 "lqc2 $vf31, 0x0(%3)\n"
+                                 "lqc2 $vf30, 0x0(%4)\n"
+                                 "vmulx.xyzw $vf30, $vf30, $vf29x\n"
+                                 "vadd.xyzw $vf31, $vf31, $vf30\n"
+                                 "sqc2 $vf31, 0x0(%3)"
+                                 :
+                                 : "r"(v20), "r"(v40), "r"(vD0), "r"(v50), "r"(v70)
+                                 : "memory");
             }
         }
 

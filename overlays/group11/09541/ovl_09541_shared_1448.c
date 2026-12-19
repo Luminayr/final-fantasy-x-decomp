@@ -24,29 +24,22 @@ void func_01B01448(float *pos, s32 *rot, float *scale)
     s32 drot[4] __attribute__((aligned(16)));
     float dscale[4] __attribute__((aligned(16)));
     float inv_mtx[16];
-    float speed;
+    float speed = 1.0f;
 
     D_01B005C0 = func_002D28E8(1, 0, 0);
-    speed = 1.0f;
-    {
-        /* DEBT(FAKE): pin mask to $a0 so ee-gcc reloads lui $v0 for D_01B005C2 store */
-        u16 t = D_01B005C2 & D_01B005C0;
-        register int mask __asm__("$4");
-        D_01B005C2 = t;
-        D_01B005C4 = t;
-        mask = t & 0x40;
-        if (mask) {
-            D_01B005C6++;
-            if (D_01B005C6 >= 3) {
-                D_01B005C6 = 0;
-            }
-            if (D_01B005C6 == 0) {
-                func_002EF240(D_01B02390);
-            } else if (D_01B005C6 == 1) {
-                func_002EF240(D_01B023A0);
-            } else if (D_01B005C6 == 2) {
-                func_002EF240(D_01B023B0);
-            }
+    D_01B005C2 &= D_01B005C0;
+    D_01B005C4 = D_01B005C2;
+    if (D_01B005C4 & 0x40) {
+        D_01B005C6++;
+        if (D_01B005C6 >= 3) {
+            D_01B005C6 = 0;
+        }
+        if (D_01B005C6 == 0) {
+            func_002EF240(D_01B02390);
+        } else if (D_01B005C6 == 1) {
+            func_002EF240(D_01B023A0);
+        } else if (D_01B005C6 == 2) {
+            func_002EF240(D_01B023B0);
         }
     }
     if (D_01B005C4 & 0x10) {

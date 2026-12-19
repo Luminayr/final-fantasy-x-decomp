@@ -133,8 +133,7 @@ s32 ovl_09633_1498(void)
 {
     u8 *p;
     ObjF98 *f98;
-    /* DEBT(REG): Keep id in $16 to avoid an extra move. */
-    register s32 id __asm__("$16");
+    s32 id;
     P8PppMgr *mgr;
     P8Task *t;
 
@@ -146,11 +145,10 @@ s32 ovl_09633_1498(void)
     D_01B0A270 = (Work9633 *)(p + 0x1A0000);
 
     f98 = &D_01B00F98;
-    id = func_01B03098(-1) - 1;
-    f98->b15 = id;
+    id = func_01B03098(-1);
+    f98->b15 = --id;
     f98->arr44[id] = func_001B4E58(id);
-    id--;
-    f98->b16 = id;
+    f98->b16 = --id;
     f98->arr44[id] = func_001B4E58(id);
     f98->w04 = 3;
 

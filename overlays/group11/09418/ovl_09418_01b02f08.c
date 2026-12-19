@@ -19,28 +19,22 @@ u16 func_01B02F08(float *pos, s32 *rot, float *scale)
     s32 drot[4] __attribute__((aligned(16)));
     float dscale[4] __attribute__((aligned(16)));
     float inv_mtx[16];
-    float speed;
+    float speed = 1.0f;
 
     D_01B00050 = func_002D28E8(1, 0, 0);
-    speed = 1.0f;
-    {
-        u16 t = D_01B00052 & D_01B00050;
-        register int mask __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
-        D_01B00052 = t;
-        D_01B00054 = t;
-        mask = t & 0x40;
-        if (mask) {
-            D_01B00056++;
-            if (D_01B00056 >= 3) {
-                D_01B00056 = 0;
-            }
-            if (D_01B00056 == 0) {
-                func_002EF240(D_01B0E3E0);
-            } else if (D_01B00056 == 1) {
-                func_002EF240(D_01B0E3F0);
-            } else if (D_01B00056 == 2) {
-                func_002EF240(D_01B0E400);
-            }
+    D_01B00052 &= D_01B00050;
+    D_01B00054 = D_01B00052;
+    if (D_01B00054 & 0x40) {
+        D_01B00056++;
+        if (D_01B00056 >= 3) {
+            D_01B00056 = 0;
+        }
+        if (D_01B00056 == 0) {
+            func_002EF240(D_01B0E3E0);
+        } else if (D_01B00056 == 1) {
+            func_002EF240(D_01B0E3F0);
+        } else if (D_01B00056 == 2) {
+            func_002EF240(D_01B0E400);
         }
     }
     if (D_01B00054 & 0x10) {

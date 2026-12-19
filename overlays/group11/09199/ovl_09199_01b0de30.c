@@ -35,10 +35,6 @@ void func_01B0DE30(ArgDE30 *a)
         p->last = &o->node;
         p->count++;
     }
-    {
-        register void *p08 __asm__("$2") = a->p08; /* DEBT(REG): pin to match ee-gcc register allocation */
-        a = (ArgDE30 *)a->obj;
-        ((ObjDE30 *)a)->p30 = p08;
-        ((ObjDE30 *)a)->node.vt = &g_vt_de30;
-    }
+    a->obj->p30 = a->p08;
+    a->obj->node.vt = &g_vt_de30;
 }

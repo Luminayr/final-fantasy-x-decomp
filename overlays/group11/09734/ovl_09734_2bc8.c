@@ -13,21 +13,15 @@ void func_01B02BC8(float *pos, s32 *rot, float *scale)
     s32 drot[4] __attribute__((aligned(16)));
     float dscale[4] __attribute__((aligned(16)));
     float inv_mtx[16];
-    float speed;
+    float speed = 1.0f;
 
     D_01B00BE0 = func_002D28E8(1, 0, 0);
-    speed = 1.0f;
-    {
-        u16 t = D_01B00BE2 & D_01B00BE0;
-        register int mask __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
-        D_01B00BE2 = t;
-        D_01B00BE4 = t;
-        mask = t & 0x40;
-        if (mask) {
-            D_01B00BE6++;
-            if (D_01B00BE6 >= 3) {
-                D_01B00BE6 = 0;
-            }
+    D_01B00BE2 &= D_01B00BE0;
+    D_01B00BE4 = D_01B00BE2;
+    if (D_01B00BE4 & 0x40) {
+        D_01B00BE6++;
+        if (D_01B00BE6 >= 3) {
+            D_01B00BE6 = 0;
         }
     }
     {

@@ -24,12 +24,11 @@ void func_01B02D18(float *pos, s32 *rot, float *scale)
             D_01B00BF6 = 0;
         }
     }
-    if (D_01B00BF0 & 0x8) {
-        speed = 0.100000002f;
-    }
     {
         u16 trig = D_01B00BF4;
-        __asm__(""); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+        if (D_01B00BF0 & 0x8) {
+            speed = 0.100000002f;
+        }
         if (D_01B00BF6 < 2) {
             if (trig & 0x4) {
             if (pos != 0) {

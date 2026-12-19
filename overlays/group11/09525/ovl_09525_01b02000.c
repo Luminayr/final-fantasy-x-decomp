@@ -22,25 +22,21 @@ void func_01B02000(float *pos, s32 *ang, float *scl) {
     float mat[16];
     float spd;
 
-    D_01B00568 = TkGetControlerHist(1, 0, 0);
     spd = 1.0f;
-    {
-        register u16 btn __asm__("$4"); /* DEBT(REG): pin to match ee-gcc register allocation */
-        D_01B0056A &= D_01B00568;
-        D_01B0056C = D_01B0056A;
-        btn = D_01B0056C & 0x40;
-        if (btn) {
-            D_01B0056E++;
-            if (D_01B0056E >= 3) {
-                D_01B0056E = 0;
-            }
-            if (D_01B0056E == 0) {
-                func_002EF240(D_01B04668);
-            } else if (D_01B0056E == 1) {
-                func_002EF240(D_01B04678);
-            } else if (D_01B0056E == 2) {
-                func_002EF240(D_01B04688);
-            }
+    D_01B00568 = TkGetControlerHist(1, 0, 0);
+    D_01B0056A &= D_01B00568;
+    D_01B0056C = D_01B0056A;
+    if (D_01B0056C & 0x40) {
+        D_01B0056E++;
+        if (D_01B0056E >= 3) {
+            D_01B0056E = 0;
+        }
+        if (D_01B0056E == 0) {
+            func_002EF240(D_01B04668);
+        } else if (D_01B0056E == 1) {
+            func_002EF240(D_01B04678);
+        } else if (D_01B0056E == 2) {
+            func_002EF240(D_01B04688);
         }
     }
 
