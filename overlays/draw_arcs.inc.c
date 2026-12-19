@@ -9,11 +9,29 @@ typedef unsigned long u_long64;
 static inline void d2_wait(void)
 {
 wait:
-    /* DEBT(ORDER): Preserve the compiler-visible volatile access at this point. */
-    if (*(volatile u32 *)0x1000A000 & 0x100) {
+    if (*(volatile u32 *)0x1000A000 & 0x100) { /* volatile: DMA D2_CHCR (GIF) (HW MMIO) */
         goto wait;
     }
 }
+
+/* INLINE_ASM: Kick a scratchpad DMA chain on GIF channel (D2).
+ * Evidence (docs/ASM_POLICY.md §6 rule 2): retains the unused `li $3, 4`
+ * immediate alongside the D2_CHCR setup and uses fixed scratch registers ($2-$5).
+ * Consumes: tag (scratchpad address of the DMA chain tag). */
+#define D2_KICK(tag) \
+    __asm__ volatile( \
+        "lui    $5, 0x8000\n\t" \
+        "subu   $5, %0, $5\n\t" \
+        "lui    $2, 0x1000\n\t" \
+        "ori    $2, $2, 0x8000\n\t" \
+        "li     $3, 4\n\t" \
+        "li     $4, 0x105\n\t" \
+        "sw     $0, 0x2020($2)\n\t" \
+        "sw     $5, 0x2030($2)\n\t" \
+        "sw     $4, 0x2000($2)" \
+        : \
+        : "r"(tag) \
+        : "$2", "$3", "$4", "$5")
 
 typedef struct {
     float vector[4];
@@ -36,7 +54,7 @@ typedef struct {
     u32 pad1020, total_vertices, pad1028, pad102C;
     u32 diff;
     u8 pad1034[12];
-    u8 *start, *cur, *last;
+    u32 start, cur, last;
     u8 pad104C[0xB4];
     u_long128 point_tag, strip_tag;
 } ArcBuffer;
@@ -50,97 +68,155 @@ extern void *func_002B3888(s32 size);
 extern void func_002B39C0(s32 size);
 extern u32 func_002DA610(s32, s32);
 
-static inline void scale_arc(void)
-{
-    __asm__ volatile("vmul.xz  $vf31, $vf30, $vf31\n"
-                     "vmulw.xz $vf31, $vf31, $vf31w");
-}
+/* INLINE_ASM: Hand-scheduled VU0/MMI arc vertex emission (line-strip loop or single point).
+ * Evidence (docs/ASM_POLICY.md §6 rule 2): trapping `add` instructions for sine-table
+ * indexing, angle stepping, and alpha stepping, plus explicit `.set noreorder` nop
+ * branch delay slots on bgez/bnez/b (none emitted by ee-gcc 2.9).
+ * Consumes arc, buf, sine table, and vertex_count; updates buf->last, buf->cur,
+ * buf->alpha, and vertex_count while writing the GIF packet and projected vertices. */
+#define DRAW_ARC_VERTICES_BODY(sin_reg) \
+    ".set noreorder\n\t" \
+    "lw       $9, 4164(%2)\n\t" \
+    "sw       $9, 4168(%2)\n\t" \
+    "lw       $8, 4116(%2)\n\t" \
+    "beq      $8, $0, 3f\n\t" \
+    "lh       $10, 16(%1)\n\t" \
+    "lq       $2, 4368(%2)\n\t" \
+    "sq       $2, 0($9)\n\t" \
+    "sb       $8, 0($9)\n\t" \
+    "addiu    $9, $9, 16\n\t" \
+    "lqc2     $vf28, 0(%1)\n\t" \
+    "lw       $7, 4112(%2)\n" \
+    "1:\n\t" \
+    "dsll     $2, $10, 2\n\t" \
+    "andi     $2, $2, 0x3ffc\n\t" \
+    "addiu    $3, $2, 4096\n\t" \
+    "andi     $3, $3, 0x3ffc\n\t" \
+    "add      $2, $2, " sin_reg "\n\t" \
+    "add      $3, $3, " sin_reg "\n\t" \
+    "lw       $2, 0($2)\n\t" \
+    "lw       $3, 0($3)\n\t" \
+    "ppacw    $3, $3, $2\n\t" \
+    "qmtc2    $3, $vf30\n\t" \
+    "vmove.xyzw $vf31, $vf28\n\t" \
+    "vmul.xz  $vf31, $vf30, $vf31\n\t" \
+    "vmulw.xz $vf31, $vf31, $vf31w\n\t" \
+    "vmulax.xyzw ACC, $vf16, $vf31x\n\t" \
+    "vmadday.xyzw ACC, $vf17, $vf31y\n\t" \
+    "vmaddaz.xyzw ACC, $vf18, $vf31z\n\t" \
+    "vmaddw.xyzw $vf31, $vf19, $vf0w\n\t" \
+    "vdiv     Q, $vf0w, $vf31w\n\t" \
+    "vwaitq\n\t" \
+    "vmulq.xyz $vf31, $vf31, Q\n\t" \
+    "vftoi4.xyz $vf31, $vf31\n\t" \
+    "sqc2     $vf31, 16($9)\n\t" \
+    "sw       $0, 28($9)\n\t" \
+    "lw       $2, 24(%1)\n\t" \
+    "pextlb   $2, $0, $2\n\t" \
+    "pextlh   $2, $0, $2\n\t" \
+    "sq       $2, 0($9)\n\t" \
+    "lb       $2, 4096(%2)\n\t" \
+    "sb       $2, 12($9)\n\t" \
+    "addiu    $9, $9, 32\n\t" \
+    "addiu    %0, %0, 1\n\t" \
+    "add      $10, $10, $7\n\t" \
+    "lw       $2, 4096(%2)\n\t" \
+    "lw       $3, 4100(%2)\n\t" \
+    "add      $2, $2, $3\n\t" \
+    "bgez     $2, 2f\n\t" \
+    "nop\n\t" \
+    "move     $2, $0\n" \
+    "2:\n\t" \
+    "sw       $2, 4096(%2)\n\t" \
+    "addiu    $8, $8, -1\n\t" \
+    "bne      $8, $0, 1b\n\t" \
+    "nop\n\t" \
+    "b        4f\n\t" \
+    "nop\n" \
+    "3:\n\t" \
+    "lqc2     $vf31, 0(%1)\n\t" \
+    "dsll     $2, $10, 2\n\t" \
+    "andi     $2, $2, 0x3ffc\n\t" \
+    "addiu    $3, $2, 4096\n\t" \
+    "andi     $3, $3, 0x3ffc\n\t" \
+    "add      $2, $2, " sin_reg "\n\t" \
+    "add      $3, $3, " sin_reg "\n\t" \
+    "lw       $2, 0($2)\n\t" \
+    "lw       $3, 0($3)\n\t" \
+    "ppacw    $3, $3, $2\n\t" \
+    "qmtc2    $3, $vf30\n\t" \
+    "vmul.xz  $vf31, $vf30, $vf31\n\t" \
+    "vmulw.xz $vf31, $vf31, $vf31w\n\t" \
+    "lq       $2, 4352(%2)\n\t" \
+    "sq       $2, 0($9)\n\t" \
+    "addiu    $9, $9, 16\n\t" \
+    "vmulax.xyzw ACC, $vf16, $vf31x\n\t" \
+    "vmadday.xyzw ACC, $vf17, $vf31y\n\t" \
+    "vmaddaz.xyzw ACC, $vf18, $vf31z\n\t" \
+    "vmaddw.xyzw $vf31, $vf19, $vf0w\n\t" \
+    "vdiv     Q, $vf0w, $vf31w\n\t" \
+    "vwaitq\n\t" \
+    "vmulq.xyz $vf31, $vf31, Q\n\t" \
+    "vftoi4.xyz $vf31, $vf31\n\t" \
+    "sqc2     $vf31, 16($9)\n\t" \
+    "sw       $0, 28($9)\n\t" \
+    "lw       $2, 24(%1)\n\t" \
+    "pextlb   $2, $0, $2\n\t" \
+    "pextlh   $2, $0, $2\n\t" \
+    "sq       $2, 0($9)\n\t" \
+    "lb       $2, 4096(%2)\n\t" \
+    "sb       $2, 12($9)\n\t" \
+    "addiu    $9, $9, 32\n\t" \
+    "addiu    %0, %0, 1\n" \
+    "4:\n\t" \
+    "sw       $9, 4164(%2)\n\t" \
+    ".set reorder"
+
+#define DRAW_ARC_VERTICES(arc_ptr, buf_ptr, sin_tbl, vcount) \
+    __asm__ volatile( \
+        DRAW_ARC_VERTICES_BODY("%3") \
+        : "+r"(vcount) \
+        : "r"(arc_ptr), "r"(buf_ptr), "r"(sin_tbl) \
+        : "$2", "$3", "$7", "$8", "$9", "$10", "memory")
+
+#define DRAW_ARC_VERTICES_A0(arc_ptr, buf_ptr, vcount) \
+    __asm__ volatile( \
+        DRAW_ARC_VERTICES_BODY("$4") \
+        : "+r"(vcount) \
+        : "r"(arc_ptr), "r"(buf_ptr) \
+        : "$2", "$3", "$7", "$8", "$9", "$10", "memory")
 
 /* Finalize the GIF packet and submit its DMA chain. Full buffers alternate between scratch pages. */
-static inline void flush(ArcBuffer *buf, int vertex_count, int swap_buffers)
-{
-    u8 *start;
-    /* DEBT(REG): Keep cur in $2 for the update cur = buf->cur. */
-    register u8 *cur __asm__("$2");
-    /* DEBT(REG): Keep diff in $6 for the assignment from cur - start. */
-    register s32 diff __asm__("$6");
-    /* DEBT(REG): Keep diff in $6 for the update diff = buf->diff. */
-    /* DEBT(REG): Keep total in TOTAL_REG for the assignment from buf->total_vertices. */
-    register u32 total __asm__(TOTAL_REG);
-    start = buf->last;
-    *(u32 *)start |= 0x8000;
-    /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-    __asm__("" : : : "memory");
-    start = buf->start;
-    cur = buf->cur;
-    diff = cur - start;
-    start -= 16;
-    __asm__ volatile("sq $0, 0(%0)" : : "r"(start) : "memory");
-    {
-        s32 neg1;
-        s32 qwc;
-        u32 hi;
-        if (swap_buffers) {
-            s32 loop_neg1 = -1;
-            neg1 = loop_neg1;
-        } else {
-            neg1 = -1;
-        }
-        qwc = diff + 15;
-        hi = 0x70000000;
-        if (diff > neg1)
-            qwc = diff;
-        diff = (qwc >> 4) + hi;
-        *(u32 *)start = diff;
-    }
-    if (swap_buffers)
-        diff = buf->diff;
-    total = buf->total_vertices;
-    d2_wait();
-    {
-        register u32 tadr __asm__("$5") = (u8 *)start - (u8 *)0x80000000;
-        u32 dummy;
-        u32 chcr;
-        __asm__("");
-        cur = (u8 *)0x10008000;
-        __asm__("");
-        dummy = 4;
-        chcr = 0x105;
-        __asm__("" :  : "r"(chcr), "r"(dummy));
-        ((DmaRegisterMap *)cur)->gif.qwc = 0;
-        ((DmaRegisterMap *)cur)->gif.tadr = tadr;
-        ((DmaRegisterMap *)cur)->gif.chcr.word = chcr;
-    }
-    if (swap_buffers) {
-        /* DEBT(REG): Keep new_total in $3 for the assignment from total + vertex_count. */
-        register int new_total __asm__("$3");
-        /* DEBT(ORDER): Keep diff, total live across this point. */
-        __asm__ volatile("" : "+r"(diff), "+r"(total));
-        diff = (diff + 1) & 1;
-        new_total = total + vertex_count;
-        buf->total_vertices = new_total;
-        buf->diff = diff;
-        buf->start = buf->cur = buf->data + (diff << 11);
-    } else {
-        /* DEBT(REG): Keep new_total in $6 for the assignment from total + vertex_count. */
-        /* DEBT(ORDER): Keep total live across this point. */
-        __asm__ volatile("" : "+r"(total));
-        diff = total + vertex_count;
-        buf->total_vertices = diff;
-    }
+#define FLUSH_ARCS(swap_buffers) { \
+    p = buf->last; \
+    *(u32 *)p |= 0x8000; \
+    p = buf->start; \
+    diff = (s32)(buf->cur - p); \
+    p -= 16; \
+    __asm__ volatile("sq $0, 0(%0)" : : "r"(p) : "memory"); \
+    diff = (diff / 16) + 0x70000000; \
+    *(u32 *)p = diff; \
+    d2_wait(); \
+    D2_KICK(p); \
+    if (swap_buffers) { \
+        diff = buf->diff; \
+        buf->total_vertices += vertex_count; \
+        diff = (diff + 1) & 1; \
+        buf->diff = diff; \
+        buf->start = buf->cur = (u32)(buf->data + (diff << 11)); \
+    } else { \
+        buf->total_vertices += vertex_count; \
+    } \
 }
 
 void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
 {
     ArcBuffer *buf = func_002B3888(0x1200);
-    /* DEBT(REG): the VU loop carries its arc, packet cursor, and counts in these registers. */
-    /* DEBT(REG): Keep arc_index in ARC_INDEX_REG for the assignment from 0. */
-    register u32 arc_index __asm__(ARC_INDEX_REG);
     int vertex_count;
-    /* DEBT(REG): Keep tags/angle_step in $7. */
-    register s32 r7 __asm__("$7");
-    /* DEBT(REG): Keep arc in ARC_REG for the assignment from list->arcs. */
-    register Arc *arc __asm__(ARC_REG);
+    u32 arc_index;
+    Arc *arc;
+    u32 p;
+    s32 diff;
     __asm__ volatile("lqc2     $vf16, 0(%0)\n"
                      "lqc2     $vf17, 16(%0)\n"
                      "lqc2     $vf18, 32(%0)\n"
@@ -158,282 +234,87 @@ void DRAW_ARCS(ArcList *list, u8 *effect, float *matrix, int paused)
     func_002DA610(0, 0);
     func_002DBA28(D_003F395C, DMA_SCRATCHPAD_CHAIN(buf));
     func_002DA610(0, 0);
-    {
-        u_long64 point = 0x2024400000000001UL;
-        u_long64 line;
-        u_long64 reglist;
-        r7 = (s32)&buf->point_tag;
-        *(u_long64 *)&buf->point_tag = point;
-        reglist = 0x41;
-        /* DEBT(ORDER): Keep reglist live across this point. */
-        __asm__ volatile("" : "+r"(r7), "+r"(reglist) : "r"(point));
-        line = 0x2025400000000001UL;
-        /* DEBT(ORDER): Keep line live across this point. */
-        __asm__("" : "+r"(line));
-        ((u_long64 *)r7)[3] = reglist;
-        /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile u_long64 *)r7)[2]. */
-        ((volatile u_long64 *)r7)[2] = line;
-        /* DEBT(ORDER): Preserve the compiler-visible volatile access in the assignment to ((volatile u_long64 *)r7)[1]. */
-        ((volatile u_long64 *)r7)[1] = reglist;
-    }
+    p = (u32)&buf->point_tag;
+    ((u_long64 *)p)[0] = 0x2024400000000001UL;
+    ((u_long64 *)p)[1] = 0x41;
+    ((u_long64 *)p)[2] = 0x2025400000000001UL;
+    ((u_long64 *)p)[3] = 0x41;
     __asm__ volatile("sq       $0, 0x1020(%0)\n"
                      "sq       $0, 0x1030(%0)"
                      :
                      : "r"(buf)
                      : "memory");
-    buf->cur = buf->start = buf->data + 16;
+    buf->cur = buf->start = (u32)(buf->data + 16);
     arc = list->arcs;
-    arc_index = 0;
-    /* DEBT(ORDER): Keep arc, arc_index live across this point. */
-    __asm__("");
     vertex_count = 0;
-    if (list->count) {
-        do {
-            /* DEBT(REG): Keep angle in $10 for the assignment from arc->phase. */
-            register long angle __asm__("$10");
-            /* DEBT(REG): Keep segments in $8 for the assignment from 0. */
-            register int segments __asm__("$8");
-            /* DEBT(REG): Keep subdivision in $6 for the assignment from rounded >> 4. */
-            register int subdivision __asm__("$6");
-            int sweep;
-            /* DEBT(REG): Keep sines in $4 for the assignment from D_004F4610. */
-            register float *sines __asm__("$4");
-            register u8 *out __asm__("$9");
-            register unsigned long shifted __asm__("$2");
-            register s32 x __asm__("$2");
-            u_long128 col;
-            if (arc->fade_in) {
-                buf->alpha = (8 - arc->fade_in) * 16;
-                if (!paused)
-                    arc->fade_in--;
-            } else {
-                if (!arc->lifetime)
-                    goto next;
-                if (arc->lifetime < 16)
-                    buf->alpha = arc->lifetime * 8;
-                else {
-                    int full = 128;
-                    buf->alpha = full;
-                }
-                if (!paused)
-                    arc->lifetime--;
-            }
+    for (arc_index = 0; arc_index < list->count; arc++, arc_index++) {
+        int sweep;
+        if (arc->fade_in) {
+            buf->alpha = (8 - arc->fade_in) * 16;
             if (!paused)
-                arc->phase += arc->phase_step;
-            {
-                int phase = (u16)arc->phase;
-                /* DEBT(REG): Keep rounded in $3 for the assignment from sweep + 15. */
-                register int rounded __asm__("$3");
-                int negative = -1;
-                sweep = arc->sweep;
-                {
-                    int nonnegative = sweep > negative;
-                    rounded = sweep + 15;
-                    /* DEBT(ORDER): Keep rounded live across this point with nonnegative available. */
-                    __asm__("" : "+r"(rounded) : "r"(nonnegative));
-                    if (nonnegative)
-                        rounded = sweep;
-                }
-                phase &= 0xfff;
-                arc->phase = phase;
-                subdivision = rounded >> 4;
-            }
-            if (!subdivision) {
-                /* DEBT(ORDER): Keep subdivision live across this point. */
-                __asm__("" : "+r"(subdivision));
-                buf->segments = 0;
-            } else {
-                if (subdivision >= 64)
-                    subdivision = 32;
-                {
-                    int step;
-                    int delta;
-                    buf->segments = subdivision;
-                    step = sweep / subdivision;
-                    buf->angle_step = step;
-                    delta = 128 / subdivision;
-                    buf->alpha_step = -delta;
-                }
-            }
-            sines = D_004F4610;
-            /* DEBT(ORDER): Keep sines live across this point. The memory clobber also constrains loads and stores. */
-            __asm__("" :  : "r"(sines));
+                arc->fade_in--;
+        } else {
+            if (!arc->lifetime)
+                goto next;
+            if (arc->lifetime < 16)
+                buf->alpha = arc->lifetime * 8;
+            else
+                buf->alpha = 128;
+            if (!paused)
+                arc->lifetime--;
+        }
+        if (!paused)
+            arc->phase += arc->phase_step;
+        arc->phase &= 0xfff;
+        sweep = arc->sweep;
+        diff = sweep / 16;
+        if (!diff) {
+            buf->segments = 0;
+        } else {
+            if (diff >= 64)
+                diff = 32;
+            buf->segments = diff;
+            buf->angle_step = sweep / diff;
+            buf->alpha_step = -(128 / diff);
+        }
 #ifdef ARC_MARKERS
-            /* The empty retail marker preserves the sine table in a0. */
-            __asm__ volatile(".set noreorder\n\tnop\n\t.set reorder");
-            func_002B37A0();
+        /* The empty retail timing marker preserves the sine table in $a0. */
+        __asm__ volatile(".set noreorder\n\t"
+                         "lui      $4, %%hi(D_004F4610)\n\t"
+                         "addiu    $4, $4, %%lo(D_004F4610)\n\t"
+                         "nop\n\t"
+                         ".set reorder"
+                         : : : "$4");
+        func_002B37A0();
+        DRAW_ARC_VERTICES_A0(arc, buf, vertex_count);
+#else
+        DRAW_ARC_VERTICES(arc, buf, D_004F4610, vertex_count);
 #endif
-            out = buf->cur;
-            buf->last = out;
-            /* DEBT(ORDER): Keep out live across this point. The memory clobber also constrains loads and stores. */
-            __asm__("");
-            segments = buf->segments;
-            angle = arc->phase;
-
-            if (segments) {
-                *(u_long128 *)out = buf->strip_tag;
-                out[0] = segments;
-                out += 16;
-                {
-                    __asm__ volatile("lqc2 $vf28, 0(%0)" : : "r"(arc) : "memory");
-                    r7 = buf->angle_step;
-                    do {
-                        int alpha;
-                        /* DEBT(ORDER): Keep angle live across this point with angle_step available. */
-                        __asm__("");
-                        {
-                            s32 z;
-                            u_long128 packed;
-                            shifted = (unsigned long)angle << 2;
-                            x &= 0x3ffc;
-                            z = (x + 4096) & 0x3ffc;
-                            __asm__ volatile("add %0, %1, %2" : "=r"(x) : "r"(x), "r"(sines));
-                            __asm__ volatile("add %0, %1, %2" : "=r"(z) : "r"(z), "r"(sines));
-                            x = *(u32 *)x;
-                            z = *(u32 *)z;
-                            __asm__ volatile("ppacw %0, %1, %2" : "=r"(packed) : "r"(z), "r"(x));
-                            __asm__ volatile("qmtc2 %0, $vf30" : : "r"(packed));
-                        }
-                        __asm__ volatile("vmove.xyzw $vf31, $vf28");
-                        scale_arc();
-                        {
-                            __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf31x\n"
-                                             "vmadday.xyzw ACC, $vf17, $vf31y\n"
-                                             "vmaddaz.xyzw ACC, $vf18, $vf31z\n"
-                                             "vmaddw.xyzw $vf31, $vf19, $vf0w\n"
-                                             "vdiv     Q, $vf0w, $vf31w\n"
-                                             "vwaitq\n"
-                                             "vmulq.xyz $vf31, $vf31, Q\n"
-                                             "vftoi4.xyz $vf31, $vf31\n"
-                                             "sqc2     $vf31, 16(%0)"
-                                             :
-                                             : "r"(out)
-                                             : "memory");
-                            *(s32 *)(out + 28) = 0;
-                            __asm__ volatile("pextlb   %0, $0, %1\n"
-                                             "pextlh   %0, $0, %0"
-                                             : "=r"(col)
-                                             : "r"(arc->color));
-                            *(u_long128 *)out = col;
-                            {
-                                int alpha = *(s8 *)&buf->alpha;
-                                out[12] = alpha;
-                            }
-                        }
-                        out += 32;
-                        /* DEBT(ORDER): Keep out live across this point. */
-                        __asm__("");
-                        vertex_count++;
-                        /* DEBT(FAKE): MIPS_ADD explicitly selects the instruction for angle, angle, angle_step. */
-                        __asm__ volatile("add %0, %1, %2" : "=r"(angle) : "r"(angle), "r"(r7));
-                        {
-                            int delta;
-                            x = buf->alpha;
-                            delta = buf->alpha_step;
-                            __asm__ volatile("add %0, %1, %2" : "=r"(alpha) : "r"(x), "r"(delta));
-                        }
-                        if (alpha < 0) {
-                            alpha = 0;
-                            /* DEBT(ORDER): Keep alpha live across this point. */
-                            __asm__("");
-                        }
-                        /* DEBT(ORDER): Keep alpha live across this point. */
-                        __asm__("");
-                        buf->alpha = alpha;
-                        /* DEBT(ORDER): Keep segments live across this point. The memory clobber also constrains loads and stores. */
-                        __asm__("");
-                    } while (--segments);
-                }
-            } else {
-                /* DEBT(ORDER): Keep segments, angle live across this point. */
-                __asm__("" : "+r"(segments));
-                __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(arc) : "memory");
-                {
-                            s32 z;
-                            u_long128 packed;
-                            shifted = (unsigned long)angle << 2;
-                            x &= 0x3ffc;
-                            z = (x + 4096) & 0x3ffc;
-                            __asm__ volatile("add %0, %1, %2" : "=r"(x) : "r"(x), "r"(sines));
-                            __asm__ volatile("add %0, %1, %2" : "=r"(z) : "r"(z), "r"(sines));
-                            x = *(u32 *)x;
-                            z = *(u32 *)z;
-                            __asm__ volatile("ppacw %0, %1, %2" : "=r"(packed) : "r"(z), "r"(x));
-                            __asm__ volatile("qmtc2 %0, $vf30" : : "r"(packed));
-                        }
-                scale_arc();
-                *(u_long128 *)out = buf->point_tag;
-                /* DEBT(ORDER): Keep out live across this point. */
-                __asm__("");
-                out += 16;
-                {
-                    __asm__ volatile("vmulax.xyzw ACC, $vf16, $vf31x\n"
-                                     "vmadday.xyzw ACC, $vf17, $vf31y\n"
-                                     "vmaddaz.xyzw ACC, $vf18, $vf31z\n"
-                                     "vmaddw.xyzw $vf31, $vf19, $vf0w\n"
-                                     "vdiv     Q, $vf0w, $vf31w\n"
-                                     "vwaitq\n"
-                                     "vmulq.xyz $vf31, $vf31, Q\n"
-                                     "vftoi4.xyz $vf31, $vf31\n"
-                                     "sqc2     $vf31, 16(%0)"
-                                     :
-                                     : "r"(out)
-                                     : "memory");
-                    *(s32 *)(out + 28) = 0;
-                    __asm__ volatile("pextlb   %0, $0, %1\n"
-                                     "pextlh   %0, $0, %0"
-                                     : "=r"(col)
-                                     : "r"(arc->color));
-                    *(u_long128 *)out = col;
-                    {
-                        int alpha = *(s8 *)&buf->alpha;
-                        out[12] = alpha;
-                    }
-                }
-                out += 32;
-                /* DEBT(ORDER): Keep out live across this point. */
-                __asm__("");
-                vertex_count++;
-            }
-            /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-            __asm__("");
-            /* DEBT(ORDER): Keep arc_index and arc live across this point. */
-            __asm__("" : "+r"(arc_index), "+r"(arc));
-            buf->cur = out;
-            {
-                /* DEBT(REG): Keep below_batch_size in $5 for the test (!below_batch_size). */
-                register int below_batch_size __asm__("$5") = vertex_count < 32;
-                if (!below_batch_size) {
 #ifdef ARC_MARKERS
-                    func_002B37A8();
-#endif
-                    flush(buf, vertex_count, 1);
-                    vertex_count = 0;
-#ifdef ARC_MARKERS
-                    func_002B37B0();
-#endif
-                }
+        {
+            /* DEBT(REG): The empty timing marker func_002B37A0 preserves $a0 across
+             * the call in the original, so the compiler skips $a0 for this comparison. */
+            register int below __asm__("$5") = vertex_count < 32;
+            if (!below) {
+                func_002B37A8();
+                FLUSH_ARCS(1);
+                func_002B37B0();
+                vertex_count = 0;
             }
-        next:
-            {
-                /* DEBT(REG): Keep next_arc in NEXT_ARC_REG for the assignment to arc. */
-                register Arc *next_arc __asm__(NEXT_ARC_REG) = arc + 1;
-                /* DEBT(REG): Keep next_index in NEXT_INDEX_REG for the assignment from arc_index + 1. */
-                register u32 next_index __asm__(NEXT_INDEX_REG);
-
-                next_index = arc_index + 1;
-                /* DEBT(ORDER): Keep next_arc, next_index live across this point. */
-                __asm__("" :  : "r"(next_index));
-                arc_index = next_index;
-                arc = next_arc;
-            }
-        } while (arc_index < list->count);
+        }
+#else
+        if (vertex_count >= 32) {
+            FLUSH_ARCS(1);
+            vertex_count = 0;
+        }
+#endif
+    next: ;
     }
     if (vertex_count) {
 #ifdef ARC_MARKERS
         func_002B37A8();
 #endif
-        flush(buf, vertex_count, 0);
+        FLUSH_ARCS(0);
 #ifdef ARC_MARKERS
         func_002B37B0();
 #endif

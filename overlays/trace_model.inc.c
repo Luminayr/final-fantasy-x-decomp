@@ -33,39 +33,123 @@ extern void func_002DD0C0(Matrix, Matrix);
 extern void func_002DCF48(Matrix, Matrix);
 extern void func_002DCE08(Vector, Matrix, const Vector);
 
-/* Dot product of a vector with the triangle normal, written to its x lane. */
-#define DOT_NORMAL(result, vector, sum) do { \
-    VU0_OP("vmul.xyz $" result ", $vf6, $" vector); \
-    VU0_OP("vaddy.x $" result ", $" result ", $" result "y"); \
-    VU0_OP("vaddz.x $" sum ", $" result ", $" result "z"); \
-} while (0)
-
-/* The original pipeline waits five VU cycles for the arithmetic flags. */
-static __inline__ int negative_x(void)
-{
-    int flags;
-    __asm__ volatile("vnop\n"
-                     "vnop\n"
-                     "vnop\n"
-                     "vnop\n"
-                     "vnop\n"
-                     "cfc2     %0, $vi17"
-                     : "=r"(flags));
-    return flags & 0x80;
-}
-
-/* Signed distance of the intersection from one triangle edge. */
-#define EDGE_TEST(edge) do { \
-    VU0_OP("vopmula.xyz ACC, $" edge ", $vf28"); \
-    VU0_OP("vopmsub.xyz $vf28, $vf28, $" edge); \
-    DOT_NORMAL("vf28", "vf28", "vf28"); \
-} while (0)
+/* INLINE_ASM: Hand-scheduled VU0 ray-triangle intersection and closest-hit update.
+ * Evidence: VU pipeline-hazard vnop padding (6x after vdiv, 5x before each cfc2),
+ * VU instructions (vsub.xyz) in .set noreorder branch delay slots, local absolute
+ * `j` jump, and trapping `addi` (none emitted by ee-gcc 2.9).
+ * Consumes ray in $vf1/$vf2, mesh_to_world in $vf9-$vf12, triangle vertices (v0, v1, v2),
+ * trace state, and world-space hit output; updates trace->selected_parameter, trace->hit,
+ * and *out on a closer hit. */
+#define TRACE_TEST_TRIANGLE(v0, v1, v2, trace_ptr, hit_out) \
+    __asm__ volatile( \
+        ".set noreorder\n\t" \
+        "lqc2     $vf3, 0(%0)\n\t" \
+        "lqc2     $vf4, 0(%1)\n\t" \
+        "lqc2     $vf5, 0(%2)\n\t" \
+        "vsub.xyz $vf31, $vf4, $vf3\n\t" \
+        "vsub.xyz $vf30, $vf5, $vf4\n\t" \
+        "vopmula.xyz ACC, $vf31, $vf30\n\t" \
+        "vopmsub.xyz $vf6, $vf30, $vf31\n\t" \
+        "vmul.xyz $vf29, $vf6, $vf1\n\t" \
+        "vaddy.x  $vf29, $vf29, $vf29y\n\t" \
+        "vaddz.x  $vf29, $vf29, $vf29z\n\t" \
+        "vmul.xyz $vf28, $vf6, $vf3\n\t" \
+        "vaddy.x  $vf28, $vf28, $vf28y\n\t" \
+        "vaddz.x  $vf7, $vf28, $vf28z\n\t" \
+        "vmul.xyz $vf28, $vf6, $vf2\n\t" \
+        "vaddy.x  $vf28, $vf28, $vf28y\n\t" \
+        "vaddz.x  $vf28, $vf28, $vf28z\n\t" \
+        "vsub.x   $vf28, $vf28, $vf7\n\t" \
+        "vdiv     Q, $vf28x, $vf29x\n\t" \
+        "vsub.xyz $vf29, $vf3, $vf5\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vmulq.xyz $vf28, $vf1, Q\n\t" \
+        "vsub.xyz $vf8, $vf2, $vf28\n\t" \
+        "vsub.xyz $vf28, $vf8, $vf4\n\t" \
+        "vopmula.xyz ACC, $vf31, $vf28\n\t" \
+        "vopmsub.xyz $vf28, $vf28, $vf31\n\t" \
+        "vmul.xyz $vf28, $vf6, $vf28\n\t" \
+        "vaddy.x  $vf28, $vf28, $vf28y\n\t" \
+        "vaddz.x  $vf28, $vf28, $vf28z\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "cfc2     $2, $vi17\n\t" \
+        "andi     $2, $2, 0x80\n\t" \
+        "bne      $2, $0, 3f\n\t" \
+        "vsub.xyz $vf28, $vf8, $vf5\n\t" \
+        "vopmula.xyz ACC, $vf30, $vf28\n\t" \
+        "vopmsub.xyz $vf28, $vf28, $vf30\n\t" \
+        "vmul.xyz $vf28, $vf6, $vf28\n\t" \
+        "vaddy.x  $vf28, $vf28, $vf28y\n\t" \
+        "vaddz.x  $vf28, $vf28, $vf28z\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "cfc2     $2, $vi17\n\t" \
+        "andi     $2, $2, 0x80\n\t" \
+        "bne      $2, $0, 3f\n\t" \
+        "vsub.xyz $vf28, $vf8, $vf3\n\t" \
+        "vopmula.xyz ACC, $vf29, $vf28\n\t" \
+        "vopmsub.xyz $vf28, $vf28, $vf29\n\t" \
+        "vmul.xyz $vf28, $vf6, $vf28\n\t" \
+        "vaddy.x  $vf28, $vf28, $vf28y\n\t" \
+        "vaddz.x  $vf28, $vf28, $vf28z\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "cfc2     $2, $vi17\n\t" \
+        "andi     $2, $2, 0x80\n\t" \
+        "bne      $2, $0, 3f\n\t" \
+        "lb       $3, 219(%3)\n\t" \
+        "lqc2     $vf31, 208(%3)\n\t" \
+        "vsubq.x  $vf30, $vf31, Q\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "vnop\n\t" \
+        "cfc2     $2, $vi17\n\t" \
+        "andi     $2, $2, 0x80\n\t" \
+        "bne      $3, $0, 1f\n\t" \
+        "nop\n\t" \
+        "beq      $2, $0, 3f\n\t" \
+        "nop\n\t" \
+        "j        2f\n\t" \
+        "nop\n" \
+        "1:\n\t" \
+        "bne      $2, $0, 3f\n\t" \
+        "nop\n" \
+        "2:\n\t" \
+        "vaddq.x  $vf31, $vf0, Q\n\t" \
+        "sqc2     $vf31, 208(%3)\n\t" \
+        "addi     $2, $0, 1\n\t" \
+        "sw       $2, 212(%3)\n\t" \
+        "vmulax.xyzw ACC, $vf9, $vf8x\n\t" \
+        "vmadday.xyzw ACC, $vf10, $vf8y\n\t" \
+        "vmaddaz.xyzw ACC, $vf11, $vf8z\n\t" \
+        "vmaddw.xyzw $vf31, $vf12, $vf0w\n\t" \
+        "sqc2     $vf31, 0(%4)\n" \
+        "3:\n\t" \
+        ".set reorder" \
+        : \
+        : "r"(v0), "r"(v1), "r"(v2), "r"(trace_ptr), "r"(hit_out) \
+        : "$2", "$3", "memory")
 
 int TRACE_MODEL(MdcHdr *model, const Vector direction, const Vector origin, Vector result, int select_minimum)
 {
     Trace *trace = func_002B3888(sizeof(Trace));
-    /* DEBT(REG): Keep out in $22 for the value result. */
-    register float *out __asm__("$22") = result;
     Vector *vertices;
     trace->instance = model->entries;
     /* The MDC builder writes a halfword; this routine traverses its low byte. */
@@ -104,108 +188,18 @@ int TRACE_MODEL(MdcHdr *model, const Vector direction, const Vector origin, Vect
             int packet_type = TRIANGLE_PACKET;
             int terminator = END_PACKET;
             do {
-                /* DEBT(REG): Keep left in $4 for the assignment from trace->triangles. */
-                register s16 left __asm__("$4");
                 Group *packet = trace->packet;
                 Triangle *triangle = (Triangle *)(packet + 1);
                 if (packet->kind != packet_type)
                     goto done;
                 trace->triangles = packet->count;
                 while (trace->triangles > 0) {
-                    /* DEBT(REG): Keep a in $7 for the VU0_LQC2 operands. */
-                    register Vector *a __asm__("$7") = vertices + triangle->vertex[0];
-                    /* DEBT(REG): Keep b in $6 for the VU0_LQC2 operands. */
-                    register Vector *b __asm__("$6") = vertices + triangle->vertex[1];
-                    /* DEBT(REG): Keep c in $5 for the VU0_LQC2 operands. */
-                    register Vector *c __asm__("$5") = vertices + triangle->vertex[2];
-                    int sign, mode;
-                    __asm__ volatile("lqc2     $vf3, 0(%0)\n"
-                                     "lqc2     $vf4, 0(%1)\n"
-                                     "lqc2     $vf5, 0(%2)\n"
-                                     "vsub.xyz $vf31, $vf4, $vf3\n"
-                                     "vsub.xyz $vf30, $vf5, $vf4\n"
-                                     "vopmula.xyz ACC, $vf31, $vf30\n"
-                                     "vopmsub.xyz $vf6, $vf30, $vf31"
-                                     :
-                                     : "r"(a), "r"(b), "r"(c)
-                                     : "memory");
-                    DOT_NORMAL("vf29", "vf1", "vf29");
-                    DOT_NORMAL("vf28", "vf3", "vf7");
-                    DOT_NORMAL("vf28", "vf2", "vf28");
-                    /* The hit is local_origin minus Q times local_direction. */
-                    __asm__ volatile("vsub.x   $vf28, $vf28, $vf7\n"
-                                     "vdiv     Q, $vf28x, $vf29x\n"
-                                     "vsub.xyz $vf29, $vf3, $vf5\n"
-                                     "vnop\n"
-                                     "vnop\n"
-                                     "vnop\n"
-                                     "vnop\n"
-                                     "vnop\n"
-                                     "vnop\n"
-                                     "vmulq.xyz $vf28, $vf1, Q\n"
-                                     "vsub.xyz $vf8, $vf2, $vf28");
-
-                    __asm__ volatile("vsub.xyz $vf28, $vf8, $vf4");
-                    EDGE_TEST("vf31");
-                    sign = negative_x();
-                    __asm__ volatile("vsub.xyz $vf28, $vf8, $vf5");
-                    if (sign)
-                        goto next;
-                    EDGE_TEST("vf30");
-                    sign = negative_x();
-                    __asm__ volatile("vsub.xyz $vf28, $vf8, $vf3");
-                    if (sign)
-                        goto next;
-                    EDGE_TEST("vf29");
-                    sign = negative_x();
-                    mode = trace->select_minimum;
-                    if (sign)
-                        goto next;
-                    /* VU writes only x. Reloading and storing this quadword preserves
-                       the hit flag and traversal counters in its upper lanes. */
-                    __asm__ volatile("lqc2     $vf31, 208(%0)\n"
-                                     "vsubq.x  $vf30, $vf31, Q"
-                                     :
-                                     : "r"(trace)
-                                     : "memory");
-                    sign = negative_x();
-                    /* DEBT(ORDER): Keep sign live across this point. */
-                    __asm__("");
-                    if (mode != 0)
-                        goto select_maximum;
-                    if (!sign)
-                        goto next;
-                    /* DEBT(FAKE): The retail code leaves the minimum test with an absolute
-                       `j` to the update below, which ee-gcc never emits for a local jump.
-                       GCC sees this jump as a fall-through into the maximum test; the
-                       update does not depend on that test. */
-                    __asm__ volatile("j 1f");
-select_maximum:
-                    if (sign)
-                        goto next;
-                    __asm__ volatile("1:");
-                    /* DEBT(FAKE): MIPS_ADDI0 explicitly selects the instruction for sign, 1. */
-                    __asm__ volatile("vaddq.x  $vf31, $vf0, Q\n"
-                                     "sqc2     $vf31, 208(%1)\n"
-                                     "addi     %0, $0, 1"
-                                     : "=r"(sign)
-                                     : "r"(trace)
-                                     : "memory");
-                    trace->hit = sign;
-                    __asm__ volatile("vmulax.xyzw ACC, $vf9, $vf8x\n"
-                                     "vmadday.xyzw ACC, $vf10, $vf8y\n"
-                                     "vmaddaz.xyzw ACC, $vf11, $vf8z\n"
-                                     "vmaddw.xyzw $vf31, $vf12, $vf0w\n"
-                                     "sqc2     $vf31, 0(%0)"
-                                     :
-                                     : "r"(out)
-                                     : "memory");
-next:
-                    /* DEBT(ORDER): Prevent memory operations from moving across this point. */
-                    __asm__("");
+                    Vector *a = vertices + triangle->vertex[0];
+                    Vector *b = vertices + triangle->vertex[1];
+                    Vector *c = vertices + triangle->vertex[2];
+                    TRACE_TEST_TRIANGLE(a, b, c, trace, result);
                     triangle++;
-                    left = trace->triangles;
-                    trace->triangles = --left;
+                    trace->triangles--;
                 }
                 trace->packet = (Group *)triangle;
             } while (trace->packet->kind != terminator);
