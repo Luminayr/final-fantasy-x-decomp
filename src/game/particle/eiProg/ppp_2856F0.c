@@ -533,18 +533,11 @@ void func_00286940(Req6630 *req)
         u8 *tri;
 
         __asm__(""); /* DEBT(ORDER): keep lh count before hdr[1] branch */
+        tri = hdr + 0x10;
         if (hdr[1] != 0) {
             break;
         }
-        tri = hdr + 0x10;
-        {
-            register s32 stride __asm__("$2");
-            register s32 ofs __asm__("$3");
-            __asm__("" :  :  : "$2", "$3"); /* DEBT(ORDER): put addiu $s1, $fp, 0x10 in bnez delay slot before li $v0, 20 */
-            stride = 0x14;
-            ofs = count * stride;
-            hdr = (u8 *)(ofs + (u32)tri);
-        }
+        hdr = (u8 *)(count * 0x14 + (u32)tri);
         if (count > 0) {
             do {
                 u16 i0 = *(u16 *)(tri + 0xC);
@@ -898,70 +891,64 @@ typedef struct {
     "lqc2 $vf27, " #n "(%2)\n\tvitof12.xyzw $vf27, $vf27\n\tvmulx.xyz $vf27, $vf27, $vf22x\n\t" \
     "vmulz.xyz $vf27, $vf27, $vf22z\n\tvmulz.xyz $vf27, $vf27, $vf22z\n\t"
 
-#define KE_BMP_UNIT_ROW(vf, off, matrix) do { \
-    VU0_LQC2(vf, off, matrix); \
-    VU0_OP("vmul.xyz $vf31, $vf" #vf ", $vf" #vf); \
-    VU0_OP("vaddy.x $vf31, $vf31, $vf31y"); \
-    VU0_OP("vaddz.x $vf31, $vf31, $vf31z"); \
-    VU0_OP("vsqrt Q, $vf31x"); \
-    VU0_OP("vwaitq"); \
-    VU0_OP("vaddq.x $vf31, $vf0, Q"); \
-    VU0_OP("vdiv Q, $vf0w, $vf31x"); \
-    VU0_OP("vwaitq"); \
-    VU0_OP("vmulq.xyz $vf" #vf ", $vf" #vf ", Q"); \
-} while (0)
+#define KE_BMP_UNIT_ROW_INSNS(vf, off) \
+    "lqc2      $vf" #vf ", " #off "(%1)\n\t" \
+    "vmul.xyz  $vf31, $vf" #vf ", $vf" #vf "\n\t" \
+    "vaddy.x   $vf31, $vf31, $vf31y\n\t" \
+    "vaddz.x   $vf31, $vf31, $vf31z\n\t" \
+    "vsqrt     Q, $vf31x\n\t" \
+    "vwaitq\n\t" \
+    "vaddq.x   $vf31, $vf0, Q\n\t" \
+    "vdiv      Q, $vf0w, $vf31x\n\t" \
+    "vwaitq\n\t" \
+    "vmulq.xyz $vf" #vf ", $vf" #vf ", Q\n\t"
 
 static inline void keBmpSetup(const void *wk, const KeBmpReq *req)
 {
-    register const void *matrix __asm__("$7") = req->mtx; /* DEBT(REG): matrix in $7 holds the model matrix address across the VU unit-row loads. */
+    const void *matrix = req->mtx;
     const void *projection = req->proj;
     const void *color = req->col;
     const void *v1c = req->v1C;
     const void *light = req->light;
-    register u32 bits __asm__("$2"); /* DEBT(REG): bits in $2 holds the scalar constants transferred into the VU setup vectors. */
-    __asm__ volatile("lui %0, 0x4580" : "=&r"(bits)
-                     : "r"(wk), "r"(matrix), "r"(projection), "r"(color), "r"(v1c), "r"(light) : "memory");
-    __asm__ volatile("qmtc2.ni %0, $vf31\n"
-                     "vaddx.xy $vf22, $vf0, $vf31x"
-                     :
-                     : "r"(bits));
-    __asm__ volatile("lui %0, 0x3f00" : "=r"(bits));
-    __asm__ volatile("qmtc2.ni %0, $vf31\n"
-                     "vaddx.z  $vf22, $vf0, $vf31x\n"
-                     "vsubw.x  $vf31, $vf0, $vf0w\n"
-                     "vmr32.w  $vf22, $vf31"
-                     :
-                     : "r"(bits));
-    KE_BMP_UNIT_ROW(1, 0, matrix);
-    KE_BMP_UNIT_ROW(2, 0x10, matrix);
-    KE_BMP_UNIT_ROW(3, 0x20, matrix);
-    __asm__ volatile("lqc2     $vf16, 0x0(%0)\n"
-                     "lqc2     $vf17, 0x10(%0)\n"
-                     "lqc2     $vf18, 0x20(%0)\n"
-                     "lqc2     $vf19, 0x30(%0)\n"
-                     "lqc2     $vf26, 0x0(%1)\n"
-                     "vmulw.xyzw $vf26, $vf26, $vf22w\n"
-                     "lqc2     $vf4, 0xF0(%2)\n"
-                     "vdiv     Q, $vf0w, $vf4x\n"
-                     "vwaitq\n"
-                     "vaddq.x  $vf4, $vf0, Q\n"
-                     "vdiv     Q, $vf0w, $vf4y\n"
-                     "vwaitq\n"
-                     "vaddq.y  $vf4, $vf0, Q\n"
-                     "lqc2     $vf5, 0x0(%2)\n"
-                     "lqc2     $vf7, 0x20(%2)\n"
-                     "lqc2     $vf8, 0x30(%2)\n"
-                     "lqc2     $vf9, 0x40(%2)\n"
-                     "lqc2     $vf10, 0x50(%2)\n"
-                     "lqc2     $vf11, 0x60(%2)\n"
-                     "lqc2     $vf13, 0x80(%2)\n"
-                     "lqc2     $vf14, 0x90(%2)\n"
-                     "lqc2     $vf15, 0xA0(%2)\n"
-                     "lqc2     $vf23, 0x0(%3)\n"
+
+    __asm__ volatile("lui      $2, 0x4580\n\t"
+                     "qmtc2.ni $2, $vf31\n\t"
+                     "vaddx.xy $vf22, $vf0, $vf31x\n\t"
+                     "lui      $2, 0x3f00\n\t"
+                     "qmtc2.ni $2, $vf31\n\t"
+                     "vaddx.z  $vf22, $vf0, $vf31x\n\t"
+                     "vsubw.x  $vf31, $vf0, $vf0w\n\t"
+                     "vmr32.w  $vf22, $vf31\n\t"
+                     KE_BMP_UNIT_ROW_INSNS(1, 0x0)
+                     KE_BMP_UNIT_ROW_INSNS(2, 0x10)
+                     KE_BMP_UNIT_ROW_INSNS(3, 0x20)
+                     "lqc2     $vf16, 0x0(%2)\n\t"
+                     "lqc2     $vf17, 0x10(%2)\n\t"
+                     "lqc2     $vf18, 0x20(%2)\n\t"
+                     "lqc2     $vf19, 0x30(%2)\n\t"
+                     "lqc2     $vf26, 0x0(%5)\n\t"
+                     "vmulw.xyzw $vf26, $vf26, $vf22w\n\t"
+                     "lqc2     $vf4, 0xF0(%0)\n\t"
+                     "vdiv     Q, $vf0w, $vf4x\n\t"
+                     "vwaitq\n\t"
+                     "vaddq.x  $vf4, $vf0, Q\n\t"
+                     "vdiv     Q, $vf0w, $vf4y\n\t"
+                     "vwaitq\n\t"
+                     "vaddq.y  $vf4, $vf0, Q\n\t"
+                     "lqc2     $vf5, 0x0(%0)\n\t"
+                     "lqc2     $vf7, 0x20(%0)\n\t"
+                     "lqc2     $vf8, 0x30(%0)\n\t"
+                     "lqc2     $vf9, 0x40(%0)\n\t"
+                     "lqc2     $vf10, 0x50(%0)\n\t"
+                     "lqc2     $vf11, 0x60(%0)\n\t"
+                     "lqc2     $vf13, 0x80(%0)\n\t"
+                     "lqc2     $vf14, 0x90(%0)\n\t"
+                     "lqc2     $vf15, 0xA0(%0)\n\t"
+                     "lqc2     $vf23, 0x0(%3)\n\t"
                      "lqc2     $vf24, 0x0(%4)"
                      :
-                     : "r"(projection), "r"(light), "r"(wk), "r"(color), "r"(v1c)
-                     : "memory");
+                     : "r"(wk), "r"(matrix), "r"(projection), "r"(color), "r"(v1c), "r"(light)
+                     : "$2", "memory");
 }
 
 /* Stores the fixed part of the packet (GS setup, primitive tags, constants) at o and loads the face vector. */
@@ -974,27 +961,26 @@ static inline void keBmpSetup(const void *wk, const KeBmpReq *req)
 /* Project the vertex position and start its perspective divide. Store the scaled
  * vertex colour at oc1 and oc2, and the colour lit by the vertex normal at ol.
  * Operands 3 through 5 address the work area's position, colour and normal. */
-#define KE_BMP_VTX_LIGHT_INSNS(oc1, oc2, ol) \
-        "lqc2 $vf31, %3(%2)\n\tvitof0.xyzw $vf31, $vf31\n\tvmulz.xyzw $vf31, $vf31, $vf22z\n\t" \
+#define KE_BMP_VTX_LIGHT_INSNS(oc1, oc2, ol, op, oc, on) \
+        "lqc2 $vf31, " #op "(%2)\n\tvitof0.xyzw $vf31, $vf31\n\tvmulz.xyzw $vf31, $vf31, $vf22z\n\t" \
         KE_BMP_XFORM_INSNS \
         "vdiv Q, $vf0w, $vf29w\n\t" \
-        "lqc2 $vf31, %4(%2)\n\tvmul.xyzw $vf31, $vf31, $vf23\n\tvftoi0.xyzw $vf30, $vf31\n\t" \
+        "lqc2 $vf31, " #oc "(%2)\n\tvmul.xyzw $vf31, $vf31, $vf23\n\tvftoi0.xyzw $vf30, $vf31\n\t" \
         "sqc2 $vf30, " #oc1 "(%1)\n\tsqc2 $vf30, " #oc2 "(%1)\n\t" \
-        "lqc2 $vf27, %5(%2)\n\tvitof12.xyzw $vf27, $vf27\n\tvmul.xyz $vf30, $vf27, $vf26\n\t" \
+        "lqc2 $vf27, " #on "(%2)\n\tvitof12.xyzw $vf27, $vf27\n\tvmul.xyz $vf30, $vf27, $vf26\n\t" \
         "vaddy.x $vf30, $vf30, $vf30y\n\tvaddz.x $vf30, $vf30, $vf30z\n\tvmulz.x $vf30, $vf30, $vf22z\n\t" \
         "vaddz.x $vf30, $vf30, $vf22z\n\tvmulx.xyzw $vf31, $vf31, $vf30x\n\tvftoi0.xyzw $vf31, $vf31\n\t" \
         "sqc2 $vf31, " #ol "(%1)"
 
 /* Clip flags become readable five VU cycles after the final subtraction. */
-#define KE_BMP_READ_CLIP(clip) do { \
-    VU0_OP("vmulq.xyz $vf30, $vf29, Q"); \
-    VU0_CTC2_NI_ZERO(16); \
-    VU0_OP("vsub.w $vf0, $vf29, $vf0"); \
-    VU0_OP("vsub.xy $vf0, $vf30, $vf0"); \
-    VU0_OP("vsub.xy $vf0, $vf22, $vf30"); \
-    VU0_OP(".rept 5\nvnop\n.endr"); \
-    VU0_CFC2_NI(clip, 16); \
-} while (0)
+#define KE_BMP_READ_CLIP_INSNS \
+    "vmulq.xyz $vf30, $vf29, Q\n\t" \
+    "ctc2.ni   $0, $vi16\n\t" \
+    "vsub.w    $vf0, $vf29, $vf0\n\t" \
+    "vsub.xy   $vf0, $vf30, $vf0\n\t" \
+    "vsub.xy   $vf0, $vf22, $vf30\n\t" \
+    ".rept 5\n\tvnop\n\t.endr\n\t" \
+    "cfc2.ni   %0, $vi16"
 /* One vertex, second half (the vertex is on screen): stores the screen position to ox1/ox2/ox3(o), the texture
  * coordinates at u(wk) divided by w to ot1/ot2(o), the bump-shifted ones to otb(o) (z = Z_AXIS: this vertex's field of
  * $vf25), and the three vertices of the normal marker: position + scaled normal to osp(o), the constant (128, 0, 0,
@@ -1026,118 +1012,48 @@ static inline void keBmpSetup(const void *wk, const KeBmpReq *req)
  * o = packet, wk = work area, tl = the packet's last tag; clip receives the clip flags and is the scratch GPR. */
 #define KE_BMP_LIGHT_INPUTS(i) \
     "i"(offsetof(KeBmpWork, pos[i])), "i"(offsetof(KeBmpWork, col[i])), "i"(offsetof(KeBmpWork, nrm[i]))
-#define KE_BMP_TRI_BEGIN(clip, o, wk, tl) do { \
-    __asm__ volatile(KE_BMP_HEAD_INSNS : "=r"(clip) : "r"(o), "r"(wk), "r"(tl) : "memory"); \
-    __asm__ volatile(KE_BMP_VTX_LIGHT_INSNS(0x130, 0x1F0, 0x70) \
-                     : "=r"(clip) : "r"(o), "r"(wk), KE_BMP_LIGHT_INPUTS(0) : "memory"); \
-    KE_BMP_READ_CLIP(clip); \
-} while (0)
-#define KE_BMP_TRI_NEXT(clip, o, wk, emit, light, vertex) do { \
-    __asm__ volatile(emit : "=&r"(clip) : "r"(o), "r"(wk) : "memory"); \
-    __asm__ volatile(light : "=&r"(clip) : "r"(o), "r"(wk), KE_BMP_LIGHT_INPUTS(vertex) : "memory"); \
-    KE_BMP_READ_CLIP(clip); \
-} while (0)
+#define KE_BMP_TRI_BEGIN(clip, o, wk, tl) \
+    __asm__ volatile(KE_BMP_HEAD_INSNS \
+                     KE_BMP_VTX_LIGHT_INSNS(0x130, 0x1F0, 0x70, %4, %5, %6) "\n\t" \
+                     KE_BMP_READ_CLIP_INSNS \
+                     : "=r"(clip) \
+                     : "r"(o), "r"(wk), "r"(tl), KE_BMP_LIGHT_INPUTS(0) \
+                     : "memory")
+#define KE_BMP_TRI_NEXT(clip, o, wk, emit, light, vertex) \
+    __asm__ volatile(emit "\n\t" \
+                     light "\n\t" \
+                     KE_BMP_READ_CLIP_INSNS \
+                     : "=&r"(clip) \
+                     : "r"(o), "r"(wk), KE_BMP_LIGHT_INPUTS(vertex) \
+                     : "memory")
 #define KE_BMP_EMIT0 \
     KE_BMP_VTX_EMIT_INSNS(x, 0xB0, 0x160, 0x120, 0x80, 0x140, 0x200, 0x60, 0x120, 0x1E0, 0x2B0, 0x280, 0x2A0, 0x290)
 #define KE_BMP_EMIT1 \
     KE_BMP_VTX_EMIT_INSNS(y, 0xC0, 0x170, 0x130, 0xB0, 0x170, 0x230, 0x90, 0x150, 0x210, 0x2F0, 0x2C0, 0x2E0, 0x2D0)
-#define KE_BMP_LIGHT1 KE_BMP_VTX_LIGHT_INSNS(0x160, 0x220, 0xA0)
-#define KE_BMP_LIGHT2 KE_BMP_VTX_LIGHT_INSNS(0x190, 0x250, 0xD0)
+#define KE_BMP_EMIT2 \
+    KE_BMP_VTX_EMIT_INSNS(z, 0xD0, 0x180, 0x140, 0xE0, 0x1A0, 0x260, 0xC0, 0x180, 0x240, 0x330, 0x300, 0x320, 0x310)
+#define KE_BMP_LIGHT1 KE_BMP_VTX_LIGHT_INSNS(0x160, 0x220, 0xA0, %3, %4, %5)
+#define KE_BMP_LIGHT2 KE_BMP_VTX_LIGHT_INSNS(0x190, 0x250, 0xD0, %3, %4, %5)
 
-#define KE_BMP_TRANSFORM() do { \
-    VU0_OP("vmulax.xyzw ACC, $vf16, $vf31x"); \
-    VU0_OP("vmadday.xyzw ACC, $vf17, $vf31y"); \
-    VU0_OP("vmaddaz.xyzw ACC, $vf18, $vf31z"); \
-    VU0_OP("vmaddw.xyzw $vf29, $vf19, $vf0w"); \
-} while (0)
-/* $vf30 = $vf29 / $vf29.w, $vf31 = 28.4 fixed point of it */
-#define KE_BMP_PROJECT() do { \
-    VU0_OP("vdiv Q, $vf0w, $vf29w"); \
-    VU0_OP("vwaitq"); \
-    VU0_OP("vmulq.xyz $vf30, $vf29, Q"); \
-    VU0_OP("vftoi4.xyzw $vf31, $vf30"); \
-} while (0)
-/* $vf27 = (normal at off(wk), 4.12 fixed point) * 4096 * 0.5 * 0.5 */
-#define KE_BMP_NORMAL_OFFSET(wk, n) do { \
-    VU0_LQC2(27, n, wk); \
-    VU0_OP("vitof12.xyzw $vf27, $vf27"); \
-    VU0_OP("vmulx.xyz $vf27, $vf27, $vf22x"); \
-    VU0_OP("vmulz.xyz $vf27, $vf27, $vf22z"); \
-    VU0_OP("vmulz.xyz $vf27, $vf27, $vf22z"); \
-} while (0)
-
-#define KE_BMP_EMIT_VERTEX(clip, o, wk, z, p, n, u, ox1, ox2, ox3, ot1, ot2, otb, osp, ok1, ok2, os2) do { \
-    VU0_OP("vnop"); \
-    VU0_OP("vaddz." #z " $vf25, $vf0, $vf30z"); \
-    VU0_OP("vftoi4.xyzw $vf31, $vf30"); \
-    VU0_SQC2(31, ox1, o); \
-    VU0_SQC2(31, ox2, o); \
-    VU0_SQC2(31, ox3, o); \
-    VU0_LQC2(30, u, wk); \
-    VU0_OP("vitof12.xyzw $vf30, $vf30"); \
-    VU0_OP("vaddq.z $vf30, $vf0, Q"); \
-    VU0_OP("vmulq.xy $vf30, $vf30, Q"); \
-    VU0_SQC2(30, ot1, o); \
-    VU0_SQC2(30, ot2, o); \
-    VU0_OP("vadd.xyzw $vf21, $vf0, $vf28"); \
-    VU0_OP("vadd.xyzw $vf24, $vf0, $vf27"); \
-    VU0_OP("vopmula.xyz ACC, $vf27, $vf28"); \
-    VU0_OP("vopmsub.xyz $vf20, $vf28, $vf27"); \
-    VU0_OP("vmulax.xyzw ACC, $vf20, $vf26x"); \
-    VU0_OP("vmadday.xyzw ACC, $vf21, $vf26y"); \
-    VU0_OP("vmaddz.xyzw $vf29, $vf24, $vf26z"); \
-    VU0_OP("vmul.xy $vf31, $vf29, $vf4"); \
-    VU0_OP("vmulq.xy $vf31, $vf31, Q"); \
-    VU0_OP("vaddw.w $vf31, $vf0, $vf0w"); \
-    VU0_OP("vmulw.xy $vf31, $vf31, $vf31w"); \
-    VU0_OP("vadd.xy $vf30, $vf30, $vf31"); \
-    VU0_SQC2(30, otb, o); \
-    VU0_LQC2(31, p, wk); \
-    VU0_OP("vitof0.xyzw $vf31, $vf31"); \
-    KE_BMP_NORMAL_OFFSET(wk, n); \
-    VU0_OP("vadd.xyz $vf31, $vf31, $vf27"); \
-    KE_BMP_TRANSFORM(); \
-    KE_BMP_PROJECT(); \
-    VU0_SQC2(31, osp, o); \
-    __asm__ volatile("lui %0, 0x4300" : "=r"(clip)); \
-    VU0_QMTC2_NI(31, clip); \
-    VU0_OP("vaddx.xw $vf31, $vf0, $vf31x"); \
-    VU0_OP("vmove.yz $vf31, $vf0"); \
-    VU0_OP("vftoi0.xyzw $vf30, $vf31"); \
-    VU0_SQC2(30, ok1, o); \
-    VU0_SQC2(30, ok2, o); \
-    VU0_LQC2(31, p, wk); \
-    VU0_OP("vitof0.xyzw $vf31, $vf31"); \
-    KE_BMP_TRANSFORM(); \
-    KE_BMP_PROJECT(); \
-    VU0_SQC2(31, os2, o); \
-} while (0)
-/* End of the packet: the face-vector marker (last vertex, (0, 128, 0, 128) constant, vertex + scaled face vector) and
- * wk->tw[1..2] = the nearest of the three screen z values (28.4 fixed point). */
-#define KE_BMP_FACE_MARK(clip, o, wk) do { \
-    VU0_SQC2(31, 0x350, o); \
-    __asm__ volatile("lui %0, 0x4300" : "=r"(clip)); \
-    VU0_QMTC2_NI(31, clip); \
-    VU0_OP("vaddx.yw $vf31, $vf0, $vf31x"); \
-    VU0_OP("vmove.xz $vf31, $vf0"); \
-    VU0_OP("vftoi0.xyzw $vf30, $vf31"); \
-    VU0_SQC2(30, 0x340, o); \
-    VU0_SQC2(30, 0x360, o); \
-    VU0_LQC2(31, 0xD0, wk); \
-    VU0_OP("vitof0.xyzw $vf31, $vf31"); \
-    VU0_LQC2(27, 0x150, wk); \
-    VU0_OP("vmulx.xyz $vf27, $vf27, $vf22x"); \
-    VU0_OP("vmulz.xyz $vf27, $vf27, $vf22z"); \
-    VU0_OP("vmulz.xyz $vf27, $vf27, $vf22z"); \
-    VU0_OP("vadd.xyz $vf31, $vf31, $vf27"); \
-    KE_BMP_TRANSFORM(); \
-    KE_BMP_PROJECT(); \
-    VU0_SQC2(31, 0x370, o); \
-    VU0_OP("vminix.y $vf31, $vf25, $vf25x"); \
-    VU0_OP("vminiy.z $vf31, $vf25, $vf31y"); \
-    VU0_OP("vftoi4.xyzw $vf31, $vf31"); \
-    VU0_SQC2(31, 0x110, wk); \
-} while (0)
+/* End of the packet: vertex 2 emission, face-vector marker (last vertex, (0, 128, 0, 128) constant,
+ * vertex + scaled face vector) and wk->tw[1..2] = nearest of the three screen z values (28.4 fixed point). */
+#define KE_BMP_FACE_MARK_INSNS \
+    "sqc2 $vf31, 0x350(%1)\n\t" \
+    "lui %0, 0x4300\n\tqmtc2.ni %0, $vf31\n\tvaddx.yw $vf31, $vf0, $vf31x\n\tvmove.xz $vf31, $vf0\n\t" \
+    "vftoi0.xyzw $vf30, $vf31\n\tsqc2 $vf30, 0x340(%1)\n\tsqc2 $vf30, 0x360(%1)\n\t" \
+    "lqc2 $vf31, 0xD0(%2)\n\tvitof0.xyzw $vf31, $vf31\n\tlqc2 $vf27, 0x150(%2)\n\t" \
+    "vmulx.xyz $vf27, $vf27, $vf22x\n\tvmulz.xyz $vf27, $vf27, $vf22z\n\tvmulz.xyz $vf27, $vf27, $vf22z\n\t" \
+    "vadd.xyz $vf31, $vf31, $vf27\n\t" \
+    KE_BMP_XFORM_INSNS KE_BMP_PERSP_INSNS \
+    "sqc2 $vf31, 0x370(%1)\n\t" \
+    "vminix.y $vf31, $vf25, $vf25x\n\tvminiy.z $vf31, $vf25, $vf31y\n\tvftoi4.xyzw $vf31, $vf31\n\t" \
+    "sqc2 $vf31, 0x110(%2)"
+#define KE_BMP_TRI_FINISH(scratch, o, wk) \
+    __asm__ volatile(KE_BMP_EMIT2 "\n\t" \
+                     KE_BMP_FACE_MARK_INSNS \
+                     : "=&r"(scratch) \
+                     : "r"(o), "r"(wk) \
+                     : "memory")
 
 /* DEBT(ORDER): no instruction.  The original VU0 code of the loop body was one asm statement that branched to an asm
  * label at the end of the body by itself; the compiler scheduled the block in front of that label as a unit and never
@@ -1169,7 +1085,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
     s16 n;
     s32 clip;
     u64 tex0;
-    register u8 *packet __asm__("$3"); /* DEBT(REG): packet in $3 holds the debug pointer during debug checks and the output packet cursor for the emitted vertex. */
+    u8 *packet;
 
     wk->tag[0] = 0xE02DC00000000001;
     wk->tag[1] = 0x412412412EEEEE;
@@ -1281,9 +1197,7 @@ void pppKeMdlBmpDraw(KeBmpReq *req)
             {
                 s32 scratch;
                 packet = out + 0x10;
-                KE_BMP_EMIT_VERTEX(scratch, packet, wk, z, 0xD0, 0x180, 0x140, 0xE0, 0x1A0, 0x260, 0xC0, 0x180, 0x240, 0x330, 0x300, 0x320, 0x310);
-                KE_BMP_FACE_MARK(scratch, packet, wk);
-                __asm__(""); /* DEBT(ORDER): Keep clip, packet, wk live here before func_002B2AD8. */
+                KE_BMP_TRI_FINISH(scratch, packet, wk);
             }
             func_002B2AD8(out, 0x39, wk->tw[2] / 0x3000, 0);
             out += 0x390;
