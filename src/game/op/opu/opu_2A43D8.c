@@ -78,8 +78,8 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
     register u32 flag __asm__("$3"); /* DEBT(REG): flag in $3 holds the branch selector for choosing the vector initialization. */
 
     {
-        u32 one;
-        __asm__ volatile("lui %0, 0x3f80" : "=r"(one) : "r"(s1), "r"(a0));
+        u32 one = 0x3F800000;
+        __asm__("" : "+r"(one) : "r"(a0)); /* DEBT(ORDER): materialize 1.0f after opus_no_get return */
         __asm__ volatile("lqc2     $vf31, 0x90(%0)\n"
                          "lqc2     $vf30, 0x90(%1)\n"
                          "vsub.xyzw $vf31, $vf30, $vf31\n"
@@ -99,14 +99,14 @@ u16 *func_002A4540(ScriptThread *s2, u16 *s4)
         s0 = (u8 *)s2 + 0x40;
         func_002B6278(s0, s3->pos, s2);
         {
-            u32 one;
-            __asm__ volatile("lui %0, 0x3f80" : "=r"(one) : "r"(s3), "r"(s0));
+            u32 one = 0x3F800000;
+            __asm__("" : "+r"(one), "+r"(s0)); /* DEBT(ORDER): materialize 1.0f and keep s0 base before VU0 block */
             __asm__ volatile("lqc2     $vf31, 0x90(%0)\n"
                              "sqc2     $vf31, 0x30(%1)"
                              :
                              : "r"(s3), "r"(s0)
                              : "memory");
-            __asm__ volatile("sw %0, 0x3c(%1)" : : "r"(one), "r"(s0) : "memory");
+            *(u32 *)((u8 *)s0 + 0x3C) = one;
         }
     }
     if ((s16)s2->flags & 0x8000) {
@@ -901,9 +901,11 @@ u16 *opu_v_en_bone(ScriptThread *th, u16 *pc)
         ang &= 0xFFF;
         {
             float *sin_tbl;
-            __asm__ volatile("lui %0, %%hi(eff_sin_t)" : "=r"(sin_tbl) : "r"(b)); /* DEBT(FAKE): split the sine table address around the selector update */
+            __asm__ volatile("lui %0, %%hi(eff_sin_t)" : "=r"(sin_tbl)); /* DEBT(FAKE): split eff_sin_t load around mode |= 4 */
+            __asm__("" : "+r"(b)); /* DEBT(ORDER): keep mode |= 4 between lui and addiu */
             b |= OPUS_SKIP_POSITION_UPDATE;
-            __asm__ volatile("addiu %0, %0, %%lo(eff_sin_t)" : "+r"(sin_tbl), "+r"(b)); /* DEBT(FAKE): complete the sine table address after updating the selector */
+            __asm__("" : : "r"(b)); /* DEBT(ORDER): emit mode |= 4 before addiu */
+            __asm__ volatile("addiu %0, %0, %%lo(eff_sin_t)" : "+r"(sin_tbl)); /* DEBT(FAKE): complete eff_sin_t address */
             sub->flags.mode = b;
             f = sin_tbl[ang];
             th->result.vectors[0].x = (f * sub->params[1].xyz[0] * 0.0625f) / 0.001f;

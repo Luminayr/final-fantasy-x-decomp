@@ -3440,7 +3440,7 @@ void opp_mimic(ScriptThread *thread, OpusPool *drawPool)
     {
         u32 v;
         r7p = (u8 *)sub;
-        __asm__ volatile("lqc2 $vf31, 0(%1)" : : "r"(r7p), "r"(thread), "r"(r7p) : "memory");
+        __asm__ volatile("lqc2 $vf31, 0(%0)" : : "r"(thread) : "memory");
         v = 0x437F0000;
         __asm__ volatile("ctc2.ni  %0, $vi21\n"
                          "vsub.xyzw $vf30, $vf0, $vf0\n"

@@ -97,10 +97,11 @@ void rcbgSceneChkSortLayer(W3Pool *t) {
             neg1 = -1;
             h = e->i08;
             tmp = addr + 63;
-            __asm__("" :  : "r"(tmp), "r"(cond), "r"(h)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
+            __asm__("" : "+r"(h), "+r"(tmp) : "r"(neg1)); /* DEBT(ORDER): barrier to match ee-gcc scheduling */
             cond = (addr > neg1);
             w0 += 0x7F;
             h += 0x3F;
+            __asm__("" : : "r"(h)); /* DEBT(ORDER): keep h rounding before conditional move */
             if (cond) {
                 tmp = addr;
             }
