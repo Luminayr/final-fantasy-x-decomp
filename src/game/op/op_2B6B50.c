@@ -1595,8 +1595,8 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
     u8 mtxBuf[0x80]; /* 0x20..0x9F($sp) */
     volatile u_long128 savedT9; /* 0xA0..0xAF($sp) — spilled $t9 across func_002B37A0 */
     register u32 vcnt __asm__("$16"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register u8 *nbS1 __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register OmdH *omd __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    u8 *nbS1;
+    OmdH *omd;
     register s32 ncnt __asm__("$19"); /* DEBT(REG): pin to match ee-gcc register allocation */
     s32 count;
     OmdPrimH *prim;
@@ -1609,7 +1609,7 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
     register s32 tmp2 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
 
     (void)stackPad;
-    __asm__("" : "=r"(reqBuf), "=r"(omd) : "0"(req), "1"(model));
+    __asm__("" : "=r"(reqBuf), "=r"(omd) : "0"(req), "1"(model)); /* DEBT(ORDER): keep prologue saves and jal 2b73d8 arg reloads */
     __asm__(""); /* DEBT(ORDER): keep prologue saves before body */
 
     spIdx = D_004F3F80;
@@ -1691,8 +1691,8 @@ u8 *func_002BCB60(OmdH *model, OpMdDrawReq *req)
                     goto call_17f0;
                 }
                 OP_MD_SKIN_TRANSFORM_AND_LIGHT(reqBuf, omd, vcnt, nbS1, vbT7);
+                __asm__("" : "+r"(nbS1)); /* DEBT(ORDER): prevent gcse copy-prop of nb across skin asm */
                 nbOut = nbS1;
-                __asm__(""); /* DEBT(ORDER): move a1 first, lw primOfs ready at cycle 1 */
                 vbOut = vb;
                 __asm__(""); /* DEBT(ORDER): move a0 second */
                 tmp2 = omd->pa;
@@ -1932,11 +1932,8 @@ next_prim:
     D_006F2E60.drawnTriangles += MODEL_RENDER(spr)->triangles;
     D_006F2E60.drawnQuads += MODEL_RENDER(spr)->quads;
     OP_MD_WAIT_GIF_DMA();
-    __asm__("" :  : "r"(omd), "r"(vcnt), "r"(nbS1));
-    {
-        s32 idx = D_004F3F80;
-        D_004F3F80 = idx - 1;
-    }
+    tmp2 = D_004F3F80;
+    D_004F3F80 = tmp2 - 1;
     return MODEL_RENDER(spr)->state.request.packet;
 }
 
@@ -2136,21 +2133,19 @@ next_prim:
     return MODEL_RENDER(spr)->state.request.packet;
 }
 
-u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
+u8 *func_002C19A0(OmdH *omd, OpMdDrawReq *reqArg)
 {
     register void *r2_6_1 __asm__("$6"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register u8 *mvp __asm__("$8"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register float *mtx __asm__("$16"); /* DEBT(REG): Keep the clip matrix in s0 through the view transform. */
-    OmdH *omd = omdArg;
+    float *mtx;
     register u8 *vertSrc __asm__("$18"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register s32 count __asm__("$19"); /* DEBT(REG): pass the primitive count to the VU loop in $19. */
-    register u8 *spr2 __asm__("$20");
-    register u8 *spr __asm__("$21"); /* DEBT(REG): pin to match ee-gcc register allocation */
-    register OpMdDrawReq *reqBuf __asm__("$22"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register u8 *spr2 __asm__("$20"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    u8 *spr;
+    OpMdDrawReq *reqBuf;
     register u32 keepS7 __asm__("$23"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register OmdPrimH *prim __asm__("$24"); /* DEBT(REG): retain the advancing primitive cursor through the VU draw loop in $24. */
-    register u8 *rawVtxBuf __asm__("$25");
-    register u32 keepS1 __asm__("$17"); /* DEBT(REG): pin to match ee-gcc register allocation */
+    register u8 *rawVtxBuf __asm__("$25"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register u32 tmp15 __asm__("$15"); /* DEBT(REG): pin to match ee-gcc register allocation */
     register s32 tmp2 __asm__("$2"); /* DEBT(REG): pin to match ee-gcc register allocation */
     int spIdx;
@@ -2382,7 +2377,6 @@ u8 *func_002C19A0(OmdH *omdArg, OpMdDrawReq *reqArg)
             OP_MD_LOAD_CLIP_BOUNDS(clipTab);
         }
     }
-    __asm__("" : "=r"(keepS1), "=r"(vertSrc));
 
     {
         register u64 reglist8 __asm__("$8"); /* DEBT(REG): stage the GIF register list in $8 before the packet store. */
@@ -2487,7 +2481,7 @@ next_prim:
     D_006F2E60.drawnTriangles += MODEL_RENDER(spr)->triangles;
     D_006F2E60.drawnQuads += MODEL_RENDER(spr)->quads;
     OP_MD_WAIT_GIF_DMA();
-    __asm__("" : : "r"(mtx), "r"(keepS1), "r"(vertSrc), "r"(keepS7));
+    __asm__("" : : "r"(keepS7));
     {
         s32 idx = D_004F3F80;
         D_004F3F80 = idx - 1;
