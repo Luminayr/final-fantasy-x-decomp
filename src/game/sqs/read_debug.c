@@ -435,7 +435,7 @@ void PcFileTblSet(int name) /* DEBT(TYPE): funcs.h declares the path as int */
 void pc_fat_index_filename_set(void)
 {
     u8 language[3]; /* two-letter code and the terminating NUL */
-    CALL_MsSetCountryName_INT(language);
+    MsSetCountryName(language);
     /* DEBT(ORDER): independent configuration writes retain original scheduling. */
     if (D_005661F4 == 0)
     {

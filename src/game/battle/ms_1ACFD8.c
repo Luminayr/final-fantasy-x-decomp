@@ -1,5 +1,4 @@
 /* tu_179 0x1acfd8-0x1af9e8: low; ~Ms (config/tu_map.tsv) */
-#define MsSetCountryName _hdr_MsSetCountryName
 #define func_002D9868 _hdr_func_002D9868
 #define func_002D9880 _hdr_func_002D9880
 #define func_002D97C8 _hdr_func_002D97C8
@@ -11,7 +10,6 @@
 #include "ffx/battle_party_stats.h"
 #include "ffx/battle_fx_ext.h"
 void MsBtlBridgeBtl2Event(void);
-#undef MsSetCountryName
 #undef func_002D9868
 #undef func_002D9880
 #undef func_002D97C8
@@ -33,7 +31,8 @@ void MsBattleMemInit(void) {
     MsEtEffectReadInit();
 }
 
-int MsSetCountryName(char *s) {
+int MsSetCountryName(void *buffer) {
+    char *s = buffer;
     int r = 0;
     switch (FFXGetLang()) {
     case 0:
@@ -96,7 +95,7 @@ void MsDebugInfoRead(void) {
             func_002D97C8(0);
             MsSetSaveConfigEnglish(1);
         }
-        ((int (*)(void *))MsSetCountryName)(D_00319438);
+        MsSetCountryName(D_00319438);
     }
 }
 
@@ -105,7 +104,7 @@ void MsEnvInit(void)
     char buf[0x80];
 
     if (FFXIsDebug()) {
-        ((int (*)(void *))MsSetCountryName)(D_00319438); /* DEBT(TYPE): funcs.h declares MsSetCountryName void; it returns int */
+        MsSetCountryName(D_00319438);
         if (D_00317316 == 1) {
             func_002F0008(buf, D_0056E048, D_00319438);
             S2_PcFileTblSet(buf, 0xD);

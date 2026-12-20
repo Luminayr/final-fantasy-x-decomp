@@ -689,8 +689,6 @@ enum {
 extern char D_00327080[], D_003270B0[], D_003270E0[];
 extern char D_00327110[], D_00327138[], D_00327160[], D_00327190[];
 extern s8 D_005661F4;
-/* DEBT(TYPE): the helper returns int; its shared declaration is still void. */
-#define CALL_MsSetCountryName_INT ((int (*)(void *))MsSetCountryName)
 
 /* DEBT(NAME)/DEBT(TYPE): payload attribute views inferred from func_00284328. */
 typedef struct T6AttributeDelta {
