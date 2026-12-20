@@ -9,6 +9,7 @@
 #include "ffx/battle_menu_ext.h"
 #include "ffx/particle_tables.h"
 #include "ffx/menu_draw.h"
+#include "ffx/status_history.h"
 
 s32 func_00224930(void)
 {
@@ -860,7 +861,7 @@ void func_00225F30(int x, int y, int k)
     u32 n;
 
     if ((func_00242900() >> k) & 1) {
-        func_00225718(x + ((s16 *)&D_00326DA0)[0], y + ((s16 *)&D_00326DA0)[1], /* DEBT(CAST): S6Pt is not visible here */
+        func_00225718(x + D_00326DA0.x, y + D_00326DA0.y,
                       0x200, D_00326DAE, D_00326D98, D_00326DA4);
     }
     p = D_0069384C;
@@ -881,7 +882,7 @@ int func_00226018(int x, int y, int k) /* DEBT(TYPE): declared int in u4.h, no v
     u32 n;
 
     if ((func_00242900() >> k) & 1) {
-        func_00225718(x + ((s16 *)&D_00326DA0)[0], y + ((s16 *)&D_00326DA0)[1], /* DEBT(CAST): S6Pt is not visible here */
+        func_00225718(x + D_00326DA0.x, y + D_00326DA0.y,
                       0x200, D_00326DAE, D_00326D98, D_00326DA4);
     }
     p = D_0069384C;
