@@ -1632,22 +1632,14 @@ int MsSetChrMimic(int id, BtlChr *c, BattleCommand *ent) {
         *ent = D_003172F0.mimicCommand;
         {
             register int one __asm__("$16") = 1; /* DEBT(REG): keep the failure code in s0 across MsUseItem */
-            int a0_id;
-            BattleCommand *a1_ent;
-            int a2_m1;
-            int actionCount;
             __asm__("" : "+r"(one) : "m"(*ent)); /* DEBT(ORDER): finish copying the command before setting the failure code */
             ret = one;
             __asm__ volatile("" : "+r"(ret) :  : "memory"); /* DEBT(ORDER): initialize the return value before reading the copied count */
-            actionCount = ent->actionCount;
-            a0_id = id;
-            ent->id = id;
-            a1_ent = ent;
-            if (actionCount != 0) {
+            if (ent->actionCount != 0) {
                 ret = 0;
             }
-            a2_m1 = -1;
-            if (MsUseItem(a0_id, a1_ent, a2_m1) != 0) {
+            ent->id = id;
+            if (MsUseItem(id, ent, -1) != 0) {
                 ret = one;
             }
         }
