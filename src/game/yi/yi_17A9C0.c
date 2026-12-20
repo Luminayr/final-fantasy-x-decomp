@@ -829,7 +829,7 @@ int func_0017C470(int width, int height, u8 *src, u8 *dst);
 void func_0017BC40(YiLoadCtx *ctx, void *texture, void *pixels)
 {
     register int nextBlock __asm__("$4");
-    register int block __asm__("$8");
+    int block;
     YiLoadTex28 *tex = texture;
     u32 (*src)[4] = pixels;
     u32 (*dst)[4] = (void *)(ctx->textureData + ((tex->w04 - 0x3C00) << 8));
