@@ -236,7 +236,7 @@ loop:
 
             func_002EF240(D_00571FB8, yn->selectionStep);
             sel = yn->selection;
-            ((int (*)(void))TOMenuCloseYesNoWindow)();
+            TOMenuCloseYesNoWindow();
             if (sel == 0) {
                 st = 0xD;
                 goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */

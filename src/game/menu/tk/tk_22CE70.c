@@ -232,7 +232,7 @@ void func_0022D5E0(int a, int x, int y, int i, int b)
         SysEntry *e;
 
         func_00226D88(x, y, 0x10);
-        ((int (*)(int, int, int))func_00226E10)(x + D_00325878[0] + 0x58, y + D_00325878[1], 0xD7);
+        func_00226E10(x + D_00325878[0] + 0x58, y + D_00325878[1], 0xD7);
         e = SYS_TBL;
         e += i;
         if (e->b2 != 0) {
@@ -321,7 +321,7 @@ void func_0022D790(Task *t)
     box.x0C = D_00325888.x0C;
     box.rect[0] = x;
     func_00226FE0(&box);
-    ((int (*)(int, int, int))func_00226E10)(box.rect[0] + D_003258A0[0], box.rect[1] + D_003258A0[1], 0xF3);
+    func_00226E10(box.rect[0] + D_003258A0[0], box.rect[1] + D_003258A0[1], 0xF3);
     func_00226350(box.rect[0] + D_003258A8[0], box.rect[1] + D_003258A8[1], TOMenuGetSummonMes(5), 0);
     func_002297A0(func_00228B80(), 1);
     func_00225B00();

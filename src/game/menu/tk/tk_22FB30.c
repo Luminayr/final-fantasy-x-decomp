@@ -118,7 +118,7 @@ loop:
                 }
             }
             if (t->playSound != 0) {
-                ((int (*)(int))SndSepPlaySimple)(0x80000001);
+                SndSepPlaySimple(0x80000001);
             }
             *statep = 12;
             break;
@@ -149,7 +149,7 @@ loop:
                 }
                 t->selection -= 1;
             }
-            ((int (*)(int))SndSepPlaySimple)(0x80000001);
+            SndSepPlaySimple(0x80000001);
             TkMn2DrawSelItemsHelp(o);
             break;
         }
@@ -162,7 +162,7 @@ loop:
                 break;
             }
             t->targetRow = dst;
-            ((int (*)(int))SndSepPlaySimple)(0x80000001);
+            SndSepPlaySimple(0x80000001);
             func_002429E0(0);
             state = 6;
             goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
@@ -180,7 +180,7 @@ loop:
                 break;
             }
             t->targetRow = dst;
-            ((int (*)(int))SndSepPlaySimple)(0x80000001);
+            SndSepPlaySimple(0x80000001);
             func_002429E0(0);
             state = 10;
             goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
@@ -198,7 +198,7 @@ loop:
             goto loop; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
         if ((s4 & 0x4000) && row < maxrow - 1) {
-            ((int (*)(int))SndSepPlaySimple)(0x80000001);
+            SndSepPlaySimple(0x80000001);
             if (t->selection < (u16)t->itemCount - 2) {
                 t->selection += 2;
                 row++;

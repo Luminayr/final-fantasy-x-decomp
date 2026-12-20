@@ -144,7 +144,7 @@ void func_002331A8(Task *window)
     func_002492F0();
     func_002492F0();
     func_00225A38();
-    ((void (*)(void))func_00225920)();
+    func_00225920();
     func_002297A0(func_00228B80(), 4);
     if (D_00693E20 >= 0) {
         if (D_00693E20 < 8) {
@@ -209,7 +209,7 @@ void func_00233398(Task *a)
     func_002492F0();
     func_002492F0();
     func_00225A38();
-    ((void (*)(void))func_00225920)();
+    func_00225920();
     x = D_00693F18.rect[0];
     y = D_00693F18.rect[1];
     box = D_00693F18;
@@ -631,7 +631,7 @@ void func_002338D0(Task *t)
             } else if (yn->selectionStep != 0) {
                 int sel = yn->selection;
 
-                ((int (*)(void))TOMenuCloseYesNoWindow)();
+                TOMenuCloseYesNoWindow();
                 switch (sel) {
                 case 0:
                     *state = 5;
@@ -818,7 +818,7 @@ void func_00234628(Task *a)
     func_002492F0();
     func_002492F0();
     func_00225A38();
-    ((void (*)(void))func_00225920)(); /* DEBT(CAST): the original call site sees a void declaration */
+    func_00225920();
     box = D_00693F30;
     func_00226FE0(&box);
     func_002341E8(a);
