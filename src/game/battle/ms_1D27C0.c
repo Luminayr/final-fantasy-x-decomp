@@ -941,13 +941,11 @@ void MsGetChrPredictPos(int id, float *out)
         float ret = MsGetMoveTargetPos(id, chr, chr->fD5, tmp, &flag);
         if (flag == 0) {
             if (chr->fD5 & 0x80) {
-                float max_spd = chr->maxSpeed;
                 int n = D_00662CB0;
                 float dist = 0.0f;
                 float spd = chr->moveSpeed;
-                float accel;
-                __asm__("");
-                accel = chr->moveAccel;
+                float accel = chr->moveAccel;
+                float max_spd = chr->maxSpeed;
                 if (n > 0) {
                     do {
                         spd += accel;
