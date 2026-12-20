@@ -1107,9 +1107,10 @@ Chr *func_00102B98(s32 id)
     chr->param = blk;
     chr->active = 1;
     func_00102AF8(chr, blk);
-    *(volatile s32 *)&chr->w1C4 = -1;
-    *(volatile s32 *)&chr->w7F0 = -1;
-    *(volatile s32 *)&chr->w19C = -1;
+    /* DEBT(ORDER): Keep the three sentinel stores in their original instruction order. */
+    chr->w7F0 = -1;
+    chr->w19C = -1;
+    chr->w1C4 = -1;
     Ch_SetPos3(chr, 0.0f, 0.0f, 0.0f);
     Ch_SetGravMode(chr, 1);
     func_001103A8(chr, 1.0f, 0);
