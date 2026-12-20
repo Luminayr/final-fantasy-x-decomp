@@ -53,33 +53,24 @@ BattleEncounterGroup *func_001B3448(int a, int n) {
 }
 
 int func_001B34B8(int id, int *group, int *member) {
-    register int base __asm__("$17"); /* DEBT(REG): the running group offset stays in s1 */
     BattleFieldEntry *field = MsBtlListField(id);
     BattleEncounterTable *enc = MsBtlListEncount(id);
     BattleEncounterGroup *grp;
-    int g = *group;
-    int m;
+    int base;
     int i;
 
-    if (g < 0 || g >= enc->groupCount) {
+    if (*group < 0 || *group >= enc->groupCount) {
         *group = 0;
-        g = 0;
     }
-    i = 0;
     base = 0;
-    if (g > 0) {
-        do {
-            base += func_001B3448(id, i)->memberCount;
-            i++;
-        } while (i < *group);
+    for (i = 0; i < *group; i++) {
+        base += func_001B3448(id, i)->memberCount;
     }
     grp = func_001B3448(id, *group);
-    m = *member;
-    if (m < 0 || m >= grp->memberCount) {
+    if (*member < 0 || *member >= grp->memberCount) {
         *member = 0;
-        m = 0;
     }
-    return field->memberBase + base + m;
+    return field->memberBase + base + *member;
 }
 
 int MsBtlListFieldNum(int id) {
@@ -176,24 +167,19 @@ int MsBtlGetPos(int mode, BtlChr *chr, int formation, int type, int idx, float *
         }
         break;
     case 12:
-        if (out == 0) {
-            return 0;
+        if (out != 0) {
+            MsGetSummonerPos(chr, idx, 0, out);
         }
-        MsGetSummonerPos(chr, idx, 0, out);
-        __asm__(""); /* DEBT(ORDER): keep a separate return after the summoner lookup */
         return 0;
     case 13:
-        if (out == 0) {
-            return 0;
+        if (out != 0) {
+            MsGetSummonerPos(chr, idx, 1, out);
         }
-        MsGetSummonerPos(chr, idx, 1, out);
-        __asm__(""); /* DEBT(ORDER): keep a separate return after the summoner lookup */
         return 0;
     case 14:
-        if (out == 0) {
-            return 0;
+        if (out != 0) {
+            MsGetSummonerPos(chr, idx, 2, out);
         }
-        MsGetSummonerPos(chr, idx, 2, out);
         return 0;
     }
     if (vptr != 0) {
