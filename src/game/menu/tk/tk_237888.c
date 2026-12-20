@@ -272,25 +272,22 @@ int func_002381F0(SaveEquipment *w)
 
 int func_002382D0(SaveEquipment *w)
 {
-    register int sum __asm__("$18") = 0; /* DEBT(REG): ee-gcc permutes s0/s1/s3/s4 (same as func_002381F0) */
-    int i = 0;
-    int empty = w->slots;
-    int slots = empty;
+    int slots = w->slots;
+    int empty = slots;
+    int sum = 0;
+    int i;
     int price;
     int flags;
 
-    if (empty != 0) {
-        do {
-            u16 abil = w->abilities[i];
+    for (i = 0; i < slots; i++) {
+        u16 abil = w->abilities[i];
 
-            if (abil != 0xFF && abil != 0) {
-                ShopPrice *e = func_00228220(abil & 0xFFF, D_00694088);
+        if (abil != 0xFF && abil != 0) {
+            ShopPrice *e = func_00228220(abil & 0xFFF, D_00694088);
 
-                empty--;
-                sum += e->gil;
-            }
-            i++;
-        } while (i < slots);
+            empty--;
+            sum += e->gil;
+        }
     }
     empty = func_002664D8(sum, slots, empty < 0 ? 0 : empty);
     price = func_00266DC8(D_00694080, empty);
