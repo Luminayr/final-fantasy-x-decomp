@@ -219,42 +219,34 @@ again:
             if (ok) {
                 *stp = 2;
                 st = 2;
-                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             } else {
                 st = 9;
-                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
             }
         } else {
             st = 10;
-            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        break;
+        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 2:
         st = 3;
         goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
     case 3: {
         Actor *w = AtelGetBasicWork(D_00693B70);
         int id = func_0013B068(w);
-        if (w->attachmentMask & 1) {
-            if (D_00693AF0[id] != TkMenuGetWeapon(id)) {
-                if (w->attachments.bindings.parts.characters[0] != 0) {
-                    TkCh_Dispose(w->attachments.bindings.parts.characters[0]);
-                }
-                ChN_DataDispose(w->attachments.modelIds[0], 0);
-                w->attachments.bindings.parts.characters[0] = 0;
-                w->attachments.modelIds[0] = MsGetSaveChrWeaponModel(id);
-                Ch_DataRead(w->attachments.modelIds[0]);
-                *stp = 4;
-                goto case_4; /* DEBT(GOTO): preserve ee-gcc CFG */
-            }
+        if (!(w->attachmentMask & 1) || D_00693AF0[id] == TkMenuGetWeapon(id)) {
             st = 6;
             goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
         }
-        st = 6;
-        goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
+        if (w->attachments.bindings.parts.characters[0] != 0) {
+            TkCh_Dispose(w->attachments.bindings.parts.characters[0]);
+        }
+        ChN_DataDispose(w->attachments.modelIds[0], 0);
+        w->attachments.bindings.parts.characters[0] = 0;
+        w->attachments.modelIds[0] = MsGetSaveChrWeaponModel(id);
+        Ch_DataRead(w->attachments.modelIds[0]);
+        *stp = 4;
     }
-    case 4:
-    case_4: {
+        /* fallthrough */
+    case 4: {
         Actor *w = AtelGetBasicWork(D_00693B70);
         if (Ch_DataReadSync(w->attachments.modelIds[0]) == 1) {
             break;
@@ -276,26 +268,20 @@ again:
     case 6: {
         Actor *w = AtelGetBasicWork(D_00693B70);
         int id = func_0013B068(w);
-        if (w->attachmentMask & 2) {
-            if (D_00693B10[id] != TkMenuGetArmor(id)) {
-                if (w->attachments.bindings.parts.characters[1] != 0) {
-                    TkCh_Dispose(w->attachments.bindings.parts.characters[1]);
-                }
-                if (w->attachments.modelIds[1] != 0) {
-                    ChN_DataDispose(w->attachments.modelIds[1], 0);
-                }
-                w->attachments.bindings.parts.characters[1] = 0;
-                w->attachments.modelIds[1] = MsGetSaveChrArmorModel(id);
-                if (w->attachments.modelIds[1] != 0) {
-                    Ch_DataRead(w->attachments.modelIds[1]);
-                    *stp = 7;
-                    break;
-                }
-                st = 9;
-                goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
+        if ((w->attachmentMask & 2) && D_00693B10[id] != TkMenuGetArmor(id)) {
+            if (w->attachments.bindings.parts.characters[1] != 0) {
+                TkCh_Dispose(w->attachments.bindings.parts.characters[1]);
             }
-            st = 9;
-            goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
+            if (w->attachments.modelIds[1] != 0) {
+                ChN_DataDispose(w->attachments.modelIds[1], 0);
+            }
+            w->attachments.bindings.parts.characters[1] = 0;
+            w->attachments.modelIds[1] = MsGetSaveChrArmorModel(id);
+            if (w->attachments.modelIds[1] != 0) {
+                Ch_DataRead(w->attachments.modelIds[1]);
+                *stp = 7;
+                break;
+            }
         }
         st = 9;
         goto again; /* DEBT(GOTO): preserve ee-gcc CFG */
