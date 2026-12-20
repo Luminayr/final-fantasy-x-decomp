@@ -1416,17 +1416,13 @@ int func_001BF888(int cmd, int enabled)
             if (enabled) result = mask;
             p->characterBits[i] = (p->characterBits[i] & clear) | result;
         } else {
-            register int m2 __asm__("$4"); /* DEBT(REG): keep the shared command mask in a0 while result may be cleared. */
             cmd -= 0x3060;
             cmd &= 0xfff;
             i = cmd / 16;
             cmd &= 15;
-            m2 = 1 << cmd;
-            result = m2;
-            /* DEBT(FAKE): empty asm barrier prevents folding the conditional zero into movn. */
-            __asm__("" : "+r"(result));
-            if (!enabled) result = 0;
-            clear = m2 ^ 0xffff;
+            mask = 1 << cmd;
+            clear = mask ^ 0xffff;
+            if (enabled) result = mask;
             if (i < 10) p->sharedBits[i] = (p->sharedBits[i] & clear) | result;
         }
     }
