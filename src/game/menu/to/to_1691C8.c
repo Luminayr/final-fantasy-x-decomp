@@ -1582,7 +1582,7 @@ int func_0016BB88(int a0, int a1)
     ret = func_00220800() + D_00597A24;
     D_00597A24 += a1;
     if (D_00597A24 >= max) {
-        ((void (*)(int, char *, char *, int, int))yiAssert)(0, D_0056C020, D_0056C118, D_00597A24, max); /* DEBT(CAST) */
+        yiAssert(0, D_0056C020, D_0056C118, D_00597A24, max);
     }
     return ret;
 }

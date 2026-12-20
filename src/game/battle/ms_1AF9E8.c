@@ -604,7 +604,7 @@ void MsBtlReadPlayerProcess(int id, int mode) {
     }
     chr = c->chr;
     if (id < 8) {
-        ((void (*)(Chr *))op_et_bindeff2)(chr);
+        op_et_bindeff2(chr);
     }
     MsActionRequest(id, 0xFF, 5, 0, 2, 0);
     mot = 0x31;
