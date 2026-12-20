@@ -32,7 +32,7 @@ typedef struct PartySlot {
     s32 v50;
     s32 v54;
     s32 v58;
-    u8 pad5C[4];
+    s32 v5C;
     u16 modeUsesRemaining[20];
     s32 learnedModeMask;
     u8 pad8C[0x94 - 0x8C];
